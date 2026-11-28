@@ -122,6 +122,17 @@ export function pageLang(url, request) {
   }
   return 'en';
 }
+// v40.32 — the language the reader's phone lists first (its browser says so in Accept-Language), whatever the link
+// names: the one-minute clip follows the reader, not the sender (Tony, 28 Nov: "Make the clip follow the recipient's
+// phone language"). 'iw' is Hebrew's old code. No header (a link preview's reader): English.
+export function phoneLang(request) {
+  const al = String((request && request.headers && request.headers.get('Accept-Language')) || '');
+  for (const part of al.split(',')) {
+    const l = part.trim().toLowerCase().split(/[-_;]/)[0];
+    if (/^[a-z]{2,3}$/.test(l)) return l === 'iw' ? 'he' : l;
+  }
+  return 'en';
+}
 function w(lang, key, a) { const s = (WORDS[lang] || WORDS.en)[key] || WORDS.en[key] || ''; return a == null ? s : s.replace('{1}', a); }
 
 export function esc(v) {
@@ -313,7 +324,7 @@ export async function pageDict(request, env, lang) {
   DICTS.set(lang, d);
   return d;
 }
-export function recipePage(g, id, lang, cfg, url, dict) {
+export function recipePage(g, id, lang, cfg, url, dict, clipLang) {
   dict = dict || {};
   const tr = function (x) { return typeof dict[x] === 'string' && dict[x] ? dict[x] : x; };
   const r = (g && g.recipe && typeof g.recipe === 'object') ? g.recipe : {};
@@ -328,11 +339,12 @@ export function recipePage(g, id, lang, cfg, url, dict) {
   const meta = [r.category ? tr(String(r.category)) : '', r.difficulty ? tr(String(r.difficulty)) : '', r.prep, r.servings ? w(lang, 'serves', r.servings) : '']
     .filter(Boolean).map(function (x) { return '<bdi>' + bidiFrac(esc(x)) + '</bdi>'; }).join(' · ');
   const save = cfg.site + '?recipe=' + id, pageDir = RTL[lang] ? 'rtl' : 'ltr';
-  // v40.31 — "What is My Kitchen Notes?" plays the one-minute clip (clip.html on this copy's address: the Hebrew clip for
-  // a Hebrew page, the English one for any other, as the invitations link it), not the app's address, which opened the
-  // sign-in screen or the first-visit welcome (Tony, 28 Nov: "None are relevant. It should, instead, open the 1-minute
-  // clip linked in the initial Help page").
-  const clip = String(cfg.site).replace(/\/?$/, '/') + 'clip.html' + (lang === 'he' ? '?lang=he' : '');
+  // v40.31 — "What is My Kitchen Notes?" plays the one-minute clip (clip.html on this copy's address), not the app's
+  // address, which opened the sign-in screen or the first-visit welcome (Tony, 28 Nov: "None are relevant. It should,
+  // instead, open the 1-minute clip linked in the initial Help page"). v40.32 — in the language of the reader's phone
+  // (phoneLang), not the page's, which follows the sender: the Hebrew clip for a phone in Hebrew, the English one for
+  // any other (there are two).
+  const clip = String(cfg.site).replace(/\/?$/, '/') + 'clip.html' + ((clipLang || lang) === 'he' ? '?lang=he' : '');
   const inner = (photo ? '<img class="hero" src="' + esc(photo) + '" alt="' + esc(noBold(name)) + '">' : '')
     + '<div class="pad" dir="' + recipeDir(name, r) + '"><h1 dir="auto">' + escB(name) + '</h1>'
     + (meta ? '<div class="meta">' + meta + '</div>' : '')
@@ -381,7 +393,8 @@ export async function handleShare(request, env) {
     const g = await readDoc(env, cfg.projectId, 'recipeGifts/' + id);
     if (!g.ok) return message(null, lang, cfg, url, g.status === 403 ? 'expired' : g.status === 404 ? 'none' : 'later', g.status === 403 ? 410 : g.status === 404 ? 404 : 503);
     if (g.d.expireAt && g.d.expireAt < Date.now()) return message(null, lang, cfg, url, 'expired', 410);
-    return page(recipePage(g.d, id, lang, cfg, url, await pageDict(request, env, lang)), 200);
+    // v40.32 — the page differs by the reader's language (the clip's link), so a cache keeps one per language
+    return page(recipePage(g.d, id, lang, cfg, url, await pageDict(request, env, lang), phoneLang(request)), 200, { Vary: 'Accept-Language' });
   } catch (e) {
     return message(null, lang, cfg, url, 'later', 503);
   }

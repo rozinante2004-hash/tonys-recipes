@@ -2,7 +2,7 @@
 // against a stand-in for Firestore's REST answers. What WhatsApp reads for its card (og: tags), the page itself in
 // the reader's language, every way it can fail, and its pictures.
 //   node tests/share-page.test.mjs
-import { handleShare, fsDecode, esc, pageLang, recipeDir } from '../share/recipe-page.mjs';
+import { handleShare, fsDecode, esc, pageLang, phoneLang, recipeDir } from '../share/recipe-page.mjs';
 
 let failures = 0, checks = 0;
 function ok(cond, what) { checks++; if (!cond) { failures++; console.log('FAIL  ' + what); } }
@@ -81,9 +81,23 @@ ok(heText.indexOf('<div class="meta"><bdi>קינוח</bdi> · <bdi>בינוני<
 docs['recipeGifts/' + ID] = giftDoc();
 p = await get('/r/' + ID + '?l=he');
 ok(/<html lang="he" dir="rtl">/.test(p.text) && /<h2>מרכיבים<\/h2>/.test(p.text) && /שמרו במתכונים שלי/.test(p.text), 'Hebrew (?l=he): right to left, its own words');
-// v40.31 — "What is My Kitchen Notes?" plays the one-minute clip, in the page's language (Tony: "It should, instead, open
-// the 1-minute clip"), not the app's address (the sign-in screen or the first-visit welcome)
-ok(p.text.indexOf('<a href="https://mykitchennotes.community/clip.html?lang=he">מה זה My Kitchen Notes?</a>') > 0, 'Hebrew: What is My Kitchen Notes? plays the Hebrew clip');
+// v40.31 — "What is My Kitchen Notes?" plays the one-minute clip (Tony: "It should, instead, open the 1-minute clip"),
+// not the app's address. v40.32 — in the language of the READER's phone, not the page's (Tony: "Make the clip follow
+// the recipient's phone language"): a Hebrew sender's page, read on a phone with no language said → the English clip
+const clipA = l => '<a href="https://mykitchennotes.community/clip.html' + (l === 'he' ? '?lang=he' : '') + '">';
+ok(p.text.indexOf(clipA('en') + 'מה זה My Kitchen Notes?</a>') > 0, 'a Hebrew page, no phone language: the English clip');
+ok(/accept-language/i.test(p.r.headers.get('Vary') || ''), 'the page says it differs by the reader’s language (Vary), so a cache keeps one each');
+p = await get('/r/' + ID + '?l=he', { 'Accept-Language': 'he-IL,he;q=0.9,en-US;q=0.8' });
+ok(p.text.indexOf(clipA('he') + 'מה זה My Kitchen Notes?</a>') > 0, 'a Hebrew page on a phone in Hebrew: the Hebrew clip');
+p = await get('/r/' + ID + '?l=he', { 'Accept-Language': 'en-GB,en;q=0.9,he;q=0.8' });
+ok(p.text.indexOf(clipA('en') + 'מה זה My Kitchen Notes?</a>') > 0, 'a Hebrew sender, a phone in English: the English clip, on the Hebrew page');
+p = await get('/r/' + ID, { 'Accept-Language': 'he-IL' });
+ok(/<html lang="he"/.test(p.text) && p.text.indexOf(clipA('he') + 'מה זה My Kitchen Notes?</a>') > 0, 'an English sender, a phone in Hebrew: the Hebrew page and the Hebrew clip');
+p = await get('/r/' + ID, { 'Accept-Language': 'fr-FR,fr;q=0.9,he;q=0.5' });
+ok(p.text.indexOf(clipA('en') + 'Qu’est-ce que My Kitchen Notes ?</a>') > 0, 'a phone in French (Hebrew further down its list): the English clip — there is no French one');
+ok(phoneLang(new Request('https://x/', { headers: { 'Accept-Language': 'iw-IL' } })) === 'he' && phoneLang(null) === 'en'
+  && phoneLang(new Request('https://x/', { headers: { 'Accept-Language': ' * ' } })) === 'en', 'the phone’s language: iw is Hebrew; none or * is English');
+p = await get('/r/' + ID + '?l=he');
 ok(/<div class="pad" dir="ltr">/.test(p.text) && /<div class="keep" dir="rtl">/.test(p.text), 'an English recipe on a Hebrew page: the recipe left to right, the page’s words right to left');
 p = await get('/r/' + ID, { 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.5' });
 ok(/<html lang="fr"/.test(p.text) && /<h2>Ingrédients<\/h2>/.test(p.text), 'the browser’s language when the link names none');
