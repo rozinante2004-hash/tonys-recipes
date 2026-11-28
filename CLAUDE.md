@@ -17,9 +17,14 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.20 + Worker v109** (released 27 Nov 2026, 16:26 Israel time, on bd529d1 — a collection tapped in "Recent:"
-  (or with 🕐 Recent on) opens at the recipe in it you were at, within 12 hours, the same on all your devices; every
-  recipe opens at its top). Before it: **v40.19 + Worker v109** (released 26 Nov 2026, 17:31 Israel time, on a7f7913 — v40.17: the translated
+  **v40.33 + Worker v110** (released 28 Nov 2026, 17:05 Israel time, on edb45db — 💬 a recipe shared on WhatsApp as a
+  link to its own page with a card and photo, 🖼️ as pictures in one send; the invitation link asks first and ends on a
+  closing screen, its address checked in the window; 5 invitation requests a day from one connection, said as a quota;
+  the shared page's "What is My Kitchen Notes?" plays the clip in the reader's phone language, the clip's page offers the
+  other language). The languages publish after it (1ad5889) dropped 10 hand translations — not deployed (its Pages run
+  failed and was not repeated); v40.34 puts them back. Before it: **v40.20 + Worker v109** (released 27 Nov 2026, 16:26
+  Israel time, on bd529d1 — a collection tapped in "Recent:" (or with 🕐 Recent on) opens at the recipe in it you were
+  at, within 12 hours, the same on all your devices; every recipe opens at its top). Before it: **v40.19 + Worker v109** (released 26 Nov 2026, 17:31 Israel time, on a7f7913 — v40.17: the translated
   documents asked for again once if a read fails, two Self Tests fixed after Tony's installed-iPhone run; v40.18: the
   timer's wheels left to right in Hebrew too; v40.19: ⏲️ timers ring with their own sound while the app is open — a
   wind-up kitchen timer by default, ⚙️ → ♿ Accessibility → ⏲️ Timer sound). Before it: **v40.16 + Worker v109** (released 26 Nov 2026, 08:14 Israel time, on 451e434 — v40.14: ⏱ a step's time read in
@@ -56,7 +61,8 @@ where.
   own `i18n/_farm_<lang>`; v39.94 at 21:40 on db945ab: the
   network Self Tests send the sign-in; v39.93 at 19:55 on 4b688fc: each farm animal in its own recorded voice,
   `docs/farm-voices.md`; Worker v108 since 20 Nov 01:59 (from Test); the jobs are listed near the top of `docs/history/2026-11.md`).
-  **On Test, not released:** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
+  **Released 28 Nov (edb45db; v40.34 on Test, to be released when green — Tony: "Release v40.34 to family and beta too
+  when green"):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
   Pages function, a card with its photo in WhatsApp), links kept 6 months (rules change), a line for the app with the
   invitation link; 🖼️ Send as a picture; Privacy Statement 1.21. v40.22 — after Tony's test: the invitation link asks
   first and no welcome follows it, WhatsApp opens as the app itself on a phone (no blank page left), no emoji before the
@@ -78,8 +84,8 @@ where.
   exhausted. Better luck tomorrow!", OK only (askConfirm `okOnly`). The Worker went live for every copy with the push
   to test (Tony asked for it). v40.31 — the shared recipe page's "What is My Kitchen Notes?" plays the one-minute clip
   (clip.html), not the app's address; v40.32 — in the language of the reader's phone (Accept-Language), not the
-  sender's. v40.33 — the clip's page (clip.html) has ▶ צפו בעברית / ▶ Watch in English under the clip. Release
-  (v40.21–v40.33) on Tony's yes. v40.34 — the invitation's closing screens end "That’s all — there is nothing more to
+  sender's. v40.33 — the clip's page (clip.html) has ▶ צפו בעברית / ▶ Watch in English under the clip. Released
+  (v40.21–v40.33) 28 Nov, 17:05. v40.34 — the invitation's closing screens end "That’s all — there is nothing more to
   do here." (not "You can close this page now.": a phone's browser has no close); the invitation's and the picture
   share's flow-only phrases in I18N_EXTRA, their hand translations back (the release's publish had dropped them —
   a phrase no harvest reaches must be in I18N_EXTRA or its hand translation never reaches the shared ones). The test copy
