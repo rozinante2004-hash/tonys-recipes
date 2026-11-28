@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.33 -->
+<!-- Tony's Recipes Collection v40.34 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8887,7 +8887,10 @@ function inviteDoneScreen(em, have, already) {
         + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk(already   // v40.27 — asked again within a day
             ? 'Thank you! Your request is already with the app’s owner, who will write to ' + em + ' with an invitation.'
             : 'Thank you! The app’s owner will write to ' + em + ' with an invitation.')) + '</div>')
-    + '<div class="ask-body" dir="auto" style="margin-top:8px;">You can close this page now.</div>'
+    // v40.34 — not "You can close this page now.": a phone's browser opened from WhatsApp has nothing to close it with
+    // (Tony, 28 Nov, with a screenshot: "the line is problematic, as there is no "close" option"). It still says the
+    // person is done, without asking for what the browser cannot do.
+    + '<div class="ask-body" dir="auto" style="margin-top:8px;">That’s all — there is nothing more to do here.</div>'
     + '<div class="ask-actions">'
     + '<button type="button" class="ask-btn ghost" id="idSignIn">' + (have ? 'Sign in on this page' : 'I already have an account — sign in') + '</button>'
     + (have ? '<button type="button" class="ask-btn ghost" id="idAsk">✉️ Ask for an invitation</button>' : '')
@@ -12108,7 +12111,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.33';
+var APP_VERSION = 'v40.34';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -15997,7 +16000,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.33</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.34</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16085,7 +16088,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.33</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.34</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20312,7 +20315,19 @@ var I18N_EXTRA = [
   '\u{1F4F2} Download My Kitchen Notes and keep the recipe for good — this link lasts 6 months:',
   '\u{1F4F2} Download My Kitchen Notes and keep your recipes in one place. Ask for an invitation:',
   '\u{1F4F2} Download My Kitchen Notes and keep your recipes in one place:',
-  'Making the link…', 'Drawing the card…', 'Ready to send',
+  'Making the link…', 'Drawing the card…', 'Ready to send', 'Opening the share menu…',
+  // v40.34 — the invitation's windows and closing screens (inviteMeMaybe, giftAskInvitation, inviteDoneScreen): drawn only
+  // on the way through an invitation, which no harvest walks. The release job never saw them, so their hand translations
+  // never reached the shared ones, and the publish of 28 Nov (1ad5889) took them out of i18n/*.json again.
+  'Ask for an invitation, and the app’s owner sends one to your e-mail.',
+  'Already have My Kitchen Notes? Open it the way you always do — you are not signed in on this page.',
+  'Sending your request…', 'It takes a few seconds.', 'Request sent', 'You already have My Kitchen Notes 🙂',
+  'Open it the way you always do — you are not signed in on this page.', 'That’s all — there is nothing more to do here.',
+  'Sign in on this page', 'I already have an account — sign in',
+  'Thank you! The app’s owner will write to {1} with an invitation.',
+  'Thank you! Your request is already with the app’s owner, who will write to {1} with an invitation.',
+  'No more invitations today', 'The invitation quota for today is exhausted. Better luck tomorrow!',
+  'That does not look like an e-mail address.',
   // v39.61 — ✉️ Ask for an invitation for someone else (drawn by code)
   '\u2709\uFE0F Ask for an invitation for someone else',
   'Know someone who would enjoy My Kitchen Notes? The beta is by invitation only: ask the app\u2019s owner to invite them. The owner decides, and sends the invitation.',

@@ -26431,7 +26431,7 @@ window.SELF_TESTS = [
         // v40.24 — "I already have it" ends on a closing screen too (Tony: "I'm still getting the login screen and not the
         // closing screen"); ✉️ Ask for an invitation on it, for a tap by mistake
         var hv=document.getElementById('inviteDone');
-        if(!hv || !/You already have My Kitchen Notes/.test(hv.textContent) || !/You can close this page now/.test(hv.textContent) || !hv.querySelector('#idSignIn') || !hv.querySelector('#idAsk'))
+        if(!hv || !/You already have My Kitchen Notes/.test(hv.textContent) || !/That’s all — there is nothing more to do here/.test(hv.textContent) || /close this page/.test(hv.textContent) || !hv.querySelector('#idSignIn') || !hv.querySelector('#idAsk'))
           throw new Error('no closing screen after I already have it: '+(hv ? hv.textContent : 'none'));
         hv.querySelector('#idAsk').click(); await new Promise(function(r){ setTimeout(r, 0); });
         if(asks!==1 || document.getElementById('inviteDone')) throw new Error('✉️ Ask for an invitation on it did not ask');
@@ -26464,7 +26464,7 @@ window.SELF_TESTS = [
         try { sessionStorage.setItem(INVITE_ME_KEY,'1'); var r2=await inviteMeMaybe(); } finally { window.fetch=realFetch; _gifts.lookAt=lookWas; }
         var done=document.getElementById('inviteDone');
         if(r2!=='asked' || !sentBody || !/invite-ask/.test(String(sentBody))) throw new Error('the request did not go: '+r2);
-        if(!done || !/Request sent/.test(done.textContent) || done.textContent.indexOf('new@example.com')<0 || !/You can close this page now/.test(done.textContent))
+        if(!done || !/Request sent/.test(done.textContent) || done.textContent.indexOf('new@example.com')<0 || !/That’s all — there is nothing more to do here/.test(done.textContent) || /close this page/.test(done.textContent))
           throw new Error('no closing screen after the request: '+(done ? done.textContent : 'none'));
         if(asked.some(function(o){ return o.title==='Sent'; })) throw new Error('a "Sent" window came as well');
         if(!/Sending your request/.test(whileSending) || !document.querySelector('#inviteDone .ask-title') || /Sending/.test(done.textContent))

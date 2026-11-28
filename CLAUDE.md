@@ -79,7 +79,10 @@ where.
   to test (Tony asked for it). v40.31 — the shared recipe page's "What is My Kitchen Notes?" plays the one-minute clip
   (clip.html), not the app's address; v40.32 — in the language of the reader's phone (Accept-Language), not the
   sender's. v40.33 — the clip's page (clip.html) has ▶ צפו בעברית / ▶ Watch in English under the clip. Release
-  (v40.21–v40.33) on Tony's yes. The test copy
+  (v40.21–v40.33) on Tony's yes. v40.34 — the invitation's closing screens end "That’s all — there is nothing more to
+  do here." (not "You can close this page now.": a phone's browser has no close); the invitation's and the picture
+  share's flow-only phrases in I18N_EXTRA, their hand translations back (the release's publish had dropped them —
+  a phrase no harvest reaches must be in I18N_EXTRA or its hand translation never reaches the shared ones). The test copy
   (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an

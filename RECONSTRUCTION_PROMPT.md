@@ -3204,7 +3204,7 @@ in a 390 px frame and measures them; `recipe_card_picture` finds the step circle
 **(v40.22) After Tony's test of v40.21.** The invitation link `…/?invite-me` asks first (`inviteMeMaybe`: "New kitchens
 join by invitation", ✉️ Ask for an invitation / I already have it — WhatsApp opens links in its own browser, where
 nobody is signed in); `window._inviteMeVisit` (set by `captureInviteMe`) keeps the first-visit welcome away from such a
-visit (`setupWizMaybeNow`, unless `?setup=1`); the thank-you ends "You can close this page now." `waOpen(url)` on a phone
+visit (`setupWizMaybeNow`, unless `?setup=1`); the thank-you ends "That’s all — there is nothing more to do here." (v40.34; was "You can close this page now.") `waOpen(url)` on a phone
 (`waIsPhone`) opens the WhatsApp app itself (`waAppUrl`: `https://wa.me/?` → `whatsapp://send?`; one more tap first
 when `navigator.userActivation` says the tap ran out; the web address when the page stays 2.5 s with no blur/hidden —
 `waAppOpened`); a computer the web address, a refused window one more tap. Every WhatsApp opener goes through it
@@ -3218,9 +3218,9 @@ puts a **cover** first when the recipe needs several pictures (the photo 760 px 
 is, "The recipe follows, in N pictures ↓"; `pages[0].cover`), the pages after it without the photo, numbered 1 / N; the
 caption goes with the cover in ONE `navigator.share({ files, text })`; files `Name.jpg`, `Name 1.jpg`…; one picture or
 a computer: no cover. After the request from `…/?invite-me`, `inviteDoneScreen(em)` — a closing screen above the
-sign-in screen (✉️ Request sent, the thank-you, "You can close this page now.", I already have an account — sign in).
+sign-in screen (✉️ Request sent, the thank-you, "That’s all — there is nothing more to do here." (v40.34; was "You can close this page now."), I already have an account — sign in).
 **(v40.24)** "I already have it" ends on `inviteHaveScreen()` (📲 You already have My Kitchen Notes 🙂, open it as always,
-"You can close this page now.", Sign in on this page, ✉️ Ask for an invitation). Faster pictures: `giftPhotoOnce(r)` (one
+"That’s all — there is nothing more to do here." (v40.34; was "You can close this page now."), Sign in on this page, ✉️ Ask for an invitation). Faster pictures: `giftPhotoOnce(r)` (one
 load of the photo per recipe and edit, 5 minutes, for the card and the link); `cardWarm(r)` from `toggleShare` starts the
 photo and the fonts; `shareAsPicture` asks the secret question first, then starts `giftForShare` and draws
 (`cardFilesFor`, kept 10 minutes per recipe/edit/cover/language/kitchen) at the same time; `shareBusy(btn, step)` /
