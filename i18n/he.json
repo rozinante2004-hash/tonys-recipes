@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1795707178962,
- "count": 3584,
+ "count": 3586,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1019,6 +1019,7 @@
   "No messages yet — say hello.": "אין עדיין הודעות — תגיד שלום.",
   "No messages yet — say hello. 👋": "אין עדיין הודעות — תגיד שלום. 👋",
   "No messages yet.": "אין הודעות עדיין.",
+  "No more invitations today": "אין עוד הזמנות היום",
   "No orphan matches a string the app still shows.": "אין יתום שתואם למחרוזת שהאפליקציה עדיין מציגה.",
   "No panel is light-on-light in dark mode (v{1})": "אין פאנל בהיר-על-בהיר במצב כהה (v{1})",
   "No photo for now": "בלי תמונה לעת עתה",
@@ -1794,6 +1795,7 @@
   "The hourglass: flip it to start, tap to lay it down": "שעון החול: הפכו אותו כדי להתחיל, הקישו כדי להשכיב אותו",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "משקי הבית המקושרים אליכם, ואלה שביקשתם מהם או שביקשו מכם. מוצג רק שם משק הבית — לעולם לא מייל או טלפון של אף אחד.",
   "The invitation in": "ההזמנה ב",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "מכסת ההזמנות להיום נוצלה. מחר יהיה לכם יותר מזל!",
   "The keyboard focus ring actually paints ({1}c.{2})": "טבעת המיקוד של המקלדת אכן מוצגת ({1}c.{2})",
   "The kitchen dictionary (the app’s own server)": "מילון המטבח (השרת של האפליקציה)",
   "The languages were not published": "השפות לא פורסמו",

@@ -3250,6 +3250,10 @@ a djb2 sum of `JSON.stringify(giftPayload(r))` and the photo's size — matches,
 0.7 s (a slow answer = still there); `giftDelete` calls `giftReuseForget(id)`. `giftSend` notes how long the photo, the
 small copy and the server took (`made.took`, in the log). The invitation step panel shows only with `?invite-debug` on
 the test copy.
+**(v40.30, Worker v110)** The server takes 5 invitation requests a day from one network address (`INVITE_ASK_PER_IP`; 30
+in all, one per address a day) and refuses more with 429 `{ rateLimited: true }`. The app then shows 🍀 No more
+invitations today — "The invitation quota for today is exhausted. Better luck tomorrow!" — as its own decision, not a
+fault, with OK only (`askConfirm({ okOnly: true })`: no Cancel button). "Not sent" drops the server's "INVITE:" label.
 **Grid** (`#recipeGrid`): a `list` or `grid` view (`setView`). The choice is remembered in
 `tonys_view_mode`; desktop defaults to `list`, **phones default to `grid`** so the layout
 resembles the desktop cube grid. Cards show photo or emoji tile, a category **pill badge**

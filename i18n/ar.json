@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1795707178962,
- "count": 3158,
+ "count": 3160,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -844,6 +844,7 @@
   "No messages yet — say hello.": "لا رسائل بعد — قل مرحبًا.",
   "No messages yet — say hello. 👋": "لا رسائل بعد — قل مرحبًا. 👋",
   "No messages yet.": "لا رسائل بعد.",
+  "No more invitations today": "لا مزيد من الدعوات اليوم",
   "No orphan matches a string the app still shows.": "لا يوجد عنصر يتيم يطابق نصًا ما زال التطبيق يعرضه.",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "لا توجد صور من {1} لـ\"{2}\". اضغط على \"عرض المزيد\" لتجربة مصدر آخر، أو عدّل البحث أعلاه.",
   "No recipe by that name": "لا توجد وصفة بهذا الاسم",
@@ -1504,6 +1505,7 @@
   "The hourglass: flip it to start, tap to lay it down": "الساعة الرملية: اقلبها للبدء، وانقر لتضعها على جانبها",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "الأسر المرتبطة بأسرتك، ومن طلبت التواصل معهم أو طلبوا التواصل معك. يظهر فقط اسم الأسرة — ولا يظهر أبدًا بريد أحد أو رقم هاتفه.",
   "The invitation in": "الدعوة بـ",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "نفدت حصة الدعوات لهذا اليوم. حظًا أوفر غدًا!",
   "The kitchen dictionary (the app’s own server)": "قاموس المطبخ (خادم التطبيق الخاص)",
   "The languages were not published": "لم يتم نشر اللغات",
   "The languages will be published": "سيتم نشر اللغات",

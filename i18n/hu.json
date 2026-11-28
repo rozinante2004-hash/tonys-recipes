@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1795707178962,
- "count": 2936,
+ "count": 2938,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -782,6 +782,7 @@
   "No messages yet — say hello.": "Még nincs üzenet — köszönj rá.",
   "No messages yet — say hello. 👋": "Még nincs üzenet — köszönj rá. 👋",
   "No messages yet.": "Még nincs üzenet.",
+  "No more invitations today": "Ma már nincs több meghívó",
   "No orphan matches a string the app still shows.": "Egyetlen árva elem sem felel meg az app által még megjelenített egyik szövegnek sem.",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "Nincs fotó a(z) {1} forrásból erre: „{2}”. Koppints a „Több” gombra másik forrás kipróbálásához, vagy módosítsd a fenti keresést.",
   "No recipe by that name": "Nincs ilyen nevű recept",
@@ -1392,6 +1393,7 @@
   "The hourglass: flip it to start, tap to lay it down": "A homokóra: fordítsd meg az indításhoz, koppints rá a lefektetéshez",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "A veletek összekapcsolt háztartások, valamint azok, akiket felkértetek, vagy akik felkértek titeket. Csak a háztartás neve látszik — soha senkinek az e-mail címe vagy telefonszáma.",
   "The invitation in": "A meghívás nyelve",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "A mai meghívókeret elfogyott. Holnap több szerencséd lesz!",
   "The kitchen dictionary (the app’s own server)": "A konyhai szótár (az app saját szervere)",
   "The languages were not published": "A nyelvek nem lettek közzétéve",
   "The languages will be published": "A nyelvek közzétételre kerülnek",

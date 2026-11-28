@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1795707178962,
- "count": 3160,
+ "count": 3162,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -844,6 +844,7 @@
   "No messages yet — say hello.": "还没有消息——打个招呼吧。",
   "No messages yet — say hello. 👋": "还没有消息——打个招呼吧。👋",
   "No messages yet.": "暂无消息。",
+  "No more invitations today": "今天没有更多邀请了",
   "No orphan matches a string the app still shows.": "没有孤立项与应用仍在显示的字符串匹配。",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "没有来自{1}的“{2}”相关照片。点击“查看更多”尝试其他来源，或修改上方的搜索内容。",
   "No recipe by that name": "没有这个名字的菜谱",
@@ -1504,6 +1505,7 @@
   "The hourglass: flip it to start, tap to lay it down": "沙漏：翻转开始，点一下放倒",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "与你关联的家庭，以及你邀请过或邀请你的家庭。只会显示家庭名称——不会显示任何人的邮箱或电话。",
   "The invitation in": "邀请使用的语言",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "今天的邀请名额已用完。明天祝你好运！",
   "The kitchen dictionary (the app’s own server)": "厨房词典（应用自带的服务器）",
   "The languages were not published": "语言未发布",
   "The languages will be published": "语言将被发布",

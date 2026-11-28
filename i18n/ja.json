@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1795707178962,
- "count": 3461,
+ "count": 3463,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -994,6 +994,7 @@
   "No messages yet — say hello.": "まだメッセージはありません。挨拶してみましょう。",
   "No messages yet — say hello. 👋": "まだメッセージはありません。挨拶してみましょう。👋",
   "No messages yet.": "まだメッセージはありません。",
+  "No more invitations today": "本日の招待はここまでです",
   "No orphan matches a string the app still shows.": "アプリがまだ表示している文字列に一致する孤立データはありません。",
   "No panel is light-on-light in dark mode (v{1})": "ダークモードで白飛びしているパネルはありません（v{1}）",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "{1}には「{2}」の写真が見つかりませんでした。別のソースを試すには「もっと見る」をタップするか、上の検索内容を編集してください。",
@@ -1737,6 +1738,7 @@
   "The hourglass: flip it to start, tap to lay it down": "砂時計：ひっくり返してスタート、タップで横に倒す",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "つながっている家族と、招待のやり取りをした相手。表示されるのは家族の名前だけで、メールや電話番号は表示されません。",
   "The invitation in": "招待の言語",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "本日の招待枠は終了しました。また明日挑戦してください！",
   "The keyboard focus ring actually paints ({1}c.{2})": "キーボードのフォーカスリングが実際に描画される（{1}c.{2}）",
   "The kitchen dictionary (the app’s own server)": "キッチン辞書（アプリ専用サーバー）",
   "The languages were not published": "言語が公開されませんでした",

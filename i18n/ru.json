@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1795707178962,
- "count": 3456,
+ "count": 3458,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -993,6 +993,7 @@
   "No messages yet — say hello.": "Пока нет сообщений — напишите первым.",
   "No messages yet — say hello. 👋": "Пока нет сообщений — напишите первым. 👋",
   "No messages yet.": "Сообщений пока нет.",
+  "No more invitations today": "На сегодня приглашений больше нет",
   "No orphan matches a string the app still shows.": "Ни одна «осиротевшая» строка не совпадает со строкой, которую приложение всё ещё показывает.",
   "No panel is light-on-light in dark mode (v{1})": "Ни одна панель не выглядит «светлым на светлом» в тёмной теме (v{1})",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "Нет фото от {1} по запросу «{2}». Нажмите «Ещё», чтобы попробовать другой источник, или измените запрос выше.",
@@ -1735,6 +1736,7 @@
   "The hourglass: flip it to start, tap to lay it down": "Песочные часы: переверните, чтобы начать, нажмите, чтобы положить",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "Семьи, связанные с вашей, а также те, кому вы отправили запрос или кто отправил его вам. Видно только название семьи — никогда не e-mail и не телефон.",
   "The invitation in": "Приглашение на",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "Квота приглашений на сегодня исчерпана. Завтра повезёт больше!",
   "The keyboard focus ring actually paints ({1}c.{2})": "Индикатор фокуса клавиатуры действительно отображается ({1}c.{2})",
   "The kitchen dictionary (the app’s own server)": "Кухонный словарь (собственный сервер приложения)",
   "The languages were not published": "Языки не были опубликованы",

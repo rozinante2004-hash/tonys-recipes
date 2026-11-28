@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1795707178962,
- "count": 3156,
+ "count": 3158,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -844,6 +844,7 @@
   "No messages yet — say hello.": "Aucun message pour l'instant — dites bonjour.",
   "No messages yet — say hello. 👋": "Aucun message pour l'instant — dites bonjour. 👋",
   "No messages yet.": "Aucun message pour l'instant.",
+  "No more invitations today": "Plus d’invitations aujourd’hui",
   "No orphan matches a string the app still shows.": "Aucun orphelin ne correspond à une chaîne encore affichée par l'app.",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "Aucune photo de {1} pour « {2} ». Appuyez sur « Voir plus » pour essayer une autre source, ou modifiez la recherche ci-dessus.",
   "No recipe by that name": "Aucune recette à ce nom",
@@ -1504,6 +1505,7 @@
   "The hourglass: flip it to start, tap to lay it down": "Le sablier : retournez-le pour commencer, touchez-le pour le coucher",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "Les foyers liés au tien, et ceux que tu as sollicités ou qui t'ont sollicité. Seul le nom du foyer est affiché — jamais un e-mail ou un numéro de téléphone.",
   "The invitation in": "L'invitation en",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "Le quota d’invitations du jour est épuisé. Retentez votre chance demain !",
   "The kitchen dictionary (the app’s own server)": "Le dictionnaire de cuisine (le serveur de l'app)",
   "The languages were not published": "Les langues n'ont pas été publiées",
   "The languages will be published": "Les langues vont être publiées",

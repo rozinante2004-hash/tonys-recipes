@@ -1,4 +1,8 @@
-// Tony's Recipes — Cloudflare Worker v109
+// Tony's Recipes — Cloudflare Worker v110
+// v110: FIVE INVITATION REQUESTS A DAY FROM ONE NETWORK ADDRESS (Tony, 28 Nov 2026: "I would like you to raise it to 5. I
+//   do not think that someone getting this message will indeed try the next day. It will be a lost opportunity."). Was
+//   three (INVITE_ASK_PER_IP); 30 a day in all and one per address a day stay. Refused, it reads as a decision, not a
+//   fault: "today’s invitation quota is exhausted — better luck tomorrow" (the app says it in its own words).
 // v109: A TIMER RINGS WHEN THE PHONE IS LOCKED OR IN ANOTHER APP (Tony, 25 Nov 2026: "Yes. Please send a notification
 //   when the time is up on an iPhone and whatever is needed for Android, so it makes a sound while the phone is locked or
 //   while in another app."). The same Web Push as the chats, sent LATER: `push-timer` { idToken, sub, key, inMs, title,
@@ -91,8 +95,9 @@
 // v97: "CLOSED BETA — ASK FOR AN INVITATION" (Tony, 29 Oct 2026, for a sent recipe's link opened by someone without an
 // account: "an "Closed Beta. Ask for an Invitation" button, asking for their email address, to be sent to Admin").
 // `invite-ask` (no sign-in): the address, as a note in 📊 Households → 💬 Feedback (and on to the reports repository,
-// without the address), and an owner alert. Bounded, having no sign-in to check: 3 a day from one network address, 30
-// a day in all; the same address again within a day is kept once.
+// without the address), and an owner alert. Bounded, having no sign-in to check: 5 a day from one network address (3
+// until v110 — Tony, 28 Nov 2026: "raise it to 5 … someone getting this message will [not] try the next day. It will be
+// a lost opportunity"), 30 a day in all; the same address again within a day is kept once.
 // v96: THE OWNER'S TOOLS WHEN THE DATABASE IS SLOW (Tony, 28 Oct 2026: "The notes could not be read: the server: METER:
 // could not check the owner's two-step setting (The operation was aborted due to timeout) — try again", and the same
 // after a reload). The Worker's read of config/security went unanswered for 8 seconds. Now: (1) a sign-in made WITH the
@@ -527,7 +532,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v109';
+const WORKER_VERSION = 'v110';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -3236,7 +3241,8 @@ async function feedbackSend(request, env, body) {
           str(n.log, 200000), str(n.version, 20), str(n.env, 20), str(n.device, 300), str(n.lang, 10), Date.now()).run();
   return jsonResp({ ok: true, id: (r && r.meta && r.meta.last_row_id) || null });
 }
-// v97 — "Closed beta — Ask for an invitation": see the heading.
+// v97 — "Closed beta — Ask for an invitation": see the heading. v110 — 5 a day from one network address (was 3).
+const INVITE_ASK_PER_IP = 5;
 async function inviteAsk(request, env, body) {
   if (!env.METER_DB) return jsonResp({ error: 'INVITE: not set up on this Worker (METER_DB).', needsConfig: true }, 503);
   const str = (v, max) => String(v == null ? '' : v).slice(0, max);
@@ -3247,7 +3253,7 @@ async function inviteAsk(request, env, body) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown', day = new Date().toISOString().slice(0, 10);
   const perIp = await ceilingCount(env, 'invite-ask:' + day + ':' + ip, 86400, 1);
   const all = await ceilingCount(env, 'invite-ask:' + day, 86400, 1);
-  if (perIp.used >= 3 || all.used >= 30) return jsonResp({ error: 'INVITE: too many requests today — try again tomorrow.', rateLimited: true }, 429);
+  if (perIp.used >= INVITE_ASK_PER_IP || all.used >= 30) return jsonResp({ error: 'INVITE: today’s invitation quota is exhausted — better luck tomorrow.', rateLimited: true }, 429);
   const db = await meterDb(env);
   await feedbackTable(db);
   const dup = await db.prepare("SELECT id FROM feedback WHERE email = ?1 AND uid = '' AND at > ?2").bind(email, Date.now() - 864e5).first();
@@ -4885,4 +4891,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v109 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v110 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

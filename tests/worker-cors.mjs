@@ -2269,9 +2269,13 @@ console.log('\nAsking for an invitation (v97):');
   expect('v97: something that is not an address is refused', a.status === 400, JSON.stringify(a));
   a = await ask({ email: 'x@example.com', project: 'someone-elses-app' }, '192.0.2.11');
   expect('v97: …so is a copy this server does not serve', a.status === 400, JSON.stringify(a));
-  await ask({ email: 'b@example.com' }, '192.0.2.12'); await ask({ email: 'c@example.com' }, '192.0.2.12'); await ask({ email: 'd@example.com' }, '192.0.2.12');
-  a = await ask({ email: 'e@example.com' }, '192.0.2.12');
-  expect('v97: three a day from one network address, then refused', a.status === 429 && a.d.rateLimited === true, JSON.stringify(a));
+  // v110 — five a day from one network address (was three; Tony: "raise it to 5")
+  for (const e of ['b', 'c', 'd', 'e', 'f']) { a = await ask({ email: e + '@example.com' }, '192.0.2.12');
+    expect('v110: request ' + e + ' from one network address is taken', a.status === 200 && !a.d.already, JSON.stringify(a)); }
+  a = await ask({ email: 'g@example.com' }, '192.0.2.12');
+  expect('v110: five a day from one network address, then refused — a quota, not a fault', a.status === 429 && a.d.rateLimited === true && /quota is exhausted/.test(a.d.error), JSON.stringify(a));
+  a = await ask({ email: 'h@example.com' }, '192.0.2.13');
+  expect('v110: …another network address is still taken', a.status === 200, JSON.stringify(a));
 }
 
 console.log('\nA tester asks for an invitation for someone else (v103):');

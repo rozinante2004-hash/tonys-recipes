@@ -26408,7 +26408,7 @@ window.SELF_TESTS = [
   // v40.22 — Tony, 28 Nov: "I clicked the link for the invitation while I was logged in. It allowed me to send an
   // invitation request … and proceeded to the next screen … I'm not sure this is the exacted flow". WhatsApp opens the
   // link in its own browser, where nobody is signed in.
-  { id:'invite_me_asks_first', group:'Features', name:'📲 The invitation link at the end of a shared recipe asks first — ✉️ Ask for an invitation, or I already have it — and the request ends on a closing screen (on the sign-in screen itself when it shows), with no first-visit welcome or sign-in card after it (v40.22–v40.26)',
+  { id:'invite_me_asks_first', group:'Features', name:'📲 The invitation link at the end of a shared recipe asks first — ✉️ Ask for an invitation, or I already have it — and the request ends on a closing screen (on the sign-in screen itself when it shows), with no first-visit welcome or sign-in card after it; today’s quota given is said as a decision, with OK only (v40.22–v40.30)',
     test: async()=>{
       var real={ confirm:window.askConfirm, signed:window.fbSignedInUser, ask:window.giftAskInvitation, toast:window.toast, visit:window._inviteMeVisit,
         run:_selfTestRunning, wiz:window._setupWizTest, settled:window._fbAuthSettled };
@@ -26481,6 +26481,32 @@ window.SELF_TESTS = [
         window.fetch=async function(){ throw new Error('offline'); };
         try { var r3=await giftAskInvitation(); } finally { window.fetch=realFetch; }
         if(r3!==false || document.getElementById('inviteDone') || !asked.some(function(o){ return o.title==='Not sent'; })) throw new Error('a refused request: '+r3);
+        // v40.30 — the server's own words without its "INVITE:" label, and nothing to choose: OK only
+        asked=[];
+        window.fetch=async function(){ return { ok:false, status:503, json:async function(){ return { error:'INVITE: the owner’s address is not set up on the server.' }; } }; };
+        try { await giftAskInvitation(); } finally { window.fetch=realFetch; }
+        var ns=asked.filter(function(o){ return o.title==='Not sent'; })[0];
+        if(!ns || /INVITE:/.test(ns.message) || !/not set up on the server/.test(ns.message) || ns.okOnly!==true) throw new Error('"Not sent" with the server\u2019s words: '+JSON.stringify(ns));
+        // v40.30 — today's quota given (Tony: "invitation quota for today is exhausted. Better luck tomorrow … not … a
+        // technical limitation but rather one stemming from a decision"): 🍀, the quota's words, OK only, sent once
+        var quotaCalls=0, fakeAsk=window.askConfirm; window.askConfirm=real.confirm;
+        window.fetch=async function(){ quotaCalls++; return { ok:false, status:429, json:async function(){ return { error:'INVITE: too many requests today.', rateLimited:true }; } }; };
+        try {
+          var pq=giftAskInvitation();
+          for(var q0=0; q0<40 && !document.querySelector('#askOverlay #askInput'); q0++) await new Promise(function(r){ setTimeout(r, 25); });
+          var qbox=document.querySelector('#askOverlay #askInput'); if(!qbox) throw new Error('no address window');
+          qbox.value='quota@example.com'; document.querySelector('#askOverlay #askOk').click();
+          var qt=null;
+          for(var q1=0; q1<80; q1++){ qt=document.querySelector('#askOverlay .ask-title'); if(qt && /No more invitations today/.test(qt.textContent)) break; await new Promise(function(r){ setTimeout(r, 25); }); }
+          var qov=document.getElementById('askOverlay'), qtext=qov ? qov.textContent : '';
+          if(!qt || !/No more invitations today/.test(qt.textContent)) throw new Error('today\u2019s quota: no "No more invitations today" ('+qtext.slice(0, 160)+')');
+          if(!/quota for today is exhausted/.test(qtext) || !/Better luck tomorrow/.test(qtext) || /INVITE:|too many|server|Try again/.test(qtext))
+            throw new Error('today\u2019s quota in other words: '+qtext.slice(0, 200));
+          if(qov.querySelector('#askCancel') || !qov.querySelector('#askOk') || document.getElementById('inviteDone')) throw new Error('today\u2019s quota: not OK alone, or the sending card stayed');
+          qov.querySelector('#askOk').click();
+          var rq=await pq;
+          if(rq!==false || quotaCalls!==1 || document.getElementById('askOverlay')) throw new Error('today\u2019s quota: '+rq+', '+quotaCalls+' request(s)');
+        } finally { window.fetch=realFetch; window.askConfirm=fakeAsk; }
         // v40.28 — Tony: "I did not get any error message though that the address is invalid. This needs to change." The
         // address is checked in the window, which stays open with the words under the box; spaces (the iPhone's word
         // suggestions add one) and capitals are taken out; the box asks for the phone's e-mail keyboard, no corrections

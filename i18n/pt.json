@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1795707178962,
- "count": 2923,
+ "count": 2925,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -779,6 +779,7 @@
   "No messages yet — say hello.": "Ainda não há mensagens — diz olá.",
   "No messages yet — say hello. 👋": "Ainda não há mensagens — diz olá. 👋",
   "No messages yet.": "Ainda não há mensagens.",
+  "No more invitations today": "Não há mais convites hoje",
   "No orphan matches a string the app still shows.": "Nenhum item órfão corresponde a um texto que a app ainda mostra.",
   "No photos from {1} for “{2}”. Tap “See more” to try another source, or edit the search above.": "Sem fotos de {1} para “{2}”. Toca em “Ver mais” para tentar outra fonte, ou edita a pesquisa acima.",
   "No recipe by that name": "Nenhuma receita com esse nome",
@@ -1388,6 +1389,7 @@
   "The hourglass: flip it to start, tap to lay it down": "A ampulheta: vire-a para começar, toque para a deitar",
   "The households linked with yours, and those you asked or that asked you. Only your household’s name is shown — never anyone’s e-mail or phone.": "As casas ligadas à sua, e aquelas que pediu ou que lhe pediram. Só é mostrado o nome da casa — nunca o e-mail ou telefone de ninguém.",
   "The invitation in": "O convite em",
+  "The invitation quota for today is exhausted. Better luck tomorrow!": "A cota de convites de hoje acabou. Mais sorte amanhã!",
   "The kitchen dictionary (the app’s own server)": "O dicionário da cozinha (o próprio servidor do app)",
   "The languages were not published": "Os idiomas não foram publicados",
   "The languages will be published": "Os idiomas serão publicados",
