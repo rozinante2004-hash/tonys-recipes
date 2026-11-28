@@ -70,7 +70,10 @@ where.
   on Tony's yes — take the step panel out first or leave it (test copy only). v40.28 — the panel found it: the
   address failed the check (the iPhone's suggestions add a space) and the message went to a toast BEHIND the sign-in
   screen (toast 999 < 9999); now spaces are taken out, a wrong address keeps the window open with the words under the
-  box, the box asks for the e-mail keyboard, and toasts sit above the sign-in screen (10500). The test copy
+  box, the box asks for the e-mail keyboard, and toasts sit above the sign-in screen (10500). v40.29 — the step panel
+  off the screen (only with ?invite-debug on the test copy; the steps stay in the log); a link is reused by what it
+  carries (giftSig), not the recipe's time, with a 0.7 s look; taken back = forgotten; the time each step takes is
+  logged. Release (v40.21–v40.29) on Tony's yes. The test copy
   (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an

@@ -26199,10 +26199,29 @@ window.SELF_TESTS = [
         await doWhatsApp(rid);
         var text2=decodeURIComponent((opened[0]||'').replace(/^https:\/\/wa\.me\/\?text=/,''));
         if(made.length!==1 || text2.indexOf(giftShareUrl('Gift1abcdefghijklmnopqrstu'))<0) throw new Error('shared again, a second copy was made: '+made.length);
-        // changed since: a new link
-        r.updatedAt=Date.now()+1000; opened=[];
+        // v40.29 — a favourite ticked (its time changes, not what is sent): the same link, at once
+        r.fav=!r.fav; r.updatedAt=Date.now()+1000; opened=[];
+        await doWhatsApp(rid);
+        if(made.length!==1) throw new Error('a favourite ticked made a new link');
+        // changed since (what is sent): a new link
+        r.steps=['Cook.', 'Serve hot.']; r.updatedAt=Date.now()+2000; opened=[];
         await doWhatsApp(rid);
         if(made.length!==2) throw new Error('a changed recipe reused the old link');
+        // taken back: never used again
+        var lastId='Gift2abcdefghijklmnopqrstu';
+        giftReuseForget(lastId); opened=[];
+        await doWhatsApp(rid);
+        if(made.length!==3) throw new Error('a link taken back was used again');
+        // gone from the server (taken back on another device): the quick look finds it, and a new link is made
+        delete docs['recipeGifts/Gift3abcdefghijklmnopqrstu']; opened=[];
+        await doWhatsApp(rid);
+        if(made.length!==4) throw new Error('a link gone from the server was used again');
+        // a slow server: the look gives up after 0.7 s and the link is used
+        var slowDb=window._fbDb; window._fbDb={ collection:function(){ return { doc:function(){ return { get:function(){ return new Promise(function(){}); } }; } }; } };
+        var tq=Date.now(); opened=[];
+        await doWhatsApp(rid);
+        window._fbDb=slowDb;
+        if(made.length!==4 || Date.now()-tq>2500) throw new Error('a slow server held the link up: '+(Date.now()-tq)+' ms, '+made.length+' made');
         // open to everyone: the line leads to the app itself
         window._pitchOpenForTest=true;
         var line=await appPitchLine(true);

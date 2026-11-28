@@ -3245,6 +3245,11 @@ autocapitalize="off" autocorrect="off" spellcheck="false"`. `giftAskInvitation` 
 (`inviteEmailClean`: spaces, direction marks and capitals out — the iPhone's suggestions add a space) and checks it
 (`inviteEmailOk`) in the window. The toast (`.toast`) is at z-index 10500, above the sign-in screen (9999) — at 999 every
 message on the sign-in screen stayed behind it.
+**(v40.29)** `giftForShare` reuses a link (same recipe key, within 7 days, more than 150 days left) when `giftSig(r)` —
+a djb2 sum of `JSON.stringify(giftPayload(r))` and the photo's size — matches, after a look at the server raced against
+0.7 s (a slow answer = still there); `giftDelete` calls `giftReuseForget(id)`. `giftSend` notes how long the photo, the
+small copy and the server took (`made.took`, in the log). The invitation step panel shows only with `?invite-debug` on
+the test copy.
 **Grid** (`#recipeGrid`): a `list` or `grid` view (`setView`). The choice is remembered in
 `tonys_view_mode`; desktop defaults to `list`, **phones default to `grid`** so the layout
 resembles the desktop cube grid. Cards show photo or emoji tile, a category **pill badge**

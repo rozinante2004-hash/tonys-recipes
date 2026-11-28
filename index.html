@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.28 -->
+<!-- Tony's Recipes Collection v40.29 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8141,8 +8141,9 @@ var INVITE_ME_KEY = 'mkn_invite_me';
 // the server sets aside a second request from the same address within a day, so nothing arriving says nothing). A
 // screenshot of these lines says where it stops. Nothing of it reaches the family's or the community's copy.
 var _inviteTrace = [], _inviteT0 = Date.now();
+// v40.29 — Tony: "You can Remove the black area now": on the screen only with ?invite-debug in the address (test copy)
 function inviteTraceOn() {
-  try { return APP_CONFIG.environment === 'test' && (!!window._inviteMeVisit || /[?&]invite-debug\b/.test(location.search)) && !window._selfTestRunning; } catch(e) { return false; }
+  try { return APP_CONFIG.environment === 'test' && /[?&]invite-debug\b/.test(location.search) && !window._selfTestRunning; } catch(e) { return false; }
 }
 function inviteTrace(step) {
   var line = ((Date.now() - _inviteT0) / 1000).toFixed(1) + 's ' + String(step).slice(0, 140);
@@ -8232,13 +8233,15 @@ function giftPhotoOnce(r) {
 }
 window.giftPhotoOnce = giftPhotoOnce;
 async function giftSend(r, o) {
-  var db = hhDb(), me = _household;
+  var db = hhDb(), me = _household, tS = Date.now(), took = [];
   var id = giftNewId(), photo = await giftPhotoOnce(r);
+  took.push('photo ' + ((Date.now() - tS) / 1000).toFixed(1) + ' s');
   var recipe = giftPayload(r);
   if (JSON.stringify(recipe).length > 700000) throw new Error('This recipe is too long to send.');
   // v40.21 — a link keeps 6 months, and its photo travels with a small copy for the link's preview card (WhatsApp
   // shows a picture only when it is small)
   var keep = giftKeepsMs(o.via), thumb = (photo && o.via !== 'app') ? await giftThumbOf(photo) : '', g = null, exp = null;
+  var tW = Date.now(); took.push('small copy ' + ((tW - tS) / 1000).toFixed(1) + ' s');
   var attempt = async function(keepMs, withThumb) {
     exp = firebase.firestore.Timestamp.fromMillis(Date.now() + keepMs);
     g = { from: me.hid, fromName: me.name || '', fromCode: me.code || '', to: o.to || '', toCode: o.toCode || '',
@@ -8260,9 +8263,10 @@ async function giftSend(r, o) {
     syncLog('error', 'A sent recipe was refused for 6 months — sent for 4 weeks instead', { why: (e && e.message) || String(e) });
     await attempt(GIFT_MS, false);
   }
-  syncLog('save', 'Sent a recipe', { name: g.name, via: o.via });
+  took.push('saved on the server ' + ((Date.now() - tW) / 1000).toFixed(1) + ' s');
+  syncLog('save', 'Sent a recipe', { name: g.name, via: o.via, took: took.join(', ') });
   if (typeof insightCount === 'function') insightCount('recipe-sent');
-  return { id: id, url: giftUrl(id), page: giftShareUrl(id), name: g.name, until: exp.toMillis() };
+  return { id: id, url: giftUrl(id), page: giftShareUrl(id), name: g.name, until: exp.toMillis(), took: took.join(', ') };
 }
 // v40.21 — the preview card's picture: the photo made small (at most ~190 KB; WhatsApp leaves out a large one). A photo
 // that is a web address has none — the page sends that address itself.
@@ -8293,18 +8297,40 @@ function giftCanSend() {
   return !!(typeof _household !== 'undefined' && _household && _household.hid && window._fbUser && typeof hhDb === 'function' && hhDb()
     && APP_CONFIG.dataLayout === 'households');
 }
+// v40.29 — what a link carries, in short: the same recipe again (a favourite ticked, a meal cooked, diets tagged change
+// its time, not what is sent) reuses its link (Tony, 28 Nov: "creating the link again takes a long time")
+function giftSig(r) {
+  var str = JSON.stringify(giftPayload(r)) + '|' + String((r && r.photo) || '').length + '|' + (r && r._ph ? 1 : 0), h = 5381;
+  for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + '.' + str.length.toString(36);
+}
+// A link taken back is never reused (on this device; the quick look below catches one taken back on another)
+function giftReuseForget(id) {
+  if (typeof _household === 'undefined' || !_household || !_household.hid) return;
+  var all = {}; try { all = JSON.parse(localStorage.getItem(GIFT_REUSE_KEY + _household.hid) || '{}') || {}; } catch(e) { return; }
+  var changed = false;
+  Object.keys(all).forEach(function(k){ if (all[k] && all[k].id === id) { delete all[k]; changed = true; } });
+  if (changed) try { localStorage.setItem(GIFT_REUSE_KEY + _household.hid, JSON.stringify(all)); } catch(e) {}
+}
+window.giftSig = giftSig; window.giftReuseForget = giftReuseForget;
 async function giftForShare(r, key, via) {
-  var all = {}, k = String(key), hid = _household.hid, now = Date.now(), upd = +(r && r.updatedAt) || 0;
+  var all = {}, k = String(key), hid = _household.hid, now = Date.now(), sig = giftSig(r);
   try { all = JSON.parse(localStorage.getItem(GIFT_REUSE_KEY + hid) || '{}') || {}; } catch(e) { all = {}; }
   var was = all[k];
-  if (was && was.id && now - (was.at || 0) < 7 * 864e5 && upd <= (was.at || 0) && (was.until || 0) - now > 150 * 864e5) {
+  if (was && was.id && was.sig === sig && now - (was.at || 0) < 7 * 864e5 && (was.until || 0) - now > 150 * 864e5) {
+    // a quick look that it is still there (taken back on another device): at most 0.7 s — a slow answer is no answer
+    var gone = false;
     try {
-      var s = await hhDb().collection('recipeGifts').doc(was.id).get();
-      if (s.exists) return { id: was.id, url: giftUrl(was.id), page: giftShareUrl(was.id), name: (s.data() || {}).name || r.name, until: was.until, again: true };
-    } catch(e) {}
+      gone = await Promise.race([
+        hhDb().collection('recipeGifts').doc(was.id).get().then(function(s){ return !s.exists; }, function(){ return false; }),
+        wait(700).then(function(){ return false; })]);
+    } catch(e) { gone = false; }
+    if (!gone) { syncLog('system', 'A recipe’s link used again (unchanged, sent within the week)', { name: r.name }); return { id: was.id, url: giftUrl(was.id), page: giftShareUrl(was.id), name: r.name, until: was.until, again: true }; }
   }
+  var t0 = Date.now();
   var made = await giftSend(r, { via: via || 'whatsapp' });
-  all[k] = { id: made.id, at: now, until: made.until };
+  syncLog('system', 'A recipe’s link made in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s', { name: r.name, steps: made.took || '' });
+  all[k] = { id: made.id, at: now, until: made.until, sig: sig };
   Object.keys(all).forEach(function(x){ if (now - ((all[x] && all[x].at) || 0) > 7 * 864e5) delete all[x]; });
   try { localStorage.setItem(GIFT_REUSE_KEY + hid, JSON.stringify(all)); } catch(e) {}
   return made;
@@ -9115,6 +9141,7 @@ async function giftResend(list) {
   return again;
 }
 async function giftDelete(g) {
+  giftReuseForget(g.id);   // v40.29 — never shared again
   var b = hhDb().batch();
   b.delete(hhDb().collection('recipeGifts').doc(g.id));
   if (g.d && g.d.photo) b.delete(hhDb().collection('recipeGiftPhotos').doc(g.id));
@@ -12075,7 +12102,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.28';
+var APP_VERSION = 'v40.29';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -15964,7 +15991,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.28</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.29</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16052,7 +16079,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.28</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.29</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
