@@ -8875,13 +8875,15 @@ function inviteDoneScreen(em, have, already) {
     + (sendingNow
       ? '<div class="ask-icon"><span class="ai-spinner" aria-hidden="true" style="width:34px;height:34px;border-width:4px;"></span></div>'
         + '<div class="ask-title" id="idTitle" aria-live="polite">Sending your request…</div>'
-        + '<div class="ask-body" dir="auto">It takes a few seconds.</div>'
+        // v40.34 — translated here: the page's translator leaves dir="auto" alone (a recipe's own words), so these lines
+        // stayed English in every language (seen in Hebrew, 28 Nov)
+        + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk('It takes a few seconds.')) + '</div>'
         + '</div>'
       : '')
     + (sendingNow ? '' : (have
       ? '<div class="ask-icon">\u{1F4F2}</div>'
         + '<div class="ask-title" id="idTitle">You already have My Kitchen Notes 🙂</div>'
-        + '<div class="ask-body" dir="auto">Open it the way you always do — you are not signed in on this page.</div>'
+        + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk('Open it the way you always do — you are not signed in on this page.')) + '</div>'
       : '<div class="ask-icon">✉️</div>'
         + '<div class="ask-title" id="idTitle">Request sent</div>'
         + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk(already   // v40.27 — asked again within a day
@@ -8890,7 +8892,7 @@ function inviteDoneScreen(em, have, already) {
     // v40.34 — not "You can close this page now.": a phone's browser opened from WhatsApp has nothing to close it with
     // (Tony, 28 Nov, with a screenshot: "the line is problematic, as there is no "close" option"). It still says the
     // person is done, without asking for what the browser cannot do.
-    + '<div class="ask-body" dir="auto" style="margin-top:8px;">That’s all — there is nothing more to do here.</div>'
+    + '<div class="ask-body" dir="auto" style="margin-top:8px;" data-no-i18n>' + escH(i18nAsk('That’s all — there is nothing more to do here.')) + '</div>'
     + '<div class="ask-actions">'
     + '<button type="button" class="ask-btn ghost" id="idSignIn">' + (have ? 'Sign in on this page' : 'I already have an account — sign in') + '</button>'
     + (have ? '<button type="button" class="ask-btn ghost" id="idAsk">✉️ Ask for an invitation</button>' : '')

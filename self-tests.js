@@ -26533,6 +26533,18 @@ window.SELF_TESTS = [
         // and any message on the sign-in screen is seen: the toast above it (it was under it, 999 against 9999)
         var tz=+getComputedStyle(document.getElementById('toast')).zIndex, lz=+getComputedStyle(document.getElementById('loginScreen')).zIndex;
         if(!(tz>lz)) throw new Error('a message stays behind the sign-in screen: toast '+tz+', sign-in '+lz);
+        // v40.34 — every line of the closing screens goes through the translator in code: the page's own leaves dir="auto"
+        // alone (a recipe's words), so "Open it the way you always do…" and the last line stayed English on a Hebrew phone
+        var realI18nAsk=window.i18nAsk, lines=[];
+        try {
+          window.i18nAsk=function(s){ return '«'+s+'»'; };
+          [true, 'sending', false].forEach(function(kind){
+            var sc=inviteDoneScreen('x@example.com', kind);
+            [].forEach.call(sc.querySelectorAll('.ask-body'), function(e){ lines.push(e.textContent); });
+            inviteDoneGone(sc);
+          });
+        } finally { window.i18nAsk=realI18nAsk; }
+        if(lines.length<5 || lines.some(function(t){ return !/^«[\s\S]*»$/.test(t); })) throw new Error('a closing screen line not translated in code: '+JSON.stringify(lines));
         // where it shows: without the sign-in screen, a layer over the page; with it, on the sign-in screen itself in place
         // of its card (v40.26 — a layer over the sign-in screen never showed on Tony's iPhone in WhatsApp's browser)
         var lsT=document.getElementById('loginScreen'), lsWasT=lsT ? lsT.style.display : '';
