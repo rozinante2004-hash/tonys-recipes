@@ -13,7 +13,8 @@
  *   nothing of the app (no script file, no service worker, nothing stored, no cookie);
  *   nothing asked of any other site, nothing the page's own policy refused, no error;
  *   the whole clip on the screen without scrolling, no sideways scroll;
- *   readable (axe: serious or critical fails, colour contrast included).
+ *   readable (axe: serious or critical fails, colour contrast included);
+ *   under the clip, a link to it in the other language, in that language's words, on the screen — and it works (v40.33).
  * Where the browser can play H.264 (not every test browser can) the clip must really start.
  */
 const fs = require('fs'), path = require('path');
@@ -71,6 +72,8 @@ const SIZES = [[390, 844], [360, 640], [1280, 800]];
         sub: document.getElementById('sub').textContent, tag: document.getElementById('tag').textContent, by: document.getElementById('by').textContent,
         box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: de.clientWidth, vh: window.innerHeight, sideways: de.scrollWidth - de.clientWidth,
         byBottom: Math.round(document.getElementById('by').getBoundingClientRect().bottom),
+        other: (function () { const a = document.getElementById('otherLang'), r = a && a.getBoundingClientRect();
+          return a ? { href: a.getAttribute('href'), lang: a.lang, dir: a.dir, text: a.textContent, top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) } : null; })(),
         scriptFiles: Array.from(document.scripts).filter(x => x.src).length, sw: sw, stored: localStorage.length + sessionStorage.length, cookie: document.cookie,
         h264: v.canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"') };
     });
@@ -85,6 +88,10 @@ const SIZES = [[390, 844], [360, 640], [1280, 800]];
     expect(where, 'the clip inside the screen', s.box[0] >= 0 && s.box[2] <= s.vw && s.box[1] >= 0 && s.box[3] <= s.vh && (s.box[2] - s.box[0]) >= 240, s.box.join(',') + ' in ' + s.vw + 'x' + s.vh);
     expect(where, 'square', Math.abs((s.box[2] - s.box[0]) - (s.box[3] - s.box[1])) <= 1, s.box.join(','));
     expect(where, 'no sideways scroll', s.sideways <= 0, s.sideways + ' px');
+    // v40.33 — Tony: "add, below the clip, an option to open it on the other language"
+    const want = L.lang === 'he' ? { href: 'clip.html', lang: 'en', dir: 'ltr', text: '▶ Watch in English' } : { href: 'clip.html?lang=he', lang: 'he', dir: 'rtl', text: '▶ צפו בעברית' };
+    expect(where, 'the other language under the clip', s.other && s.other.href === want.href && s.other.lang === want.lang && s.other.dir === want.dir && s.other.text === want.text, JSON.stringify(s.other));
+    expect(where, '…right under it, on the screen, big enough to tap', s.other && s.other.top >= s.box[3] && s.other.top - s.box[3] <= 24 && s.other.bottom <= s.vh && s.other.bottom - s.other.top >= 28 && s.other.w >= 100, JSON.stringify(s.other) + ' clip ' + s.box.join(','));
     expect(where, 'nothing of the app', s.scriptFiles === 0 && s.sw === 0 && s.stored === 0 && s.cookie === '', JSON.stringify([s.scriptFiles, s.sw, s.stored, s.cookie]));
     expect(where, 'nothing asked of another site', foreign.length === 0, foreign.join(', '));
     expect(where, 'nothing missing', failed.length === 0, failed.join(', '));
@@ -108,6 +115,14 @@ const SIZES = [[390, 844], [360, 640], [1280, 800]];
       expect(where, 'the clip starts', t === 'ok', t); played++;
     } else if (!s.h264) cannot++;
     expect(where, 'no error on the page', errors.length === 0, errors.join(' | '));
+    // and it works: a tap opens the clip in the other language
+    if (L.sub && w === 390 && scheme === 'light') {
+      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('#otherLang')]);
+      const t = await page.evaluate(() => ({ src: document.getElementById('clip').getAttribute('src'), lang: document.documentElement.lang,
+        back: document.getElementById('otherLang').getAttribute('href') }));
+      const other = L.lang === 'he' ? 'en' : 'he';
+      expect(where, 'a tap on it plays the ' + other + ' clip', t.src === 'media/my-kitchen-notes-clip-' + other + '.mp4' && t.lang === other && t.back === (other === 'he' ? 'clip.html' : 'clip.html?lang=he'), JSON.stringify(t));
+    }
     await ctx.close();
   }
   await browser.close();

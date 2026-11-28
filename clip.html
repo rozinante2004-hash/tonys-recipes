@@ -6,7 +6,9 @@
 <!-- The one-minute clip for someone who does not have the app (v39.73) — a tester's invitation links here.
      Tony, 13 Nov 2026: "if installing the app is mandatory for the clip to be viewable, then it cannot be used as a
      marketing tool". So: a plain page. No app code, no sign-in, nothing stored, nothing loaded from anywhere else.
-     English by default; ?lang=he plays the Hebrew clip (the invitation's language chooses the link). -->
+     English by default; ?lang=he plays the Hebrew clip (the invitation's language chooses the link).
+     v40.33 — under the clip, a link to it in the other language (Tony: "add, below the clip, an option to open it on
+     the other language"). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>My Kitchen Notes — the app in one minute</title>
@@ -28,7 +30,12 @@
   header img { width: 56px; height: 56px; border-radius: 13px; flex: none; }
   h1 { margin: 0; font-family: 'Playfair Display', 'Frank Ruhl Libre', Georgia, serif; font-size: 26px; line-height: 1.1; color: var(--heading); }
   #sub { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
-  video { display: block; width: min(100%, calc(100vh - 220px)); min-width: 240px; aspect-ratio: 1 / 1; height: auto; margin: 0 auto; background: #000; border-radius: 12px; }
+  video { display: block; width: min(100%, calc(100vh - 256px)); min-width: 240px; aspect-ratio: 1 / 1; height: auto; margin: 0 auto; background: #000; border-radius: 12px; }
+  /* v40.33 — the clip in the other language, right under it (Tony: "add, below the clip, an option to open it on the
+     other language"); in that language's own words, so its reader knows it at a glance */
+  #other { margin: -4px 0 0; text-align: center; font-size: 15px; }
+  #other a { color: var(--accent); font-weight: 600; text-decoration: none; display: inline-block; padding: 6px 10px; }
+  #other a:hover, #other a:focus-visible { text-decoration: underline; }
   #tag { margin: 0; text-align: center; font-size: 17px; }
   #by { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
 </style>
@@ -41,6 +48,7 @@
   </header>
   <video id="clip" controls playsinline preload="none"></video>
   <noscript><p><a href="media/my-kitchen-notes-clip-en.mp4">Play the clip</a></p></noscript>
+  <p id="other"><a id="otherLang" href="clip.html?lang=he" lang="he" dir="rtl">▶ צפו בעברית</a></p>
   <p id="tag">All your recipes. One place. For good.</p>
   <p id="by">By invitation only. For now</p>
 </main>
@@ -53,6 +61,9 @@
   var he = /[?&]lang=he(&|$)/.test(location.search), d = document, v = d.getElementById('clip'), c = CLIPS[he ? 'he' : 'en'];
   v.poster = c[1]; v.src = c[0];
   if (!he) return;
+  // the link under the clip: back to the English one
+  var o = d.getElementById('otherLang');
+  o.href = 'clip.html'; o.lang = 'en'; o.dir = 'ltr'; o.textContent = '▶ Watch in English';
   d.documentElement.lang = 'he'; d.documentElement.dir = 'rtl';
   d.getElementById('sub').textContent = 'האפליקציה בדקה אחת';
   d.getElementById('tag').textContent = 'כל המתכונים שלכם. במקום אחד. לתמיד.';

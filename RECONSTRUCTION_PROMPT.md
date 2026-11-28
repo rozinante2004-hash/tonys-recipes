@@ -3259,6 +3259,8 @@ fault, with OK only (`askConfirm({ okOnly: true })`: no Cancel button). "Not sen
 first-visit welcome). The clip follows the READER's phone, not the page (which follows the sender's `?l=`):
 `phoneLang(request)` = the first language in `Accept-Language` (`iw` = Hebrew; none = English); `?lang=he` when it is
 Hebrew, English otherwise. The page answers `Vary: Accept-Language`.
+**(v40.33)** `clip.html` has, right under the video, a link to the clip in the other language, in that language's own
+words: "▶ צפו בעברית" → `clip.html?lang=he` on the English page, "▶ Watch in English" → `clip.html` on the Hebrew one.
 **Grid** (`#recipeGrid`): a `list` or `grid` view (`setView`). The choice is remembered in
 `tonys_view_mode`; desktop defaults to `list`, **phones default to `grid`** so the layout
 resembles the desktop cube grid. Cards show photo or emoji tile, a category **pill badge**
