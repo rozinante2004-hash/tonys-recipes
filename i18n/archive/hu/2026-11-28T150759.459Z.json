@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1795878438075,
- "count": 2928,
+ "count": 2927,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1275,7 +1275,6 @@
   "Sync failed — changes saved locally": "Sikertelen szinkronizálás — a módosítások helyben mentve",
   "Sync status": "Szinkronizálás állapota",
   "Syncing to your other devices…": "Szinkronizálás a többi eszközödre…",
-  "TEST · {1} · invitation steps {2}": "TEST · {1} · meghívó lépései {2}",
   "Tabitha the turkey": "Tabitha, a pulyka",
   "Tag them": "Jelöld meg őket",
   "Tagged {1}/{2}": "{1}/{2} megcímkézve",

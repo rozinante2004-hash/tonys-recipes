@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1795878438075,
- "count": 3453,
+ "count": 3452,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -1600,7 +1600,6 @@
   "Synced chats are a real third source, end to end ({1}f.{2})": "同期済みのチャットはエンドツーエンドで機能する第3のソースです（{1}f.{2}）",
   "Syncing to your other devices…": "他のデバイスと同期中…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "TEST · {1} · 招待の手順 {2}",
   "Tabitha the turkey": "七面鳥のタビサ",
   "Tag them": "タグ付けする",
   "Tagged {1}/{2}": "{1}/{2}件タグ付け済み",

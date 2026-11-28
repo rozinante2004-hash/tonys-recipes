@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1795878438075,
- "count": 3152,
+ "count": 3151,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -1378,7 +1378,6 @@
   "Sync status": "同步状态",
   "Syncing to your other devices…": "正在同步到你的其他设备…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "TEST · {1} · 邀请步骤 {2}",
   "Tabitha the turkey": "火鸡塔比莎",
   "Tag them": "给它们打标签",
   "Tagged {1}/{2}": "已标记 {1}/{2}",

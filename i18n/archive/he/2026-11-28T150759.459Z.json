@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1795878438075,
- "count": 3576,
+ "count": 3575,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1652,7 +1652,6 @@
   "Synced chats are a real third source, end to end ({1}f.{2})": "צ'אטים מסונכרנים הם מקור שלישי אמיתי, מקצה לקצה ({1}f.{2})",
   "Syncing to your other devices…": "מסנכרן עם המכשירים האחרים שלכם…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "TEST · {1} · שלבי ההזמנה {2}",
   "TRUNCATED: the answer hit the {1}-token ceiling before it finished.": "נקטע: התשובה הגיעה לתקרת {1} טוקנים לפני שהסתיימה.",
   "Tabitha the turkey": "טביתה, תרנגול ההודו",
   "Tag them": "לתייג אותם",

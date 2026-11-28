@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1795878438075,
- "count": 3147,
+ "count": 3146,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1378,7 +1378,6 @@
   "Sync status": "Estado de sincronización",
   "Syncing to your other devices…": "Sincronizando con tus otros dispositivos…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "PRUEBA · {1} · pasos de invitación {2}",
   "Tabitha the turkey": "Tabitha, el pavo",
   "Tag them": "Etiquétalas",
   "Tagged {1}/{2}": "Etiquetadas {1}/{2}",

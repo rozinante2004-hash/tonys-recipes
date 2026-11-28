@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1795878438075,
- "count": 2915,
+ "count": 2914,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1271,7 +1271,6 @@
   "Sync failed — changes saved locally": "Falha na sincronização — alterações salvas localmente",
   "Sync status": "Status da sincronização",
   "Syncing to your other devices…": "A sincronizar com os teus outros dispositivos…",
-  "TEST · {1} · invitation steps {2}": "TESTE · {1} · passos do convite {2}",
   "Tabitha the turkey": "Tabitha, a perua",
   "Tag them": "Etiquetar",
   "Tagged {1}/{2}": "{1}/{2} marcadas",

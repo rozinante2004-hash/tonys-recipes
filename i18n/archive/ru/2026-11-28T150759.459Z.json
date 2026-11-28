@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1795878438075,
- "count": 3448,
+ "count": 3447,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -1598,7 +1598,6 @@
   "Synced chats are a real third source, end to end ({1}f.{2})": "Синхронизированные чаты — настоящий третий источник, от начала до конца ({1}f.{2})",
   "Syncing to your other devices…": "Синхронизируем с другими устройствами…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "ТЕСТ · {1} · шаги приглашения {2}",
   "Tabitha the turkey": "Индюшка Табита",
   "Tag them": "Отметить их",
   "Tagged {1}/{2}": "Помечено: {1}/{2}",

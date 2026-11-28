@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1795878438075,
- "count": 3148,
+ "count": 3147,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -1378,7 +1378,6 @@
   "Sync status": "État de la synchronisation",
   "Syncing to your other devices…": "Synchronisation avec vos autres appareils…",
   "T": "T",
-  "TEST · {1} · invitation steps {2}": "TEST · {1} · étapes d'invitation {2}",
   "Tabitha the turkey": "Tabitha la dinde",
   "Tag them": "Étiquetez-les",
   "Tagged {1}/{2}": "{1}/{2} taguées",
