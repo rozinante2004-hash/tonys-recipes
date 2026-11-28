@@ -76,7 +76,8 @@ where.
   logged. v40.30 + Worker v110 — 5 invitation requests a day from one connection (was 3; 30 in all), and once they are
   given the app says so as its own decision: 🍀 No more invitations today, "The invitation quota for today is
   exhausted. Better luck tomorrow!", OK only (askConfirm `okOnly`). The Worker went live for every copy with the push
-  to test (Tony asked for it). Release (v40.21–v40.30) on Tony's yes. The test copy
+  to test (Tony asked for it). v40.31 — the shared recipe page's "What is My Kitchen Notes?" plays the one-minute clip
+  (clip.html, Hebrew on a Hebrew page), not the app's address. Release (v40.21–v40.31) on Tony's yes. The test copy
   (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an

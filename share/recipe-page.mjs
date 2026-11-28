@@ -328,6 +328,11 @@ export function recipePage(g, id, lang, cfg, url, dict) {
   const meta = [r.category ? tr(String(r.category)) : '', r.difficulty ? tr(String(r.difficulty)) : '', r.prep, r.servings ? w(lang, 'serves', r.servings) : '']
     .filter(Boolean).map(function (x) { return '<bdi>' + bidiFrac(esc(x)) + '</bdi>'; }).join(' · ');
   const save = cfg.site + '?recipe=' + id, pageDir = RTL[lang] ? 'rtl' : 'ltr';
+  // v40.31 — "What is My Kitchen Notes?" plays the one-minute clip (clip.html on this copy's address: the Hebrew clip for
+  // a Hebrew page, the English one for any other, as the invitations link it), not the app's address, which opened the
+  // sign-in screen or the first-visit welcome (Tony, 28 Nov: "None are relevant. It should, instead, open the 1-minute
+  // clip linked in the initial Help page").
+  const clip = String(cfg.site).replace(/\/?$/, '/') + 'clip.html' + (lang === 'he' ? '?lang=he' : '');
   const inner = (photo ? '<img class="hero" src="' + esc(photo) + '" alt="' + esc(noBold(name)) + '">' : '')
     + '<div class="pad" dir="' + recipeDir(name, r) + '"><h1 dir="auto">' + escB(name) + '</h1>'
     + (meta ? '<div class="meta">' + meta + '</div>' : '')
@@ -339,7 +344,7 @@ export function recipePage(g, id, lang, cfg, url, dict) {
         + (/^https?:\/\/\S+$/.test(String(r.source).trim()) ? '<a href="' + esc(String(r.source).trim()) + '" rel="noopener nofollow">' + esc(r.source) + '</a>' : esc(r.source)) + '</div>' : '')
     + '<div class="keep" dir="' + pageDir + '"><p>' + esc(w(lang, 'pitch')) + '</p><a class="btn" href="' + esc(save) + '">' + esc(w(lang, 'save')) + '</a>'
     + (g.expireAt ? '<div class="small">' + esc(w(lang, 'keeps', dayText(g.expireAt, lang))) + '</div>' : '')
-    + '<div class="small"><a href="' + esc(cfg.site) + '">' + esc(w(lang, 'what')) + '</a></div></div>'
+    + '<div class="small"><a href="' + esc(clip) + '">' + esc(w(lang, 'what')) + '</a></div></div>'
     + '</div>';
   return shell({ lang: lang, site: cfg.site, title: noBold(name) + ' — My Kitchen Notes', ogTitle: noBold(name),   // v40.22 — no emoji (Tony: "We do not need it")
     description: description || w(lang, 'shared'), url: self, image: card, bigImage: !!g.photo, inner: inner });

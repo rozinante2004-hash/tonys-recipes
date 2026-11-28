@@ -3254,6 +3254,9 @@ the test copy.
 in all, one per address a day) and refuses more with 429 `{ rateLimited: true }`. The app then shows 🍀 No more
 invitations today — "The invitation quota for today is exhausted. Better luck tomorrow!" — as its own decision, not a
 fault, with OK only (`askConfirm({ okOnly: true })`: no Cancel button). "Not sent" drops the server's "INVITE:" label.
+**(v40.31)** On a sent recipe's own page (`share/recipe-page.mjs`), "What is My Kitchen Notes?" links to `clip.html` on
+the copy's address (`?lang=he` on a Hebrew page, English otherwise) — the one-minute clip, not the app (whose address
+opens the sign-in screen or the first-visit welcome).
 **Grid** (`#recipeGrid`): a `list` or `grid` view (`setView`). The choice is remembered in
 `tonys_view_mode`; desktop defaults to `list`, **phones default to `grid`** so the layout
 resembles the desktop cube grid. Cards show photo or emoji tile, a category **pill badge**

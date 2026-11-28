@@ -60,6 +60,7 @@ ok(/<ol class="steps"><li><span class="n">1<\/span><div class="t" dir="auto">Coo
 ok(!/<ol start=|list-style:decimal/.test(p.text) && /ol\.steps\{list-style:none/.test(p.text), 'no browser list numbers (a narrow margin cut them, the text ran over them)');
 ok(/<q dir="auto">The <strong>best<\/strong> one<\/q>/.test(p.text) && /Sent by Tony’s Kitchen Notes/.test(p.text), 'the sender and their note');
 ok(p.text.indexOf('href="https://mykitchennotes.community/?recipe=' + ID + '"') > 0 && /📥 Save to my recipes/.test(p.text), 'Save leads into the app with the recipe');
+ok(p.text.indexOf('<a href="https://mykitchennotes.community/clip.html">What is My Kitchen Notes?</a>') > 0, 'What is My Kitchen Notes? plays the one-minute clip (v40.31), not the app\u2019s sign-in or welcome');
 ok(/This link keeps until \d{1,2} \w+ 20\d\d\./.test(p.text), 'it says until when the link keeps');
 ok(/<img class="hero" src="https:\/\/mykitchennotes\.community\/r\/[A-Za-z]+\/photo"/.test(p.text), 'the photo, from this address');
 ok(/rel="noopener nofollow">https:\/\/example\.com\/shakshuka<\/a>/.test(p.text), 'the source is a link');
@@ -80,6 +81,9 @@ ok(heText.indexOf('<div class="meta"><bdi>קינוח</bdi> · <bdi>בינוני<
 docs['recipeGifts/' + ID] = giftDoc();
 p = await get('/r/' + ID + '?l=he');
 ok(/<html lang="he" dir="rtl">/.test(p.text) && /<h2>מרכיבים<\/h2>/.test(p.text) && /שמרו במתכונים שלי/.test(p.text), 'Hebrew (?l=he): right to left, its own words');
+// v40.31 — "What is My Kitchen Notes?" plays the one-minute clip, in the page's language (Tony: "It should, instead, open
+// the 1-minute clip"), not the app's address (the sign-in screen or the first-visit welcome)
+ok(p.text.indexOf('<a href="https://mykitchennotes.community/clip.html?lang=he">מה זה My Kitchen Notes?</a>') > 0, 'Hebrew: What is My Kitchen Notes? plays the Hebrew clip');
 ok(/<div class="pad" dir="ltr">/.test(p.text) && /<div class="keep" dir="rtl">/.test(p.text), 'an English recipe on a Hebrew page: the recipe left to right, the page’s words right to left');
 p = await get('/r/' + ID, { 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.5' });
 ok(/<html lang="fr"/.test(p.text) && /<h2>Ingrédients<\/h2>/.test(p.text), 'the browser’s language when the link names none');
