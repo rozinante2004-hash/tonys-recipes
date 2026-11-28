@@ -17,12 +17,15 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.33 + Worker v110** (released 28 Nov 2026, 17:05 Israel time, on edb45db — 💬 a recipe shared on WhatsApp as a
+  **v40.34 + Worker v110** (released 28 Nov 2026, 17:38 Israel time, on 7aea20a — the invitation's closing screens end
+  "That’s all — there is nothing more to do here.", every line of them translated; the hand translations the publish
+  had dropped back, and in the shared translations now). Before it: **v40.33 + Worker v110** (released 28 Nov 2026,
+  17:05 Israel time, on edb45db — 💬 a recipe shared on WhatsApp as a
   link to its own page with a card and photo, 🖼️ as pictures in one send; the invitation link asks first and ends on a
   closing screen, its address checked in the window; 5 invitation requests a day from one connection, said as a quota;
   the shared page's "What is My Kitchen Notes?" plays the clip in the reader's phone language, the clip's page offers the
   other language). The languages publish after it (1ad5889) dropped 10 hand translations — not deployed (its Pages run
-  failed and was not repeated); v40.34 puts them back. Before it: **v40.20 + Worker v109** (released 27 Nov 2026, 16:26
+  failed and was not repeated); v40.34 put them back. Before it: **v40.20 + Worker v109** (released 27 Nov 2026, 16:26
   Israel time, on bd529d1 — a collection tapped in "Recent:" (or with 🕐 Recent on) opens at the recipe in it you were
   at, within 12 hours, the same on all your devices; every recipe opens at its top). Before it: **v40.19 + Worker v109** (released 26 Nov 2026, 17:31 Israel time, on a7f7913 — v40.17: the translated
   documents asked for again once if a read fails, two Self Tests fixed after Tony's installed-iPhone run; v40.18: the
@@ -61,8 +64,7 @@ where.
   own `i18n/_farm_<lang>`; v39.94 at 21:40 on db945ab: the
   network Self Tests send the sign-in; v39.93 at 19:55 on 4b688fc: each farm animal in its own recorded voice,
   `docs/farm-voices.md`; Worker v108 since 20 Nov 01:59 (from Test); the jobs are listed near the top of `docs/history/2026-11.md`).
-  **Released 28 Nov (edb45db; v40.34 on Test, to be released when green — Tony: "Release v40.34 to family and beta too
-  when green"):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
+  **Released 28 Nov (v40.21–v40.33 on edb45db, 17:05; v40.34 on 7aea20a, 17:38):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
   Pages function, a card with its photo in WhatsApp), links kept 6 months (rules change), a line for the app with the
   invitation link; 🖼️ Send as a picture; Privacy Statement 1.21. v40.22 — after Tony's test: the invitation link asks
   first and no welcome follows it, WhatsApp opens as the app itself on a phone (no blank page left), no emoji before the
