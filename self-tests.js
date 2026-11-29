@@ -5711,7 +5711,8 @@ window.SELF_TESTS = [
         // v40.21 — a link keeps 6 months (one through the app still 4 weeks, above), and the message ends with the line for the app
         var ldays=(store['recipeGifts/'+link.id].expireAt._ts-Date.now())/864e5;
         if(!(ldays>182.9 && ldays<183.1)) throw new Error('a link does not keep for 6 months: '+ldays);
-        if(!/the link keeps for 6 months/.test(shared[0][1].text) || !/Download My Kitchen Notes and keep the recipe for good/.test(shared[0][1].text)) throw new Error('the WhatsApp message’s 6 months and the line for the app: '+shared[0][1].text);
+        if(!/the link keeps for 6 months/.test(shared[0][1].text) || !/This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good/.test(shared[0][1].text)
+           || shared[0][1].text.indexOf('What is My Kitchen Notes? '+appClipLink())<0) throw new Error('the WhatsApp message’s 6 months and the line for the app: '+shared[0][1].text);
         if(store['recipeGifts/'+link.id].to!=='' || store['recipeGifts/'+link.id].via!=='whatsapp') throw new Error('a link is for nobody in particular: '+JSON.stringify(store['recipeGifts/'+link.id]).slice(0,200));
         // 3. In the kitchen it was sent to: it pops up, counted in ⋯ More; saved with one tap, a recipe of its own.
         window._fbUser={ uid:'uB', email:'b@example.com', emailVerified:true };
@@ -26192,7 +26193,9 @@ window.SELF_TESTS = [
         if(made.length!==1 || made[0][1]!=='whatsapp') throw new Error('the link was not made for WhatsApp: '+JSON.stringify(made));
         // v40.22 — the name first, no emoji before it (Tony: "keeps the emoji picture placeholder … We do not need it")
         if(text.indexOf('Shakshuka hot\n'+giftShareUrl('Gift1abcdefghijklmnopqrstu')+'\n\n')!==0) throw new Error('the message does not open with the name and the page: '+text);
-        if(text.indexOf('Download My Kitchen Notes and keep the recipe for good — this link lasts 6 months. Ask for an invitation: '+home+'?invite-me')<0) throw new Error('the line for the app (by invitation): '+text);
+        // v40.35 — how long the link lasts first (Tony's order), then the one-minute clip, in the reader's phone language
+        if(text.indexOf('This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation: '+home+'?invite-me\nWhat is My Kitchen Notes? '+home.replace(/\/?$/, '/')+'clip.html?lang=auto')<0) throw new Error('the line for the app (by invitation) and the clip: '+text);
+        if(/📲|this link lasts/.test(text)) throw new Error('the old line is still there: '+text);
         if(/INGREDIENTS:/.test(text)) throw new Error('the recipe went as text as well');
         // again within the week, unchanged: the same link, nothing new on the server
         opened=[];
@@ -26225,7 +26228,7 @@ window.SELF_TESTS = [
         // open to everyone: the line leads to the app itself
         window._pitchOpenForTest=true;
         var line=await appPitchLine(true);
-        if(line!==i18nPhrase('\u{1F4F2} Download My Kitchen Notes and keep the recipe for good — this link lasts 6 months:')+' '+home) throw new Error('the line when anyone may join: '+line);
+        if(line!==i18nPhrase('This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:')+' '+home+'\n'+i18nPhrase('What is My Kitchen Notes?')+' '+appClipLink()) throw new Error('the line when anyone may join: '+line);
         window._pitchOpenForTest=false;
         // the tap ran out (the browser refused the window): one more tap opens it
         var tries=0; opened=[]; asked=[];

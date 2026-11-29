@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1795880374179,
- "count": 3586,
+ "count": 3589,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1933,6 +1933,8 @@
   "This is not a recipe — the detection was wrong": "זה לא מתכון — הזיהוי היה שגוי",
   "This is the app’s owner account, so the app never deletes it.": "זהו חשבון מנהל האפליקציה, ולכן האפליקציה אף פעם לא מוחקת אותו.",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "המטבח הזה הוא בהזמנה בלבד — קצת כמו אצל סבתא. 🙂 יש לכם קישור הזמנה? היכנסו בבקשה. אם לא, היומן שלי במטבח נותן לכם מטבח משלכם: בחינם, ואותה אפליקציה בדיוק.",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "הקישור יהיה בתוקף לחצי שנה - הורידו את My Kitchen Notes ושמרו את המתכון לתמיד. בקשו הזמנה:",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "הקישור יהיה בתוקף לחצי שנה - הורידו את My Kitchen Notes ושמרו את המתכון לתמיד:",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "נראה שזה כולל {1}. כולם בשני משקי הבית יראו את זה. לשלוח בכל זאת?",
   "This needs a connection.": "זה דורש חיבור.",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "השרת שלכם לא הצליח לטעון את העמוד הזה, כך שהייבוא יעבור דרך שירות ממסר ציבורי במקום. הממסרים האלה אינם שלנו. הם יראו שאתם מייבאים מ-{1}, והם בוחרים איזה טקסט חוזר — כך שממסר לא תקין עלול להחזיר מתכון שגוי בעדינות. הם לא יכולים להריץ קוד באפליקציה או להגיע למתכונים השמורים שלכם.",
@@ -2083,6 +2085,7 @@
   "Welcome to {1}": "ברוכים הבאים ל-{1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "מה אפשר להכין ממה שיש לי? רעיונות ממה שיש במזווה שלכם.",
   "What can I make? Ideas from what is in your pantry.": "מה אפשר להכין? רעיונות ממה שיש במזווה.",
+  "What is My Kitchen Notes?": "מה זה My Kitchen Notes?",
   "What is the one thing you would change or add?": "מה הדבר האחד שהייתם משנים או מוסיפים?",
   "What leaves this device": "מה יוצא מהמכשיר הזה",
   "What members of your kitchen asked you to delete.": "מה חברי המטבח שלכם ביקשו שתמחקו",

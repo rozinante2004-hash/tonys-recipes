@@ -43,6 +43,10 @@ const LANGS = [
   // an address with more on it still plays the Hebrew clip; any other language plays the English one
   { q: '?utm=x&lang=he', lang: 'he', dir: 'rtl' },
   { q: '?lang=fr', lang: 'en', dir: 'ltr' },
+  // v40.35 — ?lang=auto (the link in a shared recipe's message): the phone's own language
+  { q: '?lang=auto', locale: 'he-IL', lang: 'he', dir: 'rtl' },
+  { q: '?lang=auto', locale: 'en-GB', lang: 'en', dir: 'ltr' },
+  { q: '?lang=auto', locale: 'fr-FR', lang: 'en', dir: 'ltr' },
 ];
 const SIZES = [[390, 844], [360, 640], [1280, 800]];
 
@@ -51,8 +55,8 @@ const SIZES = [[390, 844], [360, 640], [1280, 800]];
   let played = 0, cannot = 0, pages = 0;
   for (const L of LANGS) for (const [w, h] of SIZES) for (const scheme of ['light', 'dark']) {
     if (!L.sub && (w !== 390 || scheme !== 'light')) continue;   // the two extra addresses: once is enough
-    const where = (L.q || 'no ?lang') + ' ' + w + 'x' + h + ' ' + scheme;
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme });
+    const where = (L.q || 'no ?lang') + (L.locale ? ' on a ' + L.locale + ' phone' : '') + ' ' + w + 'x' + h + ' ' + scheme;
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: w, height: h }, colorScheme: scheme }, L.locale ? { locale: L.locale } : {}));
     const page = await ctx.newPage();
     const errors = [], foreign = [], failed = [];
     page.on('pageerror', e => errors.push(String(e && e.message || e)));

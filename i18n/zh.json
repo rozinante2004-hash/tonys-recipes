@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1795880374179,
- "count": 3162,
+ "count": 3165,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -1622,6 +1622,8 @@
   "This is not a recipe — the detection was wrong": "这不是食谱——识别有误",
   "This is the app’s owner account, so the app never deletes it.": "这是应用所有者账号，应用不会删除它。",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "这间厨房只接受邀请——有点像奶奶家一样。🙂 有邀请链接吗？直接进来吧。没有的话，My Kitchen Notes 可以为你开一间专属厨房：免费，同样的应用。",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "此链接有效期 6 个月——下载 My Kitchen Notes，永久保存这份菜谱。申请邀请：",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "此链接有效期 6 个月——下载 My Kitchen Notes，永久保存这份菜谱：",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "这看起来包含{1}。两个家庭的所有成员都会看到。仍要发送吗？",
   "This needs a connection.": "这需要联网。",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "你的服务器无法获取此页面，导入将改由一个公共中转服务完成。这些中转服务并非我们所有。它们会看到你正在从 {1} 导入，并且可以决定返回的内容——恶意的中转服务可能会返回一份内容有细微错误的菜谱。但它们无法在应用中执行代码，也无法访问你保存的菜谱。",
@@ -1748,6 +1750,7 @@
   "Welcome to {1}": "欢迎使用{1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "用现有食材能做什么？根据储藏室里的食材给你一些点子。",
   "What can I make? Ideas from what is in your pantry.": "能做什么？看看你的食材库存，获取灵感。",
+  "What is My Kitchen Notes?": "什么是 My Kitchen Notes？",
   "What is the one thing you would change or add?": "你最想改变或增加的一件事是什么？",
   "What leaves this device": "本设备会发送出去的内容",
   "What members of your kitchen asked you to delete.": "厨房成员请求你删除的内容。",

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1795880374179,
- "count": 3458,
+ "count": 3461,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -1871,6 +1871,8 @@
   "This is not a recipe — the detection was wrong": "Это не рецепт — распознавание ошиблось",
   "This is the app’s owner account, so the app never deletes it.": "Это аккаунт владельца приложения, поэтому он никогда не удаляется.",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "В эту кухню попадают только по приглашению — почти как к бабушке. 🙂 Есть ссылка-приглашение? Заходите. Если нет — в «Моих кулинарных заметках» можно завести свою кухню: бесплатно и то же самое приложение.",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "Эта ссылка действует 6 месяцев — скачайте My Kitchen Notes и сохраните рецепт навсегда. Попросите приглашение:",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "Эта ссылка действует 6 месяцев — скачайте My Kitchen Notes и сохраните рецепт навсегда:",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "Похоже, это содержит {1}. Это увидят в обеих семьях. Отправить всё равно?",
   "This needs a connection.": "Нужно подключение к интернету.",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "Эта страница не была загружена вашим сервером, поэтому импорт пойдёт через публичный сервис-посредник. Эти посредники нам не принадлежат. Они увидят, что вы импортируете из {1}, и сами решают, какой текст вернуть — недобросовестный посредник может подсунуть рецепт с незаметной ошибкой. Но выполнять код в приложении или получать доступ к вашим сохранённым рецептам они не могут.",
@@ -2015,6 +2017,7 @@
   "Welcome to {1}": "Добро пожаловать в {1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "Что приготовить из того, что есть? Идеи из того, что лежит у вас в кладовой.",
   "What can I make? Ideas from what is in your pantry.": "Что приготовить? Идеи из того, что есть в кладовой.",
+  "What is My Kitchen Notes?": "Что такое My Kitchen Notes?",
   "What is the one thing you would change or add?": "Что бы вы изменили или добавили в первую очередь?",
   "What leaves this device": "Что покидает это устройство",
   "What members of your kitchen asked you to delete.": "Что участники вашей кухни просили удалить.",

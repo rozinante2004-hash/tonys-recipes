@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1795880374179,
- "count": 2925,
+ "count": 2928,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1496,6 +1496,8 @@
   "This is not a recipe — the detection was wrong": "Isto não é uma receita — a detecção errou",
   "This is the app’s owner account, so the app never deletes it.": "Esta é a conta do proprietário do app, por isso o app nunca a exclui.",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "Esta cozinha é só por convite — meio como a da vovó. 🙂 Tem um link de convite? Entre à vontade. Se não tiver, o My Kitchen Notes te dá sua própria cozinha: grátis, e o mesmo app.",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "Este link dura 6 meses — baixe o My Kitchen Notes e guarde a receita para sempre. Peça um convite:",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "Este link dura 6 meses — baixe o My Kitchen Notes e guarde a receita para sempre:",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "Parece que isso inclui {1}. Todos nas duas casas vão ver. Enviar mesmo assim?",
   "This needs a connection.": "Isso precisa de conexão.",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "Esta página não pôde ser obtida pelo teu próprio servidor, por isso a importação passaria por um serviço de retransmissão público. Essas retransmissões não são nossas. Elas veriam que estás a importar de {1}, e são elas que escolhem o texto devolvido — por isso uma retransmissão maliciosa poderia devolver uma receita subtilmente errada. Não conseguem executar código na aplicação nem aceder às tuas receitas guardadas.",
@@ -1611,6 +1613,7 @@
   "Welcome to the My Kitchen Notes beta": "Bem-vindo ao beta do My Kitchen Notes",
   "Welcome to {1}": "Bem-vindo a {1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "O que posso fazer com o que tenho? Ideias a partir do que está na sua despensa.",
+  "What is My Kitchen Notes?": "O que é o My Kitchen Notes?",
   "What is the one thing you would change or add?": "Qual é a única coisa que você mudaria ou acrescentaria?",
   "What leaves this device": "O que sai deste dispositivo",
   "What members of your kitchen asked you to delete.": "O que os membros da sua cozinha pediram para você excluir.",

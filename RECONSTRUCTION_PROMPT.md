@@ -3261,6 +3261,10 @@ first-visit welcome). The clip follows the READER's phone, not the page (which f
 Hebrew, English otherwise. The page answers `Vary: Accept-Language`.
 **(v40.33)** `clip.html` has, right under the video, a link to the clip in the other language, in that language's own
 words: "▶ צפו בעברית" → `clip.html?lang=he` on the English page, "▶ Watch in English" → `clip.html` on the Hebrew one.
+**(v40.35)** `appPitchLine(true)` = "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for
+good. Ask for an invitation: <home>?invite-me" (without "Ask for an invitation" and `?invite-me` when anyone may join),
+then a new line "What is My Kitchen Notes? " + `appClipLink()` (`<home>/clip.html?lang=auto`). `clip.html?lang=auto` plays
+the Hebrew clip when the phone's first language (`navigator.languages[0]`) is `he` or `iw`, the English one otherwise.
 **Grid** (`#recipeGrid`): a `list` or `grid` view (`setView`). The choice is remembered in
 `tonys_view_mode`; desktop defaults to `list`, **phones default to `grid`** so the layout
 resembles the desktop cube grid. Cards show photo or emoji tile, a category **pill badge**

@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1795880374179,
- "count": 2938,
+ "count": 2941,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1500,6 +1500,8 @@
   "This is not a recipe — the detection was wrong": "Ez nem recept – a felismerés tévedett",
   "This is the app’s owner account, so the app never deletes it.": "Ez az alkalmazás tulajdonosi fiókja, ezért soha nem törlődik.",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "Ebbe a konyhába csak meghívóval lehet bejutni — kicsit, mint nagymamáéba. 🙂 Van meghívólinked? Gyere csak be. Ha nincs, a My Kitchen Notes ad neked egy saját konyhát: ingyen, és ugyanazzal az alkalmazással.",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "Ez a link 6 hónapig érvényes — töltsd le a My Kitchen Notest, és őrizd meg a receptet örökre. Kérj meghívót:",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "Ez a link 6 hónapig érvényes — töltsd le a My Kitchen Notest, és őrizd meg a receptet örökre:",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "Úgy tűnik, ez tartalmazza: {1}. Mindkét háztartás tagjai látni fogják. Mégis elküldöd?",
   "This needs a connection.": "Ehhez internetkapcsolat kell.",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "Ezt az oldalt nem sikerült letölteni a saját szervereddel, ezért az importálás egy nyilvános közvetítő szolgáltatáson keresztül történne. Ezek a közvetítők nem a mieink. Látnák, hogy a(z) {1} oldalról importálsz, és ők döntik el, milyen szöveg jön vissza — így egy rosszindulatú közvetítő finoman hibás receptet is visszaadhat. Kódot nem tudnak futtatni az appban, és a mentett receptjeidhez sem férnek hozzá.",
@@ -1615,6 +1617,7 @@
   "Welcome to the My Kitchen Notes beta": "Üdv a My Kitchen Notes bétában",
   "Welcome to {1}": "Üdv itt: {1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "Mit tudok készíteni abból, amim van? Ötletek a kamrád tartalmából.",
+  "What is My Kitchen Notes?": "Mi az a My Kitchen Notes?",
   "What is the one thing you would change or add?": "Mi az az egy dolog, amit megváltoztatnál vagy hozzáadnál?",
   "What leaves this device": "Mi hagyja el ezt az eszközt",
   "What members of your kitchen asked you to delete.": "Amit a konyhád tagjai kértek tőled törlésre.",

@@ -8,7 +8,8 @@
      marketing tool". So: a plain page. No app code, no sign-in, nothing stored, nothing loaded from anywhere else.
      English by default; ?lang=he plays the Hebrew clip (the invitation's language chooses the link).
      v40.33 — under the clip, a link to it in the other language (Tony: "add, below the clip, an option to open it on
-     the other language"). -->
+     the other language"). v40.35 — ?lang=auto: the language the phone lists first (the shared recipe's message links so,
+     as it cannot know who reads it). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>My Kitchen Notes — the app in one minute</title>
@@ -58,7 +59,10 @@
 (function () {
   var CLIPS = { en: ['media/my-kitchen-notes-clip-en.mp4', 'media/my-kitchen-notes-clip-en.jpg'],
                 he: ['media/my-kitchen-notes-clip-he.mp4', 'media/my-kitchen-notes-clip-he.jpg'] };
-  var he = /[?&]lang=he(&|$)/.test(location.search), d = document, v = d.getElementById('clip'), c = CLIPS[he ? 'he' : 'en'];
+  // v40.35 — ?lang=auto (the link at the end of a shared recipe's message): the language the phone lists first
+  var auto = /[?&]lang=auto(&|$)/.test(location.search), first = '';
+  try { first = String((navigator.languages && navigator.languages[0]) || navigator.language || ''); } catch (e) {}
+  var he = auto ? /^(he|iw)\b/i.test(first) : /[?&]lang=he(&|$)/.test(location.search), d = document, v = d.getElementById('clip'), c = CLIPS[he ? 'he' : 'en'];
   v.poster = c[1]; v.src = c[0];
   if (!he) return;
   // the link under the clip: back to the English one

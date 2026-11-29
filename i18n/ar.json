@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1795880374179,
- "count": 3160,
+ "count": 3163,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -1622,6 +1622,8 @@
   "This is not a recipe — the detection was wrong": "هذه ليست وصفة — كان الاكتشاف خاطئًا",
   "This is the app’s owner account, so the app never deletes it.": "هذا حساب مالك التطبيق، لذا لا يحذفه التطبيق أبدًا.",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "هذا المطبخ بالدعوة فقط — تمامًا مثل مطبخ جدتك. 🙂 لديك رابط دعوة؟ تفضل بالدخول. إن لم يكن لديك، يمنحك My Kitchen Notes مطبخك الخاص: مجانًا، وبنفس التطبيق تمامًا.",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "هذا الرابط صالح 6 أشهر — نزّل My Kitchen Notes واحتفظ بالوصفة إلى الأبد. اطلب دعوة:",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "هذا الرابط صالح 6 أشهر — نزّل My Kitchen Notes واحتفظ بالوصفة إلى الأبد:",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "يبدو أن هذا يتضمن {1}. سيراه الجميع في كلتا الأسرتين. إرساله رغم ذلك؟",
   "This needs a connection.": "هذا يحتاج إلى اتصال بالإنترنت.",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "هذه الصفحة لا يمكن لخادمك جلبها بنفسه، لذا سيتم الاستيراد عبر خدمة وسيطة عامة بدلاً من ذلك. هذه الخدمات الوسيطة ليست ملكنا. ستعرف أنك تستورد من {1}، وهي من تختار النص الذي يعود إليك — لذا فقد تُرجع خدمة سيئة وصفة خاطئة بشكل خفي. لا يمكنها تشغيل أي كود داخل التطبيق أو الوصول إلى وصفاتك المحفوظة.",
@@ -1748,6 +1750,7 @@
   "Welcome to {1}": "مرحبًا بك في {1}",
   "What can I make with what I have? Ideas from what is in your pantry.": "ماذا يمكنني أن أطبخ بما لدي؟ أفكار مما هو موجود في مخزن طعامك.",
   "What can I make? Ideas from what is in your pantry.": "ماذا يمكنني أن أطبخ؟ أفكار مما لديك في المطبخ.",
+  "What is My Kitchen Notes?": "ما هو My Kitchen Notes؟",
   "What is the one thing you would change or add?": "ما هو الشي الوحيد اللي بتغيره أو تضيفه؟",
   "What leaves this device": "ما الذي يغادر هذا الجهاز",
   "What members of your kitchen asked you to delete.": "ما طلب أعضاء مطبخك حذفه.",

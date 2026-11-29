@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1795880374179,
- "count": 3463,
+ "count": 3466,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -1874,6 +1874,8 @@
   "This is not a recipe — the detection was wrong": "これはレシピではありません — 検出が間違っていました",
   "This is the app’s owner account, so the app never deletes it.": "これはアプリの所有者アカウントなので、削除されることはありません。",
   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": "このキッチンは招待制です。おばあちゃんの家みたいなものです 🙂 招待リンクがあれば、どうぞ入ってください。なければ、My Kitchen Notesで自分のキッチンを無料で持てます。アプリは同じです。",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:": "このリンクの有効期間は6か月です — My Kitchen Notes をダウンロードして、このレシピをずっと残しましょう。招待をリクエスト：",
+  "This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good:": "このリンクの有効期間は6か月です — My Kitchen Notes をダウンロードして、このレシピをずっと残しましょう：",
   "This looks like it includes {1}. Everyone in both households will see it. Send it anyway?": "{1}が含まれているようです。両方の家族全員に見られます。それでも送信しますか?",
   "This needs a connection.": "接続が必要です。",
   "This page could not be fetched by your own server, so the import would go through a public relay service instead. Those relays are not ours. They would see that you are importing from {1}, and they choose what text comes back — so a bad one could return a recipe that is subtly wrong. They cannot run code in the app or reach your saved recipes.": "このページはご自身のサーバーから取得できなかったため、代わりに公開リレーサービスを経由してインポートされます。これらのリレーは当方が運営するものではありません。リレーは{1}からインポートしていることを把握でき、返す内容を自由に選べます。そのため、悪意あるリレーが微妙に誤ったレシピを返す可能性があります。ただし、アプリ内でコードを実行したり、保存済みのレシピにアクセスすることはできません。",
@@ -2018,6 +2020,7 @@
   "Welcome to {1}": "{1}へようこそ",
   "What can I make with what I have? Ideas from what is in your pantry.": "今あるもので何が作れる？パントリーの中身からアイデアを提案します。",
   "What can I make? Ideas from what is in your pantry.": "何が作れる？家にある食材からアイデアを提案します。",
+  "What is My Kitchen Notes?": "My Kitchen Notes とは？",
   "What is the one thing you would change or add?": "変えたいこと、追加したいことを一つ挙げるなら？",
   "What leaves this device": "この端末から出ていく情報",
   "What members of your kitchen asked you to delete.": "メンバーから届いた削除依頼です。",
