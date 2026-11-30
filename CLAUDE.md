@@ -17,7 +17,10 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.34 + Worker v110** (released 28 Nov 2026, 17:38 Israel time, on 7aea20a — the invitation's closing screens end
+  **v40.35 + Worker v110** (released 30 Nov 2026, 22:50 Israel time, on a4bd05c — a shared recipe's message says how
+  long the link lasts first, in Tony's wording, and ends with "What is My Kitchen Notes?" and the one-minute clip in the
+  reader's phone language; the languages publish after it, d69170b, kept every phrase). Before it: **v40.34 + Worker
+  v110** (released 28 Nov 2026, 17:38 Israel time, on 7aea20a — the invitation's closing screens end
   "That’s all — there is nothing more to do here.", every line of them translated; the hand translations the publish
   had dropped back, and in the shared translations now). Before it: **v40.33 + Worker v110** (released 28 Nov 2026,
   17:05 Israel time, on edb45db — 💬 a recipe shared on WhatsApp as a
@@ -64,7 +67,7 @@ where.
   own `i18n/_farm_<lang>`; v39.94 at 21:40 on db945ab: the
   network Self Tests send the sign-in; v39.93 at 19:55 on 4b688fc: each farm animal in its own recorded voice,
   `docs/farm-voices.md`; Worker v108 since 20 Nov 01:59 (from Test); the jobs are listed near the top of `docs/history/2026-11.md`).
-  **Released 28 Nov (v40.21–v40.33 on edb45db, 17:05; v40.34 on 7aea20a, 17:38):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
+  **Released 28 Nov (v40.21–v40.33 on edb45db, 17:05; v40.34 on 7aea20a, 17:38) and 30 Nov (v40.35 on a4bd05c, 22:50):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
   Pages function, a card with its photo in WhatsApp), links kept 6 months (rules change), a line for the app with the
   invitation link; 🖼️ Send as a picture; Privacy Statement 1.21. v40.22 — after Tony's test: the invitation link asks
   first and no welcome follows it, WhatsApp opens as the app itself on a phone (no blank page left), no emoji before the
@@ -90,11 +93,11 @@ where.
   (v40.21–v40.33) 28 Nov, 17:05. v40.34 — the invitation's closing screens end "That’s all — there is nothing more to
   do here." (not "You can close this page now.": a phone's browser has no close); the invitation's and the picture
   share's flow-only phrases in I18N_EXTRA, their hand translations back (the release's publish had dropped them —
-  a phrase no harvest reaches must be in I18N_EXTRA or its hand translation never reaches the shared ones). On Test,
-  not released: v40.35 — a shared recipe's message says how long the link lasts first ("This link is valid for 6
+  a phrase no harvest reaches must be in I18N_EXTRA or its hand translation never reaches the shared ones). v40.35
+  (released 30 Nov, 22:50) — a shared recipe's message says how long the link lasts first ("This link is valid for 6
   months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:", Tony's Hebrew word for word),
-  and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). Release on
-  Tony's yes. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). Nothing on
+  Test waits for a release. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
