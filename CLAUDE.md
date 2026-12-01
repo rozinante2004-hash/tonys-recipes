@@ -17,8 +17,10 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.36 + Worker v111** (released 1 Dec 2026, 16:38 Israel time, on 218920c — the sync log keeps an error window's
-  reason with its first line; Worker v111, live for every copy since the push to Test at 15:33 and in `main`/`beta`
+  **v40.37 + Worker v111** (released 1 Dec 2026, 20:55 Israel time, on 3afd5ad — Send to Bring! on a Samsung phone:
+  Help and the window's tip give what worked on his wife's phone, the app from Chrome: Chrome as the default browser,
+  the app's icon added from Chrome). Before it: **v40.36** (released 1 Dec 2026, 16:38 Israel time, on 218920c — the
+  sync log keeps an error window's reason with its first line; Worker v111, live for every copy since the push to Test at 15:33 and in `main`/`beta`
   since eec4920 at 15:54: the hourly usage check tries twice, tells a timeout from a refused token, and ends its notice
   when it reads the figures again). Before it: **v40.35** (released 30 Nov 2026, 22:50 Israel time, on a4bd05c — a
   shared recipe's message says how long the link lasts first, in Tony's wording, and ends with "What is My Kitchen
@@ -71,7 +73,7 @@ where.
   own `i18n/_farm_<lang>`; v39.94 at 21:40 on db945ab: the
   network Self Tests send the sign-in; v39.93 at 19:55 on 4b688fc: each farm animal in its own recorded voice,
   `docs/farm-voices.md`; Worker v108 since 20 Nov 01:59 (from Test); the jobs are listed near the top of `docs/history/2026-11.md`).
-  **Released 28 Nov (v40.21–v40.33 on edb45db, 17:05; v40.34 on 7aea20a, 17:38), 30 Nov (v40.35 on a4bd05c, 22:50) and 1 Dec (Worker v111 on eec4920, 15:54; v40.36 on 218920c, 16:38):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
+  **Released 28 Nov (v40.21–v40.33 on edb45db, 17:05; v40.34 on 7aea20a, 17:38), 30 Nov (v40.35 on a4bd05c, 22:50) and 1 Dec (Worker v111 on eec4920, 15:54; v40.36 on 218920c, 16:38; v40.37 on 3afd5ad, 20:55):** v40.21 — 💬 Share on WhatsApp sends the recipe's own page (`<site>/r/<id>`, a Cloudflare
   Pages function, a card with its photo in WhatsApp), links kept 6 months (rules change), a line for the app with the
   invitation link; 🖼️ Send as a picture; Privacy Statement 1.21. v40.22 — after Tony's test: the invitation link asks
   first and no welcome follows it, WhatsApp opens as the app itself on a phone (no blank page left), no emoji before the
@@ -102,9 +104,9 @@ where.
   months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:", Tony's Hebrew word for word),
   and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). v40.36
   (released 1 Dec, 16:38) — the sync log keeps an error window's reason with its first line ("On screen: The photo was
-  not changed. — <why>", `serviceErrorLogText`). **On Test, not released: v40.37** — Send to Bring! on a Samsung phone:
+  not changed. — <why>", `serviceErrorLogText`). v40.37 (released 1 Dec, 20:55) — Send to Bring! on a Samsung phone:
   Help and the window's tip give what worked on his wife's phone (Chrome as the default browser, the app's icon added
-  from Chrome), not Samsung Internet's "Open links in other apps". The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  from Chrome), not Samsung Internet's "Open links in other apps". Nothing on Test waits for a release. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
