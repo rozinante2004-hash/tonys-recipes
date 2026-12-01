@@ -98,8 +98,9 @@ where.
   a phrase no harvest reaches must be in I18N_EXTRA or its hand translation never reaches the shared ones). v40.35
   (released 30 Nov, 22:50) — a shared recipe's message says how long the link lasts first ("This link is valid for 6
   months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:", Tony's Hebrew word for word),
-  and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). Nothing on
-  Test waits for a release. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). On Test, not
+  released: v40.36 — the sync log keeps an error window's reason with its first line ("On screen: The photo was not
+  changed. — <why>", `serviceErrorLogText`). Release on Tony's yes. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

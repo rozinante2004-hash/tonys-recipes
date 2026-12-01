@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.35 -->
+<!-- Tony's Recipes Collection v40.36 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12124,7 +12124,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.35';
+var APP_VERSION = 'v40.36';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16013,7 +16013,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.35</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.36</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16101,7 +16101,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.35</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.36</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -28858,6 +28858,15 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
   }
 }
 
+// v40.36 — what the log keeps of an error window: its first line AND the one under it, which says why (Tony, 1 Dec
+// 2026: his report read "On screen: The photo was not changed. (×3)" and the reason under it — which host refused, or
+// "Recipe not found" — was not in it; "Yes, make the report keep the reason"). The lines after those two are advice.
+function serviceErrorLogText(message) {
+  var lines = String(message == null ? '' : message).split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+  if (lines.length < 2) return (lines[0] || '').slice(0, 200);
+  return lines[0].slice(0, 150) + ' — ' + lines[1].slice(0, 280);
+}
+window.serviceErrorLogText = serviceErrorLogText;
 // Show a service error modal with full details and links
 // `actions` is an optional list of {label, onClick, primary} shown above OK.
 // It exists because a message that says "reload the whole app" is not a way out
@@ -28871,7 +28880,7 @@ function showServiceError(message, actions) {
   // them, "[BAD] 33 errors recorded").
   if (!logQuietForHarvest()) {
     window._insFromRecord = true;
-    try { syncLog('error', 'On screen: ' + String(message == null ? '' : message).split('\n')[0].slice(0, 200)); } catch(e) {}
+    try { syncLog('error', 'On screen: ' + serviceErrorLogText(message)); } catch(e) {}
     window._insFromRecord = false;
   }
   // Parse multi-line messages with URLs into clickable links

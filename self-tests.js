@@ -24104,7 +24104,7 @@ window.SELF_TESTS = [
       } finally { try{ closeM('viewOverlay'); }catch(e){} recipes=saved; renderGrid(); }
       if(miss.length) throw new Error('the help never names: '+miss.join(' · '));
     } },
-  { id:'log_noise_not_errors', group:'Diagnostics', name:'Gathering the translations leaves no "On screen: ·" errors in the log, and the browser\'s "ResizeObserver loop" notice is no error — shown, logged or counted (v39.44)',
+  { id:'log_noise_not_errors', group:'Diagnostics', name:'Gathering the translations leaves no "On screen: ·" errors in the log, and the browser\'s "ResizeObserver loop" notice is no error — shown, logged or counted (v39.44); a window\'s reason is kept with its first line (v40.36)',
     test: async()=>{
       // v39.44 — Tony's PC report after updating: "[BAD] 33 errors recorded — On screen: · (×32), ResizeObserver loop
       // completed with undelivered notifications." The 32 were the translation harvest drawing the error window, hidden,
@@ -24125,6 +24125,12 @@ window.SELF_TESTS = [
         showServiceError('ST a real problem'); await wait(20);
         try{ var so=document.getElementById('serviceErrorOverlay'); if(so) so.remove(); }catch(e){}
         if(entries().indexOf('On screen: ST a real problem')===-1) throw new Error('a message really shown is no longer logged');
+        // v40.36 — and the reason under its first line (Tony's photo report kept only "The photo was not changed."), not
+        // the advice after it.
+        showServiceError('ST the photo was not changed.\n\nST the host refused the download.\n\nST advice.'); await wait(20);
+        try{ var so2=document.getElementById('serviceErrorOverlay'); if(so2) so2.remove(); }catch(e){}
+        if(entries().indexOf('On screen: ST the photo was not changed. \u2014 ST the host refused the download.')===-1)
+          throw new Error('the reason under the first line is not in the log: '+JSON.stringify(entries().slice(0, 3)));
         // 2. The browser's notice: no toast, no log entry.
         said=[];
         window.dispatchEvent(new ErrorEvent('error', { message:'ResizeObserver loop completed with undelivered notifications.' }));
