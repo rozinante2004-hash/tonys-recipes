@@ -102,7 +102,9 @@ where.
   months — download My Kitchen Notes and keep the recipe for good. Ask for an invitation:", Tony's Hebrew word for word),
   and ends with "What is My Kitchen Notes?" and the clip (clip.html?lang=auto: the phone's own language). v40.36
   (released 1 Dec, 16:38) — the sync log keeps an error window's reason with its first line ("On screen: The photo was
-  not changed. — <why>", `serviceErrorLogText`). Nothing on Test waits for a release. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  not changed. — <why>", `serviceErrorLogText`). **On Test, not released: v40.37** — Send to Bring! on a Samsung phone:
+  Help and the window's tip give what worked on his wife's phone (Chrome as the default browser, the app's icon added
+  from Chrome), not Samsung Internet's "Open links in other apps". The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

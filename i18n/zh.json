@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796071890391,
- "count": 3165,
+ "count": 3166,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -930,6 +930,7 @@
   "Omnivore": "杂食",
   "On My iPhone → Downloads": "在我的 iPhone 上 → 下载",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "在三星浏览器中，Bring! 可能会打开 Galaxy Store 或 Play Store，而不是你的清单。只需设置一次：☰ 菜单 → 设置 → 实用功能 → 开启 {1}，然后再次点击 📲 在 Bring! 中打开。或者改用 Chrome 使用本应用。",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "在三星浏览器中，Bring! 可能会打开 Galaxy Store 或 Play Store，而不是你的清单。有效的做法：把 Chrome 设为手机的默认浏览器，在 Chrome 中打开本应用，通过 Chrome 的 ⋮ 菜单把它添加到主屏幕，以后都从这个图标打开本应用。",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "在 Facebook、Instagram 或 TikTok 帖子下方，点击 {1}。在其他食谱网站上，点击工具栏按钮，或按 Alt+Shift+S。",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "电脑端：把下面的按钮拖到书签栏（按 Ctrl+Shift+B 显示书签栏）。然后在 Facebook 帖子或 Reels 上点击这个书签：它会打开“查看更多”，获取文字并用这些内容打开本应用。iPhone 端（Safari）：点击“复制书签代码”，收藏任意页面，编辑这个书签，把代码粘贴为它的网址。这段代码不是食谱——千万不要把它粘贴到食谱框里。它只在你自己的浏览器里、你自己的 Facebook 页面上运行，你的登录信息不会被发送出去。",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "无论手机、平板还是电脑：像App一样安装，离线也能用。",

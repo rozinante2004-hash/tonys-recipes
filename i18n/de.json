@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1796071890391,
- "count": 3160,
+ "count": 3161,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -930,6 +930,7 @@
   "Omnivore": "Omnivore",
   "On My iPhone → Downloads": "Auf meinem iPhone → Downloads",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "Im Samsung Internet öffnet Bring! manchmal den Galaxy Store oder Play Store statt deiner Liste. So behebst du das einmalig: ☰-Menü → Einstellungen → Nützliche Funktionen → {1} aktivieren, dann noch einmal auf 📲 In Bring! öffnen tippen. Oder nutze diese App in Chrome.",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "Im Samsung Internet öffnet Bring! manchmal den Galaxy Store oder Play Store statt deiner Liste. Was hilft: Chrome als Standardbrowser des Handys festlegen, diese App in Chrome öffnen, sie über das ⋮-Menü von Chrome zum Home-Bildschirm hinzufügen und die App ab jetzt über dieses Symbol öffnen.",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "Drücke bei einem Facebook-, Instagram- oder TikTok-Beitrag auf {1} darunter. Auf jeder anderen Rezeptseite drücke den Symbolleisten-Button oder Alt+Shift+S.",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "Am Computer: Zieh den Button unten in deine Lesezeichenleiste (Strg+Umschalt+B zeigt die Leiste). Klick dann bei einem Facebook-Beitrag oder Reel auf dieses Lesezeichen: Es öffnet „Mehr anzeigen“, nimmt den Text und öffnet diese App damit. Am iPhone (Safari): Tippe auf „Lesezeichen-Code kopieren“, setze ein Lesezeichen auf eine beliebige Seite, bearbeite es und füge den Code als ADRESSE ein. Der Code ist kein Rezept — füge ihn niemals ins Rezeptfeld ein. Er läuft in deinem eigenen Browser, auf deiner eigenen Facebook-Seite; dein Login verlässt ihn nie.",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "Auf dem Handy, Tablet oder Computer: Lässt sich wie eine App installieren und funktioniert offline.",

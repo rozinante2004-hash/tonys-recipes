@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796071890391,
- "count": 3466,
+ "count": 3467,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -1084,6 +1084,7 @@
   "Omnivore": "雑食",
   "On My iPhone → Downloads": "このiPhone内 → ダウンロード",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "Samsung Internetでは、Bring!がリストの代わりにGalaxy StoreやPlay Storeを開いてしまうことがあります。直すには一度だけ：☰ メニュー → 設定 → 便利な機能 → {1}をオンにして、もう一度「📲 Bring!で開く」を押してください。またはChromeでこのアプリを使ってください。",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "Samsung Internetでは、Bring!がリストの代わりにGalaxy StoreやPlay Storeを開いてしまうことがあります。解決方法：Chromeをスマートフォンの既定のブラウザにし、このアプリをChromeで開いて、Chromeの⋮メニューからホーム画面に追加し、今後はそのアイコンからアプリを開いてください。",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "Facebook、Instagram、TikTokの投稿では、その下にある{1}を押してください。その他のレシピサイトでは、ツールバーのボタンを押すか、Alt+Shift+Sを押してください。",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "パソコンでは、下のボタンをブックマークバーにドラッグしてください（Ctrl+Shift+Bでバーを表示）。Facebookの投稿やリールで、そのブックマークをクリックすると「もっと見る」を開いてテキストを取得し、このアプリで開きます。iPhone（Safari）では、「ブックマークコードをコピー」を押して、どのページでもいいのでブックマークし、そのブックマークを編集してコードをアドレスとして貼り付けてください。このコードはレシピではありません — レシピ欄には絶対に貼り付けないでください。コードは自分のブラウザ内、自分のFacebookページ上で動作し、ログイン情報が外部に送られることはありません。",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "スマホでもタブレットでもパソコンでも、アプリのようにインストールでき、オフラインでも使えます。",

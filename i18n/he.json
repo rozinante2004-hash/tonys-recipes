@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796071890391,
- "count": 3589,
+ "count": 3590,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1113,6 +1113,7 @@
   "Omnivore": "אוכל כל",
   "On My iPhone → Downloads": "במכשיר שלי (iPhone) ← הורדות",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "בדפדפן Samsung Internet, ‏Bring! עלול לפתוח את ה-Galaxy Store או את Play Store במקום הרשימה שלכם. לתיקון חד-פעמי: ☰ תפריט ← הגדרות ← תכונות שימושיות ← הפעילו את {1}, ואז לחצו שוב על 📲 פתיחה ב-Bring!. לחלופין, השתמשו באפליקציה הזו ב-Chrome.",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "בדפדפן Samsung Internet, ‏Bring! עלול לפתוח את ה-Galaxy Store או את Play Store במקום הרשימה שלכם. מה שעובד: הגדירו את Chrome כדפדפן ברירת המחדל של הטלפון, פתחו את האפליקציה הזו ב-Chrome, הוסיפו אותה למסך הבית מתפריט ⋮ של Chrome, ומעכשיו פתחו את האפליקציה מהסמל הזה.",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "בפוסט בפייסבוק, אינסטגרם או טיקטוק, לחצו על {1} מתחתיו. באתר מתכונים אחר, לחצו על כפתור סרגל הכלים, או Alt+Shift+S.",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "במחשב: גררו את הכפתור למטה לשורת המועדפים (Ctrl+Shift+B מציג את השורה). אחר כך, בפוסט או רילס בפייסבוק, לחצו על המועדף הזה: הוא פותח את ״הצג עוד״, לוקח את הטקסט ופותח איתו את האפליקציה הזו. באייפון (Safari): לחצו על ״העתק את קוד המועדף״, הוסיפו לסימניות כל עמוד, ערכו את הסימנייה הזו והדביקו את הקוד בשדה הכתובת שלה. הקוד הזה אינו מתכון — לעולם אל תדביקו אותו בתיבת המתכון. הוא פועל בדפדפן שלכם, בעמוד הפייסבוק שלכם; ההתחברות שלכם לעולם לא יוצאת ממנו.",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "בטלפון, בטאבלט או במחשב: זה מתקין כמו אפליקציה ועובד גם בלי אינטרנט.",

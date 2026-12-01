@@ -6529,7 +6529,7 @@ window.SELF_TESTS = [
       if(String(i18nIndexFetch).indexOf('i18nCentralIndex')===-1) throw new Error('the language picker does not list the central languages');
     } },
 
-  { id:'bring_official_import', group:'Features', name:'Bring!\u2019s own import: the chosen lines go to Bring!, no token (v36.89); the window stays with them, and Samsung Internet gets an Android intent with the web link as fallback (v38.71)',
+  { id:'bring_official_import', group:'Features', name:'Bring!\u2019s own import: the chosen lines go to Bring!, no token (v36.89); the window stays with them, and Samsung Internet gets an Android intent with the web link as fallback (v38.71); its tip says what worked: the app from Chrome (v40.37)',
     test: async()=>{
       if(typeof bringOpenImport!=='function') throw new Error('bringOpenImport not defined');
       var fix=normalizeRecipe({ id:888986, name:'Bring test soup', servings:'4', ingredients:[{a:'2',n:'onions'},{a:'1 l',n:'water'},{a:'',n:'salt'}], steps:['x'] });
@@ -6568,7 +6568,9 @@ window.SELF_TESTS = [
         var gl=document.getElementById('bringGetLink');
         if(!gl || gl.getAttribute('href')!==bringGetLink().href || !gl.textContent || gl.getAttribute('target')!=='_blank') throw new Error('the window does not offer where to get Bring!');
         var tip=document.getElementById('bringSamsungTip');
-        if(!tip || tip.hidden!==!bringIsSamsung() || !/Open links in other apps/.test(tip.textContent)) throw new Error('the Samsung tip');
+        if(!tip || tip.hidden!==!bringIsSamsung() || !/default browser/.test(tip.textContent) || !/home screen from Chrome/.test(tip.textContent)) throw new Error('the Samsung tip');
+        // v40.37 — the setting that did not work on a real Samsung is no longer offered there
+        if(/Useful features|Open links in other apps/.test(tip.textContent)) throw new Error('the Samsung tip still offers the setting that did not work');
       } finally {
         recipes=realR; window.fetch=realFetch; window.open=realOpen; window.toast=realToast;
         Object.keys(_featureOverride).forEach(function(k){ delete _featureOverride[k]; }); Object.assign(_featureOverride, wasOver); applyFeatureFlags();
@@ -24037,18 +24039,28 @@ window.SELF_TESTS = [
         if(recipes[0].photo) throw new Error('an imported recipe took a photo: '+String(recipes[0].photo).slice(0,60));
       } finally { recipes=keepRecipes; nextId=keepNext; activeCat=keepCat; renderFilters(); renderGrid(); }
     } },
-  { id:'help_knows_bring_on_samsung', group:'Features', name:'The help assistant gives Tony’s five steps when Send to Bring! opens the store on a Samsung phone (v39.71)',
+  { id:'help_knows_bring_on_samsung', group:'Features', name:'The help assistant gives the steps that worked when Send to Bring! opens the store on a Samsung phone: the app from Chrome (v39.71, v40.37)',
     test: async()=>{
       // Tony, 12 Nov 2026: a tester's Samsung phone opened the app store instead of Bring!. "We should add to the Help,
-      // if someone asks about this issue the solution" — Samsung Internet's "Open links in other apps", in five steps.
+      // if someone asks about this issue the solution". v40.37 — Tony, 1 Dec 2026: "The only option that actually worked
+      // was setting Chrome as the default browser and creating the shortcut via chrome. Please update the Help accordingly."
       var k=String(HELP_SYSTEM_PROMPT);
-      var steps=['1. Open Samsung Internet.', '2. Tap ☰ (the menu, bottom right), then Settings.', '3. Tap Useful features.',
-        '4. Turn on “Open links in other apps”.', '5. Make sure the Bring! app is installed on the phone, then try sending the shopping list again.'];
+      var steps=['1. Make Chrome the phone\'s default browser: Settings → Apps → Choose default apps → Browser app → Chrome.',
+        '2. Open Chrome, go to '+APP_CONFIG.siteOrigin+APP_CONFIG.sitePath+' and sign in.',
+        '3. In Chrome, tap ⋮ (top right), then Install app (or Add to Home screen)',
+        '4. From now on, open the app from that new icon. If the home screen still has the app\'s icon added from Samsung Internet, remove it',
+        '5. Make sure the Bring! app is installed on the phone, then try sending the shopping list again.'];
       var at=k.indexOf('SAMSUNG PHONES — \u{1F6D2} SEND TO BRING! OPENS THE APP STORE');
       if(at===-1) throw new Error('Help does not name the problem (Send to Bring! opens the store on a Samsung phone)');
       steps.forEach(function(st){ var i=k.indexOf(st, at); if(i===-1) throw new Error('Help is missing the step “'+st+'”, or has it out of order'); at=i; });
-      if(!/won't hand the link to another app[^"]*even when Bring! is installed/.test(k)) throw new Error('Help does not say why it happens');
-      if(!/SEND TO BRING! OPENS THE STORE INSTEAD OF BRING! on a Samsung phone/.test(k.slice(k.indexOf('=== IF SOMETHING LOOKS WRONG ===')))) throw new Error('“If something looks wrong” does not point to the steps');
+      if(!/won't hand Bring!'s link to the Bring! app[^"]*even when Bring! is installed/.test(k)) throw new Error('Help does not say why it happens');
+      // the setting that did not work is named only as one not to offer — never as a step
+      if(/Useful features/.test(k)) throw new Error('Help still gives Samsung Internet\u2019s Useful features as a step');
+      if(!/“Open links in other apps”[^"]*did not fix it[^"]*do not offer them/.test(k)) throw new Error('Help does not say the browser\u2019s own setting did not fix it');
+      var wrong=k.slice(k.indexOf('=== IF SOMETHING LOOKS WRONG ==='));
+      if(!/SEND TO BRING! OPENS THE STORE INSTEAD OF BRING! on a Samsung phone: the five steps under SEND TO BRING! \(use the app from Chrome/.test(wrong)) throw new Error('“If something looks wrong” does not point to the steps');
+      var inst=k.slice(k.indexOf('=== INSTALL AS APP ==='), k.indexOf('=== INSTALL AS APP ===')+2000);
+      if(!/On Android: open the app in Chrome[^"]*On a Samsung phone add it from Chrome, not from Samsung Internet/.test(inst)) throw new Error('INSTALL AS APP does not say to add the app from Chrome on a Samsung phone');
     } },
 
   { id:'help_knows_whatsapp_import', group:'Features', name:'The help assistant knows how a WhatsApp export is put into the app — by the names the menus really use (v39.42)',

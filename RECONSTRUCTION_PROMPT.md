@@ -1490,13 +1490,18 @@ invitation-only (unless adding to the tester's household)."
   the words only; how to add one (📷 Add photo on the recipe's picture: upload, or search the free libraries; or
   📸 Auto-fetch missing photos); never to say an import copies, takes, saves or adds a photo. Self Test
   `help_says_an_import_brings_no_photo`.
-- **Send to Bring! on a Samsung phone** (v38.71, Help v39.71). Samsung Internet (`bringIsSamsung`: `SamsungBrowser/`)
-  will not hand a web link to another app unless its "Open links in other apps" is on, so Bring!'s import link opened
-  the store even with Bring! installed. There the link goes as an Android intent for `ch.publisheria.bring` with the
-  web link as its fallback (`bringLinkFor`); the Send to Bring! window shows a tip (`#bringSamsungTip`) and stays open
-  with the ingredients ticked. The help assistant gives Tony's five steps word for word when asked (Samsung Internet →
-  ☰ bottom right → Settings → Useful features → "Open links in other apps" on → Bring! installed, send again), and
-  why; "If something looks wrong" points to them (Self Test `help_knows_bring_on_samsung`).
+- **Send to Bring! on a Samsung phone** (v38.71, Help v39.71, v40.37). Samsung Internet (`bringIsSamsung`: `SamsungBrowser/`)
+  will not hand a web link to another app, so Bring!'s import link opened the store even with Bring! installed. There
+  the link goes as an Android intent for `ch.publisheria.bring` with the web link as its fallback (`bringLinkFor`); the
+  Send to Bring! window shows a tip (`#bringSamsungTip`) and stays open with the ingredients ticked. On a real Samsung
+  phone neither the intent link nor Samsung Internet's "Open links in other apps" (nor Bring!'s "Open supported links")
+  was enough; what worked was the app from Chrome (Tony, 1 Dec 2026). So the tip says: make Chrome the phone's default
+  browser, open the app in Chrome, add it to the home screen from Chrome's ⋮ menu, open it from that icon; and the help
+  assistant gives five steps (Settings → Apps → Choose default apps → Browser app → Chrome; open the app's address in
+  Chrome and sign in; ⋮ → Install app (or Add to Home screen); open it from the new icon and remove the one added from
+  Samsung Internet; Bring! installed, send again), says why, and says not to offer the settings that did not work. "If
+  something looks wrong" points to them, and INSTALL AS APP says to add the app from Chrome on a Samsung phone (Self
+  Tests `help_knows_bring_on_samsung`, `bring_official_import`).
 - CI (v39.68): "No new silent catch around a write" — `tools/empty-catches.mjs index.html --max-writes 25` lists every
   error dropped without a word and fails when more than the 25 reviewed sit around a database or server write.
 - CI (v39.64): `self-tests.yml` skips the suite for a commit that already passed on another branch (job

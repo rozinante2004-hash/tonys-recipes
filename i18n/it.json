@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1796071890391,
- "count": 3068,
+ "count": 3069,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -900,6 +900,7 @@
   "Omnivore": "Onnivoro",
   "On My iPhone → Downloads": "Sul mio iPhone → Download",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "Su Samsung Internet, Bring! potrebbe aprire il Galaxy Store o il Play Store invece della tua lista. Per risolverlo una volta per tutte: menu ☰ → Impostazioni → Funzioni utili → attiva {1}, poi premi di nuovo 📲 Apri in Bring!. Oppure usa questa app in Chrome.",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "Su Samsung Internet, Bring! potrebbe aprire il Galaxy Store o il Play Store invece della tua lista. Cosa funziona: imposta Chrome come browser predefinito del telefono, apri questa app in Chrome, aggiungila alla schermata Home dal menu ⋮ di Chrome e da ora in poi apri l’app da quell’icona.",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "Su un post di Facebook, Instagram o TikTok, premi {1} sotto di esso. Su qualsiasi altro sito di ricette, premi il pulsante nella barra degli strumenti, oppure Alt+Maiusc+S.",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "Su computer: trascina il pulsante qui sotto nella barra dei preferiti (Ctrl+Shift+B mostra la barra). Poi, su un post o reel di Facebook, clicca quel preferito: apre “Altro”, prende il testo e apre questa app con quel contenuto. Su iPhone (Safari): premi “Copia il codice del preferito”, salva nei preferiti una pagina qualsiasi, modifica quel preferito e incolla il codice come suo INDIRIZZO. Il codice non è una ricetta — non incollarlo mai nella casella delle ricette. Viene eseguito nel tuo browser, sulla tua pagina Facebook: il tuo login non esce mai da lì.",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "Su telefono, tablet o computer: si installa come un'app e funziona offline.",

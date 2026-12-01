@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796071890391,
- "count": 2941,
+ "count": 2942,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -861,6 +861,7 @@
   "Omnivore": "Mindenevő",
   "On My iPhone → Downloads": "Az iPhone-omon → Letöltések",
   "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on {1}, then press 📲 Open in Bring! again. Or use this app in Chrome.": "Samsung Internet böngészőben előfordulhat, hogy a Bring! a Galaxy Store-t vagy a Play Store-t nyitja meg a listád helyett. Egyszeri javítás: ☰ menü → Beállítások → Hasznos funkciók → kapcsold be: {1}, majd nyomd meg újra a 📲 Megnyitás a Bring!-ben gombot. Vagy használd ezt az appot Chrome-ban.",
+  "On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.": "Samsung Internet böngészőben előfordulhat, hogy a Bring! a Galaxy Store-t vagy a Play Store-t nyitja meg a listád helyett. Ami működik: állítsd be a Chrome-ot a telefon alapértelmezett böngészőjének, nyisd meg ezt az appot Chrome-ban, add hozzá a kezdőképernyőhöz a Chrome ⋮ menüjéből, és mostantól arról az ikonról nyisd meg az appot.",
   "On a Facebook, Instagram or TikTok post, press {1} under it. On any other recipe site, press the toolbar button, or Alt+Shift+S.": "Facebook, Instagram vagy TikTok bejegyzésnél nyomd meg a {1} gombot alatta. Bármely más receptoldalon nyomd meg az eszköztár gombját, vagy az Alt+Shift+S billentyűkombinációt.",
   "On a computer: drag the button below onto your bookmarks bar (Ctrl+Shift+B shows the bar). Then, on a Facebook post or reel, click that bookmark: it opens “See more”, takes the text and opens this app with it. On an iPhone (Safari): press “Copy the bookmark code”, bookmark any page, edit that bookmark and paste the code as its ADDRESS. The code is not a recipe — never paste it into the recipe box. It runs in your own browser, on your own Facebook page; your login never leaves it.": "Számítógépen: húzd az alábbi gombot a könyvjelzősávra (a Ctrl+Shift+B mutatja a sávot). Ezután egy Facebook bejegyzésnél vagy reelnél kattints erre a könyvjelzőre: megnyitja a „Továbbiak megjelenítését”, kiveszi a szöveget, és megnyitja vele ezt az appot. iPhone-on (Safari): nyomd meg a „Könyvjelző kód másolása” gombot, jelölj meg bármelyik oldalt könyvjelzőként, szerkeszd azt a könyvjelzőt, és illeszd be a kódot a CÍM mezőbe. A kód nem recept – soha ne illeszd be a recept mezőbe. A saját böngésződben fut, a saját Facebook-oldaladon; a bejelentkezési adataid sosem hagyják el azt.",
   "On a phone, a tablet or a computer: it installs like an app and works offline.": "Telefonon, táblagépen vagy számítógépen: appként települ, és offline is működik.",

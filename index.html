@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.36 -->
+<!-- Tony's Recipes Collection v40.37 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12124,7 +12124,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.36';
+var APP_VERSION = 'v40.37';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16013,7 +16013,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.36</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.37</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16101,7 +16101,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.36</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.37</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -17505,8 +17505,10 @@ body.banner-shown .header {
     <div id="bringScaleNote" style="padding:0 20px 6px;font-size:12px;color:var(--terracotta);font-weight:600;"></div>
     <div id="bringCombineNote" class="bring-combine-note" aria-live="polite"></div>
     <div class="bring-ing-list" id="bringIngList"></div>
-    <!-- v38.71 — Samsung Internet sends Bring!'s import link to the store; the way out, said where it happens -->
-    <div id="bringSamsungTip" hidden style="margin:6px 20px 0;font-size:12px;line-height:1.5;color:var(--ink);background:var(--cream,#FDF8F0);border:1px solid var(--border,#E8DDD0);border-radius:8px;padding:8px 10px;">On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. To fix it once: ☰ menu → Settings → Useful features → turn on <b>Open links in other apps</b>, then press 📲 Open in Bring! again. Or use this app in Chrome.</div>
+    <!-- v38.71 — Samsung Internet sends Bring!'s import link to the store; the way out, said where it happens.
+         v40.37 — Tony, 1 Dec 2026: on his wife's Samsung "The only option that actually worked was setting Chrome as the
+         default browser and creating the shortcut via chrome" (Samsung Internet's "Open links in other apps" did not). -->
+    <div id="bringSamsungTip" hidden style="margin:6px 20px 0;font-size:12px;line-height:1.5;color:var(--ink);background:var(--cream,#FDF8F0);border:1px solid var(--border,#E8DDD0);border-radius:8px;padding:8px 10px;">On Samsung Internet, Bring! may open the Galaxy Store or Play Store instead of your list. What works: make Chrome the phone’s default browser, open this app in Chrome, add it to the home screen from Chrome’s ⋮ menu, and open the app from that icon from now on.</div>
     <div id="bringStatus" aria-live="polite" style="margin:6px 20px 0;font-size:12px;line-height:1.5;color:var(--ink);"></div>
     <!-- v38.71 — Tony: not everyone has Bring! installed; the store for this device, or Bring!'s own page on a computer -->
     <div style="margin:6px 20px 0;font-size:12px;line-height:1.5;color:var(--muted);"><span id="bringGetIntro">No Bring! app yet?</span> <a id="bringGetLink" target="_blank" rel="noopener noreferrer" style="color:var(--terracotta);font-weight:600;"></a></div>
@@ -38877,14 +38879,16 @@ var HELP_SYSTEM_PROMPT = [
   "- Tap 📲 Open in Bring! — Bring!'s own page opens with those ingredients; choose your list there",
   "- NO BRING! APP YET? The Send to Bring! window links to it: the App Store on an iPhone or iPad, Google Play on Android, Bring!'s own page on a computer (its phone apps, and Bring! on the web). On a phone without Bring!, 📲 Open in Bring! itself goes to the store",
   // v39.71 — Tony, 12 Nov 2026: a tester's Samsung phone opened the store instead of Bring!; "We should add to the Help, if
-  // someone asks about this issue the solution" — his five steps, word for word, and why.
-  "- SAMSUNG PHONES — 🛒 SEND TO BRING! OPENS THE APP STORE (the Galaxy Store or Google Play) INSTEAD OF BRING!: when someone asks about this, give these five steps, as written:",
-  "  1. Open Samsung Internet.",
-  "  2. Tap ☰ (the menu, bottom right), then Settings.",
-  "  3. Tap Useful features.",
-  "  4. Turn on “Open links in other apps”.",
+  // someone asks about this issue the solution". v40.37 — Tony, 1 Dec 2026, after his wife tried every way: "The only
+  // option that actually worked was setting Chrome as the default browser and creating the shortcut via chrome. Please
+  // update the Help accordingly." Samsung Internet's "Open links in other apps" (v39.71's steps) did not.
+  "- SAMSUNG PHONES — 🛒 SEND TO BRING! OPENS THE APP STORE (the Galaxy Store or Google Play) INSTEAD OF BRING!: the one fix that worked on a real Samsung phone is to use the app from Chrome. When someone asks about this, give these five steps, as written:",
+  "  1. Make Chrome the phone's default browser: Settings → Apps → Choose default apps → Browser app → Chrome.",
+  "  2. Open Chrome, go to " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath + " and sign in.",
+  "  3. In Chrome, tap ⋮ (top right), then Install app (or Add to Home screen), to put the app's icon on the home screen.",
+  "  4. From now on, open the app from that new icon. If the home screen still has the app's icon added from Samsung Internet, remove it: that one keeps opening the app in Samsung Internet.",
   "  5. Make sure the Bring! app is installed on the phone, then try sending the shopping list again.",
-  "  Why: with that setting off, Samsung Internet won't hand the link to another app, so it sends the person to the store instead. That happens even when Bring! is installed (and opening Bring! from the store then loses the list). The Send to Bring! window stays open with the ingredients still ticked, so 📲 Open in Bring! can simply be pressed again. Using the app in Chrome instead also avoids it.",
+  "  Why: Samsung Internet won't hand Bring!'s link to the Bring! app, so it sends the person to the store instead. That happens even when Bring! is installed (and opening Bring! from the store then loses the list). Chrome hands the link to Bring!. Samsung Internet's own setting “Open links in other apps”, and Bring!'s “Open supported links” in the phone's settings, did not fix it on a real phone — do not offer them instead of these steps. The Send to Bring! window stays open with the ingredients still ticked, so 📲 Open in Bring! can simply be pressed again.",
   "",
   "=== FAVOURITES & CLIPS ===",
   "- Tap the ❤ heart on any recipe card to favourite it",
@@ -38911,6 +38915,7 @@ var HELP_SYSTEM_PROMPT = [
   "=== INSTALL AS APP ===",
   "- On PC (Chrome/Edge): look for the install icon in the address bar, or wait for the install banner",
   "- On iPhone: tap Share ⎙ → 'Add to Home Screen'",
+  "- On Android: open the app in Chrome, tap ⋮ (top right), then Install app (or Add to Home screen). On a Samsung phone add it from Chrome, not from Samsung Internet: opened from Samsung Internet's icon, 🛒 Send to Bring! goes to the store instead of Bring! (the steps under SEND TO BRING!)",
   "- Once installed: opens in its own window without browser chrome",
   "- A NEW VERSION is noticed while the app stays open too (v39.31): when you come back to it, when you pull the list down, and every half hour — a notice at the bottom says so, with 🔄 Update now; Later keeps it quiet for two hours. Closing and reopening the app is no longer needed",
   "- PULLING THE LIST DOWN (at the top of the page) checks for a new version of the app at once — signed in or not — and, signed in, for changes in the cloud; it says what it found: '🆕 vX is ready — tap Update now below', or '✅ Up to date: the recipes, and the app (vX)' (v39.32)",
@@ -39049,7 +39054,7 @@ var HELP_SYSTEM_PROMPT = [
   "- ON A PHONE, SMALL BUTTONS: the round buttons at the top, a card's ❤️ and a recipe's tick boxes take a tap a little beside them too, and no text on a touch screen is smaller than 12 pixels.",
   "- ON A PHONE, A WINDOW TOO BIG OR OFF TO ONE SIDE, OR TINY TEXT: every window and menu opens fitted to what the screen shows — even when the page is zoomed (a pinch, or the phone zooming into a text box) — and at its normal size. Text boxes use 16-pixel letters on a touch screen, so the phone does not zoom in when you tap one, and the kitchen's name in the header wraps on a narrow screen (an iPhone with Display Zoom, a small phone) instead of making the page wider than the screen. If it still happens, send the log from ⚙️ → 🔧 Troubleshooting: it notes each window it had to fit, with the zoom and the widths.",
   "- WHITE BLOCKS (white blobs or panels) covering the fields while editing a recipe, sliding as you scroll: that is the GINGER grammar browser extension, not the app. In a window that scrolls it draws its underline layer in the wrong place — in Chrome on any computer (Windows, Mac, Linux). Fix: click Ginger's icon in the browser toolbar → switch it off for this site → reload. The app says so once when it notices Ginger in the editor. Other writing assistants can do the same; switching them off for this site fixes it too",
-  "- 🛒 SEND TO BRING! OPENS THE STORE INSTEAD OF BRING! on a Samsung phone: the five steps under SEND TO BRING! (Samsung Internet's “Open links in other apps”).",
+  "- 🛒 SEND TO BRING! OPENS THE STORE INSTEAD OF BRING! on a Samsung phone: the five steps under SEND TO BRING! (use the app from Chrome: Chrome as the phone's default browser, and the app's icon added from Chrome).",
   "- Something not working at all: ⚙️ → 🔧 Troubleshooting → 🧪 Self Test, then 📋 Copy report (or Send to admin)",
   "",
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
@@ -45305,6 +45310,8 @@ function bringConfirmSend() {
 // Samsung's developer forum) unless "Open links in other apps" is on. There the link goes as an Android intent for
 // Bring!'s own app (ch.publisheria.bring), with the web link as its fallback (exactly what happened before); the
 // window stays open with the ingredients still ticked, says what to do, and the hand-off is in the log.
+// v40.37 — on a real Samsung phone neither the intent link nor that setting was enough; using the app from Chrome
+// (Chrome the default browser, the app's icon added from Chrome) was. The window's tip and Help say so.
 function bringIsSamsung(ua) { return /SamsungBrowser\//.test(String(ua == null ? navigator.userAgent : ua)); }
 function bringLinkFor(link, ua) {
   if (!bringIsSamsung(ua) || !/^https:\/\//.test(link)) return link;
