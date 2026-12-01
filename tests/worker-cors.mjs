@@ -2085,10 +2085,52 @@ console.log('\nEvery allowance, told to the owner (v79):');
     const e2 = Object.assign(base(), { METER_DB: d1(), __fetch: async () => { throw new Error('no token, no call'); } });
     const w3 = []; await worker.scheduled({ cron: '17 * * * *', scheduledTime: Date.now() }, e2, { waitUntil: p => w3.push(p) }); await Promise.all(w3);
     expect('v84: without the token the hourly cron does nothing', !e2.METER_DB.raw.prepare("SELECT name FROM sqlite_master WHERE name = 'allowance_notices'").get(), 'made a table');
-    const db3 = d1(), e3 = Object.assign(base(), { METER_DB: db3, CF_ANALYTICS_TOKEN: 'old', __fetch: async () => new Response(JSON.stringify({ errors: [{ message: 'Authentication error' }] }), { status: 403 }) });
+    let refusedCalls = 0;
+    const db3 = d1(), e3 = Object.assign(base(), { METER_DB: db3, CF_ANALYTICS_TOKEN: 'old', __retryMs: 0, __fetch: async () => { refusedCalls++; return new Response(JSON.stringify({ errors: [{ message: 'Authentication error' }] }), { status: 403 }); } });
     const w4 = []; await worker.scheduled({ cron: '17 * * * *', scheduledTime: Date.now() }, e3, { waitUntil: p => w4.push(p) }); await Promise.all(w4);
     const wn = db3.raw.prepare("SELECT * FROM allowance_notices WHERE what = 'usage:watch'").get();
     expect('v84: a token that stopped working is told to the owner', wn && wn.scope === 'owner' && /cannot read/.test(wn.title) && /403/.test(wn.detail), JSON.stringify(wn));
+    expect('v111: …a refusal names the token and is not tried again', refusedCalls === 1 && /CF_ANALYTICS_TOKEN may have expired/.test(wn.detail), refusedCalls + ' ' + (wn && wn.detail));
+
+    // v111 — a timeout is not a broken token: tried twice, said as late, the token not named; a later read ends it.
+    const hourly = async (env) => { const w = []; await worker.scheduled({ cron: '17 * * * *', scheduledTime: Date.now() }, env, { waitUntil: p => w.push(p) }); await Promise.all(w); };
+    const late = () => { const x = new Error('The operation was aborted due to timeout'); x.name = 'TimeoutError'; return x; };
+    let plan = [], tries = 0;
+    const db4 = d1(), e4 = Object.assign(base(), { METER_DB: db4, CF_ANALYTICS_TOKEN: 'cf-t', __retryMs: 0,
+      __fetch: async () => { tries++; const p = plan.shift(); if (p === 'late') throw late(); if (p === 500) return new Response('{}', { status: 500 }); return new Response(JSON.stringify(gql), { status: 200 }); } });
+    const row4 = () => db4.raw.prepare("SELECT * FROM allowance_notices WHERE what = 'usage:watch'").get();
+    const watchMails = () => mails.filter(m => /usage check/.test(m.raw)).length;   // not the 70% warning the figures raise
+    mails.length = 0; plan = ['late', 'late']; tries = 0; await hourly(e4);
+    const t1 = row4();
+    expect('v111: a timeout is tried twice, then told as late (not as the token)', tries === 2 && t1 && t1.until > Date.now()
+      && /did not arrive in time/.test(t1.title) && /within 20 seconds, twice/.test(t1.detail) && /nothing to do/.test(t1.detail) && !/CF_ANALYTICS_TOKEN|token .*expired/.test(t1.detail),
+      tries + ' ' + JSON.stringify(t1));
+    expect('v111: …and e-mailed once, in those words', mails.length === 1 && /did not arrive in time/.test(mails[0].raw) && !/may have expired/.test(mails[0].raw), mails.length + ' ' + (mails[0] && mails[0].raw.slice(0, 300)));
+    plan = ['ok']; tries = 0; await hourly(e4);
+    const t2 = row4();
+    expect('v111: the next hour reads the figures and the notice ends (its e-mail time kept)', tries === 1 && t2 && t2.until <= Date.now() && t2.mailed_at === t1.mailed_at
+      && db4.raw.prepare("SELECT COUNT(*) AS n FROM allowance_notices WHERE what = 'usage:watch' AND until > ?").get(Date.now()).n === 0, tries + ' ' + JSON.stringify(t2));
+    plan = [500, 500]; tries = 0; await hourly(e4);
+    const t3 = row4();
+    expect('v111: a failure again the same day shows again but is not e-mailed again; a server error is not blamed on the token',
+      tries === 2 && t3.until > Date.now() && watchMails() === 1 && /answered 500 \(tried twice\)\. Cloudflare did not refuse the token/.test(t3.detail) && !/may have expired/.test(t3.detail),
+      tries + ' ' + watchMails() + ' ' + JSON.stringify(t3));
+    plan = ['late', 'ok']; tries = 0; await hourly(e4);
+    const sn4 = JSON.parse(db4.raw.prepare('SELECT metrics FROM usage_snapshot WHERE id = 1').get().metrics);
+    expect('v111: a timeout then an answer: no notice, the figures kept', tries === 2 && row4().until <= Date.now() && sn4.kvWrites.used === 850 && watchMails() === 1,
+      tries + ' ' + JSON.stringify(row4()) + ' ' + watchMails());
+  }
+
+  // (f) v111 — the database's word over an isolate's remembered copy: a notice ended in the database (by another
+  // isolate's endNotice) is gone from what the app is told, though this isolate raised it and still remembers it.
+  {
+    const db = d1(), e = Object.assign(base(), { METER_DB: db, AI_DAILY_MAX: '1', ANTHROPIC_API_KEY: 'sk-test' });
+    await stub(ok200, async () => { for (let i = 0; i < 3; i++) await worker.fetch(post(ai()), e); });
+    const told = async () => ((await (await worker.fetch(post({ action: 'health', appKey: 'secret-k' }), e)).json()).notices || []).map(n => n.what);
+    const before = await told();
+    db.raw.prepare("UPDATE allowance_notices SET until = ? WHERE what = 'ai-day'").run(Date.now() - 1000);
+    const after = await told();
+    expect('v111: a notice ended in the database is over in every isolate', before.includes('ai-day') && !after.includes('ai-day'), JSON.stringify([before, after]));
   }
 }
 

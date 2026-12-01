@@ -1,4 +1,12 @@
-// Tony's Recipes — Cloudflare Worker v110
+// Tony's Recipes — Cloudflare Worker v111
+// v111: THE HOURLY USAGE CHECK TELLS A SLOW CLOUDFLARE FROM A BROKEN TOKEN (Tony, 1 Dec 2026, after a mail that read "The
+//   operation was aborted due to timeout — the token CF_ANALYTICS_TOKEN may have expired or lost its permission": "Go
+//   ahead with the three server changes"). (1) A timeout says "Cloudflare's figures did not arrive in time" and that
+//   there is nothing to do; the token is named only when Cloudflare refuses it (401/403, or an error about authorisation
+//   or permission). (2) One more try 5 s later before any notice (not after a refusal). (3) The notice ends when a later
+//   hourly check reads the figures (endNotice: its `until` set to now in allowance_notices; the last e-mail's time kept,
+//   so a new failure the same day shows again but is not e-mailed again within the day). serverNotices now takes the
+//   database's word over an isolate's remembered copy, so an ended notice is over in every isolate.
 // v110: FIVE INVITATION REQUESTS A DAY FROM ONE NETWORK ADDRESS (Tony, 28 Nov 2026: "I would like you to raise it to 5. I
 //   do not think that someone getting this message will indeed try the next day. It will be a lost opportunity."). Was
 //   three (INVITE_ASK_PER_IP); 30 a day in all and one per address a day stay. Refused, it reads as a decision, not a
@@ -532,7 +540,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v110';
+const WORKER_VERSION = 'v111';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -899,7 +907,7 @@ async function raiseNotice(env, n) {
       await tableOnce(db, 'allowance_notices', 'CREATE TABLE IF NOT EXISTS allowance_notices (what TEXT PRIMARY KEY, kind TEXT, scope TEXT, '
         + 'project TEXT, since INTEGER, until INTEGER, title TEXT, affects TEXT, detail TEXT, self INTEGER, mailed_at INTEGER)');
       const have = await db.prepare('SELECT since, until, mailed_at, kind, title, affects, detail FROM allowance_notices WHERE what = ?1').bind(n.what).first();
-      if (have && Number(have.until) === n.until && sameWords(have)) { _notices[n.what].since = Number(have.since); return false; }
+      if (have && Number(have.until) === n.until && sameWords(have)) { _notices[n.what].since = Number(have.since); _notices[n.what].inDb = true; return false; }
       if (have && Number(have.until) > now) n.since = Number(have.since);   // the same episode, now ending later or in other words
       _notices[n.what].since = n.since;
       // v86 — new figures in the same episode are written, not mailed; a turn for the worse (now paused) is mailed
@@ -910,7 +918,7 @@ async function raiseNotice(env, n) {
         + 'detail = excluded.detail, self = excluded.self, mailed_at = excluded.mailed_at')
         .bind(n.what, n.kind, n.scope, n.project, n.since, n.until, n.title, n.affects, n.detail, n.self ? 1 : 0,
               mail ? now : (have ? have.mailed_at : null)).run();
-      kept = true;
+      kept = true; _notices[n.what].inDb = true;   // v111 — serverNotices takes the database's word for it
     } catch (e) { mail = false; }
   }
   if (!kept && env.BRING_KV && (n.what === 'd1' || !db)) {
@@ -953,18 +961,35 @@ async function serverNotices(env, opts) {
     out[n.what] = { what: n.what, kind: n.kind || 'paused', scope: n.scope || 'all', project: n.project || '', since: Number(n.since),
       until: Number(n.until), title: n.title || '', affects: n.affects || '', detail: opts.owner ? (n.detail || '') : '', self: !!(n.self === true || n.self === 1) };
   };
-  Object.keys(_notices).forEach(function (w) { take(_notices[w]); });
+  let fromDb = false;
   if (env.METER_DB) {
     try {
       const r = await env.METER_DB.prepare('SELECT what, kind, scope, project, since, until, title, affects, detail, self FROM allowance_notices WHERE until > ?1')
         .bind(now).all();
       ((r && r.results) || []).forEach(take);
+      fromDb = true;
     } catch (e) { /* no table yet: nothing has ever run out */ }
   }
+  // v111 — the database's word first: a notice ended there (endNotice) is over in every isolate, even one that still
+  // remembers it. What only this isolate holds (the database refused it, or the d1 one, kept in KV) still counts.
+  Object.keys(_notices).forEach(function (w) { const n = _notices[w]; if (!(fromDb && n && n.inDb)) take(n); });
   if (env.BRING_KV && !out.d1) {
     try { take(JSON.parse(await env.BRING_KV.get('notice:d1') || 'null')); } catch (e) {}
   }
   return Object.keys(out).map(function (w) { return out[w]; });
+}
+// v111 — a notice that is over before its time (the hourly check reads Cloudflare's figures again): ended now in the
+// database, so in every isolate. Its last e-mail's time stays, so a new failure the same day is shown again but not
+// e-mailed again within the day (newsToMail).
+async function endNotice(env, what) {
+  const now = Date.now(), _notices = noticeMem(env);
+  const had = !!(_notices[what] && Number(_notices[what].until) > now);
+  delete _notices[what];
+  if (!env.METER_DB) return had;
+  try {
+    const r = await env.METER_DB.prepare('UPDATE allowance_notices SET until = ?2 WHERE what = ?1 AND until > ?2').bind(what, now).run();
+    return had || !!(r && r.meta && r.meta.changes);
+  } catch (e) { return had; }   // no table yet: nothing was ever raised
 }
 
 // The apps' own word on Firebase's daily limits (v79). A Firestore refusal comes
@@ -1148,7 +1173,13 @@ async function cloudflareToday(env) {
     headers: { 'Authorization': 'Bearer ' + env.CF_ANALYTICS_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables: { acct: CF_ACCOUNT, since: since.toISOString(), until: now.toISOString() } }), signal: AbortSignal.timeout(20000) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || (j.errors && j.errors.length) || !j.data) throw new Error('Cloudflare analytics answered ' + r.status + (j.errors && j.errors[0] ? ': ' + String(j.errors[0].message).slice(0, 160) : ''));
+  if (!r.ok || (j.errors && j.errors.length) || !j.data) {
+    const why = j.errors && j.errors[0] ? String(j.errors[0].message).slice(0, 160) : '';
+    const err = new Error('Cloudflare analytics answered ' + r.status + (why ? ': ' + why : ''));
+    // v111 — a refusal (the token, or its permission) is said as one and not tried again; anything else may pass
+    err.refused = r.status === 401 || r.status === 403 || /auth|permission|not authori[sz]ed|forbidden|access denied|token/i.test(why);
+    throw err;
+  }
   const a = (j.data.viewer.accounts || [])[0] || {}, kv = {};
   (a.kv || []).forEach(g => { kv[g.dimensions.actionType] = (kv[g.dimensions.actionType] || 0) + g.sum.requests; });
   const sum = (list, f) => (list || []).reduce((t, g) => t + (g.sum[f] || 0), 0);
@@ -1160,14 +1191,42 @@ async function cloudflareToday(env) {
     workerErrors: { used: sum(a.w, 'errors'), of: sum(a.w, 'requests') }
   };
 }
+// v111 — a slow moment at Cloudflare is not a broken token (Tony, 1 Dec 2026, after "The operation was aborted due to
+// timeout — the token CF_ANALYTICS_TOKEN may have expired…"): one more try 5 s later unless Cloudflare refused the
+// token; a timeout is said as one; the token is named only on a refusal; and the notice ends when a check reads again.
+const USAGE_RETRY_MS = 5000;
+function analyticsLate(e) { return !!e && (e.name === 'TimeoutError' || /aborted due to timeout|timed out/i.test(String(e.message || e))); }
+async function cloudflareTodayRetried(env) {
+  try { return await cloudflareToday(env); }
+  catch (e) {
+    if (e && e.refused) throw e;
+    await new Promise(function (ok) { setTimeout(ok, env.__retryMs != null ? env.__retryMs : USAGE_RETRY_MS); });
+    try { return await cloudflareToday(env); }
+    catch (e2) { try { e2.retried = true; } catch (x) {} throw e2; }
+  }
+}
+function usageWatchWords(e) {
+  const msg = String((e && e.message) || e).slice(0, 300), twice = e && e.retried ? ', twice' : '';
+  const next = 'the next hourly check tries again, and this goes away when one succeeds.';
+  if (analyticsLate(e)) return { title: 'Cloudflare\'s figures did not arrive in time for the hourly usage check',
+    detail: 'Cloudflare\'s figures did not arrive in time (no answer within 20 seconds' + twice + '). Usually a slow moment at '
+      + 'Cloudflare, not the token — nothing to do: ' + next };
+  if (e && e.refused) return { title: 'The hourly usage check cannot read Cloudflare\'s figures',
+    detail: msg + ' — the token CF_ANALYTICS_TOKEN may have expired or lost its permission (Account Analytics: Read).' };
+  return { title: 'The hourly usage check cannot read Cloudflare\'s figures',
+    detail: msg + (twice ? ' (tried twice)' : '') + '. Cloudflare did not refuse the token: ' + next };
+}
 async function hourlyUsage(env) {
   if (!env.CF_ANALYTICS_TOKEN) return null;
-  try { return await usageEvaluate(env, await cloudflareToday(env)); }
-  catch (e) {
-    // a token that stopped working is said once a day, not every hour
+  try {
+    const m = await cloudflareTodayRetried(env);
+    await endNotice(env, 'usage:watch');   // v111 — read again: the bar goes
+    return await usageEvaluate(env, m);
+  } catch (e) {
+    // said once a day, not every hour
+    const w = usageWatchWords(e);
     await raiseNotice(env, { what: 'usage:watch', kind: 'warning', scope: 'owner', until: nextUtcMidnight(Date.now()), self: true,
-      title: 'The hourly usage check cannot read Cloudflare\'s figures', affects: 'the early warnings at 70%',
-      detail: String((e && e.message) || e).slice(0, 300) + ' — the token CF_ANALYTICS_TOKEN may have expired or lost its permission (Account Analytics: Read).' });
+      title: w.title, affects: 'the early warnings at 70%', detail: w.detail });
     return null;
   }
 }
@@ -4891,4 +4950,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v110 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v111 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

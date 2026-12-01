@@ -108,7 +108,7 @@ slide‑up modal animation.
 
 Everything in this section came after the single-collection design described in the rest of the
 file. Where the two disagree, **this section wins**. The working notes hold the long version of each item: `docs/history/traps.md` (the bullet
-"WP-D — HOUSEHOLDS" and the traps under it) and `docs/history/2026-10.md`, `2026-11.md` (the release notes;
+"WP-D — HOUSEHOLDS" and the traps under it) and `docs/history/2026-10.md`, `2026-11.md`, `2026-12.md` (the release notes;
 split out of `CLAUDE.md` on 11 Nov 2026 — `CLAUDE.md` keeps the rules and "where things stand").
 
 ### 1b.1 Three copies, three branches, three Firebase projects
@@ -1554,6 +1554,13 @@ invitation-only (unless adding to the tester's household)."
   *`, CF_ANALYTICS_TOKEN) report Cloudflare's day; Pages builds count only real builds (`countBuilds`: not
   "queued", never built; not direct uploads) and over 500 is a WARNING unless a build was refused (Cloudflare kept
   building past 500). Both Cloudflare Pages projects build production only (previews off).
+- **(Worker v111)** The hourly cron tries Cloudflare's analytics a second time 5 s later before any notice, unless
+  Cloudflare refused the token (401/403, or an error about authorisation or permission: `err.refused`). A timeout is
+  told as "Cloudflare's figures did not arrive in time … nothing to do"; the token (CF_ANALYTICS_TOKEN, Account
+  Analytics: Read) is named only on a refusal. When a later hourly check reads the figures, `endNotice(env,
+  'usage:watch')` ends the notice (its `until` set to now; `mailed_at` kept, so a new failure the same day is shown
+  but not e-mailed again within the day). `serverNotices` reads the database first and skips an isolate's remembered
+  copy of a notice the database holds (`inDb`), so an ended notice is over in every isolate.
 - ⚙️ → 👑 App owner → **🩺 Server allowances** (`openServerAllowances`): a left-aligned table (`serverAllowanceItems`
   → `serverAllowanceHtml`; `serverAllowanceLines` is the same as text) — titles muted, values dark: Cloudflare's day,
   Pages builds per copy (`pagesCopyName` by the project name's ending — project ids live in APP_CONFIG only), server

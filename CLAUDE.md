@@ -4,8 +4,8 @@ Read this before changing anything. It records the rules, the decisions that are
 conventions that keep the app deliverable, and where things stand now. **The history lives in `docs/history/`**
 (split out on 11 Nov 2026, audit item H6: this file was 742 KB and was read into every session before any work):
 `docs/history/traps.md` — every trap this codebase has sprung (v36–v38.27, newest first); `docs/history/2026-10.md`
-— the move, the alpha, the pre-launch audit, the testers' first week; `docs/history/2026-11.md` — the beta, newest
-first, **where new entries go**. Search those files for a bold title (the *Index* below lists them by topic).
+— the move, the alpha, the pre-launch audit, the testers' first week; `docs/history/2026-11.md` — the beta, November;
+`docs/history/2026-12.md` — the beta, December, newest first, **where new entries go**. Search those files for a bold title (the *Index* below lists them by topic).
 
 ## START HERE — where things stand (11 Nov 2026, 11:00 Israel time)
 
@@ -17,9 +17,11 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.35 + Worker v110** (released 30 Nov 2026, 22:50 Israel time, on a4bd05c — a shared recipe's message says how
+  **v40.35** (released 30 Nov 2026, 22:50 Israel time, on a4bd05c — a shared recipe's message says how
   long the link lasts first, in Tony's wording, and ends with "What is My Kitchen Notes?" and the one-minute clip in the
-  reader's phone language; the languages publish after it, d69170b, kept every phrase). Before it: **v40.34 + Worker
+  reader's phone language; the languages publish after it, d69170b, kept every phrase) **+ Worker v111** (1 Dec 2026,
+  live for every copy from the push to Test, as Tony agreed — the hourly usage check tries twice, tells a timeout from
+  a refused token, and ends its notice when it reads the figures again). Before it: **v40.34 + Worker
   v110** (released 28 Nov 2026, 17:38 Israel time, on 7aea20a — the invitation's closing screens end
   "That’s all — there is nothing more to do here.", every line of them translated; the hand translations the publish
   had dropped back, and in the shared translations now). Before it: **v40.33 + Worker v110** (released 28 Nov 2026,
@@ -105,14 +107,14 @@ where.
   change it back once we launch officially").
 - **Every release needs Tony's typed yes for that build**, with CI green on that commit. Then push the SHA to `main`
   AND `beta` (release-on-green.sh below), check every job (jobs-on.sh), record the release at the top of
-  `docs/history/2026-11.md`, and update "Live now" here.
+  `docs/history/2026-12.md`, and update "Live now" here.
 - The rules were last published on 21 Nov 2026 with the v40.08 release (deploy-rules on 36ddd78; the planner's). A push to `test` that changes
   them publishes to the test project only; a release publishes to the family's and the beta's.
 - The Self Tests: **490 pass, 0 fail, 7 skipped** (the network ones) on v39.95, locally (English and Hebrew).
 
 **The audit of 10 Nov 2026 (`AUDIT-2026-11-10.md`) — Tony's answers of 11 Nov, and where each item is.** In the
 order of work; update this list as items land. Each change: Self Tests + knock-outs, the local checks, Help and
-`RECONSTRUCTION_PROMPT.md`, every new phrase in all 11 languages (gaps 0), a note in `docs/history/2026-11.md`, push
+`RECONSTRUCTION_PROMPT.md`, every new phrase in all 11 languages (gaps 0), a note in `docs/history/2026-12.md`, push
 to `test`; releases only on his yes.
 1. **H6 — split CLAUDE.md: done** (this file; `docs/history/`).
 2. **U1(a) — the nutrition box folded on phones: done, v39.64 on Test** (one line, "Nutrition per 100g · 245 kcal ▸",
@@ -290,8 +292,8 @@ today's network plus cdn.sheetjs.com). The "Default" one works too, without that
 
 The traps live in `docs/history/traps.md` — each entry a mistake that was made once, bullets
 newest first. **Search that file for the bold title named below** (Ctrl+F) rather than
-scrolling. The versions' notes and release records are in `docs/history/2026-10.md` and
-`docs/history/2026-11.md`. Sections of this file: *What this is* · *How to verify work* ·
+scrolling. The versions' notes and release records are in `docs/history/2026-10.md`,
+`docs/history/2026-11.md` and `docs/history/2026-12.md`. Sections of this file: *What this is* · *How to verify work* ·
 *Conventions* · *Decisions that must not be silently reverted* · *Traps — the standing
 rules, distilled* · *Outstanding*.
 
@@ -576,7 +578,7 @@ Look at the screenshots — that is what it is for. Not in CI (about 10 minutes)
 ## Traps — the standing rules, distilled
 
 One line each; the full story of every one is in `docs/history/traps.md` under the same bold title (and the notes of
-v38.30 on in `docs/history/2026-10.md` and `2026-11.md`). A new trap gets its full entry there and, if it is a rule
+v38.30 on in `docs/history/2026-10.md`, `2026-11.md` and `2026-12.md`). A new trap gets its full entry there and, if it is a rule
 every session needs, a line here.
 
 - **A LIBRARY VOICE THAT SPEAKS THROUGH THE ELEVENLABS API IS ADDED TO TONY'S MY VOICES** (17 Nov 2026: 42 farm
