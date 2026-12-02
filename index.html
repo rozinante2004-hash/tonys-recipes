@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.38 -->
+<!-- Tony's Recipes Collection v40.39 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1031,6 +1031,43 @@ var LOG_NOISE = [/^On screen: \u00b7$/, /^ResizeObserver loop/];
 function logIsNoise(e) {
   return !!(e && e.k === 'error' && LOG_NOISE.some(function(re){ return re.test(String(e.m || '')); }));
 }
+// v40.39 — Tony, 2 Dec 2026, sending a report from the beta whose "[BAD] 3 errors recorded" were the day before's, made by
+// v40.35 and already reported: "Please do both" (the offer: "say when the errors happened and on which version, so old
+// errors don't look new"). Each error line says when (this device's clock, with its offset from UTC) and on which
+// version — the nearest "App opened — vX" at or before it — and a last line says when none has come since this version
+// was first opened here. The title stays as it was: it is translated, and the nudge's signature is made of titles.
+var LOG_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function logWhenDay(ms)  { var d = new Date(ms); return d.getDate() + ' ' + LOG_MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function logWhenTime(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function logWhenZone(ms) {
+  var off = -new Date(ms).getTimezoneOffset(), a = Math.abs(off);
+  return 'UTC' + (off ? (off > 0 ? '+' : '-') + Math.floor(a / 60) + (a % 60 ? ':' + ('0' + (a % 60)).slice(-2) : '') : '');
+}
+// "1 Dec 2026, 15:53–15:54 (UTC+2)"; "29 Nov 2026, 13:22 – 1 Dec 2026, 15:54 (UTC+2)"; one moment: "1 Dec 2026, 15:53 (UTC+2)"
+function logWhen(from, to) {
+  if (typeof to !== 'number') to = from;
+  if (to < from) { var x = from; from = to; to = x; }
+  var w = logWhenDay(from) + ', ' + logWhenTime(from);
+  if (logWhenDay(to) !== logWhenDay(from)) w += ' \u2013 ' + logWhenDay(to) + ', ' + logWhenTime(to);
+  else if (logWhenTime(to) !== logWhenTime(from)) w += '\u2013' + logWhenTime(to);
+  return w + ' (' + logWhenZone(to) + ')';
+}
+// Every "App opened — v40.38, …" in the log: { at, v }.
+function logOpenings(list) {
+  var out = [];
+  (list || []).forEach(function(e) {
+    var m = e && e.k === 'system' && /^App opened \u2014 (v\d[\d.]*)/.exec(String(e.m || ''));
+    if (m) out.push({ at: e.at, v: m[1] });
+  });
+  return out;
+}
+// The version the app was on at `at`: the nearest opening at or before it ('' when the log does not reach back to one).
+function logVersionAt(opens, at) {
+  var best = null;
+  (opens || []).forEach(function(o) { if (o.at <= at && (!best || o.at > best.at)) best = o; });
+  return best ? best.v : '';
+}
+window.logWhen = logWhen; window.logOpenings = logOpenings; window.logVersionAt = logVersionAt;
 function analyseSyncLog(list, now) {
   list = Array.isArray(list) ? list : [];
   list = list.filter(function(e){ return !logIsNoise(e); });   // v39.44
@@ -1102,11 +1139,26 @@ function analyseSyncLog(list, now) {
 
   // Errors.
   if (by.error.length) {
-    var msgs = {};
-    by.error.forEach(function(e){ msgs[e.m] = (msgs[e.m]||0)+1; });
+    // v40.39 — when and on which version, each; and whether any came since this version was first opened here.
+    var msgs = {}, when = {}, opens = logOpenings(list), lastErr = 0;
+    by.error.forEach(function(e){
+      msgs[e.m] = (msgs[e.m]||0)+1;
+      var w = when[e.m] || (when[e.m] = { from: e.at, to: e.at, v: {} });
+      w.from = Math.min(w.from, e.at); w.to = Math.max(w.to, e.at); lastErr = Math.max(lastErr, e.at);
+      var v = logVersionAt(opens, e.at);
+      if (v && (w.v[v] === undefined || e.at < w.v[v])) w.v[v] = e.at;
+    });
     var top = Object.keys(msgs).sort(function(x,y){ return msgs[y]-msgs[x]; }).slice(0,3);
+    var lines = top.map(function(m){
+      var w = when[m], vs = Object.keys(w.v).sort(function(a, b){ return w.v[a] - w.v[b]; });
+      return '• ' + m + (msgs[m]>1 ? ' (×'+msgs[m]+')' : '') + ' \u2014 ' + logWhen(w.from, w.to) + (vs.length ? ', on ' + vs.join(', ') : '');
+    });
+    var running = typeof APP_VERSION === 'string' ? APP_VERSION : '', firstNow = null;
+    opens.forEach(function(o){ if (o.v === running && (!firstNow || o.at < firstNow.at)) firstNow = o; });
+    if (firstNow && lastErr < firstNow.at)
+      lines.push('None since ' + running + ' was first opened here, ' + logWhen(firstNow.at) + '.');
     out.push({ level:'bad', title: by.error.length + ' error' + (by.error.length===1?'':'s') + ' recorded',
-      detail: top.map(function(m){ return '• ' + m + (msgs[m]>1 ? ' (×'+msgs[m]+')' : ''); }).join('\n'),
+      detail: lines.join('\n'),
       raw: true,
       fix:'Copy this report and send it on. The exact wording is what identifies the cause; a summary usually is not.' });
   }
@@ -12128,7 +12180,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.38';
+var APP_VERSION = 'v40.39';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16017,7 +16069,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.38</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.39</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16105,7 +16157,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.38</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.39</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -31561,8 +31613,16 @@ var IDB_NAME = 'tonys_recipes_db', IDB_STORE = 'photos', IDB_WA_STORE = 'wachats
 var _idbAvailable = (typeof indexedDB !== 'undefined' && indexedDB !== null);
 var _idbPhotoStamps = {}; // id -> signature of last-written photos (skip unchanged writes)
 
+// v40.39 — and a sample of each photo's own data: a photo replaced by another of the same length, its recipe's
+// version unchanged (another device's photo, a rescue), kept the old stamp — the new photo was never stored here, the
+// next opening showed the old one, and the next save could send it back over the new (found measuring the full read).
+function idbPhotoSample(p) {
+  p = String(p || '');
+  var mid = p.length >> 1;
+  return p.length + '.' + p.slice(mid, mid + 40) + '.' + p.slice(-40);
+}
 function idbStamp(r) {
-  return (r.photo||'').length + ':' + (r.originalPhoto||'').length + ':' + (r.updatedAt||0);
+  return idbPhotoSample(r.photo) + ':' + idbPhotoSample(r.originalPhoto) + ':' + (r.updatedAt||0);
 }
 function idbOpen() {
   if (_idbReadyPromise) return _idbReadyPromise;
@@ -32440,8 +32500,7 @@ async function pushLocalPhotosToCloud(list) {
   for (var i = 0; i < targets.length; i++) {
     var r = targets[i];
     try {
-      await cloudDoc(photoDocId(r.id))
-        .set({ photo: r.photo, updatedAt: r.updatedAt || Date.now() });
+      await cloudDoc(photoDocId(r.id)).set(photoDocData(r));   // v40.39 — with the server's time
       notePhotoInCloud(r.id, r.photo);
       pushed++;
       if (_photoCloudDiff) _photoCloudDiff--;
@@ -32510,8 +32569,7 @@ async function syncCloudPhotos() {
         continue;
       }
       try {
-        await cloudDoc(photoDocId(r.id))
-          .set({ photo: r.photo, updatedAt: r.updatedAt || Date.now() });
+        await cloudDoc(photoDocId(r.id)).set(photoDocData(r));   // v40.39 — with the server's time
         notePhotoInCloud(r.id, r.photo);
         sent++; sentBytes += pbytes;
       } catch(e) {
@@ -32682,12 +32740,100 @@ async function readCloudPhotoDocs(db) {
 }
 window.readCloudPhotoDocs = readCloudPhotoDocs;
 
+// ─── v40.39 — THE DAILY FULL READ KEEPS THE PHOTOS THIS DEVICE ALREADY HOLDS ──────────────────────────────────────
+// Tony, 2 Dec 2026, on his iPhone's report (a full read of all 86 recipes a day and a half after the last): "Please do
+// both" — the offer was "make the daily full read skip photos the phone already has". The recipes are small; the photos
+// are most of what a full read downloads (~60 KB each, every one of them, once a day whenever anything changed).
+//  • Every photo write carries `syncedAt`, the server's own time, as the recipes have since v38.65.
+//  • A full read asks for the photos written since the newest it has seen (ordinary and 🔒 secret), and keeps each photo
+//    held here whose digest is the one this device last wrote or read (`_cloudPhotoSums`, v40.38) and whose recipe
+//    document did not change. Any other is read by itself; more than PHOTO_ONE_BY_ONE_MAX of those, and every photo is
+//    read, as before.
+//  • Every photo is read again once a week (PHOTO_FULL_EVERY_MS), and whenever the mark is missing, refused or old: what
+//    an app from before v40.39 wrote over a photo without changing its recipe (a photo rescue) is caught there.
+//  • The mark ({ at: the newest syncedAt seen, fullAt: when every photo was last read }) is recorded only after the
+//    photos' digests are (saveCloudBase): a read cut short asks again, and a photo held here that is not the one the
+//    digest names is read again.
+var PHOTO_SYNC_KEY = 'mkn_cloud_sync_photos_', PHOTO_FULL_EVERY_MS = 7 * 24 * 3600e3, PHOTO_ONE_BY_ONE_MAX = 20;
+function photoSyncMark() {
+  try { var m = JSON.parse(localStorage.getItem(PHOTO_SYNC_KEY + (_cloudHid || '')) || 'null'); return m && typeof m === 'object' ? m : {}; }
+  catch(e) { return {}; }
+}
+function setPhotoSyncMark(m) { try { localStorage.setItem(PHOTO_SYNC_KEY + (_cloudHid || ''), JSON.stringify(m)); } catch(e) {} }
+function forgetPhotoSyncMarks() {
+  try {
+    var drop = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PHOTO_SYNC_KEY) === 0) drop.push(k); }
+    drop.forEach(function(k){ localStorage.removeItem(k); });
+  } catch(e) {}
+}
+function tsMillis(v) { try { return v && typeof v.toMillis === 'function' ? v.toMillis() : 0; } catch(e) { return 0; } }
+// A photo document as written: the photo, its recipe's updatedAt, and the server's time.
+function photoDocData(r) {
+  return { photo: r.photo, updatedAt: r.updatedAt || Date.now(), syncedAt: firebase.firestore.FieldValue.serverTimestamp() };
+}
+// The photo documents written after `sinceMs` (the server's time), ordinary and 🔒 secret — { byId, newest }; null
+// when the question could not be asked (the caller reads every photo instead).
+async function readChangedPhotoDocs(sinceMs, db) {
+  db = db || _fbDb;
+  if (_cloudLayout !== 'households' || !_cloudHid) return null;
+  var hb = 'households/' + _cloudHid + '/', ts = firebase.firestore.Timestamp.fromMillis(Math.max(0, sinceMs || 0));
+  var byId = {}, newest = sinceMs || 0, reads = 0;
+  var take = function(q, secret) {
+    reads += Math.max(1, q.size || 0);
+    q.forEach(function(d) {
+      var x = d.data() || {}, k = photoDocId(d.id), was = byId[k];
+      if (secret) x = Object.assign({}, x, { _secret: true });
+      newest = Math.max(newest, tsMillis(x.syncedAt));
+      if (!was || (x.updatedAt || 0) >= (was.updatedAt || 0)) byId[k] = x;   // in both (a move cut short): the newer
+    });
+  };
+  try { take(await db.collection(hb + 'photos').where('syncedAt', '>', ts).get()); }
+  catch(e) { dlog('[photos] the photos written since could not be asked for:', e && e.message); return null; }
+  try { take(await db.collection(hb + 'secretPhotos').where('syncedAt', '>', ts).get(), true); } catch(e) {}   // as cloudRange
+  countCloudRead(reads);
+  return { byId: byId, newest: newest };
+}
+// Which photos a full read can keep from this device: { keep: id -> photo, changed: photoDocId -> doc, mark }, or null
+// to read every photo. `held`: id -> { photo } as held before the read; `basesBefore`: the recipes' versions held then.
+async function heldPhotosPlan(list, held, basesBefore, db) {
+  if (_cloudLayout !== 'households' || !_cloudHid || !held) return null;
+  var mark = photoSyncMark(), now = Date.now();
+  if (!mark.fullAt || now - mark.fullAt > PHOTO_FULL_EVERY_MS || mark.fullAt > now + 60e3) return null;
+  var keep = {}, need = 0, b = basesBefore || {};
+  list.forEach(function(r) {
+    if (!r || r.photo || !(r._ph || r.hp)) return;
+    var h = held[r.id], sum = _cloudPhotoSums[r.id];
+    if (h && h.photo && sum && sum === photoSum(h.photo) && b[r.id] !== undefined && b[r.id] === _cloudRecipeBase[r.id]) keep[r.id] = h.photo;
+    else need++;
+  });
+  if (need > PHOTO_ONE_BY_ONE_MAX) return null;
+  var changed = await readChangedPhotoDocs(mark.at || 0, db);
+  if (!changed) return null;
+  return { keep: keep, changed: changed.byId, mark: { at: changed.newest, fullAt: mark.fullAt } };
+}
+// After every photo was read: the newest syncedAt among them, and now.
+function photosAllReadMark(bulk) {
+  var newest = 0;
+  Object.keys((bulk && bulk.byId) || {}).forEach(function(k){ newest = Math.max(newest, tsMillis((bulk.byId[k] || {}).syncedAt)); });
+  return { at: newest, fullAt: Date.now() };
+}
+window.photoSyncMark = photoSyncMark; window.setPhotoSyncMark = setPhotoSyncMark; window.heldPhotosPlan = heldPhotosPlan;
+window.readChangedPhotoDocs = readChangedPhotoDocs; window.photoDocData = photoDocData;
+
 // Re-attach cloud photos to a freshly-loaded recipe list. Legacy inline photos (from the
 // old single-doc format) are kept as-is and left un-stamped so the next save migrates them.
 async function attachCloudPhotos(list, out, opts) {
   // v38.65 — `one`: a few changed recipes; each photo by itself, not every photo of the kitchen at once
-  var bulk = (opts && opts.one) ? { byId: {}, complete: false } : await readCloudPhotoDocs();
+  // v40.39 — `held` (a full read): keep the photos this device already holds, read only the ones written since
+  var plan = null, bulk;
+  if (opts && opts.one) bulk = { byId: {}, complete: false };
+  else {
+    if (opts && opts.held) { try { plan = await heldPhotosPlan(list, opts.held, opts.basesBefore); } catch(e) { plan = null; } }
+    bulk = plan ? { byId: {}, complete: false } : await readCloudPhotoDocs();
+  }
   if (out) out.bulk = bulk;                // v38.56 — handed to repairMissingPhotos by the same load
+  var kept = 0, fromChanged = 0, oneByOne = 0;
   for (var i = 0; i < list.length; i++) {
     var r = list[i];
     if (r.photo) { delete r.hp; delete r._ph; continue; } // legacy inline photo — keep, migrate on next save
@@ -32708,9 +32854,14 @@ async function attachCloudPhotos(list, out, opts) {
         if (bulk.complete) {
           d = bulk.byId[photoDocId(r.id)] || null;
           exists = !!d;
+        } else if (plan && plan.changed[photoDocId(r.id)]) {   // v40.39 — written since the last read
+          d = plan.changed[photoDocId(r.id)]; exists = true; fromChanged++;
+        } else if (plan && plan.keep[r.id]) {                  // v40.39 — the one this device holds is the cloud's
+          d = { photo: plan.keep[r.id] }; exists = true; kept++;
         } else {
           var snap = await cloudDoc(photoDocId(r.id)).get();
           countCloudRead();
+          if (plan) oneByOne++;
           exists = snap.exists;
           d = exists ? (snap.data() || {}) : null;
         }
@@ -32729,6 +32880,15 @@ async function attachCloudPhotos(list, out, opts) {
       if (!settled) continue;
     }
     delete r.hp; delete r._ph;
+  }
+  // v40.39 — what was read, for a report; and the mark, recorded by the caller once the digests are kept
+  if (plan) {
+    if (out) out.mark = plan.mark;
+    syncLog('load', 'Kept ' + kept + ' photo(s) already on this device, read ' + (fromChanged + oneByOne) + ' from the cloud',
+      { changed: fromChanged, oneByOne: oneByOne });
+  } else if (!(opts && opts.one) && bulk.complete) {
+    if (out) out.mark = photosAllReadMark(bulk);
+    syncLog('load', 'Read every photo from the cloud', { docs: Object.keys(bulk.byId).length });
   }
   return list;
 }
@@ -34363,7 +34523,7 @@ async function _loadFromFirestoreInner(user) {
         }
         // Pull each recipe's photo from its own cloud doc, and restore local-only originals
         var photoRead = {};
-        await attachCloudPhotos(recipes, photoRead);
+        await attachCloudPhotos(recipes, photoRead, { held: _localPhoto, basesBefore: basesBefore });   // v40.39
         // ...then rescue any whose marker was lost by the pre-v30.2 bug, which is
         // the only way a device that already went wrong ever gets its photos back.
         try { await repairMissingPhotos(photoRead.bulk); } catch(e) { console.warn('photo repair failed:', e); }
@@ -34371,6 +34531,7 @@ async function _loadFromFirestoreInner(user) {
         recipes.forEach(function(r) { if ((!r.history || !r.history.length) && _localHist[r.id]) r.history = _localHist[r.id]; });
         photoStampsFromSums();   // v40.38 — a recipe kept from this device (a merge) whose photo the cloud already holds
         saveCloudBase();   // v40.38 — the photos just read: which the cloud holds, for the next opening
+        if (photoRead.mark) setPhotoSyncMark(photoRead.mark);   // v40.39 — only once their digests are kept
         // Photo safety net (see _localPhoto comment above)
         var recoveredPhotos = 0;
         recipes.forEach(function(r) {
@@ -36769,6 +36930,7 @@ async function clearAllData() {
     // local copy that has just been erased.
     localStorage.removeItem(CLOUD_META_AT_KEY);
     localStorage.removeItem(CLOUD_BASE_KEY);
+    forgetPhotoSyncMarks();   // v40.39 — the photos are erased with them
   } catch(e) {}
   _pendingCloudDeletes = {};
   _lastCloudMetaAt = null;
@@ -38948,7 +39110,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Sign in with Google to sync recipes across all your devices via Firebase",
   "- Green dot in header = synced; yellow = working, and the line beside it says what: ☁️ Checking for changes… when the app opens or after signing in (it is reading, not saving), Saving to cloud… while a change is being sent; red = error",
   "- WHAT A SAVE SENDS (v40.38; asked as 'what are we saving?', 'does it save all the recipes?', 'why is the save slow?'): only what changed — each recipe that changed (one small document each), the list of the kitchen's recipes (one small document), and only the photos that are new or changed since this device last sent them. Not all the recipes, and not all the photos. Until v40.38 the first save after opening the app sent every photo again, which made it slow — that is fixed",
-  "- WHAT OPENING THE APP READS: when nothing changed anywhere since this device last looked, one small document; when someone changed something, only the recipes that changed (and their photos); now and then (about once a day, when something changed) everything, to be sure nothing was missed. Signing out removes this device's copy, so the first sign-in after it downloads all the recipes and photos — that one takes longer",
+  "- WHAT OPENING THE APP READS: when nothing changed anywhere since this device last looked, one small document; when someone changed something, only the recipes that changed (and their photos); now and then (about once a day, when something changed) every recipe again, to be sure nothing was missed — and since v40.39 only the photos written since, plus the photo of any recipe that changed: the photos this device already holds are kept, not downloaded again (every photo is read again about once a week). Signing out removes this device's copy, so the first sign-in after it downloads all the recipes and photos — that one takes longer",
   "- If another device changes a recipe, a 🔄 banner appears at the top — tap to refresh",
   "- If opened offline: tap 'Continue offline', make changes, then sign in when back online",
   "- Offline changes are automatically merged with cloud data on sign-in",
@@ -39091,6 +39253,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🛒 Bring! Connection (⚙️ → 👑 App owner, where the copy offers it): the connection that sends ingredients straight to the household's Bring! list, instead of opening Bring!'s own page (v39.43).",
   "- The owner's log panel and its pop-up offer 📋 Copy log (everyone else's send the report to the owner)",
   "- The log's report says, under the browser line, who this account is to its household: how it signs in, its role (Read only, Read + Write, Full access, Owner), whether changes are waiting to be sent, and whether it runs as the installed app or in a browser tab — never an address. The log keeps each opening of the app, every message shown on screen as an error, and every save the database refused (what it was writing, and the role).",
+  "- WHEN AN ERROR IN THE LOG'S REPORT HAPPENED (v40.39; asked as 'is this error new?', 'the report says BAD but nothing is wrong'): the log keeps 7 days, so an error already sent on can still be listed. Each error line says when it happened (this device's clock, with its difference from UTC) and on which version of the app, and 'None since vX was first opened here' when no error came after the version now running was first opened — then it is an old one, and nothing has gone wrong since.",
   "",
   "=== IF SOMETHING LOOKS WRONG ===",
   "- ON A PHONE, SMALL BUTTONS: the round buttons at the top, a card's ❤️ and a recipe's tick boxes take a tap a little beside them too, and no text on a touch screen is smaller than 12 pixels.",

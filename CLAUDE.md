@@ -111,7 +111,11 @@ where.
   from Chrome), not Samsung Internet's "Open links in other apps". v40.38 (released 2 Dec, 23:07) —
   the first save after opening the app no longer sends every photo again (which photo the cloud holds is kept on the
   device, `_cloudPhotoSums` in `tonys_cloud_base`), and the line under the header says "☁️ Checking for changes…" at
-  sign-in instead of "Saving to cloud…"; Help says what a save sends. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  sign-in instead of "Saving to cloud…"; Help says what a save sends. **On Test, waiting for Tony's yes: v40.39** (2 Dec) —
+  the daily full read keeps the photos the device already holds (photo writes carry `syncedAt`; only the photos written
+  since are asked for, every photo once a week: `heldPhotosPlan`, `mkn_cloud_sync_photos_<hid>`), a stored photo's stamp
+  samples its data (`idbStamp`), and the log report's error lines say when and on which version ("None since vX was
+  first opened here"). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

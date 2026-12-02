@@ -2806,7 +2806,7 @@ contents**; it is never synced and never reaches a backup. `analyseSyncLog(list,
 function turning entries into findings that each carry a **fix** (v39.44: `LOG_NOISE` — the translation harvest's stand-in
 "On screen: ·" and Chrome's "ResizeObserver loop…" notice — stays in the log but is never a finding; the harvest logs
 nothing (`logQuietForHarvest`), and the global error handler drops the ResizeObserver notice); `syncLogReportText()` is the
-plain-text Copy payload; under its Browser line an **Account** line (v39.23, `syncLogAccountLine`: how it signs in, the role in the household, changes waiting yes/no, installed app or browser tab — never an address). Every `showServiceError` is logged ("On screen: …"; v40.36, `serviceErrorLogText`: its first line, then " — " and the line under it, which says why — "The photo was not changed. — The photo could not be downloaded from <host>…"; the advice after those two is not logged), every refused save says what it was writing (`_cloudSaveStep`) and the role, and each start logs "App opened — <version>, <installed app / browser tab>"; the Firebase console link in a refusal is for the app's owner only. Because it shares `localStorage` with the recipes, **a logging failure
+plain-text Copy payload; under its Browser line an **Account** line (v39.23, `syncLogAccountLine`: how it signs in, the role in the household, changes waiting yes/no, installed app or browser tab — never an address). Every `showServiceError` is logged ("On screen: …"; v40.36, `serviceErrorLogText`: its first line, then " — " and the line under it, which says why — "The photo was not changed. — The photo could not be downloaded from <host>…"; the advice after those two is not logged), every refused save says what it was writing (`_cloudSaveStep`) and the role, and each start logs "App opened — <version>, <installed app / browser tab>"; the Firebase console link in a refusal is for the app's owner only. **The errors finding says when (v40.39):** Tony sent a report whose "[BAD] 3 errors recorded" were the day before's, made by v40.35 and already reported. Each error line ends " — <when>, on <versions>" (`logWhen`: this device's clock with its offset, "1 Dec 2026, 15:53–15:54 (UTC+2)"; the version from the nearest "App opened — vX" at or before it, `logOpenings`/`logVersionAt`; none when the log does not reach back to one), and a last line "None since <APP_VERSION> was first opened here, <when>." when every error came before the running version's first opening. The title is unchanged: it is translated, and `logNudgeSignature` is made of titles. The detail stays `raw` (never a phrase). Self Test `log_errors_say_when`. Because it shares `localStorage` with the recipes, **a logging failure
 must never break a save**: every path is wrapped, and on a quota error the log halves and then
 deletes itself rather than letting the error reach the caller. **Log an outcome where the outcome
 happens** — v35.4 logged a successful write inside `saveRecipeDoc` and the refusal one level up,
@@ -2873,6 +2873,30 @@ Self Test `photos_not_resent_after_reopening`. **The status line (v40.38):** `se
 `'☁️ Checking for changes…'` (I18N_EXTRA), offline says so. It read "Saving to cloud…" for anything in progress, which is
 why a sign-in that only READ looked like a slow save. Self Tests `status_bar_says_what_happens`,
 `help_knows_what_a_save_sends`.
+**The daily full read keeps the photos this device already holds (v40.39).** Tony, 2 Dec 2026, on his iPhone's report (all
+86 recipes read a day and a half after the last time): "Please do both" — the offer: "make the daily full read skip
+photos the phone already has". The incremental read (v38.65) falls back to a full read when a day has passed since the
+last one and something changed, and the full read read EVERY photo document (`readCloudPhotoDocs`, ~60 KB each). Now:
+every photo write carries `syncedAt`, the server's time (`photoDocData(r)` in `syncCloudPhotos` and
+`pushLocalPhotosToCloud`; the photos have their own collections, so the recipes' `syncedAt` query never sees them). A
+full read hands `attachCloudPhotos` the photos held before it (`_localPhoto`) and the recipes' versions held then
+(`basesBefore`); `heldPhotosPlan` asks for the photos written after the mark (`photos` and `secretPhotos`,
+`where('syncedAt','>',…)`, `readChangedPhotoDocs`) and keeps each photo held here whose `photoSum` is the recorded
+`_cloudPhotoSums` AND whose recipe document did not change (an app from before v40.39 writes no `syncedAt`, but its
+photo change changes the recipe); any other photo is read by itself. Every photo is read, as before, when there is no
+mark, the mark is a week old (`PHOTO_FULL_EVERY_MS` — catches an old app's photo rescue, which leaves the recipe
+alone), the question is refused, the layout is the first one, or more than `PHOTO_ONE_BY_ONE_MAX` (20) are unknown.
+The mark (`mkn_cloud_sync_photos_<hid>`: `{ at: newest syncedAt seen, fullAt: when every photo was last read }`) is
+written by the caller only AFTER `saveCloudBase()` — a read cut short asks again, and a held photo that is not the one
+the digest names is read again. Cleared with the device's copy (`localCopyClear`'s `mkn_cloud_sync_` prefix,
+`forgetPhotoSyncMarks` in Reset this device). Logged: "Kept N photo(s) already on this device, read M from the cloud" /
+"Read every photo from the cloud". Measured (12 recipes, a stand-in cloud kept across reloads; another device edited one
+recipe and put a new photo on another without changing it): 18 reads / 123 KB, both changes arrived (every photo read:
+28 reads / 710 KB). **The stored photo's stamp (`idbStamp`, v40.39)** includes a sample of the photo's own data
+(`idbPhotoSample`: length, 40 characters from the middle, the last 40): it was the length and the recipe's version, so a
+photo replaced by another of the same length, the recipe unchanged, was never written to IndexedDB — the next opening
+showed the old one (found by the same measurement). Self Tests `full_read_keeps_held_photos`,
+`stored_photo_replaced_same_length`.
 `loadFromFirestore`/`applyRemoteUpdate` re‑attach photos via `attachCloudPhotos` (fetch
 `shared/photo_<id>` for `_ph` recipes — reads also accept the pre‑5.8 spelling `hp`, writes never
 emit it; legacy inline photos are kept and migrated on next save).

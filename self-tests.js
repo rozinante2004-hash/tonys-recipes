@@ -11777,6 +11777,133 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'full_read_keeps_held_photos', group:'Sync', name:'☁️ The daily full read keeps the photos this device already holds — it asks only for the photos written since (the server’s time), reads by itself one whose recipe changed or whose copy here is not the cloud’s, and reads every photo once a week, or when the question is refused or too many are unknown (v40.39)',
+    test: async()=>{
+      // Tony, 2 Dec 2026, on his iPhone's report (all 86 recipes read a day and a half after the last time): "Please do both" —
+      // the offer: "make the daily full read skip photos the phone already has". Until now it read every photo document.
+      var cloudWas=_cloudSnapshotForTest();
+      var keep={ db:window._fbDb, layout:window._cloudLayout, hid:window._cloudHid, max:window.PHOTO_ONE_BY_ONE_MAX, secret:Object.assign({}, window._secretIds||{}) };
+      var kOn=null, kLog=null; try{ kOn=localStorage.getItem('tonys_log_enabled'); kLog=localStorage.getItem('tonys_sync_log'); }catch(e){}
+      var TS=firebase.firestore.Timestamp, store, calls, refuse=false;
+      var docObj=function(id, data){ return { id:String(id), exists:!!data, data:function(){ return data; } }; };
+      var snapOf=function(c, ids){ return { size:ids.length, forEach:function(fn){ ids.forEach(function(id){ fn(docObj(id, store[c][id])); }); } }; };
+      var colApi=function(c){ return {
+        get:async function(){ calls.push('all '+c); return snapOf(c, Object.keys(store[c]||{})); },
+        where:function(f, op, v){ return { get:async function(){
+          calls.push('since '+c); if(refuse) throw new Error('refused');
+          var lim=v && v.toMillis ? v.toMillis() : v;
+          return snapOf(c, Object.keys(store[c]||{}).filter(function(id){ var x=store[c][id][f]; x=x && x.toMillis ? x.toMillis() : null; return op==='>' && typeof x==='number' && x>lim; })); } }; },
+        doc:function(id){ return { get:async function(){ calls.push('one '+c+'/'+id); return docObj(id, (store[c]||{})[id]); } }; } }; };
+      var F={ collection:function(path){ return colApi(path.split('/').pop()); } };
+      var P=function(n){ return 'data:image/jpeg;base64,'+n+'UEhPVE8='; };
+      var list=function(){ return [71,72,73,74].map(function(id){ return { id:id, name:'K'+id, _ph:1 }; }); };
+      var photoOf=function(l, id){ return (l.filter(function(r){ return r.id===id; })[0]||{}).photo; };
+      var held=function(m){ var h={}; Object.keys(m).forEach(function(id){ h[id]={ photo:m[id], updatedAt:5 }; }); return h; };
+      var bases={ 71:5, 72:5, 73:5, 74:5 };
+      var attach=async function(h){ var l=list(), out={}; calls=[]; await attachCloudPhotos(l, out, { held:h, basesBefore:bases }); return { l:l, out:out }; };
+      var bulkRead=function(){ return calls.indexOf('all photos')!==-1; };
+      try{
+        setLogEnabled(true);
+        window._cloudLayout='households'; window._cloudHid='hK'; window._fbDb=F; window._secretIds={};
+        window._cloudRecipeBase={ 71:5, 72:5, 73:5, 74:5 }; window._cloudPhotoStamps={}; window._cloudPhotoIds={}; window._cloudPhotoSums={};
+        try{ localStorage.removeItem(PHOTO_SYNC_KEY+'hK'); }catch(e){}
+        store={ photos:{ '71':{ photo:P(71), updatedAt:5, syncedAt:TS.fromMillis(1000) }, '72':{ photo:P(72), updatedAt:5, syncedAt:TS.fromMillis(1100) },
+                         '73':{ photo:P(73), updatedAt:5 } }, secretPhotos:{} };
+        // 1. no mark yet: every photo is read, as before, and the mark is handed back (the newest syncedAt, now)
+        var a=await attach(held({}));
+        if(!bulkRead()) throw new Error('with nothing known yet, not every photo was read: '+JSON.stringify(calls));
+        if(photoOf(a.l,71)!==P(71) || photoOf(a.l,73)!==P(73)) throw new Error('the photos read were not attached');
+        if(!a.out.mark || a.out.mark.at!==1100 || Math.abs(a.out.mark.fullAt-Date.now())>60e3) throw new Error('the mark after reading every photo: '+JSON.stringify(a.out.mark));
+        if(!readSyncLog().some(function(e){ return e.k==='load' && e.m==='Read every photo from the cloud'; })) throw new Error('the log does not say every photo was read');
+        setPhotoSyncMark(a.out.mark);
+        // 2. the next day. Another device put a new photo on 72 without changing its recipe (a photo rescue: the server's time
+        //    says so); 73's recipe changed and its photo with it (an app from before v40.39: no server time); 74 is new, 🔒 secret.
+        store.photos['72']={ photo:P(92), updatedAt:5, syncedAt:TS.fromMillis(2000) };
+        store.photos['73']={ photo:P(93), updatedAt:6 }; window._cloudRecipeBase[73]=6;
+        store.secretPhotos['74']={ photo:P(74), updatedAt:5, syncedAt:TS.fromMillis(2100) };
+        var b=await attach(held({ 71:P(71), 72:P(72), 73:P(73) }));
+        if(bulkRead()) throw new Error('every photo was read again, with all but one held here: '+JSON.stringify(calls));
+        if(calls.indexOf('since photos')===-1 || calls.indexOf('since secretPhotos')===-1) throw new Error('the photos written since were not asked for (ordinary and secret): '+JSON.stringify(calls));
+        if(photoOf(b.l,71)!==P(71)) throw new Error('the photo held here was not kept');
+        if(calls.indexOf('one photos/71')!==-1) throw new Error('a photo held here, unchanged, was read anyway');
+        if(photoOf(b.l,72)!==P(92)) throw new Error('a photo written since (its recipe unchanged) was missed — the copy here was kept over it');
+        if(photoOf(b.l,73)!==P(93) || calls.indexOf('one photos/73')===-1) throw new Error('the photo of a recipe that changed was not read by itself: '+JSON.stringify(calls));
+        if(photoOf(b.l,74)!==P(74)) throw new Error('a new secret photo written since was not read');
+        if(calls.filter(function(c){ return c.indexOf('one ')===0; }).length!==1) throw new Error('more than the one photo read by itself: '+JSON.stringify(calls));
+        if(!b.out.mark || b.out.mark.at!==2100 || b.out.mark.fullAt!==a.out.mark.fullAt) throw new Error('the mark after a read of what changed: '+JSON.stringify(b.out.mark));
+        if(_cloudPhotoSums[71]!==photoSum(P(71)) || _cloudPhotoStamps[71]!==P(71)) throw new Error('a photo kept is not recorded as the cloud’s (the next save would send it again)');
+        if(!readSyncLog().some(function(e){ return e.k==='load' && e.m==='Kept 1 photo(s) already on this device, read 3 from the cloud'; }))
+          throw new Error('the log does not say what was kept and read: '+JSON.stringify(readSyncLog().slice(0,3).map(function(e){ return e.m; })));
+        setPhotoSyncMark(b.out.mark);
+        // 3. the copy held here is not the one the cloud's digest names (the store lost the newer one): read by itself
+        bases[73]=6;   // (73's new version is held here now)
+        var c=await attach(held({ 71:P(55), 72:P(92), 73:P(93), 74:P(74) }));
+        if(photoOf(c.l,71)!==P(71) || calls.indexOf('one photos/71')===-1) throw new Error('a copy here that is not the cloud’s was kept: '+JSON.stringify(calls));
+        if(calls.indexOf('one photos/72')!==-1 || calls.indexOf('one photos/73')!==-1) throw new Error('photos held here and unchanged were read: '+JSON.stringify(calls));
+        // 4. every photo again: too many unknown, a week since every photo was read, the question refused, no household
+        window.PHOTO_ONE_BY_ONE_MAX=0;
+        await attach(held({ 71:P(55) }));
+        if(!bulkRead()) throw new Error('more photos to read one by one than allowed, and not every photo read');
+        window.PHOTO_ONE_BY_ONE_MAX=keep.max;
+        setPhotoSyncMark({ at:2100, fullAt:Date.now()-8*24*3600e3 });
+        await attach(held({ 71:P(71) }));
+        if(!bulkRead()) throw new Error('a week since every photo was read, and still only what changed');
+        setPhotoSyncMark(b.out.mark); refuse=true;
+        var d=await attach(held({ 71:P(71), 72:P(92), 73:P(93), 74:P(74) }));
+        refuse=false;
+        if(!bulkRead() || photoOf(d.l,72)!==P(92)) throw new Error('the question refused, and not every photo read: '+JSON.stringify(calls));
+        window._cloudLayout='shared'; calls=[];
+        if(await heldPhotosPlan(list(), held({ 71:P(71) }), bases, F)!==null) throw new Error('the first layout kept photos');
+        window._cloudLayout='households';
+        // 5. a photo written carries the server's time; the mark is kept only after the digests; erased with the device's copy
+        var pd=photoDocData({ photo:'x', updatedAt:3 });
+        if(pd.photo!=='x' || pd.updatedAt!==3 || !pd.syncedAt || typeof pd.syncedAt.isEqual!=='function' || !pd.syncedAt.isEqual(firebase.firestore.FieldValue.serverTimestamp()))
+          throw new Error('a photo is written without the server’s time');
+        if(String(syncCloudPhotos).indexOf('.set(photoDocData(r))')===-1 || String(pushLocalPhotosToCloud).indexOf('.set(photoDocData(r))')===-1)
+          throw new Error('a photo writer does not use photoDocData');
+        // (written without its comments: the built copy has none)
+        var lf=String(_loadFromFirestoreInner), iMark=lf.indexOf('setPhotoSyncMark(photoRead.mark)'), iBase=lf.lastIndexOf('saveCloudBase();', iMark);
+        if(iMark===-1 || iBase===-1 || lf.slice(iBase, iMark).replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '')!=='saveCloudBase();if(photoRead.mark)')
+          throw new Error('the photo mark is not kept right after the photos’ digests');
+        if(lf.indexOf('attachCloudPhotos(recipes, photoRead, { held: _localPhoto, basesBefore: basesBefore })')===-1) throw new Error('the full read does not hand over the photos held here');
+        if(!/^mkn_(linked_|cloud_sync_)/.test(PHOTO_SYNC_KEY+'hK')) throw new Error('the photo mark would survive signing out (localCopyClear)');
+        if(String(clearAllData).indexOf('forgetPhotoSyncMarks()')===-1) throw new Error('Reset this device keeps the photo mark');
+        if(!/WHAT OPENING THE APP READS[^"]*only the photos written since[^"]*already holds are kept[^"]*once a week/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say the daily read keeps the photos held here');
+      } finally {
+        window._fbDb=keep.db; window._cloudLayout=keep.layout; window._cloudHid=keep.hid; window.PHOTO_ONE_BY_ONE_MAX=keep.max; window._secretIds=keep.secret;
+        try{
+          if(kLog===null) localStorage.removeItem('tonys_sync_log'); else localStorage.setItem('tonys_sync_log', kLog);
+          if(kOn===null) localStorage.removeItem('tonys_log_enabled'); else localStorage.setItem('tonys_log_enabled', kOn);
+        }catch(e){}
+        _cloudRestoreForTest(cloudWas);
+      }
+    } },
+
+  { id:'stored_photo_replaced_same_length', group:'Core', name:'📷 A photo replaced by another of the same length, its recipe’s version unchanged, is stored on the device — not kept as the old one (v40.39)',
+    test: async()=>{
+      // Found measuring v40.39's full read: the stored photo's stamp was its length and the recipe's version, so another device's
+      // new photo of the same length (a rescue: the recipe unchanged) was never stored here — the next opening showed the old one.
+      var A='data:image/jpeg;base64,'+'A'.repeat(600)+'QQ==', B='data:image/jpeg;base64,'+'B'.repeat(600)+'QQ==';
+      if(A.length!==B.length) throw new Error('the two test photos should be the same length');
+      if(idbStamp({ photo:A, updatedAt:5 })===idbStamp({ photo:B, updatedAt:5 })) throw new Error('two different photos of the same length have the same stamp');
+      if(idbStamp({ photo:A, updatedAt:5 })!==idbStamp({ photo:A.slice(0), updatedAt:5 })) throw new Error('the same photo has two stamps (every save would write it again)');
+      if(!_idbAvailable) return;
+      var keep={ r:recipes, put:window.idbPut, stamps:Object.assign({}, _idbPhotoStamps) }, put=[], id=990731;
+      try{
+        window.idbPut=function(row){ put.push(row); return Promise.resolve(); };
+        _idbPhotoStamps[id]=idbStamp({ photo:A, updatedAt:5 });
+        recipes=[{ id:id, name:'ST same length', photo:B, updatedAt:5 }];
+        savePhotosToIDB(); await wait(0);   // (its stamp is recorded once the write is done)
+        if(!put.some(function(row){ return row.id===id && row.photo===B; })) throw new Error('the new photo was not stored on the device');
+        put=[];
+        savePhotosToIDB(); await wait(0);
+        if(put.length) throw new Error('an unchanged photo was stored again');
+      } finally {
+        recipes=keep.r; window.idbPut=keep.put;
+        Object.keys(_idbPhotoStamps).forEach(function(k){ delete _idbPhotoStamps[k]; }); Object.assign(_idbPhotoStamps, keep.stamps);
+      }
+    } },
+
   { id:'status_bar_says_what_happens', group:'UI', name:'☁️ The status line under the header says what is happening: “Saving to cloud…” only for a save; at sign-in it checks for changes, offline it says so (v40.38)',
     test: async()=>{
       // Tony, 2 Dec 2026: "After logging in, the save takes a very long time … What are we saving?" At sign-in the app reads what
@@ -24268,6 +24395,43 @@ window.SELF_TESTS = [
         window.logEnabled=realEnabled; window.toast=realToast;
         try{ if(realLog==null) localStorage.removeItem(LOG_KEY); else localStorage.setItem(LOG_KEY, realLog); }catch(e){}
       }
+    } },
+  { id:'log_errors_say_when', group:'Diagnostics', name:'The report’s errors say when they happened and on which version, and whether any came since this version was opened here — an old error does not look new (v40.39)',
+    test: async()=>{
+      // Tony, 2 Dec 2026, sent a report whose "[BAD] 3 errors recorded" were the day before's, made by v40.35 and already reported:
+      // "Please do both" (the offer: "say when the errors happened and on which version, so old errors don't look new").
+      var T=function(s){ return Date.parse(s); }, now=T('2026-12-02T21:19:47Z');
+      var opened={ at:T('2026-12-02T21:18:32Z'), k:'system', m:'App opened \u2014 '+APP_VERSION+', a browser tab' };
+      var old=[opened,
+        { at:T('2026-12-01T13:54:13Z'), k:'error', m:'On screen: The photo was not changed.' },
+        { at:T('2026-12-01T13:53:49Z'), k:'error', m:'On screen: The photo was not changed.' },
+        { at:T('2026-12-01T13:53:40Z'), k:'error', m:'On screen: The photo was not changed.' },
+        { at:T('2026-12-01T13:51:31Z'), k:'system', m:'App opened \u2014 v40.35, a browser tab' }];
+      var errs=function(l){ return analyseSyncLog(l, now).filter(function(x){ return /errors? recorded/.test(x.title); })[0]; };
+      var f=errs(old);
+      if(!f || f.title!=='3 errors recorded') throw new Error('the title changed (it is translated, and the nudge is told apart by it): '+(f&&f.title));
+      if(!f.raw) throw new Error('the error lines are no longer marked verbatim');
+      var lines=f.detail.split('\n');
+      var want='\u2022 On screen: The photo was not changed. (\u00d73) \u2014 '+logWhen(T('2026-12-01T13:53:40Z'), T('2026-12-01T13:54:13Z'))+', on v40.35';
+      if(lines[0]!==want) throw new Error('the error line: '+JSON.stringify(lines[0])+' — expected '+JSON.stringify(want));
+      if(lines.indexOf('None since '+APP_VERSION+' was first opened here, '+logWhen(opened.at)+'.')===-1)
+        throw new Error('it does not say none came since this version was opened: '+JSON.stringify(lines));
+      // the form of the time: day, month, year, hours and minutes on this device's clock, and its offset from UTC
+      var w=logWhen(T('2026-12-01T13:53:40Z'), T('2026-12-01T13:54:13Z')), d=new Date(T('2026-12-01T13:53:40Z'));
+      if(!/^\d{1,2} (Nov|Dec) 2026, \d\d:\d\d\u2013\d\d:\d\d \(UTC([+-]\d{1,2}(:\d\d)?)?\)$/.test(w)) throw new Error('the time reads: '+w);
+      if(w.indexOf(('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2))===-1) throw new Error('not this device’s clock: '+w);
+      if(!/ \u2013 /.test(logWhen(T('2026-11-29T11:22:00Z'), T('2026-12-01T13:54:13Z')))) throw new Error('two days do not both show');
+      // one since this version was opened: its version, and no "none since"
+      var g=errs([{ at:T('2026-12-02T21:19:30Z'), k:'error', m:'On screen: Something broke.' }].concat(old));
+      var gl=g.detail.split('\n');
+      if(!gl.some(function(l){ return l.indexOf('On screen: Something broke.')!==-1 && /, on v\d/.test(l) && l.slice(-APP_VERSION.length)===APP_VERSION; }))
+        throw new Error('an error on this version does not say so: '+JSON.stringify(gl));
+      if(gl.some(function(l){ return /^None since/.test(l); })) throw new Error('"none since" said with an error since');
+      // before any opening the log reaches: no version guessed
+      var h=errs([{ at:T('2026-12-01T10:00:00Z'), k:'error', m:'On screen: Early.' }]);
+      if(/, on v/.test(h.detail) || /None since/.test(h.detail)) throw new Error('a version was guessed for an error before any opening: '+h.detail);
+      if(!/\(UTC/.test(h.detail)) throw new Error('when is missing: '+h.detail);
+      if(!/WHEN AN ERROR IN THE LOG'S REPORT HAPPENED[^"]*on which version[^"]*None since/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say how to tell an old error from a new one');
     } },
   { id:'i18n_no_dates_as_phrases', group:'UI', name:'A date or a time on the screen never becomes a phrase to translate — and the app\'s own sentences, dates in placeholders, still do (v39.45)',
     test: async()=>{
