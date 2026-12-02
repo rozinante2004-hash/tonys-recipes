@@ -1,7 +1,7 @@
 {
  "lang": "ru",
- "updatedAt": 1796151403749,
- "count": 3463,
+ "updatedAt": 1796245718170,
+ "count": 3464,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2471,6 +2471,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}Предпросмотр письма — нажми «Отправить письмо», чтобы отправить его через Gmail{2}Предпросмотр письма — открой его в почтовом приложении или скопируй",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}Предпросмотр письма — нажмите «Отправить письмо», чтобы отправить его из вашего Gmail{2}Предпросмотр письма — 📨 Отправит его по адресу выше вместе с фото; ответ придёт вам",
   "{1}Recipe imported!": "{1}Рецепт импортирован!",
+  "{1}Saving to cloud…{2}": "{1}Сохранение в облако…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}Отправить новую ссылку{2}Отправить {3} новые ссылки",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}Отправить «{2}» ещё раз?{3}Отправить {4} рецептов ещё раз?",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}Отправлено снова {2} из {3} — {4}📨 Отправлено снова: {5}",

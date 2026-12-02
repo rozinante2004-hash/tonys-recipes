@@ -1,7 +1,7 @@
 {
  "lang": "he",
- "updatedAt": 1796151403749,
- "count": 3591,
+ "updatedAt": 1796245718170,
+ "count": 3592,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2589,6 +2589,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}תצוגה מקדימה של האימייל שלכם — לחצו על שליחת אימייל כדי לשלוח אותו מ-Gmail{2}תצוגה מקדימה של האימייל שלכם — פתחו אותו באפליקציית המייל שלכם, או העתיקו אותו",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}תצוגה מקדימה של האימייל — לחצו על שליחת אימייל כדי לשלוח אותו מג'ימייל שלכם{2}תצוגה מקדימה של האימייל — 📨 שולח את האימייל, עם התמונה שלו, לכתובת שלמעלה; התשובה שלהם מגיעה אליכם",
   "{1}Recipe imported!": "{1}המתכון יובא בהצלחה!",
+  "{1}Saving to cloud…{2}": "⏳ {1}שומר בענן…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}שליחת הקישור החדש{2}שליחת {3} הקישורים החדשים",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}לשלוח את \"{2}\" שוב?{3}לשלוח שוב {4} מתכונים?",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}נשלח {2} מתוך {3} שוב — {4}📨 נשלח שוב: {5}",

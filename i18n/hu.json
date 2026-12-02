@@ -1,7 +1,7 @@
 {
  "lang": "hu",
- "updatedAt": 1796151403749,
- "count": 2943,
+ "updatedAt": 1796245718170,
+ "count": 2944,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2006,6 +2006,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}Az e-mail előnézete — nyomd meg az E-mail küldése gombot, hogy elküldd a Gmailből{2}Az e-mail előnézete — nyisd meg a levelezőalkalmazásodban, vagy másold ki",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}E-mail előnézete — nyomd meg a Küldés gombot, hogy elküldd a Gmail-fiókodból{2}E-mail előnézete — 📨 Elküldi a fotóval együtt a fenti címre; a válaszuk hozzád érkezik",
   "{1}Recipe imported!": "{1}Recept importálva!",
+  "{1}Saving to cloud…{2}": "{1}Mentés a felhőbe…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}Új link elküldése{2}{3} új link elküldése",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}„{2}” újraküldése?{3}{4} recept újraküldése?",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}{2}/{3} újraküldve — {4}📨 Újraküldve: {5}",

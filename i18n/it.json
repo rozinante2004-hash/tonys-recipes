@@ -1,7 +1,7 @@
 {
  "lang": "it",
- "updatedAt": 1796151403749,
- "count": 3070,
+ "updatedAt": 1796245718170,
+ "count": 3071,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -2105,6 +2105,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}Anteprima della tua email — premi Invia Email per inviarla da Gmail{2}Anteprima della tua email — aprila nella tua app di posta, oppure copiala",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}Anteprima della tua email — premi Invia Email per inviarla dal tuo Gmail{2}Anteprima della tua email — 📨 Invia e-mail con la foto all'indirizzo sopra; la loro risposta arriva a te",
   "{1}Recipe imported!": "{1}Ricetta importata!",
+  "{1}Saving to cloud…{2}": "{1}Salvataggio nel cloud…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}Invia il nuovo link{2}Invia i {3} nuovi link",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}Invia di nuovo \"{2}\"?{3}Invia di nuovo {4} ricette?",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}Inviate di nuovo {2} di {3} — {4}📨 Inviate di nuovo: {5}",

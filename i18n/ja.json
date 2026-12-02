@@ -1,7 +1,7 @@
 {
  "lang": "ja",
- "updatedAt": 1796151403749,
- "count": 3468,
+ "updatedAt": 1796245718170,
+ "count": 3469,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2476,6 +2476,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}メールのプレビュー — 「メールを送信」を押すとGmailから送信されます{2}メールのプレビュー — メールアプリで開くか、コピーしてください",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}メールのプレビュー — 送信するには「メールを送信」を押してください{2}メールのプレビュー — 📨 写真と一緒に、上のアドレスへメールを送ります。返信はあなたに届きます",
   "{1}Recipe imported!": "{1}レシピをインポートしました！",
+  "{1}Saving to cloud…{2}": "{1}クラウドに保存中…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}新しいリンクを送る{2}{3}件の新しいリンクを送る",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}「{2}」をもう一度送りますか？{3}{4}件のレシピをもう一度送りますか？",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}{3}件中{2}件を再送信しました — {4}📨 再送信：{5}",

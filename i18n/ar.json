@@ -1,7 +1,7 @@
 {
  "lang": "ar",
- "updatedAt": 1796151403749,
- "count": 3165,
+ "updatedAt": 1796245718170,
+ "count": 3166,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2180,6 +2180,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}معاينة رسالتك — اضغط إرسال البريد لإرسالها من Gmail{2}معاينة رسالتك — افتحها في تطبيق البريد، أو انسخها",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}معاينة بريدك الإلكتروني — اضغط إرسال البريد لإرساله من Gmail الخاص بك{2}معاينة بريدك الإلكتروني — 📨 أرسل البريد إلى العنوان أعلاه، مع صورته؛ ردّهم يصلك",
   "{1}Recipe imported!": "{1}تم استيراد الوصفة!",
+  "{1}Saving to cloud…{2}": "{1}جارٍ الحفظ في السحابة…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}أرسل الرابط الجديد{2}أرسل الروابط الجديدة الـ{3}",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}إرسال \"{2}\" مرة أخرى؟{3}إرسال {4} وصفات مرة أخرى؟",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}أُرسل {2} من {3} مرة أخرى — {4}📨 أُرسل مرة أخرى: {5}",

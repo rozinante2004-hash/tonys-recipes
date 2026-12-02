@@ -1,7 +1,7 @@
 {
  "lang": "zh",
- "updatedAt": 1796151403749,
- "count": 3167,
+ "updatedAt": 1796245718170,
+ "count": 3168,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2180,6 +2180,7 @@
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — open it in your mail app, or copy it": "{1}邮件预览——点击“发送邮件”即可通过你的 Gmail 发送{2}邮件预览——在邮件应用中打开，或直接复制",
   "{1}Preview of your email — press Send Email to send it from your Gmail{2}Preview of your email — 📨 Send e-mails it, with its photo, to the address above; their reply comes to you": "{1}你的邮件预览 — 点按“发送邮件”，从你的 Gmail 发出{2}你的邮件预览 — 📨 把邮件连同照片发到上面的地址，对方的回复会发给你",
   "{1}Recipe imported!": "{1}菜谱已导入！",
+  "{1}Saving to cloud…{2}": "{1}正在保存到云端…{2}",
   "{1}Send the new link{2}Send the {3} new links": "{1}发送新链接{2}发送 {3} 个新链接",
   "{1}Send “{2}” again?{3}Send {4} recipes again?": "{1}再发一次“{2}”？{3}再发一次 {4} 个食谱？",
   "{1}Sent {2} of {3} again — {4}📨 Sent again: {5}": "{1}已再发 {2}/{3} 个 — {4}📨 已再发：{5}",
