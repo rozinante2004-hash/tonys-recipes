@@ -17,9 +17,11 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.38 + Worker v111** (released 2 Dec 2026, 23:07 Israel time, on fe77632 — the first save after opening the app
-  no longer sends every photo again, and the line under the header says "☁️ Checking for changes…" at sign-in; the
-  languages publish after it, 42c3451, kept every phrase). Before it: **v40.37** (released 1 Dec 2026, 20:55 Israel
+  **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
+  the device already holds, a stored photo's stamp samples its data, and the log report's errors say when and on which
+  version; the languages publish after it, ce571a0, changed no phrase). Before it: **v40.38** (released 2 Dec 2026, 23:07
+  Israel time, on fe77632 — the first save after opening the app no longer sends every photo again, and the line under
+  the header says "☁️ Checking for changes…" at sign-in). Before it: **v40.37** (released 1 Dec 2026, 20:55 Israel
   time, on 3afd5ad — Send to Bring! on a Samsung phone: Help and the window's tip give what worked on his wife's phone,
   the app from Chrome: Chrome as the default browser, the app's icon added from Chrome). Before it: **v40.36** (released 1 Dec 2026, 16:38 Israel time, on 218920c — the
   sync log keeps an error window's reason with its first line; Worker v111, live for every copy since the push to Test at 15:33 and in `main`/`beta`
@@ -111,7 +113,7 @@ where.
   from Chrome), not Samsung Internet's "Open links in other apps". v40.38 (released 2 Dec, 23:07) —
   the first save after opening the app no longer sends every photo again (which photo the cloud holds is kept on the
   device, `_cloudPhotoSums` in `tonys_cloud_base`), and the line under the header says "☁️ Checking for changes…" at
-  sign-in instead of "Saving to cloud…"; Help says what a save sends. **On Test, waiting for Tony's yes: v40.39** (2 Dec) —
+  sign-in instead of "Saving to cloud…"; Help says what a save sends. v40.39 (released 3 Dec, 00:12) —
   the daily full read keeps the photos the device already holds (photo writes carry `syncedAt`; only the photos written
   since are asked for, every photo once a week: `heldPhotosPlan`, `mkn_cloud_sync_photos_<hid>`), a stored photo's stamp
   samples its data (`idbStamp`), and the log report's error lines say when and on which version ("None since vX was
