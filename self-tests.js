@@ -77,22 +77,43 @@ async function netSignedBody(payload){
 function stAsOwner(){ var was=APP_OWNER_KEYS; APP_OWNER_KEYS=[ownerKeyOf(ST_OWNER)]; return function(){ APP_OWNER_KEYS=was; }; }
 
 window.SELF_TESTS = [
-  // ── UI ELEMENTS ────────────────────────────────────────────────────────────
-  { id:'ui_header',      group:'UI',      name:'Header renders',
-    test: async()=>{ const h=document.querySelector('.header'); if(!h) throw new Error('No .header element'); if(h.offsetHeight<30) throw new Error('Header height too small: '+h.offsetHeight+'px'); } },
-  { id:'ui_filterbar',   group:'UI',      name:'Filter bar renders',
-    test: async()=>{ const f=document.getElementById('filterBar'); if(!f) throw new Error('filterBar element missing'); if(!f.innerHTML.trim()) throw new Error('filterBar is empty'); } },
-  { id:'ui_recipegrid',  group:'UI',      name:'Recipe grid renders',
-    test: async()=>{ const g=document.getElementById('recipeGrid'); if(!g) throw new Error('recipeGrid missing'); if(!g.innerHTML.trim()) throw new Error('recipeGrid empty — no recipes rendered'); } },
-  { id:'ui_searchbar',   group:'UI',      name:'Search bar present',
-    test: async()=>{ const s=document.getElementById('searchInput'); if(!s) throw new Error('searchInput missing'); } },
-  { id:'ui_modals',      group:'UI',      name:'All overlays present',
+  // ── THE APP'S PARTS (v40.40: twenty-two tests in one) ───────────────────────
+  { id:'app_parts_present', group:'Core', name:'The app’s parts are all there: the header, filters, grid and search drawn; its windows, styles and version; storage on this device; the functions every feature starts from (v40.40: 22 tests in one)',
     test: async()=>{
-      const required=['viewOverlay','editOverlay','translateOverlay','calcOverlay','bringOverlay','urlImportOverlay','selfTestOverlay'];
-      const missing=required.filter(id=>!document.getElementById(id));
-      if(missing.length) throw new Error('Missing overlays: '+missing.join(', '));
-    }
-  },
+      // v40.40 — Tony, 3 Dec 2026: "evaluate which tests could be dropped, which functionalities could be grouped together
+      // under a single test". Twenty-one tests each checked that one thing EXISTS (ui_header, ui_filterbar, ui_recipegrid,
+      // ui_searchbar, ui_modals, ui_gridsettings, ui_version_badge, css_vars, css_header, stor_local, stor_idb_avail,
+      // stor_hydrate_fn, cloud_fns, backup_fn, feat_autophotos, feat_autotag, import_save_recipe, export_word,
+      // import_camera, import_file, feat_wakelock; and share_modal, which the knock-out check found calling nothing) — what
+      // each feature then DOES is tested by that feature's own tests.
+      // One table, every missing part named at once (a page that failed to load half its script shows them all).
+      var bad=[], el=function(id){ return document.getElementById(id); };
+      var h=document.querySelector('.header');
+      if(!h || h.offsetHeight<30) bad.push('the header is missing or flat ('+(h?h.offsetHeight:0)+' px)');
+      if(h){ var bg=getComputedStyle(h).backgroundColor; if(bg==='rgba(0, 0, 0, 0)' || bg==='transparent') bad.push('the header has no background — the styles did not load'); }
+      if(!el('filterBar') || !el('filterBar').innerHTML.trim()) bad.push('the filter bar is missing or empty');
+      if(!el('recipeGrid') || !el('recipeGrid').innerHTML.trim()) bad.push('the recipe grid is missing or empty');
+      if(!el('searchInput')) bad.push('the search box is missing');
+      if(!el('appVersionBadge') || !el('appVersionBadge').textContent.trim()) bad.push('the version badge is missing or empty');
+      ['viewOverlay','editOverlay','translateOverlay','calcOverlay','bringOverlay','urlImportOverlay','selfTestOverlay','gridSettingsOverlay',
+       'shareRecipeOverlay','shareWaBtn','shareMailBtn','shareCopyBtn']
+        .forEach(function(id){ if(!el(id)) bad.push('#'+id+' is missing'); });
+      var root=getComputedStyle(document.documentElement);
+      ['--cream','--warm-brown'].forEach(function(v){ if(!root.getPropertyValue(v).trim()) bad.push('the colour '+v+' is not set'); });
+      var fi=el('fileIn'), acc=fi ? (fi.getAttribute('accept')||'') : '';
+      if(!fi) bad.push('#fileIn is missing'); else ['.docx','.xlsx','.pdf'].forEach(function(x){ if(acc.indexOf(x)<0) bad.push('From File does not take '+x); });
+      try{ var k='selftest_ping_'+Date.now(); localStorage.setItem(k,'ok'); var v=localStorage.getItem(k); localStorage.removeItem(k); if(v!=='ok') bad.push('this device’s storage does not keep what is written'); }
+      catch(e){ bad.push('this device’s storage refused: '+e.message); }
+      if(typeof indexedDB==='undefined' || !indexedDB) bad.push('IndexedDB is not here — photos would fall back to the small storage');
+      if(!('wakeLock' in navigator)) bad.push('this browser cannot keep the screen on (Wake Lock)');
+      ['openGridSettings','idbGetAll','hydratePhotosFromIDB','savePhotosToIDB','syncCloudPhotos','attachCloudPhotos','handleFirestoreSaveError',
+       'saveToFirestore','loadFromFirestore','backupSave','backupRestore','backupRestoreFile','autoFetchMissingPhotos','aiTagAllDiets',
+       'saveRecipe','exportAllWord','openCameraImport','importFromFile','requestWakeLock','toggleShare']
+        .forEach(function(f){ if(typeof window[f]!=='function') bad.push(f+' is not defined'); });
+      if(bad.length) throw new Error(bad.join('; '));
+    } },
+
+  // ── UI ELEMENTS ────────────────────────────────────────────────────────────
 
   // ── CORE FUNCTIONS ─────────────────────────────────────────────────────────
   { id:'fn_render',      group:'Core',    name:'renderGrid() draws each recipe as a card, with its name',
@@ -155,16 +176,38 @@ window.SELF_TESTS = [
   },
 
   // ── RECIPE CRUD ────────────────────────────────────────────────────────────
-  { id:'crud_add',       group:'CRUD',    name:'Add recipe modal opens',
+  { id:'main_windows_open', group:'Modals', name:'The main windows open from their buttons’ own functions and close again — a recipe, Add, Translate, Send to Bring!, Help, Explore, From URL, Free-hand, the converter (v40.40: nine tests in one)',
     test: async()=>{
-      if(typeof openAddModal!=='function') throw new Error('openAddModal not defined');
-      openAddModal(null);
-      await wait(300);
-      const o=document.getElementById('editOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Add modal did not open');
-      closeM('editOverlay');
-    }
-  },
+      // v40.40 — Tony, 3 Dec 2026: "audit the self test, as it is very long, and evaluate … which functionalities could be
+      // grouped together under a single test". Nine tests (crud_add, crud_view, modal_translate, modal_bring, modal_help,
+      // modal_explore, import_url_modal, import_freehand, modal_calc) each opened one window and waited a fixed 0.3 s.
+      if(!recipes.length) throw new Error('no recipes to open');
+      var rid=recipes[0].id, bad=[];
+      var windows=[['the recipe','viewOverlay',function(){ openView(rid); }], ['Add a recipe','editOverlay',function(){ openAddModal(null); }],
+        ['Translate','translateOverlay',function(){ openTranslate(rid); }], ['Send to Bring!','bringOverlay',function(){ openBringModal(rid); }],
+        ['Help','helpOverlay',function(){ openHelp(); }], ['Explore','exploreOverlay',function(){ openExploreModal(); }],
+        ['From URL','urlImportOverlay',function(){ openUrlImportModal(); }], ['Free-hand','freehandOverlay',function(){ openFreehandModal(); }],
+        ['the converter','calcOverlay',function(){ openCalcModal(); }]];
+      for(var i=0;i<windows.length;i++){
+        var w=windows[i], o=document.getElementById(w[1]);
+        try{
+          w[2]();
+          for(var t0=Date.now(); !(o && o.classList.contains('open')) && Date.now()-t0<1500;) await wait(15);
+          if(!o || !o.classList.contains('open')) { bad.push(w[0]+' did not open'); continue; }
+          if(w[1]==='calcOverlay'){   // and it converts
+            var fromEl=document.getElementById('calcFrom'), toEl=document.getElementById('calcTo');
+            if(!fromEl || !toEl) bad.push('the converter has no fields');
+            else { fromEl.value='100'; doCalc(); if(!toEl.value) bad.push('the converter converted nothing'); }
+          }
+        } catch(e){ bad.push(w[0]+': '+e.message); }
+        finally{
+          try{ if(w[1]==='editOverlay') _editFormSnapshot=null; }catch(e){}
+          try{ closeM(w[1]); }catch(e){}
+        }
+        if(o && o.classList.contains('open')) bad.push(w[0]+' did not close');
+      }
+      if(bad.length) throw new Error(bad.join('; '));
+    } },
   { id:'crud_save',      group:'CRUD',    name:'Save & delete test recipe — written to this device, and gone from it',
     test: async()=>{
       // v39.25 — it checked only the list in memory, never what saveLocal wrote
@@ -182,17 +225,6 @@ window.SELF_TESTS = [
       } finally { recipes=recipes.filter(r=>r.id!==testId); saveLocal(); renderGrid(); }
     }
   },
-  { id:'crud_view',      group:'CRUD',    name:'View recipe modal opens',
-    test: async()=>{
-      if(!recipes.length) throw new Error('No recipes to view');
-      if(typeof openView!=='function') throw new Error('openView not defined');
-      openView(recipes[0].id);
-      await wait(300);
-      const o=document.getElementById('viewOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('View modal did not open');
-      closeM('viewOverlay');
-    }
-  },
   { id:'crud_fav',       group:'CRUD',    name:'Favourite toggle works — the ❤️ on a card makes a favourite, stamps it, saves it; a second takes it back',
     test: async()=>{
       // v39.25 — it flipped r.fav by hand and never called the app's ❤️
@@ -208,64 +240,6 @@ window.SELF_TESTS = [
         toggleFav(ev, id);
         if(r.fav) throw new Error('a second ❤️ did not take it back');
       } finally { recipes=recipes.filter(r=>r.id!==id); saveLocal(); renderGrid(); }
-    }
-  },
-  { id:'modal_calc',     group:'Modals',  name:'Measurement converter opens',
-    test: async()=>{
-      if(typeof openCalcModal!=='function') throw new Error('openCalcModal not defined');
-      openCalcModal();
-      await wait(300);
-      const o=document.getElementById('calcOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Calc modal did not open');
-      // Test a conversion
-      const fromEl=document.getElementById('calcFrom');
-      const toEl=document.getElementById('calcTo');
-      if(!fromEl||!toEl) throw new Error('Calc inputs missing');
-      fromEl.value='100'; doCalc();
-      if(!toEl.value) throw new Error('Conversion produced no result');
-      closeM('calcOverlay');
-    }
-  },
-  { id:'modal_translate', group:'Modals', name:'Translate modal opens',
-    test: async()=>{
-      if(typeof openTranslate!=='function') throw new Error('openTranslate not defined');
-      if(!recipes.length) throw new Error('No recipes to translate');
-      openTranslate(recipes[0].id);
-      await wait(300);
-      const o=document.getElementById('translateOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Translate modal did not open');
-      closeM('translateOverlay');
-    }
-  },
-  { id:'modal_bring',    group:'Modals',  name:'Send to Bring! modal opens',
-    test: async()=>{
-      if(typeof openBringModal!=='function') throw new Error('openBringModal not defined');
-      if(!recipes.length) throw new Error('No recipes');
-      openBringModal(recipes[0].id);
-      await wait(300);
-      const o=document.getElementById('bringOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Bring modal did not open');
-      closeM('bringOverlay');
-    }
-  },
-  { id:'modal_help',     group:'Modals',  name:'Help assistant opens',
-    test: async()=>{
-      if(typeof openHelp!=='function') throw new Error('openHelp not defined');
-      openHelp();
-      await wait(300);
-      const o=document.getElementById('helpOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Help modal did not open');
-      closeM('helpOverlay');
-    }
-  },
-  { id:'modal_explore',  group:'Modals',  name:'Explore modal opens',
-    test: async()=>{
-      if(typeof openExploreModal!=='function') throw new Error('openExploreModal not defined');
-      openExploreModal();
-      await wait(300);
-      const o=document.getElementById('exploreOverlay');
-      if(!o || !o.classList.contains('open')) throw new Error('Explore modal did not open');
-      closeM('exploreOverlay');
     }
   },
 
@@ -484,15 +458,6 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'stor_local',     group:'Storage', name:'localStorage read/write',
-    test: async()=>{
-      const key='selftest_ping_'+Date.now();
-      localStorage.setItem(key,'ok');
-      const val=localStorage.getItem(key);
-      localStorage.removeItem(key);
-      if(val!=='ok') throw new Error('localStorage write/read failed');
-    }
-  },
   { id:'stor_save',      group:'Storage', name:'saveLocal() persists data',
     test: async()=>{
       if(typeof saveLocal!=='function') throw new Error('saveLocal not defined');
@@ -529,31 +494,8 @@ window.SELF_TESTS = [
   },
 
   // ── BACKUP ─────────────────────────────────────────────────────────────────
-  { id:'backup_fn',      group:'Backup',  name:'Backup functions defined',
-    test: async()=>{
-      const fns=['backupSave','backupRestore','backupRestoreFile'];
-      const missing=fns.filter(f=>typeof window[f]!=='function');
-      if(missing.length) throw new Error('Missing backup functions: '+missing.join(', '));
-    }
-  },
 
   // ── CSS ─────────────────────────────────────────────────────────────────────
-  { id:'css_vars',       group:'CSS',     name:'CSS variables loaded',
-    test: async()=>{
-      const cream=getComputedStyle(document.documentElement).getPropertyValue('--cream').trim();
-      const brown=getComputedStyle(document.documentElement).getPropertyValue('--warm-brown').trim();
-      if(!cream) throw new Error('--cream CSS variable not set');
-      if(!brown) throw new Error('--warm-brown CSS variable not set');
-    }
-  },
-  { id:'css_header',     group:'CSS',     name:'Header has correct styling',
-    test: async()=>{
-      const h=document.querySelector('.header');
-      if(!h) throw new Error('.header not found');
-      const bg=getComputedStyle(h).backgroundColor;
-      if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent') throw new Error('Header background is transparent — CSS may not have loaded');
-    }
-  },
 
   // ── NEW FEATURES (v16) ──────────────────────────────────────────────────────
   { id:'feat_sort',      group:'Features', name:'Sort options work',
@@ -651,40 +593,8 @@ window.SELF_TESTS = [
       }
     }
   },
-  { id:'feat_wakelock',  group:'Features', name:'Wake lock API available',
-    test: async()=>{
-      if(!('wakeLock' in navigator)) throw new Error('Wake Lock API not supported in this browser');
-      if(typeof requestWakeLock!=='function') throw new Error('requestWakeLock not defined');
-      // Just verify API is available — actual lock requires user interaction on some browsers
-    }
-  },
-  { id:'feat_autophotos',group:'Features', name:'Auto-fetch photos function exists',
-    test: async()=>{
-      if(typeof autoFetchMissingPhotos!=='function') throw new Error('autoFetchMissingPhotos not defined');
-    }
-  },
 
   // ── IMPORT / EXPORT ─────────────────────────────────────────────────────────
-  { id:'import_url_modal', group:'Import/Export', name:'URL import modal opens',
-    test: async()=>{
-      if(typeof openUrlImportModal!=='function') throw new Error('openUrlImportModal not defined');
-      openUrlImportModal();
-      await wait(300);
-      const o=document.getElementById('urlImportOverlay');
-      if(!o||!o.classList.contains('open')) throw new Error('URL import modal did not open');
-      closeM('urlImportOverlay');
-    }
-  },
-  { id:'import_freehand', group:'Import/Export', name:'Free-hand import modal opens',
-    test: async()=>{
-      if(typeof openFreehandModal!=='function') throw new Error('openFreehandModal not defined');
-      openFreehandModal();
-      await wait(300);
-      const o=document.getElementById('freehandOverlay');
-      if(!o||!o.classList.contains('open')) throw new Error('Freehand modal did not open');
-      closeM('freehandOverlay');
-    }
-  },
   { id:'import_freehand_prefill', group:'Import/Export', name:'Free-hand importer accepts shared text',
     test: async()=>{
       if(typeof openFreehandModal!=='function') throw new Error('openFreehandModal not defined');
@@ -958,7 +868,7 @@ window.SELF_TESTS = [
         opened=null;
         history.replaceState(null, '', location.pathname + '#share-text=' + encodeURIComponent(cap) + '&share-url=' + encodeURIComponent('https://www.facebook.com/reel/1'));
         handleShareTarget();
-        await new Promise(function(r){ setTimeout(r, 800); });
+        for(var wf=0; wf<20 && !(opened && ran>=1); wf++) await wait(40);   // v40.40 — until it happens, not a fixed 0.8 s
         if(!opened || opened.t!==cap || opened.src!=='https://www.facebook.com/reel/1') throw new Error('the text sent by the bookmark: '+JSON.stringify(opened));
         if(/share-text/.test(location.href)) throw new Error('the text stays in the address bar');
         if(ran<1) throw new Error('the text sent by the bookmark was not read at once');
@@ -966,7 +876,7 @@ window.SELF_TESTS = [
         opened=null; ran=0;
         history.replaceState(null, '', location.pathname + '#share-text=' + encodeURIComponent('Lemon drizzle cake\nIngredients:\n- 225 g butter\n- 4 eggs\nMethod:\n1. Beat.') + '&share-url=' + encodeURIComponent('https://recipes.example/lemon'));
         handleShareTarget();
-        await new Promise(function(r){ setTimeout(r, 800); });
+        for(var wg=0; wg<20 && !(opened && ran>=1); wg++) await wait(40);   // v40.40
         if(!opened || !/225 g butter/.test(opened.t) || opened.src!=='https://recipes.example/lemon' || ran!==1) throw new Error('text from a recipe site was not read: '+JSON.stringify([opened, ran]));
       } finally {
         window.openFreehandModal=real.open; window.runFreehandImport=real.run; window.toast=real.toast;
@@ -1216,12 +1126,12 @@ window.SELF_TESTS = [
         // Back from that reload (say the deploy is still in flight): imported, not updated again.
         went=null;
         newestAppThen(href, function(){ ran++; });
-        await new Promise(function(r){ setTimeout(r, 900); });
+        for(var w3=0; w3<30 && ran<1 && !went; w3++) await wait(50);   // v40.40 — until it happens, not a fixed 0.9 s
         if(went || ran!==1) throw new Error('a second update for the same link, or no import: '+JSON.stringify([went, ran]));
         // The newest already: straight to the import.
         server=APP_VERSION; ran=0;
         newestAppThen(href, function(){ ran++; });
-        await new Promise(function(r){ setTimeout(r, 700); });
+        for(var w4=0; w4<30 && ran<1 && !went; w4++) await wait(50);   // v40.40 — until it happens, not a fixed 0.7 s
         if(went || ran!==1) throw new Error('the newest app did not import at once: '+JSON.stringify([went, ran]));
       } finally {
         window.fetch=real.fetch; window.syncLog=real.log; window.toast=real.toast; delete window._navigateForTest;
@@ -1766,6 +1676,7 @@ window.SELF_TESTS = [
       var real={ hh:window._household, user:window._fbUser, own:navigator.clipboard && Object.prototype.hasOwnProperty.call(navigator.clipboard, 'writeText'),
         write:navigator.clipboard && navigator.clipboard.writeText, confirm:window.askConfirm }, copied=[];
       var setWrite=function(fn){ try{ Object.defineProperty(navigator.clipboard, 'writeText', { value:fn, configurable:true, writable:true }); }catch(e){ navigator.clipboard.writeText=fn; } };
+      var copiedMsWas=ID_BADGE_COPIED_MS; ID_BADGE_COPIED_MS=60;
       try{
         window._fbUser={ uid:'uI', email:'i@example.com' };
         _household={ hid:'hI', role:'viewer', name:'Kitchen I', code:'MKN-ABCD-2345' }; window._household=_household;
@@ -1777,7 +1688,7 @@ window.SELF_TESTS = [
         if(copied.join()!=='MKN-ABCD-2345') throw new Error('not copied: '+JSON.stringify(copied));
         var done=document.getElementById('idBadgeDone');
         if(done.hidden || !/Copied/.test(done.textContent) || !document.getElementById('idBadgeCode').hidden || !el.classList.contains('id-copied')) throw new Error('it does not say it was copied');
-        await wait(2000);
+        await wait(ID_BADGE_COPIED_MS+150);   // v40.40 — shortened below (it waited 2 s)
         if(!done.hidden || document.getElementById('idBadgeCode').hidden) throw new Error('the identifier does not come back after saying so');
         // no clipboard here: the identifier opens big, to select
         setWrite(async function(){ throw new Error('NotAllowedError'); });
@@ -1793,6 +1704,7 @@ window.SELF_TESTS = [
         if(!el.hidden) throw new Error('shown with no identifier');
         return 'shown, copied with “Copied!” for a moment, the tooltip says what it is';
       } finally {
+        ID_BADGE_COPIED_MS=copiedMsWas;
         try{ if(real.own) setWrite(real.write); else delete navigator.clipboard.writeText; }catch(e){}
         window.askConfirm=real.confirm; window._fbUser=real.user; _household=real.hh; window._household=real.hh;
         idBadgeUpdate();
@@ -1949,9 +1861,14 @@ window.SELF_TESTS = [
         var setc=sent.filter(function(b){ return b.op==='set-cap'; })[0];
         if(!setc || setc.cap!==5 || setc.hid!=='hA' || setc.idToken!=='tok') throw new Error('the cap was not sent to the server: '+JSON.stringify(setc));
         if(mknManage._state.rows.filter(function(r){ return r.hid==='hA'; })[0].cap!==5) throw new Error('the new cap is not shown');
-        var realUrl=URL.createObjectURL, made=null; URL.createObjectURL=function(b){ made=b; return 'blob:x'; };
-        var lines=mknManage.csv(); URL.createObjectURL=realUrl;
+        // v40.40 — and the download itself stood in for (it downloaded a real file: a prompt on a phone, a file on a computer)
+        var realUrl=URL.createObjectURL, made=null, saved=[], realClick=HTMLAnchorElement.prototype.click;
+        URL.createObjectURL=function(b){ made=b; return 'blob:x'; };
+        HTMLAnchorElement.prototype.click=function(){ saved.push(this.getAttribute('download')); };
+        var lines;
+        try{ lines=mknManage.csv(); } finally { URL.createObjectURL=realUrl; HTMLAnchorElement.prototype.click=realClick; }
         if(lines!==2 || !made) throw new Error('the CSV');
+        if(saved.length!==1 || !/^households-.+\.csv$/.test(saved[0]||'')) throw new Error('the CSV is not offered as a file: '+JSON.stringify(saved));
         var csvText=await made.text();
         if(!/Kitchen A,MKN-AAAA-2222,[a-z ]+,a@example\.com,2/.test(csvText)) throw new Error('the CSV rows: '+csvText.slice(0,200));
         // v37.60 — rules not yet published: the page SAYS so, and still lists what the server counted.
@@ -4013,11 +3930,6 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'import_camera',   group:'Import/Export', name:'Camera import function exists',
-    test: async()=>{
-      if(typeof openCameraImport!=='function') throw new Error('openCameraImport not defined');
-    }
-  },
   { id:'perf_lazy_libs',  group:'Performance', name:'Heavy libraries are not loaded eagerly (5.11)',
     test: async()=>{
       // xlsx and mammoth are the two biggest dependencies and matter only when
@@ -4045,49 +3957,8 @@ window.SELF_TESTS = [
       if(marked!==true) throw new Error('loadScriptOnce adds its <script> tag without data-on-demand');
     }
   },
-  { id:'export_word',     group:'Import/Export', name:'Export Word function exists',
-    test: async()=>{
-      if(typeof exportAllWord!=='function') throw new Error('exportAllWord not defined');
-    }
-  },
-  { id:'import_save_recipe', group:'Import/Export', name:'saveRecipe function exists',
-    test: async()=>{
-      if(typeof saveRecipe!=='function') throw new Error('saveRecipe not defined');
-    }
-  },
-  { id:'feat_autotag',    group:'Features', name:'AI auto-tag diet types exists',
-    test: async()=>{
-      if(typeof aiTagAllDiets!=='function') throw new Error('aiTagAllDiets not defined');
-    }
-  },
-  { id:'import_file',     group:'Import/Export', name:'From File import function exists',
-    test: async()=>{
-      if(typeof importFromFile!=='function') throw new Error('importFromFile not defined');
-      const el = document.getElementById('fileIn');
-      if(!el) throw new Error('#fileIn input element missing');
-      const accept = el.getAttribute('accept')||'';
-      if(!accept.includes('.docx')) throw new Error('fileIn does not accept .docx');
-      if(!accept.includes('.xlsx')) throw new Error('fileIn does not accept .xlsx');
-      if(!accept.includes('.pdf'))  throw new Error('fileIn does not accept .pdf');
-    }
-  },
-  { id:'share_modal',     group:'Features', name:'Share recipe modal exists',
-    test: async()=>{
-      if(typeof toggleShare!=='function') throw new Error('toggleShare not defined');
-      const o = document.getElementById('shareRecipeOverlay');
-      if(!o) throw new Error('#shareRecipeOverlay not found');
-      if(!document.getElementById('shareWaBtn'))   throw new Error('#shareWaBtn missing');
-      if(!document.getElementById('shareMailBtn'))  throw new Error('#shareMailBtn missing');
-      if(!document.getElementById('shareCopyBtn'))  throw new Error('#shareCopyBtn missing');
-    }
-  },
 
   // ── STORAGE (IndexedDB photo storage) ────────────────────────────────────────
-  { id:'stor_idb_avail', group:'Storage', name:'IndexedDB available',
-    test: async()=>{
-      if(typeof indexedDB==='undefined'||!indexedDB) throw new Error('IndexedDB not supported by this browser — photos fall back to localStorage');
-      if(typeof idbGetAll!=='function') throw new Error('idbGetAll not defined');
-    } },
   { id:'stor_idb_roundtrip', group:'Storage', name:'IndexedDB photo read/write',
     test: async()=>{
       if(!_idbAvailable) throw new Error('IndexedDB unavailable — running in localStorage fallback mode');
@@ -4105,11 +3976,6 @@ window.SELF_TESTS = [
       var slim=stripPhotosLocal([{id:1,name:'x',photo:'data:image/jpeg;base64,AAAA',originalPhoto:''}]);
       if(slim[0].photo!=='') throw new Error('stripPhotosLocal left photo data in the localStorage payload');
       if(slim[0]._ph!==1) throw new Error('stripPhotosLocal did not flag the photo (_ph) for hydration');
-    } },
-  { id:'stor_hydrate_fn', group:'Storage', name:'Photo hydrate/offload functions present',
-    test: async()=>{
-      if(typeof hydratePhotosFromIDB!=='function') throw new Error('hydratePhotosFromIDB not defined');
-      if(typeof savePhotosToIDB!=='function') throw new Error('savePhotosToIDB not defined');
     } },
 
   // ── CLOUD SYNC (Firestore photo split) ───────────────────────────────────────
@@ -4139,12 +4005,6 @@ window.SELF_TESTS = [
       if(!isSizeError({code:'invalid-argument'})) throw new Error('did not flag invalid-argument as a size error');
       if(!isSizeError({message:'is longer than 1048487 bytes'})) throw new Error('did not flag the size message');
       if(isSizeError({code:'unavailable'})) throw new Error('false positive: offline error treated as size error');
-    } },
-  { id:'cloud_fns', group:'Cloud Sync', name:'Cloud sync functions present',
-    test: async()=>{
-      ['syncCloudPhotos','attachCloudPhotos','handleFirestoreSaveError','saveToFirestore','loadFromFirestore'].forEach(function(f){
-        if(typeof window[f]!=='function') throw new Error(f+' not defined');
-      });
     } },
 
   // ── 5.4 — ONE DOCUMENT PER RECIPE ────────────────────────────────────────────
@@ -5088,6 +4948,8 @@ window.SELF_TESTS = [
       var skip={ selfTestOverlay:1, progOverlay:1, i18nOverlay:1 };
       var bad=[];
       function frames(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+      // v40.40 — until it is so (at most `ms`), not a fixed pause: 40 dialogs waited 130 ms each
+      async function until(cond, ms){ for(var t0=Date.now(); !cond() && Date.now()-t0<ms;) await frames(10); }
       try{
         var ids=Array.prototype.slice.call(document.querySelectorAll('[id$="Overlay"]'))
           .map(function(e){ return e.id; }).filter(function(id){ return !skip[id] && !document.getElementById(id).classList.contains('open'); });
@@ -5096,7 +4958,7 @@ window.SELF_TESTS = [
           var el=document.getElementById(ids[i]);
           opener.focus();
           el.classList.add('open');
-          await frames(110);
+          await until(function(){ return el.contains(document.activeElement); }, 300);
           var box=el.querySelector('[role="dialog"]');
           var lb=box && box.getAttribute('aria-labelledby'), name=box && (box.getAttribute('aria-label') || (lb && document.getElementById(lb) ? document.getElementById(lb).textContent.trim() : ''));
           if(!box) bad.push(ids[i]+': not announced as a dialog');
@@ -5104,7 +4966,7 @@ window.SELF_TESTS = [
           if(box && !name && ids[i]!=='viewOverlay') bad.push(ids[i]+': no name');
           if(!el.contains(document.activeElement)) bad.push(ids[i]+': focus stayed outside');
           el.classList.remove('open');
-          await frames(20);
+          await until(function(){ return document.activeElement===opener; }, 200);
           if(document.activeElement!==opener) bad.push(ids[i]+': focus did not come back');
         }
         // A dialog over a dialog: closing the top one returns focus INTO the one
@@ -6011,7 +5873,8 @@ window.SELF_TESTS = [
         ov.remove();
         // 📤 Share menu, where the device shares pictures: the photo as a file, the recipe as the text — on a phone or a
         // tablet only (v39.16): on a computer it is not offered
-        var shareWas={ s:navigator.share, c:navigator.canShare, here:window.shareMenuHere }, shared=[]; real.shareWas=shareWas;
+        var shareWas={ s:navigator.share, c:navigator.canShare, here:window.shareMenuHere, own:Object.getOwnPropertyDescriptor(navigator,'share'),
+          ownC:Object.getOwnPropertyDescriptor(navigator,'canShare') }, shared=[]; real.shareWas=shareWas;
         navigator.share=async function(o){ shared.push(o); }; navigator.canShare=function(o){ return !!(o && o.files && o.files.length); };
         window.shareMenuHere=function(){ return false; };
         showEmailModal(longR.id); ov=document.getElementById('emailModalOverlay');
@@ -6056,7 +5919,14 @@ window.SELF_TESTS = [
         if(real.tmp3) recipes=recipes.filter(function(x){ return x.id!==real.tmp3; });
         if(real.fetch) window.fetch=real.fetch;
         if('hhWas' in real){ window._household=_household=real.hhWas; window._fbUser=real.userWas; }
-        if(real.shareWas){ navigator.share=real.shareWas.s; navigator.canShare=real.shareWas.c; window.shareMenuHere=real.shareWas.here; }
+        // v40.40 — put back as it was: an own property only where there was one (assigning undefined left navigator.share
+        // "there" but not a function on a computer, and a later test called it)
+        if(real.shareWas){
+          [['share','own','s'],['canShare','ownC','c']].forEach(function(k){ try{
+            if(real.shareWas[k[1]]) Object.defineProperty(navigator, k[0], real.shareWas[k[1]]); else delete navigator[k[0]];
+          }catch(e){ navigator[k[0]]=real.shareWas[k[2]]; } });
+          window.shareMenuHere=real.shareWas.here;
+        }
         if(real.clipWas) try { Object.defineProperty(navigator,'clipboard',real.clipWas); } catch(e) {}
         else if(real.clipWas===undefined && 'clipWas' in real) try { delete navigator.clipboard; } catch(e) {}
         ['emailModalOverlay','inviteOverlay'].forEach(function(x){ var e=document.getElementById(x); if(e) e.remove(); });
@@ -6718,13 +6588,14 @@ window.SELF_TESTS = [
         window._fbUser={ email:'t@example.com' }; window._driveMode=true;
         window.handleFirestoreSaveError=function(){ errors++; };
         _selfTestRunning=true; _cloudSaveHeldForSelfTest=false;
+        CLOUD_SAVE_DELAY_MS=60;                            // v40.40 — the 1.5 s timer, shortened (it waited 1.8 s)
         saveData();
-        await wait(1800);                                  // past the 1.5 s timer
+        await wait(CLOUD_SAVE_DELAY_MS+200);               // past the timer
         if(touched) throw new Error('a timed save ran against the test’s database in the middle of the run');
         if(errors) throw new Error('a timed save failed in the middle of the run');
         if(!_cloudSaveHeldForSelfTest) throw new Error('the held save was not remembered, so it would never happen');
       } finally {
-        clearTimeout(saveTimer);
+        clearTimeout(saveTimer); CLOUD_SAVE_DELAY_MS=1500;
         window._fbDb=realDb; window._fbUser=realUser; window._driveMode=realDrive; window.handleFirestoreSaveError=realErr;
         _selfTestRunning=runWas; _cloudSaveHeldForSelfTest=heldWas;
         _cloudRestoreForTest(cloudWas);
@@ -7859,17 +7730,6 @@ window.SELF_TESTS = [
     } },
 
   // ── UI (recent additions) ────────────────────────────────────────────────────
-  { id:'ui_version_badge', group:'UI', name:'Version badge renders',
-    test: async()=>{
-      var b=document.getElementById('appVersionBadge');
-      if(!b) throw new Error('#appVersionBadge element missing (dynamic version display broken)');
-      if(!b.textContent.trim()) throw new Error('version badge is empty');
-    } },
-  { id:'ui_gridsettings', group:'UI', name:'Grid Layout modal present',
-    test: async()=>{
-      if(!document.getElementById('gridSettingsOverlay')) throw new Error('#gridSettingsOverlay missing');
-      if(typeof openGridSettings!=='function') throw new Error('openGridSettings not defined');
-    } },
   { id:'feat_debug', group:'Features', name:'Debug mode toggle persists',
     test: async()=>{
       if(typeof dlog!=='function'||typeof toggleDebugMode!=='function') throw new Error('debug logging functions not defined');
@@ -12859,6 +12719,7 @@ window.SELF_TESTS = [
       var real={ speak:window.speechSynthesis && speechSynthesis.speak, cfg:localStorage.getItem('mkn_farm_cfg'), on:localStorage.getItem('mkn_farm_on'), play:HTMLMediaElement.prototype.play, langCfg:_farmLangCfg[_i18nLang] }, spoken=[], played=[];
       var inp=null;
       _farmLangCfg[_i18nLang]=[];      // v39.95 — this device's own language's sayings (if any) stay out of it: English here
+      var paceWas=FARM_PACE; FARM_PACE=0.3;   // v40.40 — the bubble and the smoke in a third of the time (the order is what is checked)
       try{
         // 14 animals, each with a side-on head, a head turned to you, and legs (or a hop).
         if(FARM_ANIMALS.length<14) throw new Error('only '+FARM_ANIMALS.length+' animals');
@@ -12980,13 +12841,14 @@ window.SELF_TESTS = [
         // drops (it never starts) is said once more; one that starts is said once.
         if(window.speechSynthesis){
           var calls=0; speechSynthesis.speak=function(u){ calls++; };
-          farmSay('Steady on!', 1); await wait(1150);
+          farmSay('Steady on!', 1); await wait(900*FARM_PACE+250);   // v40.40 — past the retry (0.9 s, at the test's pace)
           if(calls!==2) throw new Error('a dropped sentence was not said again: '+calls+' tries');
           calls=0; speechSynthesis.speak=function(u){ calls++; if(u.onstart) u.onstart(); };
-          farmSay('Steady on!', 1); await wait(1150);
+          farmSay('Steady on!', 1); await wait(900*FARM_PACE+250);
           if(calls!==1) throw new Error('a sentence that was heard was said '+calls+' times');
         }
       } finally {
+        FARM_PACE=paceWas;
         if(window.speechSynthesis && real.speak) speechSynthesis.speak=real.speak;
         HTMLMediaElement.prototype.play=real.play;
         if(real.langCfg===undefined) delete _farmLangCfg[_i18nLang]; else _farmLangCfg[_i18nLang]=real.langCfg;
@@ -16389,6 +16251,7 @@ window.SELF_TESTS = [
       var prevBtn=btn.style.display, prevUser=window._fbUser;
       var bar=document.getElementById('saveStatusBar'), prevBar=bar?bar.textContent:'';
       var login=document.getElementById('loginScreen'), prevLogin=login?login.style.display:'';
+      var reachWas=SIGNIN_REACH_MS; SIGNIN_REACH_MS=40;   // v40.40 — the app's 4 s, shortened (the test waited 2 × 4.2 s)
       try{
         window._fbUser=null;
         btn.style.display='none';
@@ -16396,16 +16259,17 @@ window.SELF_TESTS = [
         if(!signInIsReachable()!==true) { /* both hidden => not reachable */ }
         if(signInIsReachable()) throw new Error('signInIsReachable says yes while both the button and the login screen are hidden');
         ensureSignInReachable();
-        await new Promise(function(r){ setTimeout(r,4200); });
+        await wait(SIGNIN_REACH_MS+80);
         if(!signInIsReachable()) throw new Error('after boot with no auth, there is still no way to sign in');
         if(bar && /Sign in to sync across devices/.test(bar.textContent))
           throw new Error('the status line still instructs an action the user cannot take');
         // It must NOT nag a signed-in user.
         btn.style.display='none'; window._fbUser={ email:'x@y.z' };
         ensureSignInReachable();
-        await new Promise(function(r){ setTimeout(r,4200); });
+        await wait(SIGNIN_REACH_MS+80);
         if(btn.style.display!=='none') throw new Error('a signed-in user was offered a Sign in button');
       } finally {
+        SIGNIN_REACH_MS=reachWas;
         window._fbUser=prevUser; btn.style.display=prevBtn;
         if(bar) bar.textContent=prevBar;
         if(login) login.style.display=prevLogin;
@@ -23138,6 +23002,10 @@ window.SELF_TESTS = [
     test: async()=>{
       var prev=sortMode;
       try {
+        // v40.40 — from another order first: "Newest" was already the order here, so a setSort that did nothing passed (the
+        // knock-out check of 3 Dec 2026)
+        setSort('name');
+        if(sortMode!=='name' || document.getElementById('sortBtn').textContent.indexOf('Newest')!==-1) throw new Error('A–Z was not applied, so the next step proves nothing');
         setSort('added');
         if(sortMode!=='added') throw new Error('sort mode not applied');
         if(document.getElementById('sortBtn').textContent.indexOf('Newest')===-1) throw new Error('sort button label not updated');
@@ -23569,6 +23437,7 @@ window.SELF_TESTS = [
         set:async function(data, opts){ var d=JSON.parse(JSON.stringify(data)); writes.push({ path:path, data:d, merge:!!(opts&&opts.merge) });
           store[path]=Object.assign({}, (opts&&opts.merge&&store[path])||{}, d); setTimeout(fire, 0); } }; };
       var fakeDb={ collection:function(c){ return { doc:function(u){ return { collection:function(c2){ return { doc:function(p){ return docAt(c+'/'+u+'/'+c2+'/'+p); } }; } }; } }; } };
+      var recentDelayWas=RECENT_CLOUD_DELAY_MS; RECENT_CLOUD_DELAY_MS=60;
       try{
         recentCloudStop();
         recipes=[1,2,3,4,5,6,7,8].map(function(i){ return normalizeRecipe({ id:ID(i), name:N(i), servings:'2', ingredients:[{a:'1',n:'x'}], steps:['y'] }); });
@@ -23585,7 +23454,7 @@ window.SELF_TESTS = [
         var rv=JSON.parse(localStorage.getItem('recent_views')||'[]');
         if(rv.slice(0,6).join(',')!==[ID(5),886999,ID(6),ID(7),ID(1),ID(2)].join(',')) throw new Error('merged by time: '+rv.join(','));
         // this device knew of 1 and 2: they go up too, beside the other device's (and another household's entry untouched)
-        await wait(1700);
+        await wait(RECENT_CLOUD_DELAY_MS+150);   // v40.40 — the 1.5 s pause, shortened below (it waited 1.7 s)
         var w=writes[writes.length-1];
         if(!w || w.path!==PATH || !w.merge || !w.data.hE || w.data.hOther) throw new Error('what was written: '+JSON.stringify(w));
         if(w.data.hE.list.map(function(e){ return e.id; }).join(',')!==[ID(5),886999,ID(6),ID(7),ID(1),ID(2)].join(',')) throw new Error('the merged list was not written: '+JSON.stringify(w.data.hE.list));
@@ -23610,6 +23479,7 @@ window.SELF_TESTS = [
         if(String(signOutNow).indexOf('recentCloudStop')<0) throw new Error('signing out does not stop it');
         return 'merged by time with the other device’s; written once (merge, this household only); opened here goes up; opened there shows here at once; '+recentRowCols(g)+' to a row: '+row().join(', ');
       } finally {
+        RECENT_CLOUD_DELAY_MS=recentDelayWas;
         recentCloudStop();
         window._fbDb=real.db; window._fbUser=real.user; window._household=real.hh;
         try{ if(keepRV==null) localStorage.removeItem('recent_views'); else localStorage.setItem('recent_views', keepRV);
@@ -24396,6 +24266,50 @@ window.SELF_TESTS = [
         try{ if(realLog==null) localStorage.removeItem(LOG_KEY); else localStorage.setItem(LOG_KEY, realLog); }catch(e){}
       }
     } },
+  { id:'selftest_never_leaves_the_app', group:'Diagnostics', name:'🧪 A Self Test run never leaves the app and never waits for a tap — a window, the share menu, a download, the file chooser, WhatsApp, Mail or Bring! are noted, not opened; a window waiting for a tap is answered Cancel and named; on a phone the suite takes a computer’s way (v40.40)',
+    test: async()=>{
+      // Tony, 3 Dec 2026, the installed app on his iPhone: "During the self test it got stuck on the following screens and
+      // wouldn't progress until I close the manually" — the app's "Ready to send" over the suite, then WhatsApp's "Send to".
+      var own=!_selfTestFence; if(own) selfTestFenceUp();
+      var tapWas=SELF_TEST_TAP_WAIT_MS, phoneWas=window._waPhoneForTest, earlier=selfTestEscapesTake();
+      try{
+        // a computer's way on every device (a test that wants the phone's way says so: _waPhoneForTest)
+        delete window._waPhoneForTest;
+        if(waIsPhone()!==false) throw new Error('a run takes the phone’s way to WhatsApp');
+        if(shareMenuHere()!==false) throw new Error('a run opens the phone’s share menu');
+        // nothing leaves the app
+        var w=window.open('https://example.com/x','_blank');
+        if(!w || typeof w.close!=='function' || !w.document || typeof w.document.write!=='function') throw new Error('window.open gave nothing a caller can use');
+        var canShare=typeof navigator.share==='function';
+        if(canShare) await navigator.share({ url:'https://example.com/s' });
+        var a=document.createElement('a'); a.href='blob:x'; a.setAttribute('download','st.csv'); a.click();
+        var a2=document.createElement('a'); a2.href='mailto:x@example.com'; a2.click();
+        var fi=document.createElement('input'); fi.type='file'; fi.click();
+        if(leaveApp('whatsapp://send?text=x')!==false) throw new Error('leaveApp left the app during a run');
+        var got=selfTestEscapesTake().join(' | ');
+        ['opened a window: https://example.com/x','downloaded a file: st.csv','followed a link: mailto:x@example.com','opened the file chooser','left the app for whatsapp://send']
+          .concat(canShare ? ['opened the share menu'] : []).forEach(function(k){ if(got.indexOf(k)<0) throw new Error('not noted: “'+k+'” — noted: '+got); });
+        // a window waiting for a tap: answered Cancel, and named
+        SELF_TEST_TAP_WAIT_MS=300;
+        var t0=Date.now(), ans=await askConfirm({ title:'ST waits for a tap', message:'x', okLabel:'Go' });
+        if(ans!==false) throw new Error('the waiting window was answered '+JSON.stringify(ans)+', not Cancel');
+        if(Date.now()-t0>3000) throw new Error('it waited '+(Date.now()-t0)+' ms');
+        var named=selfTestEscapesTake().join(' | ');
+        if(!/waited for a tap: “ST waits for a tap”/.test(named)) throw new Error('the waiting window is not named: '+named);
+        // every way out goes through leaveApp; both runs raise the fence and fail a test that got out
+        ['waAppOpened','waOpen','mailOpened','inviteMailApp','sendItemsToBring'].forEach(function(n){
+          if(/(^|[^.\w])location\.href\s*=/.test(String(window[n]))) throw new Error(n+' leaves the app without leaveApp'); });
+        if(!/THE SELF TEST ON A PHONE[^"]*never opens WhatsApp[^"]*answered Cancel/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say the Self Test never leaves the app');
+        var rs=String(runSelfTests);
+        if(rs.indexOf('selfTestFenceUp()')<0 || rs.indexOf('selfTestFenceDown()')<0 || rs.indexOf('selfTestEscapesTake()')<0) throw new Error('the app’s run does not raise the fence');
+      } finally {
+        SELF_TEST_TAP_WAIT_MS=tapWas;
+        if(phoneWas===undefined) delete window._waPhoneForTest; else window._waPhoneForTest=phoneWas;
+        selfTestEscapesTake(); earlier.forEach(function(e){ selfTestEscaped(e); });
+        if(own) selfTestFenceDown();
+        var ov=document.getElementById('askOverlay'); if(ov) ov.remove();
+      }
+    } },
   { id:'log_errors_say_when', group:'Diagnostics', name:'The report’s errors say when they happened and on which version, and whether any came since this version was opened here — an old error does not look new (v40.39)',
     test: async()=>{
       // Tony, 2 Dec 2026, sent a report whose "[BAD] 3 errors recorded" were the day before's, made by v40.35 and already reported:
@@ -24572,7 +24486,9 @@ window.SELF_TESTS = [
       try{ real.cache=localStorage.getItem(SEARCH_ALSO_KEY); }catch(e){}
       var asked=[], inp=document.getElementById('searchInput'), wasQ=inp.value;
       function shown(){ return Array.prototype.map.call(document.querySelectorAll('#recipeGrid .recipe-card, #recipeGrid .recipe-list-item'), function(el){ return el.textContent; }).join(' | '); }
-      async function search(q){ inp.value=q; onSearchInput(); await wait(SEARCH_ALSO_PAUSE+250); }
+      // v40.40 — the 750 ms pause after typing, shortened while this runs (each search waited a second)
+      var pauseWas=SEARCH_ALSO_PAUSE; SEARCH_ALSO_PAUSE=40;
+      async function search(q){ inp.value=q; onSearchInput(); await wait(SEARCH_ALSO_PAUSE+120); }
       try{
         try{ localStorage.removeItem(SEARCH_ALSO_KEY); }catch(e){}
         for(var k in _searchAlsoTerms) delete _searchAlsoTerms[k];
@@ -24625,6 +24541,7 @@ window.SELF_TESTS = [
         if(asked.length!==2) throw new Error('with every recipe in one language, a word was still looked up: '+JSON.stringify(asked));
         if(!document.getElementById('searchAlso').hidden) throw new Error('the line shows with nothing added');
       } finally {
+        SEARCH_ALSO_PAUSE=pauseWas;
         window.fetch=real.fetch; recipes=real.recipes; window._fbUser=real.user; window._household=real.hh;
         if(real.link) _linkCache['hST']=real.link; else delete _linkCache['hST'];
         if(real.hidden) hiddenHouseholds.add('hST'); else hiddenHouseholds.delete('hST');
@@ -24812,7 +24729,8 @@ window.SELF_TESTS = [
     } },
   { id:'kitchen_timer_hourglass', group:'Features', name:'⏳ The hourglass timer (··· More → 🧰 Tools): three wheels set days, hours and minutes up to 31 days; flip starts it by the clock, a tap lays it down (pause) and stands it up, a flip halfway gives back what has run; the sand runs out → Ready and a ring; kept on the device; ⏳ in the header while it runs (v40.15)',
     test: async()=>{
-      var real={ store:null, ktm:window._ktm, toast:window.toast, ring:window.timerRingHere }, rung=[];
+      var real={ store:null, ktm:window._ktm, toast:window.toast, ring:window.timerRingHere, pace:KTM_PACE }, rung=[];
+      KTM_PACE=0.1;   // v40.40 — the flip and the sand at a tenth of their time (the test waited 5 s for them)
       try{ real.store=localStorage.getItem(KTM_KEY); }catch(e){}
       try{
         window.toast=function(){}; window.timerRingHere=function(k, m){ rung.push([k, m]); return true; };
@@ -24845,20 +24763,20 @@ window.SELF_TESTS = [
         if(!document.getElementById('ktmWheels').classList.contains('ktm-locked')) throw new Error('the wheels are not locked while it runs');
         var pill=document.getElementById('ktmPill');
         if(pill.style.display==='none' || !/1:29:|1:30:00/.test(document.getElementById('ktmPillTime').textContent)) throw new Error('no ⏳ with the time left in the header: '+document.getElementById('ktmPillTime').textContent);
-        await wait(1150);   // the flip and the sand settling
+        await wait(220);   // the flip and the sand settling (at the test's pace)
         if(ktmTap()!==true || ktmLoad().state!=='pause') throw new Error('a tap did not lay it down');
         var left=ktmLoad().left;
         if(!(left>89*60000 && left<=90*60000)) throw new Error('lying down kept the wrong time: '+left);
         ktmDraw();
         if(document.getElementById('ktmFlip').textContent!=='Stand it up' || !/Lying down/.test(document.getElementById('ktmHint').textContent)) throw new Error('lying down is not said');
-        await wait(700); ktmTap();
+        await wait(120); ktmTap();
         if(ktmLoad().state!=='run' || Math.abs(ktmLoad().ends-(Date.now()+left))>1500) throw new Error('standing it up did not carry on from where it stopped');
-        await wait(700);
+        await wait(120);
         // three quarters run (as if): a flip gives back the time that ran
-        k=ktmLoad(); k.ends=Date.now()+0.25*k.total; ktmSave(); await wait(700);
+        k=ktmLoad(); k.ends=Date.now()+0.25*k.total; ktmSave(); await wait(120);
         ktmFlip(); var back=ktmLoad().ends-Date.now();
         if(Math.abs(back-0.75*ktmLoad().total)>3000) throw new Error('a flip halfway did not give back the time that ran: '+back);
-        await wait(1100);
+        await wait(220);
         // the sand runs out
         k=ktmLoad(); k.ends=Date.now()-5; ktmSave(); rung=[];
         ktmCheck(); ktmDraw();
@@ -24871,6 +24789,7 @@ window.SELF_TESTS = [
         if(ktmLoad().state!=='off' || document.getElementById('ktmWheels').classList.contains('ktm-locked') || pill.style.display!=='none') throw new Error('↺ Reset did not lay it down and free the wheels');
         if(ktmFmt(3*864e5+4*36e5+12*6e4+5e3)!=='3 days 4:12:05' || ktmFmt(864e5)!=='one day 0:00:00' || ktmFmt(65000)!=='1:05') throw new Error('the time left is written wrong: '+ktmFmt(3*864e5+4*36e5+12*6e4+5e3));
       } finally {
+        KTM_PACE=real.pace;
         try{ closeM('ktmOverlay'); }catch(e){}
         window.toast=real.toast; window.timerRingHere=real.ring;
         try{ if(real.store===null) localStorage.removeItem(KTM_KEY); else localStorage.setItem(KTM_KEY, real.store); }catch(e){}

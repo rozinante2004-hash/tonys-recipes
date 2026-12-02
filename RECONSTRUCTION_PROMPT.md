@@ -22,6 +22,22 @@
   while `_selfTestRunning` and `analyseSyncLog` ignores those, because the suite fails on
   purpose and staged failures are not evidence. `tests/run-self-tests.js` must raise
   `_selfTestRunning` itself — it calls each `t.test()` directly, not `runSelfTests()`.
+- **A self test never leaves the app and never waits for a tap (v40.40).** Tony's iPhone (the installed app) stood still
+  on the app's own "Ready to send" and then opened WhatsApp's "Send to": on a phone the WhatsApp share takes the phone's
+  way (`whatsapp://`, one more tap when the first has run out), and the tests were written on a computer. Around every
+  run — `runSelfTests()` AND `tests/run-self-tests.js` — `selfTestFenceUp()`/`selfTestFenceDown()`: `waIsPhone()` and
+  `shareMenuHere()` answer no unless a test says otherwise (`_waPhoneForTest`, its own `window.shareMenuHere`), so a
+  phone runs what CI runs; `window.open`, `navigator.share`, a download link's click and a file chooser's click are noted
+  (`selfTestEscaped`), not done; every way out to another app is `leaveApp(href)` (WhatsApp, Mail, Bring!), which notes
+  instead of navigating during a run; a window waiting for a tap (`#askOverlay`) more than `SELF_TEST_TAP_WAIT_MS` (5 s)
+  is answered Cancel and named. After each test `selfTestEscapesTake()`: anything noted fails it ("would have left the
+  app or waited for a tap — …"). A test that means to open something puts its own stand-in in place first. CI's "as
+  Tony's phone is set up" run is `--phone` (an iPhone's screen, touch, user agent, share menu, `navigator.standalone`).
+- **A self test does not wait out the app's own pauses (v40.40).** A pause meant for people or servers is a variable a
+  test shortens and puts back: `SIGNIN_REACH_MS`, `ID_BADGE_COPIED_MS`, `CLOUD_SAVE_DELAY_MS`, `RECENT_CLOUD_DELAY_MS`,
+  `SEARCH_ALSO_PAUSE`, `FARM_PACE`, `KTM_PACE`; the auto-fetch's `PHOTO_NEXT_SOURCE_MS`/`PHOTO_NEXT_RECIPE_MS` are
+  shortened by the fence for the whole run. Wait for the thing to happen (a short poll) rather than a fixed time; the
+  app's runner waits one frame between tests, not 120 ms. `--times N` lists the slowest.
 
 ## 1. What the app is
 

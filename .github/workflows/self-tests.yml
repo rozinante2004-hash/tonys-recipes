@@ -129,8 +129,11 @@ jobs:
       # failed on his device and passed here because something he had chosen
       # was never true in CI; the last was Imperial units, which v36.51 began
       # remembering. Add a setting here when it starts to matter.
+      # v40.40 — and AS a phone (--phone: an iPhone's screen, touch, browser name, share menu, the installed app). On
+      # Tony's iPhone two share tests opened WhatsApp for real and one stood waiting for a tap; here, on a computer, the
+      # phone's way was never taken.
       - name: Run the Self Test suite as Tony's phone is set up
-        run: node tests/run-self-tests.js --port 8137 --prefs '{"tonys_view_unit":"imperial","tonys_theme":"dark"}'
+        run: node tests/run-self-tests.js --port 8137 --phone --prefs '{"tonys_view_unit":"imperial","tonys_theme":"dark"}'
 
       # v36.58 — and as his PC is: logging on, the nudge on, and a log that
       # already holds an error, so the nudge fires at startup BEFORE the suite

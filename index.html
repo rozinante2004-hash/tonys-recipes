@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.39 -->
+<!-- Tony's Recipes Collection v40.40 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3282,6 +3282,91 @@ function selfTestLockClose(on) {
   });
 }
 window.selfTestGrinderHtml = selfTestGrinderHtml; window.selfTestShowProgress = selfTestShowProgress; window.selfTestLockClose = selfTestLockClose;
+// ─── v40.40 — A SELF TEST NEVER LEAVES THE APP, AND NEVER WAITS FOR A TAP ─────────────────────────────────────────
+// Tony, 3 Dec 2026, the Self Test in the installed app on his iPhone: "During the self test it got stuck on the following
+// screens and wouldn't progress until I close the manually" — the app's own "Ready to send" window over the suite, then
+// WhatsApp's "Send to" screen. On a phone the WhatsApp share takes the phone's way (whatsapp://, and one more tap when the
+// first has run out — v40.22); the tests were written on a computer, where it is never taken, so CI never saw it. Around
+// every run — the app's (runSelfTests) and CI's (tests/run-self-tests.js) — selfTestFenceUp() makes sure that:
+//  • the suite takes a computer's way on every device: waIsPhone() and shareMenuHere() say no unless a test puts its own
+//    answer in place (_waPhoneForTest, window.shareMenuHere), so a run on a phone tests what a run in CI tests;
+//  • nothing leaves the app: window.open, navigator.share, a download link's click and a file chooser's click are noted,
+//    not done; every way out to another app goes through leaveApp(href) (WhatsApp, Mail, Bring!), which notes it instead
+//    of following it. A test that reaches one of them without its own stand-in fails, saying where it would have gone;
+//  • a window waiting for a tap (askConfirm, askChoice) longer than SELF_TEST_TAP_WAIT_MS is answered Cancel, and the
+//    test fails, naming it — the run never stands still until someone closes it.
+var SELF_TEST_TAP_WAIT_MS = 5000;
+var _selfTestFence = null, _selfTestEscapes = [];
+function selfTestEscaped(what) { _selfTestEscapes.push(String(what).slice(0, 160)); }
+function selfTestShortUrl(u) { u = String(u || ''); return u.length > 70 ? u.slice(0, 70) + '…' : u; }
+// Every way out of the app to another one (WhatsApp, the mail program, Bring!). While a Self Test runs: noted, not taken.
+function leaveApp(href) {
+  if (window._selfTestRunning) { selfTestEscaped('left the app for ' + selfTestShortUrl(String(href).split(/[?#]/)[0])); return false; }
+  location.href = href;
+  return true;
+}
+function selfTestFakeWindow() {
+  return { closed: false, opener: null, close: function(){ this.closed = true; }, focus: function(){}, blur: function(){},
+    location: { href: '', assign: function(){}, replace: function(){} },
+    document: { write: function(){}, writeln: function(){}, open: function(){}, close: function(){}, title: '', body: null } };
+}
+function selfTestFenceUp() {
+  if (_selfTestFence) return;
+  var f = _selfTestFence = { open: window.open, aClick: HTMLAnchorElement.prototype.click, iClick: HTMLInputElement.prototype.click,
+    share: Object.getOwnPropertyDescriptor(navigator, 'share'), hadShare: typeof navigator.share === 'function', timer: null, askSeen: null, askSince: 0,
+    pauses: [PHOTO_NEXT_SOURCE_MS, PHOTO_NEXT_RECIPE_MS] };
+  // the auto-fetch's pauses spare the photo services; in a run the tests stand in for them, so no pause is needed
+  PHOTO_NEXT_SOURCE_MS = 5; PHOTO_NEXT_RECIPE_MS = 5;
+  window.open = function(u) { selfTestEscaped('opened a window: ' + selfTestShortUrl(u)); return selfTestFakeWindow(); };
+  if (f.hadShare) {
+    try { Object.defineProperty(navigator, 'share', { configurable: true, writable: true,
+      value: function(d) { selfTestEscaped('opened the share menu' + (d && d.url ? ': ' + selfTestShortUrl(d.url) : '')); return Promise.resolve(); } }); } catch(e) {}
+  }
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || '';
+    if (this.hasAttribute('download') || /^(mailto|whatsapp|bring|sms|tel|intent|itms|market):/i.test(href)
+        || (this.target === '_blank' && /^https?:/i.test(href))) {
+      selfTestEscaped(this.hasAttribute('download') ? 'downloaded a file: ' + (this.getAttribute('download') || '?') : 'followed a link: ' + selfTestShortUrl(href));
+      return;
+    }
+    return f.aClick.apply(this, arguments);
+  };
+  HTMLInputElement.prototype.click = function() {
+    if (this.type === 'file') { selfTestEscaped('opened the file chooser'); return; }
+    return f.iClick.apply(this, arguments);
+  };
+  // a window waiting for a tap: answered Cancel after SELF_TEST_TAP_WAIT_MS of the run being in front
+  f.timer = setInterval(function() {
+    var ov = document.getElementById('askOverlay');
+    if (!ov || document.hidden) { f.askSeen = ov; f.askSince = Date.now(); return; }
+    if (ov !== f.askSeen) { f.askSeen = ov; f.askSince = Date.now(); return; }
+    if (Date.now() - f.askSince < SELF_TEST_TAP_WAIT_MS) return;
+    var title = ((ov.querySelector('.ask-title') || {}).textContent || (ov.querySelector('.ask-body') || {}).textContent || '').trim().slice(0, 60);
+    selfTestEscaped('a window waited for a tap: “' + title + '” (answered Cancel after ' + Math.round(SELF_TEST_TAP_WAIT_MS / 1000) + ' s)');
+    var c = ov.querySelector('#askCancel') || ov.querySelector('#askOk');
+    try { if (c) c.click(); else ov.remove(); } catch(e) { try { ov.remove(); } catch(e2) {} }
+    f.askSeen = null;
+  }, 250);
+}
+function selfTestFenceDown() {
+  var f = _selfTestFence;
+  if (!f) return;
+  clearInterval(f.timer);
+  PHOTO_NEXT_SOURCE_MS = f.pauses[0]; PHOTO_NEXT_RECIPE_MS = f.pauses[1];
+  window.open = f.open;
+  HTMLAnchorElement.prototype.click = f.aClick;
+  HTMLInputElement.prototype.click = f.iClick;
+  try {
+    if (f.share) Object.defineProperty(navigator, 'share', f.share);
+    else if (f.hadShare) delete navigator.share;
+  } catch(e) {}
+  _selfTestFence = null;
+}
+// Per test: start clean, then what it would have done outside the app ([] when nothing).
+function selfTestEscapesTake() { var e = _selfTestEscapes; _selfTestEscapes = []; return e; }
+window.leaveApp = leaveApp; window.selfTestFenceUp = selfTestFenceUp; window.selfTestFenceDown = selfTestFenceDown;
+window.selfTestEscapesTake = selfTestEscapesTake; window.selfTestEscaped = selfTestEscaped;
+
 async function runSelfTests() {
   if(_selfTestRunning) return;
   _selfTestRunning = true;
@@ -3299,6 +3384,7 @@ async function runSelfTests() {
 
   // Everything the suite puts aside — see _selfTestPark.
   var _parked = await _selfTestPark();
+  selfTestFenceUp();   // v40.40 — nothing leaves the app, nothing waits for a tap
   _selfTestPaused = { times: 0, ms: 0, retried: [] };
   var _hiddenSince = false;
   var _onHide = function(){ if (document.hidden) _hiddenSince = true; };
@@ -3325,6 +3411,7 @@ async function runSelfTests() {
     // fails for it, rather than sitting over the suite until some later test
     // happens to close it ("Unsaved changes" on Tony's phone for a minute).
     var _openBefore = _selfTestOpenDialogs();
+    selfTestEscapesTake();   // v40.40 — from this test on
     try {
       // v38.02 — a test the browser held back (its tab went behind another) and that
       // failed is run once more, in front: animals do not walk in a tab nobody sees.
@@ -3342,6 +3429,8 @@ async function runSelfTests() {
         _selfTestCloseDialogs(_stranded);
         throw new Error('left a dialog open: ' + _stranded.join(', '));
       }
+      var _escaped = selfTestEscapesTake();   // v40.40
+      if (_escaped.length) throw new Error('would have left the app or waited for a tap — ' + _escaped.slice(0, 3).join('; '));
       _selfTestResults[t.id] = {pass:true, ms:Date.now()-_t0, group:t.group, name:t.name};
       if(statusEl) statusEl.textContent = '✅';
       if(row) row.style.background = 'var(--ok-bg)';
@@ -3356,11 +3445,13 @@ async function runSelfTests() {
       failed++;
     }
 
-    await wait(120); // small delay between tests
+    // v40.40 — one frame between tests (to draw the row's ✅), not a fixed 120 ms: 530 tests waited over a minute in all
+    await new Promise(function(r){ (window.requestAnimationFrame || setTimeout)(function(){ r(); }, 16); });
   }
 
   } finally {
     document.removeEventListener('visibilitychange', _onHide);
+    selfTestFenceDown();         // v40.40
     _selfTestUnpark(_parked);    // language, units, sync state, backup record, cloud
   }
 
@@ -3547,6 +3638,10 @@ window.copySelfTestReport = copySelfTestReport;
 
 // ── DETAIL MODAL ─────────────────────────────────────────────────────────────
 var SELF_TEST_FIXES = {
+  // v40.40 — the tests that each checked one part merged into these two
+  app_parts_present: { fix:'A part of the app is missing: the message names each one. Several at once usually means the page did not load all of its script (a syntax error, or a file that did not arrive) — reload, and look at the browser console.', autofix: null },
+  main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
+  selftest_never_leaves_the_app: { fix:'A Self Test run must never leave the app or wait for a tap (Tony’s iPhone, 3 Dec 2026): see selfTestFenceUp, leaveApp and waIsPhone/shareMenuHere.', autofix: null },
   ui_dropdown_reopen: { fix:'toggleDrop() must register its outside-click listener through _armDropOutside() and closeDrop() must call _disarmDropOutside(). Otherwise the listener a menu item leaves behind closes the menu again on the very next click of its trigger button.', autofix: null },
   ui_theme:       { fix:'Dark mode plumbing missing. Needs THEME_KEY/tonys_theme, setTheme()/getTheme()/effectiveTheme()/applyTheme() stamping data-theme on <html>, a :root[data-theme="dark"] variable block in the stylesheet, and the #themeModeItem entry in the ⚙️ Settings menu.', autofix: null },
   feat_bring_status_honest: { fix:'The Bring! status bar must be driven by checkBringTokenStatus() (Worker action "bring-token-status"), not by the per-device bring_token_expiry value. A stale local expiry may only ever produce "status unknown" / "last known", never "expired".', autofix: null },
@@ -3574,55 +3669,28 @@ var SELF_TEST_FIXES = {
   wa_parse:       { fix:'waParse() must handle both the iOS "[dd/mm/yyyy, hh:mm:ss] Name: text" and Android "dd/mm/yyyy, hh:mm - Name: text" shapes, strip bidi control characters, join continuation lines onto the previous message, and drop "<Media omitted>"-style system lines.', autofix: null },
   wa_search:      { fix:'waSearch() must score messages by substring hits of the question\'s terms (substring, so Hebrew prefixes still match), skip very short messages, and return nothing when the query holds only stop words.', autofix: null },
   wa_ui:          { fix:'WhatsApp UI missing: needs #waSetupOverlay (⚙️ Settings → 💬 WhatsApp Groups) and #waAskOverlay with the #waAskItem entry in the More menu, plus openWaSetup()/openWaAsk()/setWaBase().', autofix: null },
-  ui_header:      { fix:'The .header element is missing or has zero height. Check that the <div class="header"> element exists in the HTML and that .header CSS has min-height set.', autofix: ()=>{ const h=document.querySelector('.header'); if(h) h.style.minHeight='56px'; } },
-  ui_filterbar:   { fix:'filterBar div is empty. Call renderFilters() to populate it.', autofix: ()=>renderFilters() },
-  ui_recipegrid:  { fix:'recipeGrid is empty. Call renderGrid() to populate it.', autofix: ()=>renderGrid() },
   fn_render:      { fix:'renderGrid function is missing. It should be defined in the main script block. Check for JS syntax errors.', autofix: null },
   fn_filters:     { fix:'One or more filter functions are missing. Check renderFilters, resetFilters, toggleFavFilter, toggleClipsFilter are all defined in the main script.', autofix: null },
   fn_search:      { fix:'Search is not filtering recipes. Ensure renderGrid() reads from searchInput and filters recipes array.', autofix: null },
-  crud_add:       { fix:'openAddModal not defined or addOverlay missing. Check the function exists and the modal HTML is present.', autofix: null },
   crud_save:      { fix:'Recipe save/delete is broken. Check saveLocal() and that recipes array is mutable.', autofix: null },
-  crud_view:      { fix:'openView not defined or viewOverlay missing. Check function exists and modal HTML is present.', autofix: null },
   crud_fav:       { fix:'Favourite toggle not working. Check toggleFav function and saveLocal().', autofix: null },
-  modal_calc:     { fix:'openCalcModal not defined or calcOverlay missing. Check function is in main script and modal HTML exists.', autofix: ()=>{ if(typeof openCalcModal==='undefined') window.openCalcModal=()=>{ document.getElementById('calcOverlay')?.classList.add('open'); }; } },
-  modal_translate:{ fix:'openTranslate not defined or translateOverlay missing.', autofix: null },
-  modal_bring:    { fix:'openBringModal not defined or bringOverlay missing.', autofix: null },
-  modal_help:     { fix:'openHelp not defined or helpOverlay missing.', autofix: null },
-  modal_explore:  { fix:'openExploreModal not defined or exploreOverlay missing.', autofix: null },
   net_worker:     { fix:'Cloudflare Worker is unreachable. Check ' + APP_CONFIG.workerUrl + ' is deployed and running. Visit the Cloudflare dashboard.', autofix: null },
   net_ai:         { fix:'AI call failed. Check the Cloudflare Worker has ANTHROPIC_API_KEY set as a secret, and the Worker is not rate-limited.', autofix: null },
   net_url_import: { fix:'URL fetch via Worker failed. Check Worker fetch-url action is implemented and allrecipes.com is accessible.', autofix: null },
   net_photo:      { fix:'Photo search failed. Check Worker photo-search action is implemented and PIXABAY_API_KEY is set.', autofix: null },
   net_instagram:  { fix:'Instagram Worker action crashed with 500. The oEmbed endpoints returning 404 is expected (Instagram requires auth since 2024) — that is a PASS. A 500 means the Worker itself threw an exception. Check the Worker logs at dash.cloudflare.com.', autofix: null },
-  stor_local:     { fix:'localStorage is not available. Check browser settings — private mode may restrict storage.', autofix: null },
   stor_save:      { fix:'saveLocal() failed to write to localStorage. Check STORAGE_KEY constant and localStorage quota.', autofix: null },
   stor_firebase:  { fix:'Firebase connection failed. Sign in first, then re-run the test. Check Firebase project is active.', autofix: null },
-  backup_fn:      { fix:'Backup functions missing. They should be defined in the main script. Check for truncation or syntax errors.', autofix: null },
-  css_vars:       { fix:'CSS variables not set. The :root { } block is missing from the stylesheet. Re-add the CSS variable definitions.', autofix: ()=>{ const s=document.createElement('style'); s.textContent=':root{--cream:#FAF7F2;--warm-brown:#5C3D2E;--terracotta:#C1440E;--gold:#D4A843;--ink:#1C1A18;--muted:#6F6A60;--border:#E8E0D5;--card-bg:#FFFFFF;--bg:#FAF7F2;--green:#2E7D32;}'; document.head.appendChild(s); } },
-  css_header:     { fix:'Header background is transparent — :root CSS variables may not be loaded. Run the css_vars fix first.', autofix: null },
   feat_sort:      { fix:'sortMode variable is not declared. Add: var sortMode = "default"; alongside the other filter state variables (showFavOnly, showClipsOnly etc).', autofix: ()=>{ if(typeof sortMode==='undefined') window.sortMode='default'; } },
   feat_recent:    { fix:'toggleRecentFilter not defined or recent_views localStorage not being written. Check openView() writes to recent_views key.', autofix: null },
   feat_cook:      { fix:'markCooked not defined. Check the function is in the main script block.', autofix: null },
   feat_scale:     { fix:'Scaling memory not working. Check openView() reads localStorage key scale_{id} and sets viewMult.', autofix: null },
-  feat_wakelock:  { fix:'Wake Lock API not supported. This browser does not support the Screen Wake Lock API. Works in Chrome/Edge on Android. Not supported in Safari.', autofix: null },
-  feat_autophotos:{ fix:'autoFetchMissingPhotos not defined. Check the function is in the main script block.', autofix: null },
-  import_url_modal:{ fix:'openUrlImportModal not defined or urlImportOverlay missing. Check function and modal HTML exist in the main script.', autofix: null },
-  import_freehand: { fix:'openFreehandModal not defined or freehandOverlay missing. Check function and modal HTML exist.', autofix: null },
-  import_camera:   { fix:'openCameraImport not defined. Check the function is in the main script block.', autofix: null },
   perf_lazy_libs:  { fix:'5.11 — xlsx and mammoth must NOT be <script> tags in <head>; they load on first use via loadScriptOnce, which must reject when a script fails so the caller can report it, and must mark its own tags data-on-demand (v36.73) so they are not mistaken for eager ones.', autofix: null },
-  export_word:     { fix:'exportAllWord not defined. Check the function is in the main script block.', autofix: null },
-  import_save_recipe:{ fix:'saveRecipe not defined. Check the function is in the main script block.', autofix: null },
-  feat_autotag:    { fix:'aiTagAllDiets not defined. Check the function is in the main script block.', autofix: null },
-  import_file:     { fix:'importFromFile not defined or #fileIn input missing. Check the merged file import was applied correctly.', autofix: null },
-  share_modal:     { fix:'shareRecipeOverlay or share buttons missing. Check the share recipe modal HTML is present.', autofix: null },
-  stor_idb_avail:    { fix:'IndexedDB is unavailable (often private/incognito mode). Photos then fall back to localStorage, which is limited to ~5 MB — use a normal browser window for large photo collections.', autofix: null },
   stor_idb_roundtrip:{ fix:'IndexedDB read/write failed. Storage may be full or blocked. Check DevTools → Application → IndexedDB → tonys_recipes_db, and free device storage.', autofix: null },
   stor_local_photofree:{ fix:'stripPhotosLocal is not removing photo data before writing to localStorage — photos would overflow the ~5 MB quota. Verify the local IndexedDB photo-storage code is intact.', autofix: null },
-  stor_hydrate_fn:   { fix:'hydratePhotosFromIDB / savePhotosToIDB missing. The IndexedDB photo layer is incomplete — photos will not persist or reload correctly.', autofix: null },
   cloud_strip:       { fix:'slimRecipeForCloud must blank photo, drop originalPhoto, and set _ph:1 (5.8 — one name for local and cloud; reads still accept the legacy `hp`). If broken, each shared/recipe_<id> doc carries its full base64 photo and will blow past Firestore’s 1 MiB limit, so that recipe can never be saved.', autofix: null },
   cloud_bytelen:     { fix:'byteLen (Blob-based UTF-8 size) is wrong. Document/photo size checks depend on it — the 1 MiB guardrails may misfire.', autofix: null },
   cloud_sizeerr:     { fix:'isSizeError misclassifies Firestore errors. Size errors must NOT be auto-retried (they never succeed) and offline errors must be. Check the error-classification code.', autofix: null },
-  cloud_fns:         { fix:'A cloud-sync function is missing. Check for a syntax error or truncation in the CLOUD PHOTO STORAGE / Firestore section.', autofix: null },
   feat_gridcols:     { fix:'Phone grid column setting broken. getMobileCols must clamp to 1–5 and setMobileCols must update the --mobile-cols CSS variable. Check Settings → Grid Layout code.', autofix: null },
   feat_viewmode:     { fix:'setView must persist the choice to localStorage key tonys_view_mode, and initViewMode must restore it. Check the view-toggle code.', autofix: null },
   feat_sharetarget:  { fix:'openUrlImportModal must accept a prefill URL and NOT clear it. If it resets the input, shared links (iOS share/Shortcut) arrive empty. Check openUrlImportModal(prefillUrl).', autofix: null },
@@ -3630,8 +3698,6 @@ var SELF_TEST_FIXES = {
   feat_migrate:      { fix:'migrateRecipes must backfill diets/cookCount/notes/nutrition/originalPhoto/updatedAt on load so older or partial recipes render safely.', autofix: null },
   feat_convert:      { fix:'convertUnits math is wrong. Check CALC_CATS factors (Weight/Volume/Length) and the special-cased Temperature formulas.', autofix: null },
   feat_escape:       { fix:'escH is not escaping &, <, >. Recipe text is injected into innerHTML in many places — broken escaping risks layout breakage or injection.', autofix: null },
-  ui_version_badge:  { fix:'#appVersionBadge missing or empty. checkAppVersion() targets this id; a malformed/duplicate id attribute breaks the dynamic version display.', autofix: null },
-  ui_gridsettings:   { fix:'#gridSettingsOverlay or openGridSettings missing. Check the Grid Layout modal HTML and the Settings menu wiring.', autofix: null },
   feat_debug:        { fix:'Debug mode plumbing missing. dlog()/setDebugMode()/toggleDebugMode() must exist and persist tonys_debug_mode; the ⚙️ Settings menu item (#debugModeItem) toggles it.', autofix: null },
   feat_photo_sources:{ fix:'Multi-source photo search is broken. PHOTO_SOURCES/PHOTO_SOURCE_LABELS must list pixabay/pexels/unsplash, photoSearchMore() must cycle them, and #photoSearchMoreBtn must exist. Worker photo-search must accept a source param.', autofix: null },
   export_docx_build: { fix:'Word export is broken. makeDocxBlob → buildZip must emit a store-method ZIP starting with the PK signature. Check the OOXML XML parts and the crc32/central-directory code in buildZip.', autofix: null },
@@ -4183,6 +4249,9 @@ function photoAttemptPlan(term, category) {
 }
 // v38.81 — how long to wait for a source that said "too many searches in the last minute": what it
 // asked for and a second more, at least 2 s and at most 30 s.
+// v40.40 — the pauses between one photo source and the next, and between recipes (a Self Test shortens them: the
+// auto-fetch tests spent 2.5 s in them)
+var PHOTO_NEXT_SOURCE_MS = 200, PHOTO_NEXT_RECIPE_MS = 400;
 function photoPauseSecs(answer) {
   return Math.min(30, Math.max(2, ((answer && answer.retryAfter) || 5) + 1));
 }
@@ -4385,7 +4454,7 @@ async function autoFetchMissingPhotos() {
       }
       if (images.rateLimited) busy = PHOTO_SOURCE_LABELS[plan[a].source] || plan[a].source;
       if (images.notConfigured) noKey[plan[a].source] = true;
-      if (!images.length) await new Promise(function(res){ setTimeout(res, 200); });
+      if (!images.length) await new Promise(function(res){ setTimeout(res, PHOTO_NEXT_SOURCE_MS); });
     }
     if (!images.length) { noResults.push(r.name + ' → "' + term + '"' + (busy ? ' (' + busy + ' was still busy)' : '')); continue; }
     try {
@@ -4418,7 +4487,7 @@ async function autoFetchMissingPhotos() {
       failed.push(r.name + ' (' + ((err && err.message) || 'download failed') + ')');
       recordError('auto-photo', err && err.message, r.name);
     }
-    await new Promise(function(res){ setTimeout(res, 400); });
+    await new Promise(function(res){ setTimeout(res, PHOTO_NEXT_RECIPE_MS); });
   }
   saveData();
   renderGrid();
@@ -8438,6 +8507,7 @@ async function recipeShareText(r, key, via) {
 // screen). No WhatsApp app on the phone (it stays on the page): the web address, as before.
 function waIsPhone() {
   if (typeof window._waPhoneForTest === 'boolean') return window._waPhoneForTest;
+  if (window._selfTestRunning) return false;   // v40.40 — the suite takes a computer's way on every device
   var ua = navigator.userAgent || '';
   return /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 }
@@ -8450,7 +8520,7 @@ function waAppOpened(href) {
   return new Promise(function(resolve) {
     var gone = false, off = function(){ gone = true; };
     window.addEventListener('blur', off); document.addEventListener('visibilitychange', off); window.addEventListener('pagehide', off);
-    try { if (window._waGoForTest) window._waGoForTest(href); else location.href = href; } catch(e) {}
+    try { if (window._waGoForTest) window._waGoForTest(href); else leaveApp(href); } catch(e) {}
     setTimeout(function(){
       window.removeEventListener('blur', off); document.removeEventListener('visibilitychange', off); window.removeEventListener('pagehide', off);
       resolve(gone || document.hidden);
@@ -8472,7 +8542,7 @@ async function waOpen(url) {
   if (!(await waReady())) return null;
   try { w = window.open(url, '_blank'); } catch(e) {}
   if (w) { try { w.opener = null; } catch(e) {} return 'wa'; }
-  location.href = url;
+  leaveApp(url);
   return 'wa';
 }
 window.recipeShareText = recipeShareText; window.appPitchLine = appPitchLine; window.giftForShare = giftForShare;
@@ -9509,7 +9579,7 @@ function idBadgeUpdate() {
   el.hidden = !code;
   return code;
 }
-var _idBadgeTimer = null;
+var _idBadgeTimer = null, ID_BADGE_COPIED_MS = 1800;   // v40.40 — how long "Copied!" stays (a Self Test shortens it)
 function idBadgeCopy() {
   var el = document.getElementById('idBadge'), code = (_household && _household.code) || '';
   if (!el || !code) return Promise.resolve(false);
@@ -9519,7 +9589,7 @@ function idBadgeCopy() {
     if (!el.classList.contains('id-copied')) el.style.minWidth = el.getBoundingClientRect().width + 'px';   // the same size while it says so
     c.hidden = true; d.hidden = false; el.classList.add('id-copied');
     clearTimeout(_idBadgeTimer);
-    _idBadgeTimer = setTimeout(function(){ c.hidden = false; d.hidden = true; el.classList.remove('id-copied'); el.style.minWidth = ''; }, 1800);
+    _idBadgeTimer = setTimeout(function(){ c.hidden = false; d.hidden = true; el.classList.remove('id-copied'); el.style.minWidth = ''; }, ID_BADGE_COPIED_MS);
     return true;
   };
   try { return navigator.clipboard.writeText(code).then(function(){ return done(true); }, function(){ return done(false); }); }
@@ -10276,7 +10346,7 @@ function mailOpened(href, waitMs) {
   return new Promise(function(resolve) {
     var gone = false, off = function(){ gone = true; };
     window.addEventListener('blur', off); document.addEventListener('visibilitychange', off);
-    try { location.href = href; } catch(e) {}
+    try { leaveApp(href); } catch(e) {}
     setTimeout(function(){
       window.removeEventListener('blur', off); document.removeEventListener('visibilitychange', off);
       resolve(gone || document.hidden);
@@ -10348,7 +10418,7 @@ async function shareDo(how, opts) {
 }
 // v39.16 — the phone's share menu, offered on phones and tablets only (Tony: "On my iPhone it indeed appears to open
 // share options. Nothing happens on the PC. Perhaps it should not appear on a PC at all?") — as 📲 Share via… always was.
-function shareMenuHere() { return !!navigator.share && !extIsComputer(); }
+function shareMenuHere() { return !window._selfTestRunning && !!navigator.share && !extIsComputer(); }   // v40.40 — not in a Self Test run
 window.shareMenuHere = shareMenuHere;
 // v39.16 — Tony: "What does the following flow do Send to another kitchen --> via another app? It does not seem to do
 // anything." The phone's share menu opens only straight after a tap. There the link is made first (a database write,
@@ -12180,7 +12250,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.39';
+var APP_VERSION = 'v40.40';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16069,7 +16139,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.39</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.40</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16157,7 +16227,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.39</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.40</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -24514,6 +24584,7 @@ function recentCloudTake(entry) {
   return recentSig(merged) !== recentSig(recentMerge(list, []))
     || recentPartsSig(parts) !== recentPartsSig(recentPartsMerge(cparts, [], merged));
 }
+var RECENT_CLOUD_DELAY_MS = 1500;   // v40.40 — the recent list's pause before it goes up (a Self Test shortens it)
 function recentCloudStart() {
   var ref = recentCloudRef(); if (!ref || typeof ref.onSnapshot !== 'function') return false;
   var key = _fbUser.uid + '/' + _household.hid, hid = _household.hid;
@@ -24540,7 +24611,7 @@ function recentCloudStop() {
 function recentCloudSoon() {
   if (!recentCloudRef()) return;
   clearTimeout(_recentCloud.timer);
-  _recentCloud.timer = setTimeout(function(){ recentCloudPush().catch(function(){}); }, 1500);
+  _recentCloud.timer = setTimeout(function(){ recentCloudPush().catch(function(){}); }, RECENT_CLOUD_DELAY_MS);   // v40.40
 }
 async function recentCloudPush() {
   var ref = recentCloudRef(); if (!ref) return false;
@@ -32251,9 +32322,10 @@ function saveData() {
       return;
     }
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(timedCloudSave, 1500);
+    saveTimer = setTimeout(timedCloudSave, CLOUD_SAVE_DELAY_MS);
   }
 }
+var CLOUD_SAVE_DELAY_MS = 1500;   // v40.40 — the timed cloud save's pause (a Self Test shortens it)
 // ─── SOMEONE WHO ONLY READS SENDS NOTHING (v39.23) ───────────────────────────
 // Tony, 2 Nov 2026 — a member of his household with 👁 Read only, on her phone: "PERMISSION: The cloud write was
 // denied by your Firestore security rules … console.firebase.google.com …" while going through a recipe, and again
@@ -36186,7 +36258,7 @@ function farmSay(text, pitch, voice, animalId, lang) {
         if (started || _farmUtter !== u || speechSynthesis.speaking || speechSynthesis.pending) return;
         var again = mk(); _farmUtter = again;      // dropped: once more
         speechSynthesis.speak(again);
-      }, 900);
+      }, 900 * FARM_PACE);
     }
     if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 80); }
     else go();
@@ -36410,8 +36482,8 @@ function farmOuch(el, a, keepFacing) {
     setTimeout(function(){
       el.classList.remove('fv-said');
       if (!keepFacing) art.classList.remove('turned');
-      setTimeout(resolve, keepFacing ? 140 : 260);
-    }, 1300 + Math.min(2200, said.length * 60));
+      setTimeout(resolve, (keepFacing ? 140 : 260) * FARM_PACE);
+    }, (1300 + Math.min(2200, said.length * 60)) * FARM_PACE);
   });
 }
 // v38.19 — Tony: "When clicked, once the speech bubble disappears, the animal should disappear
@@ -36429,9 +36501,12 @@ function farmPoof(el) {
     });
     el.appendChild(smoke);
     el.classList.add('fv-poof');
-    setTimeout(function() { el.remove(); resolve(true); }, 900);
+    setTimeout(function() { el.remove(); resolve(true); }, 900 * FARM_PACE);
   });
 }
+// v40.40 — how long a visitor's bubble and smoke last, as a share of the real time (a Self Test shortens it: the farm
+// test spent most of its 7 s waiting for "Not yet!" to be read and the smoke to clear)
+var FARM_PACE = 1;
 function farmClear() { Array.prototype.forEach.call(document.querySelectorAll('.farm-visitor'), function(v){ v.remove(); }); }
 
 // ── ⚙️ → 🎨 How it looks: the line for everyone, and Tony's window.
@@ -36841,6 +36916,8 @@ function signInIsReachable() {
   var loginVisible = !!(login && login.style.display !== 'none' && login.style.display !== '');
   return btnVisible || loginVisible;
 }
+// v40.40 — how long after starting with no sign-in the button is offered (a Self Test shortens it: it waited 2 × 4.2 s)
+var SIGNIN_REACH_MS = 4000;
 function ensureSignInReachable() {
   setTimeout(function() {
     if (window._fbUser) return;                 // signed in; nothing to offer
@@ -36850,7 +36927,7 @@ function ensureSignInReachable() {
     // ...and stop the status line instructing something it cannot deliver.
     var bar = document.getElementById('saveStatusBar');
     if (bar) bar.textContent = 'Working offline — tap Sign in above to sync across devices';
-  }, 4000);
+  }, SIGNIN_REACH_MS);
 }
 window.ensureSignInReachable = ensureSignInReachable; window.signInIsReachable = signInIsReachable;
 
@@ -37687,8 +37764,8 @@ function openInviteTesters(pre) {
 function inviteMailApp() {
   inviteKeep();
   var to = inviteAddresses(inviteEl('invTo').value);
-  location.href = 'mailto:?' + (to.length ? 'bcc=' + encodeURIComponent(to.join(',')) + '&' : '')
-    + 'subject=' + encodeURIComponent(inviteEl('invSubject').value) + '&body=' + encodeURIComponent(inviteEl('invBody').value);
+  leaveApp('mailto:?' + (to.length ? 'bcc=' + encodeURIComponent(to.join(',')) + '&' : '')
+    + 'subject=' + encodeURIComponent(inviteEl('invSubject').value) + '&body=' + encodeURIComponent(inviteEl('invBody').value));
 }
 // v39.38 — Tony, 5 Nov 2026: "Is there a way to remove Google's scare screens every time I invite a new tester … I have to
 // go through 5 screens each time" — "Can we use Resend instead of gmail?" Each invitation goes to the server (mail-recipe
@@ -39274,6 +39351,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Method steps in Hebrew recipes are right-aligned with step numbers on the right",
   "- Diet tags on recipes help the diet filters work correctly — use Auto-tag to set them",
   "- The Self Test (⚙️ → 🔧 Troubleshooting → 🧪 Self Test) is useful for diagnosing if something stops working",
+  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses). A full run takes about a minute and a half on a computer, longer on a phone.",
   "- The interface language: tap 🌐 next to ? — the app's words change; recipes stay as written. The app speaks English, Hebrew, Arabic, Russian, French, Spanish, German, Italian, Portuguese, Chinese, Japanese and Hungarian, and any language someone adds (🌐 → ➕ Add a language… — translated once, then everyone has it). On a new device whose own language the app speaks, it asks once, before the setup: that language or English (a Hungarian phone is asked Magyar or English) — so the setup, the kitchen rules and the welcome come in that language too",
   "- 🗑️ ASK AN ADMIN TO DELETE (v39.55): in a shared kitchen only its owner and admins delete recipes and collections. For everyone else every 🗑️ Delete — on a recipe, on a collection, on one recipe inside a collection, and Select → Delete — reads 🗑️ Ask an admin to delete: it asks first, then sends the kitchen's owner and admins your request (asking again about the same recipe sends nothing new), and says it was sent; nothing is deleted on your device. The owner and admins are told when the app opens (a tap opens the list), and find the requests in ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete (shown while there are some): each says what it is and who asked, with 🗑️ Delete it (one tap; a recipe can be brought back with ↩︎ Undo, a recipe taken out of a collection from the collection's 🕘 Version history) and Keep it; either clears the request. A request for a recipe that is already gone says so, with Clear. (v39.58) Gathering recipes into a collection is not deleting: anyone who may add and change recipes can make a collection or add recipes to one (Select → 📚 New collection / 📚 Add to collection), and the recipes gathered leave the list on their own as always — their content is in the collection — with no request and no refusal; ✂️ Split them up and ↩︎ Undo work for them the same way.",
   "- 🗑️ A RECIPE DELETED ON ONE DEVICE leaves the others too (v39.57): before v39.57 another phone or computer of the kitchen could keep showing a recipe the owner or an admin had deleted; if one still shows such an old recipe, delete it again there — or, signed in, ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… (it erases only that device's copy; the recipes come straight back from the cloud, without the deleted one)",
@@ -40214,8 +40292,8 @@ async function sendItemsToBring(items) {
     if(data.tokenExpired){ showBringTokenExpired(items); return; }
     if(data.success){
       toast('\u2705 '+items.length+' ingredient'+(items.length>1?'s':'')+' added to Bring!');
-      setTimeout(function(){ window.location.href='bring://'; setTimeout(function(){ window.open('https://web.getbring.com','_blank'); },1500); },600);
-    } else { toast('\u26a0\ufe0f Some items failed to send'); setTimeout(function(){ window.location.href='bring://'; setTimeout(function(){ window.open('https://web.getbring.com','_blank'); },1500); },800); }
+      setTimeout(function(){ leaveApp('bring://'); setTimeout(function(){ window.open('https://web.getbring.com','_blank'); },1500); },600);
+    } else { toast('\u26a0\ufe0f Some items failed to send'); setTimeout(function(){ leaveApp('bring://'); setTimeout(function(){ window.open('https://web.getbring.com','_blank'); },1500); },800); }
   } catch(err){ toast('Connection error. Please try again.'); }
 }
 
@@ -44809,6 +44887,7 @@ function openCalcModal() {
 // lies down the wheels are locked: ↺ Reset lays the sand back down and frees them.
 var KTM_KEY = 'mkn_hourglass', KTM_MAX = 31 * 864e5, KTM_BELL = 'hourglass';
 var _ktm = null, _ktmRaf = 0, _ktmTimer = 0, _ktmView = null, _ktmWheelsBuilt = false;
+var KTM_PACE = 1;   // v40.40 — the flip, the settling and the tilt, as a share of their real time (a Self Test shortens them)
 function ktmLoad() {
   if (_ktm) return _ktm;
   var s = null;
@@ -45023,7 +45102,7 @@ function ktmGlass(svg) {
   V.wobble = function(){ V.wob = performance.now(); };
   V.reset = function(){ V.phase = 'idle'; V.rot = 0; };
   V.frame = function(now){
-    var dur = reduce ? 1 : V.phase === 'flip' ? 620 : V.phase === 'settle' ? 360 : 420, p = Math.min(1, (now - V.p0) / dur), t, b, show = false;
+    var dur = reduce ? 1 : (V.phase === 'flip' ? 620 : V.phase === 'settle' ? 360 : 420) * KTM_PACE, p = Math.min(1, (now - V.p0) / dur), t, b, show = false;
     var k = ktmLoad();
     if (V.phase === 'flip') {
       V.rot = V.from + (V.to - V.from) * ease(p);

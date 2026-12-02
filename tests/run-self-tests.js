@@ -8,6 +8,8 @@
  *     python3 -m http.server 8137 &
  *     node tests/run-self-tests.js --port 8137
  *     node tests/run-self-tests.js --port 8137 --lang he     # translated interface
+ *     node tests/run-self-tests.js --port 8137 --phone       # as an iPhone runs it, the installed app (v40.40)
+ *     node tests/run-self-tests.js --port 8137 --times 40    # and the 40 slowest tests (v40.40)
  *
  * Three things about it are deliberate and easy to get wrong:
  *
@@ -49,20 +51,38 @@ const arg = (name, fallback) => {
   return i > -1 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : fallback;
 };
 const PORT = arg('port', '8137');
+// v40.40 — --phone: as an iPhone runs it, the installed app (Tony, 3 Dec 2026: on his iPhone two share tests opened
+// WhatsApp for real and one stood waiting for a tap — the phone's way was never taken here). The screen, the touch, the
+// browser's name, the share menu and navigator.standalone of an iPhone; the app's Self Test fence must hold there too.
+const PHONE = argv.includes('--phone');
+// v40.40 — --times N: the N slowest tests and how long the run took (the suite's audit, Tony: "reduce the time")
+const TIMES = +arg('times', '0') || 0;
 const INCLUDE_NETWORK = argv.includes('--include-network');
 // These need real network and a signed-in Firebase session. They cannot pass in
 // a sandbox or in CI, and pretending otherwise would make the suite meaningless.
 const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
 
 (async () => {
-  const { chromium } = loadPlaywright();
+  const { chromium, devices } = loadPlaywright();
   const browser = await chromium.launch();
   // v37.87 — A LIVED-IN BROWSER. CI's was bare: nothing on the clipboard, no
   // extension, no remembered folder. Tony's has all three, and two tests that
   // passed here failed on his Chrome. The clipboard may be read, so it can hold
   // something; see LIVED_IN below for the rest.
-  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await browser.newContext(Object.assign({}, PHONE ? devices['iPhone 13'] : {}, { permissions: ['clipboard-read', 'clipboard-write'] }));
   const page = await context.newPage();
+  if (PHONE) {
+    await page.addInitScript(() => {
+      try {
+        if (!('share' in navigator)) {
+          navigator.share = async function(){ return undefined; };
+          navigator.canShare = function(){ return true; };
+        }
+        Object.defineProperty(navigator, 'standalone', { configurable: true, get: function(){ return true; } });
+      } catch (e) {}
+    });
+    console.log('as an iPhone: its screen, touch, browser name, share menu and the installed app');
+  }
 
   const pageErrors = [];
   page.on('pageerror', e => pageErrors.push(String(e.message)));
@@ -190,6 +210,9 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
     // this runner raises it too.
     const hasFlag = typeof window._selfTestRunning !== 'undefined';
     if (hasFlag) window._selfTestRunning = true;
+    // v40.40 — the app's own fence: nothing leaves the app, nothing waits for a tap (see selfTestFenceUp)
+    const fence = typeof window.selfTestFenceUp === 'function';
+    if (fence) window.selfTestFenceUp();
     const out = [];
     for (const t of window.SELF_TESTS) {
       const skip = !includeNetwork && (/^net_/.test(t.id) || t.id === 'stor_firebase');
@@ -229,6 +252,7 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
       const openNow = () => Array.from(document.querySelectorAll('[id$="Overlay"].open, [id$="Modal"].open, #askOverlay'))
         .map(e => e.id).filter(id => id && id !== 'selfTestOverlay');
       const openBefore = openNow();
+      if (fence) window.selfTestEscapesTake();
       try {
         await t.test();
         if (realOf() !== realBefore)
@@ -245,6 +269,8 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
           throw new Error('left the backup record altered (' + what.join(', ') + ') — the device would '
             + 'believe a backup was taken. Wrap it in _backupRecordForTest() / _backupRecordRestoreForTest()');
         }
+        const escaped = fence ? window.selfTestEscapesTake() : [];
+        if (escaped.length) throw new Error('would have left the app or waited for a tap — ' + escaped.slice(0, 3).join('; '));
         const after = fp ? fp() : null;
         if (fp && before !== after) {
           const a = JSON.parse(before), z = JSON.parse(after);
@@ -262,6 +288,7 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
                    err: String((e && e.message) || e) });
       }
     }
+    if (fence) window.selfTestFenceDown();
     if (hasFlag) window._selfTestRunning = false;
     if (parked) window._selfTestUnpark(parked);
     const livedInLost = [];
@@ -285,6 +312,13 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
   const skipped = tests.filter(t => t.skipped);
 
   console.log(`\n${passed} passed, ${failed.length} failed, ${skipped.length} skipped (network/Firebase)\n`);
+  if (TIMES) {
+    const ran = tests.filter(t => typeof t.ms === 'number');
+    const total = ran.reduce((a, t) => a + t.ms, 0);
+    console.log(`TIMES — ${ran.length} tests, ${(total / 1000).toFixed(1)} s in the tests themselves; the ${TIMES} slowest:`);
+    ran.slice().sort((a, b) => b.ms - a.ms).slice(0, TIMES).forEach(t => console.log(`  ${String(t.ms).padStart(6)} ms  ${t.id}`));
+    console.log('');
+  }
 
   if (failed.length) {
     console.log('FAILURES');
