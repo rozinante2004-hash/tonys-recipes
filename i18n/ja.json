@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796151403749,
- "count": 3467,
+ "count": 3468,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2648,6 +2648,7 @@
   "◎ Viewed": "◎ 確認済み",
   "☀️ Lunch": "☀️ ランチ",
   "☁️ Back online — sending your changes…": "☁️ オンラインに復帰 — 変更を送信中…",
+  "☁️ Checking for changes…": "☁️ 変更を確認中…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare — アプリのサーバー",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ 保存中...",

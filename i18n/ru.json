@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1796151403749,
- "count": 3462,
+ "count": 3463,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2643,6 +2643,7 @@
   "◎ Viewed": "◎ Просмотрено",
   "☀️ Lunch": "☀️ Обед",
   "☁️ Back online — sending your changes…": "☁️ Снова онлайн — отправляем твои изменения…",
+  "☁️ Checking for changes…": "☁️ Проверка изменений…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare — сервер приложения",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ Сохранение...",

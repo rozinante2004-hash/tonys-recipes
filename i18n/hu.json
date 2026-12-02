@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796151403749,
- "count": 2942,
+ "count": 2943,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2167,6 +2167,7 @@
   "◎ Viewed": "◎ Megnézve",
   "☀️ Lunch": "☀️ Ebéd",
   "☁️ Back online — sending your changes…": "☁️ Újra online — változtatások küldése…",
+  "☁️ Checking for changes…": "☁️ Változások keresése…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare — az app szervere",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ Mentés...",

@@ -2854,6 +2854,25 @@ that is called by accident. Then `syncCloudPhotos` writes each recipe's display 
 its **own** doc `shared/photo_<id>` = `{ photo:<base64>, updatedAt }` (only when changed; deletes
 docs for removed/deleted photos). These per‑photo docs sit in the `shared` collection so the
 existing `match /shared/{document=**}` rule already permits them — no rules change needed.
+**"Only when changed" has to survive closing the app (v40.38).** Tony, 2 Dec 2026: "After logging in, the save takes a
+very long time. Even if there were no updates since the last time. What are we saving? All recipes? Delta?" The recipes
+were the delta (`_cloudRecipeStamp`, persisted since v29.2); the photos were not: `_cloudPhotoStamps`/`_cloudPhotoIds`
+lived in memory and only a FULL read filled them, so after an opening that read one document (nothing changed) or only
+what changed, the first save of the session — a ❤ — sent every photo again, one awaited write after another (12 of 12
+measured; some 4 MB for a 60-recipe kitchen), and wrote this device's copy over a photo another device had changed.
+Now `_cloudPhotoSums` (id → `photoSum(photo)` = length + `hashStr`, never the photo) is kept in `tonys_cloud_base` beside
+`base` and `stamp` (`saveCloudBase`: after a save's photos, after a full read, after `pushLocalPhotosToCloud`); every
+write/read of a photo goes through `notePhotoInCloud`, every removal through `forgetPhotoInCloud`; and
+`photoStampsFromSums()` (from `loadCloudBase` and at the end of `hydratePhotosFromIDB`, and after a full read's merge)
+marks a HELD recipe whose photo matches its digest as already in the cloud — held only, or the next save would delete
+the photo documents of recipes it does not hold. A photo changed or removed while the app was closed still goes, and
+one removed and put back goes again. Cleared with the base (`localCopyClear`, Reset this device), kept by the Self
+Test snapshot. `syncCloudPhotos` logs `Sent N photo(s) to the cloud` (kb), so a 🪵 report shows a save that sent many.
+Self Test `photos_not_resent_after_reopening`. **The status line (v40.38):** `setDriveStatus('syncing', text)` shows
+`text` in the bar under the header — "Saving to cloud…" only for the save's own `'☁️ Saving...'`; sign-in says
+`'☁️ Checking for changes…'` (I18N_EXTRA), offline says so. It read "Saving to cloud…" for anything in progress, which is
+why a sign-in that only READ looked like a slow save. Self Tests `status_bar_says_what_happens`,
+`help_knows_what_a_save_sends`.
 `loadFromFirestore`/`applyRemoteUpdate` re‑attach photos via `attachCloudPhotos` (fetch
 `shared/photo_<id>` for `_ph` recipes — reads also accept the pre‑5.8 spelling `hp`, writes never
 emit it; legacy inline photos are kept and migrated on next save).

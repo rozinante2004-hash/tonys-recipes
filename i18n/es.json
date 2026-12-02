@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1796151403749,
- "count": 3161,
+ "count": 3162,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2347,6 +2347,7 @@
   "◎ Viewed": "◎ Visto",
   "☀️ Lunch": "☀️ Almuerzo",
   "☁️ Back online — sending your changes…": "☁️ De nuevo en línea — enviando tus cambios…",
+  "☁️ Checking for changes…": "☁️ Buscando cambios…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare — el servidor de la app",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ Guardando...",

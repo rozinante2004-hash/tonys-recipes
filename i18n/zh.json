@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796151403749,
- "count": 3166,
+ "count": 3167,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2347,6 +2347,7 @@
   "◎ Viewed": "◎ 已查看",
   "☀️ Lunch": "☀️ 午餐",
   "☁️ Back online — sending your changes…": "☁️ 已恢复联网——正在发送你的更改…",
+  "☁️ Checking for changes…": "☁️ 正在检查更改…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare —— 应用的服务器",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ 保存中…",

@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796151403749,
- "count": 3590,
+ "count": 3591,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2766,6 +2766,7 @@
   "◎ Viewed": "◎ נצפה",
   "☀️ Lunch": "☀️ צהריים",
   "☁️ Back online — sending your changes…": "☁️ חזרנו לרשת — שולח את השינויים שלכם…",
+  "☁️ Checking for changes…": "☁️ בודק אם יש שינויים…",
   "☁️ Cloudflare — the app’s server": "☁️ Cloudflare — השרת של האפליקציה",
   "☁️ Google Cloud": "☁️ Google Cloud",
   "☁️ Saving...": "☁️ שומר...",

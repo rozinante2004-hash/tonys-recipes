@@ -9052,6 +9052,7 @@ window.SELF_TESTS = [
 
       var kR=recipes, kDb=window._fbDb, kUser=window._fbUser, kBulk=window.readCloudPhotoDocs,
           kStamps=window._cloudPhotoStamps, kIds=window._cloudPhotoIds;
+      var cloudWas=_cloudSnapshotForTest();   // v40.38 — a photo sent is recorded on the device (tonys_cloud_base)
       try{
         window._fbUser={ uid:'t' }; window._cloudPhotoStamps={}; window._cloudPhotoIds={};
         recipes=[{ id:1, name:'mine is right', photo:'data:image/jpeg;base64,GOOD' },
@@ -9125,6 +9126,7 @@ window.SELF_TESTS = [
         window._cloudPhotoStamps=kStamps; window._cloudPhotoIds=kIds;
         window._photoCloudDiff=null;
         closeM('syncHealthOverlay');
+        _cloudRestoreForTest(cloudWas);
       }
     }) },
 
@@ -11704,6 +11706,98 @@ window.SELF_TESTS = [
       } finally {
         window.legalRecord=realRecord; window.legalLeave=realLeave; window.startTour=realTour; window.emailSignIn=realEmail;
         setupWizClose(); var g=document.getElementById('termsGate'); if(g) g.remove();
+      }
+    } },
+
+  { id:'photos_not_resent_after_reopening', group:'Core', name:'☁️ The first save after the app is opened again sends only the photos that changed — which photo the cloud holds is kept on the device between openings, as the recipes’ versions are; a photo changed or removed while the app was closed still goes (v40.38)',
+    test: async()=>{
+      // Tony, 2 Dec 2026: "After logging in, the save takes a very long time. Even if there were no updates since the last
+      // time." The first save after an opening (a ❤) sent every photo again: the record of what the cloud holds was in memory only.
+      var cloudWas=_cloudSnapshotForTest();
+      var keep={ r:recipes, db:window._fbDb, user:window._fbUser, drive:window._driveMode, layout:window._cloudLayout, hid:window._cloudHid,
+        hh:window._household, status:window.setDriveStatus, q:window._offlineQueue, saved:window._lastSaveOkAt };
+      var kOn=null, kLog=null; try{ kOn=localStorage.getItem('tonys_log_enabled'); kLog=localStorage.getItem('tonys_sync_log'); }catch(e){}
+      var docs={}, writes=[];
+      var mk=function(path){ return { path:path, get:async function(){ return { exists:Object.prototype.hasOwnProperty.call(docs,path), data:function(){ return docs[path]; } }; },
+        set:async function(v){ writes.push(path); docs[path]=JSON.parse(JSON.stringify(v)); }, delete:async function(){ writes.push('del '+path); delete docs[path]; } }; };
+      var F={ collection:function(c){ return { doc:function(id){ return mk(c+'/'+id); } }; },
+        runTransaction:async function(fn){ var ops=[]; var tx={ get:function(r){ return r.get(); }, set:function(r,v){ ops.push(function(){ return r.set(v); }); }, delete:function(r){ ops.push(function(){ return r.delete(); }); } };
+          var out=await fn(tx); for(var i=0;i<ops.length;i++) await ops[i](); return out; } };
+      var P=function(n){ return 'data:image/jpeg;base64,'+n+'QUJDRA=='; };
+      var photoPath=function(id){ return cloudDocPath(photoDocId(id)).join('/'); };
+      var sentPhotos=function(){ return writes.filter(function(p){ return /photo/.test(p) && p.indexOf('del ')!==0; }); };
+      // the app opened again: nothing in memory; the sync record read back from this device, the photos back from its store
+      var reopen=function(){ window._cloudPhotoStamps={}; window._cloudPhotoIds={}; window._cloudPhotoSums={}; window._cloudRecipeBase={}; window._cloudRecipeStamp={};
+        loadCloudBase(); photoStampsFromSums(); writes.length=0; };
+      try{
+        setLogEnabled(true);
+        window._cloudLayout='households'; window._cloudHid='hP'; window._household={ hid:'hP', role:'owner', name:'·' };
+        window._fbDb=F; window._fbUser={ uid:'uP' }; window._driveMode=true; window.setDriveStatus=function(){};
+        window._pendingCloudDeletes={}; window._pendingCloudMoves={};
+        window._cloudPhotoStamps={}; window._cloudPhotoIds={}; window._cloudPhotoSums={};
+        recipes=[61,62,63].map(function(id){ return { id:id, name:'Photo '+id, photo:P(id), updatedAt:5, ingredients:[], steps:[] }; });
+        await saveToFirestore();
+        if(sentPhotos().length!==3) throw new Error('the first save sent '+sentPhotos().length+' photos, not 3');
+        var kept={}; try{ kept=JSON.parse(localStorage.getItem(CLOUD_BASE_KEY)||'{}'); }catch(e){}
+        if(!kept.photo || kept.photo[61]!==photoSum(P(61))) throw new Error('which photo the cloud holds was not kept on the device: '+JSON.stringify(kept.photo));
+        if(JSON.stringify(kept).indexOf('QUJDRA')>-1) throw new Error('the photos themselves were kept with the sync record (a digest is enough)');
+        // 1. opened again, a ❤: the recipe goes, no photo
+        reopen();
+        recipes[0].fav=true; recipes[0].updatedAt=6;
+        await saveToFirestore();
+        if(sentPhotos().length) throw new Error('a ❤ after opening the app again sent '+sentPhotos().length+' photo(s) again');
+        if(!writes.some(function(p){ return /recipe/.test(p); })) throw new Error('the ❤ itself was not sent');
+        // 2. a photo changed while the app was closed: that one goes, only it
+        recipes[1].photo=P(99); recipes[1].updatedAt=7;
+        reopen();
+        await saveToFirestore();
+        if(sentPhotos().length!==1 || sentPhotos()[0]!==photoPath(62)) throw new Error('a photo changed while the app was closed: '+JSON.stringify(sentPhotos()));
+        // 3. a photo removed while the app was closed: its document goes
+        recipes[2].photo=''; delete recipes[2]._ph; recipes[2].updatedAt=8;
+        reopen();
+        await saveToFirestore();
+        if(writes.indexOf('del '+photoPath(63))===-1) throw new Error('a photo removed while the app was closed stayed in the cloud: '+JSON.stringify(writes));
+        // ...and the same photo put back later goes again (the record of it went with the document)
+        recipes[2].photo=P(63); recipes[2].updatedAt=9;
+        reopen();
+        await saveToFirestore();
+        if(sentPhotos().indexOf(photoPath(63))===-1) throw new Error('a photo put back after it was removed was not sent: '+JSON.stringify(writes));
+        // 4. the log says how many photos a save sent
+        recipes[0].photo=P(77); recipes[0].updatedAt=10;
+        await saveToFirestore();
+        if(!readSyncLog().some(function(e){ return e.k==='photo' && e.m==='Sent 1 photo(s) to the cloud'; })) throw new Error('the log does not say a photo was sent');
+      } finally {
+        recipes=keep.r; window._fbDb=keep.db; window._fbUser=keep.user; window._driveMode=keep.drive; window._cloudLayout=keep.layout; window._cloudHid=keep.hid;
+        window._household=keep.hh; window.setDriveStatus=keep.status; window._offlineQueue=keep.q; window._lastSaveOkAt=keep.saved;
+        try{
+          if(kLog===null) localStorage.removeItem('tonys_sync_log'); else localStorage.setItem('tonys_sync_log', kLog);
+          if(kOn===null) localStorage.removeItem('tonys_log_enabled'); else localStorage.setItem('tonys_log_enabled', kOn);
+        }catch(e){}
+        _cloudRestoreForTest(cloudWas);
+      }
+    } },
+
+  { id:'status_bar_says_what_happens', group:'UI', name:'☁️ The status line under the header says what is happening: “Saving to cloud…” only for a save; at sign-in it checks for changes, offline it says so (v40.38)',
+    test: async()=>{
+      // Tony, 2 Dec 2026: "After logging in, the save takes a very long time … What are we saving?" At sign-in the app reads what
+      // changed — one read when nothing did — but the line said "Saving to cloud…" for anything in progress.
+      var bar=document.getElementById('saveStatusBar'), dot=document.getElementById('saveStatusDot'), ds=document.getElementById('driveStatus'), dsT=document.getElementById('dsText');
+      if(!bar || !ds || !dsT) throw new Error('the status line is not on the page');
+      var was={ bar:bar.textContent, barNo:bar.getAttribute('data-no-i18n'), dot:dot?dot.style.background:'', cls:ds.className, t:dsT.textContent,
+        dt:dsT.getAttribute('data-text'), dw:dsT.getAttribute('data-who'), dn:dsT.getAttribute('data-no-i18n') };
+      try{
+        setDriveStatus('syncing', '\u2601\ufe0f Checking for changes\u2026');
+        if(bar.textContent!=='\u2601\ufe0f Checking for changes\u2026') throw new Error('at sign-in the line says: '+bar.textContent);
+        setDriveStatus('syncing', '\u2601\ufe0f Saving...');
+        if(bar.textContent!=='Saving to cloud\u2026') throw new Error('a save says: '+bar.textContent);
+        setDriveStatus('syncing', 'Offline - changes saved locally');
+        if(bar.textContent!=='Offline - changes saved locally') throw new Error('offline the line says: '+bar.textContent);
+        if(I18N_EXTRA.indexOf('\u2601\ufe0f Checking for changes\u2026')===-1) throw new Error('the sign-in status is not given to the translator (I18N_EXTRA)');
+      } finally {
+        bar.textContent=was.bar; if(was.barNo===null) bar.removeAttribute('data-no-i18n'); else bar.setAttribute('data-no-i18n', was.barNo);
+        if(dot) dot.style.background=was.dot;
+        ds.className=was.cls; dsT.textContent=was.t;
+        [['data-text',was.dt],['data-who',was.dw],['data-no-i18n',was.dn]].forEach(function(a){ if(a[1]===null) dsT.removeAttribute(a[0]); else dsT.setAttribute(a[0], a[1]); });
       }
     } },
 
@@ -14897,6 +14991,7 @@ window.SELF_TESTS = [
           rSave=window.saveData, rGrid=window.renderGrid, rToast=window.toast,
           rErr=window.showServiceError, rStamps=window._cloudPhotoStamps, rIds=window._cloudPhotoIds,
           cloudWrites={}, report='';
+      var cloudWas=_cloudSnapshotForTest();   // v40.38 — a photo sent is recorded on the device (tonys_cloud_base)
       try{
         window.saveData=function(){}; window.renderGrid=function(){}; window.toast=function(){};
         window.showServiceError=function(m){ report=String(m||''); };
@@ -14929,6 +15024,7 @@ window.SELF_TESTS = [
         recipes=rR; window._fbDb=rDb; window._fbUser=rUser; window.askConfirm=rAsk;
         window.saveData=rSave; window.renderGrid=rGrid; window.toast=rToast;
         window.showServiceError=rErr; window._cloudPhotoStamps=rStamps; window._cloudPhotoIds=rIds;
+        _cloudRestoreForTest(cloudWas);
       }
     }) },
 
@@ -24039,6 +24135,17 @@ window.SELF_TESTS = [
         if(recipes[0].photo) throw new Error('an imported recipe took a photo: '+String(recipes[0].photo).slice(0,60));
       } finally { recipes=keepRecipes; nextId=keepNext; activeCat=keepCat; renderFilters(); renderGrid(); }
     } },
+  { id:'help_knows_what_a_save_sends', group:'Features', name:'The help assistant knows what a save sends — only what changed, photos included — and that the line says “Checking for changes…” at sign-in, not saving (v40.38)',
+    test: async()=>{
+      // Tony, 2 Dec 2026: "What are we saving? All recipes? Delta?"
+      var h=HELP_SYSTEM_PROMPT;
+      if(!/WHAT A SAVE SENDS[^"]*only what changed[^"]*each recipe that changed[^"]*only the photos that are new or changed/.test(h)) throw new Error('Help does not say a save sends only what changed, photos included');
+      if(!/Not all the recipes, and not all the photos/.test(h)) throw new Error('Help does not answer "all recipes?" plainly');
+      if(!/Checking for changes…[^"]*it is reading, not saving/.test(h)) throw new Error('Help does not explain the line at sign-in');
+      if(/yellow = saving;/.test(h)) throw new Error('Help still says yellow means saving');
+      if(!/WHAT OPENING THE APP READS[^"]*one small document[^"]*only the recipes that changed[^"]*first sign-in after it downloads all/.test(h)) throw new Error('Help does not say what opening the app reads');
+    } },
+
   { id:'help_knows_bring_on_samsung', group:'Features', name:'The help assistant gives the steps that worked when Send to Bring! opens the store on a Samsung phone: the app from Chrome (v39.71, v40.37)',
     test: async()=>{
       // Tony, 12 Nov 2026: a tester's Samsung phone opened the app store instead of Bring!. "We should add to the Help,

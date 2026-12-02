@@ -106,7 +106,10 @@ where.
   (released 1 Dec, 16:38) — the sync log keeps an error window's reason with its first line ("On screen: The photo was
   not changed. — <why>", `serviceErrorLogText`). v40.37 (released 1 Dec, 20:55) — Send to Bring! on a Samsung phone:
   Help and the window's tip give what worked on his wife's phone (Chrome as the default browser, the app's icon added
-  from Chrome), not Samsung Internet's "Open links in other apps". Nothing on Test waits for a release. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  from Chrome), not Samsung Internet's "Open links in other apps". **On Test, waiting for Tony's yes: v40.38** (2 Dec) —
+  the first save after opening the app no longer sends every photo again (which photo the cloud holds is kept on the
+  device, `_cloudPhotoSums` in `tonys_cloud_base`), and the line under the header says "☁️ Checking for changes…" at
+  sign-in instead of "Saving to cloud…"; Help says what a save sends. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
