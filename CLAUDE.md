@@ -17,9 +17,11 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.37 + Worker v111** (released 1 Dec 2026, 20:55 Israel time, on 3afd5ad — Send to Bring! on a Samsung phone:
-  Help and the window's tip give what worked on his wife's phone, the app from Chrome: Chrome as the default browser,
-  the app's icon added from Chrome). Before it: **v40.36** (released 1 Dec 2026, 16:38 Israel time, on 218920c — the
+  **v40.38 + Worker v111** (released 2 Dec 2026, 23:07 Israel time, on fe77632 — the first save after opening the app
+  no longer sends every photo again, and the line under the header says "☁️ Checking for changes…" at sign-in; the
+  languages publish after it, 42c3451, kept every phrase). Before it: **v40.37** (released 1 Dec 2026, 20:55 Israel
+  time, on 3afd5ad — Send to Bring! on a Samsung phone: Help and the window's tip give what worked on his wife's phone,
+  the app from Chrome: Chrome as the default browser, the app's icon added from Chrome). Before it: **v40.36** (released 1 Dec 2026, 16:38 Israel time, on 218920c — the
   sync log keeps an error window's reason with its first line; Worker v111, live for every copy since the push to Test at 15:33 and in `main`/`beta`
   since eec4920 at 15:54: the hourly usage check tries twice, tells a timeout from a refused token, and ends its notice
   when it reads the figures again). Before it: **v40.35** (released 30 Nov 2026, 22:50 Israel time, on a4bd05c — a
@@ -106,7 +108,7 @@ where.
   (released 1 Dec, 16:38) — the sync log keeps an error window's reason with its first line ("On screen: The photo was
   not changed. — <why>", `serviceErrorLogText`). v40.37 (released 1 Dec, 20:55) — Send to Bring! on a Samsung phone:
   Help and the window's tip give what worked on his wife's phone (Chrome as the default browser, the app's icon added
-  from Chrome), not Samsung Internet's "Open links in other apps". **On Test, waiting for Tony's yes: v40.38** (2 Dec) —
+  from Chrome), not Samsung Internet's "Open links in other apps". v40.38 (released 2 Dec, 23:07) —
   the first save after opening the app no longer sends every photo again (which photo the cloud holds is kept on the
   device, `_cloudPhotoSums` in `tonys_cloud_base`), and the line under the header says "☁️ Checking for changes…" at
   sign-in instead of "Saving to cloud…"; Help says what a save sends. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
