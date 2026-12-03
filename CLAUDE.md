@@ -117,12 +117,12 @@ where.
   the daily full read keeps the photos the device already holds (photo writes carry `syncedAt`; only the photos written
   since are asked for, every photo once a week: `heldPhotosPlan`, `mkn_cloud_sync_photos_<hid>`), a stored photo's stamp
   samples its data (`idbStamp`), and the log report's error lines say when and on which version ("None since vX was
-  first opened here"). **On Test, waiting for Tony's yes: v40.40, v40.41 and v40.42** (3 Dec) — the Self Test never leaves the app nor
+  first opened here"). v40.40–v40.42 (released together 3 Dec, 20:51, on 2dd0810) — the Self Test never leaves the app nor
   waits for a tap (the fence: `selfTestFenceUp`, `leaveApp`; CI runs it `--phone`), and the audit of the suite
   (AUDIT-2026-12-03-selftest.md): 530 → 503 tests, about half the time, the knock-out check over all of it; v40.41 — the
   report says how long it took, how much asleep, and the slowest tests; the screen kept on during a run; two farm leaks;
   v40.42 — Tony's iPhone run of v40.41 (1 min 59 s, 502 of 503): a run sets the device's linked kitchens aside, and the
-  search test counts only its own redraws. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  search test counts only its own redraws. **Nothing on Test is waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
