@@ -48,6 +48,15 @@
   only the app's own runner (what a phone uses; CI calls each test directly) showed it. **A run reads nothing from the
   network on a signed-in device** where the app would: `backupLanguages()` takes only the languages the device holds while
   `_selfTestRunning` (the backup test read all eleven from the cloud on Tony's iPhone: 11 minutes at test 286).
+- **A run sets the device's linked kitchens aside (v40.42).** Tony's test copy is linked to other kitchens: their cards
+  were drawn under the suite's, their photos asked for through a test's stand-in database (`hhRef(hid).collection is not
+  a function`, 20 unhandled rejections in his report), and their live listeners could redraw the list mid-test.
+  `_selfTestPark` calls `linkLiveStop()`, empties `_household.links` and swaps `_linkCache` for `{}`; `_selfTestUnpark`
+  puts both back before `_selfTestSignInBack` restarts the listeners, and redraws the list once the run is over.
+  `linkedPhotoLoad` turns a read that throws into a failed read (tried again next time), never an unhandled rejection. A
+  test that counts redraws counts only its own: `perf_search_debounce` holds `scheduleThumbRerender` (a card's small
+  picture landing redraws the list 120 ms later — on Tony's own recipes with photos, "redrawn 2 times, not once") and names
+  where any other redraw came from (the first stack frame outside self-tests.js).
 
 ## 1. What the app is
 

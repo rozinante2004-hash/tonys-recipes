@@ -138,3 +138,25 @@ minutes, 11 of them in one silent stretch that took 50 s the night before.
 - **Still slow in the app's runner, cause not found:** `i18n_sees_unopened_screens`, 12–23 s inside a full run, 2–2.5 s
   anywhere else (alone, after a run, without the Self Test list, with the window closed, with the progress animation on
   or off). The next iPhone report's SLOWEST will show what it costs there.
+
+## 7. The second iPhone run (v40.42)
+
+Tony's report from the test copy (v40.41), 17:08: **1 min 59 s in all** (13½ minutes the run before), 502 passed,
+1 failed; no time out of view or asleep. `i18n_sees_unopened_screens` is not among the ten slowest there — its 12–23 s
+are this sandbox's browser, not the phone's.
+
+- **`perf_search_debounce`** — "after a pause the grid was redrawn 2 times, not once". The run draws Tony's own recipes
+  (66, with photos); a card's small picture landing redraws the list 120 ms later (`scheduleThumbRerender`), inside the
+  test's 450 ms. Reproduced here with 60 photo recipes, the chicken ones' small pictures not yet made, `export_bulk` then
+  `perf_search_debounce` through the app's own runner as an iPhone: v40.41 failed 4 of 4 with Tony's words, v40.42
+  passed 4 of 4. The test now holds that redraw while it counts (the redraw at its end shows what landed) and names where
+  any other redraw came from (checked by forcing one: "from index.html:24320, …", the first being the search's own).
+- **20 × "hhRef(hid).collection is not a function"** (unhandled rejections). His test copy is linked to other kitchens:
+  their cards were drawn under the suite's, and as they came into view their photos were asked for through whatever
+  database a test had put in place. A run now sets the linked kitchens aside (the list, what the device holds of them,
+  their live listeners) and puts them back after it; and `linkedPhotoLoad` takes a read that throws as a failed read.
+  With a live update forced every 0.1 s during the search test, nothing was redrawn. Self Test
+  `selftest_sets_linked_kitchens_aside`; `linked_photo_redrawn_meanwhile` checks the throwing read. Both fail on
+  v40.41's code; the knock-out check catches all three changed tests.
+- **The slowest on the phone** were tests that read the site's own files over the network: `legal_translated` (5.8 s,
+  22 documents one after another) now asks for them all at once.

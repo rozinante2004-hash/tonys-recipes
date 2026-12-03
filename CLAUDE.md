@@ -117,10 +117,12 @@ where.
   the daily full read keeps the photos the device already holds (photo writes carry `syncedAt`; only the photos written
   since are asked for, every photo once a week: `heldPhotosPlan`, `mkn_cloud_sync_photos_<hid>`), a stored photo's stamp
   samples its data (`idbStamp`), and the log report's error lines say when and on which version ("None since vX was
-  first opened here"). **On Test, waiting for Tony's yes: v40.40 and v40.41** (3 Dec) — the Self Test never leaves the app nor
+  first opened here"). **On Test, waiting for Tony's yes: v40.40, v40.41 and v40.42** (3 Dec) — the Self Test never leaves the app nor
   waits for a tap (the fence: `selfTestFenceUp`, `leaveApp`; CI runs it `--phone`), and the audit of the suite
   (AUDIT-2026-12-03-selftest.md): 530 → 503 tests, about half the time, the knock-out check over all of it; v40.41 — the
-  report says how long it took, how much asleep, and the slowest tests; the screen kept on during a run; two farm leaks. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  report says how long it took, how much asleep, and the slowest tests; the screen kept on during a run; two farm leaks;
+  v40.42 — Tony's iPhone run of v40.41 (1 min 59 s, 502 of 503): a run sets the device's linked kitchens aside, and the
+  search test counts only its own redraws. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -486,13 +488,15 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.41: 503 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.42: 504 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N
 slowest. **A test never leaves the app nor waits for a tap** (v40.40, `selfTestFenceUp`): it fails if it reaches
 `window.open`, the share menu, a download, the file chooser or `leaveApp`, or leaves a window waiting — put a stand-in
-in place first. **Never wait out an app pause**: make it a variable the test shortens (`SIGNIN_REACH_MS`, `FARM_PACE`, …)
+in place first. **Tony's devices are not CI**: his own recipes (with photos), linked kitchens and a signed-in session are
+there during a run — the run sets linked kitchens aside (v40.42), and a test that counts redraws or reads must count only
+its own (a card's small picture landing redraws the list: `scheduleThumbRerender`). **Never wait out an app pause**: make it a variable the test shortens (`SIGNIN_REACH_MS`, `FARM_PACE`, …)
 and poll for the outcome rather than a fixed `wait()`. Any failure at all is a real regression. Note the runner
 skips by **id prefix `net_`**, not by group: naming a test `net_…` silently
 disables it, which happened in v34.5 and read as coverage until a mutation

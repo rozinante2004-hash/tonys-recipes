@@ -11940,6 +11940,13 @@ window.SELF_TESTS = [
         if(el3.querySelector('img')) throw new Error('a failed read showed a photo');
         fail=false; var p4=linkedPhotoLoad(el3); pend.splice(0).forEach(function(f){ f(); }); await p4;
         if(calls!==3 || !el3.querySelector('img')) throw new Error('a failed read was not tried again ('+calls+' reads)');
+        // v40.42 — a connection that cannot even be asked (in Tony's iPhone run, a test's stand-in database: "hhRef(hid)
+        // .collection is not a function", 20 times, nobody catching it) is a failed read, asked again the next time
+        window.hhRef=function(){ return {}; };
+        var el4=card('9'), threw=null;
+        try{ await linkedPhotoLoad(el4); }catch(e){ threw=e; }
+        if(threw) throw new Error('a connection that cannot be asked is an error nobody catches: '+(threw.message||threw));
+        if(el4.querySelector('img') || (_linkCache['hPH'].photoAsk||{})['9']) throw new Error('a connection that cannot be asked is kept as a read on its way');
       } finally { window.hhRef=realRef; box.remove(); if(realCache) _linkCache['hPH']=realCache; else delete _linkCache['hPH']; }
     } },
 
@@ -12428,7 +12435,11 @@ window.SELF_TESTS = [
   { id:'legal_translated', group:'UI', name:'🌐 The privacy statement and the terms in every interface language: same sections, same version, right direction, linking to each other, the English prevailing (v37.84)',
     test: async()=>{
       var get=async function(f){ var r=await fetch(f+'?t='+Date.now(), { cache:'no-store' }); if(!r.ok) throw new Error(f+' is missing'); return new DOMParser().parseFromString(await r.text(), 'text/html'); };
-      var en={ privacy:await get('privacy.html'), terms:await get('terms.html') };
+      // v40.42 — every document asked for at once: one after another they took 5.8 s on Tony's iPhone, the slowest test there
+      var files=['privacy.html','terms.html'], got={};
+      LEGAL_LANGS.forEach(function(l){ files.push('privacy.'+l+'.html', 'terms.'+l+'.html'); });
+      await Promise.all(files.map(function(f){ return get(f).then(function(d){ got[f]=d; }); }));
+      var en={ privacy:got['privacy.html'], terms:got['terms.html'] };
       var realLang=_i18nLang;
       try{
         for(var i=0;i<LEGAL_LANGS.length;i++){
@@ -12436,7 +12447,7 @@ window.SELF_TESTS = [
           _i18nLang=l;
           if(legalFile('privacy')!=='privacy.'+l+'.html' || legalFile('terms')!=='terms.'+l+'.html') throw new Error('the '+l+' interface does not open its own documents');
           for(var doc of ['privacy','terms']){
-            var d=await get(doc+'.'+l+'.html'), f=doc+'.'+l+'.html';
+            var f=doc+'.'+l+'.html', d=got[f];
             if(d.documentElement.lang!==l) throw new Error(f+' does not say it is in '+l);
             if(d.documentElement.dir!==(l==='he'||l==='ar' ? 'rtl' : 'ltr')) throw new Error(f+' runs in the wrong direction');
             if(d.querySelectorAll('h2').length!==en[doc].querySelectorAll('h2').length || d.querySelectorAll('li').length!==en[doc].querySelectorAll('li').length || d.querySelectorAll('tr').length!==en[doc].querySelectorAll('tr').length) throw new Error(f+' does not have the English text’s sections');
@@ -20326,6 +20337,33 @@ window.SELF_TESTS = [
       } finally { window._fbDb=outerDb; _selfTestHeldWrites=heldWas; }
     } },
 
+  { id:'selftest_sets_linked_kitchens_aside', group:'Core', name:'🧪 A Self Test run sets the kitchens this one is linked to aside — their recipes, their photos, their live listeners — and puts them back after it (v40.42)',
+    test: async()=>{
+      // Tony's iPhone run (v40.41): his test copy is linked to other kitchens. Their cards were drawn under the suite's,
+      // their photos were asked for through a test's stand-in database ("hhRef(hid).collection is not a function", 20
+      // times), and their listeners could redraw the list in the middle of a test. CI, linked to nobody, never saw it.
+      var hhWas=window._household, cacheWas=_linkCache, stopWas=window.linkLiveStop, outerDb=window._fbDb, heldWas=_selfTestHeldWrites;
+      var stops=0, p=null, links=[{ hid:'stPark1', name:'ST park kitchen' }];
+      var held={ stPark1:{ at:Date.now(), list:[normalizeRecipe({ id:979501, name:'ST Their soup', ingredients:[{a:'1',n:'x'}], steps:['s'] })], photos:{}, live:true } };
+      try{
+        window._household={ hid:'stParkHome', links:links };
+        _linkCache=held;
+        window.linkLiveStop=function(){ stops++; };
+        if(!linkedInAllOn()) throw new Error('the stand-in linked kitchen is not drawn even before the run (the test is wrong)');
+        p=await _selfTestPark();
+        if(stops!==1) throw new Error('the linked kitchens’ live listeners go on during the run');
+        if(hhLinks().length) throw new Error('the linked kitchens are still listed during the run');
+        if(_linkCache===held || _linkCache.stPark1) throw new Error('what this device holds of a linked kitchen is still there during the run');
+        if(linkedInAllOn()) throw new Error('a linked kitchen’s recipes are drawn under the suite’s during the run');
+        _selfTestUnpark(p); p=null;
+        if(_household.links!==links) throw new Error('the linked kitchens are not listed again after the run');
+        if(_linkCache!==held) throw new Error('what this device held of the linked kitchens is gone after the run');
+      } finally {
+        if(p) try{ _selfTestUnpark(p); }catch(e){}
+        window._household=hhWas; _linkCache=cacheWas; window.linkLiveStop=stopWas; window._fbDb=outerDb; _selfTestHeldWrites=heldWas;
+      }
+    } },
+
   { id:'i18n_reordered_links_do_not_loop', group:'UI', name:'A translation that moves the links cannot freeze the app (v36.52)',
     test: async()=>{
       // Tony generated Japanese and his laptop stopped responding to anything —
@@ -25231,14 +25269,28 @@ window.SELF_TESTS = [
       var inp=document.getElementById('searchInput');
       if((inp.getAttribute('oninput')||'').indexOf('onSearchInput')===-1) throw new Error('search box still re-renders on every keystroke');
       // v39.25 — it checked the wiring, never the waiting
-      var real=window.renderGrid, calls=0, was=inp.value;
-      window.renderGrid=function(){ calls++; return real.apply(this, arguments); };
+      var real=window.renderGrid, calls=0, was=inp.value, from=[], thumbWas=window.scheduleThumbRerender;
+      // v40.42 — only the search's own redraws are counted. Tony's iPhone run (v40.41) read "after a pause the grid was
+      // redrawn 2 times, not once": the run draws his own recipes, with photos, and a card's small picture made in the
+      // background redraws the list as it lands (scheduleThumbRerender, 120 ms after the last one). That redraw is held
+      // while this counts — the redraw at the end shows whatever landed — and any other one says where it came from.
+      var caller=function(){
+        var s=String((new Error()).stack||'').split('\n').map(function(l){ return l.trim(); })
+          .filter(function(l){ return l && l!=='Error' && l.indexOf('self-tests.js')===-1; })[0]||'?';
+        var m=s.match(/([^\s(@]*):(\d+):\d+\)?$/);
+        return m ? (m[1].split(/[?#]/)[0].split('/').pop()||'index.html')+':'+m[2] : s.slice(0,80);
+      };
+      window.renderGrid=function(){ calls++; from.push(caller()); return real.apply(this, arguments); };
+      clearTimeout(_thumbRerenderTimer); window.scheduleThumbRerender=function(){};
       try{
         'chick'.split('').forEach(function(ch){ inp.value+=ch; onSearchInput(); });
         if(calls) throw new Error('the grid was redrawn while typing ('+calls+' times) — it should wait for a pause');
         await wait(450);
-        if(calls!==1) throw new Error('after a pause the grid was redrawn '+calls+' times, not once');
-      } finally { window.renderGrid=real; clearTimeout(_searchTimer); inp.value=was; syncSearchClear(); renderGrid(); }
+        if(calls!==1) throw new Error('after a pause the grid was redrawn '+calls+' times, not once'+(calls ? ' — from '+from.join(', ') : ''));
+      } finally {
+        window.renderGrid=real; window.scheduleThumbRerender=thumbWas;
+        clearTimeout(_searchTimer); clearTimeout(_searchAlsoTimer); inp.value=was; syncSearchClear(); renderGrid();
+      }
     } },
   { id:'sub_model_and_accessors', group:'Core', name:'A sub-title is neither an ingredient nor a step (v36.4)',
     test: async()=>{

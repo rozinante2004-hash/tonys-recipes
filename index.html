@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.41 -->
+<!-- Tony's Recipes Collection v40.42 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3123,7 +3123,19 @@ async function _selfTestPark() {
   // drawn while a test stood in for the list of chats. Copied field by field (the scan changes them in place).
   var _waWas = (typeof _waScan !== 'undefined' && typeof _waHarvest !== 'undefined')
     ? { scan: Object.assign({}, _waScan), harvest: Object.assign({}, _waHarvest) } : null;
-  return { langWas: _langWas, waWas: _waWas, dictWas: _dictWas, unitWas: _unitWas, cloudWas: _cloudWas,
+  // …and the kitchens this one is linked to (v40.42). Tony's test copy is linked to others: in his iPhone run their
+  // recipes were drawn under the suite's in every test that drew the list, their photos were asked for as the cards came
+  // into view — through the stand-in database of whichever test had one ("hhRef(hid).collection is not a function", 20
+  // times) — and their live listeners could redraw the list in the middle of a test. CI has none. The list of links,
+  // what this device holds of them and the listeners (chats and sent recipes with them) are put aside for the run; the
+  // links and what was held come back after it, and the listeners start again with the sign-in (_selfTestSignInBack).
+  var _linksWas = null;
+  if (window._household && typeof _linkCache !== 'undefined') {
+    _linksWas = { hh: _household, links: _household.links, cache: _linkCache };
+    if (typeof linkLiveStop === 'function') try { linkLiveStop(); } catch(e) {}
+    _household.links = []; _linkCache = {};
+  }
+  return { langWas: _langWas, waWas: _waWas, linksWas: _linksWas, dictWas: _dictWas, unitWas: _unitWas, cloudWas: _cloudWas,
            backupWas: _backupWas, spendWas: _spendWas, realDb: _realDb, featuresWas: _featuresWas, hidWas: _hidWas,
            recipesWas: _recipesWas, extMarks: _extMarks, extFolderWas: _extFolderWas, signInWas: _signInWas, recentWas: _recentWas,
            recentPartsWas: _recentPartsWas, mgSortWas: _mgSortWas };
@@ -3152,6 +3164,11 @@ function _selfTestUnpark(p) {
     Object.keys(p.extMarks).forEach(function(n){ document.documentElement.setAttribute(n, p.extMarks[n]); });
   }
   if ('extFolderWas' in p) window._extFolder = p.extFolderWas;
+  if (p.linksWas) {                         // the linked kitchens, as they were (v40.42) — before the listeners restart
+    _linkCache = p.linksWas.cache;
+    p.linksWas.hh.links = p.linksWas.links;
+    if ((p.linksWas.links || []).length) setTimeout(function(){ if (!_selfTestRunning) try { renderGrid(); } catch(e) {} }, 0);
+  }
   try { _selfTestSignInBack(p.signInWas); } catch(e) {}
   if (p.waWas) try {
     [[_waScan, p.waWas.scan], [_waHarvest, p.waWas.harvest]].forEach(function(x){
@@ -3702,6 +3719,7 @@ var SELF_TEST_FIXES = {
   // v40.40 — the tests that each checked one part merged into these two
   app_parts_present: { fix:'A part of the app is missing: the message names each one. Several at once usually means the page did not load all of its script (a syntax error, or a file that did not arrive) — reload, and look at the browser console.', autofix: null },
   main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
+  selftest_sets_linked_kitchens_aside: { fix:'A Self Test run must set the kitchens this one is linked to aside (Tony’s iPhone, 3 Dec 2026): _selfTestPark empties _household.links and _linkCache and calls linkLiveStop; _selfTestUnpark puts them back before _selfTestSignInBack.', autofix: null },
   selftest_never_leaves_the_app: { fix:'A Self Test run must never leave the app or wait for a tap (Tony’s iPhone, 3 Dec 2026): see selfTestFenceUp, leaveApp and waIsPhone/shareMenuHere.', autofix: null },
   ui_dropdown_reopen: { fix:'toggleDrop() must register its outside-click listener through _armDropOutside() and closeDrop() must call _disarmDropOutside(). Otherwise the listener a menu item leaves behind closes the menu again on the very next click of its trigger button.', autofix: null },
   ui_theme:       { fix:'Dark mode plumbing missing. Needs THEME_KEY/tonys_theme, setTheme()/getTheme()/effectiveTheme()/applyTheme() stamping data-theme on <html>, a :root[data-theme="dark"] variable block in the stylesheet, and the #themeModeItem entry in the ⚙️ Settings menu.', autofix: null },
@@ -8136,10 +8154,16 @@ async function linkedPhotoLoad(el) {
   c.photoAsk = c.photoAsk || {};
   if (!c.photos[rid]) {
     var ask = c.photoAsk[rid];
-    if (!ask || typeof ask.then !== 'function') ask = c.photoAsk[rid] = hhRef(hid).collection('photos').doc(rid).get().then(function(s) {
-      var pd = s.exists ? (s.data() || {}) : {};
-      if (pd.photo || pd.photoUrl) c.photos[rid] = pd.photo || pd.photoUrl;
-    }, function() { if (c.photoAsk && c.photoAsk[rid] === ask) delete c.photoAsk[rid]; });
+    if (!ask || typeof ask.then !== 'function') {
+      // v40.42 — a connection that cannot even be asked (a test's stand-in, in Tony's iPhone run: "hhRef(hid).collection
+      // is not a function", 20 times) is a failed read, tried again next time — not an error nobody catches
+      var read;
+      try { read = hhRef(hid).collection('photos').doc(rid).get(); } catch(e) { read = Promise.reject(e); }
+      ask = c.photoAsk[rid] = read.then(function(s) {
+        var pd = s.exists ? (s.data() || {}) : {};
+        if (pd.photo || pd.photoUrl) c.photos[rid] = pd.photo || pd.photoUrl;
+      }, function() { if (c.photoAsk && c.photoAsk[rid] === ask) delete c.photoAsk[rid]; });
+    }
     await ask;
   }
   var src = c.photos[rid];
@@ -12311,7 +12335,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.41';
+var APP_VERSION = 'v40.42';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16200,7 +16224,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.41</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.42</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16288,7 +16312,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.41</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.42</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -39412,7 +39436,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Method steps in Hebrew recipes are right-aligned with step numbers on the right",
   "- Diet tags on recipes help the diet filters work correctly — use Auto-tag to set them",
   "- The Self Test (⚙️ → 🔧 Troubleshooting → 🧪 Self Test) is useful for diagnosing if something stops working",
-  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. A full run takes about two minutes on a computer, longer on a phone; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
+  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. While it runs, the kitchens yours is linked to are set aside — their recipes are not shown and nothing is read from them — and they come back when it ends (v40.42). A full run takes about two minutes, on a phone too; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
   "- The interface language: tap 🌐 next to ? — the app's words change; recipes stay as written. The app speaks English, Hebrew, Arabic, Russian, French, Spanish, German, Italian, Portuguese, Chinese, Japanese and Hungarian, and any language someone adds (🌐 → ➕ Add a language… — translated once, then everyone has it). On a new device whose own language the app speaks, it asks once, before the setup: that language or English (a Hungarian phone is asked Magyar or English) — so the setup, the kitchen rules and the welcome come in that language too",
   "- 🗑️ ASK AN ADMIN TO DELETE (v39.55): in a shared kitchen only its owner and admins delete recipes and collections. For everyone else every 🗑️ Delete — on a recipe, on a collection, on one recipe inside a collection, and Select → Delete — reads 🗑️ Ask an admin to delete: it asks first, then sends the kitchen's owner and admins your request (asking again about the same recipe sends nothing new), and says it was sent; nothing is deleted on your device. The owner and admins are told when the app opens (a tap opens the list), and find the requests in ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete (shown while there are some): each says what it is and who asked, with 🗑️ Delete it (one tap; a recipe can be brought back with ↩︎ Undo, a recipe taken out of a collection from the collection's 🕘 Version history) and Keep it; either clears the request. A request for a recipe that is already gone says so, with Clear. (v39.58) Gathering recipes into a collection is not deleting: anyone who may add and change recipes can make a collection or add recipes to one (Select → 📚 New collection / 📚 Add to collection), and the recipes gathered leave the list on their own as always — their content is in the collection — with no request and no refusal; ✂️ Split them up and ↩︎ Undo work for them the same way.",
   "- 🗑️ A RECIPE DELETED ON ONE DEVICE leaves the others too (v39.57): before v39.57 another phone or computer of the kitchen could keep showing a recipe the owner or an admin had deleted; if one still shows such an old recipe, delete it again there — or, signed in, ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… (it erases only that device's copy; the recipes come straight back from the cloud, without the deleted one)",
