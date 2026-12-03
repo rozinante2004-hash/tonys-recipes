@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796245718170,
- "count": 3470,
+ "count": 3473,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -692,6 +692,7 @@
   "Google Gemini and YouTube": "Google Gemini と YouTube",
   "Google Sign-in": "Google ログイン",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google と Cloudflare（アプリのフォントとコードライブラリ）",
+  "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "Google によると、動画の読み取りに現在アクセスが集中しています。このような集中は通常一時的なものです — 数分後にもう一度 🔍 レシピを取得してインポート を押してください。",
   "Got it": "了解",
   "Got it!": "わかった！",
   "Greek": "ギリシャ語",
@@ -2612,6 +2613,8 @@
   "⏳ Checking for a newer version…": "⏳ 新しいバージョンを確認中…",
   "⏳ Getting ready…": "⏳ 準備中…",
   "⏳ Getting the newest version of the app first…": "⏳ 最新バージョンを取得しています…",
+  "⏳ Google reported high demand — asking again…": "⏳ Google からアクセス集中の報告がありました — もう一度問い合わせています…",
+  "⏳ Google reports high demand right now — trying again in {1} seconds…": "⏳ Google によると現在アクセスが集中しています — {1} 秒後にもう一度試します…",
   "⏳ One moment…": "⏳少々お待ちください…",
   "⏳ Opening share…": "⏳ 共有を開いています…",
   "⏳ Opening the plan…": "⏳ プランを開いています…",

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796245718170,
- "count": 3167,
+ "count": 3170,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -574,6 +574,7 @@
   "Google Gemini and YouTube": "Google Gemini و YouTube",
   "Google Sign-in": "تسجيل الدخول عبر Google",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google و Cloudflare (خطوط التطبيق ومكتبات الأكواد)",
+  "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "تُبلغ Google بأن قارئ الفيديو لديها يشهد طلبًا مرتفعًا الآن. عادةً ما تكون ذروات الطلب مؤقتة — اضغط على 🔍 جلب واستيراد الوصفة مرة أخرى بعد بضع دقائق.",
   "Got it": "فهمت",
   "Got it!": "فهمت!",
   "Greek": "يونانية",
@@ -2311,6 +2312,8 @@
   "⏳ Checking for a newer version…": "⏳ جارٍ التحقق من وجود إصدار أحدث…",
   "⏳ Getting ready…": "⏳ جارٍ التجهيز…",
   "⏳ Getting the newest version of the app first…": "⏳ جارٍ جلب أحدث إصدار من التطبيق أولاً…",
+  "⏳ Google reported high demand — asking again…": "⏳ أبلغت Google عن طلب مرتفع — نسأل مجددًا…",
+  "⏳ Google reports high demand right now — trying again in {1} seconds…": "⏳ تُبلغ Google عن طلب مرتفع حاليًا — ستتم المحاولة مجددًا بعد {1} ثانية…",
   "⏳ One moment…": "⏳ لحظة واحدة…",
   "⏳ Opening share…": "⏳ جارٍ فتح المشاركة…",
   "⏳ Opening the plan…": "⏳ جارٍ فتح الخطة…",

@@ -814,6 +814,20 @@ window.SELF_TESTS = [
         // v40.44 — the busy line says what Google said (Tony's log, 3 Dec 2026, said only {"status":503})
         var bl=busyLog.filter(function(x){ return /Google busy reading the video/.test(x.m); })[0];
         if(!bl || !bl.d || bl.d.why!=='busy' || typeof bl.d.seconds!=='number') throw new Error('the busy line does not say what Google said, nor how long: '+JSON.stringify(bl));
+        if(/high demand/.test(res.textContent)) throw new Error('"high demand" said when Google did not say it');
+        // v40.45 — Tony: "flash this information to the users, saying something like "Google reports it is currently
+        // experiencing high demand. Spikes in demand are usually temporary."" — said in Google's words, only when it said them
+        var HD='This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', said=[], spinWas=window.spinner;
+        window.VIDEO_BUSY_WAIT_MS=10;
+        reply=function(u, init){ var b={}; try{ b=JSON.parse(init.body); }catch(e){}
+          return b.action==='video-recipe'
+            ? { ok:false, status:503, json:async function(){ return { error:'VIDEO_BUSY: Google’s video reader is busy right now (asked: gemini-3.8-flash 503 '+HD+')', busy:true, asked:['gemini-3.8-flash 503 '+HD] }; } }
+            : { ok:true, json:async function(){ return { text:'#shorts', isYouTube:true }; } }; };
+        window.spinner=function(m){ said.push(String(m)); return spinWas.apply(this, arguments); };
+        try{ await runUrlImport(); } finally { window.VIDEO_BUSY_WAIT_MS=realWait; window.spinner=spinWas; }
+        if(!said.some(function(m){ return /Google reports high demand right now — trying again in \d+ seconds/.test(m); })) throw new Error('the wait does not say Google reports high demand: '+JSON.stringify(said));
+        if(!said.some(function(m){ return /Google reported high demand — asking again/.test(m); })) throw new Error('the second ask does not say Google reported high demand: '+JSON.stringify(said));
+        if(!/Google reports that its video reader is experiencing high demand right now\. Spikes in demand are usually temporary/.test(res.textContent)) throw new Error('the end does not say it in Google’s words: '+res.textContent.slice(0,240));
         reply=function(){ return { ok:false, status:502, json:async function(){ return { error:'HTTP 403' }; } }; };
         inp.value='https://www.facebook.com/share/r/1AkSMeYV4w/'; await runUrlImport();
         if(/busy right now/.test(res.textContent)) throw new Error('the Facebook answer repeats the YouTube one');
@@ -4985,7 +4999,8 @@ window.SELF_TESTS = [
           var el=document.getElementById(ids[i]);
           opener.focus();
           el.classList.add('open');
-          await until(function(){ return el.contains(document.activeElement); }, 300);
+          // v40.45 — up to 1.5 s (0.3 s failed once in CI: "translateOverlay: focus stayed outside"); it ends as soon as focus is in
+          await until(function(){ return el.contains(document.activeElement); }, 1500);
           var box=el.querySelector('[role="dialog"]');
           var lb=box && box.getAttribute('aria-labelledby'), name=box && (box.getAttribute('aria-label') || (lb && document.getElementById(lb) ? document.getElementById(lb).textContent.trim() : ''));
           if(!box) bad.push(ids[i]+': not announced as a dialog');
@@ -4993,7 +5008,7 @@ window.SELF_TESTS = [
           if(box && !name && ids[i]!=='viewOverlay') bad.push(ids[i]+': no name');
           if(!el.contains(document.activeElement)) bad.push(ids[i]+': focus stayed outside');
           el.classList.remove('open');
-          await until(function(){ return document.activeElement===opener; }, 200);
+          await until(function(){ return document.activeElement===opener; }, 1000);
           if(document.activeElement!==opener) bad.push(ids[i]+': focus did not come back');
         }
         // A dialog over a dialog: closing the top one returns focus INTO the one

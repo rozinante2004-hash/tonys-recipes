@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796245718170,
- "count": 2945,
+ "count": 2948,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -531,6 +531,7 @@
   "Google Gemini API": "Google Gemini API",
   "Google Gemini and YouTube": "Google Gemini és YouTube",
   "Google Sign-in": "Google bejelentkezés",
+  "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "A Google szerint a videóolvasója jelenleg nagyon leterhelt. Az ilyen csúcsok általában átmenetiek — néhány perc múlva nyomd meg újra a 🔍 Recept lekérése és importálása gombot.",
   "Got it": "Értem",
   "Got it!": "Értem!",
   "Greek": "Görög",
@@ -2132,6 +2133,8 @@
   "⏳ Checking for a newer version…": "⏳ Újabb verzió keresése…",
   "⏳ Getting ready…": "⏳ Előkészítés…",
   "⏳ Getting the newest version of the app first…": "⏳ Letöltjük az app legújabb verzióját…",
+  "⏳ Google reported high demand — asking again…": "⏳ A Google nagy terhelést jelzett — újra megkérdezzük…",
+  "⏳ Google reports high demand right now — trying again in {1} seconds…": "⏳ A Google jelenleg nagy terhelést jelez — újrapróbálás {1} másodperc múlva…",
   "⏳ One moment…": "⏳ Egy pillanat…",
   "⏳ Opening share…": "⏳ Megosztás megnyitása…",
   "⏳ Opening the plan…": "⏳ A terv megnyitása…",

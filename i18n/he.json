@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796245718170,
- "count": 3593,
+ "count": 3596,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -709,6 +709,7 @@
   "Google Gemini and YouTube": "Google Gemini ו-YouTube",
   "Google Sign-in": "כניסה עם Google",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google ו-Cloudflare (גופנים וספריות קוד של האפליקציה)",
+  "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "גוגל מדווחת שקורא הסרטונים שלה עמוס מאוד כרגע. עומסים כאלה הם בדרך כלל זמניים — לחצו שוב על 🔍 שליפה וייבוא מתכון בעוד כמה דקות.",
   "Got it": "הבנתי",
   "Got it!": "הבנתי!",
   "Greek": "יוונית",
@@ -2730,6 +2731,8 @@
   "⏳ Checking for a newer version…": "⏳ בודק אם יש גרסה חדשה…",
   "⏳ Getting ready…": "⏳ מתכונן…",
   "⏳ Getting the newest version of the app first…": "⏳ מביא קודם את הגרסה החדשה ביותר של האפליקציה…",
+  "⏳ Google reported high demand — asking again…": "⏳ גוגל דיווחה על עומס גבוה — שואלים שוב…",
+  "⏳ Google reports high demand right now — trying again in {1} seconds…": "⏳ גוגל מדווחת על עומס גבוה כרגע — מנסה שוב בעוד {1} שניות…",
   "⏳ One moment…": "⏳ רגע אחד…",
   "⏳ Opening share…": "⏳ פותח שיתוף…",
   "⏳ Opening the plan…": "⏳ פותח את התוכנית…",

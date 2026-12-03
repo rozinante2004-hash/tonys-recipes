@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1796245718170,
- "count": 3465,
+ "count": 3468,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -691,6 +691,7 @@
   "Google Gemini and YouTube": "Google Gemini и YouTube",
   "Google Sign-in": "Вход через Google",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google и Cloudflare (шрифты и библиотеки кода приложения)",
+  "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "Google сообщает, что его средство чтения видео сейчас перегружено. Такие всплески обычно временные — нажмите 🔍 Загрузить рецепт по ссылке ещё раз через несколько минут.",
   "Got it": "Понятно",
   "Got it!": "Понятно!",
   "Greek": "Греческий",
@@ -2607,6 +2608,8 @@
   "⏳ Checking for a newer version…": "⏳ Проверка обновлений…",
   "⏳ Getting ready…": "⏳ Подготовка…",
   "⏳ Getting the newest version of the app first…": "⏳ Получаем последнюю версию приложения…",
+  "⏳ Google reported high demand — asking again…": "⏳ Google сообщил о высокой нагрузке — спрашиваем ещё раз…",
+  "⏳ Google reports high demand right now — trying again in {1} seconds…": "⏳ Google сообщает о высокой нагрузке — повторная попытка через {1} с…",
   "⏳ One moment…": "⏳ Секунду…",
   "⏳ Opening share…": "⏳ Открываем «Поделиться»…",
   "⏳ Opening the plan…": "⏳ Открываем план…",

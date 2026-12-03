@@ -466,7 +466,9 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
   names each model asked with Google's first words (`asked`); the app counts the seconds under its spinner and logs
   them; v114 — another kind too (`geminiKind`: Flash, Flash-Lite, Pro; another generation counts more), the kept list
   holds the best of each kind, `findGeminiModel` keeps the best model (not this video's way round a busy one), and a
-  model that answered is kept for the next video only after a refusal), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
+  model that answered is kept for the next video only after a refusal; the app, v40.45 — when the busy answer carries
+  Google's "high demand" (`videoHighDemand`), the wait, the second ask and the end say so in Google's words: "Spikes in
+  demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes", I18N_EXTRA, 11 languages), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
   deleted afterwards), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
   post's whole caption from the page's own data — `probeBestText`; oEmbed and embeds as fallbacks),
   `bring-recipe-page` + `GET /bring-recipe/<code>`.
