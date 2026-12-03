@@ -8829,7 +8829,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'log_nudge_is_quiet_and_per_device', group:'Features', name:'The nudge is off by default, per device, and does not nag (v35.6)',
+  { id:'log_nudge_is_quiet_and_per_device', group:'Features', name:'The nudge is off by default, per device, and does not nag — nor tells of an older version\u2019s problems after an update (v35.6, v40.48)',
     test: async()=>{
       ['logNudgeEnabled','setLogNudgeEnabled','maybeNudgeAboutLog','logNudgeSignature','dismissLogNudge']
         .forEach(function(f){ if(typeof window[f]!=='function') throw new Error(f+' not defined'); });
@@ -8921,6 +8921,35 @@ window.SELF_TESTS = [
         if(three===four) throw new Error('the signature ignores how many problems there are, so a fourth refusal is never mentioned');
         if(logNudgeSignature([{level:'ok',title:'Nothing looks wrong'}])!=='')
           throw new Error('a healthy finding contributed to the signature');
+
+        // v40.48 — Tony: "each time I update to a newer version, I get a notification that there are errors in the log.
+        // These are Old errors … I would rather not get a notification about old errors every time I upgrade." Only what
+        // happened since this version was first opened here is told; an older version's errors are history.
+        var sinceWas=localStorage.getItem('tonys_log_version_since'), t0=Date.now();
+        try{
+          localStorage.removeItem('tonys_log_version_since');
+          purgeSyncLog(); _logNudgeShownThisSession=false; localStorage.removeItem('tonys_log_nudge_seen'); dismissLogNudge();
+          var putAt=function(at,k,m){ var l=readSyncLog(); l.unshift({at:at,k:k,m:m}); l.sort(function(a,b){ return b.at-a.at; }); writeSyncLog(l); };
+          putAt(t0-86400e3, 'system', 'App opened \u2014 v1.0, a browser tab');
+          putAt(t0-80000e3, 'error', 'URL import failed');                       // made by the version before
+          putAt(t0-60000, 'system', 'App opened \u2014 '+APP_VERSION+', a browser tab');   // the update
+          var why=maybeNudgeAboutLog({ force:true });
+          if(why!=='only-before-this-version') throw new Error('after an update, an older version\u2019s error was told again ('+why+')');
+          if(document.getElementById('logNudge')) throw new Error('a nudge about an older version\u2019s error is on screen');
+          var kept=JSON.parse(localStorage.getItem('tonys_log_version_since')||'null');
+          if(!kept || kept.v!==APP_VERSION || kept.at!==t0-60000) throw new Error('when this version was first opened is not kept: '+JSON.stringify(kept));
+          // …even when that opening has left the log (its days are up)
+          var lst=readSyncLog().filter(function(e){ return !/^App opened/.test(e.m); }); writeSyncLog(lst);
+          if(maybeNudgeAboutLog({ force:true })!=='only-before-this-version') throw new Error('once the opening left the log, the old error was told again');
+          // …but an error made by this version is told
+          putAt(t0-1000, 'error', 'Cloud read timed out after 45s');
+          if(maybeNudgeAboutLog({ force:true })!=='shown') throw new Error('an error made by this version was not told');
+          var nel=document.getElementById('logNudge');
+          if(!nel || !/1 error recorded/.test(nel.textContent)) throw new Error('the nudge counts more than this version\u2019s errors: '+(nel ? nel.textContent.slice(0,120) : 'none'));
+        } finally {
+          dismissLogNudge();
+          if(sinceWas===null) localStorage.removeItem('tonys_log_version_since'); else localStorage.setItem('tonys_log_version_since', sinceWas);
+        }
       } finally {
         if(typeof ownerCopiesWas==='function') window.logOwnerCopies=ownerCopiesWas;
         dismissLogNudge();

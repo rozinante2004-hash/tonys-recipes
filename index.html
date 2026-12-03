@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.47 -->
+<!-- Tony's Recipes Collection v40.48 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1296,6 +1296,22 @@ function logNudgeSignature(findings) {
   return (findings || []).filter(function(f){ return f.level === 'bad'; })
     .map(function(f){ return f.title; }).sort().join(' ¶ ');
 }
+// v40.48 — when the version now running was first opened on this device: its first "App opened — vX" in the log, kept
+// here once found (the log forgets after its days are up; this does not). 0 when the log has no opening of it yet.
+var LOG_VERSION_SINCE_KEY = 'tonys_log_version_since';
+function logVersionSince(list) {
+  var v = typeof APP_VERSION === 'string' ? APP_VERSION : '';
+  if (!v) return 0;
+  try {
+    var kept = JSON.parse(localStorage.getItem(LOG_VERSION_SINCE_KEY) || 'null');
+    if (kept && kept.v === v && kept.at > 0) return kept.at;
+  } catch(e) {}
+  var first = 0;
+  logOpenings(list || readSyncLog()).forEach(function(o){ if (o.v === v && (!first || o.at < first)) first = o.at; });
+  if (first) { try { localStorage.setItem(LOG_VERSION_SINCE_KEY, JSON.stringify({ v: v, at: first })); } catch(e) {} }
+  return first;
+}
+window.logVersionSince = logVersionSince;
 
 // Returns the reason it did nothing, or 'shown'. Every branch is named so the
 // test can tell "correctly stayed quiet" from "silently broken" — which is the
@@ -1312,9 +1328,18 @@ function maybeNudgeAboutLog(opts) {
     if (!opts.noRetry) setTimeout(function(){ if (!window._selfTestRunning) { try { maybeNudgeAboutLog(); } catch(e) {} } }, 15000);
     return 'import-open';
   }
-  var findings = analyseSyncLog(readSyncLog());
+  // v40.48 — only what happened since this version was first opened here. Tony, 4 Dec 2026: "each time I update to a
+  // newer version, I get a notification that there are errors in the log. These are Old errors … I would rather not get
+  // a notification about old errors every time I upgrade." The mark of what was already mentioned is the findings'
+  // titles, with their counts ("3 errors recorded"): one more error, or one fewer as the oldest left the log, read as new
+  // — and he updated (and opened the app again) after each. An older version's problems are its own; the log and its
+  // report still show them, with when and on which version (v40.39).
+  var all = readSyncLog(), since = logVersionSince(all);
+  var recent = since ? all.filter(function(e){ return e && e.at >= since; }) : all;
+  var findings = analyseSyncLog(recent);
   var bad = findings.filter(function(f){ return f.level === 'bad'; });
-  if (!bad.length)                   return 'nothing-wrong';
+  if (!bad.length) return (recent.length < all.length && analyseSyncLog(all).some(function(f){ return f.level === 'bad'; }))
+    ? 'only-before-this-version' : 'nothing-wrong';
   var sig = logNudgeSignature(findings);
   var seen = null;
   try { seen = localStorage.getItem(LOG_NUDGE_SEEN_KEY); } catch(e) {}
@@ -12401,7 +12426,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.47';
+var APP_VERSION = 'v40.48';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16290,7 +16315,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.47</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.48</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16378,7 +16403,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.47</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.48</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -39541,7 +39566,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🛒 Bring! Connection (⚙️ → 👑 App owner, where the copy offers it): the connection that sends ingredients straight to the household's Bring! list, instead of opening Bring!'s own page (v39.43).",
   "- The owner's log panel and its pop-up offer 📋 Copy log (everyone else's send the report to the owner)",
   "- The log's report says, under the browser line, who this account is to its household: how it signs in, its role (Read only, Read + Write, Full access, Owner), whether changes are waiting to be sent, and whether it runs as the installed app or in a browser tab — never an address. The log keeps each opening of the app, every message shown on screen as an error, and every save the database refused (what it was writing, and the role).",
-  "- WHEN AN ERROR IN THE LOG'S REPORT HAPPENED (v40.39; asked as 'is this error new?', 'the report says BAD but nothing is wrong'): the log keeps 7 days, so an error already sent on can still be listed. Each error line says when it happened (this device's clock, with its difference from UTC) and on which version of the app, and 'None since vX was first opened here' when no error came after the version now running was first opened — then it is an old one, and nothing has gone wrong since.",
+  "- WHEN AN ERROR IN THE LOG'S REPORT HAPPENED (v40.39; asked as 'is this error new?', 'the report says BAD but nothing is wrong'): the log keeps 7 days, so an error already sent on can still be listed. Each error line says when it happened (this device's clock, with its difference from UTC) and on which version of the app, and 'None since vX was first opened here' when no error came after the version now running was first opened — then it is an old one, and nothing has gone wrong since. The notice '🪵 The log has something worth reporting' (when it is switched on) tells only of what happened since the version now running was first opened on this device: after an update, the errors of the version before are not told again — the log and its report still list them (v40.48).",
   "",
   "=== IF SOMETHING LOOKS WRONG ===",
   "- ON A PHONE, SMALL BUTTONS: the round buttons at the top, a card's ❤️ and a recipe's tick boxes take a tap a little beside them too, and no text on a touch screen is smaller than 12 pixels.",

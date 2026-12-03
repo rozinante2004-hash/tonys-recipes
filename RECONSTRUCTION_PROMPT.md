@@ -2889,7 +2889,11 @@ party). `maybeNudgeAboutLog()` shows a dismissible card with **Copy report** / *
 the phone need not. It fires at most **once per session** and **never twice for the same problems**
 (`logNudgeSignature` hashes the `bad` findings' titles, which carry counts — a fourth refusal is
 news, the same three are not). Every path returns a **named reason**, so "stayed quiet correctly"
-is distinguishable from "silently broken".
+is distinguishable from "silently broken". **v40.48 — only this version's problems** (Tony: "each time I update to a
+newer version, I get a notification that there are errors in the log. These are Old errors"): the findings are made from
+the entries since the version now running was first opened on this device (`logVersionSince`: its first "App opened —
+vX", kept in `tonys_log_version_since` once found, so it outlives the log's 7 days); with only older ones it returns
+`only-before-this-version`. The log and its report still show every error, with when and on which version.
 
 **Change notification:** one `onSnapshot` listener, on `shared/meta`, which every save
 touches. The snapshot does **not** carry the recipes — with per‑recipe documents the only
