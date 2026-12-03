@@ -1,7 +1,7 @@
 {
  "lang": "ar",
- "updatedAt": 1796245718170,
- "count": 3198,
+ "updatedAt": 1796337689502,
+ "count": 3200,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2236,6 +2236,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ تم السؤال مسبقًا — بانتظار ردهم.{2}📨 أُرسل عبر My Kitchen Notes.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ تم السؤال مسبقًا — بانتظار ردهم.{2}🤝 تم الإرسال. ستظهر في تطبيقه فورًا إذا كان مفتوحًا، أو في المرة القادمة التي يفتحه فيها.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ تم الطلب بالفعل — بانتظار ردهم.{2}🤝 تم الإرسال. سيظهر في تطبيقهم عند فتحه في المرة القادمة.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ إيقاف{2}إلغاء",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ أحدث إصدار موجود في {2} — اضغط ↻ عليه في صفحة الإضافات{3}✅ تم الوضع في {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ تم التحديث من السحابة{2}✅ محدثة بالفعل",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ يمكن الآن لـ{2} إضافة الوصفات وتعديلها{3}تم الرفض — لا يزال {4} يقرأ الوصفات فقط",
@@ -2358,6 +2359,7 @@
   "⏸ Pause": "⏸ إيقاف مؤقت",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ متوقف مؤقتًا عند {1}/{2} — يقلّل المتصفح من نشاط التبويب غير الظاهر. سيكمل العمل عند العودة لهذا التبويب.",
   "⏹ Stop": "⏹ إيقاف",
+  "⏹ Stopping…": "⏹ جارٍ الإيقاف…",
   "▦ Grid": "▦ شبكة",
   "▶ Execute Selected": "▶ تنفيذ المحدد",
   "▶ Listen": "▶ استمع",

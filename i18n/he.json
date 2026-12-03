@@ -1,7 +1,7 @@
 {
  "lang": "he",
- "updatedAt": 1796245718170,
- "count": 3624,
+ "updatedAt": 1796337689502,
+ "count": 3626,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2645,6 +2645,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ כבר נשלחה בקשה — ממתינים לתגובה.{2}📨 נשלח דרך My Kitchen Notes.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ כבר נשלחה בקשה — ממתינים לתגובה.{2}🤝 נשלח. זה קופץ באפליקציה שלהם מיד אם היא פתוחה, או בפעם הבאה שיפתחו אותה.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ כבר נשלחה בקשה — מחכים לתשובה.{2}🤝 נשלח. זה יופיע באפליקציה שלהם בפעם הבאה שיפתחו אותה.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ עצירה{2}ביטול",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ הגרסה הכי חדשה נמצאת ב-{2} — לוחצים על ↻ בדף התוספים{3}✅ הותקן ב-{4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ עודכן מהענן{2}✅ כבר מעודכן",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} יכול עכשיו להוסיף ולשנות מתכונים{3}נדחה — {4} עדיין קורא את המתכונים",
@@ -2777,6 +2778,7 @@
   "⏸ Pause": "⏸ השהיה",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ מושהה ב-{1}/{2} — הדפדפן מאט כרטיסייה שאינה בחזית. הפעולה תימשך כשהכרטיסייה תחזור להיות בחזית.",
   "⏹ Stop": "⏹ עצירה",
+  "⏹ Stopping…": "⏹ עוצר…",
   "▦ Grid": "▦ רשת",
   "▶ Execute Selected": "▶ הפעילו נבחרים",
   "▶ Listen": "▶ האזינו",

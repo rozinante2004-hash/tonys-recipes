@@ -1,7 +1,7 @@
 {
  "lang": "ja",
- "updatedAt": 1796245718170,
- "count": 3501,
+ "updatedAt": 1796337689502,
+ "count": 3503,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2532,6 +2532,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ 送信済み — 相手の返答待ちです。{2}📨 My Kitchen Notes 経由で送信しました。",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ 送信済み — 相手の返答待ちです。{2}🤝 送信しました。相手がアプリを開いていればすぐに、閉じていれば次に開いたときに通知が表示されます。",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ 依頼済み — 相手の返事待ち。{2}🤝 送信済み。相手が次にアプリを開くと表示されます。",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ 停止{2}キャンセル",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ 最新版は{2}にあります — 拡張機能ページで↻を押してください{3}✅ {4}に追加済み",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ クラウドから更新しました{2}✅ 最新の状態です",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2}はレシピの追加・変更ができるようになりました{3}辞退されました — {4}は引き続きレシピを閲覧できます",
@@ -2659,6 +2660,7 @@
   "⏸ Pause": "⏸ 一時停止",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ {1}/{2} で一時停止中 — タブが前面にないと、ブラウザが処理を止めてしまいます。このタブを前面に戻すと再開します。",
   "⏹ Stop": "⏹ 停止",
+  "⏹ Stopping…": "⏹ 停止中…",
   "▦ Grid": "▦ グリッド",
   "▶ Execute Selected": "▶ 選択項目を実行",
   "▶ Listen": "▶ 聴く",

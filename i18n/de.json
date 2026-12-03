@@ -1,7 +1,7 @@
 {
  "lang": "de",
- "updatedAt": 1796245718170,
- "count": 3195,
+ "updatedAt": 1796337689502,
+ "count": 3197,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2236,6 +2236,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ Schon angefragt — wartet auf Antwort.{2}📨 Über My Kitchen Notes gesendet.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ Schon angefragt — wartet auf Antwort.{2}🤝 Gesendet. Erscheint sofort in der App, wenn sie gerade geöffnet ist, sonst beim nächsten Öffnen.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ Schon gefragt — wir warten auf Antwort.{2}🤝 Gesendet. Es erscheint in der App, sobald sie sie das nächste Mal öffnen.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ Stopp{2}Abbrechen",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ Die neueste Version ist in {2} — drück ↻ auf der Erweiterungsseite{3}✅ In {4} eingefügt",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Aus der Cloud aktualisiert{2}✅ Bereits aktuell",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} kann jetzt Rezepte hinzufügen und ändern{3}Abgelehnt – {4} liest die Rezepte weiterhin",
@@ -2358,6 +2359,7 @@
   "⏸ Pause": "⏸ Pause",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ Pausiert bei {1}/{2} — der Browser bremst Tabs, die nicht im Vordergrund sind. Es geht weiter, sobald dieser Tab wieder aktiv ist.",
   "⏹ Stop": "⏹ Stopp",
+  "⏹ Stopping…": "⏹ Wird gestoppt…",
   "▦ Grid": "▦ Raster",
   "▶ Execute Selected": "▶ Auswahl ausführen",
   "▶ Listen": "▶ Anhören",
