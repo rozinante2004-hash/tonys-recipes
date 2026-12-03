@@ -26877,7 +26877,10 @@ window.SELF_TESTS = [
         // v40.30 — today's quota given (Tony: "invitation quota for today is exhausted. Better luck tomorrow … not … a
         // technical limitation but rather one stemming from a decision"): 🍀, the quota's words, OK only, sent once
         var quotaCalls=0, fakeAsk=window.askConfirm; window.askConfirm=real.confirm;
-        window.fetch=async function(){ quotaCalls++; return { ok:false, status:429, json:async function(){ return { error:'INVITE: too many requests today.', rateLimited:true }; } }; };
+        // v40.43 — only the invitation's own request counts (one carrying an address): CI's run with a sync log counted
+        // the app's other request made meanwhile ("today's quota: false, 2 request(s)"), as the address check did in v40.41
+        window.fetch=async function(u, o){ var b=null; try{ b=JSON.parse(o && o.body); }catch(e){} if(b && typeof b==='object' && 'email' in b) quotaCalls++;
+          return { ok:false, status:429, json:async function(){ return { error:'INVITE: too many requests today.', rateLimited:true }; } }; };
         try {
           var pq=giftAskInvitation();
           for(var q0=0; q0<40 && !document.querySelector('#askOverlay #askInput'); q0++) await new Promise(function(r){ setTimeout(r, 25); });

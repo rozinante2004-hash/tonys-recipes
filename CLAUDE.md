@@ -126,7 +126,8 @@ where.
   📊 Households uses the whole width of the screen (it was held to 1280 px; Household, Owner and Linked with share what
   the other columns leave); no test holds the Self Test for ever (60 s, `selfTestWithin`) and Cancel is ⏹ Stop during a
   run (test 251 stood still on Tony's signed-in computer: a cloud read in the translation editor's Save); Worker v112 —
-  a Gemini model Google retired is not picked again (deploys with the release). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  a Gemini model Google retired is not picked again (live since the push to Test, 3 Dec 20:34: the Worker publishes
+  from `test` too). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -419,8 +420,9 @@ requirement, not a nice-to-have.
   plus the e2e test's `wantSdk`. qrcodejs and the Excel export were removed in v28.5.
 - `cloudflare-worker.js` — the Worker (Anthropic, photo search, YouTube,
   Instagram, Bring!'s import, metering). **Since 8 Oct 2026 it publishes itself**:
-  `.github/workflows/deploy-worker.yml` runs when a push to `main` changes it (or
-  `worker/wrangler.jsonc`) — i.e. only on Tony's yes — runs `tests/worker-cors.mjs`,
+  `.github/workflows/deploy-worker.yml` runs when a push to `main` **or `test`** changes it (or
+  `worker/wrangler.jsonc`; from `test` since v38.99 — one server for all copies, so a Worker change goes live for
+  every copy as soon as it reaches Test, and must keep working with the app already released) — runs `tests/worker-cors.mjs`,
   `wrangler deploy --config worker/wrangler.jsonc`, then checks the live `health`
   reports the file's WORKER_VERSION. Secret `CLOUDFLARE_API_TOKEN` (Tony's "Edit
   Cloudflare Workers" token) in GitHub; the API keys stay in Cloudflare. The config
