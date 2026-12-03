@@ -461,7 +461,10 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
   update your code to use models/gemini-4-carbon") is remembered as refused for a week (`gemini:refused`) and never
   picked again, though Google's list still names it; the model the refusal names (`geminiSuggested`) is asked next;
   up to three refusals in a row; the model that answered is remembered (`gemini:model`), and a configured
-  GEMINI_MODEL Google refuses gives way to it), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
+  GEMINI_MODEL Google refuses gives way to it; v113 — after a busy model the next is of a generation not yet tried,
+  the kept list read again when it has none, no new model after a minute (`GEMINI_BUSY_BUDGET_MS`), and the busy answer
+  names each model asked with Google's first words (`asked`); the app counts the seconds under its spinner and logs
+  them), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
   deleted afterwards), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
   post's whole caption from the page's own data — `probeBestText`; oEmbed and embeds as fallbacks),
   `bring-recipe-page` + `GET /bring-recipe/<code>`.

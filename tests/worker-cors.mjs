@@ -713,6 +713,52 @@ console.log('\nA model Google has retired is not picked again (v112):');
   } finally { globalThis.fetch = realFetch; }
 }
 
+console.log('\nA busy new generation gives way to an older one, and says what Google said (v113):');
+{
+  // Tony, 3 Dec 2026, right after v112: "Seems it is now looping on "⏳ Google was busy — asking again…"" — his log: the
+  // video handed over at 20:46:27, "busy" at 20:48:23. The remembered list held only the new generation.
+  const gen4 = ['gemini-4-argon', 'gemini-4-carbon', 'gemini-4-boron', 'gemini-4-neon', 'gemini-4-xenon', 'gemini-4-radon'];
+  const kvStore = { 'gemini:model': 'gemini-4-argon', 'gemini:models': JSON.stringify(gen4) };
+  const kv = { get: async k => kvStore[k] || null, put: async (k, v) => { kvStore[k] = v; } };
+  const ek = { APP_SHARED_KEY: 'secret-k', GEMINI_API_KEY: 'g-key', BRING_KV: kv };
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  let busy3 = false;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (/\/v1beta\/models\?/.test(u)) return new Response(JSON.stringify({ models: gen4.concat(['gemini-3.5-flash', 'gemini-2.5-flash'])
+      .map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }), { status: 200 });
+    const m = /models\/([^:]+):generateContent$/.exec(u);
+    if (m) { asked.push(m[1]);
+      if (m[1] === 'gemini-4-argon') return new Response(JSON.stringify({ error: { code: 404, message: 'This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features.' } }), { status: 404 });
+      if (/^gemini-4/.test(m[1]) || busy3) return new Response(JSON.stringify({ error: { code: 503, message: 'The model is overloaded. Please try again later.', status: 'UNAVAILABLE' } }), { status: 503 });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Cake\n6 eggs' }] } }] }), { status: 200 }); }
+    return new Response('{}', { status: 404 });
+  };
+  try {
+    let r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtube.com/shorts/ERK4NhO4Zug', appKey: 'secret-k' }), ek);
+    let b = await r.json();
+    expect('the new generation busy: the next model asked is of an older one, and it reads the video',
+      r.status === 200 && b.model === 'gemini-3.5-flash' && asked.join() === 'gemini-4-argon,gemini-4-carbon,gemini-3.5-flash', `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    asked.length = 0; busy3 = true; kvStore['gemini:model'] = 'gemini-4-carbon';
+    r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
+    b = await r.json();
+    expect('every model busy: the answer names each model asked and what Google said',
+      r.status === 503 && b.busy === true && Array.isArray(b.asked) && b.asked.length === asked.length && /gemini-4-carbon 503 The model is overloaded/.test(b.error) && /asked: /.test(b.error) && asked.length <= 4,
+      `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    // No new model after a minute: the clock is moved on once the first answer is in.
+    asked.length = 0;
+    const realNow = Date.now; let shift = 0;
+    Date.now = () => realNow() + shift;
+    globalThis.fetch = (f => async (url, init) => { const res = await f(url, init); if (/generateContent$/.test(String(url))) shift += 61000; return res; })(globalThis.fetch);
+    try {
+      r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
+      b = await r.json();
+    } finally { Date.now = realNow; }
+    expect('after a minute no new model is asked', r.status === 503 && b.busy === true && asked.length <= 2, `got ${r.status} asked ${asked}`);
+  } finally { globalThis.fetch = realFetch; }
+}
+
 console.log('\nGoogle busy is not the end (v46):');
 {
   const kvStore = { 'gemini:model': 'gemini-3.5-flash', 'gemini:models': JSON.stringify(['gemini-3.5-flash', 'gemini-3.0-flash', 'gemini-3.5-flash-lite']) };

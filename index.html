@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.43 -->
+<!-- Tony's Recipes Collection v40.44 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12400,7 +12400,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.43';
+var APP_VERSION = 'v40.44';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16289,7 +16289,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.43</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.44</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16377,7 +16377,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.43</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.44</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -30999,13 +30999,21 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
       ? '\u23f3 Google was busy \u2014 asking again\u2026'
       : '\u25b6\ufe0f Watching the video for the recipe\u2026 (this can take up to a minute)'));
     d = null; st = 0;
+    // v40.44 \u2014 how long it has been waiting, counted under the spinner (Tony, 3 Dec 2026: "Seems it is now looping on
+    // "\u23f3 Google was busy \u2014 asking again\u2026"" \u2014 one ask took two minutes, with nothing moving to say it was not stuck)
+    var vidT0 = Date.now();
+    res.insertAdjacentHTML('beforeend', '<div class="vid-secs" data-no-i18n style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;"></div>');
+    var vidTick = setInterval(function(){ var el = res.querySelector('.vid-secs'); if (el) el.textContent = Math.round((Date.now() - vidT0) / 1000) + ' s'; }, 1000);
     try {
       var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), body: await workerBodySigned(ask || { action: 'video-recipe', url: url }) });
       st = r.status;
       try { d = await r.json(); } catch(e) {}
     } catch(e) { syncLog('error', 'Reading the video: the server could not be reached', String(e && e.message)); return false; }
+    finally { clearInterval(vidTick); }
     if (!(d && d.busy) || attempt) break;
-    syncLog('import', 'Google busy reading the video \u2014 waiting, then asking again', { status: st });
+    // v40.44 \u2014 and what Google said, model by model (Worker v113's `asked`): his log said only {"status":503}
+    syncLog('import', 'Google busy reading the video \u2014 waiting, then asking again',
+            { status: st, seconds: Math.round((Date.now() - vidT0) / 1000), why: String((d && d.error) || '').replace(/^[A-Z_]+: /, '').slice(0, 400) });
     res.innerHTML = spinner((lead ? escH(lead) + '<br>' : '') + '\u23f3 Google is busy \u2014 trying again in ' + Math.round(VIDEO_BUSY_WAIT_MS / 1000) + ' seconds\u2026');
     await new Promise(function(r2){ setTimeout(r2, VIDEO_BUSY_WAIT_MS); });
   }
@@ -39272,7 +39280,7 @@ var HELP_SYSTEM_PROMPT = [
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
   "- SIGNED IN FOR THE WEB (v39.65): importing from a web page, a Facebook or Instagram post or a video, and searching for photos, go through the app's own server with your sign-in, so a stranger cannot use it. If the app says 'Sign in first', sign in; 'Confirm your e-mail address first' means the confirmation link we e-mailed you has not been opened yet; 'could not be checked' — reload the app and try again",
-  "- YouTube: paste a YouTube URL — extracts recipe from video description",
+  "- YouTube: paste a YouTube URL — extracts recipe from video description; when the description has none, Google's Gemini watches the video itself (a minute or two — the seconds are counted under the spinner, v40.44). If Google is busy the app waits and asks once more by itself; the sync log then says which models were asked and what Google answered.",
   "- Instagram: paste an Instagram reel/post URL — extracts recipe from caption",
   "- ✍️ Paste free-hand text: paste copied recipe text — AI parses it",
   "- 📷 Scan recipe: take a photo of a printed recipe — AI reads it",

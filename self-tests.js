@@ -807,9 +807,13 @@ window.SELF_TESTS = [
           return b.action==='video-recipe'
             ? { ok:false, status:503, json:async function(){ return { error:'VIDEO_BUSY: busy', busy:true }; } }
             : { ok:true, json:async function(){ return { text:'#shorts', isYouTube:true }; } }; };
-        try{ await runUrlImport(); } finally { window.VIDEO_BUSY_WAIT_MS=realWait; }
+        var busyLog=[]; window.syncLog=function(k,m,dd){ busyLog.push({ m:m, d:dd }); return realSL.apply(this, arguments); };
+        try{ await runUrlImport(); } finally { window.VIDEO_BUSY_WAIT_MS=realWait; window.syncLog=realSL; }
         if(!/busy right now/.test(res.textContent)) throw new Error('Google busy: '+res.textContent.slice(0,200));
         if(vAsks!==2) throw new Error('busy was not asked again by itself, once: '+vAsks);
+        // v40.44 — the busy line says what Google said (Tony's log, 3 Dec 2026, said only {"status":503})
+        var bl=busyLog.filter(function(x){ return /Google busy reading the video/.test(x.m); })[0];
+        if(!bl || !bl.d || bl.d.why!=='busy' || typeof bl.d.seconds!=='number') throw new Error('the busy line does not say what Google said, nor how long: '+JSON.stringify(bl));
         reply=function(){ return { ok:false, status:502, json:async function(){ return { error:'HTTP 403' }; } }; };
         inp.value='https://www.facebook.com/share/r/1AkSMeYV4w/'; await runUrlImport();
         if(/busy right now/.test(res.textContent)) throw new Error('the Facebook answer repeats the YouTube one');

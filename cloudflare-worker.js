@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v112
+// Tony's Recipes — Cloudflare Worker v113
+// v113: A BUSY NEW GEMINI GENERATION GIVES WAY TO AN OLDER ONE, AND THE ANSWER SAYS WHAT GOOGLE SAID (Tony, 3 Dec 2026,
+//   right after v112: "Seems it is now looping on "⏳ Google was busy — asking again…"" — his log: the video handed over at
+//   20:46:27, "busy" at 20:48:23, the second try still going two minutes later). After a busy model the next one is of a
+//   generation not yet tried (nextGeminiModel; rankGeminiModels keeps the best of each other generation after the six
+//   best); no new model is asked after a minute (GEMINI_BUSY_BUDGET_MS); the busy and allowance answers name each model
+//   asked with Google's first words (`asked`).
 // v112: A GEMINI MODEL GOOGLE HAS RETIRED IS NOT PICKED AGAIN (Tony, 3 Dec 2026, a YouTube short: "Gemini has no model
 //   "gemini-4-argon" for this key, and none could be found to use instead (This model models/gemini-4-argon is no longer
 //   available to new users. Please update your code to use models/gemini-4-carbon …)" — "Anything we can do to
@@ -548,7 +554,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v112';
+const WORKER_VERSION = 'v113';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -4176,21 +4182,27 @@ function pickGeminiModel(list) {
   ok.sort((a, b) => score(b) - score(a));
   return ok[0] || '';
 }
+function geminiGen(n) { const v = /gemini-(\d+)/.exec(String(n || '')); return v ? v[1] : ''; }
 function rankGeminiModels(list) {
-  const out = [];
+  const all = [];
   let rest = (list || []).slice();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 40; i++) {
     const m = pickGeminiModel(rest);
     if (!m) break;
-    out.push(m);
+    all.push(m);
     rest = rest.filter(x => String(x && x.name).replace(/^models\//, '') !== m);
   }
+  // v113 — the six best, and the best of each other generation after them: when a new generation is busy (Tony, 3 Dec
+  // 2026: two minutes, then "Google busy"), an older one usually is not — and six of the new one left none in the list.
+  const out = all.slice(0, 6);
+  all.slice(6).forEach(m => { if (out.length < 9 && !out.some(o => geminiGen(o) === geminiGen(m))) out.push(m); });
   return out;
 }
 // Ask Google which models this key may use; remember the pick for a day. v112 — never one Google has refused, nor one
 // already tried for this video (`skip`).
 async function findGeminiModel(env, skip) {
   let all = [], page = '';
+  _geminiRanked = null;   // v113 — only a list just read stands for Google's (one that could not be read is no answer)
   for (let i = 0; i < 5; i++) {
     const r = await fetch(`${GEMINI_API}/v1beta/models?pageSize=200` + (page ? '&pageToken=' + encodeURIComponent(page) : ''),
       { headers: { 'x-goog-api-key': env.GEMINI_API_KEY }, signal: AbortSignal.timeout(15000) });
@@ -4219,7 +4231,16 @@ async function nextGeminiModel(env, tried) {
   if (!ranked || !ranked.length) ranked = _geminiRanked;
   if (!ranked || !ranked.length) { try { await findGeminiModel(env); ranked = _geminiRanked; } catch (e) {} }
   const refused = await geminiRefusedList(env);   // v112
-  return (ranked || []).find(m => !tried.includes(m) && !refused.includes(m)) || '';
+  const gens = tried.map(geminiGen);
+  const pick = list => {
+    const left = (list || []).filter(m => !tried.includes(m) && !refused.includes(m));
+    return { other: left.find(m => !gens.includes(geminiGen(m))) || '', any: left[0] || '' };
+  };
+  // v113 — a model of a generation not yet tried first: a busy model's siblings are usually just as busy. A list kept
+  // from before (a day) may hold only the new generation: then Google is asked for the list once more.
+  let p = pick(ranked);
+  if (!p.other) { try { await findGeminiModel(env, tried); const p2 = pick(_geminiRanked); if (p2.other || p2.any) p = p2; } catch (e) {} }
+  return p.other || p.any || '';
 }
 function geminiBusy(status, msg) {
   return status === 503 || status === 500 || status === 429
@@ -4227,7 +4248,7 @@ function geminiBusy(status, msg) {
 }
 // Google's answer, in words this app's owner can act on.
 function geminiFault(status, msg, model) {
-  if (status === 429) return jsonResp({ error: 'VIDEO_QUOTA: Google\'s free allowance for reading videos is used up for now. Try again later.', rateLimited: true }, 429);
+  if (status === 429) return jsonResp({ error: 'VIDEO_QUOTA: Google\'s free allowance for reading videos is used up for now. Try again later. (' + String(msg).slice(0, 300) + ')', rateLimited: true }, 429);   // v113 — with Google's words
   if (status === 404) return jsonResp({ error: 'VIDEO_MODEL: Gemini has no model "' + model + '" for this key, and none could be found to use instead (' + String(msg).slice(0, 160) + ').', needsConfig: true }, 503);
   if ((status === 400 || status === 401 || status === 403) && /api key|api_key|credential|permission|unauth/i.test(msg))
     return jsonResp({ error: 'VIDEO_KEY: the GEMINI_API_KEY was refused by Google (' + String(msg).slice(0, 160) + ').', needsConfig: true }, 503);
@@ -4240,6 +4261,8 @@ async function geminiRecipe(env, fileData, extra) {
   const first = model;
   const tried = [];
   let lost = 0;
+  // v113 — each model asked and Google's first words (said back when nothing answers), and no new model after a minute
+  const t0 = Date.now(), heard = [];
   for (let ask = 0; ask < 4; ask++) {
     tried.push(model);
     let r, data = null;
@@ -4266,6 +4289,7 @@ async function geminiRecipe(env, fileData, extra) {
       return jsonResp(Object.assign({ text: none ? '' : text.slice(0, 20000), noRecipe: none, via: 'gemini', model }, extra || {}));
     }
     const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
+    heard.push(model + ' ' + r.status + ' ' + String(msg).replace(/\s+/g, ' ').slice(0, 80));
     // v45 — that model is gone (or not for this key): find one, try again. v112 — the one Google names instead first;
     // the refused one is not picked again (for a week); up to three in a row.
     if (r.status === 404 && lost < 3) {
@@ -4279,15 +4303,16 @@ async function geminiRecipe(env, fileData, extra) {
     // v46 — busy: once more on the same model after a pause, then the next one.
     if (geminiBusy(r.status, msg)) {
       if (ask === 0 && r.status !== 429) { await new Promise(res => setTimeout(res, 2500)); tried.pop(); continue; }
-      const next = await nextGeminiModel(env, tried);
+      const next = Date.now() - t0 < GEMINI_BUSY_BUDGET_MS ? await nextGeminiModel(env, tried) : '';
       if (next) { model = next; continue; }
-      if (r.status === 429) return geminiFault(r.status, msg, model);   // the allowance, not a spike
-      return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (' + String(msg).slice(0, 120) + '). Try again in a minute or two.', busy: true, rateLimited: true }, 503);
+      if (r.status === 429) return geminiFault(r.status, msg + (heard.length > 1 ? ' — asked: ' + heard.join('; ') : ''), model);   // the allowance, not a spike
+      return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: true, rateLimited: true, asked: heard }, 503);
     }
     return geminiFault(r.status, msg, model);
   }
-  return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now. Try again in a minute or two.', busy: true, rateLimited: true }, 503);
+  return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: true, rateLimited: true, asked: heard }, 503);
 }
+const GEMINI_BUSY_BUDGET_MS = 60000;   // v113
 // v44 — a video file: checked, uploaded to Gemini's Files API, read, deleted.
 async function videoFileRecipe(request, env) {
   const key = env.GEMINI_API_KEY;
@@ -4991,4 +5016,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v112 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v113 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
