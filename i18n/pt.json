@@ -1,7 +1,7 @@
 {
  "lang": "pt",
- "updatedAt": 1796245718170,
- "count": 2963,
+ "updatedAt": 1796337689502,
+ "count": 2965,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2051,6 +2051,7 @@
   "{1}↻ Release to refresh{2}↓ Pull to refresh": "{1}↻ Solte para atualizar{2}↓ Puxe para atualizar",
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ Já foi pedido — aguardando resposta.{2}📨 Enviado pelo My Kitchen Notes.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ Já foi pedido — aguardando resposta.{2}🤝 Enviado. Aparece no app da pessoa na hora, se estiver aberto, ou na próxima vez que abrir.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ Parar{2}Cancelar",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ A versão mais recente está em {2} — toque em ↻ na página de extensões{3}✅ Colocado em {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Atualizado a partir da nuvem{2}✅ Já está atualizado",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} já pode adicionar e alterar receitas{3}Recusado — {4} continua só lendo as receitas",
@@ -2168,6 +2169,7 @@
   "⏳ {1}/{2}: {3} asks for a pause — {4} s": "⏳ {1}/{2}: {3} pede uma pausa — {4} s",
   "⏸ Pause": "⏸ Pausar",
   "⏹ Stop": "⏹ Parar",
+  "⏹ Stopping…": "⏹ Parando…",
   "▦ Grid": "▦ Grade",
   "▶ Execute Selected": "▶ Executar selecionados",
   "▶ Listen": "▶ Ouvir",

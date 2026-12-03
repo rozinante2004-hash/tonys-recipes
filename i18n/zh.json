@@ -1,7 +1,7 @@
 {
  "lang": "zh",
- "updatedAt": 1796245718170,
- "count": 3200,
+ "updatedAt": 1796337689502,
+ "count": 3202,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2236,6 +2236,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ 已发出请求 —— 等待对方回应。{2}📨 已通过 My Kitchen Notes 发送。",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ 已发出请求 —— 等待对方回应。{2}🤝 已发送。如果对方的应用正打开，会立即弹出；否则下次打开时也会看到。",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ 已发送邀请 — 等待对方确认。{2}🤝 已发送。对方下次打开应用时会弹出提示。",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ 停止{2}取消",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ 最新版本在 {2} 中 — 在扩展程序页面点击 ↻{3}✅ 已放入 {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ 已从云端更新{2}✅ 已是最新",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2}现在可以添加和修改菜谱{3}已拒绝——{4}仍只能查看菜谱",
@@ -2358,6 +2359,7 @@
   "⏸ Pause": "⏸ 暂停",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ 已暂停，{1}/{2} — 浏览器会限制不在前台的标签页。切回此标签页后会继续。",
   "⏹ Stop": "⏹ 停止",
+  "⏹ Stopping…": "⏹ 停止中…",
   "▦ Grid": "▦ 网格",
   "▶ Execute Selected": "▶ 执行所选",
   "▶ Listen": "▶ 试听",

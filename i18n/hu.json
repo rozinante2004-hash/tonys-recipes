@@ -1,7 +1,7 @@
 {
  "lang": "hu",
- "updatedAt": 1796245718170,
- "count": 2976,
+ "updatedAt": 1796337689502,
+ "count": 2978,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2061,6 +2061,7 @@
   "{1}↻ Release to refresh{2}↓ Pull to refresh": "{1}↻ Engedd el a frissítéshez{2}↓ Húzd le a frissítéshez",
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ Már elküldve — várunk a válaszra.{2}📨 Elküldve a My Kitchen Notes-on keresztül.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ Már elküldve — várunk a válaszra.{2}🤝 Elküldve. Azonnal megjelenik az alkalmazásukban, ha nyitva van, vagy legközelebb, amikor megnyitják.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ Leállítás{2}Mégse",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ A legújabb verzió itt van: {2} — nyomd meg rajta a ↻ gombot a bővítmények oldalon{3}✅ Ide került: {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Frissítve a felhőből{2}✅ Már naprakész",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} mostantól hozzáadhat és módosíthat recepteket{3}Elutasítva — {4} továbbra is csak olvashatja a recepteket",
@@ -2178,6 +2179,7 @@
   "⏳ {1}/{2}: {3} asks for a pause — {4} s": "⏳ {1}/{2}: {3} szünetet kér — {4} mp",
   "⏸ Pause": "⏸ Szünet",
   "⏹ Stop": "⏹ Leállítás",
+  "⏹ Stopping…": "⏹ Leállítás…",
   "▦ Grid": "▦ Rács",
   "▶ Execute Selected": "▶ Kijelöltek futtatása",
   "▶ Listen": "▶ Meghallgatás",

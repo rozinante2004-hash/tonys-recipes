@@ -1,7 +1,7 @@
 {
  "lang": "ru",
- "updatedAt": 1796245718170,
- "count": 3496,
+ "updatedAt": 1796337689502,
+ "count": 3498,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2527,6 +2527,7 @@
   "{1}⏳ Already asked — waiting for them.{2}📨 Sent through My Kitchen Notes.": "{1}⏳ Уже отправлено — ждём ответа.{2}📨 Отправлено через My Kitchen Notes.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app right away if it is open, or the next time they open it.": "{1}⏳ Уже отправлено — ждём ответа.{2}🤝 Отправлено. Уведомление появится у них в приложении сразу, если оно открыто, или при следующем запуске.",
   "{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up in their app the next time they open it.": "{1}⏳ Уже отправлено — ждём ответа.{2}🤝 Отправлено. Появится в их приложении при следующем открытии.",
+  "{1}⏹ Stop{2}Cancel": "{1}⏹ Стоп{2}Отмена",
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ Последняя версия в {2} — нажмите ↻ на странице расширений{3}✅ Добавлено в {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Обновлено из облака{2}✅ Уже актуально",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} теперь может добавлять и изменять рецепты{3}Отклонено — {4} по-прежнему только читает рецепты",
@@ -2654,6 +2655,7 @@
   "⏸ Pause": "⏸ Пауза",
   "⏸ Paused at {1}/{2} — the browser holds back a tab that is not in front. It carries on when this tab is in front again.": "⏸ Приостановлено на {1}/{2} — браузер замедляет работу вкладки, если она не активна. Процесс продолжится, когда вкладка снова станет активной.",
   "⏹ Stop": "⏹ Остановить",
+  "⏹ Stopping…": "⏹ Остановка…",
   "▦ Grid": "▦ Плитка",
   "▶ Execute Selected": "▶ Выполнить выбранное",
   "▶ Listen": "▶ Прослушать",
