@@ -113,5 +113,28 @@ After the changes, every new or changed test fails with its code knocked out (6 
 
 - A run on the iPhone can no longer stand still on a window or leave the app; if a test ever tries, it fails and says
   where it would have gone.
-- The run is roughly half as long here; please run it on the iPhone (Test copy) and send the report — its last line
-  says how long it took.
+- The run is roughly half as long here; please run it on the iPhone (Test copy) and send the report — its `took:` line
+  (v40.41) says how long it took, and how much of it the phone was asleep.
+
+## 6. The first iPhone run (v40.41)
+
+Tony's report from the test copy (v40.40): 500 passed, 2 failed; nothing stood still and nothing left the app; 13½
+minutes, 11 of them in one silent stretch that took 50 s the night before.
+
+- **The two failures were tests that assumed a bare device.** `feedback_notes` cleared three of the seven sources that
+  light the ⚙️ dot, and on his signed-in test copy another one (a chat, or a recipe sent) had news; it now clears them
+  all and puts them back. `help_names_every_menu_item` read the phone's own label of the (hidden) extension item,
+  "Browser extension", which Help did not name; Help does now. CI's `--phone` run missed it because the emulation kept a
+  computer's `navigator.platform` — it now has an iPhone's.
+- **The 11 minutes.** Tony: "It was stuck for a very long time on Test 286 or 287". 286 on the phone (which runs the 7
+  network tests too) is `photo_one_shape_no_storage`: it makes a backup, and a backup on a signed-in, online device reads
+  all eleven languages from the cloud and the site, one after another — CI is never signed in, so it never took that
+  way. In a Self Test run a backup now takes the languages the device holds and reads nothing from the network. The
+  report can now tell a slow test from a sleeping phone (`took:` and `SLOWEST`, each test's share of the time asleep),
+  and the screen is kept on while the Self Test runs — an iPhone stops a web app while its screen is off.
+- **The app's own runner, end to end.** CI calls each test directly; a phone uses `runSelfTests`. Run here through it as
+  an iPhone and as a computer: about 1 min 50 s, nothing left the app. It found two tests leaking the farm's shared
+  settings into the next farm test (and into the app after a run); both put them back now.
+- **Still slow in the app's runner, cause not found:** `i18n_sees_unopened_screens`, 12–23 s inside a full run, 2–2.5 s
+  anywhere else (alone, after a run, without the Self Test list, with the window closed, with the progress animation on
+  or off). The next iPhone report's SLOWEST will show what it costs there.

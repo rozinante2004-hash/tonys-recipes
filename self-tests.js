@@ -2482,7 +2482,8 @@ window.SELF_TESTS = [
   { id:'feedback_notes', group:'Sharing', name:'💬 Notes from testers: a floating button (beta and test copy), a form with screenshot and log, ALWAYS to the one inbox, read and marked in the family app\u2019s 📊 Households only (v37.64, v37.73)',
     test: async()=>{
       var real={ ov:Object.assign({}, window._featureOverride), db:window._fbDb, user:window._fbUser, toast:window.toast, err:window.showServiceError,
-                 email:window.sendFeedbackByEmail, owner:window.isAppOwner, fetch:window.fetch, h:_workerHealth, hh:window._household };
+                 email:window.sendFeedbackByEmail, owner:window.isAppOwner, fetch:window.fetch, h:_workerHealth, hh:window._household,
+                 dots:Object.assign({}, _pathDots) };
       var keptHidden=null, keptFirst=null, keptNew=null, keptLast=_fbLastNew; try{ keptHidden=localStorage.getItem(FB_HIDDEN_KEY); keptFirst=localStorage.getItem(FB_FIRST_KEY); keptNew=localStorage.getItem(FB_NEW_KEY); }catch(e){}
       var added=[], updated=[], deleted=[];
       try{
@@ -2574,7 +2575,10 @@ window.SELF_TESTS = [
         window.isAppOwner=function(){ return true; }; _workerHealth=null;
         window.fetch=async function(){ return new Response('{"error":"METER: not set up"}', { status:503 }); };
         var dot=document.getElementById('feedbackDot');
-        pathDots({ links:0, replies:0, invites:0 });    // v38.02 — only the notes' own dot is measured here (restored after; v39.62 — the invitation requests' too)
+        // v38.02 — only the notes' own dot is measured here (restored after; v39.62 — the invitation requests' too).
+        // v40.40 — EVERY other source set to none: on Tony's signed-in test copy a chat (or a recipe sent) had news and the
+        // dot was lit by that, not by the notes. All put back after.
+        var noneElse={}; Object.keys(PATH_DOTS).forEach(function(k){ if(k!=='feedback') noneElse[k]=0; }); pathDots(noneElse);
         if(!feedbackInboxHere()){
           await openManagement();
           if(/Feedback/.test(document.getElementById('manageOverlay').textContent)) throw new Error('the notes are shown in the '+APP_CONFIG.environment+' copy (only the family app reads them)');
@@ -2632,6 +2636,7 @@ window.SELF_TESTS = [
         if(window.mknManage) mknManage.close();
         renderFeedbackButton();
         try{ linkDotRefresh(); fbRepliesDot(); }catch(e){}
+        try{ var back={}; Object.keys(PATH_DOTS).forEach(function(k){ if(k!=='feedback' && k!=='invites') back[k]=real.dots[k]||0; }); pathDots(back); }catch(e){}   // v40.40
       }
     } },
 
@@ -13020,7 +13025,7 @@ window.SELF_TESTS = [
       // empty, then use English." He chose: the person's app language; a slot per English sentence; only the filled-in ones.
       var keepLS={}; ['mkn_farm_cfg','mkn_farm_cfg_he','mkn_farm_cfg_fr','mkn_farm_cfg_de'].forEach(function(k){ keepLS[k]=localStorage.getItem(k); });
       var real={ lang:_i18nLang, langCfg:JSON.parse(JSON.stringify(_farmLangCfg)), owner:window.isAppOwner, own:window.i18nCentralIsOwn, user:window._fbUser, doc:window.cloudDoc, toast:window.toast,
-                 speak:window.speechSynthesis && speechSynthesis.speak, play:HTMLMediaElement.prototype.play }, wrote=[], spoken=[], played=[];
+                 speak:window.speechSynthesis && speechSynthesis.speak, play:HTMLMediaElement.prototype.play, central:_farmCentralCfg }, wrote=[], spoken=[], played=[];
       var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms||30); }); };
       try{
         ['he','fr','de'].forEach(function(l){ delete _farmLangCfg[l]; localStorage.removeItem('mkn_farm_cfg_'+l); });
@@ -13076,6 +13081,7 @@ window.SELF_TESTS = [
         Object.keys(_farmLangCfg).forEach(function(k){ delete _farmLangCfg[k]; }); Object.assign(_farmLangCfg, real.langCfg);
         Object.keys(keepLS).forEach(function(k){ if(keepLS[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, keepLS[k]); });
         window._farmCfg=null; farmClear();
+        _farmCentralCfg=real.central;   // v40.41 — it was left as this test's "hen only", and the farm tests after it began from that
         var o=document.getElementById('farmOverlay'); if(o) o.remove();
         farmSchedule();
       }
@@ -13144,7 +13150,7 @@ window.SELF_TESTS = [
 
   { id:'farm_owner_window', group:'UI', name:'🐄 The farm visitors are chosen by the app’s owner, in the family app, for everyone: sentences, animals and how often (v37.88)',
     test: async()=>{
-      var real={ owner:window.isAppOwner, user:window._fbUser, own:window.i18nCentralIsOwn, doc:window.cloudDoc, toast:window.toast, cfg:localStorage.getItem('mkn_farm_cfg') }, said='', wrote=[];
+      var real={ owner:window.isAppOwner, user:window._fbUser, own:window.i18nCentralIsOwn, doc:window.cloudDoc, toast:window.toast, cfg:localStorage.getItem('mkn_farm_cfg'), central:_farmCentralCfg }, said='', wrote=[];
       try{
         window.toast=function(m){ said=String(m||''); };
         // Not the owner: no button, no window.
@@ -13200,6 +13206,7 @@ window.SELF_TESTS = [
         window.isAppOwner=real.owner; window._fbUser=real.user; window.i18nCentralIsOwn=real.own; window.cloudDoc=real.doc; window.toast=real.toast;
         var o=document.getElementById('farmOverlay'); if(o) o.remove();
         if(real.cfg===null) localStorage.removeItem('mkn_farm_cfg'); else localStorage.setItem('mkn_farm_cfg', real.cfg);
+        _farmCentralCfg=real.central;   // v40.41 — saving left this test's choice as the app's (the farm after a run was the test's)
         window._farmCfg=null; farmSchedule(); farmRefreshSettings();
       }
     } },
@@ -24300,6 +24307,15 @@ window.SELF_TESTS = [
         ['waAppOpened','waOpen','mailOpened','inviteMailApp','sendItemsToBring'].forEach(function(n){
           if(/(^|[^.\w])location\.href\s*=/.test(String(window[n]))) throw new Error(n+' leaves the app without leaveApp'); });
         if(!/THE SELF TEST ON A PHONE[^"]*never opens WhatsApp[^"]*answered Cancel/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say the Self Test never leaves the app');
+        // v40.41 — and a backup in a run reads no language from the network: on Tony's signed-in iPhone the backup test read
+        // all eleven from the cloud, one after another, and the run stood at test 286 for 11 minutes
+        var rd={ best:window.i18nReadBest, idx:window.i18nIndexFetch, db:window._fbDb, user:window._fbUser, run:_selfTestRunning }, reads=0;
+        try{
+          window.i18nReadBest=function(){ reads++; return Promise.resolve(null); }; window.i18nIndexFetch=function(){ reads++; return Promise.resolve(null); };
+          window._fbDb={ collection:function(){ reads++; return {}; } }; window._fbUser={ uid:'uB', email:'b@example.com' }; _selfTestRunning=true;
+          await backupLanguages();
+          if(reads) throw new Error('a backup during a Self Test read '+reads+' language(s) from the network (11 minutes on Tony\u2019s iPhone)');
+        } finally { window.i18nReadBest=rd.best; window.i18nIndexFetch=rd.idx; window._fbDb=rd.db; window._fbUser=rd.user; _selfTestRunning=rd.run; }
         var rs=String(runSelfTests);
         if(rs.indexOf('selfTestFenceUp()')<0 || rs.indexOf('selfTestFenceDown()')<0 || rs.indexOf('selfTestEscapesTake()')<0) throw new Error('the app’s run does not raise the fence');
       } finally {
@@ -24308,6 +24324,48 @@ window.SELF_TESTS = [
         selfTestEscapesTake(); earlier.forEach(function(e){ selfTestEscaped(e); });
         if(own) selfTestFenceDown();
         var ov=document.getElementById('askOverlay'); if(ov) ov.remove();
+      }
+    } },
+  { id:'selftest_report_says_where_time_went', group:'Diagnostics', name:'🧪 The Self Test report says how long the run took, how much of it the app was out of view or the phone asleep, and its slowest tests (v40.41)',
+    test: async()=>{
+      // Tony's iPhone run, 3 Dec 2026: 13½ minutes, 11 of them in one stretch with nothing logged — and the report could
+      // not say whether a test was slow or the phone had gone to sleep.
+      var was={ res:_selfTestResults, start:_selfTestStartedAt, end:_selfTestEndedAt, paused:_selfTestPaused, notRun:_selfTestNotRun, runMs:_selfTestRunMs };
+      try{
+        var t0=new Date(Date.now()-(13*60+31)*1000);
+        _selfTestStartedAt=t0; _selfTestEndedAt=new Date(t0.getTime()+(13*60+31)*1000); _selfTestRunMs=0;
+        _selfTestPaused={ times:1, ms:48000, retried:[], awayMs:(10*60+2)*1000 };
+        _selfTestResults={ quick:{ pass:true, ms:40, away:0, group:'Core', name:'quick' },
+          slowone:{ pass:true, ms:612000, away:600000, group:'Core', name:'slow' }, steady:{ pass:false, ms:4200, away:0, group:'UI', name:'steady', error:'x' } };
+        _selfTestNotRun=[];
+        var rep=selfTestReportText(), lines=rep.split('\n');
+        var took=lines.filter(function(l){ return /^took: /.test(l); })[0]||'';
+        if(took!=='took:          13 min 31 s in all — 10 min 2 s of it with the app out of view or the phone asleep') throw new Error('the time it took: '+JSON.stringify(took));
+        var i=lines.indexOf('SLOWEST (2)');
+        if(i<0) throw new Error('no SLOWEST section (or tests under a second listed): '+rep.slice(0,600));
+        if(lines[i+1]!=='   612.0 s  slowone  (10 min 0 s of it out of view or asleep)' || lines[i+2]!=='     4.2 s  steady') throw new Error('the slowest: '+JSON.stringify(lines.slice(i+1,i+3)));
+        // the run records both: the time out of view, and each test's own share of it
+        var rs=String(runSelfTests);
+        if(rs.indexOf('_selfTestPaused.awayMs')<0 || rs.indexOf('away:_selfTestPaused.awayMs-_away0')<0 || rs.indexOf('_selfTestEndedAt = new Date()')<0) throw new Error('the run does not record where the time went');
+        // on the monotonic clock: tests move Date.now() on purpose (one by ten minutes — a run of 1 min 51 s said "10 min asleep")
+        if(rs.indexOf('performance.now()')<0 || /awayMs \+= Date\.now\(\)/.test(rs) || /var n = Date\.now\(\)/.test(rs)) throw new Error('the time away is measured on Date.now(), which tests move');
+        // …and keeps the screen on: asked for at the tap, before the first wait (a phone allows it only then); given back
+        var ka=rs.indexOf('selfTestKeepAwake(true)'), firstWait=rs.indexOf('await ');
+        if(ka<0 || firstWait<0 || ka>firstWait) throw new Error('the run does not ask for the screen to stay on at the tap, before it first waits');
+        if(rs.indexOf('selfTestKeepAwake(false)')<0) throw new Error('the run does not give the screen back');
+        var asked=0, ownWL=Object.getOwnPropertyDescriptor(navigator,'wakeLock'), runLock=_selfTestWake, fakeLock={ release:function(){ this.gone=true; }, addEventListener:function(){} };
+        try{
+          Object.defineProperty(navigator,'wakeLock',{ configurable:true, value:{ request:function(){ asked++; return Promise.resolve(fakeLock); } } });
+          var runWas=_selfTestRunning; _selfTestRunning=true; _selfTestWake=null;
+          var webd=Object.getOwnPropertyDescriptor(navigator,'webdriver'); Object.defineProperty(navigator,'webdriver',{ configurable:true, get:function(){ return false; } });
+          try{ await selfTestKeepAwake(true); await selfTestKeepAwake(true); }
+          finally{ if(webd) Object.defineProperty(navigator,'webdriver',webd); else delete navigator.webdriver; _selfTestRunning=runWas; }
+          if(asked!==1 || _selfTestWake!==fakeLock) throw new Error('the screen lock was not held once: asked '+asked);
+          selfTestKeepAwake(false);
+          if(!fakeLock.gone || _selfTestWake) throw new Error('the screen lock was not given back');
+        } finally { if(ownWL) Object.defineProperty(navigator,'wakeLock',ownWL); else delete navigator.wakeLock; _selfTestWake=runLock; }   // the run's own lock back
+      } finally {
+        _selfTestResults=was.res; _selfTestStartedAt=was.start; _selfTestEndedAt=was.end; _selfTestPaused=was.paused; _selfTestNotRun=was.notRun; _selfTestRunMs=was.runMs;
       }
     } },
   { id:'log_errors_say_when', group:'Diagnostics', name:'The report’s errors say when they happened and on which version, and whether any came since this version was opened here — an old error does not look new (v40.39)',
@@ -26723,7 +26781,9 @@ window.SELF_TESTS = [
         // suggestions add one) and capitals are taken out; the box asks for the phone's e-mail keyboard, no corrections
         window.askConfirm=real.confirm; _gifts.lookAt=null;
         var sentEm=null;
-        window.fetch=async function(u, o){ try{ sentEm=JSON.parse(o.body).email; }catch(e){ sentEm=String(o && o.body); } return { ok:true, status:200, json:async function(){ return { ok:true }; } }; };
+        // v40.41 — only the invitation request counts: any other request the app made meanwhile (a version check) was read
+        // as "a wrong address was sent" (once in four runs here)
+        window.fetch=async function(u, o){ var b=null; try{ b=JSON.parse(o && o.body); }catch(e){} if(b && typeof b==='object' && 'email' in b) sentEm=b.email; return { ok:true, status:200, json:async function(){ return { ok:true }; } }; };
         try {
           var pend=giftAskInvitation();
           for(var q=0; q<40 && !document.querySelector('#askOverlay #askInput'); q++) await new Promise(function(r){ setTimeout(r, 25); });

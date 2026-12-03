@@ -79,6 +79,9 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
           navigator.canShare = function(){ return true; };
         }
         Object.defineProperty(navigator, 'standalone', { configurable: true, get: function(){ return true; } });
+        // v40.41 — and an iPhone's platform and touch points (the emulation kept Linux's: the app took it for a computer)
+        Object.defineProperty(navigator, 'platform', { configurable: true, get: function(){ return 'iPhone'; } });
+        Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: function(){ return 5; } });
       } catch (e) {}
     });
     console.log('as an iPhone: its screen, touch, browser name, share menu and the installed app');

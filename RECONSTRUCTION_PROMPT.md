@@ -38,6 +38,16 @@
   `SEARCH_ALSO_PAUSE`, `FARM_PACE`, `KTM_PACE`; the auto-fetch's `PHOTO_NEXT_SOURCE_MS`/`PHOTO_NEXT_RECIPE_MS` are
   shortened by the fence for the whole run. Wait for the thing to happen (a short poll) rather than a fixed time; the
   app's runner waits one frame between tests, not 120 ms. `--times N` lists the slowest.
+- **The report says where a run's time went, and the screen stays on (v40.41).** Tony's first iPhone run of v40.40 took
+  13½ minutes, 11 of them in one silent stretch. The report's `took:` line gives the whole run and how much of it the
+  app was out of view or the phone asleep (the page hidden, or a heartbeat that stopped for 10 s or more — on
+  `performance.now()`, since tests move `Date.now()`), and `SLOWEST` lists the ten slowest tests with their own share of
+  it. `selfTestKeepAwake(true)` asks for a screen wake lock at the tap on ▶ Execute (before anything waits: a phone allows
+  it only then), again when the app is back in front, and gives it back at the end. A test puts back every shared setting
+  it touches — the farm's `_farmCentralCfg` was left as a test's "hen only" and the next farm test began from it, and
+  only the app's own runner (what a phone uses; CI calls each test directly) showed it. **A run reads nothing from the
+  network on a signed-in device** where the app would: `backupLanguages()` takes only the languages the device holds while
+  `_selfTestRunning` (the backup test read all eleven from the cloud on Tony's iPhone: 11 minutes at test 286).
 
 ## 1. What the app is
 

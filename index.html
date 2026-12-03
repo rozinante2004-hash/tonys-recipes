@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.40 -->
+<!-- Tony's Recipes Collection v40.41 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3367,9 +3367,28 @@ function selfTestEscapesTake() { var e = _selfTestEscapes; _selfTestEscapes = []
 window.leaveApp = leaveApp; window.selfTestFenceUp = selfTestFenceUp; window.selfTestFenceDown = selfTestFenceDown;
 window.selfTestEscapesTake = selfTestEscapesTake; window.selfTestEscaped = selfTestEscaped;
 
+// v40.41 — the screen kept on while the Self Test runs (Tony's iPhone run, 3 Dec 2026: 13½ minutes, 11 of them with nothing
+// logged — an iPhone stops a web app while its screen is off). Asked for at the tap on ▶ Execute (a phone allows it only
+// straight after a tap), asked again when the app comes back in front (the phone lets it go when the app is hidden), given
+// back at the end. Its own lock: the import's (importAwakeHold) is something the tests themselves try out.
+var _selfTestWake = null;
+function selfTestKeepAwake(on) {
+  if (!on) { var w = _selfTestWake; _selfTestWake = null; if (w) { try { w.release(); } catch(e) {} } return null; }
+  if (_selfTestWake || !('wakeLock' in navigator) || navigator.webdriver) return null;
+  try {
+    return navigator.wakeLock.request('screen').then(function(l) {
+      if (!_selfTestRunning) { try { l.release(); } catch(e) {} return null; }
+      _selfTestWake = l;
+      l.addEventListener('release', function(){ if (_selfTestWake === l) _selfTestWake = null; });
+      return l;
+    }, function(){ return null; });
+  } catch(e) { return null; }
+}
+window.selfTestKeepAwake = selfTestKeepAwake;
 async function runSelfTests() {
   if(_selfTestRunning) return;
   _selfTestRunning = true;
+  selfTestKeepAwake(true);   // v40.41 — at the tap, before anything waits
   const btn = document.getElementById('selfTestRunBtn');
   btn.disabled = true; btn.textContent = '⏳ Running...';
   selfTestLockClose(true);                                    // v38.49
@@ -3380,14 +3399,29 @@ async function runSelfTests() {
   // Recorded so the report can say what was NOT run. A summary that counts only
   // what ran reads as a full pass when half the suite was deselected.
   _selfTestNotRun = SELF_TESTS.filter(t=>!selected.includes(t.id)).map(t=>t.id);
-  _selfTestStartedAt = new Date();
+  _selfTestStartedAt = new Date(); _selfTestEndedAt = null; _selfTestRunMs = 0;
 
   // Everything the suite puts aside — see _selfTestPark.
   var _parked = await _selfTestPark();
   selfTestFenceUp();   // v40.40 — nothing leaves the app, nothing waits for a tap
-  _selfTestPaused = { times: 0, ms: 0, retried: [] };
+  _selfTestPaused = { times: 0, ms: 0, retried: [], awayMs: 0 };
   var _hiddenSince = false;
-  var _onHide = function(){ if (document.hidden) _hiddenSince = true; };
+  // v40.41 — how long the app was out of view or the phone asleep, at ANY time (Tony's iPhone run, 3 Dec 2026: 13½ minutes,
+  // 11 of them with nothing to show for it, and the report could not say why). Seen two ways: the page saying it is hidden,
+  // and a heartbeat that stops while the phone has put the app to sleep without a word (a gap of 10 s or more).
+  // (performance.now(), not Date.now(): tests move Date.now() on purpose — one by ten minutes)
+  var _mono = function(){ return (window.performance && performance.now) ? performance.now() : Date.now(); };
+  var _awayFrom = document.hidden ? _mono() : 0, _beat = _mono(), _runT0 = _mono();
+  var _onHide = function(){
+    if (document.hidden) { _hiddenSince = true; if (!_awayFrom) _awayFrom = _mono(); }
+    else if (_awayFrom) { _selfTestPaused.awayMs += _mono() - _awayFrom; _awayFrom = 0; _beat = _mono(); }
+    if (!document.hidden) selfTestKeepAwake(true);   // the phone let the lock go while the app was hidden
+  };
+  var _beatTimer = setInterval(function(){
+    var n = _mono();
+    if (!_awayFrom && n - _beat > 10000) _selfTestPaused.awayMs += n - _beat - 1000;
+    _beat = n;
+  }, 1000);
   document.addEventListener('visibilitychange', _onHide);
   try {
 
@@ -3406,7 +3440,7 @@ async function runSelfTests() {
     // Scroll into view
     if(row) row.scrollIntoView({block:'nearest',behavior:'smooth'});
 
-    var _t0 = Date.now();
+    var _t0 = _mono(), _away0 = _selfTestPaused.awayMs;   // v40.41 — the monotonic clock (see _mono)
     // v36.67 — a dialog a test leaves open is closed at once and the test
     // fails for it, rather than sitting over the suite until some later test
     // happens to close it ("Unsaved changes" on Tony's phone for a minute).
@@ -3431,14 +3465,14 @@ async function runSelfTests() {
       }
       var _escaped = selfTestEscapesTake();   // v40.40
       if (_escaped.length) throw new Error('would have left the app or waited for a tap — ' + _escaped.slice(0, 3).join('; '));
-      _selfTestResults[t.id] = {pass:true, ms:Date.now()-_t0, group:t.group, name:t.name};
+      _selfTestResults[t.id] = {pass:true, ms:Math.round(_mono()-_t0), away:_selfTestPaused.awayMs-_away0, group:t.group, name:t.name};
       if(statusEl) statusEl.textContent = '✅';
       if(row) row.style.background = 'var(--ok-bg)';
       passed++;
     } catch(err) {
       try { _selfTestCloseDialogs(_selfTestOpenDialogs().filter(function(id){ return _openBefore.indexOf(id) === -1; })); } catch(e) {}
-      _selfTestResults[t.id] = {pass:false, error:err.message, stack:err.stack,
-                                ms:Date.now()-_t0, group:t.group, name:t.name};
+      _selfTestResults[t.id] = {pass:false, error:err.message, stack:err.stack, away:_selfTestPaused.awayMs-_away0,
+                                ms:Math.round(_mono()-_t0), group:t.group, name:t.name};
       if(statusEl) statusEl.textContent = '❌';
       if(detailBtn) detailBtn.style.display = 'inline-block';
       if(row) row.style.background = 'var(--bad-bg)';
@@ -3451,6 +3485,9 @@ async function runSelfTests() {
 
   } finally {
     document.removeEventListener('visibilitychange', _onHide);
+    clearInterval(_beatTimer); if (_awayFrom) _selfTestPaused.awayMs += _mono() - _awayFrom;   // v40.41
+    selfTestKeepAwake(false);
+    _selfTestEndedAt = new Date(); _selfTestRunMs = _mono() - _runT0;
     selfTestFenceDown();         // v40.40
     _selfTestUnpark(_parked);    // language, units, sync state, backup record, cloud
   }
@@ -3481,7 +3518,7 @@ async function selfTestOfferSend(failed) {
 window.selfTestOfferSend = selfTestOfferSend;
 
 var _selfTestNotRun = [];
-var _selfTestStartedAt = null;
+var _selfTestStartedAt = null, _selfTestEndedAt = null, _selfTestRunMs = 0;
 
 // The summary panel that appears once a run finishes, with the Copy button.
 function renderSelfTestSummary(passed, failed, total) {
@@ -3531,6 +3568,20 @@ function reportTime(t, upTo) {
 }
 function reportZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e) { return ''; } }
 window.reportTime = reportTime;
+// v40.41 — "4 min 12 s", "48 s"
+function selfTestSecs(ms) { var s = Math.round((ms || 0) / 1000); return s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s'; }
+function selfTestTookLine() {
+  if (!_selfTestStartedAt) return '';
+  var end = _selfTestEndedAt && _selfTestEndedAt >= _selfTestStartedAt ? _selfTestEndedAt : new Date(), all = _selfTestRunMs || (end - _selfTestStartedAt);
+  var away = (_selfTestPaused && _selfTestPaused.awayMs) || 0;
+  return selfTestSecs(all) + ' in all' + (away >= 1000 ? ' — ' + selfTestSecs(away) + ' of it with the app out of view or the phone asleep' : '');
+}
+// The n tests that took longest: { id, ms, away }
+function selfTestSlowest(n) {
+  return Object.keys(_selfTestResults).map(function(id){ var r = _selfTestResults[id]; return { id: id, ms: r.ms || 0, away: r.away || 0 }; })
+    .filter(function(r){ return r.ms >= 1000; }).sort(function(a, b){ return b.ms - a.ms; }).slice(0, n);
+}
+window.selfTestTookLine = selfTestTookLine; window.selfTestSlowest = selfTestSlowest;
 function selfTestReportText() {
   var L = [];
   var failing = [], passing = [];
@@ -3550,7 +3601,17 @@ function selfTestReportText() {
   if (_selfTestPaused.times || _selfTestPaused.retried.length)
     L.push('paused:        ' + _selfTestPaused.times + ' time' + (_selfTestPaused.times === 1 ? '' : 's') + ' while this tab was not in front ('
            + Math.round(_selfTestPaused.ms / 1000) + ' s)' + (_selfTestPaused.retried.length ? '; run again in front: ' + _selfTestPaused.retried.join(', ') : ''));
+  // v40.41 — how long it took, how much of it the app was out of view or the phone asleep, and the slowest tests: a slow run
+  // on a phone said nothing about where the time went (Tony, 3 Dec 2026: 13½ minutes)
+  var took = selfTestTookLine();
+  if (took) L.push('took:          ' + took);
   L.push('');
+  var slow = selfTestSlowest(10);
+  if (slow.length) {
+    L.push('SLOWEST (' + slow.length + ')');
+    slow.forEach(function(r){ L.push('  ' + (r.ms / 1000).toFixed(1).padStart(6) + ' s  ' + r.id + (r.away >= 1000 ? '  (' + selfTestSecs(r.away) + ' of it out of view or asleep)' : '')); });
+    L.push('');
+  }
 
   // ── Environment. Half of what I ask for after a bug report is here. ────────
   L.push('ENVIRONMENT');
@@ -12250,7 +12311,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.40';
+var APP_VERSION = 'v40.41';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16139,7 +16200,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.40</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.41</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16227,7 +16288,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.40</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.41</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -39287,7 +39348,7 @@ var HELP_SYSTEM_PROMPT = [
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
   "- Android: 📱 Save from the phone’s Share menu — installs the app, which then appears in the phone's Share menu",
-  "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise Browser) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
+  "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise 🧩 Browser extension) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
   "- Imports also read Facebook and TikTok links, screenshots (several at once), PDFs and recipe videos; a page with several recipes lets you pick which to keep",
   "- On an iPhone, if the phone puts the app away while a shared recipe is being read (and reloads the page), the app picks the shared link up again when you come back (within 20 minutes)",
   "",
@@ -39351,7 +39412,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Method steps in Hebrew recipes are right-aligned with step numbers on the right",
   "- Diet tags on recipes help the diet filters work correctly — use Auto-tag to set them",
   "- The Self Test (⚙️ → 🔧 Troubleshooting → 🧪 Self Test) is useful for diagnosing if something stops working",
-  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses). A full run takes about a minute and a half on a computer, longer on a phone.",
+  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. A full run takes about two minutes on a computer, longer on a phone; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
   "- The interface language: tap 🌐 next to ? — the app's words change; recipes stay as written. The app speaks English, Hebrew, Arabic, Russian, French, Spanish, German, Italian, Portuguese, Chinese, Japanese and Hungarian, and any language someone adds (🌐 → ➕ Add a language… — translated once, then everyone has it). On a new device whose own language the app speaks, it asks once, before the setup: that language or English (a Hungarian phone is asked Magyar or English) — so the setup, the kitchen rules and the welcome come in that language too",
   "- 🗑️ ASK AN ADMIN TO DELETE (v39.55): in a shared kitchen only its owner and admins delete recipes and collections. For everyone else every 🗑️ Delete — on a recipe, on a collection, on one recipe inside a collection, and Select → Delete — reads 🗑️ Ask an admin to delete: it asks first, then sends the kitchen's owner and admins your request (asking again about the same recipe sends nothing new), and says it was sent; nothing is deleted on your device. The owner and admins are told when the app opens (a tap opens the list), and find the requests in ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete (shown while there are some): each says what it is and who asked, with 🗑️ Delete it (one tap; a recipe can be brought back with ↩︎ Undo, a recipe taken out of a collection from the collection's 🕘 Version history) and Keep it; either clears the request. A request for a recipe that is already gone says so, with Clear. (v39.58) Gathering recipes into a collection is not deleting: anyone who may add and change recipes can make a collection or add recipes to one (Select → 📚 New collection / 📚 Add to collection), and the recipes gathered leave the list on their own as always — their content is in the collection — with no request and no refusal; ✂️ Split them up and ↩︎ Undo work for them the same way.",
   "- 🗑️ A RECIPE DELETED ON ONE DEVICE leaves the others too (v39.57): before v39.57 another phone or computer of the kitchen could keep showing a recipe the owner or an admin had deleted; if one still shows such an old recipe, delete it again there — or, signed in, ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… (it erases only that device's copy; the recipes come straight back from the cloud, without the deleted one)",
@@ -43218,7 +43279,10 @@ window.backupPayload = backupPayload; window.backupJson = backupJson;
 async function backupLanguages() {
   var docs = {};
   try {
-    if (window._fbDb && window._fbUser && navigator.onLine) {
+    // v40.41 — not during a Self Test run: there the languages this device holds go in, and nothing is read from the
+    // network. On Tony's signed-in iPhone the backup test read all eleven, one after another, from the cloud and the
+    // site — the run stood at test 286 for 11 minutes (3 Dec 2026). CI is never signed in, so it never saw it.
+    if (window._fbDb && window._fbUser && navigator.onLine && !window._selfTestRunning) {
       try { await i18nIndexFetch(true); } catch(e) {}
       var codes = i18nSupportedLangs().filter(function(c){ return c !== 'en'; });
       for (var i = 0; i < codes.length; i++) {
