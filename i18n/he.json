@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796245718170,
- "count": 3592,
+ "count": 3593,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3575,6 +3575,7 @@
   "🧪 Self Test": "🧪 בדיקה עצמית",
   "🧪 Test copy": "🧪 העתיקו לבדיקה",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 הבדיקה העצמית עדיין פועלת — אפשר לסגור אותה כשהיא תסתיים (עד 3 דקות).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 הבדיקה העצמית עדיין פועלת — ⏹ עצירה מסיימת אותה אחרי הבדיקה שרצה עכשיו.",
   "🧭 A quick look around": "🧭 סיור קצר",
   "🧭 Show me around": "🧭 קחו אותי לסיור",
   "🧭 Take the tour": "🧭 לסיור",

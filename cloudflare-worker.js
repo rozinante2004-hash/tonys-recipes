@@ -1,4 +1,12 @@
-// Tony's Recipes — Cloudflare Worker v111
+// Tony's Recipes — Cloudflare Worker v112
+// v112: A GEMINI MODEL GOOGLE HAS RETIRED IS NOT PICKED AGAIN (Tony, 3 Dec 2026, a YouTube short: "Gemini has no model
+//   "gemini-4-argon" for this key, and none could be found to use instead (This model models/gemini-4-argon is no longer
+//   available to new users. Please update your code to use models/gemini-4-carbon …)" — "Anything we can do to
+//   improve?"). Google's list of models still named the model it refuses to new users, the ranking put it first again,
+//   and one refusal ended the read. Now a refused model is remembered for a week (`gemini:refused`) and never picked
+//   (findGeminiModel, nextGeminiModel); the model Google names instead (geminiSuggested) is asked first; up to three
+//   refusals in a row are tried past; the model that answered is remembered (`gemini:model`), and a configured
+//   GEMINI_MODEL that Google refuses gives way to it.
 // v111: THE HOURLY USAGE CHECK TELLS A SLOW CLOUDFLARE FROM A BROKEN TOKEN (Tony, 1 Dec 2026, after a mail that read "The
 //   operation was aborted due to timeout — the token CF_ANALYTICS_TOKEN may have expired or lost its permission": "Go
 //   ahead with the three server changes"). (1) A timeout says "Cloudflare's figures did not arrive in time" and that
@@ -540,7 +548,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v111';
+const WORKER_VERSION = 'v112';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -4124,12 +4132,38 @@ async function videoDailyCap(env) {
 }
 function geminiModel(env) { return String(env.GEMINI_MODEL || GEMINI_MODEL_DEFAULT).replace(/[^a-zA-Z0-9._-]/g, ''); }
 // v45 — which model to use: the one remembered (found earlier), else the
-// configured/default name.
+// configured/default name. v112 — a configured name Google has refused gives way to the one remembered.
 async function geminiModelNow(env) {
-  if (!env.GEMINI_MODEL && env.BRING_KV) {
-    try { const m = await env.BRING_KV.get('gemini:model'); if (m) return m; } catch (e) {}
+  if (env.BRING_KV) {
+    try {
+      const m = await env.BRING_KV.get('gemini:model');
+      if (m && (!env.GEMINI_MODEL || (await geminiRefusedList(env)).includes(geminiModel(env)))) return m;
+    } catch (e) {}
   }
   return geminiModel(env);
+}
+// v112 — Tony, 3 Dec 2026, a YouTube short: "Gemini has no model "gemini-4-argon" for this key, and none could be found to
+// use instead (This model models/gemini-4-argon is no longer available to new users. Please update your code to use
+// models/gemini-4-carbon …)". The list of models still names a model it refuses to new users, and the ranking put it
+// first again. A refused model is remembered for a week and never picked; the one Google names instead is asked first.
+async function geminiRefusedList(env) {
+  if (!env.BRING_KV) return _geminiRefused.slice();
+  try { const l = JSON.parse(await env.BRING_KV.get('gemini:refused') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+}
+async function geminiRefuse(env, model) {
+  if (!model) return;
+  if (!_geminiRefused.includes(model)) _geminiRefused.push(model);
+  if (!env.BRING_KV) return;
+  try {
+    const l = await geminiRefusedList(env);
+    if (!l.includes(model)) { l.push(model); await env.BRING_KV.put('gemini:refused', JSON.stringify(l.slice(-20)), { expirationTtl: 7 * 86400 }); }
+  } catch (e) {}
+}
+let _geminiRefused = [];
+// "…Please update your code to use models/gemini-4-carbon for …" → 'gemini-4-carbon'
+function geminiSuggested(msg) {
+  const m = /\buse\s+(?:models\/)?(gemini-[a-z0-9._-]+)/i.exec(String(msg || ''));
+  return m ? m[1].replace(/[^a-zA-Z0-9._-]/g, '').replace(/[.-]+$/, '') : '';
 }
 // The newest general "flash" model this key may use to read video.
 function pickGeminiModel(list) {
@@ -4153,8 +4187,9 @@ function rankGeminiModels(list) {
   }
   return out;
 }
-// Ask Google which models this key may use; remember the pick for a day.
-async function findGeminiModel(env) {
+// Ask Google which models this key may use; remember the pick for a day. v112 — never one Google has refused, nor one
+// already tried for this video (`skip`).
+async function findGeminiModel(env, skip) {
   let all = [], page = '';
   for (let i = 0; i < 5; i++) {
     const r = await fetch(`${GEMINI_API}/v1beta/models?pageSize=200` + (page ? '&pageToken=' + encodeURIComponent(page) : ''),
@@ -4165,8 +4200,9 @@ async function findGeminiModel(env) {
     if (!d.nextPageToken) break;
     page = d.nextPageToken;
   }
-  const ranked = rankGeminiModels(all);
-  const m = ranked[0] || '';
+  const refused = await geminiRefusedList(env);
+  const ranked = rankGeminiModels(all.filter(x => !refused.includes(String(x && x.name).replace(/^models\//, ''))));
+  const m = ranked.filter(n => !(skip || []).includes(n))[0] || '';
   if (m && env.BRING_KV) {
     try { await env.BRING_KV.put('gemini:model', m, { expirationTtl: 86400 });
           await env.BRING_KV.put('gemini:models', JSON.stringify(ranked), { expirationTtl: 86400 }); } catch (e) {}
@@ -4182,7 +4218,8 @@ async function nextGeminiModel(env, tried) {
   if (env.BRING_KV) { try { ranked = JSON.parse(await env.BRING_KV.get('gemini:models') || 'null'); } catch (e) {} }
   if (!ranked || !ranked.length) ranked = _geminiRanked;
   if (!ranked || !ranked.length) { try { await findGeminiModel(env); ranked = _geminiRanked; } catch (e) {} }
-  return (ranked || []).find(m => !tried.includes(m)) || '';
+  const refused = await geminiRefusedList(env);   // v112
+  return (ranked || []).find(m => !tried.includes(m) && !refused.includes(m)) || '';
 }
 function geminiBusy(status, msg) {
   return status === 503 || status === 500 || status === 429
@@ -4200,8 +4237,9 @@ function geminiFault(status, msg, model) {
 // VIDEO_RECIPE_PROMPT. Nothing the caller sends reaches Gemini but the video.
 async function geminiRecipe(env, fileData, extra) {
   let model = await geminiModelNow(env);
+  const first = model;
   const tried = [];
-  let lost = false;
+  let lost = 0;
   for (let ask = 0; ask < 4; ask++) {
     tried.push(model);
     let r, data = null;
@@ -4224,14 +4262,17 @@ async function geminiRecipe(env, fileData, extra) {
       const text = ((cand && cand.content && cand.content.parts) || []).map(p => p && p.text || '').join('').trim();
       if (!text) return jsonResp({ error: 'The video could not be read' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '.' }, 502);
       const none = /^NO RECIPE\.?$/i.test(text);
+      if (model !== first && env.BRING_KV) { try { await env.BRING_KV.put('gemini:model', model, { expirationTtl: 86400 }); } catch (e) {} }   // v112
       return jsonResp(Object.assign({ text: none ? '' : text.slice(0, 20000), noRecipe: none, via: 'gemini', model }, extra || {}));
     }
     const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
-    // v45 — that model is gone (or not for this key): find one, try again.
-    if (r.status === 404 && !lost) {
-      lost = true;
-      let found = '';
-      try { found = await findGeminiModel(env); } catch (e) {}
+    // v45 — that model is gone (or not for this key): find one, try again. v112 — the one Google names instead first;
+    // the refused one is not picked again (for a week); up to three in a row.
+    if (r.status === 404 && lost < 3) {
+      lost++;
+      await geminiRefuse(env, model);
+      let found = geminiSuggested(msg);
+      if (!found || tried.includes(found)) { found = ''; try { found = await findGeminiModel(env, tried); } catch (e) {} }
       if (found && !tried.includes(found)) { model = found; continue; }
       return geminiFault(r.status, msg, model);
     }
@@ -4950,4 +4991,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v111 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v112 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

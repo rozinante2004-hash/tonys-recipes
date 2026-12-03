@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796245718170,
- "count": 3166,
+ "count": 3167,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3149,6 +3149,7 @@
   "🧪 Self Test": "🧪 اختبار ذاتي",
   "🧪 Test copy": "🧪 نسخة تجريبية",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 الاختبار الذاتي لا يزال قيد التشغيل — يمكن إغلاقه عند انتهائه (حتى 3 دقائق).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 الاختبار الذاتي لا يزال قيد التشغيل — ⏹ إيقاف يُنهيه بعد الاختبار الجاري الآن.",
   "🧭 A quick look around": "🧭 جولة سريعة",
   "🧭 Show me around": "🧭 خذني في جولة",
   "🧭 Take the tour": "🧭 ابدأ الجولة",

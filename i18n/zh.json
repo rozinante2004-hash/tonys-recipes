@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796245718170,
- "count": 3168,
+ "count": 3169,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3151,6 +3151,7 @@
   "🧪 Self Test": "🧪 自检",
   "🧪 Test copy": "🧪 测试副本",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 自我测试仍在运行中 — 完成后即可关闭（最长需要 3 分钟）。",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 自我测试仍在运行中 — ⏹ 停止会在当前测试完成后结束它。",
   "🧭 A quick look around": "🧭 简单逛一逛",
   "🧭 Show me around": "🧭 带你逛逛",
   "🧭 Take the tour": "🧭 开始导览",

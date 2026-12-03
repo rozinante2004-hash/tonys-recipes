@@ -1122,7 +1122,10 @@
   }
 
   var CSS = '#manageOverlay{position:fixed;inset:0;z-index:1250;background:var(--cream);color:var(--ink);overflow:auto;font-family:"DM Sans","Heebo",sans-serif;}'
-    + '#manageOverlay .mg-wrap{max-width:1280px;margin:0 auto;padding:16px;padding-top:calc(12px + var(--top-safe, env(safe-area-inset-top)));'
+    // v40.43 — the whole width of the screen (Tony, 3 Dec 2026, on a 1920-px screen: "Please expand the viewable area of
+    // the table to use the entire screen. I see no point in reducing the visibility while there is screen area to be
+    // utilized." — it was held to 1280 px, and the table scrolled sideways between two empty margins).
+    + '#manageOverlay .mg-wrap{max-width:none;margin:0;padding:16px;padding-top:calc(12px + var(--top-safe, env(safe-area-inset-top)));'
     + 'padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));}'
     // v37.68 — the Close button was under the iPhone's clock and battery: below them, and it stays in reach when scrolling.
     + '#manageOverlay .mg-bar0{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:5;padding-top:var(--top-safe, env(safe-area-inset-top));margin-top:calc(-1 * var(--top-safe, env(safe-area-inset-top)));background:var(--cream);}'
@@ -1179,7 +1182,12 @@
     + '.mg-sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;}'
     + '.mg-xall{min-height:32px;padding:4px 12px;font-size:13px;}'
     + '.mg-table.mg-hh td{padding:7px 8px;vertical-align:middle;}.mg-table.mg-hh .mg-sort{padding:9px 8px;}'
+    // v40.43 — on a computer, a household's name, its owner's address and who it is linked with share the width the
+    // other columns leave, and are cut short only when that is not enough (on Tony's 1920-px screen they were cut at
+    // 200 px beside a third of the screen left empty). On a phone the widths are set below.
     + '.mg-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.mg-1l.mg-wide{max-width:200px;}'
+    + '@media (min-width:701px){.mg-table.mg-hh td.mg-kname,.mg-table.mg-hh td.mg-kowner,.mg-table.mg-hh td[data-col="links"]{max-width:0;width:22%;}'
+    +   '.mg-table.mg-hh .mg-1l.mg-wide{max-width:none;}}'
     + '.mg-ncell{display:flex;align-items:baseline;min-width:0;}.mg-ncell .mg-1l{flex:1 1 auto;min-width:0;}.mg-mark{flex:none;margin-inline-end:4px;}'
     + '.mg-chev{flex:none;width:28px;height:28px;margin:-6px 0 -6px -6px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);font-size:12px;cursor:pointer;line-height:28px;text-align:center;}'
     + '.mg-chev:hover,.mg-chev:focus-visible{background:var(--border);color:var(--ink);}'
@@ -1191,7 +1199,8 @@
     + '.mg-row.mg-x{background:var(--note-bg);}.mg-row.mg-x td{border-bottom-color:transparent;}'
     + '.mg-more{cursor:pointer;}.mg-more>td{background:var(--note-bg);padding:4px 12px 12px 30px !important;}'
     + '.mg-xtop{margin-bottom:4px;}.mg-xtop .mg-name{word-break:break-word;}'
-    + '.mg-xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 18px;margin-top:6px;}'
+    // v40.43 — 300 px a column (240 before): an owner's address fits on one line beside its label
+    + '.mg-xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 18px;margin-top:6px;}'
     + '.mg-xi{display:flex;gap:10px;align-items:baseline;min-width:0;}.mg-xl{flex:0 0 104px;color:var(--muted);font-size:12px;}'
     + '.mg-xv{flex:1;min-width:0;overflow-wrap:anywhere;}.mg-xv .mg-email{word-break:normal;}.mg-xbar .mg-bar{max-width:160px;min-width:60px;}'
     + '.mg-xfoot{margin-top:8px;}.mg-xfoot .mg-btn{min-height:30px;padding:4px 12px;font-size:13px;}'

@@ -57,6 +57,16 @@
   test that counts redraws counts only its own: `perf_search_debounce` holds `scheduleThumbRerender` (a card's small
   picture landing redraws the list 120 ms later — on Tony's own recipes with photos, "redrawn 2 times, not once") and names
   where any other redraw came from (the first stack frame outside self-tests.js).
+- **No test holds a run for ever, and a run can be stopped (v40.43).** Tony's computer stood still at test 251 with no
+  way out ("Without any way to close it or recover ... Had to reload the page"): `legal_corrections` saves through the
+  translation editor, whose Save reads the newest shared translation (`i18nEdFresh` → `i18nReadCloud`), and on the
+  family copy, signed in, that read went to the real cloud and never came back. `i18nReadCloud` reads nothing through
+  the run's guarded connection (`_fbDb.__selfTestGuard`); a test's own database still answers. Both runners give each test
+  `selfTestWithin(fn, SELF_TEST_LIMIT_MS = 60000, opts)`: not finished in a minute of the app in front (`activeMs`, and
+  `justWoke` so a sleep is counted first) → it fails ("did not finish in 60 s — the run went on without it …; reload the
+  app after this run") and the run goes on. During a run Cancel is **⏹ Stop** (`selfTestLockClose`, `selfTestCancelOrStop`,
+  `selfTestStop`): the test running is given 3 s more (`_selfTestDeadline`), the rest are "not run", everything is put
+  back as after any run, and the report says "stopped: with ⏹ Stop, before test N"; the ✕ still waits for the end.
 
 ## 1. What the app is
 
@@ -317,7 +327,13 @@ hidden / refuses / silent / privacy text.
     buttons (`.mg-cp`, `data-copy`) — `mknManage.copyText(el)` copies, "✅ Copied!" in its place for 1.8 s (kept through
     a redraw: `S.copied`); no clipboard → the text is selected and a notice says so — the button with that `data-copy`
     on the screen NOW (v40.04: the window may have been drawn again while the clipboard was asked). The closed line's owner still
-    opens the line. **The sort is kept** in `localStorage['mkn_manage_sort']`
+    opens the line. **v40.43 — the whole width of the screen** (Tony, on a 1920-px screen: "Please expand the viewable
+    area of the table to use the entire screen. I see no point in reducing the visibility while there is screen area to
+    be utilized."): `.mg-wrap` has no `max-width` (it was 1280 px, centred); on a computer (`min-width:701px`) the
+    Household, Owner and Linked with cells are `max-width:0;width:22%` with their `.mg-1l.mg-wide` uncapped, so they
+    share what the other columns leave and are cut short only when that is not enough — no sideways scrolling from 1024
+    to 1860 px (the 200-px cap stays for a phone's own layout); an opened line's grid is `minmax(min(100%,300px),1fr)`
+    (240 before: an address broke onto two lines beside its label). **The sort is kept** in `localStorage['mkn_manage_sort']`
     ('month:-1'; `sortKeep()` in `sortBy`/`sortTo`, `sortSaved()` read as manage.js loads; only keys in `SORT_KEYS`);
     a Self Test run keeps it (`_selfTestPark`/`_selfTestUnpark` → `mknManage._sortBack()`). **On a phone (≤700 px)**
     the table stays a table (`table-layout:fixed`): Household and Owner always, plus `PHONE_COLS[S.sort]` — month:
@@ -441,7 +457,11 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
   own allowance takes the source copy's); **v73** the owner protections above (`needGoogle`,
   `ownerTwoStepOn`, `OWNER_DESTRUCTIVE`, `ownerWatch`, `ownerAlert`; health `alerts`).
 - Import helpers added in this era: `video-recipe` (a YouTube video read by Gemini; model found, not
-  assumed; busy → next model), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
+  assumed; busy → next model; v112 — a model Google refuses (404, e.g. "no longer available to new users. Please
+  update your code to use models/gemini-4-carbon") is remembered as refused for a week (`gemini:refused`) and never
+  picked again, though Google's list still names it; the model the refusal names (`geminiSuggested`) is asked next;
+  up to three refusals in a row; the model that answered is remembered (`gemini:model`), and a configured
+  GEMINI_MODEL Google refuses gives way to it), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
   deleted afterwards), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
   post's whole caption from the page's own data — `probeBestText`; oEmbed and embeds as fallbacks),
   `bring-recipe-page` + `GET /bring-recipe/<code>`.

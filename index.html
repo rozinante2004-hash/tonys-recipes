@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.42 -->
+<!-- Tony's Recipes Collection v40.43 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3291,14 +3291,64 @@ function selfTestShowProgress(i, n, paused) {
     ? '⏸ Paused at ' + (i + 1) + '/' + n + ' — the browser holds back a tab that is not in front. It carries on when this tab is in front again.'
     : 'Running ' + (i + 1) + '/' + n + '…') + '</span>';
 }
-function selfTestLockClose(on) {
-  ['selfTestCancelBtn', 'selfTestCloseX'].forEach(function(id) {
-    var b = document.getElementById(id); if (!b) return;
-    b.disabled = !!on; b.style.opacity = on ? '0.4' : ''; b.style.cursor = on ? 'not-allowed' : '';
-    b.title = on ? 'It can be closed when the run is over' : '';
+// v40.43 — Tony, 3 Dec 2026, on his computer: "The self test on the desktop got stuck on test 251 ... Without any way to
+// close it or recover ... Had to reload the page." A run is still never closed half-way (v38.49: its tests put things back
+// at their ends), but nothing holds it for ever: a test that has not finished in SELF_TEST_LIMIT_MS of the app in front
+// fails and the run goes on (selfTestWithin), and during a run Cancel is ⏹ Stop — the run ends after the test that is
+// running (given 3 s more), everything put back as at the end of any run, the tests after it "not run". The ✕ still waits.
+var SELF_TEST_LIMIT_MS = 60000, _selfTestStopAsked = false, _selfTestDeadline = null, _selfTestStoppedAt = -1;
+// fn: the test (a function returning a promise); ms: its time limit; opts.activeMs(): how long it has run with the app in
+// front (time out of view or asleep does not count); opts.justWoke(): the app has only just come back (let the heartbeat
+// count the sleep first); opts.onArm(f): f(wait) ends it `wait` ms from now — ⏹ Stop.
+function selfTestWithin(fn, ms, opts) {
+  opts = opts || {};
+  return new Promise(function(resolve, reject) {
+    var done = false, timer = null, stopping = false, p;
+    var finish = function(cb, v) { if (done) return; done = true; clearTimeout(timer); cb(v); };
+    var arm = function(wait) {
+      clearTimeout(timer);
+      timer = setTimeout(function() {
+        if (!stopping && opts.justWoke && opts.justWoke()) { arm(1500); return; }
+        var active = opts.activeMs ? opts.activeMs() : ms;
+        if (!stopping && active < ms) { arm(ms - active); return; }
+        finish(reject, new Error(stopping ? 'stopped (⏹ Stop) before it finished'
+          : 'did not finish in ' + Math.round(ms / 1000) + ' s — the run went on without it (it may have been waiting for the network); reload the app after this run'));
+      }, Math.max(0, wait));
+    };
+    if (opts.onArm) opts.onArm(function(wait) { stopping = true; arm(wait); });
+    arm(ms);
+    try { p = typeof fn === 'function' ? fn() : fn; } catch(e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(function(v) { finish(resolve, v); }, function(e) { finish(reject, e); });
   });
 }
+function selfTestStop() {
+  if (!_selfTestRunning || _selfTestStopAsked) return false;
+  _selfTestStopAsked = true;
+  if (_selfTestDeadline) _selfTestDeadline(3000);
+  var c = document.getElementById('selfTestCancelBtn');
+  if (c) { c.disabled = true; c.textContent = '⏹ Stopping…'; }
+  return true;
+}
+function selfTestCancelOrStop() {
+  if (_selfTestRunning) return selfTestStop();
+  closeM('selfTestOverlay');
+  return true;
+}
+function selfTestLockClose(on) {
+  var x = document.getElementById('selfTestCloseX');
+  if (x) {
+    x.disabled = !!on; x.style.opacity = on ? '0.4' : ''; x.style.cursor = on ? 'not-allowed' : '';
+    x.title = on ? 'It can be closed when the run is over — or press ⏹ Stop' : '';
+  }
+  var c = document.getElementById('selfTestCancelBtn');   // v40.43 — ⏹ Stop while it runs
+  if (c) {
+    c.disabled = false; c.style.opacity = ''; c.style.cursor = '';
+    c.textContent = on ? '⏹ Stop' : 'Cancel';
+    c.title = on ? 'Ends the run after the test that is running; everything it changed is put back' : '';
+  }
+}
 window.selfTestGrinderHtml = selfTestGrinderHtml; window.selfTestShowProgress = selfTestShowProgress; window.selfTestLockClose = selfTestLockClose;
+window.selfTestWithin = selfTestWithin; window.selfTestStop = selfTestStop; window.selfTestCancelOrStop = selfTestCancelOrStop;
 // ─── v40.40 — A SELF TEST NEVER LEAVES THE APP, AND NEVER WAITS FOR A TAP ─────────────────────────────────────────
 // Tony, 3 Dec 2026, the Self Test in the installed app on his iPhone: "During the self test it got stuck on the following
 // screens and wouldn't progress until I close the manually" — the app's own "Ready to send" window over the suite, then
@@ -3416,6 +3466,7 @@ async function runSelfTests() {
   // Recorded so the report can say what was NOT run. A summary that counts only
   // what ran reads as a full pass when half the suite was deselected.
   _selfTestNotRun = SELF_TESTS.filter(t=>!selected.includes(t.id)).map(t=>t.id);
+  _selfTestStopAsked = false; _selfTestStoppedAt = -1; _selfTestDeadline = null;   // v40.43
   _selfTestStartedAt = new Date(); _selfTestEndedAt = null; _selfTestRunMs = 0;
 
   // Everything the suite puts aside — see _selfTestPark.
@@ -3442,8 +3493,19 @@ async function runSelfTests() {
   document.addEventListener('visibilitychange', _onHide);
   try {
 
+  // v40.43 — each test within its time limit, counting only the time the app is in front (see selfTestWithin)
+  var _within = function(t0, away0) {
+    return { activeMs: function(){ return (_mono() - t0) - (_selfTestPaused.awayMs - away0) - (_awayFrom ? _mono() - _awayFrom : 0); },
+             justWoke: function(){ return _mono() - _beat > 5000; },
+             onArm: function(f){ _selfTestDeadline = f; } };
+  };
   for(let i=0; i<toRun.length; i++) {
     const t = toRun[i];
+    if (_selfTestStopAsked) {                 // v40.43 — ⏹ Stop: the tests after it are not run
+      _selfTestStoppedAt = i;
+      toRun.slice(i).forEach(function(t2){ _selfTestNotRun.push(t2.id); var s2 = document.getElementById('ststat_'+t2.id); if (s2) s2.textContent = '—'; });
+      break;
+    }
     await selfTestWaitVisible(i, toRun.length);
     _hiddenSince = false;
     const statusEl  = document.getElementById('ststat_'+t.id);
@@ -3466,14 +3528,14 @@ async function runSelfTests() {
     try {
       // v38.02 — a test the browser held back (its tab went behind another) and that
       // failed is run once more, in front: animals do not walk in a tab nobody sees.
-      try { await t.test(); }
+      try { await selfTestWithin(function(){ return t.test(); }, SELF_TEST_LIMIT_MS, _within(_t0, _away0)); }
       catch (e0) {
-        if (!_hiddenSince && !document.hidden) throw e0;
+        if ((!_hiddenSince && !document.hidden) || _selfTestStopAsked) throw e0;
         try { _selfTestCloseDialogs(_selfTestOpenDialogs().filter(function(id){ return _openBefore.indexOf(id) === -1; })); } catch(e) {}
         await selfTestWaitVisible(i, toRun.length);
         _selfTestPaused.retried.push(t.id);
         _hiddenSince = false;
-        await t.test();
+        await selfTestWithin(function(){ return t.test(); }, SELF_TEST_LIMIT_MS, _within(_mono(), _selfTestPaused.awayMs));
       }
       var _stranded = _selfTestOpenDialogs().filter(function(id){ return _openBefore.indexOf(id) === -1; });
       if (_stranded.length) {
@@ -3496,6 +3558,7 @@ async function runSelfTests() {
       failed++;
     }
 
+    _selfTestDeadline = null;   // v40.43
     // v40.40 — one frame between tests (to draw the row's ✅), not a fixed 120 ms: 530 tests waited over a minute in all
     await new Promise(function(r){ (window.requestAnimationFrame || setTimeout)(function(){ r(); }, 16); });
   }
@@ -3513,8 +3576,8 @@ async function runSelfTests() {
   selfTestLockClose(false);                                   // v38.49
   btn.disabled = false;
   btn.textContent = '▶ Run Again';
-  document.getElementById('selfTestProgress').textContent =
-    `✅ ${passed} passed  ❌ ${failed} failed  (${toRun.length} total)`;
+  document.getElementById('selfTestProgress').textContent = (_selfTestStoppedAt > -1 ? '⏹ Stopped at ' + (_selfTestStoppedAt + 1) + '/' + toRun.length + ' — ' : '')
+    + `✅ ${passed} passed  ❌ ${failed} failed  (${toRun.length} total)`;   // v40.43 — and where ⏹ Stop ended it
   renderSelfTestSummary(passed, failed, toRun.length);
   // v37.75 — Tony: "At the end of the Self test, it should also send its
   // findings to Admin, if something goes wrong." One tap, after asking: the
@@ -3622,6 +3685,7 @@ function selfTestReportText() {
   // on a phone said nothing about where the time went (Tony, 3 Dec 2026: 13½ minutes)
   var took = selfTestTookLine();
   if (took) L.push('took:          ' + took);
+  if (_selfTestStoppedAt > -1) L.push('stopped:       with ⏹ Stop, before test ' + (_selfTestStoppedAt + 1) + ' — the tests after it were not run');   // v40.43
   L.push('');
   var slow = selfTestSlowest(10);
   if (slow.length) {
@@ -3719,6 +3783,7 @@ var SELF_TEST_FIXES = {
   // v40.40 — the tests that each checked one part merged into these two
   app_parts_present: { fix:'A part of the app is missing: the message names each one. Several at once usually means the page did not load all of its script (a syntax error, or a file that did not arrive) — reload, and look at the browser console.', autofix: null },
   main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
+  selftest_time_limit_and_stop: { fix:'No test may hold the Self Test for ever (Tony’s computer, 3 Dec 2026, test 251): runSelfTests and the CI runner run each test through selfTestWithin (SELF_TEST_LIMIT_MS); Cancel calls selfTestCancelOrStop (⏹ Stop) while a run goes on; i18nReadCloud reads nothing through the run’s guarded connection (__selfTestGuard).', autofix: null },
   selftest_sets_linked_kitchens_aside: { fix:'A Self Test run must set the kitchens this one is linked to aside (Tony’s iPhone, 3 Dec 2026): _selfTestPark empties _household.links and _linkCache and calls linkLiveStop; _selfTestUnpark puts them back before _selfTestSignInBack.', autofix: null },
   selftest_never_leaves_the_app: { fix:'A Self Test run must never leave the app or wait for a tap (Tony’s iPhone, 3 Dec 2026): see selfTestFenceUp, leaveApp and waIsPhone/shareMenuHere.', autofix: null },
   ui_dropdown_reopen: { fix:'toggleDrop() must register its outside-click listener through _armDropOutside() and closeDrop() must call _disarmDropOutside(). Otherwise the listener a menu item leaves behind closes the menu again on the very next click of its trigger button.', autofix: null },
@@ -12335,7 +12400,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.42';
+var APP_VERSION = 'v40.43';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16224,7 +16289,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.42</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.43</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16312,7 +16377,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.42</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.43</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21465,6 +21530,10 @@ window.i18nCentralIsOwn = i18nCentralIsOwn; window.i18nRestValue = i18nRestValue
 window.i18nReadCentral = i18nReadCentral; window.i18nCentralIndex = i18nCentralIndex; window.i18nReadBest = i18nReadBest;
 async function i18nReadCloud(lang) {
   if (!window._fbDb || !window._fbUser) return null;
+  // v40.43 — not from the real cloud during a Self Test run (the run's guarded connection): on Tony's signed-in computer
+  // the translation editor's Save read the newest shared Arabic this way in test 251, and the read never came back — the
+  // run stood still until the page was reloaded. A test that puts its own database in place still reads from it.
+  if (window._fbDb.__selfTestGuard) return null;
   try {
     var snap = await cloudDoc(i18nDocId(lang)).get();
     if (!snap.exists) return null;
@@ -29521,7 +29590,7 @@ function closeM(id){
   // v38.49 — Tony: "stopping the self-test during execution could end up in unplanned consequences" — a run is never
   // closed half-way (its tests put things back at their ends); the ✕, Cancel, Escape and a tap beside it wait.
   if (id === 'selfTestOverlay' && _selfTestRunning) {
-    toast('\u{1F9EA} The Self Test is still running \u2014 it can be closed when it finishes (up to 3 minutes).', 5000);
+    toast('\u{1F9EA} The Self Test is still running \u2014 \u23F9 Stop ends it after the test that is running.', 5000);   // v40.43
     return;
   }
   // 1.6 — don't silently throw away a half-finished recipe. Offer to save it
@@ -39404,7 +39473,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== FOR THE APP'S OWNER ===",
   "- ⚙️ → 👑 App owner is shown only to the app's owner: 📊 Households, 🩺 Server allowances, 📲 Phone alerts (which alerts also ring on the phone in the Pushover app, each on or off, and a test — among them the recipe e-mails: Resend refusing or not answering, a quota at 70% or used up), ✉️ Invite testers, 💳 Payments, 🚀 Deployments (a link to every console the app runs on: My Kitchen Notes itself — its site, builds, Firebase project, database, accounts, domain and the mail to contact@ —; the test copy; GitHub's jobs, secrets and the testers' reports; the server and its database; Resend, which sends the recipe e-mails and the invitations; Pushover, the phone alerts; Anthropic; the photo sources; Google Cloud — YouTube and the Gmail API —; and the browser extension's stores), 🔑 Check the app's key, 🔐 Two-step sign-in for the owner, 🧑‍🍳 Preview the first-visit setup (every page of it, nothing recorded), 📧 Gmail Setup, 🛒 Bring!",
-  "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
+  "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
   "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests.",
   "- 📊 Households → 💬 Feedback and ⚠️ Errors (the owner's): tick several (or Select all shown), then 👀 Seen (n), ✅ Done (n) or 🗑 Delete selected (n) for all of them at once. 👀 Seen = read, off the ⚙️ red dot, still under 'Not done yet'; ✅ Done = also off that list (still under All). Deleting several asks once and sends one alert",
   "- ✉️ Invite testers: the tester invitation in English or עברית, with this copy's link; the wording can be changed (this device keeps it; 'The original words' brings it back). Paste the addresses; 📨 Send sends each person their own e-mail from the app's address (contact@…), by the app's own e-mail service — no Google window — and their replies come to that address; up to 40 a day; the owner's sign-in as his other tools need it (with Google, and the authenticator's code once that is on). a small 📧 Backup: send with Gmail below the buttons sends them from the owner's Gmail instead (Google asks for permission the first time, and may say it has not verified the app: Advanced, then continue). Also ✉️ Mail app, 💬 WhatsApp and 📋 Copy",
@@ -39436,7 +39505,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Method steps in Hebrew recipes are right-aligned with step numbers on the right",
   "- Diet tags on recipes help the diet filters work correctly — use Auto-tag to set them",
   "- The Self Test (⚙️ → 🔧 Troubleshooting → 🧪 Self Test) is useful for diagnosing if something stops working",
-  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. While it runs, the kitchens yours is linked to are set aside — their recipes are not shown and nothing is read from them — and they come back when it ends (v40.42). A full run takes about two minutes, on a phone too; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
+  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. While it runs, the kitchens yours is linked to are set aside — their recipes are not shown and nothing is read from them — and they come back when it ends (v40.42). A check that has not finished after a minute (with the app in front) fails and the run goes on, and while it runs Cancel is ⏹ Stop: it ends the run after the check that is running, everything put back, the rest not run (v40.43). A full run takes about two minutes, on a phone too; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
   "- The interface language: tap 🌐 next to ? — the app's words change; recipes stay as written. The app speaks English, Hebrew, Arabic, Russian, French, Spanish, German, Italian, Portuguese, Chinese, Japanese and Hungarian, and any language someone adds (🌐 → ➕ Add a language… — translated once, then everyone has it). On a new device whose own language the app speaks, it asks once, before the setup: that language or English (a Hungarian phone is asked Magyar or English) — so the setup, the kitchen rules and the welcome come in that language too",
   "- 🗑️ ASK AN ADMIN TO DELETE (v39.55): in a shared kitchen only its owner and admins delete recipes and collections. For everyone else every 🗑️ Delete — on a recipe, on a collection, on one recipe inside a collection, and Select → Delete — reads 🗑️ Ask an admin to delete: it asks first, then sends the kitchen's owner and admins your request (asking again about the same recipe sends nothing new), and says it was sent; nothing is deleted on your device. The owner and admins are told when the app opens (a tap opens the list), and find the requests in ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete (shown while there are some): each says what it is and who asked, with 🗑️ Delete it (one tap; a recipe can be brought back with ↩︎ Undo, a recipe taken out of a collection from the collection's 🕘 Version history) and Keep it; either clears the request. A request for a recipe that is already gone says so, with Clear. (v39.58) Gathering recipes into a collection is not deleting: anyone who may add and change recipes can make a collection or add recipes to one (Select → 📚 New collection / 📚 Add to collection), and the recipes gathered leave the list on their own as always — their content is in the collection — with no request and no refusal; ✂️ Split them up and ↩︎ Undo work for them the same way.",
   "- 🗑️ A RECIPE DELETED ON ONE DEVICE leaves the others too (v39.57): before v39.57 another phone or computer of the kitchen could keep showing a recipe the owner or an admin had deleted; if one still shows such an old recipe, delete it again there — or, signed in, ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… (it erases only that device's copy; the recipes come straight back from the cloud, without the deleted one)",
@@ -46948,7 +47017,7 @@ window.onHeaderScroll = onHeaderScroll;
       <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
         <button id="selfTestRunBtn" onclick="runSelfTests()" style="flex:1;min-width:150px;padding:11px;background:var(--terracotta-fill);color:white;border:none;border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:14px;font-weight:600;cursor:pointer;">▶ Execute Selected</button>
         <button id="selfTestCopyBtn" onclick="copySelfTestReport()" style="display:none;padding:11px 14px;border:1px solid var(--border);background:var(--card-bg);color:var(--ink);border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:13px;font-weight:600;cursor:pointer;" title="Copies versions, environment, every failure with its stack, recent JS errors and sync health — everything needed to diagnose without another round of questions.">📋 Copy report</button>
-        <button id="selfTestCancelBtn" onclick="closeM('selfTestOverlay')" style="padding:11px 16px;border:1px solid var(--border);background:var(--card-bg);border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:13px;cursor:pointer;">Cancel</button>
+        <button id="selfTestCancelBtn" onclick="selfTestCancelOrStop()" style="padding:11px 16px;border:1px solid var(--border);background:var(--card-bg);border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:13px;cursor:pointer;">Cancel</button>
       </div>
     </div>
   </div>

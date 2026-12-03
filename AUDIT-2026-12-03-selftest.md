@@ -160,3 +160,13 @@ are this sandbox's browser, not the phone's.
   v40.41's code; the knock-out check catches all three changed tests.
 - **The slowest on the phone** were tests that read the site's own files over the network: `legal_translated` (5.8 s,
   22 documents one after another) now asks for them all at once.
+
+## 8. A run that stood still on the computer (v40.43)
+
+Tony, the same evening, on his computer (the family copy, signed in): "The self test on the desktop got stuck on test 251
+... Without any way to close it or recover ... Had to reload the page." Test 251, `legal_corrections`, saves through the
+translation editor, whose Save first reads the newest shared translation from the cloud — on the family copy, signed in,
+that read went to the real cloud and never came back (reproduced here: still waiting after 90 s). It reads nothing from
+the real cloud in a run now; every test runs within 60 s of the app in front, or fails and the run goes on; and during a
+run Cancel is ⏹ Stop (the test running gets 3 s more, everything is put back, the rest are "not run"). Self Test
+`selftest_time_limit_and_stop`.

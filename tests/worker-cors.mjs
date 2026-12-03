@@ -660,6 +660,59 @@ console.log('\nGemini model found, not assumed (v45):');
   } finally { globalThis.fetch = realFetch; }
 }
 
+console.log('\nA model Google has retired is not picked again (v112):');
+{
+  // Tony, 3 Dec 2026, a YouTube short: "Gemini has no model "gemini-4-argon" for this key, and none could be found to use
+  // instead (This model models/gemini-4-argon is no longer available to new users. Please update your code to use
+  // models/gemini-4-carbon …)". The list still names argon, and it was picked again.
+  const kvStore = { 'gemini:model': 'gemini-4-argon' };
+  const kv = { get: async k => kvStore[k] || null, put: async (k, v) => { kvStore[k] = v; } };
+  const ek = { APP_SHARED_KEY: 'secret-k', GEMINI_API_KEY: 'g-key', BRING_KV: kv };
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  let listed = 0, suggest = true;
+  const RETIRED = new Set(['gemini-4-argon']);
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (/\/v1beta\/models\?/.test(u)) { listed++; return new Response(JSON.stringify({ models: [
+      { name: 'models/gemini-4-argon', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-4-carbon', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3.5-flash', supportedGenerationMethods: ['generateContent'] } ] }), { status: 200 }); }
+    const m = /models\/([^:]+):generateContent$/.exec(u);
+    if (m) { asked.push(m[1]);
+      if (RETIRED.has(m[1])) return new Response(JSON.stringify({ error: { code: 404, message: 'This model models/' + m[1] + ' is no longer available to new users.'
+        + (suggest ? ' Please update your code to use models/gemini-4-carbon for the latest features and improvements.' : '') } }), { status: 404 });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Cake\n6 eggs' }] } }] }), { status: 200 }); }
+    return new Response('{}', { status: 404 });
+  };
+  try {
+    let r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtube.com/shorts/ERK4NhO4Zug', appKey: 'secret-k' }), ek);
+    let b = await r.json();
+    expect('Tony\'s short: the model Google names instead is asked next, and reads the video',
+      r.status === 200 && b.model === 'gemini-4-carbon' && asked.join() === 'gemini-4-argon,gemini-4-carbon' && !listed, `got ${r.status} ${JSON.stringify(b)} asked ${asked} listed ${listed}`);
+    expect('…the retired one is remembered as refused, and the one that answered as the model',
+      JSON.parse(kvStore['gemini:refused'] || '[]').includes('gemini-4-argon') && kvStore['gemini:model'] === 'gemini-4-carbon', JSON.stringify(kvStore));
+    asked.length = 0;
+    await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
+    expect('…so the next video goes straight to it', asked.join() === 'gemini-4-carbon', asked.join());
+    // No name given: the list is asked, and the refused one is left out even though the list still names it.
+    asked.length = 0; suggest = false; kvStore['gemini:model'] = 'gemini-4-argon'; delete kvStore['gemini:refused'];
+    r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
+    b = await r.json();
+    expect('no name given: the list is asked, and the refused model is not picked from it',
+      r.status === 200 && asked[0] === 'gemini-4-argon' && asked.length === 2 && asked[1] !== 'gemini-4-argon' && listed === 1, `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    // A configured GEMINI_MODEL that Google refuses gives way to the one remembered.
+    asked.length = 0;
+    await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), Object.assign({}, ek, { GEMINI_MODEL: 'gemini-4-argon' }));
+    expect('a configured model Google has refused gives way to the one that answers', asked.length === 1 && asked[0] !== 'gemini-4-argon', asked.join());
+    // Every model refused: said plainly, after at most four asks.
+    asked.length = 0; ['gemini-4-carbon', 'gemini-3.5-flash', 'gemini-2.5-flash'].forEach(n => RETIRED.add(n));
+    r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), Object.assign({}, ek, { BRING_KV: { get: async () => null, put: async () => {} } }));
+    b = await r.json();
+    expect('every model refused: said as VIDEO_MODEL, at most four asks', r.status === 503 && /VIDEO_MODEL/.test(b.error) && asked.length <= 4, `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+  } finally { globalThis.fetch = realFetch; }
+}
+
 console.log('\nGoogle busy is not the end (v46):');
 {
   const kvStore = { 'gemini:model': 'gemini-3.5-flash', 'gemini:models': JSON.stringify(['gemini-3.5-flash', 'gemini-3.0-flash', 'gemini-3.5-flash-lite']) };

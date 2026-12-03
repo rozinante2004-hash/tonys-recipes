@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796245718170,
- "count": 2944,
+ "count": 2945,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2928,6 +2928,7 @@
   "🧪 Self Test": "🧪 Önteszt",
   "🧪 Test copy": "🧪 Teszt másolat",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 Az önteszt még fut — bezárható, amint végzett (legfeljebb 3 perc).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 Az önteszt még fut — a ⏹ Leállítás az éppen futó teszt után befejezi.",
   "🧭 A quick look around": "🧭 Gyors körbenézés",
   "🧭 Show me around": "🧭 Mutasd meg",
   "🧭 Take the tour": "🧭 Indítsd el a bemutatót",

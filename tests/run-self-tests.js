@@ -257,7 +257,9 @@ const NETWORK_DEPENDENT = id => /^net_/.test(id) || id === 'stor_firebase';
       const openBefore = openNow();
       if (fence) window.selfTestEscapesTake();
       try {
-        await t.test();
+        // v40.43 — within the app's own time limit (selfTestWithin): a test that never finishes fails, and the run goes on
+        if (typeof window.selfTestWithin === 'function') await window.selfTestWithin(() => t.test(), window.SELF_TEST_LIMIT_MS || 60000);
+        else await t.test();
         if (realOf() !== realBefore)
           throw new Error('changed a REAL recipe (not a fixture) and did not put it back exactly — '
             + 'on a signed-in device that change is written to the family cloud. Use a fixture id ≥ TEST_ID_MIN.');

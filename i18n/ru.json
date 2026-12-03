@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1796245718170,
- "count": 3464,
+ "count": 3465,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3447,6 +3447,7 @@
   "🧪 Self Test": "🧪 Самопроверка",
   "🧪 Test copy": "🧪 Тестовая копия",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 Самопроверка ещё выполняется — её можно закрыть после завершения (до 3 минут).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 Самопроверка ещё выполняется — ⏹ Стоп завершит её после текущего теста.",
   "🧭 A quick look around": "🧭 Краткая экскурсия",
   "🧭 Show me around": "🧭 Показать, как всё устроено",
   "🧭 Take the tour": "🧭 Пройти экскурсию",

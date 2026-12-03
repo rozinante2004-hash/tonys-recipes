@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796245718170,
- "count": 3469,
+ "count": 3470,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3452,6 +3452,7 @@
   "🧪 Self Test": "🧪 セルフテスト",
   "🧪 Test copy": "🧪 テスト用コピー",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 セルフテストはまだ実行中です — 終了後（最大3分）に閉じられます。",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 セルフテストはまだ実行中です — ⏹ 停止を押すと、実行中のテストの後で終了します。",
   "🧭 A quick look around": "🧭 ちょっと見てみる",
   "🧭 Show me around": "🧭 案内してもらう",
   "🧭 Take the tour": "🧭 ツアーを見る",

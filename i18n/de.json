@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1796245718170,
- "count": 3163,
+ "count": 3164,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3146,6 +3146,7 @@
   "🧪 Self Test": "🧪 Selbsttest",
   "🧪 Test copy": "🧪 Testkopie",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 Der Selbsttest läuft noch — er kann geschlossen werden, sobald er fertig ist (bis zu 3 Minuten).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 Der Selbsttest läuft noch — ⏹ Stopp beendet ihn nach dem Test, der gerade läuft.",
   "🧭 A quick look around": "🧭 Eine kurze Tour",
   "🧭 Show me around": "🧭 Zeig mir, wie's geht",
   "🧭 Take the tour": "🧭 Tour starten",

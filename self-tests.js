@@ -2286,6 +2286,20 @@ window.SELF_TESTS = [
         var tall=rows().filter(function(tr){ return tr.getBoundingClientRect().height>52; });
         if(tall.length) throw new Error('a household takes more than one line: '+Math.round(tall[0].getBoundingClientRect().height)+' px');
         if(/MKN-AAAA-2222|of \$2\.00|Reset password/.test(ov.querySelector('table.mg-hh tbody').textContent)) throw new Error('the closed lines show what belongs in an opened one');
+        // 1b. v40.43 — Tony, on a 1920-px screen: "Please expand the viewable area of the table to use the entire screen. I
+        // see no point in reducing the visibility while there is screen area to be utilized." (it was held to 1280 px, and
+        // the table scrolled sideways between two empty margins). Made 2000 px wide here, whatever this screen is.
+        var ovWas={ right:ov.style.right, width:ov.style.width };
+        try{
+          ov.style.right='auto'; ov.style.width='2000px';
+          var wideW=ov.querySelector('.mg-wrap').getBoundingClientRect().width, wideSc=ov.querySelector('.mg-scroll');
+          if(wideW<1990) throw new Error('on a 2000-px screen the window is '+Math.round(wideW)+' px wide');
+          if(wideSc.scrollWidth>wideSc.clientWidth+1) throw new Error('on a 2000-px screen the table still scrolls sideways');
+          if(!matchMedia('(max-width:700px)').matches){
+            var own=rowOf('Kitchen A').querySelector('td.mg-kowner .mg-1l');
+            if(own.scrollWidth>own.clientWidth+1) throw new Error('on a 2000-px screen the owner’s address is cut short ('+own.clientWidth+' of '+own.scrollWidth+' px)');
+          }
+        } finally { ov.style.right=ovWas.right; ov.style.width=ovWas.width; }
         // 2. A tap opens that line, and only it — every value, in full.
         rowOf('Kitchen A').click();
         var m=mores(), rA=rowOf('Kitchen A');
@@ -3529,7 +3543,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'selftest_window_while_running', group:'UI', name:'🧪 While the Self Test runs: Cancel and ✕ wait for the end, the window says how long and to keep it open, and a meat grinder turns out a sausage as it goes (v38.49)',
+  { id:'selftest_window_while_running', group:'UI', name:'🧪 While the Self Test runs: the ✕ waits for the end and Cancel is ⏹ Stop (v40.43), the window says how long and to keep it open, and a meat grinder turns out a sausage as it goes (v38.49)',
     test: async()=>{
       var ov=document.getElementById('selfTestOverlay'), toastWas=window.toast, said=[];
       var note=(document.getElementById('selfTestNote')||{}).textContent||'';
@@ -3543,7 +3557,11 @@ window.SELF_TESTS = [
       try{
         if(!real) selfTestLockClose(true);
         _selfTestRunning=true;
-        ['selfTestCancelBtn','selfTestCloseX'].forEach(function(id){ var b=document.getElementById(id); if(!b || !b.disabled) throw new Error(id+' can stop the run half-way'); });
+        var xb=document.getElementById('selfTestCloseX'), cb=document.getElementById('selfTestCancelBtn');
+        if(!xb || !xb.disabled) throw new Error('the ✕ can close the window half-way through a run');
+        // v40.43 — Cancel is ⏹ Stop during a run (Tony's run stood still at test 251 with no way to end it): it ends the run
+        // after the test that is running, with everything put back; it never closes the window half-way
+        if(!cb || cb.disabled || cb.textContent!=='⏹ Stop') throw new Error('during a run Cancel is not ⏹ Stop: '+(cb ? '"'+cb.textContent+'"'+(cb.disabled ? ' (off)' : '') : 'missing'));
         window.toast=function(m){ said.push(m); };
         ov.classList.add('open'); closeM('selfTestOverlay');
         if(!ov.classList.contains('open') || !/still running/.test(said.join(' '))) throw new Error('the window closed during a run, or said nothing');
@@ -20362,6 +20380,54 @@ window.SELF_TESTS = [
         if(p) try{ _selfTestUnpark(p); }catch(e){}
         window._household=hhWas; _linkCache=cacheWas; window.linkLiveStop=stopWas; window._fbDb=outerDb; _selfTestHeldWrites=heldWas;
       }
+    } },
+
+  { id:'selftest_time_limit_and_stop', group:'Core', name:'🧪 No test holds the Self Test for ever: one not finished in a minute (the app in front) fails and the run goes on; during a run Cancel is ⏹ Stop; a run reads no shared translation from the real cloud (v40.43)',
+    test: async()=>{
+      // Tony, 3 Dec 2026, on his computer: "The self test on the desktop got stuck on test 251 ... Without any way to close
+      // it or recover ... Had to reload the page." Test 251's Save in the translation editor read the newest shared Arabic
+      // from the real cloud (he is signed in; CI never is), and the read never came back.
+      var never=new Promise(function(){}), err=null;
+      try{ await selfTestWithin(function(){ return never; }, 60); }catch(e){ err=e; }
+      if(!err || !/did not finish in/.test(err.message)) throw new Error('a test that never finishes is waited for: '+(err && err.message));
+      if(await selfTestWithin(async function(){ return 'ok'; }, 1000)!=='ok') throw new Error('a test that finishes is not let through');
+      err=null; try{ await selfTestWithin(async function(){ throw new Error('its own'); }, 1000); }catch(e){ err=e; }
+      if(!err || err.message!=='its own') throw new Error('a test’s own failure is not passed on');
+      // the time the app was out of view or asleep does not count
+      var asked=0, t1=Date.now(); err=null;
+      try{ await selfTestWithin(function(){ return never; }, 60, { activeMs:function(){ return asked++ ? 60 : 10; } }); }catch(e){ err=e; }
+      if(!err || asked<2 || Date.now()-t1<100) throw new Error('the time out of view counted against the test ('+asked+' checks, '+(Date.now()-t1)+' ms)');
+      // ⏹ Stop: the test that is running is given a moment more, then it is let go
+      var stopNow=null, t2=Date.now(); err=null;
+      var pr=selfTestWithin(function(){ return never; }, 60000, { onArm:function(f){ stopNow=f; } });
+      setTimeout(function(){ stopNow(20); }, 20);
+      try{ await pr; }catch(e){ err=e; }
+      if(!err || !/stopped/.test(err.message) || Date.now()-t2>3000) throw new Error('⏹ Stop does not end a test that is still running: '+(err && err.message));
+      // The buttons: during a run the ✕ waits and Cancel is ⏹ Stop; after it, both as they were.
+      var x=document.getElementById('selfTestCloseX'), c=document.getElementById('selfTestCancelBtn'), was={ text:c.textContent, dis:c.disabled };
+      if((c.getAttribute('onclick')||'').indexOf('selfTestCancelOrStop')===-1) throw new Error('Cancel cannot stop a run');
+      try{
+        selfTestLockClose(true);
+        if(!x.disabled || c.disabled || c.textContent!=='⏹ Stop') throw new Error('during a run the ✕ '+(x.disabled ? 'waits' : 'closes')+' and Cancel reads "'+c.textContent+'"'+(c.disabled ? ' (off)' : ''));
+        selfTestLockClose(false);
+        if(x.disabled || c.textContent!=='Cancel') throw new Error('after a run the buttons are not back');
+      } finally {
+        selfTestLockClose(/Stop/.test(was.text));   // (the app's own run is going on around this test)
+        if(was.dis){ c.textContent=was.text; c.disabled=true; }
+      }
+      // A run reads no shared translation from the real cloud (its guarded connection); a test's own database still answers.
+      var gets=0, fake={}; fake.collection=function(){ return fake; }; fake.doc=function(){ return fake; };
+      fake.get=async function(){ gets++; return { exists:true, data:function(){ return { strings:{ a:'b' } }; } }; };
+      var realDb=window._fbDb, realUser=window._fbUser;
+      try{
+        window._fbUser={ uid:'stLimit' };
+        window._fbDb=_selfTestNoCloudWrites(fake);
+        var got=await i18nReadCloud('ar');
+        if(got!==null || gets) throw new Error('a run read the shared translations from the real cloud ('+gets+' read)');
+        window._fbDb=fake;
+        got=await i18nReadCloud('ar');
+        if(gets!==1 || !got || got.strings.a!=='b') throw new Error('a test’s own database is not read any more ('+gets+')');
+      } finally { window._fbDb=realDb; window._fbUser=realUser; }
     } },
 
   { id:'i18n_reordered_links_do_not_loop', group:'UI', name:'A translation that moves the links cannot freeze the app (v36.52)',

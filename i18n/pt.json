@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1796245718170,
- "count": 2931,
+ "count": 2932,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2915,6 +2915,7 @@
   "🧪 Self Test": "🧪 Autoteste",
   "🧪 Test copy": "🧪 Cópia de teste",
   "🧪 The Self Test is still running — it can be closed when it finishes (up to 3 minutes).": "🧪 O Autoteste ainda está a decorrer — pode ser fechado quando terminar (até 3 minutos).",
+  "🧪 The Self Test is still running — ⏹ Stop ends it after the test that is running.": "🧪 O Autoteste ainda está a decorrer — ⏹ Parar termina-o depois do teste que está a decorrer.",
   "🧭 A quick look around": "🧭 Uma vista rápida",
   "🧭 Show me around": "🧭 Mostra-me a app",
   "🧭 Take the tour": "🧭 Fazer o tour",
