@@ -1322,7 +1322,10 @@ Each item names the function or key to look for; `docs/history/2026-10.md` has t
   owner's GitHub account.
 - **A shared link survives the iPhone (v38.36):** `sharePendingSave` keeps the shared link (sessionStorage
   `mkn_share_pending`) until the import window closes (`closeM` of urlImportOverlay/freehandOverlay); a page
-  opened with nothing in its address picks it up again (`sharePendingResume`, once, within 20 minutes).
+  opened with nothing in its address picks it up again (`sharePendingResume`, once, within 20 minutes) — an
+  update's reload too — and **says so** (v40.49, Tony: "Is that the expected behavior?"): `importResumedNote` puts
+  "↻ Picking up where you left off — the app was reloaded before this import finished." above the window's result, until
+  the window closes or another import starts (`importResumedNoteClear` in `closeM` and `runUrlImport`).
   `maybeNudgeAboutLog` waits while an import window is open; the install hints hide while any window is open
   (`body:has(.modal-overlay.open)`). **One iPhone shortcut** for everyone (`iosShortcutUrl`, v38.37).
 - **The first read after signing in waits (v38.39):** `householdFirstRead` asks the household list again on

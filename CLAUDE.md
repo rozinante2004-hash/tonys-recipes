@@ -134,8 +134,8 @@ where.
   v40.46 + Worker v115 — a model that does not answer in 75 s is passed like a busy one (the whole read ≤ 150 s), and
   the app says Google took too long (`slow`; not asked again by itself).
   v40.47 — the video window and the reading of a video in the interface's language, every line (27 phrases, 11 languages).
-  **On Test, waiting for Tony's yes: v40.48** (4 Dec) — after an update the log's notice tells only of what happened since
-  this version was first opened here (`logVersionSince`). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  v40.48 — after an update the log's notice tells only of what happened since this version was first opened here
+  (`logVersionSince`); v40.49 — a shared link's import picked up after a reload says so (`importResumedNote`). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

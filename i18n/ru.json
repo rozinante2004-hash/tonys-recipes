@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1796337689502,
- "count": 3498,
+ "count": 3499,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2596,6 +2596,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} возвращено. Нажмите «Сохранить», чтобы закрепить изменения.",
   "↺ Reset": "↺ Сбросить",
   "↻ Again": "↻ Повторить",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ Продолжаем с того места, где остановились, — приложение перезагрузилось до окончания этого импорта.",
   "↻ Put the newest version there": "↻ Положить туда новейшую версию",
   "↻ Read everything again": "↻ Перечитать всё",
   "↻ Refresh": "↻ Обновить",

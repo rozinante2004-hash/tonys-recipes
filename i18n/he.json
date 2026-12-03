@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796337689502,
- "count": 3626,
+ "count": 3627,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2719,6 +2719,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} הוחזרו. הקישו על שמירה כדי לשמור אותם.",
   "↺ Reset": "↺ איפוס",
   "↻ Again": "↻ שוב",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ ממשיכים מהמקום שבו עצרתם — האפליקציה נטענה מחדש לפני שהייבוא הזה הסתיים.",
   "↻ Put the newest version there": "↻ שימו שם את הגרסה החדשה ביותר",
   "↻ Read everything again": "↻ קריאת הכול מחדש",
   "↻ Refresh": "↻ רענון",

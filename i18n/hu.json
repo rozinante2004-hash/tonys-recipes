@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796337689502,
- "count": 2978,
+ "count": 2979,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2123,6 +2123,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} visszaállítva. Nyomd meg a Mentést a megtartáshoz.",
   "↺ Reset": "↺ Visszaállítás",
   "↻ Again": "↻ Újra",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ Ott folytatjuk, ahol abbahagytad — az app újratöltődött, mielőtt ez az importálás befejeződött.",
   "↻ Put the newest version there": "↻ A legújabb verzió mentése oda",
   "↻ Read everything again": "↻ Minden újraolvasása",
   "↻ Refresh": "↻ Frissítés",

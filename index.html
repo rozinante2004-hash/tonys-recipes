@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.48 -->
+<!-- Tony's Recipes Collection v40.49 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2336,9 +2336,25 @@ function importWindowOpen() {
     var el = document.getElementById(id); return !!(el && el.classList.contains('open'));
   });
 }
+// v40.49 — Tony, 4 Dec 2026, after updating with a shared link's import window open: "the import window started retrieving
+// the recipe (and even more unexpectedly, succeeded this time). Is that the expected behavior?" It is (v38.36) — and now it
+// says so, at the top of the window, until the window is closed or another import is started.
+function importResumedNote() {
+  var res = ['urlImportResult', 'freehandResult'].map(function(id){ return document.getElementById(id); })
+    .filter(function(el){ var ov = el && el.closest('.modal-overlay'); return !!(ov && ov.classList.contains('open')); })[0];
+  if (!res) return false;
+  importResumedNoteClear();
+  var n = document.createElement('div');
+  n.id = 'importResumedNote'; n.setAttribute('role', 'status');
+  n.style.cssText = 'margin:10px 0;padding:9px 12px;border-radius:8px;background:var(--note-bg);border:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--ink);';
+  n.textContent = i18nPhrase('\u21bb Picking up where you left off \u2014 the app was reloaded before this import finished.');
+  res.parentNode.insertBefore(n, res);
+  return true;
+}
+function importResumedNoteClear() { var n = document.getElementById('importResumedNote'); if (n) n.remove(); }
 window.sharePendingRead = sharePendingRead; window.sharePendingSave = sharePendingSave;
 window.sharePendingClear = sharePendingClear; window.sharePendingResume = sharePendingResume;
-window.importWindowOpen = importWindowOpen;
+window.importWindowOpen = importWindowOpen; window.importResumedNote = importResumedNote; window.importResumedNoteClear = importResumedNoteClear;
 // What the log says about the page being put away while a recipe is read — the one
 // thing the report from Tony's phone could not tell.
 document.addEventListener('visibilitychange', function() {
@@ -2449,6 +2465,7 @@ function handleShareTarget() {
   // v37.34 — THE CASCADE: something shared is imported by the NEWEST app,
   // without asking. Tony: "Later" ran the old version, "Update" lost the import.
   newestAppThen(sharedHref, function() {
+    if (resumed) setTimeout(importResumedNote, 0);   // v40.49 — said, once its window is open
     // v37.24 — text the extension or the bookmark took from the page in front
     // of the person is what they saw: it wins over re-fetching the address (a
     // site may block our server, or need a login), and it is read at once.
@@ -12426,7 +12443,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.48';
+var APP_VERSION = 'v40.49';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16315,7 +16332,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.48</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.49</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16403,7 +16420,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.48</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.49</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20610,6 +20627,8 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v40.49 — a shared link's import picked up again after a reload (importResumedNote)
+  '\u21bb Picking up where you left off \u2014 the app was reloaded before this import finished.',
   // v40.47 — the "▶️ The recipe is in the video" window and the reading of a video, every line (Tony, 3 Dec 2026, in Hebrew:
   // one line translated, the rest English — drawn only when a video holds the recipe, so no harvest ever reached them)
   '\u25b6\ufe0f The recipe is in the video, not in its description.',
@@ -29676,6 +29695,7 @@ function closeM(id){
   // The harvest import queue advances here, because this is the one funnel every
   // importer closes through — whether it saved a recipe or the user gave up.
   if (id === 'urlImportOverlay' || id === 'freehandOverlay') {
+    if (typeof importResumedNoteClear === 'function') importResumedNoteClear();   // v40.49
     var saved = (typeof _waQueue === 'object') && _waQueue.imported;
     if (typeof _waQueue === 'object') _waQueue.imported = false;
     // v38.36 — the shared link's import is over, whichever way: not picked up again.
@@ -30703,6 +30723,7 @@ window.waFreehandFromFailedUrl = waFreehandFromFailedUrl;
 // v39.50 — the screen is asked to stay on at the tap that starts the import (a phone is likelier to agree then) and is
 // given back when the import ends, whichever way it ends.
 async function runUrlImport() {
+  if (typeof importResumedNoteClear === 'function') importResumedNoteClear();   // v40.49 — another import: no longer "picked up"
   importAwakeHold();
   try { return await runUrlImportSteps(); }
   finally { importAwakeRelease(); }

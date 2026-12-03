@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796337689502,
- "count": 3202,
+ "count": 3203,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2300,6 +2300,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} 已恢复。点击保存以保留。",
   "↺ Reset": "↺ 重置",
   "↻ Again": "↻ 重试",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ 从上次中断的地方继续 — 这次导入完成之前，应用重新加载了。",
   "↻ Put the newest version there": "↻ 把最新版本放到那里",
   "↻ Read everything again": "↻ 全部重新读取",
   "↻ Refresh": "↻ 刷新",

@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1796337689502,
- "count": 2965,
+ "count": 2966,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2113,6 +2113,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} recolocado{2}. Toque em Salvar para manter.",
   "↺ Reset": "↺ Repor",
   "↻ Again": "↻ De novo",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ Continuando de onde parou — a app foi recarregada antes de esta importação terminar.",
   "↻ Put the newest version there": "↻ Colocar lá a versão mais recente",
   "↻ Read everything again": "↻ Ler tudo de novo",
   "↻ Refresh": "↻ Atualizar",

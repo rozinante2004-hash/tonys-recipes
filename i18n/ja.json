@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796337689502,
- "count": 3503,
+ "count": 3504,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2601,6 +2601,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1}を復元しました。保存するには「保存」を押してください。",
   "↺ Reset": "↺ リセット",
   "↻ Again": "↻ 再試行",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ 中断したところから再開します — このインポートが終わる前にアプリが再読み込みされました。",
   "↻ Put the newest version there": "↻ そこに最新版を入れる",
   "↻ Read everything again": "↻ すべて読み込み直す",
   "↻ Refresh": "↻ 更新",

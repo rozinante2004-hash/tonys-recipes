@@ -962,7 +962,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'shared_link_survives_reload', group:'Import/Export', name:'📲 A shared link is kept until its import window closes: a reload picks it up again (once, within 20 minutes); the log pop-up and the install hint keep off the import (v38.36)',
+  { id:'shared_link_survives_reload', group:'Import/Export', name:'📲 A shared link is kept until its import window closes: a reload picks it up again (once, within 20 minutes), and says so (v40.49); the log pop-up and the install hint keep off the import (v38.36)',
     test: async()=>{
       var real={ run:window.runUrlImport, toast:window.toast, href:location.href, nudgeOn:window.logNudgeEnabled, logOn:window.logEnabled,
                  shown:window._logNudgeShownThisSession, ios:document.getElementById('pwaIosBanner').style.display };
@@ -990,6 +990,10 @@ window.SELF_TESTS = [
         if(document.getElementById('urlImportInput').value!=='https://www.instagram.com/reel/SELFTEST1/') throw new Error('a different link was imported: '+document.getElementById('urlImportInput').value);
         if(/[?&]url=/.test(location.href)) throw new Error('the link stays in the address bar');
         if(!sharePendingRead()) throw new Error('the link was let go while its window is still open');
+        // 2b. v40.49 — Tony: "the import window started retrieving the recipe … Is that the expected behavior?" It says so.
+        for(var j=0; j<20 && !document.getElementById('importResumedNote'); j++) await wait(25);
+        var rn=document.getElementById('importResumedNote');
+        if(!rn || !ov.contains(rn) || !/Picking up where you left off/.test(rn.textContent)) throw new Error('a picked-up import does not say so in its window');
         // 3. While the import window is open, the log pop-up waits.
         window.logNudgeEnabled=function(){ return true; }; window.logEnabled=function(){ return true; }; window._logNudgeShownThisSession=false;
         var before=document.getElementById('logNudge');   // one may be up already from the page's start (Tony's PC set-up)
@@ -1004,8 +1008,17 @@ window.SELF_TESTS = [
         closeM('urlImportOverlay');
         if(!document.querySelector('.modal-overlay.open') && getComputedStyle(ios).display==='none') throw new Error('the install hint stays hidden with no window open');
         if(sharePendingRead()) throw new Error('the link was kept after its window closed');
+        if(document.getElementById('importResumedNote')) throw new Error('"picking up where you left off" stays after the window closed');
         ran=0; handleShareTarget(); await wait(900);
         if(ran) throw new Error('a closed import came back');
+        // 6. v40.49 — a link shared afresh (not picked up again) says nothing of the kind.
+        history.replaceState(null, '', link); ran=0;
+        handleShareTarget();
+        for(var k=0; k<60 && !ran; k++) await wait(100);
+        await wait(50);
+        if(!ran) throw new Error('a fresh shared link was not imported');
+        if(document.getElementById('importResumedNote')) throw new Error('a fresh shared link says it was picked up again');
+        closeM('urlImportOverlay');
       } finally {
         window.runUrlImport=real.run; window.toast=real.toast; window.logNudgeEnabled=real.nudgeOn; window.logEnabled=real.logOn;
         window._logNudgeShownThisSession=real.shown; document.getElementById('pwaIosBanner').style.display=real.ios;

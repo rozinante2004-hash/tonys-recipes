@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1796337689502,
- "count": 3197,
+ "count": 3198,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2300,6 +2300,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} zurückgelegt. Zum Behalten Speichern drücken.",
   "↺ Reset": "↺ Zurücksetzen",
   "↻ Again": "↻ Nochmal",
+  "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ Es geht dort weiter, wo du aufgehört hast — die App wurde neu geladen, bevor dieser Import fertig war.",
   "↻ Put the newest version there": "↻ Die neueste Version dort ablegen",
   "↻ Read everything again": "↻ Alles neu lesen",
   "↻ Refresh": "↻ Aktualisieren",
