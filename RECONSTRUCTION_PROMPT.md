@@ -471,7 +471,10 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
   demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes", I18N_EXTRA, 11 languages; v115
   — no model is waited for more than 75 s (`GEMINI_CALL_MS`) nor the read more than 150 s (`GEMINI_TOTAL_MS`): one that
   does not answer is passed like a busy one, and when none answers `VIDEO_SLOW` (`slow`, not `busy` — the app does not ask
-  again), which v40.46 says as "Google took too long to watch the video — it is probably very busy right now"), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
+  again), which v40.46 says as "Google took too long to watch the video — it is probably very busy right now"; v40.47 —
+  the "▶️ The recipe is in the video" window (`showVideoRecipeFallback`) and every waiting line and reason in the
+  interface's language: its phrases in I18N_EXTRA, the reasons through `i18nPhrase`, and no sentence loose beside other
+  elements — the translator reads an element's words, so each sentence is an element of its own), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
   deleted afterwards), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
   post's whole caption from the page's own data — `probeBestText`; oEmbed and embeds as fallbacks),
   `bring-recipe-page` + `GET /bring-recipe/<code>`.

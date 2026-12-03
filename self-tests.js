@@ -854,6 +854,53 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'video_window_in_every_language', group:'UI', name:'🌐 The "▶️ The recipe is in the video" window and the reading of a video are in the interface’s language — every line, every button (v40.47)',
+    test: async()=>{
+      // Tony, 3 Dec 2026, in Hebrew: the Google line translated, the rest of the window English — "It will also be a good
+      // idea to check the translation of the buttons on the same window." Drawn only when a video holds the recipe, so no
+      // harvest reached its lines; two sentences sat loose beside the heading, where the translator does not look.
+      var prevLang=i18nLang(), prevDict=i18nCurrentDict(), res=document.getElementById('urlImportResult'), was=res ? res.innerHTML : '';
+      var realFetch=window.fetch, realWait=window.VIDEO_BUSY_WAIT_MS, spinWas=window.spinner, said=[];
+      var buttons=['\u{1F4CB} Paste what I copied','\u{1F4F7} Import screenshots','\u{1F3AC} Import the video','\u{1F516} Just bookmark it','\u{1F4D8} The Facebook bookmark'];
+      var dict={};
+      (window.I18N_EXTRA||[]).concat(buttons).forEach(function(k,i){ dict[k]='ע'+i+((k.match(/\{\d+\}/g)||[]).length ? ' '+(k.match(/\{\d+\}/g)||[]).join(' ') : ''); });
+      var english=function(box){
+        var left=[];
+        var walk=function(el){ el.childNodes.forEach(function(n){
+          if(n.nodeType===3){ var t=n.textContent.replace(/Send to My Kitchen Notes|Google|Facebook/g,'').trim(); if(/[A-Za-z]{3,}/.test(t)) left.push(n.textContent.trim()); }
+          else if(n.nodeType===1) walk(n); }); };
+        walk(box); return left;
+      };
+      try{
+        i18nInstall('he', dict);
+        ['youtube','facebook'].forEach(function(kind){
+          showVideoRecipeFallback('https://example.com/v', kind, '');
+          i18nApply(res);
+          var left=english(res);
+          if(left.length) throw new Error('the '+kind+' window still says in English: '+JSON.stringify(left.slice(0,4)));
+        });
+        // …and the reading of a video: the waiting lines and every reason
+        window.VIDEO_BUSY_WAIT_MS=10;
+        window.spinner=function(m){ said.push(String(m).replace(/<[^>]+>/g,' ')); return spinWas.apply(this, arguments); };
+        var cases=[ { status:503, body:{ error:'VIDEO_BUSY: x', busy:true } }, { status:504, body:{ error:'VIDEO_SLOW: x', slow:true } },
+                    { status:200, body:{ text:'', noRecipe:true } }, { status:502, body:{ error:'The video could not be read: HTTP 400' } } ];
+        for(var c=0;c<cases.length;c++){
+          var cs=cases[c]; said=[];
+          window.fetch=async function(){ return { status:cs.status, ok:cs.status===200, json:async function(){ return cs.body; } }; };
+          await youtubeRecipeFromVideo('https://youtu.be/x', res, null, '\u{1F4D8} The post’s words hold no recipe — now its video.');
+          var whyLeft=String(_videoAiWhy).replace(/The video could not be read: HTTP 400/,'').replace(/Google|Facebook/g,'');
+          if(/[A-Za-z]{3,}/.test(whyLeft)) throw new Error('a reason stays English: '+_videoAiWhy);
+          var spinLeft=said.filter(function(m){ return /[A-Za-z]{3,}/.test(m.replace(/Google|Facebook/g,'')); });
+          if(spinLeft.length) throw new Error('a waiting line stays English: '+JSON.stringify(spinLeft.slice(0,2)));
+        }
+      } finally {
+        window.fetch=realFetch; window.VIDEO_BUSY_WAIT_MS=realWait; window.spinner=spinWas;
+        try{ i18nRevertAll(); }catch(e){}
+        i18nInstall(prevLang, prevDict); try{ i18nApplyDirection(); }catch(e){}
+        if(res) res.innerHTML=was;
+      }
+    } },
+
   { id:'import_facebook_text_from_own_page', group:'Import/Export', name:'A Facebook post\'s text comes in: pasted in one tap, or sent by the 📘 bookmark (v37.17, v37.20)',
     test: async()=>{
       var real={ open:window.openFreehandModal, run:window.runFreehandImport, toast:window.toast, clip:navigator.clipboard && navigator.clipboard.readText, hash:location.hash, href:location.href };

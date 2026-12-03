@@ -122,7 +122,7 @@ where.
   (AUDIT-2026-12-03-selftest.md): 530 → 503 tests, about half the time, the knock-out check over all of it; v40.41 — the
   report says how long it took, how much asleep, and the slowest tests; the screen kept on during a run; two farm leaks;
   v40.42 — Tony's iPhone run of v40.41 (1 min 59 s, 502 of 503): a run sets the device's linked kitchens aside, and the
-  search test counts only its own redraws. **On Test, waiting for Tony's yes: v40.43–v40.46** (3 Dec; Workers v112–v115 are live — the Worker publishes from `test`) —
+  search test counts only its own redraws. **On Test, waiting for Tony's yes: v40.43–v40.47** (3 Dec; Workers v112–v115 are live — the Worker publishes from `test`) —
   📊 Households uses the whole width of the screen (it was held to 1280 px; Household, Owner and Linked with share what
   the other columns leave); no test holds the Self Test for ever (60 s, `selfTestWithin`) and Cancel is ⏹ Stop during a
   run (test 251 stood still on Tony's signed-in computer: a cloud read in the translation editor's Save); Worker v112 —
@@ -132,7 +132,8 @@ where.
   Pro), and the model kept for the next video stays the best (Google's Flash models were "experiencing high demand").
   v40.45 — Google's "high demand" is said to the user in Google's words (`videoHighDemand`), in all 11 languages.
   v40.46 + Worker v115 — a model that does not answer in 75 s is passed like a busy one (the whole read ≤ 150 s), and
-  the app says Google took too long (`slow`; not asked again by itself). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  the app says Google took too long (`slow`; not asked again by itself).
+  v40.47 — the video window and the reading of a video in the interface's language, every line (27 phrases, 11 languages). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -499,7 +500,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.43: 505 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.47: 506 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

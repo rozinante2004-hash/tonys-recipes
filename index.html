@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.46 -->
+<!-- Tony's Recipes Collection v40.47 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3783,6 +3783,7 @@ var SELF_TEST_FIXES = {
   // v40.40 — the tests that each checked one part merged into these two
   app_parts_present: { fix:'A part of the app is missing: the message names each one. Several at once usually means the page did not load all of its script (a syntax error, or a file that did not arrive) — reload, and look at the browser console.', autofix: null },
   main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
+  video_window_in_every_language: { fix:'The video window and the reading of a video must be in the interface’s language (Tony, 3 Dec 2026): every phrase in I18N_EXTRA and translated in all 11 languages; the reasons and waiting lines through i18nPhrase; no sentence loose beside other elements (wrap it in a span).', autofix: null },
   selftest_time_limit_and_stop: { fix:'No test may hold the Self Test for ever (Tony’s computer, 3 Dec 2026, test 251): runSelfTests and the CI runner run each test through selfTestWithin (SELF_TEST_LIMIT_MS); Cancel calls selfTestCancelOrStop (⏹ Stop) while a run goes on; i18nReadCloud reads nothing through the run’s guarded connection (__selfTestGuard).', autofix: null },
   selftest_sets_linked_kitchens_aside: { fix:'A Self Test run must set the kitchens this one is linked to aside (Tony’s iPhone, 3 Dec 2026): _selfTestPark empties _household.links and _linkCache and calls linkLiveStop; _selfTestUnpark puts them back before _selfTestSignInBack.', autofix: null },
   selftest_never_leaves_the_app: { fix:'A Self Test run must never leave the app or wait for a tap (Tony’s iPhone, 3 Dec 2026): see selfTestFenceUp, leaveApp and waIsPhone/shareMenuHere.', autofix: null },
@@ -12400,7 +12401,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.46';
+var APP_VERSION = 'v40.47';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16289,7 +16290,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.46</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.47</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16377,7 +16378,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.46</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.47</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20584,6 +20585,29 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v40.47 — the "▶️ The recipe is in the video" window and the reading of a video, every line (Tony, 3 Dec 2026, in Hebrew:
+  // one line translated, the rest English — drawn only when a video holds the recipe, so no harvest ever reached them)
+  '\u25b6\ufe0f The recipe is in the video, not in its description.',
+  'The app reads a video\u2019s written description, and this one has no recipe in it.',
+  'Copy the recipe\u2019s text, then:', 'Other ways',
+  'If the text can be copied: copy it, then \u{1F4CB} Paste what I copied.',
+  'Screenshots of the text: \u{1F4F7} Import screenshots, pick them all.',
+  'The recipe only spoken or shown: screen-record it, then \u{1F3AC} Import the video.',
+  '\u2197 Open it',
+  '\u{1F4D8} This post\u2019s recipe could not be read on its own.',
+  'Its words and its video were tried; Facebook shows some posts only to people signed in to it.',
+  'In Facebook tap \u201cSee more\u201d, take screenshots of the text, and pick them here:',
+  'On the Facebook page, click your \u201cSend to My Kitchen Notes\u201d button (or bookmark):',
+  'The video itself was watched too, and no recipe was found in it.',
+  'Google\u2019s video reader is busy right now \u2014 press \u{1F50D} Fetch & Import Recipe again in a minute or two.',
+  'Reading the video itself did not work: {1}', 'Reading the video itself did not work: the server answered {1}.',
+  'The video was read, but no recipe could be made of it.',
+  'The post\u2019s words were read but hold no recipe.', 'The post\u2019s words were read but hold no recipe: \u201c{1}\u201d.',
+  'Facebook shows only the start of this post\u2019s text.', 'Facebook gave no address for its video.',
+  '\u25b6\ufe0f Watching the video for the recipe\u2026 (this can take a minute or two)',
+  '\u23f3 Google was busy \u2014 asking again\u2026', '\u23f3 Google is busy \u2014 trying again in {1} seconds\u2026',
+  '\u{1F4D8} Facebook gave none of the post\u2019s words \u2014 now its video.', '\u{1F4D8} The post\u2019s words hold no recipe \u2014 now its video.',
+  'Extracting recipe\u2026',
   // v40.45 — Google's "high demand", said in its words while a video is read (youtubeRecipeFromVideo)
   '\u23f3 Google reports high demand right now \u2014 trying again in {1} seconds\u2026',
   '\u23f3 Google reported high demand \u2014 asking again\u2026',
@@ -30968,9 +30992,11 @@ async function runUrlImportSteps() {
       // v37.29 — the reason is always said: Tony's first reel from the Share
       // menu ended here with none, and nothing to go on.
       if (videoPost) showVideoRecipeFallback(url, videoPost, videoPost === 'youtube' ? _videoAiWhy
-        : 'The post\u2019s words were read but hold no recipe' + (_fbCaption ? ': \u201c' + _fbCaption.replace(/\s+/g, ' ').slice(0, 160) + (_fbCaption.length > 160 ? '\u2026' : '') + '\u201d. ' : '. ')
-          + (_fbCut ? 'Facebook shows only the start of this post\u2019s text. ' : '')
-          + (_fbVideoUrl ? _videoAiWhy : 'Facebook gave no address for its video.'));
+        : (_fbCaption   // v40.47 — in the interface's language
+            ? String(i18nPhrase('The post\u2019s words were read but hold no recipe: \u201c{1}\u201d.')).replace('{1}', function(){ return _fbCaption.replace(/\s+/g, ' ').slice(0, 160) + (_fbCaption.length > 160 ? '\u2026' : ''); })
+            : i18nPhrase('The post\u2019s words were read but hold no recipe.')) + ' '
+          + (_fbCut ? i18nPhrase('Facebook shows only the start of this post\u2019s text.') + ' ' : '')
+          + (_fbVideoUrl ? _videoAiWhy : i18nPhrase('Facebook gave no address for its video.')));
       else showSaveAsVideoBookmark(url, '', '🎥');
     } else {
       res.innerHTML = '<div class="explore-result" style="color:var(--danger);">'
@@ -31008,10 +31034,12 @@ window.videoHighDemand = videoHighDemand;
 async function youtubeRecipeFromVideo(url, res, ask, lead) {
   _videoAiWhy = '';
   var d = null, st = 0, hd = false;
+  // v40.47 — every line of it in the interface's language (Tony, 3 Dec 2026, in Hebrew: one line translated, the rest English)
+  var leadH = lead ? escH(i18nPhrase(lead)) + '<br>' : '';
   for (var attempt = 0; attempt < 2; attempt++) {
-    res.innerHTML = spinner((lead ? escH(lead) + '<br>' : '') + (attempt
-      ? (hd ? escH(i18nPhrase('\u23f3 Google reported high demand \u2014 asking again\u2026')) : '\u23f3 Google was busy \u2014 asking again\u2026')
-      : '\u25b6\ufe0f Watching the video for the recipe\u2026 (this can take up to a minute)'));
+    res.innerHTML = spinner(leadH + escH(i18nPhrase(attempt
+      ? (hd ? '\u23f3 Google reported high demand \u2014 asking again\u2026' : '\u23f3 Google was busy \u2014 asking again\u2026')
+      : '\u25b6\ufe0f Watching the video for the recipe\u2026 (this can take a minute or two)')));
     d = null; st = 0;
     // v40.44 \u2014 how long it has been waiting, counted under the spinner (Tony, 3 Dec 2026: "Seems it is now looping on
     // "\u23f3 Google was busy \u2014 asking again\u2026"" \u2014 one ask took two minutes, with nothing moving to say it was not stuck)
@@ -31029,23 +31057,23 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
     syncLog('import', 'Google busy reading the video \u2014 waiting, then asking again',
             { status: st, seconds: Math.round((Date.now() - vidT0) / 1000), why: String((d && d.error) || '').replace(/^[A-Z_]+: /, '').slice(0, 400) });
     hd = videoHighDemand(d);   // v40.45 — in Google's words
-    res.innerHTML = spinner((lead ? escH(lead) + '<br>' : '') + (hd
-      ? escH(String(i18nPhrase('\u23f3 Google reports high demand right now \u2014 trying again in {1} seconds\u2026')).replace('{1}', Math.round(VIDEO_BUSY_WAIT_MS / 1000)))
-      : '\u23f3 Google is busy \u2014 trying again in ' + Math.round(VIDEO_BUSY_WAIT_MS / 1000) + ' seconds\u2026'));
+    res.innerHTML = spinner(leadH + escH(String(i18nPhrase(hd
+      ? '\u23f3 Google reports high demand right now \u2014 trying again in {1} seconds\u2026'
+      : '\u23f3 Google is busy \u2014 trying again in {1} seconds\u2026')).replace('{1}', Math.round(VIDEO_BUSY_WAIT_MS / 1000))));
     await new Promise(function(r2){ setTimeout(r2, VIDEO_BUSY_WAIT_MS); });
   }
   if (!d || !d.text) {
     // v37.16 — every reason is said (a key Google refused was kept quiet, and
     // Tony saw only the fallback). Only an older Worker, which does not know
     // the action at all, stays silent.
-    if (d && d.noRecipe) _videoAiWhy = 'The video itself was watched too, and no recipe was found in it.';
+    if (d && d.noRecipe) _videoAiWhy = i18nPhrase('The video itself was watched too, and no recipe was found in it.');
     else if (d && (d.busy || d.slow)) _videoAiWhy = videoHighDemand(d)   // v40.45 — Google's own words
       ? i18nPhrase('Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary \u2014 press \u{1F50D} Fetch & Import Recipe again in a few minutes.')
       : d.slow   // v40.46 — Google did not answer in time (Worker v115's VIDEO_SLOW): said as Google, not as the app
       ? i18nPhrase('Google took too long to watch the video \u2014 it is probably very busy right now. Try \u{1F50D} Fetch & Import Recipe again in a few minutes.')
-      : 'Google\u2019s video reader is busy right now \u2014 press \u{1F50D} Fetch & Import again in a minute or two.';
-    else if (d && d.error && !/unknown action/i.test(String(d.error))) _videoAiWhy = 'Reading the video itself did not work: ' + String(d.error).replace(/^[A-Z_]+: /, '').slice(0, 220);
-    else if (!d) _videoAiWhy = 'Reading the video itself did not work: the server answered ' + st + '.';
+      : i18nPhrase('Google\u2019s video reader is busy right now \u2014 press \u{1F50D} Fetch & Import Recipe again in a minute or two.');
+    else if (d && d.error && !/unknown action/i.test(String(d.error))) _videoAiWhy = String(i18nPhrase('Reading the video itself did not work: {1}')).replace('{1}', function(){ return String(d.error).replace(/^[A-Z_]+: /, '').slice(0, 220); });
+    else if (!d) _videoAiWhy = String(i18nPhrase('Reading the video itself did not work: the server answered {1}.')).replace('{1}', st);
     syncLog('import', 'Reading the video gave no recipe', { status: st, why: d && (d.error || (d.noRecipe ? 'no recipe' : '')) });
     return false;
   }
@@ -31061,7 +31089,7 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
     applyParsedRecipe(built.recipe, 'urlImportResult', 'urlImportOverlay');
     return true;
   } catch(e) {
-    _videoAiWhy = 'The video was read, but no recipe could be made of it.';
+    _videoAiWhy = i18nPhrase('The video was read, but no recipe could be made of it.');
     syncLog('import', 'The text read from the video held no recipe', String(e && e.message).slice(0, 160));
     return false;
   }
@@ -45968,10 +45996,12 @@ function showVideoRecipeFallback(url, kind, why) {
   var shotsBtn = function(style) { return '<button onclick="pickScreenshots(' + JSON.stringify(url).replace(/"/g, '&quot;') + ')" style="' + style + '">\u{1F4F7} Import screenshots</button>'; };
   res.innerHTML =
       '<div id="videoRecipeFallback" style="background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:14px;font-size:14px;line-height:1.6;color:var(--ink);">'
+    // v40.47 — each sentence in an element of its own: the translator reads an element's words, and a sentence loose
+    // beside the heading stayed English in every language
     + (fb ? '<strong>\u{1F4D8} This post\u2019s recipe could not be read on its own.</strong><br>'
-          + 'Its words and its video were tried; Facebook shows some posts only to people signed in to it.'
+          + '<span>Its words and its video were tried; Facebook shows some posts only to people signed in to it.</span>'
           : '<strong>\u25b6\ufe0f The recipe is in the video, not in its description.</strong><br>'
-          + 'The app reads a video\u2019s written description, and this one has no recipe in it.')
+          + '<span>The app reads a video\u2019s written description, and this one has no recipe in it.</span>')
     + (why ? '<div style="margin-top:8px;font-size:13px;">' + escH(why) + '</div>' : '')
     // v37.27 — THE CASCADE: by the time this shows, the words and the video
     // were both tried. ONE thing to do; the rest folded away.
