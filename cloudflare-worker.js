@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v113
+// Tony's Recipes — Cloudflare Worker v114
+// v114: PAST A BUSY MODEL, ANOTHER KIND AS WELL AS ANOTHER GENERATION; THE BEST MODEL STAYS REMEMBERED (Tony, 3 Dec 2026,
+//   v113's log: "gemini-3.8-flash 503 This model is currently experiencing high demand" twice, gemini-4-carbon, then the
+//   next video began on gemini-3.7-flash — 503 twice, the same words). The model kept for the next video is the best one
+//   (findGeminiModel stored this video's way round a busy one); the next model asked is of another generation and
+//   another kind (geminiKind: Flash, Flash-Lite, Pro) first; the kept list holds the best of each kind too; a model
+//   that only stood in for a busy one is not kept for the next video (one that answered after a refusal still is).
 // v113: A BUSY NEW GEMINI GENERATION GIVES WAY TO AN OLDER ONE, AND THE ANSWER SAYS WHAT GOOGLE SAID (Tony, 3 Dec 2026,
 //   right after v112: "Seems it is now looping on "⏳ Google was busy — asking again…"" — his log: the video handed over at
 //   20:46:27, "busy" at 20:48:23, the second try still going two minutes later). After a busy model the next one is of a
@@ -554,7 +560,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v113';
+const WORKER_VERSION = 'v114';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -4183,6 +4189,7 @@ function pickGeminiModel(list) {
   return ok[0] || '';
 }
 function geminiGen(n) { const v = /gemini-(\d+)/.exec(String(n || '')); return v ? v[1] : ''; }
+function geminiKind(n) { n = String(n || ''); return /flash-lite/.test(n) ? 'lite' : /flash/.test(n) ? 'flash' : /pro/.test(n) ? 'pro' : 'other'; }   // v114
 function rankGeminiModels(list) {
   const all = [];
   let rest = (list || []).slice();
@@ -4196,6 +4203,7 @@ function rankGeminiModels(list) {
   // 2026: two minutes, then "Google busy"), an older one usually is not — and six of the new one left none in the list.
   const out = all.slice(0, 6);
   all.slice(6).forEach(m => { if (out.length < 9 && !out.some(o => geminiGen(o) === geminiGen(m))) out.push(m); });
+  all.slice(6).forEach(m => { if (out.length < 12 && !out.includes(m) && !out.some(o => geminiKind(o) === geminiKind(m))) out.push(m); });   // v114
   return out;
 }
 // Ask Google which models this key may use; remember the pick for a day. v112 — never one Google has refused, nor one
@@ -4215,8 +4223,10 @@ async function findGeminiModel(env, skip) {
   const refused = await geminiRefusedList(env);
   const ranked = rankGeminiModels(all.filter(x => !refused.includes(String(x && x.name).replace(/^models\//, ''))));
   const m = ranked.filter(n => !(skip || []).includes(n))[0] || '';
-  if (m && env.BRING_KV) {
-    try { await env.BRING_KV.put('gemini:model', m, { expirationTtl: 86400 });
+  // v114 — what is remembered is the best model, not this video's way round a busy one (Tony's log, 3 Dec 2026: the
+  // next video began on 3.7 Flash, the one picked past a busy 3.8 Flash — and busy too)
+  if (ranked[0] && env.BRING_KV) {
+    try { await env.BRING_KV.put('gemini:model', ranked[0], { expirationTtl: 86400 });
           await env.BRING_KV.put('gemini:models', JSON.stringify(ranked), { expirationTtl: 86400 }); } catch (e) {}
   }
   _geminiRanked = ranked;
@@ -4231,10 +4241,16 @@ async function nextGeminiModel(env, tried) {
   if (!ranked || !ranked.length) ranked = _geminiRanked;
   if (!ranked || !ranked.length) { try { await findGeminiModel(env); ranked = _geminiRanked; } catch (e) {} }
   const refused = await geminiRefusedList(env);   // v112
-  const gens = tried.map(geminiGen);
+  const gens = tried.map(geminiGen), kinds = tried.map(geminiKind);
+  // v114 — of another generation and another kind (Flash, Flash-Lite, Pro…) first, then either: Tony's log, 3 Dec 2026,
+  // 3.8 Flash and 3.7 Flash both "experiencing high demand" — Google's capacity is per model, and a busy Flash's
+  // siblings are as busy as it
   const pick = list => {
     const left = (list || []).filter(m => !tried.includes(m) && !refused.includes(m));
-    return { other: left.find(m => !gens.includes(geminiGen(m))) || '', any: left[0] || '' };
+    const fresh = m => (gens.includes(geminiGen(m)) ? 0 : 2) + (kinds.includes(geminiKind(m)) ? 0 : 1);
+    let best = '', bestScore = 0;
+    left.forEach(m => { const f = fresh(m); if (f > bestScore) { best = m; bestScore = f; } });
+    return { other: best, any: left[0] || '' };
   };
   // v113 — a model of a generation not yet tried first: a busy model's siblings are usually just as busy. A list kept
   // from before (a day) may hold only the new generation: then Google is asked for the list once more.
@@ -4285,7 +4301,8 @@ async function geminiRecipe(env, fileData, extra) {
       const text = ((cand && cand.content && cand.content.parts) || []).map(p => p && p.text || '').join('').trim();
       if (!text) return jsonResp({ error: 'The video could not be read' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '.' }, 502);
       const none = /^NO RECIPE\.?$/i.test(text);
-      if (model !== first && env.BRING_KV) { try { await env.BRING_KV.put('gemini:model', model, { expirationTtl: 86400 }); } catch (e) {} }   // v112
+      // v112 — the model that answered after a refusal is kept for the next video; v114 — not one that only stood in for a busy one
+      if (model !== first && lost && env.BRING_KV) { try { await env.BRING_KV.put('gemini:model', model, { expirationTtl: 86400 }); } catch (e) {} }
       return jsonResp(Object.assign({ text: none ? '' : text.slice(0, 20000), noRecipe: none, via: 'gemini', model }, extra || {}));
     }
     const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
@@ -5016,4 +5033,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v113 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v114 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

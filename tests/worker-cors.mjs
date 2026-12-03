@@ -759,6 +759,34 @@ console.log('\nA busy new generation gives way to an older one, and says what Go
   } finally { globalThis.fetch = realFetch; }
 }
 
+console.log('\nPast a busy model: another kind too, and the best stays kept (v114):');
+{
+  // Tony's log, 3 Dec 2026 (v113): "gemini-3.8-flash 503 This model is currently experiencing high demand" twice, then
+  // gemini-4-carbon; the next video began on gemini-3.7-flash — kept because it had been picked past the busy one.
+  const names = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-4-carbon', 'gemini-3.8-flash-lite', 'gemini-3.8-pro'];
+  const kvStore = { 'gemini:model': 'gemini-3.8-flash', 'gemini:models': JSON.stringify(['gemini-3.8-flash', 'gemini-4-carbon', 'gemini-3.8-flash-lite', 'gemini-3.8-pro', 'gemini-3.7-flash']) };
+  const kv = { get: async k => kvStore[k] || null, put: async (k, v) => { kvStore[k] = v; } };
+  const ek = { APP_SHARED_KEY: 'secret-k', GEMINI_API_KEY: 'g-key', BRING_KV: kv };
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (/\/v1beta\/models\?/.test(u)) return new Response(JSON.stringify({ models: names.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }), { status: 200 });
+    const m = /models\/([^:]+):generateContent$/.exec(u);
+    if (m) { asked.push(m[1]);
+      if (/-flash$|carbon/.test(m[1])) return new Response(JSON.stringify({ error: { code: 503, message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', status: 'UNAVAILABLE' } }), { status: 503 });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Cake\n6 eggs' }] } }] }), { status: 200 }); }
+    return new Response('{}', { status: 404 });
+  };
+  try {
+    const r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtube.com/shorts/ERK4NhO4Zug', appKey: 'secret-k' }), ek);
+    const b = await r.json();
+    expect('every Flash busy: past 3.8 Flash and 4 Carbon to another kind, which reads the video (3.7 Flash, as busy, never asked)',
+      r.status === 200 && asked[0] === 'gemini-3.8-flash' && asked[2] === 'gemini-4-carbon' && !asked.includes('gemini-3.7-flash') && /lite|pro/.test(b.model), `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    expect('…and the next video still begins on the best model', kvStore['gemini:model'] === 'gemini-3.8-flash', JSON.stringify(kvStore));
+  } finally { globalThis.fetch = realFetch; }
+}
+
 console.log('\nGoogle busy is not the end (v46):');
 {
   const kvStore = { 'gemini:model': 'gemini-3.5-flash', 'gemini:models': JSON.stringify(['gemini-3.5-flash', 'gemini-3.0-flash', 'gemini-3.5-flash-lite']) };
@@ -777,8 +805,10 @@ console.log('\nGoogle busy is not the end (v46):');
   try {
     let r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
     let b = await r.json();
-    expect('busy: asked again, then the next model answers', r.status === 200 && b.model === 'gemini-3.0-flash'
-      && asked.join() === 'gemini-3.5-flash,gemini-3.5-flash,gemini-3.0-flash', `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    // v114 — the next is another kind (Flash-Lite) rather than the busy Flash's sibling
+    expect('busy: asked again, then the next model answers — of another kind', r.status === 200 && b.model === 'gemini-3.5-flash-lite'
+      && asked.join() === 'gemini-3.5-flash,gemini-3.5-flash,gemini-3.5-flash-lite', `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    expect('…and the model kept for the next video is still the best one', kvStore['gemini:model'] === 'gemini-3.5-flash', JSON.stringify(kvStore));
     asked.length = 0; busyFor = new Set(['gemini-3.5-flash', 'gemini-3.0-flash', 'gemini-3.5-flash-lite']);
     r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
     b = await r.json();

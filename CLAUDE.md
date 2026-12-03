@@ -122,13 +122,14 @@ where.
   (AUDIT-2026-12-03-selftest.md): 530 → 503 tests, about half the time, the knock-out check over all of it; v40.41 — the
   report says how long it took, how much asleep, and the slowest tests; the screen kept on during a run; two farm leaks;
   v40.42 — Tony's iPhone run of v40.41 (1 min 59 s, 502 of 503): a run sets the device's linked kitchens aside, and the
-  search test counts only its own redraws. **On Test, waiting for Tony's yes: v40.43 and v40.44** (3 Dec; Workers v112 and v113 are live — the Worker publishes from `test`) —
+  search test counts only its own redraws. **On Test, waiting for Tony's yes: v40.43 and v40.44** (3 Dec; Workers v112–v114 are live — the Worker publishes from `test`) —
   📊 Households uses the whole width of the screen (it was held to 1280 px; Household, Owner and Linked with share what
   the other columns leave); no test holds the Self Test for ever (60 s, `selfTestWithin`) and Cancel is ⏹ Stop during a
   run (test 251 stood still on Tony's signed-in computer: a cloud read in the translation editor's Save); Worker v112 —
   a Gemini model Google retired is not picked again (live since the push to Test, 3 Dec 20:34: the Worker publishes
   from `test` too); v40.44 + Worker v113 — a busy new Gemini generation gives way to an older one, the wait is counted
-  under the spinner and the log says what Google answered. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  under the spinner and the log says what Google answered; Worker v114 — past a busy model another kind too (Flash-Lite,
+  Pro), and the model kept for the next video stays the best (Google's Flash models were "experiencing high demand"). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
