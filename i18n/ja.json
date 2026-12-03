@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796245718170,
- "count": 3473,
+ "count": 3474,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -693,6 +693,7 @@
   "Google Sign-in": "Google ログイン",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google と Cloudflare（アプリのフォントとコードライブラリ）",
   "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "Google によると、動画の読み取りに現在アクセスが集中しています。このような集中は通常一時的なものです — 数分後にもう一度 🔍 レシピを取得してインポート を押してください。",
+  "Google took too long to watch the video — it is probably very busy right now. Try 🔍 Fetch & Import Recipe again in a few minutes.": "Google が動画の確認に時間がかかりすぎました — 現在とても混み合っているようです。数分後にもう一度 🔍 レシピを取得してインポート を試してください。",
   "Got it": "了解",
   "Got it!": "わかった！",
   "Greek": "ギリシャ語",

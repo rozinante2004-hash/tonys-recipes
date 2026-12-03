@@ -828,6 +828,18 @@ window.SELF_TESTS = [
         if(!said.some(function(m){ return /Google reports high demand right now — trying again in \d+ seconds/.test(m); })) throw new Error('the wait does not say Google reports high demand: '+JSON.stringify(said));
         if(!said.some(function(m){ return /Google reported high demand — asking again/.test(m); })) throw new Error('the second ask does not say Google reported high demand: '+JSON.stringify(said));
         if(!/Google reports that its video reader is experiencing high demand right now\. Spikes in demand are usually temporary/.test(res.textContent)) throw new Error('the end does not say it in Google’s words: '+res.textContent.slice(0,240));
+        // v40.46 — Google not answering in time (Worker v115's VIDEO_SLOW; Tony: "The video could not be read: it took too
+        // long"): said as Google taking too long, and not asked again by itself after two and a half minutes
+        vAsks=0;
+        reply=function(u, init){ var b={}; try{ b=JSON.parse(init.body); }catch(e){}
+          if(b.action==='video-recipe') vAsks++;
+          return b.action==='video-recipe'
+            ? { ok:false, status:504, json:async function(){ return { error:'VIDEO_SLOW: Google took too long to watch the video (asked: gemini-3.8-flash did not answer in 75 s). It is probably very busy — try again in a few minutes.', slow:true, asked:['gemini-3.8-flash did not answer in 75 s'] }; } }
+            : { ok:true, json:async function(){ return { text:'#shorts', isYouTube:true }; } }; };
+        await runUrlImport();
+        if(!/Google took too long to watch the video — it is probably very busy right now/.test(res.textContent) || /could not be read: it took too long|VIDEO_SLOW/.test(res.textContent))
+          throw new Error('Google not answering in time is not said as Google taking too long: '+res.textContent.slice(0,240));
+        if(vAsks!==1) throw new Error('after Google took too long the app asked again by itself: '+vAsks+' asks');
         reply=function(){ return { ok:false, status:502, json:async function(){ return { error:'HTTP 403' }; } }; };
         inp.value='https://www.facebook.com/share/r/1AkSMeYV4w/'; await runUrlImport();
         if(/busy right now/.test(res.textContent)) throw new Error('the Facebook answer repeats the YouTube one');

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796245718170,
- "count": 3170,
+ "count": 3171,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -575,6 +575,7 @@
   "Google Sign-in": "تسجيل الدخول عبر Google",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google و Cloudflare (خطوط التطبيق ومكتبات الأكواد)",
   "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "تُبلغ Google بأن قارئ الفيديو لديها يشهد طلبًا مرتفعًا الآن. عادةً ما تكون ذروات الطلب مؤقتة — اضغط على 🔍 جلب واستيراد الوصفة مرة أخرى بعد بضع دقائق.",
+  "Google took too long to watch the video — it is probably very busy right now. Try 🔍 Fetch & Import Recipe again in a few minutes.": "استغرقت Google وقتًا طويلًا لمشاهدة الفيديو — ربما تكون مشغولة جدًا الآن. جرّب 🔍 جلب واستيراد الوصفة مرة أخرى بعد بضع دقائق.",
   "Got it": "فهمت",
   "Got it!": "فهمت!",
   "Greek": "يونانية",

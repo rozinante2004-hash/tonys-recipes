@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796245718170,
- "count": 2948,
+ "count": 2949,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -532,6 +532,7 @@
   "Google Gemini and YouTube": "Google Gemini és YouTube",
   "Google Sign-in": "Google bejelentkezés",
   "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "A Google szerint a videóolvasója jelenleg nagyon leterhelt. Az ilyen csúcsok általában átmenetiek — néhány perc múlva nyomd meg újra a 🔍 Recept lekérése és importálása gombot.",
+  "Google took too long to watch the video — it is probably very busy right now. Try 🔍 Fetch & Import Recipe again in a few minutes.": "A Google-nak túl sokáig tartott megnézni a videót — valószínűleg most nagyon leterhelt. Néhány perc múlva próbáld újra a 🔍 Recept lekérése és importálása gombbal.",
   "Got it": "Értem",
   "Got it!": "Értem!",
   "Greek": "Görög",

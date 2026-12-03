@@ -759,6 +759,38 @@ console.log('\nA busy new generation gives way to an older one, and says what Go
   } finally { globalThis.fetch = realFetch; }
 }
 
+console.log('\nA model that does not answer is passed like a busy one (v115):');
+{
+  // Tony, 3 Dec 2026, v40.45: "The video could not be read: it took too long" — 110 s on one model, then the end.
+  const kvStore = { 'gemini:model': 'gemini-3.8-flash', 'gemini:models': JSON.stringify(['gemini-3.8-flash', 'gemini-4-carbon', 'gemini-3.8-flash-lite', 'gemini-3.8-pro']) };
+  const kv = { get: async k => kvStore[k] || null, put: async (k, v) => { kvStore[k] = v; } };
+  const ek = { APP_SHARED_KEY: 'secret-k', GEMINI_API_KEY: 'g-key', BRING_KV: kv, GEMINI_CALL_MS: '150', GEMINI_TOTAL_MS: '2000' };
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  let silent = new Set(['gemini-3.8-flash']);
+  const keepAlive = setInterval(() => {}, 50);   // (Node's AbortSignal.timeout does not keep the process running by itself)
+  globalThis.fetch = async (url, init = {}) => {
+    const m = /models\/([^:]+):generateContent$/.exec(String(url));
+    if (m) { asked.push(m[1]);
+      if (silent.has(m[1])) return new Promise((res, rej) => { init.signal.addEventListener('abort', () => rej(init.signal.reason)); });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Cake\n6 eggs' }] } }] }), { status: 200 }); }
+    return new Response('{}', { status: 404 });
+  };
+  try {
+    let r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtube.com/shorts/ERK4NhO4Zug', appKey: 'secret-k' }), ek);
+    let b = await r.json();
+    expect('a model that does not answer in time is passed, and the next (another generation) reads the video',
+      r.status === 200 && asked.join() === 'gemini-3.8-flash,gemini-4-carbon' && b.model === 'gemini-4-carbon', `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+    expect('…and the next video still begins on the best model', kvStore['gemini:model'] === 'gemini-3.8-flash', JSON.stringify(kvStore));
+    asked.length = 0; silent = new Set(['gemini-3.8-flash', 'gemini-4-carbon', 'gemini-3.8-flash-lite', 'gemini-3.8-pro', 'gemini-2.5-flash']);
+    r = await worker.fetch(post({ action: 'video-recipe', url: 'https://youtu.be/WMTuLDQJHJw', appKey: 'secret-k' }), ek);
+    b = await r.json();
+    expect('none answers: said as Google taking too long, naming each model — slow, not busy (the app does not ask again)',
+      r.status === 504 && b.slow === true && !b.busy && /VIDEO_SLOW/.test(b.error) && /gemini-3\.8-flash did not answer in/.test(b.error) && asked.length >= 2 && asked.length <= 4,
+      `got ${r.status} ${JSON.stringify(b)} asked ${asked}`);
+  } finally { globalThis.fetch = realFetch; clearInterval(keepAlive); }
+}
+
 console.log('\nPast a busy model: another kind too, and the best stays kept (v114):');
 {
   // Tony's log, 3 Dec 2026 (v113): "gemini-3.8-flash 503 This model is currently experiencing high demand" twice, then

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796245718170,
- "count": 3172,
+ "count": 3173,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -575,6 +575,7 @@
   "Google Sign-in": "Google 登录",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google 和 Cloudflare（应用的字体和代码库）",
   "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "Google 报告其视频读取服务当前需求量很大。这类高峰通常是暂时的 — 请过几分钟再按一次 🔍 获取并导入食谱。",
+  "Google took too long to watch the video — it is probably very busy right now. Try 🔍 Fetch & Import Recipe again in a few minutes.": "Google 观看视频的时间太长了 — 它现在可能非常繁忙。请过几分钟再试一次 🔍 获取并导入食谱。",
   "Got it": "知道了",
   "Got it!": "知道了！",
   "Greek": "希腊菜",

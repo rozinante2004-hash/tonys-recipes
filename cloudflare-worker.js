@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v114
+// Tony's Recipes — Cloudflare Worker v115
+// v115: A GEMINI MODEL THAT DOES NOT ANSWER IS PASSED LIKE A BUSY ONE (Tony, 3 Dec 2026, v40.45 on the test copy: "The video
+//   could not be read: it took too long" — 110 s on one model, then the end, and no word of Google being busy). No model is
+//   waited for more than 75 s (GEMINI_CALL_MS) nor the whole read more than 150 s (GEMINI_TOTAL_MS); one that does not
+//   answer in time is noted ("… did not answer in 75 s") and the next model asked, as for a busy one; when none answered,
+//   VIDEO_SLOW says Google took too long and is probably very busy (`slow`, not `busy`: the app does not ask again by
+//   itself after two and a half minutes).
 // v114: PAST A BUSY MODEL, ANOTHER KIND AS WELL AS ANOTHER GENERATION; THE BEST MODEL STAYS REMEMBERED (Tony, 3 Dec 2026,
 //   v113's log: "gemini-3.8-flash 503 This model is currently experiencing high demand" twice, gemini-4-carbon, then the
 //   next video began on gemini-3.7-flash — 503 twice, the same words). The model kept for the next video is the best one
@@ -560,7 +566,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v114';
+const WORKER_VERSION = 'v115';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -4279,9 +4285,15 @@ async function geminiRecipe(env, fileData, extra) {
   let lost = 0;
   // v113 — each model asked and Google's first words (said back when nothing answers), and no new model after a minute
   const t0 = Date.now(), heard = [];
+  // v115 — no model is waited for more than GEMINI_CALL_MS, nor the whole read more than GEMINI_TOTAL_MS; one that does
+  // not answer in time is passed like a busy one (Tony, 3 Dec 2026: "The video could not be read: it took too long" —
+  // 110 s on one model, then the end)
+  const callMax = parseInt(env.GEMINI_CALL_MS || '', 10) || GEMINI_CALL_MS, totalMax = parseInt(env.GEMINI_TOTAL_MS || '', 10) || GEMINI_TOTAL_MS;
+  let slow = 0;
   for (let ask = 0; ask < 4; ask++) {
     tried.push(model);
     let r, data = null;
+    const callMs = Math.max(Math.min(callMax, 15000), Math.min(callMax, totalMax - (Date.now() - t0)));
     try {
       r = await fetch(`${GEMINI_API}/v1beta/models/${model}:generateContent`, {
         method: 'POST',
@@ -4290,11 +4302,16 @@ async function geminiRecipe(env, fileData, extra) {
           contents: [{ parts: [ { file_data: fileData }, { text: VIDEO_RECIPE_PROMPT } ] }],
           generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
         }),
-        signal: AbortSignal.timeout(110000),
+        signal: AbortSignal.timeout(callMs),
       });
       try { data = await r.json(); } catch (e) {}
     } catch (err) {
-      return jsonResp({ error: 'The video could not be read: ' + (err && err.name === 'TimeoutError' ? 'it took too long' : (err && err.message) || 'failed') }, 504);
+      if (!(err && err.name === 'TimeoutError')) return jsonResp({ error: 'The video could not be read: ' + ((err && err.message) || 'failed') }, 504);
+      slow++;
+      heard.push(model + ' did not answer in ' + Math.round(callMs / 1000) + ' s');
+      const next = (totalMax - (Date.now() - t0)) >= Math.min(callMax, 15000) ? await nextGeminiModel(env, tried) : '';
+      if (next) { model = next; continue; }
+      return jsonResp({ error: 'VIDEO_SLOW: Google took too long to watch the video (asked: ' + heard.join('; ').slice(0, 400) + '). It is probably very busy — try again in a few minutes.', slow: true, asked: heard }, 504);
     }
     if (r.ok) {
       const cand = data && data.candidates && data.candidates[0];
@@ -4323,13 +4340,14 @@ async function geminiRecipe(env, fileData, extra) {
       const next = Date.now() - t0 < GEMINI_BUSY_BUDGET_MS ? await nextGeminiModel(env, tried) : '';
       if (next) { model = next; continue; }
       if (r.status === 429) return geminiFault(r.status, msg + (heard.length > 1 ? ' — asked: ' + heard.join('; ') : ''), model);   // the allowance, not a spike
-      return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: true, rateLimited: true, asked: heard }, 503);
+      return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: !slow, slow: !!slow, rateLimited: true, asked: heard }, 503);
     }
     return geminiFault(r.status, msg, model);
   }
-  return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: true, rateLimited: true, asked: heard }, 503);
+  return jsonResp({ error: 'VIDEO_BUSY: Google\'s video reader is busy right now (asked: ' + heard.join('; ').slice(0, 400) + '). Try again in a minute or two.', busy: !slow, slow: !!slow, rateLimited: true, asked: heard }, 503);
 }
 const GEMINI_BUSY_BUDGET_MS = 60000;   // v113
+const GEMINI_CALL_MS = 75000, GEMINI_TOTAL_MS = 150000;   // v115 — one model at most, the whole read at most
 // v44 — a video file: checked, uploaded to Gemini's Files API, read, deleted.
 async function videoFileRecipe(request, env) {
   const key = env.GEMINI_API_KEY;
@@ -5033,4 +5051,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v114 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v115 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

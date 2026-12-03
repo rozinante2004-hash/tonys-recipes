@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796245718170,
- "count": 3596,
+ "count": 3597,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -710,6 +710,7 @@
   "Google Sign-in": "כניסה עם Google",
   "Google and Cloudflare (the app’s fonts and code libraries)": "Google ו-Cloudflare (גופנים וספריות קוד של האפליקציה)",
   "Google reports that its video reader is experiencing high demand right now. Spikes in demand are usually temporary — press 🔍 Fetch & Import Recipe again in a few minutes.": "גוגל מדווחת שקורא הסרטונים שלה עמוס מאוד כרגע. עומסים כאלה הם בדרך כלל זמניים — לחצו שוב על 🔍 שליפה וייבוא מתכון בעוד כמה דקות.",
+  "Google took too long to watch the video — it is probably very busy right now. Try 🔍 Fetch & Import Recipe again in a few minutes.": "לגוגל לקח יותר מדי זמן לצפות בסרטון — כנראה שהיא עמוסה מאוד כרגע. נסו שוב את 🔍 שליפה וייבוא מתכון בעוד כמה דקות.",
   "Got it": "הבנתי",
   "Got it!": "הבנתי!",
   "Greek": "יוונית",
