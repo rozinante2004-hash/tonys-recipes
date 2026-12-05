@@ -3474,6 +3474,24 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
 
 ## 9. AI features (all via `aiCall` → Worker → Claude)
 
+- **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
+  activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
+  that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the
+  window's job (`winJobStop`: `job.stopped`, its screen-awake holds given back, the log says "The import was stopped — its
+  window was closed"). Every step the job waits for goes through `winJobStep(job, promise)`, which for a stopped job
+  returns a promise that never settles: the job simply goes no further — no error for its catch blocks to show, nothing
+  written into the window, no more pages, AI calls or videos asked for (what was already sent finishes on the server; its
+  answer is dropped). `winJobFetch(job)` is a fetch whose answer and body reads are steps (`var fetch = winJobFetch(run)`
+  at the top of `runUrlImportSteps`, `extractRecipesFromLinks`, `youtubeRecipeFromVideo`, the photo, screenshot and
+  video-file readers); `extractRecipesFromText(…, { job })` gates its AI calls; `winJobHold`/`winJobRelease` keep the
+  screen on for a job. Jobs: `urlImportOverlay` (a link, a collection, a video, a video file), `freehandOverlay` (pasted
+  text), `cameraResultOverlay` (a photo, screenshots — ended before handing on to the pasted-text import),
+  `translateOverlay` (🌐 Translate), `viewOverlay` (✨ Calculate: nothing saved into a closed recipe, nor when another
+  recipe was opened). `WINJOB_TAP_HELD`: while the import windows or Translate work, a tap outside does not close them
+  (`bgClose`). Without a window: 📸 Auto-fetch missing photos shows ⏹ Stop on its notices (`toastAction`; no further
+  recipe searched, the fetched kept, saved and undoable, the summary says how many were not searched); the 🗓️ Work
+  Planner's `closePlanner` bumps `_planOpenGen`, and `planReadMissing` reads no further dish (the one in flight is kept and
+  saved; the rest are read when it opens again). Self Tests `closing_stops_the_import`, `closing_stops_long_jobs`.
 - **Import from URL** (`runUrlImport`): YouTube → Worker YouTube API; Instagram → Worker
   `instagram-fetch`; else Worker `fetch-url`, then **fallback CORS proxies**
   (`allorigins.win`, `corsproxy.io`, `codetabs.com`) ONLY when the site refused the Worker (its answer

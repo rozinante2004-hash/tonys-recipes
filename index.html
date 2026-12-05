@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.50 -->
+<!-- Tony's Recipes Collection v40.51 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2202,8 +2202,12 @@ async function calcNutrition(id) {
   var prompt = 'Estimate the nutrition per 100 g of the finished dish for a recipe with these ingredients: ' + ings
     + '. Servings: ' + (r.servings||'4') + '. '
     + 'Return ONLY JSON: {"calories":0,"protein":0,"carbs":0,"fat":0} (numbers only, per 100 g: calories in kcal, the rest in grams).';
+  // v40.51 — the recipe's job: closing the recipe (✕) stops it — the answer is not saved into the recipe, nor the closed
+  // recipe drawn again (which also asked for the screen to stay on); nor when another recipe was opened in its place.
+  var job = winJobBegin('viewOverlay', 'Calculating nutrition', 'ai');
   try {
-    var raw = await aiCall(prompt, 200, null, AI_MODEL_SMALL);   // v36.15 — a number, not judgement
+    var raw = await winJobStep(job, aiCall(prompt, 200, null, AI_MODEL_SMALL));   // v36.15 — a number, not judgement
+    if (viewId !== id) { winJobStop('viewOverlay', 'another recipe was opened'); return; }
     var data = extractJSON(raw);
     if (data.calories !== undefined) {
       r.nutrition = { calories: data.calories, protein: data.protein, carbs: data.carbs, fat: data.fat };
@@ -2214,6 +2218,7 @@ async function calcNutrition(id) {
       toast('✅ Nutrition calculated');
     }
   } catch(e) { toast('❌ ' + e.message); }
+  finally { winJobEnd(job); }
 }
 
 window.calcNutrition = calcNutrition;
@@ -4620,29 +4625,35 @@ async function autoFetchMissingPhotos() {
 
   var fetched = 0, noResults = [], failed = [], skipped = [], undoItems = [];
   var noKey = {};   // v38.81 — sources the server has no key for: not asked again in this run
-  for (var i = 0; i < noPhoto.length; i++) {
+  // v40.51 — Tony, 5 Dec 2026 ("Using the x to close the ongoing modal should also terminate the activities going inside
+  // it"): this run has no window, only its notices, and nothing could stop it. Each notice now has ⏹ Stop: no further
+  // recipe is searched; the photos already fetched are kept, saved, and can be undone like any run's.
+  var stopped = 0, stopFetch = function(){ if (!stopped) stopped = i + 1; syncLog('photo', 'Auto-fetch stopped with \u23f9 Stop', { at: i + 1, of: noPhoto.length }); };
+  for (var i = 0; i < noPhoto.length && !stopped; i++) {
     var r = noPhoto[i];
     var term = terms[i] || photoQueryFromName(r.name) || r.name;
-    toast('🔍 ' + (i+1) + '/' + noPhoto.length + ': ' + term.slice(0, 24));
+    toastAction('🔍 ' + (i+1) + '/' + noPhoto.length + ': ' + term.slice(0, 24), '\u23f9 Stop', stopFetch, 60000);
     var images = [], plan = photoAttemptPlan(term, r.category), busy = '';
-    for (var a = 0; a < plan.length && !images.length; a++) {
+    for (var a = 0; a < plan.length && !images.length && !stopped; a++) {
       if (noKey[plan[a].source]) continue;
       images = await photoSearchOnce(plan[a].q, plan[a].source);
       // v38.81 — Tony, 22 Oct: "every time I click it, it updates only a single photo". Pixabay (the one
       // stock library with a key) answers a search or two, then "too many searches in the last minute; try
       // again in about 1–8 s". That was read as "no picture", so each run got one photo. Now: wait as long
       // as it asks, and ask again (three times at most).
-      for (var w = 0; images.rateLimited && w < 3; w++) {
+      for (var w = 0; images.rateLimited && w < 3 && !stopped; w++) {
         var secs = photoPauseSecs(images);
-        toast('⏳ ' + (i+1) + '/' + noPhoto.length + ': ' + (PHOTO_SOURCE_LABELS[plan[a].source] || plan[a].source)
-          + ' asks for a pause — ' + secs + ' s');
+        toastAction('⏳ ' + (i+1) + '/' + noPhoto.length + ': ' + (PHOTO_SOURCE_LABELS[plan[a].source] || plan[a].source)
+          + ' asks for a pause — ' + secs + ' s', '\u23f9 Stop', stopFetch, 60000);
         await new Promise(function(res){ setTimeout(res, secs * 1000); });
+        if (stopped) break;
         images = await photoSearchOnce(plan[a].q, plan[a].source);
       }
       if (images.rateLimited) busy = PHOTO_SOURCE_LABELS[plan[a].source] || plan[a].source;
       if (images.notConfigured) noKey[plan[a].source] = true;
       if (!images.length) await new Promise(function(res){ setTimeout(res, PHOTO_NEXT_SOURCE_MS); });
     }
+    if (stopped && !images.length) break;   // stopped before this one had a picture: not counted as "none found"
     if (!images.length) { noResults.push(r.name + ' → "' + term + '"' + (busy ? ' (' + busy + ' was still busy)' : '')); continue; }
     try {
       var blob = await fetchPhotoBlob(images[0].url);      // v36.24 — via the Worker
@@ -4674,8 +4685,10 @@ async function autoFetchMissingPhotos() {
       failed.push(r.name + ' (' + ((err && err.message) || 'download failed') + ')');
       recordError('auto-photo', err && err.message, r.name);
     }
-    await new Promise(function(res){ setTimeout(res, PHOTO_NEXT_RECIPE_MS); });
+    if (!stopped) await new Promise(function(res){ setTimeout(res, PHOTO_NEXT_RECIPE_MS); });
   }
+  var notTried = stopped ? noPhoto.length - fetched - noResults.length - failed.length - skipped.length : 0;
+  { var tt = document.getElementById('toast'); if (tt && /\u23f9/.test(tt.textContent) && typeof toastHide === 'function') toastHide(tt); }   // its ⏹ Stop is done with
   saveData();
   renderGrid();
 
@@ -4694,6 +4707,7 @@ async function autoFetchMissingPhotos() {
     return;
   }
   var lines = ['Fetched ' + fetched + ' of ' + noPhoto.length + '.'];
+  if (notTried > 0) lines.push('', '\u23f9 Stopped \u2014 ' + notTried + ' recipe' + (notTried !== 1 ? 's were' : ' was') + ' not searched. Run it again to fetch the rest.');
   if (noResults.length) {
     lines.push('', 'No picture found for ' + noResults.length + ' — the search term is shown, '
       + 'so you can try your own in ✏️ Edit → 🔍 Find a photo:');
@@ -12443,7 +12457,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.50';
+var APP_VERSION = 'v40.51';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16332,7 +16346,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.50</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.51</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16420,7 +16434,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.50</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.51</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -28535,6 +28549,7 @@ function aiEmptyPane(what, retryFn, hint){
 }
 function closeAllModalsThenFreehand(){
   ['exploreOverlay','suggestOverlay','urlImportOverlay','freehandOverlay'].forEach(function(id){
+    winJobStop(id, 'its window was closed');   // v40.51
     var el = document.getElementById(id); if (el) el.classList.remove('open');
   });
   openFreehandModal();
@@ -29684,6 +29699,7 @@ function closeM(id){
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
+  if (typeof winJobStop === 'function') winJobStop(id, id === 'viewOverlay' ? 'its recipe was closed' : 'its window was closed');   // v40.51
   document.getElementById(id).classList.remove('open');
   releaseFocus(id);   // 5c.1b — hand focus back to whatever opened THIS one (v36.65)
   if (id === 'playerOverlay') playerStop();   // v39.72 — a closed player plays nothing
@@ -29861,6 +29877,7 @@ window.unsavedDiscard = unsavedDiscard;
 window.unsavedKeepEditing = unsavedKeepEditing;
 function bgClose(e,id){
   if (id === 'viewOverlay' && Date.now() - _viewResizedAt < 500) return;   // v38.09 — the end of a resize is not a click outside
+  if (WINJOB_TAP_HELD[id] && winJobRunning(id)) return;   // v40.51 — a stray tap does not stop an import: ✕ does
   if(e.target===document.getElementById(id))closeM(id);
 }
 function openExploreModal(){
@@ -30199,8 +30216,11 @@ ${ingsText}
 Steps:
 ${stepsText}`;
 
+  // v40.51 — ✕ stops it: closed during a translation and opened for another recipe, the first one's translation
+  // came in under the second (and 💾 Save would have saved it as that).
+  var job = winJobBegin('translateOverlay', 'The translation', 'ai');
   try {
-    const raw = await aiCall(prompt, 1500);
+    const raw = await winJobStep(job, aiCall(prompt, 1500));
     const parsed = extractJSON(raw);
     // v36.4 - re-apply the original structure by POSITION. The translator is
     // sent one line per line and returns them in order, so a heading comes back
@@ -30228,7 +30248,7 @@ ${stepsText}`;
       </button>`;
   } catch(err) {
     res.innerHTML = `<div class="explore-result" style="color:var(--danger);">Translation error: ${err.message}</div>`;
-  }
+  } finally { winJobEnd(job); }
 }
 
 function saveTranslation(parsed) {
@@ -30361,12 +30381,13 @@ async function runFreehandImport() {
   if (isBookmarkCode(text)) { res.innerHTML = bookmarkCodeNotRecipeHtml(); return; }
   res.innerHTML = `<div class="explore-loading"><div class="ai-spinner"></div><br>Parsing recipe…</div>`;
 
+  var job = winJobBegin('freehandOverlay', 'The import');   // v40.51 — ✕ stops it
   try {
-    const parsed = await extractRecipesFromText(text, 'pasted text', function(done, total, label) {
+    const parsed = await winJobStep(job, extractRecipesFromText(text, 'pasted text', function(done, total, label) {
       res.innerHTML = spinner(label || (total > 1
         ? 'Parsing recipe ' + Math.min(done + 1, total) + ' of ' + total + '…'
         : 'Parsing recipe…'));
-    });
+    }, { job: job }));
     if (parsed.error) throw new Error(parsed.error);
     // Filling the EDIT FORM can only ever take one recipe, so that route keeps
     // the first and says so rather than silently dropping the rest.
@@ -30383,7 +30404,7 @@ async function runFreehandImport() {
     else applyParsedRecipe(built.recipe, 'freehandResult', 'freehandOverlay');
   } catch(err) {
     res.innerHTML = `<div class="explore-result" style="color:var(--danger);">Could not parse recipe: ${err.message}<br>Try adding more recipe details to your text.</div>`;
-  }
+  } finally { winJobEnd(job); }
 }
 
 // ═══════════════════════════════════
@@ -30525,7 +30546,8 @@ window.importNetworkCut = importNetworkCut;
 // Returns the same shape as extractRecipesFromText, or null when this is not a
 // link round-up after all — so the caller can fail the way it always did.
 // v39.48 — `outline` (optional): what the long-article pass already learnt — the recipes' names, the page's title.
-async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, outline) {
+async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, outline, job) {
+  var fetch = winJobFetch(job);   // v40.51 — a closed window opens no more of the collection's pages
   var say = (typeof onProgress === 'function') ? onProgress : function(){};
   if (!Array.isArray(links) || links.length < 2) return null;
   outline = outline || {};
@@ -30537,7 +30559,7 @@ async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, out
     picks = byName;
     syncLog('import', 'Link round-up: ' + picks.length + ' of ' + (outline.titles || []).length + ' recipes found among the links by name');
   } else {
-    try { plan = extractJSON(await aiCall(linkPickPrompt(pageText, links), LINK_PICK_TOKENS)) || {}; }
+    try { plan = extractJSON(await winJobStep(job, aiCall(linkPickPrompt(pageText, links), LINK_PICK_TOKENS))) || {}; }
     catch (e) { syncLog('import', 'Could not work out which links are recipes', String(e && e.message)); return null; }
     (plan.picks || []).forEach(function(p) {
       var num = (typeof p === 'number') ? p : (p && p.n);
@@ -30558,7 +30580,7 @@ async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, out
   syncLog('import', 'Link round-up: opening ' + picks.length + ' recipe pages');
   var done = 0, failures = [];
   say(0, picks.length, '');
-  importAwakeHold();   // v39.49
+  winJobHold(job);   // v39.49
   var got;
   try { got = await mapLimited(picks, MULTI_CONCURRENCY, async function(pick) {
     try {
@@ -30573,7 +30595,7 @@ async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, out
       catch (e0) {
         if (!importNetworkCut(e0)) throw e0;
         syncLog('import', 'Reading “' + (pick.title || pick.href) + '” again — its download was cut off', String(e0 && e0.message).slice(0, 120));
-        await whenVisible();
+        await winJobStep(job, whenVisible());
         r = await getPage();
       }
       if (!r.ok) throw new Error('the server could not fetch it (' + r.status + ')');
@@ -30583,12 +30605,12 @@ async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, out
       // An individual recipe page is short, so this is one small call each.
       // v39.48 — thirty pages can meet the Worker's per-minute cap on AI calls: that one is asked again after the minute.
       var parsed;
-      try { parsed = await extractRecipesFromText(t, 'webpage text'); }
+      try { parsed = await winJobStep(job, extractRecipesFromText(t, 'webpage text', null, { job: job })); }
       catch (e1) {
         if (!/^RATE_LIMIT:/.test(String(e1 && e1.message))) throw e1;
         syncLog('import', 'The server\u2019s per-minute AI limit — waiting a minute for “' + (pick.title || pick.href) + '”');
-        await sleep(61000);
-        parsed = await extractRecipesFromText(t, 'webpage text');
+        await winJobStep(job, sleep(61000));
+        parsed = await winJobStep(job, extractRecipesFromText(t, 'webpage text', null, { job: job }));
       }
       var list = Array.isArray(parsed && parsed.recipes) ? parsed.recipes
                : (parsed && (parsed.name || parsed.ingredients)) ? [parsed] : [];
@@ -30602,7 +30624,7 @@ async function extractRecipesFromLinks(pageText, links, pageUrl, onProgress, out
       syncLog('error', 'Could not read “' + (pick.title || pick.href) + '”', String(e && e.message).slice(0, 200));
       return [];
     } finally { say(++done, picks.length, ''); }
-  }); } finally { importAwakeRelease(); }
+  }); } finally { winJobRelease(job); }
 
   var recipes_ = [];
   got.forEach(function(l){ (l || []).forEach(function(x){ recipes_.push(x); }); });
@@ -30720,6 +30742,67 @@ function waFreehandFromFailedUrl(url){
 }
 window.waFreehandFromFailedUrl = waFreehandFromFailedUrl;
 
+// ─── ✕ STOPS WHAT A WINDOW IS DOING (v40.51) ─────────────────────────────────
+// Tony, 5 Dec 2026: "I've started importing a recipe via a url (a collection in this case). Then I decided I do not want
+// to continue and closed the modal by using the x before it completed. However, when I started to import a different
+// recipe via url, the app insisted on continuing with the import of the 1st recipe I've closed at the beginning. Using
+// the x to close the ongoing modal should also terminate the activities going inside it". ✕ only hid the window: the
+// import went on behind it, wrote into the same window, and the next import ran alongside it (both sharing the page's
+// links and text). Agreed with him: ✕ stops at once, without asking (nothing is saved before "Add to My Collection");
+// what was already sent finishes on the server and its answer is dropped; while an import is going, a tap outside the
+// window does not close it; Escape and Back close it like ✕.
+// A window's job: winJobBegin(window, name) when it starts (a job already going in that window is stopped), winJobEnd
+// when it ends. closeM — ✕, Escape, Back — stops the window's job (winJobStop). A stopped job goes no further: every
+// step it waits for goes through winJobStep(job, …), which for a stopped job never comes back — no error for its
+// catch blocks to show, nothing written into the window, no more pages, AI calls or videos asked for. Its `finally`
+// blocks never run either, so what they would give back (the screen kept on) is given back by winJobStop.
+// winJobFetch(job) is a fetch whose answer, and the reading of its body, are steps of the job.
+var _winJobs = {};
+var WINJOB_TAP_HELD = { urlImportOverlay: 1, freehandOverlay: 1, cameraResultOverlay: 1, translateOverlay: 1 };
+function winJobBegin(ov, name, kind) {
+  winJobStop(ov, 'another was started in its window');
+  var job = { ov: ov, name: name || 'The import', kind: kind || 'import', stopped: false, holds: 0 };
+  _winJobs[ov] = job;
+  return job;
+}
+function winJobEnd(job) { if (job && _winJobs[job.ov] === job) delete _winJobs[job.ov]; }
+function winJobRunning(ov) { return !!_winJobs[ov]; }
+function winJobStop(ov, why) {
+  var job = _winJobs[ov];
+  if (!job) return false;
+  delete _winJobs[ov];
+  job.stopped = true;
+  while (job.holds > 0) { job.holds--; importAwakeRelease(); }
+  syncLog(job.kind, job.name + ' was stopped — ' + why);
+  return true;
+}
+function winJobStep(job, p) {
+  if (!job) return p;
+  return Promise.resolve(p).then(function(v) { return job.stopped ? new Promise(function(){}) : v; },
+                                 function(e) { if (job.stopped) return new Promise(function(){}); throw e; });
+}
+function winJobFetch(job) {
+  if (!job) return function(u, o) { return window.fetch(u, o); };
+  return function(u, o) {
+    if (job.stopped) return new Promise(function(){});
+    return winJobStep(job, window.fetch(u, o)).then(function(r) {
+      if (r && typeof r === 'object') ['json', 'text', 'arrayBuffer', 'blob'].forEach(function(m) {
+        var f = r[m];
+        if (typeof f === 'function') r[m] = function() { return winJobStep(job, f.apply(r, arguments)); };
+      });
+      return r;
+    });
+  };
+}
+// The screen kept on for a job: given back when it ends, or by winJobStop when it is stopped.
+function winJobHold(job) { if (job) job.holds++; return importAwakeHold(); }
+function winJobRelease(job) {
+  if (job) { if (job.stopped) return; job.holds = Math.max(0, job.holds - 1); }
+  importAwakeRelease();
+}
+window.winJobBegin = winJobBegin; window.winJobEnd = winJobEnd; window.winJobRunning = winJobRunning;
+window.winJobStop = winJobStop; window.winJobStep = winJobStep; window.winJobFetch = winJobFetch;
+
 // v40.50 — a page relayed as it is, read in its own character set (Tony, 5 Dec 2026: a foodsdictionary.co.il recipe,
 // every Hebrew letter "�"). The page is in an older one-byte Hebrew encoding, windows-1255, and `r.text()` reads
 // everything as UTF-8. The charset is taken from the answer's headers, else the page's own <meta charset>; a page that
@@ -30755,11 +30838,13 @@ window.decodePageBytes = decodePageBytes;
 // given back when the import ends, whichever way it ends.
 async function runUrlImport() {
   if (typeof importResumedNoteClear === 'function') importResumedNoteClear();   // v40.49 — another import: no longer "picked up"
-  importAwakeHold();
-  try { return await runUrlImportSteps(); }
-  finally { importAwakeRelease(); }
+  var run = winJobBegin('urlImportOverlay', 'The import');   // v40.51 — ✕ stops it; so does another import in the window
+  winJobHold(run);
+  try { return await runUrlImportSteps(run); }
+  finally { winJobRelease(run); winJobEnd(run); }
 }
-async function runUrlImportSteps() {
+async function runUrlImportSteps(run) {
+  var fetch = winJobFetch(run);   // v40.51 — every page and answer this import asks for is a step it can be stopped at
   if (typeof insightVia === 'function') insightVia('link', true);   // v38.15 — how recipes arrive
   const url = document.getElementById('urlImportInput').value.trim();
   if (!url) { toast('Please enter a URL'); return; }
@@ -30800,7 +30885,7 @@ async function runUrlImportSteps() {
         // (parts, tips, the post's title), not a one-list prompt.
         res.innerHTML = spinner('Extracting recipe from caption...');
         try {
-          var igParsed = await extractRecipesFromText(igData.text, 'an Instagram post caption');
+          var igParsed = await winJobStep(run, extractRecipesFromText(igData.text, 'an Instagram post caption', null, { job: run }));
           if (!igParsed || igParsed.error) throw new Error((igParsed && igParsed.error) || 'no recipe found');
           var igBuilt = buildImportFromParsed(igParsed, url);
           if (igBuilt.kind === 'none') throw new Error('no recipe found');
@@ -30811,7 +30896,7 @@ async function runUrlImportSteps() {
         }
       }
       // THE CASCADE — no recipe in the words: the reel's video, then the person.
-      if (await recipeFromReelVideo(url, igData && igData.videoUrl, res)) return;
+      if (await winJobStep(run, recipeFromReelVideo(url, igData && igData.videoUrl, res, undefined, run))) return;
       showInstagramCaptionFallback(url, igData);
       return;
     } catch(igErr) {
@@ -30871,7 +30956,7 @@ async function runUrlImportSteps() {
     if (!fetchResp.ok) {
       try { wd = await fetchResp.json(); } catch(e2) {}
       // v40.13 — refused for want of a sign-in that has come by now (or comes within five seconds): asked again, once
-      if (wd && wd.signIn && !wd.unconfirmed && await workerSignInArrived(5000)) {
+      if (wd && wd.signIn && !wd.unconfirmed && await winJobStep(run, workerSignInArrived(5000))) {
         syncLog('import', 'Asked for the page again, with the sign-in that came a moment later');
         fetchResp = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), body: await workerBodySigned({ action: 'fetch-url', url: url }) });
         wd = null;
@@ -30912,7 +30997,7 @@ async function runUrlImportSteps() {
   }
   if ((!pageText || pageText.length < 100) && !videoPost && refusedStatus) {
     // Ask BEFORE any URL leaves for a relay, not after.
-    if (!await proxyConsent(url)) {
+    if (!await winJobStep(run, proxyConsent(url))) {
       attempts.push('relays: declined — the page was not sent to a third-party proxy');
     } else {
     res.innerHTML = spinner('Trying relay services…');
@@ -30979,9 +31064,9 @@ async function runUrlImportSteps() {
     var fbWhy = videoPost === 'facebook' ? attempts.filter(function(a){ return /^facebook:/.test(a); }).join(' ').replace(/^facebook:\s*/, '') : '';
     if (videoPost && !ourFault) {
       syncLog('import', 'No readable text from ' + videoPost, { url: url, why: attempts.join('; ') });
-      if (videoPost === 'youtube' && await youtubeRecipeFromVideo(url, res)) return;
+      if (videoPost === 'youtube' && await winJobStep(run, youtubeRecipeFromVideo(url, res, undefined, undefined, run))) return;
       // THE CASCADE — a Facebook post with no words we could read: its video.
-      if (videoPost === 'facebook' && await recipeFromReelVideo(url, _fbVideoUrl, res, '\u{1F4D8} Facebook gave none of the post\u2019s words \u2014 now its video.')) return;
+      if (videoPost === 'facebook' && await winJobStep(run, recipeFromReelVideo(url, _fbVideoUrl, res, '\u{1F4D8} Facebook gave none of the post\u2019s words \u2014 now its video.', run))) return;
       showVideoRecipeFallback(url, videoPost, videoPost === 'youtube' ? _videoAiWhy
         : [fbWhy ? 'Why the link alone did not work: ' + fbWhy.slice(0, 300) : '', _fbVideoUrl ? _videoAiWhy : 'Facebook gave no address for its video.'].filter(Boolean).join(' ')); return;
     }
@@ -31020,12 +31105,12 @@ async function runUrlImportSteps() {
   };
   var roundup = (_pageLinks.length >= 2) ? function(outline) {
     linksTried = true;
-    return extractRecipesFromLinks(pageText, _pageLinks, url, linkProgress, outline);
+    return extractRecipesFromLinks(pageText, _pageLinks, url, linkProgress, outline, run);
   } : null;
   try {
     var parsed = null, built = { kind: 'none' };
     try {
-      parsed = await extractRecipesFromText(pageText, 'webpage text', progress, { roundup: roundup });
+      parsed = await winJobStep(run, extractRecipesFromText(pageText, 'webpage text', progress, { roundup: roundup, job: run }));
       if (parsed && parsed.error) parsed = null;
       if (parsed) built = buildImportFromParsed(parsed, url);
     } catch (e) {
@@ -31037,7 +31122,7 @@ async function runUrlImportSteps() {
     // A round-up that only LINKS to its recipes leaves nothing behind here —
     // ten headings with no ingredients under them, all correctly refused.
     if (built.kind === 'none' && _pageLinks.length && !linksTried) {
-      var viaLinks = await extractRecipesFromLinks(pageText, _pageLinks, url, linkProgress);
+      var viaLinks = await winJobStep(run, extractRecipesFromLinks(pageText, _pageLinks, url, linkProgress, undefined, run));
       if (viaLinks) { parsed = viaLinks; built = buildImportFromParsed(viaLinks, url); }
     }
     if (built.kind === 'none') throw (typeof textErr !== 'undefined' && textErr) || new Error('no recipe found');
@@ -31062,9 +31147,9 @@ async function runUrlImportSteps() {
     if (videoNext) syncLog('import', 'The page\u2019s words hold no recipe \u2014 now its video', { url: url.slice(0, 120) });
     else syncLog('error', 'URL import failed', msg.slice(0, 300));
     if (noRecipe) {
-      if (videoPost === 'youtube' && await youtubeRecipeFromVideo(url, res)) return;
+      if (videoPost === 'youtube' && await winJobStep(run, youtubeRecipeFromVideo(url, res, undefined, undefined, run))) return;
       // THE CASCADE — the Facebook post's words hold no recipe: its video.
-      if (videoPost === 'facebook' && await recipeFromReelVideo(url, _fbVideoUrl, res, '\u{1F4D8} The post\u2019s words hold no recipe \u2014 now its video.')) return;
+      if (videoPost === 'facebook' && await winJobStep(run, recipeFromReelVideo(url, _fbVideoUrl, res, '\u{1F4D8} The post\u2019s words hold no recipe \u2014 now its video.', run))) return;
       if (videoNext) syncLog('error', 'URL import failed', 'no recipe in the page or in its video');
       // v37.29 — the reason is always said: Tony's first reel from the Share
       // menu ended here with none, and nothing to go on.
@@ -31108,7 +31193,8 @@ function videoHighDemand(d) {
   return /high demand/i.test(String(d.error || '')) || (Array.isArray(d.asked) && d.asked.some(function(a){ return /high demand/i.test(String(a)); }));
 }
 window.videoHighDemand = videoHighDemand;
-async function youtubeRecipeFromVideo(url, res, ask, lead) {
+async function youtubeRecipeFromVideo(url, res, ask, lead, job) {
+  var fetch = winJobFetch(job);   // v40.51 — ✕ stops the wait for Google, and the second ask
   _videoAiWhy = '';
   var d = null, st = 0, hd = false;
   // v40.47 — every line of it in the interface's language (Tony, 3 Dec 2026, in Hebrew: one line translated, the rest English)
@@ -31122,7 +31208,9 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
     // "\u23f3 Google was busy \u2014 asking again\u2026"" \u2014 one ask took two minutes, with nothing moving to say it was not stuck)
     var vidT0 = Date.now();
     res.insertAdjacentHTML('beforeend', '<div class="vid-secs" data-no-i18n style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;"></div>');
-    var vidTick = setInterval(function(){ var el = res.querySelector('.vid-secs'); if (el) el.textContent = Math.round((Date.now() - vidT0) / 1000) + ' s'; }, 1000);
+    var vidTick = setInterval(function(){
+      if (job && job.stopped) { clearInterval(vidTick); return; }   // v40.51 — a stopped read's `finally` never comes
+      var el = res.querySelector('.vid-secs'); if (el) el.textContent = Math.round((Date.now() - vidT0) / 1000) + ' s'; }, 1000);
     try {
       var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), body: await workerBodySigned(ask || { action: 'video-recipe', url: url }) });
       st = r.status;
@@ -31137,7 +31225,7 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
     res.innerHTML = spinner(leadH + escH(String(i18nPhrase(hd
       ? '\u23f3 Google reports high demand right now \u2014 trying again in {1} seconds\u2026'
       : '\u23f3 Google is busy \u2014 trying again in {1} seconds\u2026')).replace('{1}', Math.round(VIDEO_BUSY_WAIT_MS / 1000))));
-    await new Promise(function(r2){ setTimeout(r2, VIDEO_BUSY_WAIT_MS); });
+    await winJobStep(job, new Promise(function(r2){ setTimeout(r2, VIDEO_BUSY_WAIT_MS); }));
   }
   if (!d || !d.text) {
     // v37.16 — every reason is said (a key Google refused was kept quiet, and
@@ -31156,7 +31244,7 @@ async function youtubeRecipeFromVideo(url, res, ask, lead) {
   }
   res.innerHTML = spinner('Extracting recipe\u2026');
   try {
-    var parsed = await extractRecipesFromText(d.text, 'a recipe written out from a cooking video');
+    var parsed = await winJobStep(job, extractRecipesFromText(d.text, 'a recipe written out from a cooking video', null, { job: job }));
     if (!parsed || parsed.error) throw new Error((parsed && parsed.error) || 'no recipe found');
     var built = buildImportFromParsed(parsed, url);
     if (built.kind === 'none') throw new Error('no recipe found');
@@ -31176,9 +31264,9 @@ window.youtubeRecipeFromVideo = youtubeRecipeFromVideo;
 // video is read — without asking.
 // v37.30 — `lead` says first what became of the words (Tony: "it did not get
 // to the text first" — it had; the message did not say so).
-function recipeFromReelVideo(sourceUrl, videoUrl, res, lead) {
+function recipeFromReelVideo(sourceUrl, videoUrl, res, lead, job) {
   if (!videoUrl) return Promise.resolve(false);
-  return youtubeRecipeFromVideo(sourceUrl, res, { action: 'video-from-url', url: videoUrl }, lead);
+  return youtubeRecipeFromVideo(sourceUrl, res, { action: 'video-from-url', url: videoUrl }, lead, job);
 }
 window.recipeFromReelVideo = recipeFromReelVideo;
 
@@ -31732,13 +31820,14 @@ async function mapLimited(items, limit, fn) {
 // v39.48 — `opts.roundup(outline, slices)` (optional, the URL import passes it when the page has links): asked first
 // when the article's entries are too short to be recipes (slicesAreHeadings) — see below.
 async function extractRecipesFromText(text, hint, onProgress, opts) {
+  var job = opts && opts.job;   // v40.51 — an import's window job: its AI calls are steps it can be stopped at
   text = String(text || '');
   var say = (typeof onProgress === 'function') ? onProgress : function(){};
 
   if (text.length <= MULTI_SPLIT_OVER) {
     syncLog('import', 'Extracting ' + text.length + ' chars in one call');
     say(0, 1, 'Reading the recipe…');
-    var one = extractJSON(await aiCall(multiRecipePrompt(text, hint), multiRecipeMaxTokens(text)));
+    var one = extractJSON(await winJobStep(job, aiCall(multiRecipePrompt(text, hint), multiRecipeMaxTokens(text))));
     say(1, 1, '');
     return one;
   }
@@ -31746,7 +31835,7 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
   say(0, 0, 'Finding the recipes…');
   syncLog('import', 'Long text (' + text.length + ' chars) — asking for an outline first');
   var outline = {};
-  try { outline = extractJSON(await aiCall(multiOutlinePrompt(text), 1500)) || {}; }
+  try { outline = extractJSON(await winJobStep(job, aiCall(multiOutlinePrompt(text), 1500))) || {}; }
   catch (e) { syncLog('import', 'Outline pass failed — falling back to one call', String(e && e.message)); }
 
   var slices = sliceByTitles(text, outline.titles);
@@ -31756,7 +31845,7 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
     // cannot become the multi-minute wait this function exists to prevent.
     syncLog('import', 'Could not cut the article into recipes — one capped call instead');
     say(0, 1, 'Reading the article…');
-    var capped = extractJSON(await aiCall(multiRecipePrompt(text.slice(0, 24000), hint), 8000));
+    var capped = extractJSON(await winJobStep(job, aiCall(multiRecipePrompt(text.slice(0, 24000), hint), 8000)));
     say(1, 1, '');
     return capped;
   }
@@ -31769,7 +31858,7 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
   if (opts && typeof opts.roundup === 'function' && slicesAreHeadings(slices)) {
     syncLog('import', slices.length + ' short entries, no recipe in any — trying the pages they link to first');
     var viaLinks = null;
-    try { viaLinks = await opts.roundup(outline, slices); }
+    try { viaLinks = await winJobStep(job, opts.roundup(outline, slices)); }
     catch (e) { syncLog('import', 'The linked pages could not be read — reading the entries instead', String(e && e.message).slice(0, 200)); }
     if (viaLinks && Array.isArray(viaLinks.recipes) && viaLinks.recipes.length) return viaLinks;
   }
@@ -31777,11 +31866,11 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
   syncLog('import', 'Cut into ' + slices.length + ' recipes — extracting each separately');
   var done = 0, failures = [];
   say(0, slices.length, '');
-  importAwakeHold();   // v39.49
+  winJobHold(job);   // v39.49
   var results;
   try { results = await mapLimited(slices, MULTI_CONCURRENCY, async function(sl) {
     try {
-      var p = extractJSON(await aiCall(multiRecipePrompt(sl.text, hint), multiRecipeMaxTokens(sl.text)));
+      var p = extractJSON(await winJobStep(job, aiCall(multiRecipePrompt(sl.text, hint), multiRecipeMaxTokens(sl.text))));
       var got = Array.isArray(p && p.recipes) ? p.recipes
               : (p && (p.name || p.ingredients)) ? [p] : [];
       return got;
@@ -31793,7 +31882,7 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
     } finally {
       say(++done, slices.length, '');
     }
-  }); } finally { importAwakeRelease(); }
+  }); } finally { winJobRelease(job); }
 
   var recipes = [];
   results.forEach(function(list) { (list || []).forEach(function(r) { recipes.push(r); }); });
@@ -38184,16 +38273,19 @@ async function processCameraImage(event) {
   const res = document.getElementById('cameraResult');
   document.getElementById('cameraResultOverlay').classList.add('open');
   res.innerHTML = spinner('Reading image...');
+  var job = winJobBegin('cameraResultOverlay', 'The import');   // v40.51 — ✕ stops it
+  var fetch = winJobFetch(job);
   const reader = new FileReader();
   reader.onload = async function(e) {
+    if (job.stopped) return;
     const imgEl = document.getElementById('cameraPreviewImg');
     imgEl.src = e.target.result; imgEl.style.display = 'block';
     try {
-      var compressed = await resizeImageForVision(e.target.result, 2500, 0.95);
+      var compressed = await winJobStep(job, resizeImageForVision(e.target.result, 2500, 0.95));
       var base64 = compressed.split(',')[1];
       var sizeKB = Math.round(base64.length * 0.75 / 1024);
       res.innerHTML = spinner('Step 1: Reading text (2500px, ' + sizeKB + 'KB)...');
-      await aiPrepare();                                   // v37.95 — a fresh sign-in (Worker v66)
+      await winJobStep(job, aiPrepare());                  // v37.95 — a fresh sign-in (Worker v66)
       const step1 = await fetch(WORKER_ENDPOINT, {
         method: 'POST', headers: workerHeaders(),
         body: workerBody({ model: AI_MODEL, max_tokens: 1500,
@@ -38224,7 +38316,7 @@ async function processCameraImage(event) {
       applyParsedRecipe(parsed, 'cameraResult', 'cameraResultOverlay', e.target.result);
     } catch(err) {
       res.innerHTML = '<div class="explore-result" style="color:var(--danger);"><strong>Error:</strong> ' + escH(err.message) + '</div>';
-    }
+    } finally { winJobEnd(job); }
   };
   reader.readAsDataURL(file);
   event.target.value = '';
@@ -38285,13 +38377,15 @@ async function processScreenshots(files) {
   files = files.slice(0, SHOTS_MAX);
   var source = _shotSourceUrl, texts = [];
   _shotSourceUrl = ''; _shotMode = false;
+  var job = winJobBegin('cameraResultOverlay', 'The import');   // v40.51 — ✕ stops it
+  var fetch = winJobFetch(job);
   try {
     for (var i = 0; i < files.length; i++) {
       res.innerHTML = spinner('Reading screenshot ' + (i + 1) + ' of ' + files.length + '\u2026');
-      var url = await readFileAsDataUrl(files[i]);
+      var url = await winJobStep(job, readFileAsDataUrl(files[i]));
       if (!i) { imgEl.src = url; imgEl.style.display = 'block'; }
-      var small = await resizeImageForVision(url, 2500, 0.95);
-      await aiPrepare();                                   // v37.95 — a fresh sign-in (Worker v66)
+      var small = await winJobStep(job, resizeImageForVision(url, 2500, 0.95));
+      await winJobStep(job, aiPrepare());                  // v37.95 — a fresh sign-in (Worker v66)
       var r1 = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(),
         body: workerBody({ model: AI_MODEL, max_tokens: 2500, messages: [{ role: 'user', content: [
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: small.split(',')[1] } },
@@ -38307,6 +38401,7 @@ async function processScreenshots(files) {
       return false;
     }
     syncLog('import', 'Read ' + files.length + ' screenshot(s): ' + joined.length + ' chars', { source: source.slice(0, 120) });
+    winJobEnd(job);   // read: handed on to the pasted-text import, which is a job of its own window
     closeM('cameraResultOverlay');
     // The same road as pasted text — and the text is there to check.
     openFreehandModal(joined, source);
@@ -38321,7 +38416,7 @@ async function processScreenshots(files) {
   } catch(err) {
     res.innerHTML = '<div class="explore-result" style="color:var(--danger);"><strong>Error:</strong> ' + escH(err.message) + '</div>';
     return false;
-  }
+  } finally { winJobEnd(job); }
 }
 window.processScreenshots = processScreenshots;
 
@@ -39405,6 +39500,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🔗 Import from URL: paste any recipe website URL — app fetches and extracts the recipe via AI (the recipe's words — never the page's photo, see the next line)",
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
+  "- ✕ STOPS AN IMPORT (v40.51): closing an import window with ✕ (or Escape on a computer, or the phone's Back) while it is still working stops that import at once — from a link (a page, a collection, a video read by Google), pasted text, a photo or screenshots, or a video file. No more pages are opened and nothing more is asked of the AI; nothing was saved (an import adds a recipe only when you press ✓ Add to My Collection), and the next import starts clean. Something already sent (the AI reading a page, Google watching a video) still finishes on the server and counts towards the AI allowance; its answer is dropped. While an import is working, a tap outside its window does not close it — use ✕. Starting another import in the same window stops the one before it too. The sync log notes 'The import was stopped'.",
   "- 🔤 A PAGE IN AN OLDER CHARACTER SET (v40.50, the server's v116): some sites — older Hebrew ones especially — write their pages in an older character set (windows-1255, ISO-8859-8) instead of today's UTF-8; such a page used to come in with every letter a '�'. A page is now read in the character set it names — in its headers or in the page itself — and one that names none but is plainly Hebrew in the older set is read as that, so its words come in right. If an import still shows '�' in place of letters, open the page, copy the recipe's text and use ✍️ Paste free-hand text.",
   "- SIGNED IN FOR THE WEB (v39.65): importing from a web page, a Facebook or Instagram post or a video, and searching for photos, go through the app's own server with your sign-in, so a stranger cannot use it. If the app says 'Sign in first', sign in; 'Confirm your e-mail address first' means the confirmation link we e-mailed you has not been opened yet; 'could not be checked' — reload the app and try again",
   "- YouTube: paste a YouTube URL — extracts recipe from video description; when the description has none, Google's Gemini watches the video itself (a minute or two — the seconds are counted under the spinner, v40.44). If Google is busy the app waits and asks once more by itself; the sync log then says which models were asked and what Google answered. When Google answers that it is experiencing high demand, the app says so in Google's words — such spikes are usually temporary: try again in a few minutes (v40.45). When Google does not answer in time (each model is given 75 s, the whole read 2½ minutes), the app says Google took too long and is probably very busy (v40.46).",
@@ -39422,6 +39518,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🥫 MY PANTRY: ⚙️ → 🏠 My household → 🥫 My Pantry — the things you always have in, one per line (or separated by commas); matching is loose, so 'olive oil' also covers 'good olive oil'. 🥫 What can I make with what I have? counts them as in the house. Kept on this device only; Save pantry (v39.43).",
   "- 🌐 Translate (in an open recipe): into any of about twenty languages — English, Hebrew, Russian, Arabic, Chinese, Dutch, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Romanian, Spanish, Swedish, Turkish, Ukrainian, Yiddish; the language it is written in is found by itself (🔍 Auto-detect) or chosen under From. 🌐 Translate Now shows the translation; 💾 Save as new recipe in collection keeps it as a new recipe — the original stays as it was (v39.43)",
   "- 🏷️ Auto-tag diet types (··· More → 🧹 Tidy up): AI analyses all untagged recipes and assigns diet tags",
+  "- CLOSING STOPS IT (v40.51): closing 🌐 Translate while it is translating stops the translation (nothing is kept; translate again when you want it; a tap outside the window does not close it while it works). Closing a recipe while ✨ Calculate is working stops the calculation — nothing is saved into the recipe. 📸 Auto-fetch missing photos shows ⏹ Stop on its notices: no further recipe is searched, and the photos already fetched are kept (and can be undone as usual). Closing the 🗓️ Work Planner reads no further dishes — the dish being read is finished and kept with the others, and the rest are read the next time it opens.",
   "- ✨ Calculate nutrition (in an open recipe, under Source): AI estimates the nutrition per 100 g of the finished dish from the ingredients — calories, carbs, fat and protein. On a phone the box with values is one line (the calories); tap it to see all four",
   "- All AI features require internet connection",
   "",
@@ -44145,10 +44242,21 @@ function planResTell() {
   if (said.length) toast(said.join(' '), 9000);
   return said.length > 0;
 }
+// v40.51 — Tony, 5 Dec 2026 ("Using the x to close the ongoing modal should also terminate the activities going inside
+// it"): closing the planner reads no further dishes. The one being read when it closed is kept with what was read
+// before it — those are the plan's, which stays (the household's, and paid for) — and saved as before; the rest are read
+// the next time the planner opens (they still have no blocks).
+var _planOpenGen = 0;
 async function planReadMissing() {
   var todo = _plan.items.filter(function (it) { return it.kind === 'recipe' && !planBlocks(it.blocks).length && !_planReading[it.id]; });
   if (!todo.length) return 0;
+  var gen = _planOpenGen, done = 0;
   for (var i = 0; i < todo.length; i++) {
+    if (gen !== _planOpenGen) {
+      syncLog('ai', 'The Work Planner was closed \u2014 ' + (todo.length - i) + ' dish(es) left to read when it opens again');
+      break;
+    }
+    done++;
     var it = todo[i], r = planFindRecipe(it.rid);
     if (r) await planRead(it, r);
     else { it.blocks = [{ k: 'w', m: 30, s: '' }]; it.guess = true; }
@@ -44157,7 +44265,7 @@ async function planReadMissing() {
   planResTell();
   await planSave();
   planRender();
-  return todo.length;
+  return done;
 }
 // ↻ — read again (the AI misread it, or the recipe or the kitchen's own equipment changed)
 async function planReread(id) {
@@ -44659,6 +44767,7 @@ async function openPlanner() {
   return ov;
 }
 function closePlanner() {
+  _planOpenGen++;   // v40.51 — no further dish is read
   ['planOverlay', 'planAddOverlay', 'planResOverlay', 'planPartsOverlay', 'planRunOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) o.remove(); });
   planStopListening();
 }
@@ -46133,7 +46242,7 @@ async function importCopiedText(sourceUrl) {
     return false;
   }
   var words = String(t || '').replace(/https?:\/\/\S+/g, '').trim();
-  ['urlImportOverlay', 'exploreOverlay', 'suggestOverlay'].forEach(function(id){ var el = document.getElementById(id); if (el) el.classList.remove('open'); });
+  ['urlImportOverlay', 'exploreOverlay', 'suggestOverlay'].forEach(function(id){ winJobStop(id, 'its window was closed'); var el = document.getElementById(id); if (el) el.classList.remove('open'); });   // v40.51
   openFreehandModal(words.length >= 40 ? t : '', sourceUrl || '');
   if (words.length < 40) {
     toast(t ? 'What was copied is only a link \u2014 copy the TEXT under the post (tap \u201cSee more\u201d first), or paste it here.'
@@ -46222,6 +46331,12 @@ async function importRecipeVideo(event) {
   var overlay = document.getElementById('urlImportOverlay');
   if (!overlay.classList.contains('open')) openUrlImportModal(_videoSourceUrl);
   var res = document.getElementById('urlImportResult');
+  var job = winJobBegin('urlImportOverlay', 'The import');   // v40.51 — ✕ stops it
+  try { return await importRecipeVideoSteps(file, res, job); }
+  finally { winJobEnd(job); }
+}
+async function importRecipeVideoSteps(file, res, job) {
+  var fetch = winJobFetch(job);
   var mb = file.size / 1048576;
   var sayWhy = function(why) {
     res.innerHTML = '<div style="background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:14px;font-size:14px;line-height:1.6;color:var(--ink);">'
@@ -46236,7 +46351,7 @@ async function importRecipeVideo(event) {
   res.innerHTML = spinner('\u{1F3AC} Sending the video (' + (mb < 1 ? '<1' : Math.round(mb)) + ' MB)\u2026 then watching it for the recipe. This can take a minute or two.');
   var d = null, st = 0;
   try {
-    var r = await fetch(WORKER_ENDPOINT + '?action=video-file' + (await videoFileTicket()), { method: 'POST',
+    var r = await fetch(WORKER_ENDPOINT + '?action=video-file' + (await winJobStep(job, videoFileTicket())), { method: 'POST',
       headers: { 'Content-Type': file.type || 'video/mp4', 'X-App-Key': WORKER_APP_KEY }, body: file });
     st = r.status;
     try { d = await r.json(); } catch(e) {}
@@ -46253,7 +46368,7 @@ async function importRecipeVideo(event) {
   }
   res.innerHTML = spinner('Extracting recipe\u2026');
   try {
-    var parsed = await extractRecipesFromText(d.text, 'a recipe written out from a cooking video');
+    var parsed = await winJobStep(job, extractRecipesFromText(d.text, 'a recipe written out from a cooking video', null, { job: job }));
     if (!parsed || parsed.error) throw new Error((parsed && parsed.error) || 'no recipe found');
     var built = buildImportFromParsed(parsed, _videoSourceUrl || '');
     if (built.kind === 'none') throw new Error('no recipe found');

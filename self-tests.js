@@ -774,6 +774,77 @@ window.SELF_TESTS = [
         var ie=document.getElementById('importErrorModal'); if(ie) ie.remove();
       }
     } },
+  { id:'closing_stops_the_import', group:'Import/Export', name:'✕ on an import window stops its import — nothing more asked, nothing written into the window, the screen given back; the next import shows its own recipe; a tap outside does not close it while it works; another import in the same window stops the one before (v40.51)',
+    test: async()=>{
+      // Tony, 5 Dec 2026: a collection's import, closed with ✕ — "when I started to import a different recipe via url, the
+      // app insisted on continuing with the import of the 1st recipe I've closed".
+      var pause=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      var real={ fetch:window.fetch, extract:window.extractRecipesFromText, log:window.syncLog };
+      var inp=document.getElementById('urlImportInput'), was=inp.value, ov=document.getElementById('urlImportOverlay'), res=document.getElementById('urlImportResult');
+      var held=[], extracted=[], logs=[], holds0=window._importWakeHolds;
+      var recipeOf=function(name){ return { name:name, category:'Dinner', ingredients:[{a:'1',n:'egg'},{a:'200 g',n:'flour'}], steps:['Mix','Bake'] }; };
+      try{
+        window.syncLog=function(k,m){ logs.push(k+': '+m); };
+        window.extractRecipesFromText=async function(t){ extracted.push(String(t).slice(0,40)); return recipeOf(/Page one/.test(t) ? 'Stopped cake' : /Page two/.test(t) ? 'Second soup' : 'Third salad'); };
+        window.fetch=function(u, init){
+          if(String(u).indexOf(WORKER_ENDPOINT)!==0 || !/fetch-url/.test(String(init && init.body))) return Promise.resolve({ ok:false, status:500, json:async function(){ return {}; } });
+          var n=held.length+1, name=['', 'Page one', 'Page two', 'Page three', 'Page four'][n] || 'Page more';
+          return new Promise(function(resolve){ held.push(function(){ resolve({ ok:true, status:200, json:async function(){ return { text:name+' — a recipe page. '+'Words of the recipe. '.repeat(12), links:[], recipes:[] }; } }); }); });
+        };
+        // 1. The first import, its page not back yet: a tap outside does not close the window; ✕ does, and stops it.
+        openUrlImportModal('https://www.example.com/st-first-collection');
+        var first=runUrlImport(), firstEnded=false; first.then(function(){ firstEnded=true; }, function(){ firstEnded=true; });
+        await pause(60);
+        if(held.length!==1) throw new Error('the first import did not ask for its page ('+held.length+')');
+        if(!winJobRunning('urlImportOverlay')) throw new Error('the window does not know an import is going in it');
+        bgClose({ target:ov }, 'urlImportOverlay');
+        if(!ov.classList.contains('open')) throw new Error('a tap outside closed the window while its import was working');
+        closeM('urlImportOverlay');
+        if(ov.classList.contains('open')) throw new Error('✕ did not close the window');
+        if(winJobRunning('urlImportOverlay')) throw new Error('✕ left the import going');
+        if(!logs.some(function(l){ return /The import was stopped — its window was closed/.test(l); })) throw new Error('the log does not say the import was stopped: '+logs.slice(-3).join(' | '));
+        if(window._importWakeHolds!==holds0) throw new Error('the screen is still kept on for the stopped import ('+window._importWakeHolds+' holds; '+holds0+' before)');
+        // 2. Another import; then the first one's page comes back — and goes nowhere.
+        openUrlImportModal('https://www.example.com/st-second-soup');
+        var second=runUrlImport();
+        await pause(60);
+        held[0]();
+        await pause(120);
+        if(extracted.some(function(t){ return /Page one/.test(t); })) throw new Error('the stopped import went on to the AI after its window was closed');
+        if(/Stopped cake/.test(res.textContent)) throw new Error('the stopped import wrote into the window');
+        held[1]();
+        await second;
+        if(!/Second soup/.test(res.textContent)) throw new Error('the next import did not show its own recipe: '+res.textContent.replace(/\s+/g,' ').slice(0,100));
+        if(/Stopped cake/.test(res.textContent)) throw new Error('the stopped import’s recipe came into the window');
+        if(firstEnded) throw new Error('the stopped import ran on to its end');
+        if(window._importWakeHolds!==holds0) throw new Error('the screen is kept on after the import ended ('+window._importWakeHolds+' holds)');
+        // 3. Another import started in the same window (↻ Try again, or Fetch pressed twice) stops the one before it.
+        inp.value='https://www.example.com/st-third'; var third=runUrlImport(); await pause(60);
+        inp.value='https://www.example.com/st-fourth'; var fourth=runUrlImport(); await pause(60);
+        if(!logs.some(function(l){ return /The import was stopped — another was started in its window/.test(l); })) throw new Error('a second import in the same window did not stop the first');
+        held[2](); await pause(120);
+        if(extracted.some(function(t){ return /Page three/.test(t); })) throw new Error('the import replaced by another went on to the AI');
+        held[3](); await fourth;
+        if(!ov.classList.contains('open')) throw new Error('the window closed');
+        // 4. Pasted text: ✕ stops the reading too.
+        var fhHeld=null, fhOv=document.getElementById('freehandOverlay'), fhRes=document.getElementById('freehandResult');
+        window.extractRecipesFromText=function(){ return new Promise(function(r){ fhHeld=function(){ r(recipeOf('Pasted pie')); }; }); };
+        openFreehandModal('Pasted pie. 2 eggs, 100 g sugar. Mix and bake for 30 minutes at 180 degrees until golden on top.');
+        var fh=runFreehandImport(); await pause(40);
+        if(!fhHeld) throw new Error('the pasted text was not read');
+        bgClose({ target:fhOv }, 'freehandOverlay');
+        if(!fhOv.classList.contains('open')) throw new Error('a tap outside closed the pasted-text window while it was reading');
+        closeM('freehandOverlay'); fhHeld(); await pause(80);
+        if(/Pasted pie/.test(fhRes.textContent)) throw new Error('the stopped pasted-text import wrote its recipe into the window');
+        if(winJobRunning('freehandOverlay')) throw new Error('✕ left the pasted-text import going');
+      } finally {
+        window.fetch=real.fetch; window.extractRecipesFromText=real.extract; window.syncLog=real.log;
+        ['urlImportOverlay','freehandOverlay'].forEach(function(id){ winJobStop(id, 'the self test ended'); });
+        closeM('urlImportOverlay'); closeM('freehandOverlay');
+        inp.value=was; res.innerHTML=''; var fr=document.getElementById('freehandResult'); if(fr) fr.innerHTML='';
+        var ie=document.getElementById('importErrorModal'); if(ie) ie.remove();
+      }
+    } },
   { id:'import_facebook_and_video_say_what_works', group:'Import/Export', name:'A Facebook post or a recipe-less video says why, and what works; a video can be watched (v37.14, v37.15)',
     test: async()=>{
       var real={ fetch:window.fetch, consent:window.proxyConsent, extract:window.extractRecipesFromText, log:window.syncLog };
@@ -1891,7 +1962,7 @@ window.SELF_TESTS = [
         var call = lines.slice(i, i + 4).join(' ');
         if (!/model\s*:/.test(call)) return;                       // not an AI call
         var before = lines.slice(Math.max(0, i - 40), i).join('\n');
-        if (!/await aiPrepare\(\)/.test(before)) bad.push(i + 1);
+        if (!/await (winJobStep\(\w+, )?aiPrepare\(\)/.test(before)) bad.push(i + 1);   // v40.51 — or as a step of its window's job
       });
       if (bad.length) throw new Error('an AI call without aiPrepare() before it, line(s) '+bad.join(', '));
       if (typeof aiPrepare !== 'function') throw new Error('aiPrepare is missing');
@@ -9748,6 +9819,111 @@ window.SELF_TESTS = [
           });
         });
       });
+    } },
+  { id:'closing_stops_long_jobs', group:'Features', name:'Closing stops it: \u{1F310} Translate (another recipe’s translation never comes in), ✨ Calculate (nothing saved into a closed recipe), \u{1F4F8} Auto-fetch missing photos (⏹ Stop: the fetched kept and undoable, the rest said), the \u{1F5D3}️ Work Planner (no further dish read; the one being read kept) (v40.51)',
+    test: async()=>{
+      var pause=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      var real={ ai:window.aiCall, toast:window.toast, save:window.saveData, plan:_plan, hh:window._household, local:null };
+      try{ real.local=localStorage.getItem(PLAN_LOCAL_KEY); }catch(e){}
+      var A=normalizeRecipe({ id:TEST_ID_MIN+4511, name:'Self-test soup A', ingredients:['1 onion'], steps:['Cook'] });
+      var B=normalizeRecipe({ id:TEST_ID_MIN+4512, name:'Self-test soup B', ingredients:['2 leeks'], steps:['Cook'] });
+      var C=normalizeRecipe({ id:TEST_ID_MIN+4513, name:'Self-test soup C', ingredients:['3 carrots'], steps:['Cook'] });
+      var mine=[A,B,C];
+      var held=[], asked=0;
+      try{
+        mine.forEach(function(r){ recipes.push(r); });
+        window.toast=function(){}; window.saveData=function(){};
+        window.aiCall=function(prompt){ asked++; return new Promise(function(r){ held.push({ prompt:String(prompt), go:r }); }); };
+        // 🌐 Translate: closed while translating A, opened for B — A's translation never comes in.
+        var tOv=document.getElementById('translateOverlay'), tRes=document.getElementById('translateResult');
+        openTranslate(A.id); var tA=runTranslate(); await pause(30);
+        if(held.length!==1 || !/Self-test soup A/.test(held[0].prompt)) throw new Error('the translation was not asked for');
+        bgClose({ target:tOv }, 'translateOverlay');
+        if(!tOv.classList.contains('open')) throw new Error('a tap outside closed 🌐 Translate while it was translating');
+        closeM('translateOverlay');
+        openTranslate(B.id); var tB=runTranslate(); await pause(30);
+        held[0].go('{"name":"Translated A","category":"Dinner","difficulty":"Easy","prep":"","servings":"","ingredients":[{"a":"1","n":"onion"}],"steps":["Cook"]}');
+        await pause(60);
+        if(/Translated A/.test(tRes.textContent)) throw new Error('the closed translation (recipe A) came in under recipe B');
+        held[1].go('{"name":"Translated B","category":"Dinner","difficulty":"Easy","prep":"","servings":"","ingredients":[{"a":"2","n":"leeks"}],"steps":["Cook"]}');
+        await tB;
+        if(!/Translated B/.test(tRes.textContent) || /Translated A/.test(tRes.textContent)) throw new Error('recipe B’s window shows: '+tRes.textContent.replace(/\s+/g,' ').slice(0,80));
+        closeM('translateOverlay'); tRes.innerHTML='';
+        // ✨ Calculate: the recipe closed before the answer — nothing saved into it.
+        held=[];
+        openView(C.id); await pause(120);
+        var cN=calcNutrition(C.id); await pause(30);
+        if(held.length!==1) throw new Error('✨ Calculate did not ask');
+        closeM('viewOverlay');
+        held[0].go('{"calories":111,"protein":1,"carbs":2,"fat":3}'); await pause(60);
+        if(C.nutrition) throw new Error('the closed recipe was given the nutrition anyway: '+JSON.stringify(C.nutrition));
+        openView(C.id); await pause(120);
+        var cN2=calcNutrition(C.id); await pause(30);
+        held[1].go('{"calories":222,"protein":1,"carbs":2,"fat":3}'); await cN2;
+        if(!C.nutrition || C.nutrition.calories!==222) throw new Error('✨ Calculate with the recipe open saved nothing');
+        closeM('viewOverlay');
+        // 🗓️ Work Planner: closed while the first of three dishes is read — no further dish is read; the first is kept.
+        held=[]; asked=0;
+        window._household=null;
+        try{ localStorage.removeItem(PLAN_LOCAL_KEY); }catch(e){}
+        _plan=planClean(null);
+        _plan.items=mine.map(function(r, i){ return { id:'stp'+i, kind:'recipe', name:r.name, rid:String(r.uid || r.id), key:planKey(r), from:'', blocks:[], guess:false }; });
+        // only the first answer is held: a dish read after the close is answered at once, so it is counted, not waited for
+        window.aiCall=function(prompt){ asked++; if(asked>1) return Promise.resolve('{"blocks":[{"k":"w","m":5,"s":"Stir"}]}'); return new Promise(function(r){ held.push({ prompt:String(prompt), go:r }); }); };
+        var pr=planReadMissing(); await pause(30);
+        if(held.length!==1) throw new Error('the planner did not begin reading ('+held.length+')');
+        closePlanner();
+        held[0].go('{"blocks":[{"k":"w","m":10,"s":"Chop"},{"k":"q","m":30,"s":"Simmer"}]}');
+        var n=await pr;
+        if(asked!==1) throw new Error('after the planner closed, '+(asked-1)+' more dish(es) were read');
+        if(n!==1 || !planBlocks(_plan.items[0].blocks).length) throw new Error('the dish being read when it closed was not kept ('+n+')');
+        if(planBlocks(_plan.items[1].blocks).length || planBlocks(_plan.items[2].blocks).length) throw new Error('dishes were read after the planner closed');
+        var kept=JSON.parse(localStorage.getItem(PLAN_LOCAL_KEY) || 'null');
+        if(!kept || !kept.maps[planKey(A)]) throw new Error('what was read before the close was not saved');
+      } finally {
+        window.aiCall=real.ai; window.toast=real.toast; window.saveData=real.save;
+        winJobStop('translateOverlay', 'the self test ended'); winJobStop('viewOverlay', 'the self test ended');
+        closeM('translateOverlay'); var tr=document.getElementById('translateResult'); if(tr) tr.innerHTML='';
+        if(document.getElementById('viewOverlay').classList.contains('open')) closeM('viewOverlay');
+        closePlanner();
+        _plan=real.plan; window._household=real.hh;
+        try{ if(real.local===null) localStorage.removeItem(PLAN_LOCAL_KEY); else localStorage.setItem(PLAN_LOCAL_KEY, real.local); }catch(e){}
+        for(var ri=recipes.length-1; ri>=0; ri--) if(mine.indexOf(recipes[ri])>=0) recipes.splice(ri,1);
+      }
+
+      // 📸 Auto-fetch missing photos: ⏹ Stop on its notice — no further recipe searched; what was fetched kept and undoable.
+      var sR=recipes, k={ hyd:window.hydratePhotosFromIDB, all:window.idbGetAll, ask:window.askConfirm, terms:window.photoSearchTerms,
+        once:window.photoSearchOnce, fetch:window.fetch, up:window.compressPhotoToDataUrl, toast:window.toast, act:window.toastAction,
+        err:window.showServiceError, save:window.saveData, grid:window.renderGrid };
+      var searched=0, said='', stopShown=0;
+      try{
+        await autoFetchUndoClear();
+        window.toast=function(){}; window.saveData=function(){}; window.renderGrid=function(){};
+        window.showServiceError=function(m){ said=String(m); };
+        window.hydratePhotosFromIDB=function(){ return Promise.resolve(); };
+        window.idbGetAll=function(){ return Promise.resolve([]); };
+        window.askConfirm=function(){ return Promise.resolve(true); };
+        window.photoSearchTerms=function(){ return Promise.resolve({}); };
+        window.photoSearchOnce=function(){ searched++; return Promise.resolve([{ url:'https://x/p.jpg', credit:'C' }]); };
+        window.fetch=function(){ return Promise.resolve({ ok:true, status:200,
+          headers:{ get:function(h){ return /content-type/i.test(h) ? 'image/jpeg' : null; } },
+          blob:function(){ return Promise.resolve(new Blob(['x'],{type:'image/jpeg'})); } }); };
+        window.compressPhotoToDataUrl=function(){ return Promise.resolve('data:image/jpeg;base64,FETCHED'); };
+        window.toastAction=function(msg, label, act){ if(/⏹/.test(label)) stopShown++; if(/^🔍 2\/3/.test(msg)) act(); };
+        recipes=[{ id:TEST_ID_MIN+4521, name:'blank one', photo:'' }, { id:TEST_ID_MIN+4522, name:'blank two', photo:'' }, { id:TEST_ID_MIN+4523, name:'blank three', photo:'' }];
+        await autoFetchMissingPhotos();
+        if(!stopShown) throw new Error('the run’s notices have no ⏹ Stop');
+        if(recipes[0].photo!=='data:image/jpeg;base64,FETCHED') throw new Error('the photo fetched before ⏹ Stop was not kept');
+        if(recipes[1].photo || recipes[2].photo || searched!==1) throw new Error('after ⏹ Stop the run went on ('+searched+' searches)');
+        if(!/Fetched 1 of 3/.test(said) || !/Stopped — 2 recipes were not searched/.test(said)) throw new Error('the end of the run does not say it was stopped: '+said.slice(0,160));
+        var snap=await autoFetchUndoLoad();
+        if(!snap || snap.items.length!==1 || snap.items[0].id!==TEST_ID_MIN+4521) throw new Error('the stopped run’s photo cannot be undone');
+      } finally {
+        recipes=sR; window.hydratePhotosFromIDB=k.hyd; window.idbGetAll=k.all; window.askConfirm=k.ask; window.photoSearchTerms=k.terms;
+        window.photoSearchOnce=k.once; window.fetch=k.fetch; window.compressPhotoToDataUrl=k.up; window.toast=k.toast; window.toastAction=k.act;
+        window.showServiceError=k.err; window.saveData=k.save; window.renderGrid=k.grid;
+        await autoFetchUndoClear();
+      }
     } },
   { id:'planner_window', group:'Features', name:'🗓️ Work Planner window: the kitchen’s equipment asked once (kept, ✏️ Edit; what a recipe needs and the kitchen has not listed is added and said, what you took away is not), + Add recipe (a recipe read by the AI once, a dish filled in by hand as one block), a row per dish (one after another until proposed, the waiting folded — v40.11), “Until here” after each, the total; 🔀 Propose order, 1 or 2 cooks, ↻, ✕, 🗑️ Clear the list (the equipment stays); kept on the device (v40.05)',
     test: async()=>{
