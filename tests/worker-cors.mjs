@@ -791,6 +791,58 @@ console.log('\nA model that does not answer is passed like a busy one (v115):');
   } finally { globalThis.fetch = realFetch; clearInterval(keepAlive); }
 }
 
+console.log('\nA recipe page is read in its own character set (v116):');
+{
+  // Tony, 5 Dec 2026: a foodsdictionary.co.il recipe came in with every Hebrew letter "�" — the page is in an older
+  // one-byte Hebrew encoding (windows-1255), and the Worker read every page as UTF-8.
+  const heb = 'עוגת שוקולד ללא גלוטן';
+  const ing = '3 ביצים, 200 גרם שוקולד מריר, כוס סוכר';
+  const w1255 = str => Uint8Array.from([...str].map(c => { const n = c.codePointAt(0);
+    if (n < 0x80) return n; if (n >= 0x5D0 && n <= 0x5EA) return 0xE0 + n - 0x5D0; throw new Error('not in the test table: ' + c); }));
+  const latin = str => Uint8Array.from([...str].map(c => { const n = c.codePointAt(0); if (n > 0xFF) throw new Error(c); return n; }));
+  const page = (head, title, body) => `<html><head>${head}<title>${title}</title></head><body><h1>${title}</h1><ul><li>${body}</li></ul>`
+    + '<p>' + 'x '.repeat(80) + '</p></body></html>';
+  const realFetch = globalThis.fetch;
+  const read = async (bytes, contentType) => {
+    globalThis.fetch = async () => new Response(bytes, { status: 200, headers: { 'Content-Type': contentType } });
+    try { return await (await worker.fetch(post({ action: 'fetch-url', url: 'https://www.example.co.il/Recipes/8949' }), env)).json(); }
+    finally { globalThis.fetch = realFetch; }
+  };
+  const right = d => String(d.text || '').includes(heb) && String(d.text || '').includes(ing) && !/�/.test(d.text || '');
+  let d = await read(w1255(page('', 'Cake ' + heb, ing)), 'text/html; charset=windows-1255');
+  expect('a page whose headers name windows-1255 reads as Hebrew', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(w1255(page('<meta http-equiv="Content-Type" content="text/html; charset=windows-1255">', heb, ing)), 'text/html');
+  expect('…one whose own <meta> names it (the headers name none) — the foodsdictionary case', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(w1255(page('<meta charset="iso-8859-8-i">', heb, ing)), 'text/html');
+  expect('…ISO-8859-8 (here as -i) reads as Hebrew too', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(w1255(page('', heb, ing)), 'text/html');
+  expect('…one that names nothing, but is plainly windows-1255 Hebrew, is read as that', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(w1255(page('', heb, ing)), 'text/html; charset=utf-8');
+  expect('…and one that claims UTF-8 but is not, likewise', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(new TextEncoder().encode(page('<meta charset="utf-8">', heb, ing)), 'text/html; charset=utf-8');
+  expect('a UTF-8 Hebrew page is as it was', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(new TextEncoder().encode(page('', heb, ing)), 'text/html');
+  expect('…and one that names nothing', right(d), JSON.stringify(d).slice(0, 300));
+  d = await read(latin(page('<meta charset="iso-8859-1">', 'Crème brûlée', 'Gâteau à l’orange'.replace('’', "'"))), 'text/html');
+  expect('a Latin-1 page keeps its accents (read as windows-1252, as browsers do)',
+    /Crème brûlée/.test(d.text || '') && /Gâteau à l'orange/.test(d.text || ''), JSON.stringify(d).slice(0, 300));
+  d = await read(Uint8Array.from([0xEF, 0xBB, 0xBF, ...new TextEncoder().encode(page('<meta charset="windows-1255">', heb, ing))]), 'text/html');
+  expect('a UTF-8 byte-order mark outranks a wrong <meta>', right(d), JSON.stringify(d).slice(0, 300));
+  // Where the runtime's TextDecoder knows only UTF-8 (as Cloudflare's may), the Worker's own tables decode the page.
+  const RealTD = globalThis.TextDecoder;
+  globalThis.TextDecoder = class extends RealTD { constructor(label, opts) {
+    if (label && !/^utf-?8$/i.test(label)) throw new RangeError('The "' + label + '" encoding is not supported');
+    super(label, opts); } };
+  try {
+    d = await read(w1255(page('', heb, ing)), 'text/html; charset=windows-1255');
+    expect('without a windows-1255 decoder in the runtime, its own table reads the Hebrew', right(d), JSON.stringify(d).slice(0, 300));
+    d = await read(w1255(page('<meta charset="ISO-8859-8">', heb, ing)), 'text/html');
+    expect('…and ISO-8859-8', right(d), JSON.stringify(d).slice(0, 300));
+    d = await read(latin(page('', 'Crème brûlée', 'x')), 'text/html; charset=ISO-8859-1');
+    expect('…and Latin-1', /Crème brûlée/.test(d.text || ''), JSON.stringify(d).slice(0, 300));
+  } finally { globalThis.TextDecoder = RealTD; }
+}
+
 console.log('\nPast a busy model: another kind too, and the best stays kept (v114):');
 {
   // Tony's log, 3 Dec 2026 (v113): "gemini-3.8-flash 503 This model is currently experiencing high demand" twice, then

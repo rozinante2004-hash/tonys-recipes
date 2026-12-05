@@ -1,4 +1,9 @@
-// Tony's Recipes — Cloudflare Worker v115
+// Tony's Recipes — Cloudflare Worker v116
+// v116: A RECIPE PAGE IS READ IN ITS OWN CHARACTER SET (Tony, 5 Dec 2026, foodsdictionary.co.il: every Hebrew letter "�",
+//   the digits and the English right). The page fetch read every page as UTF-8; it now takes the charset from the
+//   headers, else the page's <meta charset>, else — nothing named, broken as UTF-8, mostly windows-1255 Hebrew letters —
+//   windows-1255 (pageText, pageCharset, decodePage); windows-1255, ISO-8859-8 and windows-1252 are also decoded from
+//   their own tables where the runtime's TextDecoder does not know them (LEGACY_HIGH).
 // v115: A GEMINI MODEL THAT DOES NOT ANSWER IS PASSED LIKE A BUSY ONE (Tony, 3 Dec 2026, v40.45 on the test copy: "The video
 //   could not be read: it took too long" — 110 s on one model, then the end, and no word of Google being busy). No model is
 //   waited for more than 75 s (GEMINI_CALL_MS) nor the whole read more than 150 s (GEMINI_TOTAL_MS); one that does not
@@ -566,7 +571,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v115';
+const WORKER_VERSION = 'v116';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -1659,7 +1664,7 @@ async function handleRequest(request, env, ctx) {
           redirect: 'follow',
         });
         if (!r.ok) return jsonResp({ error: 'Page returned ' + r.status, text: '' });
-        const html = await r.text();
+        const html = await pageText(r);   // v116 — in the page's own character set, not always UTF-8
         // v36.0 — two changes, both for multi-recipe articles.
         //
         // 1. BLOCK TAGS BECOME NEWLINES, not spaces. Turning every tag into a
@@ -4133,6 +4138,72 @@ async function surveyAdmin(env, db, body, proj) {
   return null;
 }
 
+// ─── A PAGE IN ITS OWN CHARACTER SET (v116) ──────────────────────────────────
+// Tony, 5 Dec 2026, foodsdictionary.co.il on his iPhone: every Hebrew letter of the recipe came out "�" — the title, the
+// ingredients, the steps — while the digits and the English around them were right. The page is in an older Hebrew
+// encoding (one byte a letter, windows-1255), and `await r.text()` reads every page as UTF-8. A page is now read in the
+// character set its headers name, else its own <meta charset>, else — a page that names none, reads as broken UTF-8 and
+// is mostly Hebrew letters in windows-1255 — as windows-1255. Where the runtime's TextDecoder does not know a legacy
+// encoding, the three a recipe page is likeliest to be in are decoded from their tables (the WHATWG Encoding standard's,
+// taken from a full TextDecoder).
+const LEGACY_HIGH = {
+  'windows-1255': '\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u008A\u2039\u008C\u008D\u008E\u008F\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u009A\u203A\u009C\u009D\u009E\u009F\u00A0\u00A1\u00A2\u00A3\u20AA\u00A5\u00A6\u00A7\u00A8\u00A9\u00D7\u00AB\u00AC\u00AD\u00AE\u00AF\u00B0\u00B1\u00B2\u00B3\u00B4\u00B5\u00B6\u00B7\u00B8\u00B9\u00F7\u00BB\u00BC\u00BD\u00BE\u00BF\u05B0\u05B1\u05B2\u05B3\u05B4\u05B5\u05B6\u05B7\u05B8\u05B9\uFFFD\u05BB\u05BC\u05BD\u05BE\u05BF\u05C0\u05C1\u05C2\u05C3\u05F0\u05F1\u05F2\u05F3\u05F4\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u05D0\u05D1\u05D2\u05D3\u05D4\u05D5\u05D6\u05D7\u05D8\u05D9\u05DA\u05DB\u05DC\u05DD\u05DE\u05DF\u05E0\u05E1\u05E2\u05E3\u05E4\u05E5\u05E6\u05E7\u05E8\u05E9\u05EA\uFFFD\uFFFD\u200E\u200F\uFFFD',
+  'iso-8859-8': '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009A\u009B\u009C\u009D\u009E\u009F\u00A0\uFFFD\u00A2\u00A3\u00A4\u00A5\u00A6\u00A7\u00A8\u00A9\u00D7\u00AB\u00AC\u00AD\u00AE\u00AF\u00B0\u00B1\u00B2\u00B3\u00B4\u00B5\u00B6\u00B7\u00B8\u00B9\u00F7\u00BB\u00BC\u00BD\u00BE\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u2017\u05D0\u05D1\u05D2\u05D3\u05D4\u05D5\u05D6\u05D7\u05D8\u05D9\u05DA\u05DB\u05DC\u05DD\u05DE\u05DF\u05E0\u05E1\u05E2\u05E3\u05E4\u05E5\u05E6\u05E7\u05E8\u05E9\u05EA\uFFFD\uFFFD\u200E\u200F\uFFFD',
+  'windows-1252': '\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178\u00A0\u00A1\u00A2\u00A3\u00A4\u00A5\u00A6\u00A7\u00A8\u00A9\u00AA\u00AB\u00AC\u00AD\u00AE\u00AF\u00B0\u00B1\u00B2\u00B3\u00B4\u00B5\u00B6\u00B7\u00B8\u00B9\u00BA\u00BB\u00BC\u00BD\u00BE\u00BF\u00C0\u00C1\u00C2\u00C3\u00C4\u00C5\u00C6\u00C7\u00C8\u00C9\u00CA\u00CB\u00CC\u00CD\u00CE\u00CF\u00D0\u00D1\u00D2\u00D3\u00D4\u00D5\u00D6\u00D7\u00D8\u00D9\u00DA\u00DB\u00DC\u00DD\u00DE\u00DF\u00E0\u00E1\u00E2\u00E3\u00E4\u00E5\u00E6\u00E7\u00E8\u00E9\u00EA\u00EB\u00EC\u00ED\u00EE\u00EF\u00F0\u00F1\u00F2\u00F3\u00F4\u00F5\u00F6\u00F7\u00F8\u00F9\u00FA\u00FB\u00FC\u00FD\u00FE\u00FF',
+};
+function charsetName(cs) {
+  cs = String(cs || '').trim().toLowerCase().replace(/^["']|["']$/g, '');
+  if (!cs) return '';
+  if (/^(utf-?8|unicode-1-1-utf-8)$/.test(cs)) return 'utf-8';
+  if (/^(windows-?1255|cp-?1255|x-cp1255)$/.test(cs)) return 'windows-1255';
+  if (/^(iso[-_]?8859[-_]8(-[ie])?|iso-ir-138|hebrew|visual|logical|csisolatinhebrew)$/.test(cs)) return 'iso-8859-8';
+  if (/^(windows-?1252|cp-?1252|iso[-_]?8859[-_]1|latin-?1|l1|us-ascii|ascii|ansi_x3\.4-1968)$/.test(cs)) return 'windows-1252';
+  return cs;
+}
+function pageCharset(contentType, bytes) {
+  if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return 'utf-8';
+  const fromHeader = (/charset\s*=\s*["']?([\w:.-]+)/i.exec(contentType || '') || [])[1];
+  if (fromHeader) return charsetName(fromHeader);
+  let head = '';
+  for (let i = 0, n = Math.min(bytes.length, 4096); i < n; i++) head += String.fromCharCode(bytes[i]);
+  const meta = (/<meta\b[^>]*?charset\s*=\s*["']?\s*([\w:.-]+)/i.exec(head) || [])[1];
+  return meta ? charsetName(meta) : '';
+}
+function decodeLegacy(bytes, cs) {
+  const high = LEGACY_HIGH[cs];
+  if (!high) return null;
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += 8192) {
+    let chunk = '';
+    for (let j = i, n = Math.min(bytes.length, i + 8192); j < n; j++) { const b = bytes[j]; chunk += b < 0x80 ? String.fromCharCode(b) : high[b - 0x80]; }
+    parts.push(chunk);
+  }
+  return parts.join('');
+}
+function decodePage(bytes, cs) {
+  if (cs && cs !== 'utf-8') {
+    try { return new TextDecoder(cs).decode(bytes); } catch (e) {}
+    const legacy = decodeLegacy(bytes, cs);
+    if (legacy !== null) return legacy;
+  }
+  const utf8 = new TextDecoder('utf-8').decode(bytes);
+  if (cs !== 'windows-1255') {
+    // Named nothing (or UTF-8), yet broken as UTF-8, and its high bytes mostly the Hebrew letters of windows-1255 →
+    // windows-1255. (Real UTF-8 never trips this: its Hebrew is 0xD7 0x90–0xAA, and it has no broken sequences.)
+    let bad = 0; for (let i = 0; i < utf8.length && bad < 9; i++) if (utf8.charCodeAt(i) === 0xFFFD) bad++;
+    if (bad >= 8) {
+      let high = 0, hebrew = 0;
+      for (let i = 0; i < bytes.length; i++) { const b = bytes[i]; if (b >= 0x80) { high++; if (b >= 0xE0 && b <= 0xFA) hebrew++; } }
+      if (high && hebrew / high > 0.6) return decodePage(bytes, 'windows-1255');
+    }
+  }
+  return utf8;
+}
+async function pageText(r) {
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  return decodePage(bytes, pageCharset(r.headers.get('content-type'), bytes));
+}
+
 // ─── VIDEO RECIPES (v43, v44) ────────────────────────────────────────────────
 // The daily ceiling both video actions share. null = go ahead.
 async function videoDailyCap(env) {
@@ -5051,4 +5122,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v115 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v116 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

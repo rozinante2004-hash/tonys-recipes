@@ -733,6 +733,47 @@ window.SELF_TESTS = [
         var ie=document.getElementById('importErrorModal'); if(ie) ie.remove();
       }
     } },
+  { id:'page_in_its_own_charset', group:'Import/Export', name:'\u{1F524} A page in an older character set (windows-1255 Hebrew) is read as such, not as “�” — through a relay too (v40.50; the server’s v116)',
+    test: async()=>{
+      // Tony, 5 Dec 2026: a foodsdictionary.co.il recipe came in with every Hebrew letter "�" — an older one-byte
+      // Hebrew page read as UTF-8. The server reads such a page right since its v116 (tests/worker-cors.mjs); this is the
+      // app's own reading of a page a relay hands back as it is.
+      var heb='עוגת שוקולד ללא גלוטן';
+      var ing='3 ביצים, 200 גרם שוקולד';
+      var w1255=function(str){ return Uint8Array.from(Array.from(str).map(function(c){ var n=c.codePointAt(0);
+        if(n<0x80) return n; if(n>=0x5D0&&n<=0x5EA) return 0xE0+n-0x5D0; throw new Error('not in the test table: '+c); })); };
+      var page=function(head){ return '<html><head>'+head+'<title>'+heb+'</title></head><body><h1>'+heb+'</h1><ul><li>'+ing+'</li></ul><p>'+'x '.repeat(200)+'</p></body></html>'; };
+      var right=function(t){ return t.indexOf(heb)>=0 && t.indexOf(ing)>=0 && !/�/.test(t); };
+      [[w1255(page('<meta http-equiv="Content-Type" content="text/html; charset=windows-1255">')),'text/html','its own <meta>'],
+       [w1255(page('')),'text/html; charset=windows-1255','its headers'],
+       [w1255(page('<meta charset="iso-8859-8-i">')),'text/html','ISO-8859-8-i in its <meta>'],
+       [w1255(page('')),'text/html','nothing (plainly windows-1255 Hebrew)'],
+       [new TextEncoder().encode(page('<meta charset="utf-8">')),'text/html; charset=utf-8','UTF-8'],
+       [new TextEncoder().encode(page('')),'text/html','nothing (UTF-8)']].forEach(function(c){
+        var t=decodePageBytes(c[0], c[1]);
+        if(!right(t)) throw new Error('a page whose character set is named by '+c[2]+' came out as: '+t.replace(/<[^>]+>/g,' ').trim().slice(0,60));
+      });
+      // Through the import itself: the site refused the server, a relay hands back the page as it is.
+      var real={ fetch:window.fetch, consent:window.proxyConsent, extract:window.extractRecipesFromText, log:window.syncLog };
+      var inp=document.getElementById('urlImportInput'), was=inp.value, seen=null;
+      try{
+        window.syncLog=function(){};
+        window.proxyConsent=async function(){ return true; };
+        window.extractRecipesFromText=async function(text){ seen=String(text||''); return { error:'no recipe found' }; };
+        window.fetch=async function(u){
+          if(String(u).indexOf(WORKER_ENDPOINT)===0) return { ok:true, status:200, json:async function(){ return { error:'Page returned 403', text:'' }; } };
+          return new Response(w1255(page('<meta charset="windows-1255">')), { status:200, headers:{ 'Content-Type':'text/html' } });
+        };
+        inp.value='https://www.example.co.il/Recipes/st-charset';
+        await runUrlImport();
+        if(seen===null) throw new Error('the relayed page never reached the reader');
+        if(!right(seen)) throw new Error('the relayed page reached the reader as: '+seen.slice(0,60));
+      } finally {
+        window.fetch=real.fetch; window.proxyConsent=real.consent; window.extractRecipesFromText=real.extract; window.syncLog=real.log;
+        inp.value=was;
+        var ie=document.getElementById('importErrorModal'); if(ie) ie.remove();
+      }
+    } },
   { id:'import_facebook_and_video_say_what_works', group:'Import/Export', name:'A Facebook post or a recipe-less video says why, and what works; a video can be watched (v37.14, v37.15)',
     test: async()=>{
       var real={ fetch:window.fetch, consent:window.proxyConsent, extract:window.extractRecipesFromText, log:window.syncLog };

@@ -136,7 +136,11 @@ where.
   v40.47 — the video window and the reading of a video in the interface's language, every line (27 phrases, 11 languages).
   v40.48 — after an update the log's notice tells only of what happened since this version was first opened here
   (`logVersionSince`); v40.49 — a shared link's import picked up after a reload says so (`importResumedNote`). v40.48 and
-  v40.49 released together 4 Dec, 01:35, on 4345967. **Nothing on Test is waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  v40.49 released together 4 Dec, 01:35, on 4345967. Worker v116 (live from `test`, 5 Dec) + v40.50 — a recipe page is
+  read in its own character set (foodsdictionary.co.il came in as "�": windows-1255 Hebrew read as UTF-8): the headers'
+  charset, else the page's `<meta>`, else plainly windows-1255 Hebrew → that (`pageText`/`decodePage` in the Worker,
+  with its own tables where the runtime lacks a decoder; `decodePageBytes` for the app's relays). **v40.50 is on Test,
+  waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -503,7 +507,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.47: 506 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.50: 507 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

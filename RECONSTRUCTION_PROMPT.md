@@ -2223,7 +2223,15 @@ default was committed to a public repo, so it was never a secret.
    `youtu.be/`, `shorts/`), call YouTube Data API v3 (`videos?part=snippet`) and return
    `{text: "Title:… Channel:… Description:…", isYouTube, title, videoId}` — with rich error
    objects for `quotaExceeded`/`keyInvalid`. Otherwise fetch the page with a browser‑ish
-   User‑Agent, strip `<script|style|nav|header|footer|aside>`, then **turn BLOCK tags into
+   User‑Agent, **read it in its own character set (v116, `pageText`)** — never `r.text()`, which reads every
+   page as UTF-8 and turned a windows-1255 Hebrew page (foodsdictionary.co.il, Tony, 5 Dec 2026) into a "�" per
+   letter: the bytes (`arrayBuffer`), a UTF-8 BOM first, else the Content-Type's `charset`, else the page's own
+   `<meta charset>` / `http-equiv` in its first 4 KB (read as Latin-1); aliases normalised (`charsetName`: cp1255 →
+   windows-1255, iso-8859-8(-i), hebrew → iso-8859-8, iso-8859-1 / latin1 / us-ascii → windows-1252, as browsers do);
+   `new TextDecoder(cs)`, and where the runtime does not know it, the Worker's own 128-character tables for
+   windows-1255, ISO-8859-8 and windows-1252 (`LEGACY_HIGH`, the WHATWG Encoding standard's). A page that names
+   nothing (or UTF-8), yet has ≥ 8 broken UTF-8 sequences and > 60 % of its high bytes 0xE0–0xFA (the windows-1255
+   Hebrew letters; real UTF-8 Hebrew is 0xD7 0x90–0xAA) is read as windows-1255. Then strip `<script|style|nav|header|footer|aside>`, then **turn BLOCK tags into
    `\n` and inline tags into nothing**, decode a few entities, collapse whitespace,
    `slice(0,60000)`, return `{text, truncated}`.
    **Both of those are load‑bearing and were wrong until v36.0.** Replacing every tag with a
@@ -3470,7 +3478,10 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   `instagram-fetch`; else Worker `fetch-url`, then **fallback CORS proxies**
   (`allorigins.win`, `corsproxy.io`, `codetabs.com`) ONLY when the site refused the Worker (its answer
   "Page returned 401/403/429/451/503", `RELAY_WHEN_REFUSED`; v39.67, audit S3 — a page with no readable text, a
-  missing page or an unreachable Worker never goes to a relay), after `proxyConsent`. **A page that publishes
+  missing page or an unreachable Worker never goes to a relay), after `proxyConsent`. A relay that hands the page
+  back as it is (not JSON) has it read in its own character set too (v40.50, `relayPageText` → `decodePageBytes`: the
+  headers' charset, else the page's `<meta>`, else plainly windows-1255 Hebrew → that — the browser's TextDecoder
+  knows every label). **A page that publishes
   its recipe (v39.68 + Worker v106, audit C2):** `fetch-url` also returns `recipes` — the schema.org Recipe
   objects of its `application/ld+json` scripts (`ldRecipes`: @graph / ItemList / mainEntity followed, HowToStep
   and HowToSection, ISO durations, entities decoded, a raw line break escaped; only with a name, two ingredients

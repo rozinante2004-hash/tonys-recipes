@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.49 -->
+<!-- Tony's Recipes Collection v40.50 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12443,7 +12443,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.49';
+var APP_VERSION = 'v40.50';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16332,7 +16332,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.49</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.50</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16420,7 +16420,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.49</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.50</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -30720,6 +30720,37 @@ function waFreehandFromFailedUrl(url){
 }
 window.waFreehandFromFailedUrl = waFreehandFromFailedUrl;
 
+// v40.50 — a page relayed as it is, read in its own character set (Tony, 5 Dec 2026: a foodsdictionary.co.il recipe,
+// every Hebrew letter "�"). The page is in an older one-byte Hebrew encoding, windows-1255, and `r.text()` reads
+// everything as UTF-8. The charset is taken from the answer's headers, else the page's own <meta charset>; a page that
+// names none (or UTF-8), reads as broken UTF-8 and is mostly windows-1255 Hebrew letters is read as windows-1255 — as
+// the server does since its v116, for the same pages.
+function pageCharsetIn(contentType, bytes) {
+  if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return 'utf-8';
+  var named = (/charset\s*=\s*["']?([\w:.-]+)/i.exec(contentType || '') || [])[1];
+  if (!named) {
+    var head = '';
+    for (var i = 0, n = Math.min(bytes.length, 4096); i < n; i++) head += String.fromCharCode(bytes[i]);
+    named = (/<meta\b[^>]*?charset\s*=\s*["']?\s*([\w:.-]+)/i.exec(head) || [])[1];
+  }
+  return String(named || '').toLowerCase();
+}
+function decodePageBytes(bytes, contentType) {
+  var cs = pageCharsetIn(contentType, bytes), named = '';
+  if (cs) { try { var dec = new TextDecoder(cs); named = dec.encoding; if (named !== 'utf-8') return dec.decode(bytes); } catch (e) { named = ''; } }
+  var utf8 = new TextDecoder('utf-8').decode(bytes);
+  if (named !== 'windows-1255' && (utf8.match(/\uFFFD/g) || []).length >= 8) {
+    var high = 0, hebrew = 0;
+    for (var j = 0; j < bytes.length; j++) { var b = bytes[j]; if (b >= 0x80) { high++; if (b >= 0xE0 && b <= 0xFA) hebrew++; } }
+    if (high && hebrew / high > 0.6) return new TextDecoder('windows-1255').decode(bytes);
+  }
+  return utf8;
+}
+async function relayPageText(r) {
+  return decodePageBytes(new Uint8Array(await r.arrayBuffer()), r.headers.get('content-type') || '');
+}
+window.decodePageBytes = decodePageBytes;
+
 // v39.50 — the screen is asked to stay on at the tap that starts the import (a phone is likelier to agree then) and is
 // given back when the import ends, whichever way it ends.
 async function runUrlImport() {
@@ -30901,7 +30932,7 @@ async function runUrlImportSteps() {
           const j = await r.json();
           html = j.contents || j.body || '';
         } else {
-          html = await r.text();
+          html = await relayPageText(r);   // v40.50 — in the page's own character set, not always UTF-8
         }
         if (!html || html.length < 300) continue;
         // v36.17 — DOMParser, NOT innerHTML.
@@ -39374,6 +39405,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🔗 Import from URL: paste any recipe website URL — app fetches and extracts the recipe via AI (the recipe's words — never the page's photo, see the next line)",
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
+  "- 🔤 A PAGE IN AN OLDER CHARACTER SET (v40.50, the server's v116): some sites — older Hebrew ones especially — write their pages in an older character set (windows-1255, ISO-8859-8) instead of today's UTF-8; such a page used to come in with every letter a '�'. A page is now read in the character set it names — in its headers or in the page itself — and one that names none but is plainly Hebrew in the older set is read as that, so its words come in right. If an import still shows '�' in place of letters, open the page, copy the recipe's text and use ✍️ Paste free-hand text.",
   "- SIGNED IN FOR THE WEB (v39.65): importing from a web page, a Facebook or Instagram post or a video, and searching for photos, go through the app's own server with your sign-in, so a stranger cannot use it. If the app says 'Sign in first', sign in; 'Confirm your e-mail address first' means the confirmation link we e-mailed you has not been opened yet; 'could not be checked' — reload the app and try again",
   "- YouTube: paste a YouTube URL — extracts recipe from video description; when the description has none, Google's Gemini watches the video itself (a minute or two — the seconds are counted under the spinner, v40.44). If Google is busy the app waits and asks once more by itself; the sync log then says which models were asked and what Google answered. When Google answers that it is experiencing high demand, the app says so in Google's words — such spikes are usually temporary: try again in a few minutes (v40.45). When Google does not answer in time (each model is given 75 s, the whole read 2½ minutes), the app says Google took too long and is probably very busy (v40.46).",
   "- Instagram: paste an Instagram reel/post URL — extracts recipe from caption",
