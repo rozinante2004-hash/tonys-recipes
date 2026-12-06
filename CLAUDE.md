@@ -144,7 +144,11 @@ where.
   also terminate the activities going inside it"): an import (link, collection, video, pasted text, photo, screenshots),
   🌐 Translate and ✨ Calculate stop on close (`winJobBegin`/`winJobStep`/`winJobStop` in `closeM`), a tap outside does not
   close an import or Translate while it works; 📸 Auto-fetch missing photos has ⏹ Stop; closing the 🗓️ Work Planner reads
-  no further dish. v40.50 and v40.51 released together 5 Dec, 18:45, on b894cb6. **Nothing on Test is waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  no further dish. v40.50 and v40.51 released together 5 Dec, 18:45, on b894cb6. v40.52 — Tony's iPhone run stood a
+  minute at test 374 (`i18n_sees_unopened_screens`: the harvest's 💾 Backups made a cloud read that never answered): the
+  harvest reads no cloud, a real read during a run gives up after 10 s (`selfTestReadWithin`), a late test's stand-ins
+  are put back (`selfTestKeep`/`selfTestPutBack`), 📋 Copy report shows ✅ Copied. **v40.52 is on Test, waiting for Tony's
+  yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -511,7 +515,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.51: 509 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.52: 510 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

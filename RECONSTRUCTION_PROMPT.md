@@ -67,6 +67,20 @@
   app after this run") and the run goes on. During a run Cancel is **⏹ Stop** (`selfTestLockClose`, `selfTestCancelOrStop`,
   `selfTestStop`): the test running is given 3 s more (`_selfTestDeadline`), the rest are "not run", everything is put
   back as after any run, and the report says "stopped: with ⏹ Stop, before test N"; the ✕ still waits for the end.
+- **Nothing in a run waits on the cloud (v40.52).** Tony's iPhone, signed in, beta copy: test 374
+  (`i18n_sees_unopened_screens`) stood its whole minute — the translations' harvest draws 💾 Backups, whose
+  `renderBackupPanel` read the family-backup record (`familyBackupFetch` → `cloudDoc(FAMILY_BACKUP_DOC).get()`), and that
+  read never answered. The harvest now draws it with `renderBackupPanel({ harvest: true })` (no cloud read);
+  `familyBackupFetch` reads nothing through the run's guarded connection; and the guard itself (`_selfTestNoCloudWrites`)
+  times every real `doc.get()` and `collection.get()` out after `SELF_TEST_READ_MS` (10 s, `selfTestReadWithin`), so a
+  silent cloud costs a test 10 s and an error, never the minute. The harvest's read of the app's own source
+  (`i18nScrapeSource`) waits 20 s at most. A test that ran out of time never ran its `finally`, and the harvest had
+  silenced `toast` — after that run 📋 Copy report showed nothing: the runner keeps `SELF_TEST_KEPT` (toast, toastAction,
+  askConfirm, askChoice, askPrompt, showServiceError, fetch, aiCall, syncLog, saveData, renderGrid, extractRecipesFromText,
+  proxyConsent, _fbUser, _fbDb, _household, _i18nHarvesting) before each test (`selfTestKeep`) and, on a late test
+  (`err.selfTestLate`, set by `selfTestWithin`), puts them back (`selfTestPutBack`; the error ends "(put back: …)").
+  📋 Copy report's button reads "✅ Copied" for `SELF_TEST_COPIED_MS` (2.5 s) after a copy. Self Test
+  `selftest_waits_for_no_cloud`.
 
 ## 1. What the app is
 

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.51 -->
+<!-- Tony's Recipes Collection v40.52 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2658,12 +2658,25 @@ function _cloudRestoreForTest(s) {
 // which reads straight through and HOLDS BACK every write — silently, because a
 // refused write raises exactly the kind of error dialog that started this.
 var _selfTestHeldWrites = 0;
+// v40.52 — and a READ of the real cloud during a run waits SELF_TEST_READ_MS at most, then fails with that said: twice a
+// read through this connection never answered on Tony's devices (3 Dec, his computer, test 251; 7 Dec, his iPhone, test
+// 374), and each held its test for the whole minute and left the test's stand-ins in place. Tests bring fake databases;
+// a real read here is the app's own, and a slow answer is no reason to stop the suite.
+var SELF_TEST_READ_MS = 10000;
+function selfTestReadWithin(p) {
+  var ms = window.SELF_TEST_READ_MS || SELF_TEST_READ_MS;
+  return new Promise(function(resolve, reject) {
+    var tm = setTimeout(function(){ reject(new Error('the cloud did not answer in ' + Math.round(ms / 1000) + ' s (a Self Test run waits no longer)')); }, ms);
+    Promise.resolve(p).then(function(v){ clearTimeout(tm); resolve(v); }, function(e){ clearTimeout(tm); reject(e); });
+  });
+}
 function _selfTestNoCloudWrites(db) {
   if (!db || typeof Proxy !== 'function') return db;
   function held() { _selfTestHeldWrites++; return Promise.resolve(); }
   function guardRef(ref) {
     return new Proxy(ref, { get: function(t, p) {
       if (p === 'set' || p === 'update' || p === 'delete') return held;
+      if (p === 'get') return function(){ return selfTestReadWithin(t.get.apply(t, arguments)); };   // v40.52
       if (p === 'collection') return function(){ return guardColl(t.collection.apply(t, arguments)); };
       var v = t[p]; return typeof v === 'function' ? v.bind(t) : v;
     } });
@@ -2672,6 +2685,7 @@ function _selfTestNoCloudWrites(db) {
     return new Proxy(coll, { get: function(t, p) {
       if (p === 'doc') return function(){ return guardRef(t.doc.apply(t, arguments)); };
       if (p === 'add') return held;
+      if (p === 'get') return function(){ return selfTestReadWithin(t.get.apply(t, arguments)); };   // v40.52
       var v = t[p]; return typeof v === 'function' ? v.bind(t) : v;
     } });
   }
@@ -2690,7 +2704,7 @@ function _selfTestNoCloudWrites(db) {
     var v = t[p]; return typeof v === 'function' ? v.bind(t) : v;
   } });
 }
-window._selfTestNoCloudWrites = _selfTestNoCloudWrites;
+window._selfTestNoCloudWrites = _selfTestNoCloudWrites; window.selfTestReadWithin = selfTestReadWithin;
 
 // What the runner compares before and after every test, so a leak fails the
 // build instead of reaching a Sync Health report.
@@ -3358,8 +3372,10 @@ function selfTestWithin(fn, ms, opts) {
         if (!stopping && opts.justWoke && opts.justWoke()) { arm(1500); return; }
         var active = opts.activeMs ? opts.activeMs() : ms;
         if (!stopping && active < ms) { arm(ms - active); return; }
-        finish(reject, new Error(stopping ? 'stopped (⏹ Stop) before it finished'
-          : 'did not finish in ' + Math.round(ms / 1000) + ' s — the run went on without it (it may have been waiting for the network); reload the app after this run'));
+        var late = new Error(stopping ? 'stopped (⏹ Stop) before it finished'
+          : 'did not finish in ' + Math.round(ms / 1000) + ' s — the run went on without it (it may have been waiting for the network); reload the app after this run');
+        late.selfTestLate = true;   // v40.52 — the runner puts back what the test had stood in for
+        finish(reject, late);
       }, Math.max(0, wait));
     };
     if (opts.onArm) opts.onArm(function(wait) { stopping = true; arm(wait); });
@@ -3368,6 +3384,23 @@ function selfTestWithin(fn, ms, opts) {
     Promise.resolve(p).then(function(v) { finish(resolve, v); }, function(e) { finish(reject, e); });
   });
 }
+// v40.52 — a test that did not finish never ran its own `finally`, so what it stood in for stayed stood in for: on Tony's
+// iPhone (7 Dec 2026) the translations' harvest, held at test 374, had silenced every notice — 📋 Copy report then
+// showed nothing when pressed. The runner keeps these before each test and, when one runs out of time or is stopped,
+// puts them back as they were before it.
+var SELF_TEST_KEPT = ['toast', 'toastAction', 'askConfirm', 'askChoice', 'askPrompt', 'showServiceError', 'fetch', 'aiCall',
+  'syncLog', 'saveData', 'renderGrid', 'extractRecipesFromText', 'proxyConsent', '_fbUser', '_fbDb', '_household', '_i18nHarvesting'];
+function selfTestKeep() {
+  var k = {};
+  SELF_TEST_KEPT.forEach(function(n){ k[n] = window[n]; });
+  return k;
+}
+function selfTestPutBack(k) {
+  var back = [];
+  SELF_TEST_KEPT.forEach(function(n){ if (k && window[n] !== k[n]) { window[n] = k[n]; back.push(n); } });
+  return back;
+}
+window.selfTestKeep = selfTestKeep; window.selfTestPutBack = selfTestPutBack;
 function selfTestStop() {
   if (!_selfTestRunning || _selfTestStopAsked) return false;
   _selfTestStopAsked = true;
@@ -3571,6 +3604,7 @@ async function runSelfTests() {
     // fails for it, rather than sitting over the suite until some later test
     // happens to close it ("Unsaved changes" on Tony's phone for a minute).
     var _openBefore = _selfTestOpenDialogs();
+    var _kept = selfTestKeep();   // v40.52 — put back if the test runs out of time
     selfTestEscapesTake();   // v40.40 — from this test on
     try {
       // v38.02 — a test the browser held back (its tab went behind another) and that
@@ -3597,6 +3631,7 @@ async function runSelfTests() {
       passed++;
     } catch(err) {
       try { _selfTestCloseDialogs(_selfTestOpenDialogs().filter(function(id){ return _openBefore.indexOf(id) === -1; })); } catch(e) {}
+      if (err && err.selfTestLate) { var _back = selfTestPutBack(_kept); if (_back.length) err.message += ' (put back: ' + _back.join(', ') + ')'; }
       _selfTestResults[t.id] = {pass:false, error:err.message, stack:err.stack, away:_selfTestPaused.awayMs-_away0,
                                 ms:Math.round(_mono()-_t0), group:t.group, name:t.name};
       if(statusEl) statusEl.textContent = '❌';
@@ -3815,10 +3850,21 @@ window.selfTestReportText = selfTestReportText;
 
 // Same honest-clipboard handling as copySyncHealth: a refused write must never
 // be reported as a success — show the text so it can be selected by hand.
+// v40.52 — Tony, 7 Dec 2026: "when clicking the copy report button at the end of the self test, there is no indication it
+// was pressed. Please add one." The button itself says so for a moment (the notice can be off, or hidden by the keyboard).
+var SELF_TEST_COPIED_MS = 2500;
 function copySelfTestReport() {
-  var text = selfTestReportText();
+  var text = selfTestReportText(), btn = document.getElementById('selfTestCopyBtn');
   navigator.clipboard.writeText(text)
-    .then(function(){ toast('\u{1F4CB} Self test report copied \u2014 paste it straight into the chat'); })
+    .then(function(){
+      if (btn && !btn._copiedWas) {
+        btn._copiedWas = btn.textContent;
+        btn.textContent = '\u2705 Copied';
+        btn.style.borderColor = 'var(--ok, #2e7d32)';
+        setTimeout(function(){ btn.textContent = btn._copiedWas; btn._copiedWas = null; btn.style.borderColor = ''; }, SELF_TEST_COPIED_MS);
+      }
+      toast('\u{1F4CB} Self test report copied \u2014 paste it straight into the chat');
+    })
     .catch(function(){
       showServiceError('Could not reach the clipboard. Here is the report to copy by hand:\n\n' + text);
     });
@@ -12457,7 +12503,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.51';
+var APP_VERSION = 'v40.52';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16346,7 +16392,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.51</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.52</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16434,7 +16480,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.51</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.52</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -19892,7 +19938,7 @@ var I18N_HARVEST = [
   ['logging & debugging',   function(){ renderLoggingPanel(); }],
   ['sync health',           function(){ renderSyncHealth(); }],
   ['what leaves this device', function(){ renderPrivacyPanel(); }],
-  ['backups',               function(){ return renderBackupPanel(); }],
+  ['backups',               function(){ return renderBackupPanel({ harvest: true }); }],   // v40.52 — no cloud read
   // The self-test list is NOT here (v36.53). v36.51 downloaded the suite so
   // its ~280 names could be catalogued; Tony then decided the Self Test is his
   // own tool and stays English, and the whole overlay is data-no-i18n.
@@ -20370,7 +20416,8 @@ window.i18nScriptsOnly = i18nScriptsOnly;
 async function i18nScrapeSource() {
   var added = 0;
   try {
-    var res = await fetch(location.href, { cache: 'force-cache' });
+    var res = await fetch(location.href, { cache: 'force-cache',   // v40.52 — never waited on for ever
+      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(20000) : undefined });
     if (!res.ok) return 0;
     var raw = await res.text();
     // Lexed once and shared: comments blanked, regex literals stepped over,
@@ -39737,7 +39784,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Method steps in Hebrew recipes are right-aligned with step numbers on the right",
   "- Diet tags on recipes help the diet filters work correctly — use Auto-tag to set them",
   "- The Self Test (⚙️ → 🔧 Troubleshooting → 🧪 Self Test) is useful for diagnosing if something stops working",
-  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. While it runs, the kitchens yours is linked to are set aside — their recipes are not shown and nothing is read from them — and they come back when it ends (v40.42). A check that has not finished after a minute (with the app in front) fails and the run goes on, and while it runs Cancel is ⏹ Stop: it ends the run after the check that is running, everything put back, the rest not run (v40.43). A full run takes about two minutes, on a phone too; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
+  "- THE SELF TEST ON A PHONE (v40.40; asked as 'the self test got stuck', 'the self test opened WhatsApp'): it never opens WhatsApp, the mail program, Bring!, the share menu or a download, and never waits for a tap — a window it would have left waiting is answered Cancel after a few seconds, and that check fails, naming the window. Keep the app in front while it runs (in a tab behind others it pauses); since v40.41 the screen is kept on while it runs. While it runs, the kitchens yours is linked to are set aside — their recipes are not shown and nothing is read from them — and they come back when it ends (v40.42). A check that has not finished after a minute (with the app in front) fails and the run goes on, and while it runs Cancel is ⏹ Stop: it ends the run after the check that is running, everything put back, the rest not run (v40.43). Nothing in a run waits on the cloud: a read of your real cloud during a run gives up after 10 seconds, and a check that runs out of time has what it switched off for its check (the notices, for one) put back — the report says '(put back: …)' (v40.52). 📋 Copy report at the end shows ✅ Copied on the button for a moment (v40.52). A full run takes about two minutes, on a phone too; the report's 'took' line says how long it took and how much of it the app was out of view or the phone asleep, and SLOWEST lists the slowest checks.",
   "- The interface language: tap 🌐 next to ? — the app's words change; recipes stay as written. The app speaks English, Hebrew, Arabic, Russian, French, Spanish, German, Italian, Portuguese, Chinese, Japanese and Hungarian, and any language someone adds (🌐 → ➕ Add a language… — translated once, then everyone has it). On a new device whose own language the app speaks, it asks once, before the setup: that language or English (a Hungarian phone is asked Magyar or English) — so the setup, the kitchen rules and the welcome come in that language too",
   "- 🗑️ ASK AN ADMIN TO DELETE (v39.55): in a shared kitchen only its owner and admins delete recipes and collections. For everyone else every 🗑️ Delete — on a recipe, on a collection, on one recipe inside a collection, and Select → Delete — reads 🗑️ Ask an admin to delete: it asks first, then sends the kitchen's owner and admins your request (asking again about the same recipe sends nothing new), and says it was sent; nothing is deleted on your device. The owner and admins are told when the app opens (a tap opens the list), and find the requests in ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete (shown while there are some): each says what it is and who asked, with 🗑️ Delete it (one tap; a recipe can be brought back with ↩︎ Undo, a recipe taken out of a collection from the collection's 🕘 Version history) and Keep it; either clears the request. A request for a recipe that is already gone says so, with Clear. (v39.58) Gathering recipes into a collection is not deleting: anyone who may add and change recipes can make a collection or add recipes to one (Select → 📚 New collection / 📚 Add to collection), and the recipes gathered leave the list on their own as always — their content is in the collection — with no request and no refusal; ✂️ Split them up and ↩︎ Undo work for them the same way.",
   "- 🗑️ A RECIPE DELETED ON ONE DEVICE leaves the others too (v39.57): before v39.57 another phone or computer of the kitchen could keep showing a recipe the owner or an admin had deleted; if one still shows such an old recipe, delete it again there — or, signed in, ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… (it erases only that device's copy; the recipes come straight back from the cloud, without the deleted one)",
@@ -43255,13 +43302,15 @@ async function showBackupPanel() {
   await renderBackupPanel();
   document.getElementById('backupOverlay').classList.add('open');
 }
-async function renderBackupPanel() {
+async function renderBackupPanel(opts) {
   var host = document.getElementById('backupBody');
   if (!host) return;
   var rec = null;
   try { rec = await backupDirLoad(); } catch(e) {}
   var perm = rec && rec.handle ? await backupDirPermission(rec.handle, false) : 'denied';
-  try { await familyBackupFetch(); } catch(e) {}
+  // v40.52 — drawn for its words only (the translations' harvest), it asks the cloud nothing: Tony's iPhone, signed in,
+  // 7 Dec 2026 — the Self Test stood a minute at test 374 (i18n_sees_unopened_screens) on this one cloud read.
+  if (!(opts && opts.harvest)) { try { await familyBackupFetch(); } catch(e) {} }
   backupForgetUnvouched();
   var days = backupAgeDays();
   var where = backupWhereText();
@@ -43409,6 +43458,7 @@ function newestBackupAt() {
 // Signed out, or read-only: the reading still works from the last value seen.
 async function familyBackupFetch() {
   if (!window._fbDb || !window._fbUser) return familyBackupCached();
+  if (window._fbDb.__selfTestGuard) return familyBackupCached();   // v40.52 — a Self Test run reads the real cloud for nothing
   try {
     var snap = await cloudDoc(FAMILY_BACKUP_DOC).get();
     if (typeof countCloudRead === 'function') countCloudRead();

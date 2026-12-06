@@ -19962,6 +19962,65 @@ window.SELF_TESTS = [
       } finally { window.aiCall=realAI; }
     } },
 
+  { id:'selftest_waits_for_no_cloud', group:'Diagnostics', name:'🧪 The Self Test waits for no cloud: the translations’ harvest draws 💾 Backups without a cloud read, a real read during a run gives up after 10 s, a test that runs out of time leaves no stand-ins behind, and 📋 Copy report says it was pressed (v40.52)',
+    test: async()=>{
+      // Tony's iPhone, signed in, 7 Dec 2026: test 374 (i18n_sees_unopened_screens) stood a minute on the Backups panel's
+      // cloud read; it never finished, so the notices it had silenced stayed silent — 📋 Copy report then showed nothing.
+      var pause=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      var gets=0, never=function(){ gets++; return new Promise(function(){}); };
+      var fakeDb={ collection:function(){ return { get:never, doc:function(){ return { get:never, set:function(){ return Promise.resolve(); } }; } }; } };
+      var real={ db:window._fbDb, user:window._fbUser, readMs:window.SELF_TEST_READ_MS, copiedMs:window.SELF_TEST_COPIED_MS, toast:window.toast };
+      try{
+        window._fbUser={ uid:'st-signed-in', email:'st@example.invalid' };
+        // 1. The harvest's 💾 Backups: drawn, and no cloud read (an unanswered one would hold it).
+        window._fbDb=fakeDb;
+        var entry=I18N_HARVEST.filter(function(e){ return e[0]==='backups'; })[0];
+        if(!entry) throw new Error('the harvest no longer draws 💾 Backups');
+        await selfTestWithin(function(){ return entry[1](); }, 3000);
+        if(gets) throw new Error('drawing 💾 Backups for its words asked the cloud ('+gets+' read(s))');
+        // 2. Through a run's guarded connection, the app's own family-backup read asks nothing…
+        window._fbDb=_selfTestNoCloudWrites(fakeDb);
+        await selfTestWithin(function(){ return familyBackupFetch(); }, 3000);
+        if(gets) throw new Error('the family-backup read went to the real cloud during a run');
+        // …and any real read gives up, saying so.
+        window.SELF_TEST_READ_MS=60;
+        var why='';
+        try{ await selfTestWithin(function(){ return window._fbDb.collection('st').doc('x').get(); }, 3000); }catch(e){ why=e.message; }
+        if(!/did not answer in/.test(why)) throw new Error('a real read during a run did not give up: '+(why || 'it answered'));
+        why='';
+        try{ await selfTestWithin(function(){ return window._fbDb.collection('st').get(); }, 3000); }catch(e){ why=e.message; }
+        if(!/did not answer in/.test(why)) throw new Error('a real collection read during a run did not give up: '+(why || 'it answered'));
+        window.SELF_TEST_READ_MS=real.readMs;
+        // 3. A test that runs out of time: said as late, and what it stood in for is put back.
+        var late=null;
+        try{ await selfTestWithin(function(){ return new Promise(function(){}); }, 40); }catch(e){ late=e; }
+        if(!late || !late.selfTestLate) throw new Error('a test out of time is not marked as such');
+        var kept=selfTestKeep(), stub=function(){};
+        window.toast=stub;
+        var back=selfTestPutBack(kept);
+        if(window.toast!==real.toast || back.indexOf('toast')<0) throw new Error('the notices a late test silenced were not put back');
+        // 4. 📋 Copy report says it was pressed.
+        var btn=document.getElementById('selfTestCopyBtn'), label=btn.textContent, copied=null;
+        var clip=navigator.clipboard, had=clip && clip.writeText;
+        var write=function(t){ copied=t; return Promise.resolve(); };
+        if(clip){ try{ Object.defineProperty(clip, 'writeText', { value:write, configurable:true }); }catch(e){ clip.writeText=write; } }
+        else Object.defineProperty(navigator, 'clipboard', { value:{ writeText:write }, configurable:true });
+        window.toast=function(){};
+        window.SELF_TEST_COPIED_MS=80;
+        try{
+          copySelfTestReport(); await pause(20);
+          if(!copied || !/SELF TEST REPORT/.test(copied)) throw new Error('the report was not copied');
+          if(!/Copied/.test(btn.textContent)) throw new Error('📋 Copy report gives no sign it was pressed: '+btn.textContent);
+          await pause(150);
+          if(btn.textContent!==label) throw new Error('the button did not go back to '+label+': '+btn.textContent);
+        } finally {
+          if(clip){ try{ if(had) Object.defineProperty(clip, 'writeText', { value:had, configurable:true }); else delete clip.writeText; }catch(e){} }
+          else delete navigator.clipboard;
+        }
+      } finally {
+        window._fbDb=real.db; window._fbUser=real.user; window.SELF_TEST_READ_MS=real.readMs; window.SELF_TEST_COPIED_MS=real.copiedMs; window.toast=real.toast;
+      }
+    } },
   { id:'i18n_sees_unopened_screens', group:'UI', name:'Screens nobody has opened are translated too (v36.35)',
     test: async()=>{
       if(typeof i18nHarvest!=='function') throw new Error('i18nHarvest not defined');
