@@ -1,7 +1,7 @@
 {
  "lang": "he",
- "updatedAt": 1796340990586,
- "count": 3627,
+ "updatedAt": 1796602525948,
+ "count": 3628,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2877,6 +2877,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ הגיבויים יישמרו ב-\"{1}\"",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ קוד ה-bookmarklet הועתק! הדביקו אותו ככתובת מועדפים.",
   "✅ Bring! connection refreshed!": "✅ החיבור ל-Bring! רוענן!",
+  "✅ Copied": "✅ הועתק",
   "✅ Copied!": "✅ הועתק!",
   "✅ Fetched all {1} photos!": "✅ כל {1} התמונות נטענו!",
   "✅ Fetched all {1} photos.{2}": "✅ הבאנו {1} תמונות.{2}",

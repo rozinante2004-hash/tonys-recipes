@@ -1,7 +1,7 @@
 {
  "lang": "ru",
- "updatedAt": 1796340990586,
- "count": 3499,
+ "updatedAt": 1796602525948,
+ "count": 3500,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2754,6 +2754,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ Резервные копии будут сохраняться в «{1}»",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ Код букмарклета скопирован! Вставьте его как URL закладки.",
   "✅ Bring! connection refreshed!": "✅ Подключение к Bring! обновлено!",
+  "✅ Copied": "✅ Скопировано",
   "✅ Copied!": "✅ Скопировано!",
   "✅ Fetched all {1} photos!": "✅ Загружены все фото ({1})!",
   "✅ Fetched all {1} photos.{2}": "✅ Загружены все фото ({1}).{2}",

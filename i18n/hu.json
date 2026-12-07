@@ -1,7 +1,7 @@
 {
  "lang": "hu",
- "updatedAt": 1796340990586,
- "count": 2979,
+ "updatedAt": 1796602525948,
+ "count": 2980,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2266,6 +2266,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ A biztonsági mentések ide kerülnek: \"{1}\"",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ A bookmarklet kód másolva! Illeszd be könyvjelző URL-ként.",
   "✅ Bring! connection refreshed!": "✅ A Bring! kapcsolat frissítve!",
+  "✅ Copied": "✅ Másolva",
   "✅ Copied!": "✅ Másolva!",
   "✅ Fetched all {1} photos!": "✅ Mind a(z) {1} fotó letöltve!",
   "✅ Fetched all {1} photos.{2}": "✅ Mind a(z) {1} fotó letöltve.{2}",

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
- "updatedAt": 1796340990586,
- "count": 3203,
+ "updatedAt": 1796602525948,
+ "count": 3204,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2455,6 +2455,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ 备份将写入 “{1}”",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ 书签代码已复制！请粘贴为书签网址。",
   "✅ Bring! connection refreshed!": "✅ Bring! 连接已刷新！",
+  "✅ Copied": "✅ 已复制",
   "✅ Copied!": "✅ 已复制！",
   "✅ Fetched all {1} photos!": "✅ 已获取全部 {1} 张照片！",
   "✅ Fetched all {1} photos.{2}": "✅ 已获取全部 {1} 张照片。{2}",

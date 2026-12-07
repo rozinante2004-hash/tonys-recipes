@@ -1,7 +1,7 @@
 {
  "lang": "ja",
- "updatedAt": 1796340990586,
- "count": 3504,
+ "updatedAt": 1796602525948,
+ "count": 3505,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2759,6 +2759,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ バックアップは「{1}」に保存されます",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ ブックマークレットのコードをコピーしました！ブックマークのURLとして貼り付けてください。",
   "✅ Bring! connection refreshed!": "✅ Bring!との接続を更新しました！",
+  "✅ Copied": "✅ コピーしました",
   "✅ Copied!": "✅ コピーしました！",
   "✅ Fetched all {1} photos!": "✅ {1}枚の写真をすべて取得しました！",
   "✅ Fetched all {1} photos.{2}": "✅ {1}枚の写真をすべて取得しました。{2}",

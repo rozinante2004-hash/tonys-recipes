@@ -1,7 +1,7 @@
 {
  "lang": "pt",
- "updatedAt": 1796340990586,
- "count": 2966,
+ "updatedAt": 1796602525948,
+ "count": 2967,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2256,6 +2256,7 @@
   "✅ Backups will be written to \"{1}\"": "✅ Os backups serão salvos em \"{1}\"",
   "✅ Bookmarklet code copied! Paste it as a bookmark URL.": "✅ Código do bookmarklet copiado! Cole-o como URL de um favorito.",
   "✅ Bring! connection refreshed!": "✅ Conexão com o Bring! atualizada!",
+  "✅ Copied": "✅ Copiado",
   "✅ Copied!": "✅ Copiado!",
   "✅ Fetched all {1} photos!": "✅ Todas as {1} fotos foram obtidas!",
   "✅ Fetched all {1} photos.{2}": "✅ Todas as {1} fotos foram obtidas.{2}",
