@@ -81,6 +81,8 @@
   (`err.selfTestLate`, set by `selfTestWithin`), puts them back (`selfTestPutBack`; the error ends "(put back: …)").
   📋 Copy report's button reads "✅ Copied" for `SELF_TEST_COPIED_MS` (2.5 s) after a copy. Self Test
   `selftest_waits_for_no_cloud`.
+  A test of a shared link or text stands in for `newestAppThen` (v40.53): on a phone's network its `version.json` answer
+  came after the test had stopped waiting, and the late import opened the real pasted-text window under the next test.
 
 ## 1. What the app is
 

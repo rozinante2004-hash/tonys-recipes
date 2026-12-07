@@ -1015,8 +1015,13 @@ window.SELF_TESTS = [
 
   { id:'import_facebook_text_from_own_page', group:'Import/Export', name:'A Facebook post\'s text comes in: pasted in one tap, or sent by the 📘 bookmark (v37.17, v37.20)',
     test: async()=>{
-      var real={ open:window.openFreehandModal, run:window.runFreehandImport, toast:window.toast, clip:navigator.clipboard && navigator.clipboard.readText, hash:location.hash, href:location.href };
+      var real={ open:window.openFreehandModal, run:window.runFreehandImport, toast:window.toast, clip:navigator.clipboard && navigator.clipboard.readText, hash:location.hash, href:location.href, newest:window.newestAppThen };
       var opened=null, ran=0;
+      // v40.52 — Tony's iPhone, 7 Dec 2026: "the text sent by the bookmark: null". A shared text is imported after the
+      // newest-app check (newestAppThen: the server's version.json, up to 4 s), and on a phone's network that answer came
+      // after this test had stopped waiting — the import then ran on, after the test, in the REAL pasted-text window, and
+      // the next test found that window open. The check has its own test (share_updates_the_app_first); here it answers at once.
+      window.newestAppThen=function(href, go){ setTimeout(go, 0); };
       var cap='🍫 העוגה הוויראלית\nמצרכים:\n• 6 ביצים\n• כוס סוכר\n• כוס שמן\nאופן הכנה: טורפים ביצים וסוכר';
       try{
         window.toast=function(){};
@@ -1068,7 +1073,7 @@ window.SELF_TESTS = [
         for(var wg=0; wg<20 && !(opened && ran>=1); wg++) await wait(40);   // v40.40
         if(!opened || !/225 g butter/.test(opened.t) || opened.src!=='https://recipes.example/lemon' || ran!==1) throw new Error('text from a recipe site was not read: '+JSON.stringify([opened, ran]));
       } finally {
-        window.openFreehandModal=real.open; window.runFreehandImport=real.run; window.toast=real.toast;
+        window.openFreehandModal=real.open; window.runFreehandImport=real.run; window.toast=real.toast; window.newestAppThen=real.newest;
         try{ if(real.clip) Object.defineProperty(navigator.clipboard, 'readText', { value: real.clip, configurable:true }); }catch(e){}
         try{ history.replaceState(null, '', real.href); }catch(e){}
       }
@@ -1077,7 +1082,8 @@ window.SELF_TESTS = [
   { id:'shared_link_survives_reload', group:'Import/Export', name:'📲 A shared link is kept until its import window closes: a reload picks it up again (once, within 20 minutes), and says so (v40.49); the log pop-up and the install hint keep off the import (v38.36)',
     test: async()=>{
       var real={ run:window.runUrlImport, toast:window.toast, href:location.href, nudgeOn:window.logNudgeEnabled, logOn:window.logEnabled,
-                 shown:window._logNudgeShownThisSession, ios:document.getElementById('pwaIosBanner').style.display };
+                 shown:window._logNudgeShownThisSession, ios:document.getElementById('pwaIosBanner').style.display, newest:window.newestAppThen };
+      window.newestAppThen=function(href, go){ setTimeout(go, 0); };   // v40.52 — not the network's speed (see import_facebook_text_from_own_page)
       var ran=0, ov=document.getElementById('urlImportOverlay');
       var link=location.origin+location.pathname+'?url='+encodeURIComponent('https://www.instagram.com/reel/SELFTEST1/');
       try{
@@ -1132,7 +1138,7 @@ window.SELF_TESTS = [
         if(document.getElementById('importResumedNote')) throw new Error('a fresh shared link says it was picked up again');
         closeM('urlImportOverlay');
       } finally {
-        window.runUrlImport=real.run; window.toast=real.toast; window.logNudgeEnabled=real.nudgeOn; window.logEnabled=real.logOn;
+        window.runUrlImport=real.run; window.toast=real.toast; window.logNudgeEnabled=real.nudgeOn; window.logEnabled=real.logOn; window.newestAppThen=real.newest;
         window._logNudgeShownThisSession=real.shown; document.getElementById('pwaIosBanner').style.display=real.ios;
         sharePendingClear(); delete window._sharePendingTest;
         if(ov.classList.contains('open')) closeM('urlImportOverlay');
