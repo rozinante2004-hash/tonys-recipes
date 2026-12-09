@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.56 -->
+<!-- Tony's Recipes Collection v40.57 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2431,11 +2431,11 @@ function handleShareTarget() {
     return handleShareTarget();      // the link is in the address again; a second pass cannot resume twice
   }
   // v40.54 — ✅ Check this device → ▶ Test it: the app's own test page, shared back in, says the Share button works
-  var _stKind = shareTestKind([sharedUrl, sharedText, sharedTitle].join(' '));
-  if (_stKind) {
+  var _st = shareTestInfo([sharedUrl, sharedText, sharedTitle].join(' '));
+  if (_st.kind) {
     window._shareResumed = false;
     try { window.history.replaceState({}, '', window.location.pathname); } catch(e) {}
-    shareTestPassed(_stKind);
+    shareTestPassed(_st.kind, _st.lang);   // v40.57 — and the app's language there
     return;
   }
   var resumed = !!window._shareResumed; window._shareResumed = false;
@@ -9718,6 +9718,7 @@ async function householdUse(hid, role) {
     setTimeout(async function(){ for (var w = 0; w < 100 && document.getElementById('askOverlay'); w++) await wait(300); ownerSendPasswordReset(resetTo); }, 900);
   }
   if (typeof deviceOffersCloud === 'function' && !_selfTestRunning) deviceOffersCloud().catch(function(){});   // v37.69
+  if (typeof uiLangSync === 'function' && !_selfTestRunning) uiLangSync().catch(function(){});                 // v40.57
   if (typeof feedbackTellOwner === 'function') setTimeout(function(){ feedbackTellOwner().catch(function(){}); }, 5000);   // v37.64
   // v37.63 — Tony: "all my WhatsApp groups have disappeared". The chats are in
   // the cloud; only this device's LIST of them was gone (a browser may clear a
@@ -12511,7 +12512,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.56';
+var APP_VERSION = 'v40.57';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16415,7 +16416,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.56</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.57</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16503,7 +16504,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.56</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.57</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20713,6 +20714,15 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v40.57 — the check's new buttons, its line for a test that did not reach the account, the iPhone's hint after a
+  // Share menu closed without a choice, and Safari's ✅ when nobody is signed in there: drawn only then
+  '\u{1F4F2} How to add it',
+  'Add the app to your Home Screen',
+  'In Safari, tap Share (the square with the arrow), then \u201cAdd to Home Screen\u201d. Then open the app from its new icon.',
+  '\u21bb Reload the app',
+  'Was \u201cSave to My Kitchen Notes\u201d not in the list? Add it first, then test again.',
+  'The last test did not reach your account. If Safari showed \u201cYour Share button works\u201d, sign in there with the same account \u2014 recipes you share open in Safari.',
+  'Recipes you share this way open here, in Safari. Sign in here too, with the same account, to save them.',
   // v40.56 — the iPhone's Share test opens the Share menu over the app (deviceCheckTest): drawn only in the check
   'The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.',
   'The Share menu did not open \u2014 please try again.',
@@ -22266,8 +22276,54 @@ async function i18nEnsureBaseSaved() {
   var doc = { lang: 'en', strings: strings, count: cat.length, updatedAt: Date.now(), source: true };
   return await i18nWriteCloud('en', doc);
 }
-async function i18nSetLanguage(lang) {
+// ─── v40.57 — THE LANGUAGE GOES WITH THE ACCOUNT, per kind of device ───────────
+// Tony: "the app was reopened, in a Safari window, in English. It was set to Hebrew." The iPhone's shortcut opens the
+// app in Safari, which keeps its own storage apart from the Home Screen app's. Now the language a person CHOOSES is
+// kept on their account for that kind of device (users/<uid>/prefs/ui: lang_<ios|android|computer|other>, langAt_…),
+// and a copy of the app on which no language was ever chosen takes it at sign-in (uiLangSync) — Safari on the same
+// iPhone gets the iPhone's language, a computer keeps its own. A language chosen on a device is never overridden.
+var I18N_LANG_AT_KEY = 'tonys_ui_lang_at';
+function uiPrefsDoc() {
+  var u = typeof fbSignedInUser === 'function' ? fbSignedInUser() : null;
+  return (u && window._fbDb) ? _fbDb.collection('users').doc(u.uid).collection('prefs').doc('ui') : null;
+}
+// local: { lang, at } (at 0: chosen before v40.57); cloud: { lang, langAt } for this kind of device.
+// → { adopt: lang } (this copy never chose) · { keep: { lang, langAt } } (send this device's choice up) · {}.
+function uiLangPlan(local, cloud) {
+  local = local || {}; cloud = cloud || {};
+  if (!local.lang) return cloud.lang ? { adopt: cloud.lang } : {};
+  if (local.lang === cloud.lang) return {};
+  if (!cloud.lang || (+local.at || 1) > (+cloud.langAt || 0)) return { keep: { lang: local.lang, langAt: +local.at || 1 } };
+  return {};
+}
+function uiLangToAccount(lang) {
+  try { localStorage.setItem(I18N_LANG_AT_KEY, String(Date.now())); } catch(e) {}
+  var d = uiPrefsDoc(), k = deviceKind();
+  if (!d) return false;   // sent at the next sign-in (uiLangSync: newer here)
+  var f = {}; f['lang_' + k] = lang; f['langAt_' + k] = Date.now();
+  d.set(f, { merge: true }).catch(function(){});
+  return true;
+}
+async function uiLangSync() {
+  var d = uiPrefsDoc(); if (!d) return null;
+  var k = deviceKind(), local = { lang: '', at: 0 }, cloud = {};
+  try { local.lang = localStorage.getItem(I18N_LANG_KEY) || ''; local.at = +localStorage.getItem(I18N_LANG_AT_KEY) || 0; } catch(e) {}
+  try { var snap = await d.get(), c = (snap.exists && snap.data()) || {}; cloud = { lang: c['lang_' + k] || '', langAt: +c['langAt_' + k] || 0 }; }
+  catch(e) { return null; }
+  var plan = uiLangPlan(local, cloud);
+  if (plan.adopt && plan.adopt !== i18nLang() && (plan.adopt === 'en' || i18nEnsureLang(plan.adopt))) {
+    if (await i18nSetLanguage(plan.adopt, { adopted: 'account' })) syncLog('system', 'The interface language was taken from the account: ' + plan.adopt, { device: k });
+  } else if (plan.keep) {
+    var f = {}; f['lang_' + k] = plan.keep.lang; f['langAt_' + k] = plan.keep.langAt;
+    d.set(f, { merge: true }).catch(function(){});
+  }
+  return plan;
+}
+window.uiLangPlan = uiLangPlan; window.uiLangSync = uiLangSync; window.uiLangToAccount = uiLangToAccount;
+async function i18nSetLanguage(lang, opts) {
   if (!lang) lang = 'en';
+  // v40.57 — a choice (not a language taken from the account or a Share test) is kept on the account
+  var chosen = !(opts && opts.adopted) && !window._selfTestRunning;
   if (lang !== 'en' && !i18nEnsureLang(lang)) { toast('Unknown language: ' + lang); return false; }
   await i18nEnsureBaseSaved();
 
@@ -22275,6 +22331,7 @@ async function i18nSetLanguage(lang) {
     _i18nMissing = Object.create(null);
     i18nActivate('en', null);
     try { localStorage.setItem(I18N_LANG_KEY, 'en'); } catch(e) {}
+    if (chosen) uiLangToAccount('en');
     i18nRevertAll();
     i18nApplyDirection();
     i18nPruneCaches([]);
@@ -22298,6 +22355,7 @@ async function i18nSetLanguage(lang) {
   }
   i18nActivate(lang, dict);
   try { localStorage.setItem(I18N_LANG_KEY, lang); } catch(e) {}
+  if (chosen) uiLangToAccount(lang);
   // What this language was missing last time is still missing now, unless the
   // dictionary that just loaded has since answered it.
   i18nLoadMissing(lang);
@@ -39808,7 +39866,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
-  "- ✅ CHECK THIS DEVICE (v40.54; asked as 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — choose Save to My Kitchen Notes there (the line says so before you tap; on the test copy the shortcut is Save to My Kitchen Notes (TEST)); closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. THE LOG (v40.55): each check is written to the sync log with every line's result ('Checked this device'), and so is every button pressed in it ('Check this device: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
+  "- ✅ CHECK THIS DEVICE (v40.54; asked as 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — choose Save to My Kitchen Notes there (the line says so before you tap; on the test copy the shortcut is Save to My Kitchen Notes (TEST)); closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. (v40.57) On an iPhone the shortcut opens the app in SAFARI, which keeps its own storage: the test carries the app's language, so Safari shows the same language; if nobody is signed in there, the ✅ window says so — sign in there with the same account, because recipes you share this way open in Safari. Safari's result is told to your account as soon as it is signed in, and the check on the Home Screen looks again by itself every few seconds while a test is under way. If the Share menu closes and you were NOT taken anywhere, it counts as closed without a choice and offers ➕ Add it ('Was Save to My Kitchen Notes not in the list?'). If the test did not reach your account, the line says why it may not have (Safari not signed in). EVERY MISSING THING HAS ITS BUTTON (v40.57): 📲 How to add it (the app on the iPhone's Home Screen, also for chat notifications), ↻ Reload the app (not ready to work offline yet), ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on; the test page's 'Not in the list?' has ➕ Add “Save to My Kitchen Notes” (iPhone) or 📲 Install the app (Android) right there. THE LANGUAGE GOES WITH YOUR ACCOUNT (v40.57): the language you choose with 🌐 is kept on your account for that kind of device (iPhone, Android, computer); a copy of the app where no language was ever chosen — like Safari opened by the iPhone's shortcut — takes it when you sign in. A language chosen on a device stays that device's own. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. THE LOG (v40.55): each check is written to the sync log with every line's result ('Checked this device'), and so is every button pressed in it ('Check this device: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
   "- Android: 📱 Save from the phone’s Share menu — installs the app, which then appears in the phone's Share menu",
   "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise 🧩 Browser extension) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
@@ -46852,22 +46910,38 @@ function offersDoc() {
   var u = (typeof fbSignedInUser === 'function') ? fbSignedInUser() : window._fbUser;
   return (u && window._fbDb) ? _fbDb.collection('users').doc(u.uid).collection('prefs').doc('offers') : null;
 }
+// v40.57 — Tony's Share test passed in Safari, yet the Home Screen app never saw it: the shortcut opens Safari, the
+// test page comes in at once — before Firebase has said who is signed in — so the note found no account to go to,
+// AND it filled _offersCloud, which made the read at sign-in think it was done: nothing was ever read or sent. Now a
+// note made before sign-in waits in _offersUnsent (the record is NOT marked as read), and at sign-in it goes up,
+// together with what this device knows that is newer than the account's (the shortcut seen working, a test passed).
+var _offersUnsent = {};
 async function deviceOffersCloud() {
   if (_offersCloud) return _offersCloud;
   var d = offersDoc();
   if (!d) return null;
   try { var snap = await d.get(); _offersCloud = (snap.exists && snap.data()) || {}; } catch(e) { _offersCloud = {}; }
-  // What this device learned before the account was known goes up to it.
-  var up = {};
-  try { var used = localStorage.getItem(IOS_SHORTCUT_USED_KEY);
-        if (used && !_offersCloud.iosUsed) up.iosUsed = +used || Date.now(); } catch(e) {}
-  if (Object.keys(up).length) deviceOffersCloudNote(up);
+  // What this device learned before the account was known goes up to it — and what it knows more recently.
+  var up = Object.assign({}, _offersUnsent); _offersUnsent = {};
+  try { var used = localStorage.getItem(IOS_SHORTCUT_USED_KEY), usedAt = +used || 0;
+        if (used && !_offersCloud.iosUsed) up.iosUsed = usedAt > 1e12 ? usedAt : Date.now();
+        else if (usedAt > 1e12 && usedAt > (+_offersCloud.iosUsed || 0)) up.iosUsed = usedAt; } catch(e) {}
+  try { var t = JSON.parse(localStorage.getItem(SHARE_TEST_KEY) || '{}') || {};
+        if (+t.ios > (+_offersCloud.shareTestIos || 0)) up.shareTestIos = +t.ios;
+        if (+t.android > (+_offersCloud.shareTestAndroid || 0)) up.shareTestAndroid = +t.android; } catch(e) {}
+  Object.keys(up).forEach(function(k){ if (typeof up[k] === 'number' && +_offersCloud[k] >= up[k]) delete up[k]; });
+  if (Object.keys(up).length) {
+    deviceOffersCloudNote(up);
+    if (!window._selfTestRunning || window._offersForTest) syncLog('system', 'Told the account what this device learned before signing in', { fields: Object.keys(up).sort().join(', ') });
+  }
   return _offersCloud;
 }
 function deviceOffersCloudNote(fields) {
-  _offersCloud = Object.assign(_offersCloud || {}, fields);
   var d = offersDoc();
-  if (d) d.set(fields, { merge: true }).catch(function(){});
+  if (!d) { Object.assign(_offersUnsent, fields); return false; }   // v40.57 — no account yet: sent at sign-in
+  _offersCloud = Object.assign(_offersCloud || {}, fields);
+  d.set(fields, { merge: true }).catch(function(){});
+  return true;
 }
 // ─── ✅ CHECK THIS DEVICE (v40.54) ───────────────────────────────────────────
 // Tony, 9 Dec 2026: "I think we should have a "Installation verification" button, under Settings, which will check
@@ -46919,7 +46993,8 @@ async function deviceCheckEnv() {
     push: (pushServerOn() && u && window._household) ? pushState() : '',
     standalone: appInstalled(),
     shortcut: kind === 'ios' && !!iosShortcutUrl(), shortcutSeen: kind === 'ios' && (iosShortcutUsed() || shareTestedAt('ios') > 0),
-    shortcutAt: kind === 'ios' ? iosShortcutUsedAt() : 0, tested: kind === 'android' ? shareTestedAt('android') : 0, ext: ext };
+    shortcutAt: kind === 'ios' ? iosShortcutUsedAt() : 0, tested: kind === 'android' ? shareTestedAt('android') : 0, ext: ext,
+    lostAt: shareTestLostAt(kind) };
 }
 // The lines, in the order they matter: this device's Save button first, then what every device needs.
 // st: 'ok' ✅ · 'warn' ⚠️ · 'bad' ❌ · 'unknown' ❓ (all three to see to) · 'opt' ➖ (optional).
@@ -46930,10 +47005,13 @@ function deviceCheckRows(env) {
   var again = function(k){ return [{ a: 'test-' + k, label: P('▶ Test it again') }]; };
   if (env.kind === 'ios') {
     if (env.standalone) row('home', 'ok', P('On the Home Screen'));
-    else row('home', 'opt', P('Opened in Safari'), P('Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.'));
+    else row('home', 'opt', P('Opened in Safari'), P('Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.'),
+      [{ a: 'home-ios', label: P('\u{1F4F2} How to add it') }]);   // v40.57 — every missing thing has its button
     if (env.shortcut) {
       // v40.56 — the test opens the Share menu over the app: what to choose there is said before the tap
       var how = P('The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.');
+      // v40.57 — the last test never reached the account: Safari (where the shortcut opens the app) is not signed in?
+      if (env.lostAt && !env.shortcutSeen) how = P('The last test did not reach your account. If Safari showed \u201cYour Share button works\u201d, sign in there with the same account \u2014 recipes you share open in Safari.') + ' ' + how;
       if (env.shortcutSeen) row('share', 'ok', P('Save from the Share menu works'), (env.shortcutAt ? F('Last seen working on your account on {1}.', deviceCheckDate(env.shortcutAt)) + ' ' : '') + how, again('ios'));
       else row('share', 'unknown', P('Save from the Share menu: not seen yet'),
         P('An iPhone does not let the app see its shortcuts. Add it if you have not, then test it — it takes ten seconds.') + ' ' + how,
@@ -46966,11 +47044,11 @@ function deviceCheckRows(env) {
     F('This device runs {1}.', env.running), [{ a: 'update', label: P('⬆️ Update now') }]);
   else row('version', 'ok', F('The newest version ({1})', env.running));
   if (env.offline) row('offline', 'ok', P('Ready to work offline'));
-  else row('offline', 'warn', P('Not ready to work offline yet'), P('Open the app once more while online.'));
+  else row('offline', 'warn', P('Not ready to work offline yet'), P('Open the app once more while online.'), [{ a: 'reload', label: P('\u21bb Reload the app') }]);
   if (env.push === 'on') row('push', 'ok', P('Chat notifications are on'));
   else if (env.push === 'off') row('push', 'opt', P('Chat notifications are off'), P('Optional: a notice of new messages while the app is closed.'), [{ a: 'push', label: P('\u{1F514} Turn on') }]);
   else if (env.push === 'blocked') row('push', 'warn', P('Notifications are blocked'), P('Allow them in this device’s settings for the app, then check again.'));
-  else if (env.push === 'install') row('push', 'opt', P('Chat notifications need the app on the Home Screen'));
+  else if (env.push === 'install') row('push', 'opt', P('Chat notifications need the app on the Home Screen'), '', [{ a: 'home-ios', label: P('\u{1F4F2} How to add it') }]);
   else if (env.push === 'unable') row('push', 'opt', P('This browser cannot show notifications when the app is closed.'));
   return rows;
 }
@@ -46998,6 +47076,14 @@ var _deviceCheckRun = 0, _deviceCheckLast = [], _deviceCheckEnvLast = null;
 // check sees the result on the account.
 var SHARE_TEST_PENDING_KEY = 'mkn_share_test_pending';
 var SHARE_TEST_GRACE_MS = 20000;   // time to share the page and come back, before a test counts as not come back
+// v40.57 — counted from when the app is back in front (Tony read Safari's ✅ for a while before coming back), and the
+// check looks again by itself every SHARE_TEST_RECHECK_MS while a test is under way; a test that did not come back
+// is kept (SHARE_TEST_LOST_KEY) so the line can say why it may not have: Safari not signed in to the same account.
+var SHARE_TEST_RECHECK_MS = 4000, SHARE_TEST_LOST_KEY = 'mkn_share_test_lost', _deviceCheckBackAt = 0;
+function shareTestLostAt(kind) {
+  try { var l = JSON.parse(localStorage.getItem(SHARE_TEST_LOST_KEY) || 'null'); return (l && l.kind === kind && +l.at) || 0; } catch(e) { return 0; }
+}
+function shareTestLostClear() { try { localStorage.removeItem(SHARE_TEST_LOST_KEY); } catch(e) {} }
 function shareTestPendingRead() {
   try { var p = JSON.parse(localStorage.getItem(SHARE_TEST_PENDING_KEY) || 'null'); return (p && p.kind && +p.at) ? p : null; } catch(e) { return null; }
 }
@@ -47009,16 +47095,20 @@ function shareTestFollowUp(env, now) {
   now = now || Date.now();
   var seen = p.kind === 'ios' ? (env.shortcutAt || 0) : (env.tested || 0);
   if (seen >= p.at) {
-    shareTestPendingClear();
+    shareTestPendingClear(); shareTestLostClear();
     syncLog('system', 'The Share button\u2019s test came back: it works', { kind: p.kind });
     return 'back';
   }
-  if (now - p.at < SHARE_TEST_GRACE_MS) return 'waiting';
+  if (now - Math.max(p.at, _deviceCheckBackAt || 0) < SHARE_TEST_GRACE_MS) return 'waiting';
   shareTestPendingClear();
+  try { localStorage.setItem(SHARE_TEST_LOST_KEY, JSON.stringify({ kind: p.kind, at: now })); } catch(e) {}
   syncLog('system', 'The Share button\u2019s test did not come back', { kind: p.kind, seconds: Math.round((now - p.at) / 1000) });
   return 'lost';
 }
-async function deviceCheckRun() {
+var _deviceCheckLogged = '', _deviceCheckAgain = null;
+async function deviceCheckRun(opts) {
+  opts = opts || {};
+  clearTimeout(_deviceCheckAgain);
   var ov = document.getElementById('deviceCheckOverlay'); if (!ov) return null;
   var body = ov.querySelector('#dcBody'), sum = ov.querySelector('#dcSummary'), mine = ++_deviceCheckRun;
   body.innerHTML = '<div class="dc-wait">' + '⏳ ' + escH(i18nPhrase('Checking…')) + '</div>'; sum.textContent = '';
@@ -47029,8 +47119,15 @@ async function deviceCheckRun() {
   body.innerHTML = deviceCheckRowsHtml(rows);
   sum.textContent = deviceCheckSummary(rows);
   sum.className = 'dc-summary' + (rows.every(function(r){ return r.st === 'ok' || r.st === 'opt'; }) ? ' dc-all' : '');
-  syncLog('system', 'Checked this device', { kind: env.kind, lines: rows.map(function(r){ return r.id + ':' + r.st; }).join(' ') });
-  shareTestFollowUp(env);   // v40.55 — after its own line, so the log reads in order
+  var lines = rows.map(function(r){ return r.id + ':' + r.st; }).join(' ');
+  if (!opts.quiet || lines !== _deviceCheckLogged) syncLog('system', 'Checked this device', { kind: env.kind, lines: lines });   // v40.57 — a look again by itself: only when something changed
+  _deviceCheckLogged = lines;
+  // v40.55 — after its own line, so the log reads in order. v40.57 — under way: it looks again by itself.
+  if (shareTestFollowUp(env) === 'waiting' && !window._selfTestRunning)
+    _deviceCheckAgain = setTimeout(function(){
+      var o = document.getElementById('deviceCheckOverlay');
+      if (o && o.classList.contains('open') && document.visibilityState === 'visible') deviceCheckRun({ quiet: true });
+    }, SHARE_TEST_RECHECK_MS);
   return rows;
 }
 function openDeviceCheck() {
@@ -47058,12 +47155,16 @@ function openDeviceCheck() {
 }
 // Back from the Share test (or an install) with the window still open: it checks again by itself.
 document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible') _deviceCheckBackAt = Date.now();   // v40.57 — the grace counts from here
   var ov = document.getElementById('deviceCheckOverlay');
   if (document.visibilityState === 'visible' && ov && ov.classList.contains('open')) deviceCheckRun();
 });
 function shareTestUrl(kind) {
   var lang = typeof i18nLang === 'function' ? i18nLang() : 'en';
-  return new URL('share-test.html?mkn-share-test=1&d=' + encodeURIComponent(kind) + '&lang=' + encodeURIComponent(lang), location.href).href;
+  // v40.57 — the page's "Not in the list?" has its own ➕ Add button: the shortcut's iCloud link (the page checks it)
+  var add = kind === 'ios' && typeof iosShortcutUrl === 'function' ? iosShortcutUrl() : '';
+  return new URL('share-test.html?mkn-share-test=1&d=' + encodeURIComponent(kind) + '&lang=' + encodeURIComponent(lang)
+    + (add ? '&add=' + encodeURIComponent(add) : ''), location.href).href;
 }
 // v40.56 — Tony, 10 Dec 2026, on his iPhone's Home Screen app: ▶ Test it opened the test page INSIDE the app — "no
 // button and no way to close" (his screenshot: no Safari bar, so no Share button and nothing to go back with; he had
@@ -47072,21 +47173,39 @@ function shareTestUrl(kind) {
 // "Save to My Kitchen Notes" there — the same menu every other app shows. Closed without a choice, or not opened: said
 // in the log, and nothing left to follow up. A phone with no Share menu here gets the page, which now has its own
 // Share button and ↩ Back to the app (share-test.html), as Android always does.
+var SHARE_TEST_LEFT_MS = 3000;
 function deviceCheckTest(kind) {
   try { localStorage.setItem(SHARE_TEST_PENDING_KEY, JSON.stringify({ kind: kind, at: Date.now() })); } catch(e) {}
   var url = shareTestUrl(kind);
   if (kind !== 'ios' || typeof navigator.share !== 'function') return window.open(url, '_blank');
+  // v40.57 — Tony's log: "closed without a choice" twice, though he had chosen the shortcut and Safari had opened: an
+  // iPhone can report that choice as a cancel (the shortcut takes the phone to Safari). Told apart by the app being
+  // left (put in the background) during the Share menu or within SHARE_TEST_LEFT_MS after it.
+  var left = false, onVis = function(){ if (document.visibilityState === 'hidden') left = true; };
+  document.addEventListener('visibilitychange', onVis);
   var p;
   try { p = navigator.share({ url: url }); } catch(e) { p = Promise.reject(e); }
   return Promise.resolve(p).then(function(){
+    document.removeEventListener('visibilitychange', onVis);
     syncLog('system', 'The Share menu closed after a choice \u2014 the test is under way', { kind: kind });
     return 'shared';
-  }, function(e){
-    shareTestPendingClear();
+  }, async function(e){
     if (e && e.name === 'AbortError') {
+      for (var w = 0; w < SHARE_TEST_LEFT_MS / 100 && !left; w++) await new Promise(function(r){ setTimeout(r, 100); });
+      document.removeEventListener('visibilitychange', onVis);
+      if (left) {
+        syncLog('system', 'The Share menu closed and the app was left \u2014 the test is under way', { kind: kind });
+        return 'left';
+      }
+      shareTestPendingClear();
       syncLog('system', 'The Share menu was closed without a choice \u2014 no test', { kind: kind });
+      // v40.57 — Tony: "it is insufficient to tell the user to go back to the app and add the shortcut": the button is here
+      toastAction(i18nPhrase('Was \u201cSave to My Kitchen Notes\u201d not in the list? Add it first, then test again.'),
+        i18nPhrase('\u2795 Add it'), function(){ deviceCheckAct('add-ios'); }, 10000);
       return null;
     }
+    document.removeEventListener('visibilitychange', onVis);
+    shareTestPendingClear();
     syncLog('system', 'The Share menu did not open for the test', { kind: kind, why: String((e && (e.name || e.message)) || e).slice(0, 80) });
     toast('\u26a0\ufe0f ' + i18nPhrase('The Share menu did not open \u2014 please try again.'));
     return null;
@@ -47105,7 +47224,9 @@ function deviceCheckActWords(a) {
     'signin': 'Sign in',
     'confirm': '\u{1F4E8} Send it again \u2014 the confirmation e-mail',
     'update': '\u2b06\ufe0f Update now' + (env.latest ? ' \u2014 to ' + env.latest : ''),
-    'push': '\u{1F514} Turn on \u2014 chat notifications'
+    'push': '\u{1F514} Turn on \u2014 chat notifications',
+    'home-ios': '\u{1F4F2} How to add it \u2014 the app on the Home Screen',
+    'reload': '\u21bb Reload the app \u2014 to work offline'
   })[a] || '';
 }
 function deviceCheckAct(a) {
@@ -47120,19 +47241,43 @@ function deviceCheckAct(a) {
   if (a === 'confirm') return Promise.resolve(resendConfirmation()).then(function(){ return deviceCheckRun(); });
   if (a === 'update') return swUpdateNow();
   if (a === 'push') return Promise.resolve(pushTurnOn()).then(function(){ return deviceCheckRun(); });
+  if (a === 'home-ios') return askConfirm({ icon: '\u{1F4F2}', title: 'Add the app to your Home Screen', okLabel: 'OK', okOnly: true, z: 1300,
+    message: 'In Safari, tap Share (the square with the arrow), then \u201cAdd to Home Screen\u201d. Then open the app from its new icon.' });
+  if (a === 'reload') return deviceCheckReload();
   return null;
 }
-// The test page, shared into the app: which device's test it was, or ''.
-function shareTestKind(blob) {
+function deviceCheckReload() { location.reload(); }
+// The test page, shared into the app: which device's test it was ('' if none), and the app's language there (v40.57).
+function shareTestInfo(blob) {
   var s = String(blob || '');
   try { s += ' ' + decodeURIComponent(s); } catch(e) {}
   var m = /share-test\.html\?([^\s#]+)/.exec(s);
-  if (!m) return '';
-  var q = null; try { q = new URLSearchParams(m[1]); } catch(e) { return ''; }
-  if (q.get('mkn-share-test') !== '1') return '';
-  return q.get('d') === 'android' ? 'android' : 'ios';
+  if (!m) return { kind: '', lang: '' };
+  var q = null; try { q = new URLSearchParams(m[1]); } catch(e) { return { kind: '', lang: '' }; }
+  if (q.get('mkn-share-test') !== '1') return { kind: '', lang: '' };
+  var lang = String(q.get('lang') || '').toLowerCase();
+  return { kind: q.get('d') === 'android' ? 'android' : 'ios', lang: /^[a-z]{2}$/.test(lang) ? lang : '' };
 }
-function shareTestPassed(kind) {
+function shareTestKind(blob) { return shareTestInfo(blob).kind; }
+// v40.57 — what the ✅ window says. On an iPhone the shortcut opens the app in Safari, where recipes shared this way are
+// then imported — so a Safari that is not signed in is told to sign in, with the same account.
+function shareTestPassedMessage(o) {
+  return (o.ios && !o.standalone && !o.signedIn)
+    ? 'Recipes you share this way open here, in Safari. Sign in here too, with the same account, to save them.'
+    : 'Recipes you share this way come straight into My Kitchen Notes.';
+}
+// v40.57 — Tony: "the app was reopened, in a Safari window, in English. It was set to Hebrew." Safari keeps its own
+// storage, so it never knew; the test link carries the app's language, and Safari takes it (this phone, this person).
+async function shareTestTakeLanguage(lang) {
+  if (!lang || typeof i18nLang !== 'function' || lang === i18nLang()) return false;
+  if (lang !== 'en' && !(typeof i18nEnsureLang === 'function' && i18nEnsureLang(lang))) return false;
+  if (window._selfTestRunning && !window._shareTestForTest) return false;
+  var ok = false;
+  try { ok = await Promise.race([i18nSetLanguage(lang, { adopted: 'test' }), new Promise(function(r){ setTimeout(function(){ r(false); }, 5000); })]); } catch(e) {}
+  if (ok) syncLog('system', 'The interface language was taken from the Share test: ' + lang);
+  return !!ok;
+}
+async function shareTestPassed(kind, lang) {
   var k = kind === 'android' ? 'android' : 'ios', now = Date.now();
   if (!window._selfTestRunning || window._shareTestForTest) {
     try { var m = JSON.parse(localStorage.getItem(SHARE_TEST_KEY) || '{}') || {}; m[k] = now; localStorage.setItem(SHARE_TEST_KEY, JSON.stringify(m)); } catch(e) {}
@@ -47141,17 +47286,23 @@ function shareTestPassed(kind) {
     deviceOffersCloudNote(k === 'ios' ? { shareTestIos: now } : { shareTestAndroid: now });
     if (k === 'ios') iosShortcutNoteUsed();
   }
-  shareTestPendingClear();   // v40.55 — came back on this device: nothing left to follow up
+  shareTestPendingClear(); shareTestLostClear();   // v40.55 — came back on this device: nothing left to follow up
   syncLog('system', 'The Share button works — its test page came in', { kind: k });
   var ov = document.getElementById('deviceCheckOverlay');
   if (ov && ov.classList.contains('open')) deviceCheckRun();
+  if (lang) await shareTestTakeLanguage(lang);
+  // v40.57 — on an iPhone's Safari: signed in or not, once Firebase has said (up to 4 s)
+  var ios = deviceKind() === 'ios', standalone = appInstalled();
+  if (ios && !standalone && !window._selfTestRunning) for (var w = 0; w < 16 && !window._fbAuthSettled; w++) await new Promise(function(r){ setTimeout(r, 250); });
   // above the sign-in screen (9999): the iPhone's shortcut opens Safari, where nobody may be signed in yet
-  return askConfirm({ icon: '✅', title: 'Your Share button works', message: 'Recipes you share this way come straight into My Kitchen Notes.',
-                      okLabel: 'OK', okOnly: true, z: 10001 });
+  return askConfirm({ icon: '✅', title: 'Your Share button works', okLabel: 'OK', okOnly: true, z: 10001,
+                      message: shareTestPassedMessage({ ios: ios, standalone: standalone, signedIn: !!(typeof fbSignedInUser === 'function' && fbSignedInUser()) }) });
 }
 window.openDeviceCheck = openDeviceCheck; window.deviceCheckRows = deviceCheckRows; window.deviceCheckEnv = deviceCheckEnv;
 window.deviceCheckSummary = deviceCheckSummary; window.deviceCheckAct = deviceCheckAct; window.deviceCheckRun = deviceCheckRun;
 window.shareTestKind = shareTestKind; window.shareTestPassed = shareTestPassed; window.shareTestUrl = shareTestUrl;
+window.shareTestInfo = shareTestInfo; window.shareTestPassedMessage = shareTestPassedMessage; window.shareTestLostAt = shareTestLostAt;
+window.deviceOffersCloudNote = deviceOffersCloudNote; window.deviceCheckReload = deviceCheckReload;
 window.deviceCheckTest = deviceCheckTest; window.shareTestFollowUp = shareTestFollowUp;
 window.shareTestPendingRead = shareTestPendingRead; window.deviceCheckActWords = deviceCheckActWords;
 
@@ -47219,6 +47370,17 @@ function maybeOfferDeviceShortcut(tries) {
   return kind;
 }
 setTimeout(function(){ try { maybeOfferDeviceShortcut(0); } catch(e) {} }, 6000);
+// v40.57 — the Share test page's "Not in the list?" button on Android (share-test.html → ./?mkn-install=1): this copy
+// opens its own install offer (one tap where the phone allows it, else the steps).
+function deviceInstallFromLink(search) {
+  var q = null; try { q = new URLSearchParams(search == null ? location.search : search); } catch(e) { return false; }
+  if (q.get('mkn-install') !== '1') return false;
+  if (search == null) { try { history.replaceState({}, '', location.pathname); } catch(e) {} }
+  setTimeout(function(){ if (!window._selfTestRunning || search != null) openDeviceOffer(deviceKind()); }, search == null ? 2500 : 0);
+  return true;
+}
+try { deviceInstallFromLink(); } catch(e) {}
+window.deviceInstallFromLink = deviceInstallFromLink;
 window.deviceKind = deviceKind; window.refreshShortcutsSection = refreshShortcutsSection; window.openDeviceOffer = openDeviceOffer;
 window.deviceOfferDialog = deviceOfferDialog; window.maybeOfferDeviceShortcut = maybeOfferDeviceShortcut; window.deviceOfferWanted = deviceOfferWanted;
 window.deviceOfferKey = deviceOfferKey; window.extOfferable = extOfferable;

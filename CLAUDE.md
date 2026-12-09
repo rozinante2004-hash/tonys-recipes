@@ -154,7 +154,12 @@ where.
   is recognised (`shareTestKind`) and told, not imported. v40.55 — the check logs every button pressed and follows a
   Share test up ("came back: it works" / "did not come back"). v40.56 — on an iPhone ▶ Test it opens the Share menu
   over the app (a page opened inside the Home Screen app had no Share button and no way back — Tony's screenshot); the
-  test page has its own Share button and ← Back to the app. **v40.54–v40.56 are on Test, waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  test page has its own Share button and ← Back to the app. v40.57 — the test's result reaches the account even when
+  Safari signs in a moment later (a note before sign-in used to be lost and block the read), an iPhone's "cancelled"
+  Share menu counts as the test when the app was left, the test link carries the language and the language goes with
+  the account per kind of device (`prefs/ui`, only a copy that never chose takes it), Safari not signed in is told,
+  and every missing thing has its button (the test page's "Not in the list?" too). **v40.54–v40.57 are on Test,
+  waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -525,7 +530,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.56: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.57: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -9871,8 +9871,12 @@ window.SELF_TESTS = [
       if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Check this device is not the first item of \u{1F4E5} Saving recipes from other apps');
       var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null,
                  log:window.syncLog, offer:window.openDeviceOffer, ext:window.openExtensionOffer, inst:window.androidShareInstall, login:window.showLoginScreen,
-                 resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null, toast:window.toast };
-      try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); real.pending=localStorage.getItem(SHARE_TEST_PENDING_KEY); }catch(e){}
+                 resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null, toast:window.toast,
+                 toastA:window.toastAction, setLang:window.i18nSetLanguage, reload:window.deviceCheckReload, offersDoc:window.offersDoc, uiDoc:window.uiPrefsDoc,
+                 offers:window._offersCloud, unsent:window._offersUnsent, backAt:window._deviceCheckBackAt, leftMs:window.SHARE_TEST_LEFT_MS,
+                 lost:null, iosUsed:null, lang:null, langAt:null };
+      try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); real.pending=localStorage.getItem(SHARE_TEST_PENDING_KEY); real.lost=localStorage.getItem(SHARE_TEST_LOST_KEY);
+           real.iosUsed=localStorage.getItem(IOS_SHORTCUT_USED_KEY); real.lang=localStorage.getItem(I18N_LANG_KEY); real.langAt=localStorage.getItem(I18N_LANG_AT_KEY); }catch(e){}
       var opened=null, ran=0, told=null, logs=[], did=[];
       var logged=function(re){ return logs.some(function(l){ return re.test(l); }); };
       try{
@@ -9903,19 +9907,29 @@ window.SELF_TESTS = [
         await deviceCheckAct('again');
         if(ov.querySelector('#dcSummary').textContent!=='Everything is in place.' || !ov.querySelector('#dcSummary').classList.contains('dc-all')) throw new Error('↻ Check again did not check again');
         if(!logged(/^The Share button’s test came back: it works$/) || shareTestPendingRead()) throw new Error('a test seen working is not said to have come back');
-        // …and one that does not come back in time is said, once.
+        // …and one that does not come back in time is said, once. v40.57 — the time counts from the app being back in front:
+        // a test started a minute ago is still under way if the app came back only now.
         localStorage.setItem(SHARE_TEST_PENDING_KEY, JSON.stringify({ kind:'ios', at:Date.now() - 60000 }));
+        window._deviceCheckBackAt=Date.now() - 2000;
+        if(shareTestFollowUp(E({ kind:'ios', shortcut:true }))!=='waiting') throw new Error('a test is judged lost though the app came back to the front only 2 s ago');
+        window._deviceCheckBackAt=0;
         window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true });
         await deviceCheckAct('again');
         if(!logged(/^The Share button’s test did not come back$/) || shareTestPendingRead()) throw new Error('a test that never came back is not said');
+        if(!(shareTestLostAt('ios')>0)) throw new Error('a test that never came back is not kept for the line to say why');
+        r=deviceCheckRows(E({ kind:'ios', shortcut:true, lostAt:shareTestLostAt('ios') }));
+        if(!/did not reach your account/.test(r.filter(function(x){ return x.id==='share'; })[0].detail)) throw new Error('the iPhone’s line does not say why a test may not have reached the account (Safari not signed in)');
+        if(/did not reach/.test(deviceCheckRows(E({ kind:'ios', shortcut:true }))[1].detail)) throw new Error('the line says a test did not reach the account though none was lost');
         var lost=logs.filter(function(l){ return /did not come back/.test(l); }).length;
         await deviceCheckAct('again');
         if(logs.filter(function(l){ return /did not come back/.test(l); }).length!==lost) throw new Error('a lost test is said more than once');
         // v40.56 — Tony's iPhone, the Home Screen app: the test page opened inside the app, "no button and no way to close".
         // On an iPhone ▶ Test it opens the Share menu itself, over the app, with the test page's address alone; the line says
         // what to choose there; closed without a choice → no test; not opened → said; no Share menu here → the page.
-        var shareOwn=Object.getOwnPropertyDescriptor(navigator, 'share'), sharedWith=[], shareAnswer=null, iosOpened=null, said=null;
+        var shareOwn=Object.getOwnPropertyDescriptor(navigator, 'share'), sharedWith=[], shareAnswer=null, iosOpened=null, said=null, hint=null;
         try{
+          window.SHARE_TEST_LEFT_MS=300;
+          window.toastAction=function(m, label, go){ hint={ m:String(m), label:String(label), go:go }; };
           Object.defineProperty(navigator, 'share', { configurable:true, writable:true, value:function(d){ sharedWith.push(d); return shareAnswer(); } });
           window.open=function(u){ iosOpened=String(u); return null; };
           window.toast=function(m){ said=String(m); };
@@ -9930,12 +9944,28 @@ window.SELF_TESTS = [
           shareAnswer=function(){ return Promise.resolve(); };
           ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
           if(iosOpened) throw new Error('on an iPhone ▶ Test it still opens a page (inside the Home Screen app: no Share button, no way back): '+iosOpened);
-          if(sharedWith.length!==1 || !/\/share-test\.html\?mkn-share-test=1&d=ios&lang=[a-z]{2}$/.test(sharedWith[0].url || '') || sharedWith[0].text || sharedWith[0].title)
-            throw new Error('the Share menu was not opened with the test page’s address alone: '+JSON.stringify(sharedWith));
+          var addQ=iosShortcutUrl() ? '&add='+encodeURIComponent(iosShortcutUrl()) : '';
+          if(sharedWith.length!==1 || (sharedWith[0].url || '').indexOf('/share-test.html?mkn-share-test=1&d=ios&lang=')<0 || !/&lang=[a-z]{2}(&add=[^&]+)?$/.test(sharedWith[0].url)
+             || (addQ && sharedWith[0].url.slice(-addQ.length)!==addQ) || sharedWith[0].text || sharedWith[0].title)
+            throw new Error('the Share menu was not opened with the test page’s address alone (with the shortcut to add on its page): '+JSON.stringify(sharedWith));
           if(!logged(/^The Share menu closed after a choice — the test is under way$/) || !shareTestPendingRead()) throw new Error('a choice in the Share menu is not logged, or the test is not followed up');
+          // v40.57 — Tony chose the shortcut, Safari opened, and the log said "closed without a choice": an iPhone can report that
+          // choice as a cancel. Told apart by the app being left (put in the background).
+          var vis='visible', show=function(v){ vis=v; document.dispatchEvent(new Event('visibilitychange')); };
+          Object.defineProperty(document, 'visibilityState', { configurable:true, get:function(){ return vis; } });
+          try{
+            shareAnswer=function(){ show('hidden'); var e=new Error('Share canceled'); e.name='AbortError'; return Promise.reject(e); };
+            ov.querySelector('[data-act="test-ios"]').click(); await pause(60);
+          } finally { show('visible'); delete document.visibilityState; }   // back in front (the Self Test counts the time away)
+          await pause(40);   // back in front, the check looks again by itself: let it draw
+          if(!logged(/^The Share menu closed and the app was left — the test is under way$/) || !shareTestPendingRead() || hint)
+            throw new Error('the shortcut chosen (the app left, though the Share menu says cancelled) is not a test under way: '+logs.slice(-3).join(' | '));
           shareAnswer=function(){ var e=new Error('Share canceled'); e.name='AbortError'; return Promise.reject(e); };
-          ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
+          ov.querySelector('[data-act="test-ios"]').click(); await pause(500);
           if(!logged(/^The Share menu was closed without a choice — no test$/) || shareTestPendingRead() || said) throw new Error('a Share menu closed without a choice still counts as a test, or is told as a fault');
+          // …and offers ➕ Add it right there (Tony: "Please also add a button to add it on the same page")
+          if(!hint || hint.m.indexOf('Save to My Kitchen Notes')<0 || hint.label.indexOf('Add it')<0) throw new Error('a Share menu closed without a choice does not offer ➕ Add it: '+JSON.stringify(hint));
+          did=[]; hint.go(); if(did.indexOf('offer-ios')<0) throw new Error('the hint’s ➕ Add it does not open the shortcut’s offer');
           shareAnswer=function(){ var e=new Error('not allowed'); e.name='NotAllowedError'; return Promise.reject(e); };
           ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
           if(!said || said.indexOf('The Share menu did not open')<0 || !logged(/^The Share menu did not open for the test$/) || shareTestPendingRead())
@@ -9943,9 +9973,9 @@ window.SELF_TESTS = [
           Object.defineProperty(navigator, 'share', { configurable:true, writable:true, value:undefined });
           ov.querySelector('[data-act="test-ios"]').click();
           if(!/\/share-test\.html\?mkn-share-test=1&d=ios&/.test(iosOpened || '')) throw new Error('with no Share menu, the iPhone’s test page did not open: '+iosOpened);
-          if(sharedWith.length!==3) throw new Error('the Share menu was asked '+sharedWith.length+' times for 3');
+          if(sharedWith.length!==4) throw new Error('the Share menu was asked '+sharedWith.length+' times for 4');
         } finally {
-          window.open=real.open; window.toast=real.toast;
+          window.open=real.open; window.toast=real.toast; window.toastAction=real.toastA; window.SHARE_TEST_LEFT_MS=real.leftMs;
           try{ if(shareOwn) Object.defineProperty(navigator, 'share', shareOwn); else delete navigator.share; }catch(e){}
         }
         // Every button a line offers: pressed, logged with what it is for, and done.
@@ -9957,6 +9987,17 @@ window.SELF_TESTS = [
          [/^Check this device: ⬆️ Update now — to v40\.99$/, 'update'], [/^Check this device: 🔔 Turn on — chat notifications$/, 'push']].forEach(function(w){
           if(!logged(w[0]) || did.indexOf(w[1])<0) throw new Error('a button was not logged or not done: '+w[1]+' — '+logs.slice(-6).join(' | '));
         });
+        // v40.57 — "anything that is missing should be installable from this page": the Home Screen (also for chat
+        // notifications on an iPhone) and an app not ready offline have their buttons too.
+        r=deviceCheckRows(E({ kind:'ios', shortcut:true, standalone:false, offline:false, push:'install' }));
+        if(acts(r,'home')!=='home-ios' || acts(r,'push')!=='home-ios' || acts(r,'offline')!=='reload') throw new Error('a missing thing has no button: '+JSON.stringify(r.map(function(x){ return x.id+':'+x.acts.map(function(a){ return a.a; }).join(','); })));
+        var asked=null; window.askConfirm=function(o){ asked=o; return Promise.resolve(true); }; window.deviceCheckReload=function(){ did.push('reload'); };
+        window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true, standalone:false, offline:false, push:'install' });
+        await deviceCheckAct('again');
+        ov.querySelector('[data-row="home"] [data-act="home-ios"]').click(); ov.querySelector('[data-act="reload"]').click();
+        window.askConfirm=real.ask; window.deviceCheckReload=real.reload;
+        if(!asked || asked.title!=='Add the app to your Home Screen' || !/Add to Home Screen/.test(asked.message) || did.indexOf('reload')<0) throw new Error('📲 How to add it / ↻ Reload the app do nothing: '+JSON.stringify(asked));
+        if(!logged(/^Check this device: 📲 How to add it — the app on the Home Screen$/) || !logged(/^Check this device: ↻ Reload the app — to work offline$/)) throw new Error('the new buttons are not logged');
         window._deviceCheckEnvForTest=E({ kind:'computer', signedIn:false, ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } });
         await deviceCheckAct('again');
         ov.querySelector('[data-act="ext"]').click();
@@ -9986,6 +10027,21 @@ window.SELF_TESTS = [
         if(/[?&]url=/.test(location.href)) throw new Error('the test page stays in the address bar');
         if(!(shareTestedAt('android')>0)) throw new Error('the passed test was not kept for the check');
         if(shareTestPendingRead()) throw new Error('the test came back here, yet is still to be followed up');
+        // v40.57 — Tony: Safari opened "in English. It was set to Hebrew." The test link carries the app's language, and the
+        // copy it comes into takes it — before its ✅ window.
+        var other=i18nLang()==='he' ? 'de' : 'he', steps=[];
+        window.i18nSetLanguage=async function(l, o){ steps.push('lang '+l+' '+((o && o.adopted) || '')); return true; };
+        window.askConfirm=function(o){ steps.push('told'); told=o; return Promise.resolve(true); };
+        var info=shareTestInfo('https://x.example/share-test.html?mkn-share-test=1&d=ios&lang='+other+'&add='+encodeURIComponent('https://www.icloud.com/shortcuts/0123456789abcdef0123456789abcdef'));
+        if(info.kind!=='ios' || info.lang!==other) throw new Error('the test link’s language is not read: '+JSON.stringify(info));
+        await shareTestPassed('ios', other);
+        if(steps.join()!=='lang '+other+' test,told' || !logged(new RegExp('^The interface language was taken from the Share test: '+other+'$'))) throw new Error('the test’s language was not taken before the ✅ window: '+steps.join());
+        steps=[]; await shareTestPassed('ios', i18nLang());
+        if(steps.join()!=='told') throw new Error('the language is set again though it is the same: '+steps.join());
+        window.i18nSetLanguage=real.setLang; window.askConfirm=function(o){ told=o; return Promise.resolve(true); };
+        if(!/Sign in here too/.test(shareTestPassedMessage({ ios:true, standalone:false, signedIn:false })) || /Sign in/.test(shareTestPassedMessage({ ios:true, standalone:false, signedIn:true }))
+           || /Sign in/.test(shareTestPassedMessage({ ios:true, standalone:true, signedIn:false })) || /Sign in/.test(shareTestPassedMessage({ ios:false, standalone:false, signedIn:false })))
+          throw new Error('Safari’s ✅ window does not ask for a sign-in there when (and only when) nobody is signed in');
         // Android's Share menu sends the address inside the text; the iPhone's test is told apart.
         told=null;
         history.replaceState(null, '', location.pathname + '?title=Test&text=' + encodeURIComponent('Have a look ' + shareTestUrl('ios')));
@@ -9998,10 +10054,60 @@ window.SELF_TESTS = [
         for(var w=0; w<40 && !ran; w++) await pause(50);
         if(ran!==1 || told) throw new Error('an ordinary shared link was not imported ('+ran+')');
         closeM('urlImportOverlay');
+        // v40.57 — the test passed in Safari before Firebase had said who was signed in: the note waits, and the account's
+        // record is NOT marked as read — at sign-in it is read, and what this device knows (and newer) goes up.
+        window._offersForTest=true;
+        window.offersDoc=function(){ return null; };
+        window._offersCloud=null; window._offersUnsent={};
+        deviceOffersCloudNote({ shareTestIos: 1795000000000 });
+        if(window._offersCloud!==null || window._offersUnsent.shareTestIos!==1795000000000) throw new Error('a note before sign-in is lost, or marks the account as read');
+        localStorage.setItem(IOS_SHORTCUT_USED_KEY, '1796000000000'); localStorage.setItem(SHARE_TEST_KEY, JSON.stringify({ android: 1796000000500 }));
+        var wrote=[];
+        window.offersDoc=function(){ return { get:async function(){ return { exists:true, data:function(){ return { iosUsed:1700000000000, shareTestAndroid:1796000000500, offered_ios:5 }; } }; },
+                                              set:function(f){ wrote.push(f); return Promise.resolve(); } }; };
+        await deviceOffersCloud();
+        var w0=wrote[0] || {};
+        if(wrote.length!==1 || w0.shareTestIos!==1795000000000 || w0.iosUsed!==1796000000000 || 'shareTestAndroid' in w0 || Object.keys(_offersUnsent).length)
+          throw new Error('at sign-in the account is not told what this device learned (or is told what it knows): '+JSON.stringify(wrote));
+        if(!logged(/^Told the account what this device learned before signing in$/)) throw new Error('telling the account is not in the log');
+        window.offersDoc=real.offersDoc; window._offersCloud=real.offers; window._offersUnsent=real.unsent || {}; window._offersForTest=false;
+        // v40.57 — the language goes with the account, per kind of device; a device's own choice is never overridden.
+        var plan=function(l, c){ return JSON.stringify(uiLangPlan(l, c)); };
+        if(plan({ lang:'' }, { lang:'he', langAt:5 })!=='{"adopt":"he"}' || plan({ lang:'' }, {})!=='{}'
+           || plan({ lang:'he', at:0 }, {})!=='{"keep":{"lang":"he","langAt":1}}' || plan({ lang:'en', at:0 }, { lang:'he', langAt:1 })!=='{}'
+           || plan({ lang:'en', at:100 }, { lang:'he', langAt:50 })!=='{"keep":{"lang":"en","langAt":100}}' || plan({ lang:'he', at:100 }, { lang:'he', langAt:50 })!=='{}'
+           || plan({ lang:'de', at:10 }, { lang:'he', langAt:50 })!=='{}')
+          throw new Error('the language’s plan at sign-in is wrong');
+        var kd=deviceKind(), uiWrote=[], adopted=[];
+        var cloudUi={}; cloudUi['lang_'+kd]=other; cloudUi['langAt_'+kd]=5;
+        window.uiPrefsDoc=function(){ return { get:async function(){ return { exists:true, data:function(){ return cloudUi; } }; }, set:function(f){ uiWrote.push(f); return Promise.resolve(); } }; };
+        window.i18nSetLanguage=async function(l, o){ adopted.push(l+' '+((o && o.adopted) || '')); return true; };
+        localStorage.removeItem(I18N_LANG_KEY); localStorage.removeItem(I18N_LANG_AT_KEY);
+        await uiLangSync();
+        if(adopted.join()!==other+' account' || uiWrote.length || !logged(new RegExp('^The interface language was taken from the account: '+other+'$')))
+          throw new Error('a copy that never chose a language does not take the account’s: '+adopted.join()+' '+JSON.stringify(uiWrote));
+        adopted=[]; localStorage.setItem(I18N_LANG_KEY, 'en'); localStorage.setItem(I18N_LANG_AT_KEY, '100'); cloudUi['langAt_'+kd]=50;
+        await uiLangSync();
+        if(adopted.length || uiWrote.length!==1 || uiWrote[0]['lang_'+kd]!=='en' || uiWrote[0]['langAt_'+kd]!==100) throw new Error('a device’s own newer choice is not kept on the account, or is overridden: '+JSON.stringify(uiWrote));
+        window.i18nSetLanguage=real.setLang; window.uiPrefsDoc=real.uiDoc;
+        try{ if(real.lang===null) localStorage.removeItem(I18N_LANG_KEY); else localStorage.setItem(I18N_LANG_KEY, real.lang);
+             if(real.langAt===null) localStorage.removeItem(I18N_LANG_AT_KEY); else localStorage.setItem(I18N_LANG_AT_KEY, real.langAt); }catch(e){}
+        // v40.57 — the test page's 📲 Install the app (Android) comes back as ./?mkn-install=1: the app opens its install offer
+        did=[];
+        if(deviceInstallFromLink('?x=1')) throw new Error('an ordinary address opens the install offer');
+        if(!deviceInstallFromLink('?mkn-install=1')) throw new Error('the test page’s install link is not recognised');
+        await pause(20);
+        if(did.indexOf('offer-'+deviceKind())<0) throw new Error('the test page’s install link does not open the install offer: '+did.join());
       } finally {
         window.open=real.open; window.runUrlImport=real.run; window.openFreehandModal=real.fh; window.askConfirm=real.ask; window.newestAppThen=real.newest;
         window.syncLog=real.log; window.openDeviceOffer=real.offer; window.openExtensionOffer=real.ext; window.androidShareInstall=real.inst;
         window.showLoginScreen=real.login; window.resendConfirmation=real.resend; window.swUpdateNow=real.upd; window.pushTurnOn=real.push; window.toast=real.toast;
+        window.toastAction=real.toastA; window.i18nSetLanguage=real.setLang; window.deviceCheckReload=real.reload; window.offersDoc=real.offersDoc; window.uiPrefsDoc=real.uiDoc;
+        window._offersCloud=real.offers; window._offersUnsent=real.unsent || {}; window._offersForTest=false; window._deviceCheckBackAt=real.backAt || 0; window.SHARE_TEST_LEFT_MS=real.leftMs;
+        try{ if(real.lost===null) localStorage.removeItem(SHARE_TEST_LOST_KEY); else localStorage.setItem(SHARE_TEST_LOST_KEY, real.lost);
+             if(real.iosUsed===null) localStorage.removeItem(IOS_SHORTCUT_USED_KEY); else localStorage.setItem(IOS_SHORTCUT_USED_KEY, real.iosUsed);
+             if(real.lang===null) localStorage.removeItem(I18N_LANG_KEY); else localStorage.setItem(I18N_LANG_KEY, real.lang);
+             if(real.langAt===null) localStorage.removeItem(I18N_LANG_AT_KEY); else localStorage.setItem(I18N_LANG_AT_KEY, real.langAt); }catch(e){}
         window._deviceCheckEnvForTest=null; window._shareTestForTest=false;
         try{ if(real.kept===null) localStorage.removeItem(SHARE_TEST_KEY); else localStorage.setItem(SHARE_TEST_KEY, real.kept); }catch(e){}
         try{ if(real.pending===null) localStorage.removeItem(SHARE_TEST_PENDING_KEY); else localStorage.setItem(SHARE_TEST_PENDING_KEY, real.pending); }catch(e){}
@@ -10016,8 +10122,13 @@ window.SELF_TESTS = [
       // v40.56 — its own Share button and a way back, worded in all twelve
       if(!/<button[^>]*id="share"/.test(page) || !/<a[^>]*id="back"[^>]*href="\.\/"/.test(page) || !/navigator\.share\(\{ url: location\.href \}\)/.test(page))
         throw new Error('the test page has no Share button of its own, or no way back to the app');
-      var words=['below','share','back'].map(function(k){ return (page.match(new RegExp('[{,] '+k+": '", 'g')) || []).length; });
+      var words=['below','share','back'].map(function(k){ return (page.match(new RegExp('\\s'+k+": '", 'g')) || []).length; });
       if(words.join()!=='12,12,12') throw new Error('the test page’s Share button and way back are not in all twelve languages: '+words.join());
+      // v40.57 — "Not in the list?" with its own button: ➕ Add (iPhone, only a shortcut's iCloud link) or 📲 Install the app (Android)
+      if(!/<a[^>]*id="add"/.test(page) || !/<a[^>]*id="install"[^>]*href="\.\/\?mkn-install=1"/.test(page) || page.indexOf('^https:\\/\\/www\\.icloud\\.com\\/shortcuts\\/[0-9a-f]{32}$')<0)
+        throw new Error('the test page’s “Not in the list?” has no button of its own, or takes any link to add');
+      words=['missIos','addIos','missAndroid','install'].map(function(k){ return (page.match(new RegExp('\\s'+k+": '", 'g')) || []).length; });
+      if(words.join()!=='12,12,12,12') throw new Error('the test page’s Add / Install buttons are not in all twelve languages: '+words.join());
     } },
   { id:'closing_stops_long_jobs', group:'Features', name:'Closing stops it: \u{1F310} Translate (another recipe’s translation never comes in), ✨ Calculate (nothing saved into a closed recipe), \u{1F4F8} Auto-fetch missing photos (⏹ Stop: the fetched kept and undoable, the rest said), the \u{1F5D3}️ Work Planner (no further dish read; the one being read kept) (v40.51)',
     test: async()=>{

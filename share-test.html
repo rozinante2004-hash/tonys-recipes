@@ -13,6 +13,10 @@
      close" (no Safari bar there). The iPhone's ▶ Test it now opens the Share menu itself, over the app; this page,
      still Android's (and a phone's with no Share menu for the app), has its own Share button wherever the phone can
      share from a page, and ↩ Back to the app (closes this window when the app opened it, else opens the app).
+     v40.57 — Tony: "it is insufficient to tell the user to go back to the app and add the shortcut. Please also add a
+     button to add it on the same page." "Not in the list?" now has its own button: on an iPhone ➕ Add "Save to My Kitchen
+     Notes" (the copy's iCloud link, given by the app in ?add= and checked here), on Android 📲 Install the app (the
+     app's own install offer: ./?mkn-install=1).
      ?d=ios|android chooses the steps; ?lang= is the app's language (else the phone's). A plain page: no app code, no
      sign-in, nothing stored, nothing loaded from anywhere else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -34,6 +38,8 @@
   [dir="rtl"] ol { padding: 16px 40px 16px 16px; }
   ol li + li { margin-top: 10px; }
   #miss { margin: 0; font-size: 14px; color: var(--muted); }
+  .miss { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  #add, #install { background: var(--card); color: var(--accent); border: 1.5px solid var(--accent); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 12px;
          font: inherit; font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; }
@@ -54,69 +60,85 @@
     <button type="button" class="btn" id="share" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg><span id="shareL">Share</span></button>
     <a class="btn" id="back" href="./"><span id="backA" aria-hidden="true">←</span><span id="backL">Back to the app</span></a>
   </div>
-  <p id="miss">Not in the list? Go back to the app and add it first.</p>
+  <div class="miss">
+    <p id="miss">Not in the list? Go back to the app and add it first.</p>
+    <a class="btn" id="add" hidden><span aria-hidden="true">➕</span><span id="addL">Add “Save to My Kitchen Notes”</span></a>
+    <a class="btn" id="install" href="./?mkn-install=1" hidden><span aria-hidden="true">📲</span><span id="installL">Install the app</span></a>
+  </div>
 </main>
 <script>
 (function () {
   // By hand, in the app's eleven languages and English (the app's rule for new words); the shortcut's and the app's
   // own names stay as they appear in the Share menu.
   var W = {
-    en: { below: 'Tap Share below, then choose “{1}”.', share: 'Share', back: 'Back to the app',
+    en: { missIos: 'Not in the list? Add it first:', addIos: 'Add “Save to My Kitchen Notes”', missAndroid: 'Not in the list? Install the app first:', install: 'Install the app',
+          below: 'Tap Share below, then choose “{1}”.', share: 'Share', back: 'Back to the app',
           t: 'Test your Share button', s: 'This page is only a test: nothing is saved.',
           ios: 'Tap Share (the square with the arrow), then choose “Save to My Kitchen Notes”.',
           android: 'Tap the browser’s ⋮ menu, then Share, and choose “My Kitchen Notes”.',
           then: 'My Kitchen Notes opens and tells you whether it worked.', miss: 'Not in the list? Go back to the app and add it first.' },
-    he: { below: 'הקישו על "שיתוף" למטה, ואז בחרו "{1}".', share: 'שיתוף', back: 'חזרה לאפליקציה',
+    he: { missIos: 'לא מופיע ברשימה? הוסיפו אותו קודם:', addIos: 'הוספת "Save to My Kitchen Notes"', missAndroid: 'לא מופיע ברשימה? התקינו קודם את האפליקציה:', install: 'התקנת האפליקציה',
+          below: 'הקישו על "שיתוף" למטה, ואז בחרו "{1}".', share: 'שיתוף', back: 'חזרה לאפליקציה',
           t: 'בדיקת כפתור השיתוף', s: 'הדף הזה הוא רק בדיקה: שום דבר לא נשמר.',
           ios: 'הקישו על "שיתוף" (הריבוע עם החץ), ואז בחרו "Save to My Kitchen Notes".',
           android: 'הקישו על תפריט ⋮ של הדפדפן, ואז "שיתוף", ובחרו "My Kitchen Notes".',
           then: 'My Kitchen Notes ייפתח ויגיד לכם אם זה עבד.', miss: 'לא מופיע ברשימה? חזרו לאפליקציה והוסיפו אותו קודם.' },
-    ar: { below: 'اضغط على «مشاركة» أدناه، ثم اختر «{1}».', share: 'مشاركة', back: 'العودة إلى التطبيق',
+    ar: { missIos: 'ليس في القائمة؟ أضفه أولًا:', addIos: 'أضف «Save to My Kitchen Notes»', missAndroid: 'ليس في القائمة؟ ثبّت التطبيق أولًا:', install: 'ثبّت التطبيق',
+          below: 'اضغط على «مشاركة» أدناه، ثم اختر «{1}».', share: 'مشاركة', back: 'العودة إلى التطبيق',
           t: 'اختبر زر المشاركة', s: 'هذه الصفحة مجرد اختبار: لا يُحفظ أي شيء.',
           ios: 'اضغط على «مشاركة» (المربع ذو السهم)، ثم اختر «Save to My Kitchen Notes».',
           android: 'اضغط على قائمة ⋮ في المتصفح، ثم «مشاركة»، واختر «My Kitchen Notes».',
           then: 'سيُفتح My Kitchen Notes ويخبرك إن كان قد نجح.', miss: 'ليس في القائمة؟ عُد إلى التطبيق وأضفه أولًا.' },
-    de: { below: 'Tippe unten auf „Teilen“ und wähle dann „{1}“.', share: 'Teilen', back: 'Zurück zur App',
+    de: { missIos: 'Nicht in der Liste? Füge es zuerst hinzu:', addIos: '„Save to My Kitchen Notes“ hinzufügen', missAndroid: 'Nicht in der Liste? Installiere zuerst die App:', install: 'App installieren',
+          below: 'Tippe unten auf „Teilen“ und wähle dann „{1}“.', share: 'Teilen', back: 'Zurück zur App',
           t: 'Teste deine Teilen-Taste', s: 'Diese Seite ist nur ein Test: Es wird nichts gespeichert.',
           ios: 'Tippe auf \u201eTeilen\u201c (das Quadrat mit dem Pfeil) und w\u00e4hle dann \u201eSave to My Kitchen Notes\u201c.',
           android: 'Tippe im Browser auf das Men\u00fc \u22ee, dann auf \u201eTeilen\u201c, und w\u00e4hle \u201eMy Kitchen Notes\u201c.',
           then: 'My Kitchen Notes \u00f6ffnet sich und sagt dir, ob es geklappt hat.', miss: 'Nicht in der Liste? Geh zur\u00fcck zur App und f\u00fcge es zuerst hinzu.' },
-    es: { below: 'Toca «Compartir» aquí abajo y elige «{1}».', share: 'Compartir', back: 'Volver a la app',
+    es: { missIos: '¿No aparece en la lista? Añádelo primero:', addIos: 'Añadir «Save to My Kitchen Notes»', missAndroid: '¿No aparece en la lista? Instala primero la app:', install: 'Instalar la app',
+          below: 'Toca «Compartir» aquí abajo y elige «{1}».', share: 'Compartir', back: 'Volver a la app',
           t: 'Prueba tu botón Compartir', s: 'Esta página es solo una prueba: no se guarda nada.',
           ios: 'Toca «Compartir» (el cuadrado con la flecha) y elige «Save to My Kitchen Notes».',
           android: 'Toca el menú ⋮ del navegador, luego «Compartir», y elige «My Kitchen Notes».',
           then: 'My Kitchen Notes se abrirá y te dirá si ha funcionado.', miss: '¿No aparece en la lista? Vuelve a la app y añádelo primero.' },
-    fr: { below: 'Touche « Partager » ci-dessous, puis choisis « {1} ».', share: 'Partager', back: 'Retour à l’app',
+    fr: { missIos: 'Pas dans la liste ? Ajoute-le d’abord :', addIos: 'Ajouter « Save to My Kitchen Notes »', missAndroid: 'Pas dans la liste ? Installe d’abord l’app :', install: 'Installer l’app',
+          below: 'Touche « Partager » ci-dessous, puis choisis « {1} ».', share: 'Partager', back: 'Retour à l’app',
           t: 'Teste ton bouton Partager', s: 'Cette page n’est qu’un test : rien n’est enregistré.',
           ios: 'Touche « Partager » (le carré avec la flèche), puis choisis « Save to My Kitchen Notes ».',
           android: 'Touche le menu ⋮ du navigateur, puis « Partager », et choisis « My Kitchen Notes ».',
           then: 'My Kitchen Notes s’ouvre et te dit si ça a marché.', miss: 'Pas dans la liste ? Reviens à l’app et ajoute-le d’abord.' },
-    hu: { below: 'Koppints lent a „Megosztás” gombra, majd válaszd a „{1}” lehetőséget.', share: 'Megosztás', back: 'Vissza az alkalmazásba',
+    hu: { missIos: 'Nincs a listában? Először add hozzá:', addIos: 'A „Save to My Kitchen Notes” hozzáadása', missAndroid: 'Nincs a listában? Először telepítsd az alkalmazást:', install: 'Az alkalmazás telepítése',
+          below: 'Koppints lent a „Megosztás” gombra, majd válaszd a „{1}” lehetőséget.', share: 'Megosztás', back: 'Vissza az alkalmazásba',
           t: 'Próbáld ki a Megosztás gombot', s: 'Ez az oldal csak egy próba: semmi sem kerül mentésre.',
           ios: 'Koppints a „Megosztás” gombra (a négyzet a nyíllal), majd válaszd a „Save to My Kitchen Notes” lehetőséget.',
           android: 'Koppints a böngésző ⋮ menüjére, majd a „Megosztás” pontra, és válaszd a „My Kitchen Notes” lehetőséget.',
           then: 'Megnyílik a My Kitchen Notes, és megmondja, sikerült-e.', miss: 'Nincs a listában? Menj vissza az alkalmazásba, és előbb add hozzá.' },
-    it: { below: 'Tocca «Condividi» qui sotto, poi scegli «{1}».', share: 'Condividi', back: 'Torna all’app',
+    it: { missIos: 'Non è nell’elenco? Aggiungilo prima:', addIos: 'Aggiungi «Save to My Kitchen Notes»', missAndroid: 'Non è nell’elenco? Installa prima l’app:', install: 'Installa l’app',
+          below: 'Tocca «Condividi» qui sotto, poi scegli «{1}».', share: 'Condividi', back: 'Torna all’app',
           t: 'Prova il pulsante Condividi', s: 'Questa pagina è solo una prova: non viene salvato nulla.',
           ios: 'Tocca «Condividi» (il quadrato con la freccia), poi scegli «Save to My Kitchen Notes».',
           android: 'Tocca il menu ⋮ del browser, poi «Condividi», e scegli «My Kitchen Notes».',
           then: 'My Kitchen Notes si apre e ti dice se ha funzionato.', miss: 'Non è nell’elenco? Torna all’app e aggiungilo prima.' },
-    ja: { below: '下の「共有」をタップし、「{1}」を選んでください。', share: '共有', back: 'アプリに戻る',
+    ja: { missIos: '一覧にない場合は、先に追加してください：', addIos: '「Save to My Kitchen Notes」を追加', missAndroid: '一覧にない場合は、先にアプリをインストールしてください：', install: 'アプリをインストール',
+          below: '下の「共有」をタップし、「{1}」を選んでください。', share: '共有', back: 'アプリに戻る',
           t: '共有ボタンをテスト', s: 'このページはテスト用です。何も保存されません。',
           ios: '「共有」（矢印の付いた四角）をタップし、「Save to My Kitchen Notes」を選んでください。',
           android: 'ブラウザの ⋮ メニューをタップし、「共有」から「My Kitchen Notes」を選んでください。',
           then: 'My Kitchen Notes が開き、うまくいったかどうかをお知らせします。', miss: '一覧にない場合は、アプリに戻って先に追加してください。' },
-    pt: { below: 'Toque em “Partilhar” aqui em baixo e escolha “{1}”.', share: 'Partilhar', back: 'Voltar à app',
+    pt: { missIos: 'Não está na lista? Adicione-o primeiro:', addIos: 'Adicionar “Save to My Kitchen Notes”', missAndroid: 'Não está na lista? Instale primeiro a app:', install: 'Instalar a app',
+          below: 'Toque em “Partilhar” aqui em baixo e escolha “{1}”.', share: 'Partilhar', back: 'Voltar à app',
           t: 'Teste o seu bot\u00e3o Partilhar', s: 'Esta p\u00e1gina \u00e9 s\u00f3 um teste: nada \u00e9 guardado.',
           ios: 'Toque em \u201cPartilhar\u201d (o quadrado com a seta) e escolha \u201cSave to My Kitchen Notes\u201d.',
           android: 'Toque no menu \u22ee do navegador, depois em \u201cPartilhar\u201d, e escolha \u201cMy Kitchen Notes\u201d.',
           then: 'O My Kitchen Notes abre e diz-lhe se funcionou.', miss: 'N\u00e3o est\u00e1 na lista? Volte \u00e0 app e adicione-o primeiro.' },
-    ru: { below: 'Нажмите «Поделиться» ниже, затем выберите «{1}».', share: 'Поделиться', back: 'Вернуться в приложение',
+    ru: { missIos: 'Нет в списке? Сначала добавьте его:', addIos: 'Добавить «Save to My Kitchen Notes»', missAndroid: 'Нет в списке? Сначала установите приложение:', install: 'Установить приложение',
+          below: 'Нажмите «Поделиться» ниже, затем выберите «{1}».', share: 'Поделиться', back: 'Вернуться в приложение',
           t: 'Проверьте кнопку «Поделиться»', s: 'Эта страница — только проверка: ничего не сохраняется.',
           ios: 'Нажмите «Поделиться» (квадрат со стрелкой), затем выберите «Save to My Kitchen Notes».',
           android: 'Откройте меню браузера ⋮, затем «Поделиться» и выберите «My Kitchen Notes».',
           then: 'Откроется My Kitchen Notes и сообщит, получилось ли.', miss: 'Нет в списке? Вернитесь в приложение и сначала добавьте его.' },
-    zh: { below: '点按下方的“分享”，然后选择“{1}”。', share: '分享', back: '返回应用',
+    zh: { missIos: '列表里没有？先添加它：', addIos: '添加“Save to My Kitchen Notes”', missAndroid: '列表里没有？先安装应用：', install: '安装应用',
+          below: '点按下方的“分享”，然后选择“{1}”。', share: '分享', back: '返回应用',
           t: '测试分享按钮', s: '此页面仅用于测试：不会保存任何内容。',
           ios: '点按“分享”（带箭头的方框），然后选择“Save to My Kitchen Notes”。',
           android: '点按浏览器的 ⋮ 菜单，然后点“分享”，选择“My Kitchen Notes”。',
@@ -143,6 +165,17 @@
     // the name as one piece (no line break inside it), as the Share menu shows it
     d.getElementById('step').textContent = w.below.replace('{1}', (android ? 'My Kitchen Notes' : 'Save to My Kitchen Notes').replace(/ /g, '\u00a0'));
     sh.addEventListener('click', function () { try { navigator.share({ url: location.href }).catch(function () {}); } catch (e) {} });
+  }
+  // v40.57 — "Not in the list?" with its own button: the shortcut to add (iPhone; only the iCloud link of a shortcut),
+  // or the app to install (Android)
+  var addUrl = (/[?&]add=([^&]+)/.exec(q) || [])[1] || '';
+  try { addUrl = decodeURIComponent(addUrl); } catch (e) { addUrl = ''; }
+  if (!android && /^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/.test(addUrl)) {
+    var ad = d.getElementById('add'); ad.href = addUrl; ad.hidden = false;
+    d.getElementById('addL').textContent = w.addIos; d.getElementById('miss').textContent = w.missIos;
+  } else if (android) {
+    d.getElementById('install').hidden = false;
+    d.getElementById('installL').textContent = w.install; d.getElementById('miss').textContent = w.missAndroid;
   }
   // …and a way back: the window the app opened is closed; otherwise (or if it will not close) the app is opened
   d.getElementById('backL').textContent = w.back;

@@ -3522,6 +3522,31 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   `#share` (shown only with `navigator.share`; shares `location.href`; the step becomes "Tap Share below, then choose
   “{1}”" with the name in non-breaking spaces) and `#back` (href "./"; with `window.opener`: `window.close()`, then
   the app after 300 ms), worded in all twelve (`below`, `share`, `back`); RTL turns its arrow to →.
+  **v40.57:** `deviceOffersCloudNote(fields)` with no account (`offersDoc()` null) keeps them in `_offersUnsent` and
+  does NOT touch `_offersCloud`; `deviceOffersCloud()` (at sign-in) reads, then sends `_offersUnsent` + the local
+  `iosUsed` / `mkn_share_tested` values newer than the account's (logged "Told the account what this device learned
+  before signing in"). `deviceCheckTest('ios')`: an AbortError counts as a choice when the page went hidden during the
+  menu or within `SHARE_TEST_LEFT_MS` (3000) after it ("…closed and the app was left — the test is under way"),
+  otherwise no test + `toastAction('Was “Save to My Kitchen Notes” not in the list? …', '➕ Add it' → add-ios)`.
+  `shareTestUrl` adds `&add=<the copy's iOS shortcut link>` (ios); `shareTestInfo(blob)` → {kind, lang};
+  `shareTestPassed(kind, lang)` (async): `shareTestTakeLanguage(lang)` → `i18nSetLanguage(lang, { adopted: 'test' })`
+  (≤ 5 s) before the ✅; message `shareTestPassedMessage({ios, standalone, signedIn})` — iPhone Safari not signed in:
+  "Recipes you share this way open here, in Safari. Sign in here too, with the same account, to save them." (waits
+  ≤ 4 s for `_fbAuthSettled`). Follow-up: 'lost' only `SHARE_TEST_GRACE_MS` after `max(test start, _deviceCheckBackAt)`
+  (set on visibilitychange → visible), kept in `mkn_share_test_lost` ({kind, at}; cleared on back/pass) →
+  `env.lostAt` → the iPhone's ❓ line adds "The last test did not reach your account. If Safari showed “Your Share
+  button works”, sign in there with the same account — recipes you share open in Safari."; while 'waiting' the open
+  window re-runs every `SHARE_TEST_RECHECK_MS` (4000) quietly (logs "Checked this device" only when lines change).
+  Buttons: 'home-ios' "📲 How to add it" (iPhone Safari's home line and push 'install') → askConfirm "Add the app to
+  your Home Screen" with the Safari steps; 'reload' "↻ Reload the app" (offline warn) → `deviceCheckReload()`. The
+  page: `#add` (iPhone, only `^https://www.icloud.com/shortcuts/[0-9a-f]{32}$` from `?add=`) and `#install`
+  (Android, `./?mkn-install=1` → `deviceInstallFromLink` → `openDeviceOffer(deviceKind())` after 2.5 s), words
+  `missIos`, `addIos`, `missAndroid`, `install` in twelve. **The language goes with the account:** a choice
+  (`i18nSetLanguage` without `opts.adopted`, not in a Self Test) sets `tonys_ui_lang_at` and writes
+  `users/<uid>/prefs/ui` {`lang_<deviceKind>`, `langAt_<deviceKind>`}; at sign-in `uiLangSync()` applies
+  `uiLangPlan(local {lang, at}, cloud {lang, langAt})`: no local choice → adopt the account's (`adopted: 'account'`,
+  logged "The interface language was taken from the account: he"); a local choice newer (or the account has none;
+  a pre-v40.57 choice counts as at 1) → keep it on the account; otherwise nothing — never overriding a device's choice.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the
