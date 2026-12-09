@@ -149,7 +149,9 @@ where.
   harvest reads no cloud, a real read during a run gives up after 10 s (`selfTestReadWithin`), a late test's stand-ins
   are put back (`selfTestKeep`/`selfTestPutBack`), 📋 Copy report shows ✅ Copied. v40.52 released 7 Dec, 02:14, on 0ed5d34. v40.53 — two share tests
   stand in for the newest-app check (`newestAppThen`), which a phone's network answered too late for them; released 7 Dec, 11:44, on 4064a27.
-  **Nothing on Test is waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  v40.54 — ✅ Check this device (⚙️ → 📥 Saving recipes from other apps): what THIS device needs to save recipes, line by
+  line, with the fix; the iPhone's shortcut (which no web page can see) by ▶ Test it — `share-test.html`, shared back in,
+  is recognised (`shareTestKind`) and told, not imported. **v40.54 is on Test, waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -205,7 +207,8 @@ to `test`; releases only on his yes.
     v39.63, passes or fails since v39.70 (*How to verify*).
 - **The how-to clips (from 9 Dec 2026): `docs/how-to-clips.md`** — one short clip (26–34 s) for each way to add a
   recipe, to go under Help's answer about that way; Jon in English and Nimrod in Hebrew (Tony: "Same voice selection as
-  in the 1st clip"); English first. Eleven proposed, waiting for Tony's answers on the list and the six open points.
+  in the 1st clip"); English first. Eleven agreed (9 Dec): square, narrated, the tagline spoken at the end; in Help, in
+  each window and a clips library; ✅ Check this device (v40.54) the first step of clips 3–5. Next: clip 1, the pilot.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").
@@ -519,7 +522,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.52: 510 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.54: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

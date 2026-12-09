@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.53 -->
+<!-- Tony's Recipes Collection v40.54 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2429,6 +2429,14 @@ function handleShareTarget() {
     try { window.history.replaceState({}, '', back); } catch(e) { sharePendingClear(); return; }
     window._shareResumed = true;
     return handleShareTarget();      // the link is in the address again; a second pass cannot resume twice
+  }
+  // v40.54 — ✅ Check this device → ▶ Test it: the app's own test page, shared back in, says the Share button works
+  var _stKind = shareTestKind([sharedUrl, sharedText, sharedTitle].join(' '));
+  if (_stKind) {
+    window._shareResumed = false;
+    try { window.history.replaceState({}, '', window.location.pathname); } catch(e) {}
+    shareTestPassed(_stKind);
+    return;
   }
   var resumed = !!window._shareResumed; window._shareResumed = false;
   if (typeof insightVia === 'function' && !resumed) insightVia(fromBrowser ? 'extension' : 'shared');   // v38.15
@@ -12503,7 +12511,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.53';
+var APP_VERSION = 'v40.54';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14927,6 +14935,21 @@ button.share-busy { cursor: progress; opacity: 0.95; }
    button. Centred with left:50%, a notice is laid out in what is left to the right of the middle — half the screen.
    Now it is as wide as its words, up to the screen's width less a margin, and only then wraps. */
 .toast { width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; }
+/* v40.54 — ✅ Check this device */
+.dc-modal { max-width: 560px; }
+.dc-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.dc-summary { font-weight: 700; font-size: 14px; margin: 2px 0 10px; color: var(--heading); }
+.dc-summary.dc-all { color: var(--ok, #2e7d32); }
+.dc-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+.dc-ic { font-size: 18px; line-height: 1.3; flex-shrink: 0; width: 24px; text-align: center; }
+.dc-txt { flex: 1; min-width: 0; }
+.dc-t { font-weight: 600; font-size: 14px; color: var(--ink); line-height: 1.4; }
+.dc-d { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.dc-acts, .dc-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.dc-foot { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
+.dc-btn { padding: 8px 14px; min-height: 40px; border-radius: 9px; border: none; background: var(--terracotta-fill); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.dc-btn.ghost { background: var(--card-bg); color: var(--heading); border: 1px solid var(--border); }
+.dc-wait { padding: 14px 0; color: var(--muted); }
 /* v39.25 — the audit, on a phone's speed (a processor 4× slower) with 600 recipes: a tap on a category took 410 ms and
    redrawing the filter bar 423 ms — most of it the browser laying out all 600 cards again, though a screen shows a
    dozen. A card off the screen is now laid out only when it comes near (content-visibility); its height meanwhile is
@@ -16392,7 +16415,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.53</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.54</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16480,7 +16503,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.53</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.54</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -16555,6 +16578,8 @@ body.banner-shown .header {
           <div class="set-group" data-group="bringin">
             <button type="button" class="drop-item set-head" aria-expanded="false" title="WhatsApp groups, and the iPhone shortcut or browser extension that saves a recipe from any app or site." onclick="settingsGroup('bringin')">📥 Saving recipes from other apps</button>
             <div class="set-body">
+              <!-- v40.54 — Tony, 9 Dec 2026: an "Installation verification" button, run as fits the device it is pressed on -->
+              <button class="drop-item" id="deviceCheckItem" title="Checks what this device needs for saving recipes: the Share button or the extension, your sign-in, the newest version." onclick="closeDrop('settingsDrop');openDeviceCheck()">✅ Check this device</button>
               <button class="drop-item" title="Connect WhatsApp chats to find recipes in them. Nothing is ever sent to your groups." data-feature="whatsapp" onclick="closeDrop('settingsDrop');openWaSetup()">💬 WhatsApp Groups</button>
               <div id="shortcutsSection" hidden>
                 <button class="drop-item" id="iosShortcutItem" hidden title="Save recipes from Facebook, Instagram or any app through the iPhone's Share menu" onclick="closeDrop('settingsDrop');openDeviceOffer('ios')">📱 Save from the iPhone’s Share menu</button>
@@ -20688,6 +20713,68 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v40.54 — ✅ Check this device (openDeviceCheck): its lines are drawn only when it is opened, and its result
+  // window only when the Share button's test page comes back — so no harvest reaches them
+  '✅ Check this device',
+  'Checks what this device needs for saving recipes: the Share button or the extension, your sign-in, the newest version.',
+  'What this device needs for saving recipes, and whether it has it.',
+  'This is an iPhone or iPad.',
+  'This is an Android phone or tablet.',
+  'This is a computer, with {1}.',
+  'Everything is in place.',
+  'One thing to look at.',
+  '{1} things to look at.',
+  '↻ Check again',
+  '▶ Test it again',
+  '▶ Test it',
+  'On the Home Screen',
+  'Opened in Safari',
+  'Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.',
+  'Save from the Share menu works',
+  'Last seen working on your account on {1}.',
+  'Save from the Share menu: not seen yet',
+  'An iPhone does not let the app see its shortcuts. Add it if you have not, then test it — it takes ten seconds.',
+  '➕ Add it',
+  'Installed, so it is in the Share menu',
+  'Opened in the browser',
+  'If the app is installed, open this check from its icon. If not, install it: it then appears in the Share menu.',
+  '📲 Install',
+  'The Share menu works',
+  'Tested on {1}.',
+  'The Share menu: not tested yet',
+  'Share a test page to My Kitchen Notes — it takes ten seconds.',
+  'No Save recipe button for this browser',
+  'It is made for Chrome, Edge and Firefox. Here, import a recipe by its link, or paste its text.',
+  'The Save recipe button is not installed',
+  'A button on recipe sites, and under Facebook, Instagram and TikTok posts.',
+  'The Save recipe button needs an update: {1} → {2}',
+  '⬆️ Update',
+  'The Save recipe button is installed ({1})',
+  'It updates itself.',
+  'Signed in',
+  'Your e-mail address is not confirmed yet',
+  'Open the link in the e-mail we sent you: imports from links and videos need it.',
+  '📨 Send it again',
+  'Not signed in',
+  'Imports from links and videos need you to be signed in.',
+  'Could not check for a newer version',
+  'No connection just now.',
+  'A newer version is ready: {1}',
+  'This device runs {1}.',
+  '⬆️ Update now',
+  'The newest version ({1})',
+  'Ready to work offline',
+  'Not ready to work offline yet',
+  'Open the app once more while online.',
+  'Chat notifications are on',
+  'Chat notifications are off',
+  'Optional: a notice of new messages while the app is closed.',
+  '🔔 Turn on',
+  'Notifications are blocked',
+  'Allow them in this device’s settings for the app, then check again.',
+  'Chat notifications need the app on the Home Screen',
+  'Your Share button works',
+  'Recipes you share this way come straight into My Kitchen Notes.',
   // v40.49 — a shared link's import picked up again after a reload (importResumedNote)
   '\u21bb Picking up where you left off \u2014 the app was reloaded before this import finished.',
   // v40.47 — the "▶️ The recipe is in the video" window and the reading of a video, every line (Tony, 3 Dec 2026, in Hebrew:
@@ -39718,6 +39805,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
+  "- ✅ CHECK THIS DEVICE (v40.54; asked as 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT: opens a small test page; tap Share → Save to My Kitchen Notes (iPhone) or ⋮ → Share → My Kitchen Notes (Android); the app opens and says ✅ Your Share button works — nothing is imported. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
   "- Android: 📱 Save from the phone’s Share menu — installs the app, which then appears in the phone's Share menu",
   "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise 🧩 Browser extension) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
@@ -46778,6 +46866,216 @@ function deviceOffersCloudNote(fields) {
   var d = offersDoc();
   if (d) d.set(fields, { merge: true }).catch(function(){});
 }
+// ─── ✅ CHECK THIS DEVICE (v40.54) ───────────────────────────────────────────
+// Tony, 9 Dec 2026: "I think we should have a "Installation verification" button, under Settings, which will check
+// whether all the relevant extensions, shortcuts, etc. Are indeed installed on the device at hand ... The button will run
+// different validations based on the device it was pressed on. Once we have this feature, it should be mentioned as the
+// 1st step in all relevant clips." ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device: one line for each thing
+// THIS device needs to save recipes — ✅ in place, ⚠️ / ❌ to see to (with the button that does it), ❓ cannot be seen,
+// ➖ optional. What a web page cannot see, it says so: an iPhone shows no one its shortcuts, so "Save from the Share
+// menu" is ✅ only once it has been seen working on the account (the shortcut opening the app, or the test), and ❓ with
+// ▶ Test it otherwise — the app's own small page (share-test.html) to share with Share → Save to My Kitchen Notes; the
+// app, opened by that share, recognises the page and says the button works (shareTestPassed) instead of importing it.
+// The same test for Android's Share menu. A computer's extension marks the page it runs on, so it is seen directly.
+var SHARE_TEST_KEY = 'mkn_share_tested';    // { ios: at, android: at } — the test passed on this device
+function shareTestedAt(kind) {
+  var at = 0;
+  try { at = +((JSON.parse(localStorage.getItem(SHARE_TEST_KEY) || '{}') || {})[kind] || 0); } catch(e) {}
+  var c = (_offersCloud && +_offersCloud[kind === 'ios' ? 'shareTestIos' : 'shareTestAndroid']) || 0;
+  return Math.max(at || 0, c || 0);
+}
+function iosShortcutUsedAt() {
+  var a = 0;
+  try { a = +localStorage.getItem(IOS_SHORTCUT_USED_KEY) || 0; } catch(e) {}
+  var c = (_offersCloud && +_offersCloud.iosUsed) || 0;
+  return Math.max(a > 1e12 ? a : 0, c > 1e12 ? c : 0, shareTestedAt('ios'));
+}
+function deviceCheckDate(at) {
+  try { return new Date(at).toLocaleDateString(typeof i18nLang === 'function' ? i18nLang() : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch(e) { return new Date(at).toDateString(); }
+}
+// What this device has — gathered once per check (a test gives its own: _deviceCheckEnvForTest).
+async function deviceCheckEnv() {
+  if (window._deviceCheckEnvForTest) return window._deviceCheckEnvForTest;
+  var kind = deviceKind(), u = window._fbUser || null;
+  _offersCloud = null;   // read afresh: a test passed in Safari is told to the account, not to this app's own storage
+  try { await deviceOffersCloud(); } catch(e) {}
+  var latest = null;
+  try {
+    var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store',
+      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined });
+    var d = await r.json(); latest = String((d && d.version) || '') || null;
+  } catch(e) {}
+  var ext = null;
+  if (kind === 'computer') {
+    try { await extLoadLatest(); } catch(e) {}
+    ext = { have: extInstalledVersion(), latest: _extLatest, from: extInstalledFrom(), offerable: extOfferable() };
+  }
+  return { kind: kind, signedIn: !!u, emailOk: !(u && u.emailVerified === false), running: APP_VERSION, latest: latest,
+    offline: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    push: (pushServerOn() && u && window._household) ? pushState() : '',
+    standalone: appInstalled(),
+    shortcut: kind === 'ios' && !!iosShortcutUrl(), shortcutSeen: kind === 'ios' && (iosShortcutUsed() || shareTestedAt('ios') > 0),
+    shortcutAt: kind === 'ios' ? iosShortcutUsedAt() : 0, tested: kind === 'android' ? shareTestedAt('android') : 0, ext: ext };
+}
+// The lines, in the order they matter: this device's Save button first, then what every device needs.
+// st: 'ok' ✅ · 'warn' ⚠️ · 'bad' ❌ · 'unknown' ❓ (all three to see to) · 'opt' ➖ (optional).
+function deviceCheckRows(env) {
+  var P = function(t){ return typeof i18nPhrase === 'function' ? i18nPhrase(t) : t; };
+  var F = function(t, a, b){ return String(P(t)).replace('{1}', function(){ return String(a); }).replace('{2}', function(){ return String(b); }); };
+  var rows = [], row = function(id, st, title, detail, acts){ rows.push({ id: id, st: st, title: title, detail: detail || '', acts: acts || [] }); };
+  var again = function(k){ return [{ a: 'test-' + k, label: P('▶ Test it again') }]; };
+  if (env.kind === 'ios') {
+    if (env.standalone) row('home', 'ok', P('On the Home Screen'));
+    else row('home', 'opt', P('Opened in Safari'), P('Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.'));
+    if (env.shortcut) {
+      if (env.shortcutSeen) row('share', 'ok', P('Save from the Share menu works'), env.shortcutAt ? F('Last seen working on your account on {1}.', deviceCheckDate(env.shortcutAt)) : '', again('ios'));
+      else row('share', 'unknown', P('Save from the Share menu: not seen yet'),
+        P('An iPhone does not let the app see its shortcuts. Add it if you have not, then test it — it takes ten seconds.'),
+        [{ a: 'add-ios', label: P('➕ Add it') }, { a: 'test-ios', label: P('▶ Test it') }]);
+    }
+  } else if (env.kind === 'android') {
+    if (env.standalone) row('install', 'ok', P('Installed, so it is in the Share menu'));
+    else row('install', 'warn', P('Opened in the browser'),
+      P('If the app is installed, open this check from its icon. If not, install it: it then appears in the Share menu.'),
+      [{ a: 'install', label: P('\u{1F4F2} Install') }]);
+    if (env.tested) row('share', 'ok', P('The Share menu works'), F('Tested on {1}.', deviceCheckDate(env.tested)), again('android'));
+    else row('share', 'unknown', P('The Share menu: not tested yet'), P('Share a test page to My Kitchen Notes — it takes ten seconds.'),
+      [{ a: 'test-android', label: P('▶ Test it') }]);
+  } else if (env.kind === 'computer' && env.ext) {
+    var x = env.ext;
+    if (!x.have && !x.offerable) row('ext', 'opt', P('No Save recipe button for this browser'),
+      P('It is made for Chrome, Edge and Firefox. Here, import a recipe by its link, or paste its text.'));
+    else if (!x.have) row('ext', 'bad', P('The Save recipe button is not installed'),
+      P('A button on recipe sites, and under Facebook, Instagram and TikTok posts.'), [{ a: 'ext', label: P('➕ Add it') }]);
+    else if (x.latest && verCmp(x.latest, x.have) > 0 && x.from !== 'store')
+      row('ext', 'warn', F('The Save recipe button needs an update: {1} → {2}', x.have, x.latest), '', [{ a: 'ext', label: P('⬆️ Update') }]);
+    else row('ext', 'ok', F('The Save recipe button is installed ({1})', x.have), x.from === 'store' ? P('It updates itself.') : '');
+  }
+  if (env.signedIn && env.emailOk) row('account', 'ok', P('Signed in'));
+  else if (env.signedIn) row('account', 'warn', P('Your e-mail address is not confirmed yet'),
+    P('Open the link in the e-mail we sent you: imports from links and videos need it.'), [{ a: 'confirm', label: P('\u{1F4E8} Send it again') }]);
+  else row('account', 'bad', P('Not signed in'), P('Imports from links and videos need you to be signed in.'), [{ a: 'signin', label: P('Sign in') }]);
+  if (!env.latest) row('version', 'unknown', P('Could not check for a newer version'), P('No connection just now.'));
+  else if (versionIsNewer(env.latest, env.running)) row('version', 'warn', F('A newer version is ready: {1}', env.latest),
+    F('This device runs {1}.', env.running), [{ a: 'update', label: P('⬆️ Update now') }]);
+  else row('version', 'ok', F('The newest version ({1})', env.running));
+  if (env.offline) row('offline', 'ok', P('Ready to work offline'));
+  else row('offline', 'warn', P('Not ready to work offline yet'), P('Open the app once more while online.'));
+  if (env.push === 'on') row('push', 'ok', P('Chat notifications are on'));
+  else if (env.push === 'off') row('push', 'opt', P('Chat notifications are off'), P('Optional: a notice of new messages while the app is closed.'), [{ a: 'push', label: P('\u{1F514} Turn on') }]);
+  else if (env.push === 'blocked') row('push', 'warn', P('Notifications are blocked'), P('Allow them in this device’s settings for the app, then check again.'));
+  else if (env.push === 'install') row('push', 'opt', P('Chat notifications need the app on the Home Screen'));
+  else if (env.push === 'unable') row('push', 'opt', P('This browser cannot show notifications when the app is closed.'));
+  return rows;
+}
+var DEVICE_CHECK_ICON = { ok: '✅', warn: '⚠️', bad: '❌', unknown: '❓', opt: '➖' };
+function deviceCheckSummary(rows) {
+  var n = rows.filter(function(r){ return r.st === 'warn' || r.st === 'bad' || r.st === 'unknown'; }).length;
+  var P = function(t){ return typeof i18nPhrase === 'function' ? i18nPhrase(t) : t; };
+  return !n ? P('Everything is in place.') : n === 1 ? P('One thing to look at.') : String(P('{1} things to look at.')).replace('{1}', n);
+}
+function deviceCheckRowsHtml(rows) {
+  return rows.map(function(r){
+    return '<div class="dc-row dc-' + r.st + '" data-row="' + escA(r.id) + '"><span class="dc-ic" aria-hidden="true">' + DEVICE_CHECK_ICON[r.st] + '</span>'
+      + '<div class="dc-txt"><div class="dc-t">' + escH(r.title) + '</div>' + (r.detail ? '<div class="dc-d">' + escH(r.detail) + '</div>' : '')
+      + (r.acts.length ? '<div class="dc-acts">' + r.acts.map(function(a){ return '<button type="button" class="dc-btn" data-act="' + escA(a.a) + '">' + escH(a.label) + '</button>'; }).join('') + '</div>' : '')
+      + '</div></div>';
+  }).join('');
+}
+var _deviceCheckRun = 0;
+async function deviceCheckRun() {
+  var ov = document.getElementById('deviceCheckOverlay'); if (!ov) return null;
+  var body = ov.querySelector('#dcBody'), sum = ov.querySelector('#dcSummary'), mine = ++_deviceCheckRun;
+  body.innerHTML = '<div class="dc-wait">' + '⏳ ' + escH(i18nPhrase('Checking…')) + '</div>'; sum.textContent = '';
+  var env = await deviceCheckEnv();
+  if (mine !== _deviceCheckRun || !document.getElementById('deviceCheckOverlay')) return null;
+  var rows = deviceCheckRows(env);
+  body.innerHTML = deviceCheckRowsHtml(rows);
+  sum.textContent = deviceCheckSummary(rows);
+  sum.className = 'dc-summary' + (rows.every(function(r){ return r.st === 'ok' || r.st === 'opt'; }) ? ' dc-all' : '');
+  syncLog('system', 'Checked this device', { kind: env.kind, lines: rows.map(function(r){ return r.id + ':' + r.st; }).join(' ') });
+  return rows;
+}
+function openDeviceCheck() {
+  var prev = document.getElementById('deviceCheckOverlay'); if (prev) prev.remove();
+  var kind = deviceKind(), P = function(t){ return i18nPhrase(t); };
+  var who = kind === 'ios' ? P('This is an iPhone or iPad.') : kind === 'android' ? P('This is an Android phone or tablet.')
+    : kind === 'computer' ? String(P('This is a computer, with {1}.')).replace('{1}', EXT_BROWSER_NAME[extBrowser()] || 'a browser') : '';
+  var ov = document.createElement('div');
+  ov.id = 'deviceCheckOverlay'; ov.className = 'modal-overlay open'; ov.style.zIndex = '1250';
+  ov.innerHTML = '<div class="modal dc-modal" role="dialog" aria-modal="true" aria-labelledby="dcTitle">'
+    + '<button class="modal-close" onclick="closeM(\'deviceCheckOverlay\')">✕</button>'
+    + '<div class="modal-header"><div class="modal-header-title" id="dcTitle">' + escH(P('✅ Check this device')) + '</div>'
+    + '<div class="dc-sub">' + escH(P('What this device needs for saving recipes, and whether it has it.')) + (who ? ' ' + escH(who) : '') + '</div></div>'
+    + '<div class="modal-body"><div id="dcSummary" class="dc-summary" role="status"></div><div id="dcBody"></div>'
+    + '<div class="dc-foot"><button type="button" class="dc-btn" data-act="again">' + escH(P('↻ Check again')) + '</button>'
+    + '<button type="button" class="dc-btn ghost" onclick="closeM(\'deviceCheckOverlay\')">' + escH(P('Close')) + '</button></div></div></div>';
+  ov.addEventListener('click', function(e){
+    if (e.target === ov) { closeM('deviceCheckOverlay'); return; }
+    var b = e.target.closest && e.target.closest('[data-act]');
+    if (b) deviceCheckAct(b.getAttribute('data-act'));
+  });
+  document.body.appendChild(ov);
+  try { trapFocus('deviceCheckOverlay'); } catch(e) {}
+  return deviceCheckRun();
+}
+// Back from the Share test (or an install) with the window still open: it checks again by itself.
+document.addEventListener('visibilitychange', function(){
+  var ov = document.getElementById('deviceCheckOverlay');
+  if (document.visibilityState === 'visible' && ov && ov.classList.contains('open')) deviceCheckRun();
+});
+function shareTestUrl(kind) {
+  var lang = typeof i18nLang === 'function' ? i18nLang() : 'en';
+  return new URL('share-test.html?mkn-share-test=1&d=' + encodeURIComponent(kind) + '&lang=' + encodeURIComponent(lang), location.href).href;
+}
+function deviceCheckTest(kind) {
+  syncLog('system', 'Testing the Share button', { kind: kind });
+  return window.open(shareTestUrl(kind), '_blank');
+}
+function deviceCheckAct(a) {
+  if (a === 'again') return deviceCheckRun();
+  if (a === 'test-ios' || a === 'test-android') return deviceCheckTest(a.slice(5));
+  if (a === 'add-ios') return openDeviceOffer('ios');
+  if (a === 'install') return (_pwaInstallEvent && typeof androidShareInstall === 'function') ? androidShareInstall() : openDeviceOffer('android');
+  if (a === 'ext') return openExtensionOffer();
+  if (a === 'signin') { closeM('deviceCheckOverlay'); return showLoginScreen(); }
+  if (a === 'confirm') return Promise.resolve(resendConfirmation()).then(function(){ return deviceCheckRun(); });
+  if (a === 'update') return swUpdateNow();
+  if (a === 'push') return Promise.resolve(pushTurnOn()).then(function(){ return deviceCheckRun(); });
+  return null;
+}
+// The test page, shared into the app: which device's test it was, or ''.
+function shareTestKind(blob) {
+  var s = String(blob || '');
+  try { s += ' ' + decodeURIComponent(s); } catch(e) {}
+  var m = /share-test\.html\?([^\s#]+)/.exec(s);
+  if (!m) return '';
+  var q = null; try { q = new URLSearchParams(m[1]); } catch(e) { return ''; }
+  if (q.get('mkn-share-test') !== '1') return '';
+  return q.get('d') === 'android' ? 'android' : 'ios';
+}
+function shareTestPassed(kind) {
+  var k = kind === 'android' ? 'android' : 'ios', now = Date.now();
+  if (!window._selfTestRunning || window._shareTestForTest) {
+    try { var m = JSON.parse(localStorage.getItem(SHARE_TEST_KEY) || '{}') || {}; m[k] = now; localStorage.setItem(SHARE_TEST_KEY, JSON.stringify(m)); } catch(e) {}
+  }
+  if (!window._selfTestRunning) {
+    deviceOffersCloudNote(k === 'ios' ? { shareTestIos: now } : { shareTestAndroid: now });
+    if (k === 'ios') iosShortcutNoteUsed();
+  }
+  syncLog('system', 'The Share button works — its test page came in', { kind: k });
+  var ov = document.getElementById('deviceCheckOverlay');
+  if (ov && ov.classList.contains('open')) deviceCheckRun();
+  // above the sign-in screen (9999): the iPhone's shortcut opens Safari, where nobody may be signed in yet
+  return askConfirm({ icon: '✅', title: 'Your Share button works', message: 'Recipes you share this way come straight into My Kitchen Notes.',
+                      okLabel: 'OK', okOnly: true, z: 10001 });
+}
+window.openDeviceCheck = openDeviceCheck; window.deviceCheckRows = deviceCheckRows; window.deviceCheckEnv = deviceCheckEnv;
+window.deviceCheckSummary = deviceCheckSummary; window.deviceCheckAct = deviceCheckAct; window.deviceCheckRun = deviceCheckRun;
+window.shareTestKind = shareTestKind; window.shareTestPassed = shareTestPassed; window.shareTestUrl = shareTestUrl;
+window.deviceCheckTest = deviceCheckTest;
+
 function iosShortcutUsed() {
   try { if (localStorage.getItem(IOS_SHORTCUT_USED_KEY)) return true; } catch(e) {}
   return !!(_offersCloud && _offersCloud.iosUsed);

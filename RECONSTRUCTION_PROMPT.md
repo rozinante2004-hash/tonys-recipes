@@ -3490,6 +3490,24 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
 
 ## 9. AI features (all via `aiCall` → Worker → Claude)
 
+- **✅ Check this device (v40.54, Tony: an "Installation verification" button "based on the device it was pressed on").**
+  ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device (`#deviceCheckItem`, first in that group; `openDeviceCheck`,
+  a dynamic `#deviceCheckOverlay`). `deviceCheckEnv()` (a test gives `_deviceCheckEnvForTest`): `deviceKind()`, the
+  sign-in and `emailVerified`, `version.json` against `APP_VERSION` (6 s), the service worker controlling the page,
+  `pushState()` when the server has push, `appInstalled()`, the iPhone shortcut (`iosShortcutUrl`, `iosShortcutUsed`,
+  `iosShortcutUsedAt` — the account's `prefs/offers.iosUsed` read afresh), the Share test (`shareTestedAt`: this device's
+  `mkn_share_tested`, the account's `shareTestIos`/`shareTestAndroid`), and on a computer the extension
+  (`extInstalledVersion`, `_extLatest`, `extInstalledFrom`, `extOfferable`). `deviceCheckRows(env)` → `{id, st, title,
+  detail, acts}` (st ok ✅ / warn ⚠️ / bad ❌ / unknown ❓ / opt ➖; acts test-ios, test-android, add-ios, install, ext,
+  signin, confirm, update, push, again → `deviceCheckAct`); `deviceCheckSummary` counts warn, bad and unknown. Order: the
+  device's own lines (iPhone: home, share; Android: install, share; computer: ext), then account, version, offline, push.
+  ▶ Test it: `window.open(shareTestUrl(kind))` → `share-test.html?mkn-share-test=1&d=<ios|android>&lang=<ui>` (a plain
+  page, its words in twelve languages; `tools/build.js` requires it). Shared back in, `handleShareTarget` checks
+  `shareTestKind(url + text + title)` before anything else (after the resume branch): the address cleaned, then
+  `shareTestPassed(kind)` — kept (not during a Self Test unless `_shareTestForTest`), told to the account, the iPhone's
+  shortcut noted as used, and `askConfirm({ title: 'Your Share button works', okOnly, z: 10001 })` (above the sign-in
+  screen). The window checks again when the page becomes visible with it open. 60 phrases in I18N_EXTRA, by hand in
+  all 11 languages. Self Test `device_check`.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the

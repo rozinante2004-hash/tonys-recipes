@@ -9826,6 +9826,104 @@ window.SELF_TESTS = [
         });
       });
     } },
+  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share test page, and that page shared back in says the Share button works instead of importing it',
+    test: async()=>{
+      // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
+      // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
+      var pause=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      var base={ kind:'other', signedIn:true, emailOk:true, running:'v40.54', latest:'v40.54', offline:true, push:'', standalone:false,
+                 shortcut:false, shortcutSeen:false, shortcutAt:0, tested:0, ext:null };
+      var E=function(o){ return Object.assign({}, base, o); };
+      var ids=function(rows){ return rows.map(function(r){ return r.id+':'+r.st; }).join(' '); };
+      var acts=function(rows, id){ var r=rows.filter(function(x){ return x.id===id; })[0]; return r ? r.acts.map(function(a){ return a.a; }).join(',') : null; };
+      var want=function(rows, w, what){ if(ids(rows)!==w) throw new Error(what+': '+ids(rows)+' (wanted '+w+')'); };
+      // 1. The lines, device by device.
+      var r=deviceCheckRows(E({ kind:'ios', standalone:true, shortcut:true, shortcutSeen:true, shortcutAt:Date.UTC(2026,11,9,12) }));
+      want(r, 'home:ok share:ok account:ok version:ok offline:ok', 'an iPhone with everything');
+      if(!/2026/.test(r[1].detail) || acts(r,'share')!=='test-ios') throw new Error('a working shortcut does not say when, or offers no test again: '+JSON.stringify(r[1]));
+      r=deviceCheckRows(E({ kind:'ios', shortcut:true }));
+      want(r, 'home:opt share:unknown account:ok version:ok offline:ok', 'an iPhone in Safari, its shortcut never seen');
+      if(acts(r,'share')!=='add-ios,test-ios') throw new Error('an unseen shortcut does not offer ➕ Add it and ▶ Test it: '+acts(r,'share'));
+      if(/share:/.test(ids(deviceCheckRows(E({ kind:'ios', shortcut:false }))))) throw new Error('a copy with no shortcut still asks about it');
+      r=deviceCheckRows(E({ kind:'android' }));
+      want(r, 'install:warn share:unknown account:ok version:ok offline:ok', 'Android in the browser, untested');
+      if(acts(r,'install')!=='install' || acts(r,'share')!=='test-android') throw new Error('Android offers no Install or Test it');
+      want(deviceCheckRows(E({ kind:'android', standalone:true, tested:Date.now() })), 'install:ok share:ok account:ok version:ok offline:ok', 'Android installed and tested');
+      r=deviceCheckRows(E({ kind:'computer', ext:{ have:'', latest:'1.9', from:'', offerable:true } }));
+      if(ids(r).indexOf('ext:bad')!==0 || acts(r,'ext')!=='ext') throw new Error('a computer without the extension: '+ids(r));
+      if(ids(deviceCheckRows(E({ kind:'computer', ext:{ have:'', latest:'1.9', from:'', offerable:false } }))).indexOf('ext:opt')!==0) throw new Error('Safari is told to install an extension it cannot have');
+      if(ids(deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } }))).indexOf('ext:warn')!==0) throw new Error('an old extension loaded by hand is not offered its update');
+      r=deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7', latest:'1.9', from:'store', offerable:true } }));
+      if(ids(r).indexOf('ext:ok')!==0 || !/1\.7/.test(r[0].title) || !r[0].detail) throw new Error('a store extension (it updates itself) is not ✅ with its version: '+JSON.stringify(r[0]));
+      // …and what every device needs.
+      r=deviceCheckRows(E({ signedIn:false, latest:'v40.99', offline:false, push:'off' }));
+      want(r, 'account:bad version:warn offline:warn push:opt', 'signed out, old, not offline-ready, notifications off');
+      if(acts(r,'account')!=='signin' || acts(r,'version')!=='update' || acts(r,'push')!=='push') throw new Error('the fixes are missing: '+JSON.stringify(r.map(function(x){ return x.acts; })));
+      r=deviceCheckRows(E({ emailOk:false, latest:null, push:'blocked' }));
+      want(r, 'account:warn version:unknown offline:ok push:warn', 'unconfirmed, no answer about versions, notifications blocked');
+      if(acts(r,'account')!=='confirm') throw new Error('an unconfirmed address is not offered the e-mail again');
+      if(ids(deviceCheckRows(E({ push:'on' }))).slice(-7)!=='push:ok' || ids(deviceCheckRows(E({ push:'install' }))).slice(-8)!=='push:opt') throw new Error('notifications on / needing the Home Screen');
+      if(deviceCheckSummary(deviceCheckRows(E({ kind:'ios', shortcut:false, push:'off' })))!=='Everything is in place.') throw new Error('an optional line (Safari, notifications off) is counted as something to see to');
+      if(deviceCheckSummary(deviceCheckRows(E({})))!=='Everything is in place.' || deviceCheckSummary(deviceCheckRows(E({ kind:'android', standalone:true })))!=='One thing to look at.'
+         || deviceCheckSummary(deviceCheckRows(E({ kind:'android', signedIn:false })))!=='3 things to look at.') throw new Error('the summary does not count what is to see to (optional lines left out)');
+      // 2. The window, under ⚙️ → 📥 Saving recipes from other apps, first.
+      var item=document.getElementById('deviceCheckItem');
+      if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Check this device is not the first item of \u{1F4E5} Saving recipes from other apps');
+      var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null };
+      try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); }catch(e){}
+      var opened=null, ran=0, told=null;
+      try{
+        window._deviceCheckEnvForTest=E({ kind:'android' });
+        var shown=await openDeviceCheck(), ov=document.getElementById('deviceCheckOverlay');
+        if(!ov || !ov.classList.contains('open')) throw new Error('the window did not open');
+        if(ov.querySelectorAll('.dc-row').length!==shown.length || shown.length!==5) throw new Error('the window shows '+ov.querySelectorAll('.dc-row').length+' lines for '+shown.length);
+        if(ov.querySelector('#dcSummary').textContent!=='2 things to look at.') throw new Error('the summary reads: '+ov.querySelector('#dcSummary').textContent);
+        window.open=function(u){ opened=String(u); return null; };
+        ov.querySelector('[data-act="test-android"]').click();
+        window.open=real.open;
+        if(!/\/share-test\.html\?mkn-share-test=1&d=android&lang=[a-z]{2}$/.test(opened || '')) throw new Error('▶ Test it did not open the test page: '+opened);
+        window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() });
+        await deviceCheckAct('again');
+        if(ov.querySelector('#dcSummary').textContent!=='Everything is in place.' || !ov.querySelector('#dcSummary').classList.contains('dc-all')) throw new Error('↻ Check again did not check again');
+        closeM('deviceCheckOverlay');
+        if(ov.classList.contains('open')) throw new Error('✕ did not close it');
+        // 3. The test page, shared back in: said, not imported.
+        window._shareTestForTest=true;
+        try{ localStorage.removeItem(SHARE_TEST_KEY); }catch(e){}
+        window.runUrlImport=async function(){ ran++; }; window.openFreehandModal=function(){ ran++; };
+        window.askConfirm=function(o){ told=o; return Promise.resolve(true); };
+        window.newestAppThen=function(h, go){ setTimeout(go, 0); };
+        history.replaceState(null, '', location.pathname + '?url=' + encodeURIComponent(opened));
+        handleShareTarget(); await pause(80);
+        if(ran) throw new Error('the test page was imported as a recipe');
+        if(!told || told.title!=='Your Share button works' || !told.okOnly || !(told.z>9999)) throw new Error('the app did not say the Share button works (above the sign-in screen): '+JSON.stringify(told));
+        if(/[?&]url=/.test(location.href)) throw new Error('the test page stays in the address bar');
+        if(!(shareTestedAt('android')>0)) throw new Error('the passed test was not kept for the check');
+        // Android's Share menu sends the address inside the text; the iPhone's test is told apart.
+        told=null;
+        history.replaceState(null, '', location.pathname + '?title=Test&text=' + encodeURIComponent('Have a look ' + shareTestUrl('ios')));
+        handleShareTarget(); await pause(80);
+        if(ran || !told || !(shareTestedAt('ios')>0)) throw new Error('the test page inside shared text was not recognised (iPhone)');
+        // …and an ordinary link is still imported.
+        told=null;
+        history.replaceState(null, '', location.pathname + '?url=' + encodeURIComponent('https://recipes.example/lentil-soup'));
+        handleShareTarget();
+        for(var w=0; w<40 && !ran; w++) await pause(50);
+        if(ran!==1 || told) throw new Error('an ordinary shared link was not imported ('+ran+')');
+        closeM('urlImportOverlay');
+      } finally {
+        window.open=real.open; window.runUrlImport=real.run; window.openFreehandModal=real.fh; window.askConfirm=real.ask; window.newestAppThen=real.newest;
+        window._deviceCheckEnvForTest=null; window._shareTestForTest=false;
+        try{ if(real.kept===null) localStorage.removeItem(SHARE_TEST_KEY); else localStorage.setItem(SHARE_TEST_KEY, real.kept); }catch(e){}
+        try{ history.replaceState(null, '', real.href); }catch(e){}
+        var o=document.getElementById('deviceCheckOverlay'); if(o) o.remove();
+        if(document.getElementById('urlImportOverlay').classList.contains('open')) closeM('urlImportOverlay');
+      }
+      // 4. The test page itself: in the copy, in the app's twelve languages, with the address the app looks for.
+      var page=await (await fetch('share-test.html?t='+Date.now(), { cache:'no-store' })).text();
+      var langs=(page.match(/\n    (en|he|ar|de|es|fr|hu|it|ja|pt|ru|zh): \{/g) || []).length;
+      if(langs!==12 || page.indexOf('Save to My Kitchen Notes')<0 || page.indexOf('mkn-share-test')<0) throw new Error('the test page: '+langs+' languages');
+    } },
   { id:'closing_stops_long_jobs', group:'Features', name:'Closing stops it: \u{1F310} Translate (another recipe’s translation never comes in), ✨ Calculate (nothing saved into a closed recipe), \u{1F4F8} Auto-fetch missing photos (⏹ Stop: the fetched kept and undoable, the rest said), the \u{1F5D3}️ Work Planner (no further dish read; the one being read kept) (v40.51)',
     test: async()=>{
       var pause=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };

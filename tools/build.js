@@ -173,6 +173,14 @@ copyTree(repo, outDir);
   for (const l of ['en', 'he']) if (c.indexOf('media/my-kitchen-notes-clip-' + l + '.mp4') === -1) fail('clip.html does not play the ' + l + ' clip');
   if (envName !== 'live' && cfg.siteOrigin) { c = c.split('https://mykitchennotes.community/').join(cfg.siteOrigin + cfg.sitePath); fs.writeFileSync(f, c); }
 }
+// v40.54 — the Share button's test page (✅ Check this device → ▶ Test it opens it, and the app recognises it when it is
+// shared back in): it must be in the copy, and its address must be the one the app looks for.
+{
+  const f = path.join(outDir, 'share-test.html');
+  if (!fs.existsSync(f)) fail('share-test.html is missing: ▶ Test it in ✅ Check this device would lead nowhere');
+  const c = fs.readFileSync(f, 'utf8');
+  if (c.indexOf('Save to My Kitchen Notes') === -1 || c.indexOf('My Kitchen Notes') === -1) fail('share-test.html does not name the Share menu’s entries');
+}
 // v39.81 — the Cloudflare copies' headers must let the app frame its OWN pages: it shows the privacy statement and the
 // terms inside itself (ℹ️ About, sign-in, the translation editor's document window). v39.63's DENY / frame-ancestors
 // 'none' refused that, and those windows stayed empty on the beta and the test copy until Tony's iPhone Self Test.
