@@ -203,6 +203,9 @@ to `test`; releases only on his yes.
     three of them real lost writes, now logged); CI fails when more than 25 sit around a write.
 13. **H4 — keep the screen walk: done** (Tony: "Sure. Let's do that."): `tests/screen-walk.js`, in the repo since
     v39.63, passes or fails since v39.70 (*How to verify*).
+- **The how-to clips (from 9 Dec 2026): `docs/how-to-clips.md`** — one short clip (26–34 s) for each way to add a
+  recipe, to go under Help's answer about that way; Jon in English and Nimrod in Hebrew (Tony: "Same voice selection as
+  in the 1st clip"); English first. Eleven proposed, waiting for Tony's answers on the list and the six open points.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").

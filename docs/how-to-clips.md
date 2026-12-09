@@ -1,0 +1,141 @@
+# The how-to clips — one short clip for each way to add a recipe (started 9 Dec 2026)
+
+Tony, 9 Dec 2026: "I would like to create a series of short clips, each explaining each of the ways to add a recipe.
+These clips will be integrated in the Help, according to each method. The clips should be composed of screenshots,
+clicks, and, if necessary, narration. Same voice selection as in the 1st clip we've created. Please propose the list of
+clips, with their content for each. We'll start in English, and once finalized, we'll move creating the Hebrew versions.
+I do not think any of them should exceed 30-40 seconds, but am open to suggestions."
+
+A new session remembers nothing: read this, `docs/promo-clip.md` (the first clip: how it was made, the voices, the
+rules) and `docs/instructional-clip.md` (the witch clip) before touching these.
+
+## What every clip has in common (proposed)
+- **The voice:** the first clip's — ElevenLabs **Jon** in English (`Cz0K1kOv9tD8l0b5Qu53`), **Nimrod** in Hebrew
+  (`ZiofZHcEBTn5sRySe5h8`, the v4 models). Recorded as before: one request per sentence group, `eleven_multilingual_v2`,
+  stability 0.5, similarity 0.75, `previous_text`/`next_text`, `/with-timestamps`; the edges cleaned as in the witch clip
+  (`clean.py`).
+- **Square, 1080 × 1080**, like the other two: the in-app player is square, and it plays well when sent in a chat. The
+  phone (a plain one, no maker's logo) stands in the middle at its real proportions; the caption runs under it.
+- **The first frame is the logo** (~1 s, the frame WhatsApp shows before the clip plays), then a title card with the
+  method's name as the app shows it (~1.5 s). **The end:** the logo and "All your recipes. One place. For good." on
+  screen for ~2 s — shown, not spoken, to keep each clip near 30 s.
+- **The app's real screens** (`tests/screen-walk.js` / the clip's `shots.js`), with a made-up kitchen and made-up
+  recipes; links on `.example` addresses; every tap shown — a ring where the finger goes, the button zoomed. The phone's
+  own screens and other apps (the share sheet, the camera, the gallery, a social post, a chat, a video player) are drawn
+  plain: no other company's logo or screens. Never a web page's photo; recipe photos are Tony's own (the promo's ten).
+- **A caption for every sentence**; a soft tune under the voice (the first clip's, quieter) and a click on each tap.
+- **Length:** 26–34 seconds each (Jon's pace in the first clip: about 2.45 words a second; plus ~4.5 s of logo, title
+  and end card, and short pauses).
+
+## The clips (the eleven ways in that the app has today)
+Each: what Jon says (the caption follows it), then what is shown.
+
+### 1. 🔗 A recipe website — Import from URL (~33 s)
+"Found a recipe on a website? Copy the page's link. In My Kitchen Notes, tap Add Recipe, then Import from URL. Paste the
+link and tap Fetch and Import. In a few seconds the recipe is there: the ingredients, the steps, and the link it came
+from. A page with several recipes? Keep the ones you want. Tap Add to My Collection, and it's yours."
+Shown: a made-up recipe page in the phone's browser → Share → Copy (drawn) → the app → + Add Recipe ▾ → 🔗 Import from
+URL → 📋 Paste → 🔍 Fetch & Import Recipe → "Extracting recipe…" → the preview → ✓ Add to My Collection → the new card
+at the top of the collection.
+
+### 2. 🎬 A recipe video's link — YouTube, Instagram, Facebook, TikTok (~34 s)
+"Saw a recipe in a video? Copy the video's link and import it the same way: Add Recipe, Import from URL, paste, Fetch and
+Import. If the recipe isn't written under the video, Google watches the video for you. It takes a minute or two, and the
+seconds are counted. Check the amounts, then Add to My Collection. The video stays with the recipe, and plays right
+inside it."
+Shown: a drawn video player → Share → Copy link → the import → "▶️ Watching the video for the recipe…" with its seconds
+→ the preview ("▶️ Read from the video itself … Check the amounts") → Add → the recipe's ▶ Source link playing in the
+app's player.
+
+### 3. 📱 Share from another app — iPhone (~31 s)
+"On an iPhone, saving a recipe can be a single tap. Set it up once: in Settings, open Saving recipes from other apps, and
+add the shortcut. From then on, on any recipe post or web page, tap Share, then Save to My Kitchen Notes. The app opens
+and reads the recipe by itself. Check it, and tap Add to My Collection."
+Shown: ⚙️ → 📥 Saving recipes from other apps → 📱 Save from the iPhone's Share menu → the iPhone's Add Shortcut screen
+(drawn) → later, a drawn post → Share sheet (drawn) → Save to My Kitchen Notes → the app reading → the preview → Add.
+
+### 4. 📱 Share from another app — Android (~28 s)
+"On an Android phone, set it up once: in Settings, open Saving recipes from other apps, and install the app. From then
+on, on any recipe post or web page, tap Share, and choose My Kitchen Notes. The app opens and reads the recipe by itself.
+Check it, and tap Add to My Collection."
+Shown: ⚙️ → 📥 Saving recipes from other apps → 📱 Save from the phone's Share menu → the install prompt (drawn) → a drawn
+post → Share sheet (drawn) → My Kitchen Notes → the preview → Add. (To be checked on a real Android before recording.)
+
+### 5. 🧩 The Save recipe button on a computer — the browser extension (~30 s)
+"On a computer, add the Save recipe button to your browser. Set it up once: in Settings, open Saving recipes from other
+apps, and add the extension. Now, on a recipe site, or under a Facebook, Instagram or TikTok post, click Save recipe. My
+Kitchen Notes opens with the recipe read in. Check it, and Add to My Collection."
+Shown on a computer screen: ⚙️ → 📥 Saving recipes from other apps → 🧩 the extension → the browser's add-extension step
+(drawn) → a made-up recipe page with the extension's 📘 Save recipe button → the app opening with the recipe → Add.
+
+### 6. ✍️ Paste the recipe's text (~26 s)
+"Got a recipe as text, in a message, an email or a note? Copy it. Tap Add Recipe, then Paste free-hand text. Paste it
+in, and tap Parse and Import. Any format, any language: the app finds the name, the ingredients and the steps. Tap Add
+to My Collection."
+Shown: a drawn chat message with a recipe → Copy → + Add Recipe ▾ → ✍️ Paste free-hand text → the text in the box →
+🤖 Parse & Import Recipe → the preview → Add.
+
+### 7. 📸 A recipe on paper — take a photo (~29 s)
+"A recipe on paper? A cookbook, a magazine, a handwritten card? Tap Add Recipe, Scan recipe, then Take a photo now. Hold
+the phone straight over the page, in good light. The app reads every word, and builds the recipe. Your photo of the page
+stays with it, under Show Original. Tap Add to My Collection."
+Shown: + Add Recipe ▾ → 📷 Scan recipe → 📸 Take a photo now → the camera (drawn) over a handwritten card → "Step 1:
+Reading text…" → "What Claude read" → the preview with 📸 Show Original → Add.
+
+### 8. 🖼️ Screenshots — when the text can't be copied (~29 s)
+"Some apps won't let you copy a recipe's text. Take screenshots instead, as many as it needs. Tap Add Recipe, Scan
+recipe, then Choose from gallery, and pick them all. The app reads them in order, joins them into one text, and shows it
+to you to check. Tap Parse and Import, then Add to My Collection."
+Shown: three screenshots of a drawn post → 📷 Scan recipe → 🖼️ Choose from gallery → three ticked → "Reading screenshot 1
+of 3…" → the joined text in the paste window, with "📷 Read from 3 screenshots" → 🤖 Parse & Import Recipe → Add.
+
+### 9. 🎬 A video file — when the recipe is only said or shown (~31 s)
+"Is the recipe only said or shown in a video, and its link doesn't work? Record your screen while it plays, or save the
+video. Tap Add Recipe, Scan recipe, then A video, and pick it. Google watches it and writes the recipe out. Check the
+amounts, then Add to My Collection. Keep it short: just the part with the recipe."
+Shown: a drawn screen recording → 📷 Scan recipe → 🎬 A video → the video picked → "🎬 Sending the video… then watching
+it" → the preview ("Read from the video itself") → Add.
+
+### 10. 📁 From a file — Word, PDF, Excel, a web page (~29 s)
+"Recipes in a document? Open Files and backup, then From File, and choose it: Word, PDF, Excel, a saved web page, or
+plain text. On a computer, you can also drag it onto Drop File Here. A file with many recipes comes in as a list. Keep
+the ones you want, and Add to My Collection."
+Shown: 📁 Files & backup ▾ → 📁 From File → a made-up "Grandma's recipes.docx" → the collection preview, every recipe
+ticked → one unticked → Add; then on a computer, the file dragged onto 📂 Drop File Here.
+
+### 11. ✏️ Fill it in by hand (~30 s)
+"Your own recipe, or one you know by heart? Tap Add Recipe, then Fill in manually. Give it a name and a category. Add the
+ingredients, one per row: the amount, then the ingredient. Write the steps, one per line, and add a photo if you like.
+Tap Save Recipe. It's in your collection, on all your devices."
+Shown: + Add Recipe ▾ → ✏️ Fill in manually → the name typed, a category chosen → three ingredient rows filled → the
+steps → 📷 a photo → Save Recipe → the card in the collection, on a phone and a computer.
+
+## Possible later (ways in that are not "+ Add Recipe")
+- 📨 A recipe someone sent you (📥 Save to my recipes), or one in a linked kitchen (📥 Save a copy to my recipes).
+- ✨ From the AI's ideas: ··· More → 💡 Ideas → ✨ Suggest recipes → + Add to My Recipes.
+- 🧺 Recipes hiding in your WhatsApp chats (needs a chat brought in first — perhaps a clip of its own).
+- ⧉ Duplicate, or 🌐 Translate → 💾 Save as new recipe — a variation of one you have.
+
+## Where they would appear (proposed)
+- **Under a Help answer about that way in**, its own clip (as `[CLIP:ADD-RECIPE]` does today: one mark per clip in
+  `APP_CLIPS`); an answer about adding in general keeps the witch clip, the overview.
+- **A "🎬 Show me how" link inside its own window** — Import from URL, Paste free-hand text, the Scan recipe choice, From
+  File, the manual form, ⚙️ → 📥 Saving recipes from other apps.
+- **A 🎬 clips library with a table of contents** (Tony, 17 Nov: "Once we accumulate enough such manual clips, we would
+  create a videos library with a TOC for all the clips"): with eleven more, it is time.
+
+## How they would be made
+The first clip's way: a sketch page (the artifact engine: captions, the pictures waiting for the words, `__clip.seek`,
+`__clip.soundtrack`) for Tony to see and hear; then the video (`render.js`, 30 frames a second, H.264 + AAC), with a
+still for each. Proposed order: **1 (Import from URL) first, as the pilot** — to settle the look, the pace and the end
+— then the rest in batches of three or four. The ElevenLabs key is a network secret on Tony's Default environment
+(api.elevenlabs.io); the English narration of all eleven is about 3,400 characters (Hebrew about the same), well within
+the Starter plan's monthly credits even with retakes.
+
+## Open — Tony's answers
+1. The list (eleven; Android and iPhone as two clips; screenshots and a video file each their own).
+2. Square, like the other two?
+3. The end card shown and not spoken (the spoken closing line adds ~4 s to each)?
+4. Narration in all of them, or some with captions only?
+5. Where they appear: Help answers, a link in each window, the clips library.
+6. Start with clip 1 as the pilot?
