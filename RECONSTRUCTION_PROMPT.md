@@ -3507,7 +3507,12 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   `shareTestPassed(kind)` — kept (not during a Self Test unless `_shareTestForTest`), told to the account, the iPhone's
   shortcut noted as used, and `askConfirm({ title: 'Your Share button works', okOnly, z: 10001 })` (above the sign-in
   screen). The window checks again when the page becomes visible with it open. 60 phrases in I18N_EXTRA, by hand in
-  all 11 languages. Self Test `device_check`.
+  all 11 languages. Self Test `device_check`. **The log (v40.55):** each run logs "Checked this device" with every line's
+  `id:st`; `deviceCheckAct` logs every button as "Check this device: <what it is for>" (`deviceCheckActWords`, English,
+  the update's version from `_deviceCheckEnvLast`); ▶ Test it writes `mkn_share_test_pending` ({kind, at}),
+  `shareTestPassed` clears it, and `shareTestFollowUp(env)` after each run logs "The Share button’s test came back: it
+  works" (seen: iPhone `shortcutAt`, Android `tested` ≥ the note's time) or, after `SHARE_TEST_GRACE_MS` (20 s), "The
+  Share button’s test did not come back" — once, the note then cleared.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the

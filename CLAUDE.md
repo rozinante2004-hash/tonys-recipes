@@ -151,7 +151,8 @@ where.
   stand in for the newest-app check (`newestAppThen`), which a phone's network answered too late for them; released 7 Dec, 11:44, on 4064a27.
   v40.54 — ✅ Check this device (⚙️ → 📥 Saving recipes from other apps): what THIS device needs to save recipes, line by
   line, with the fix; the iPhone's shortcut (which no web page can see) by ▶ Test it — `share-test.html`, shared back in,
-  is recognised (`shareTestKind`) and told, not imported. **v40.54 is on Test, waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  is recognised (`shareTestKind`) and told, not imported. v40.55 — the check logs every button pressed and follows a
+  Share test up ("came back: it works" / "did not come back"). **v40.54–v40.55 are on Test, waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share test page, and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share test page, and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -9869,26 +9869,75 @@ window.SELF_TESTS = [
       // 2. The window, under ⚙️ → 📥 Saving recipes from other apps, first.
       var item=document.getElementById('deviceCheckItem');
       if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Check this device is not the first item of \u{1F4E5} Saving recipes from other apps');
-      var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null };
-      try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); }catch(e){}
-      var opened=null, ran=0, told=null;
+      var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null,
+                 log:window.syncLog, offer:window.openDeviceOffer, ext:window.openExtensionOffer, inst:window.androidShareInstall, login:window.showLoginScreen,
+                 resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null };
+      try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); real.pending=localStorage.getItem(SHARE_TEST_PENDING_KEY); }catch(e){}
+      var opened=null, ran=0, told=null, logs=[], did=[];
+      var logged=function(re){ return logs.some(function(l){ return re.test(l); }); };
       try{
+        // v40.55 — every button pressed, and a Share test's follow-up, go into the log (Tony: "First add the 2 new ones")
+        window.syncLog=function(k, m){ logs.push(String(m)); };
+        window.openDeviceOffer=function(k){ did.push('offer-'+k); }; window.openExtensionOffer=function(){ did.push('ext'); };
+        window.androidShareInstall=function(){ did.push('install'); }; window.showLoginScreen=function(){ did.push('login'); };
+        window.resendConfirmation=async function(){ did.push('resend'); }; window.swUpdateNow=async function(){ did.push('update'); };
+        window.pushTurnOn=async function(){ did.push('push'); };
+        try{ localStorage.removeItem(SHARE_TEST_PENDING_KEY); }catch(e){}
         window._deviceCheckEnvForTest=E({ kind:'android' });
         var shown=await openDeviceCheck(), ov=document.getElementById('deviceCheckOverlay');
         if(!ov || !ov.classList.contains('open')) throw new Error('the window did not open');
         if(ov.querySelectorAll('.dc-row').length!==shown.length || shown.length!==5) throw new Error('the window shows '+ov.querySelectorAll('.dc-row').length+' lines for '+shown.length);
         if(ov.querySelector('#dcSummary').textContent!=='2 things to look at.') throw new Error('the summary reads: '+ov.querySelector('#dcSummary').textContent);
+        if(!logged(/^Checked this device$/)) throw new Error('the check itself is not in the log');
         window.open=function(u){ opened=String(u); return null; };
         ov.querySelector('[data-act="test-android"]').click();
         window.open=real.open;
         if(!/\/share-test\.html\?mkn-share-test=1&d=android&lang=[a-z]{2}$/.test(opened || '')) throw new Error('▶ Test it did not open the test page: '+opened);
-        window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() });
+        if(!logged(/^Check this device: ▶ Test it — the Share button \(Android\)$/)) throw new Error('▶ Test it pressed is not in the log: '+logs.join(' | '));
+        if(!shareTestPendingRead()) throw new Error('▶ Test it left no note to follow up');
+        // A check while the test is still under way says nothing of it yet…
+        await deviceCheckAct('again');
+        if(logged(/test (came back|did not come back)/) || !shareTestPendingRead()) throw new Error('a test under way was judged at once');
+        // …one that sees it working says it came back (on an iPhone the page itself came back in Safari, another log)…
+        window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() + 1000 });
         await deviceCheckAct('again');
         if(ov.querySelector('#dcSummary').textContent!=='Everything is in place.' || !ov.querySelector('#dcSummary').classList.contains('dc-all')) throw new Error('↻ Check again did not check again');
+        if(!logged(/^The Share button’s test came back: it works$/) || shareTestPendingRead()) throw new Error('a test seen working is not said to have come back');
+        // …and one that does not come back in time is said, once.
+        localStorage.setItem(SHARE_TEST_PENDING_KEY, JSON.stringify({ kind:'ios', at:Date.now() - 60000 }));
+        window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true });
+        await deviceCheckAct('again');
+        if(!logged(/^The Share button’s test did not come back$/) || shareTestPendingRead()) throw new Error('a test that never came back is not said');
+        var lost=logs.filter(function(l){ return /did not come back/.test(l); }).length;
+        await deviceCheckAct('again');
+        if(logs.filter(function(l){ return /did not come back/.test(l); }).length!==lost) throw new Error('a lost test is said more than once');
+        // Every button a line offers: pressed, logged with what it is for, and done.
+        window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true, signedIn:true, emailOk:false, latest:'v40.99', push:'off' });
+        await deviceCheckAct('again');
+        ['add-ios','confirm','update','push'].forEach(function(a){ ov.querySelector('[data-act="'+a+'"]').click(); });
+        await pause(30);
+        [[/^Check this device: ➕ Add it — the iPhone shortcut$/, 'offer-ios'], [/^Check this device: 📨 Send it again — the confirmation e-mail$/, 'resend'],
+         [/^Check this device: ⬆️ Update now — to v40\.99$/, 'update'], [/^Check this device: 🔔 Turn on — chat notifications$/, 'push']].forEach(function(w){
+          if(!logged(w[0]) || did.indexOf(w[1])<0) throw new Error('a button was not logged or not done: '+w[1]+' — '+logs.slice(-6).join(' | '));
+        });
+        window._deviceCheckEnvForTest=E({ kind:'computer', signedIn:false, ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } });
+        await deviceCheckAct('again');
+        ov.querySelector('[data-act="ext"]').click();
+        ov.querySelector('[data-act="signin"]').click();
+        if(!logged(/^Check this device: ⬆️ Update — the Save recipe button/) || did.indexOf('ext')<0) throw new Error('the extension’s Update was not logged');
+        if(!logged(/^Check this device: Sign in$/) || did.indexOf('login')<0) throw new Error('Sign in was not logged');
+        await openDeviceCheck(); ov=document.getElementById('deviceCheckOverlay');   // Sign in closed it
+        window._deviceCheckEnvForTest=E({ kind:'android' });
+        await deviceCheckAct('again');
+        ov.querySelector('[data-act="install"]').click();
+        if(!logged(/^Check this device: 📲 Install — the app/)) throw new Error('📲 Install was not logged');
+        window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() });
+        await deviceCheckAct('again');
         closeM('deviceCheckOverlay');
         if(ov.classList.contains('open')) throw new Error('✕ did not close it');
-        // 3. The test page, shared back in: said, not imported.
+        // 3. The test page, shared back in: said, not imported — and nothing left to follow up.
         window._shareTestForTest=true;
+        localStorage.setItem(SHARE_TEST_PENDING_KEY, JSON.stringify({ kind:'android', at:Date.now() }));
         try{ localStorage.removeItem(SHARE_TEST_KEY); }catch(e){}
         window.runUrlImport=async function(){ ran++; }; window.openFreehandModal=function(){ ran++; };
         window.askConfirm=function(o){ told=o; return Promise.resolve(true); };
@@ -9899,6 +9948,7 @@ window.SELF_TESTS = [
         if(!told || told.title!=='Your Share button works' || !told.okOnly || !(told.z>9999)) throw new Error('the app did not say the Share button works (above the sign-in screen): '+JSON.stringify(told));
         if(/[?&]url=/.test(location.href)) throw new Error('the test page stays in the address bar');
         if(!(shareTestedAt('android')>0)) throw new Error('the passed test was not kept for the check');
+        if(shareTestPendingRead()) throw new Error('the test came back here, yet is still to be followed up');
         // Android's Share menu sends the address inside the text; the iPhone's test is told apart.
         told=null;
         history.replaceState(null, '', location.pathname + '?title=Test&text=' + encodeURIComponent('Have a look ' + shareTestUrl('ios')));
@@ -9913,8 +9963,11 @@ window.SELF_TESTS = [
         closeM('urlImportOverlay');
       } finally {
         window.open=real.open; window.runUrlImport=real.run; window.openFreehandModal=real.fh; window.askConfirm=real.ask; window.newestAppThen=real.newest;
+        window.syncLog=real.log; window.openDeviceOffer=real.offer; window.openExtensionOffer=real.ext; window.androidShareInstall=real.inst;
+        window.showLoginScreen=real.login; window.resendConfirmation=real.resend; window.swUpdateNow=real.upd; window.pushTurnOn=real.push;
         window._deviceCheckEnvForTest=null; window._shareTestForTest=false;
         try{ if(real.kept===null) localStorage.removeItem(SHARE_TEST_KEY); else localStorage.setItem(SHARE_TEST_KEY, real.kept); }catch(e){}
+        try{ if(real.pending===null) localStorage.removeItem(SHARE_TEST_PENDING_KEY); else localStorage.setItem(SHARE_TEST_PENDING_KEY, real.pending); }catch(e){}
         try{ history.replaceState(null, '', real.href); }catch(e){}
         var o=document.getElementById('deviceCheckOverlay'); if(o) o.remove();
         if(document.getElementById('urlImportOverlay').classList.contains('open')) closeM('urlImportOverlay');
