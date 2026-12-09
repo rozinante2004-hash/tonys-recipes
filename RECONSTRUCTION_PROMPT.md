@@ -3545,7 +3545,8 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   (`i18nSetLanguage` without `opts.adopted`, not in a Self Test) sets `tonys_ui_lang_at` and writes
   `users/<uid>/prefs/ui` {`lang_<deviceKind>`, `langAt_<deviceKind>`}; at sign-in `uiLangSync()` applies
   `uiLangPlan(local {lang, at}, cloud {lang, langAt})`: no local choice → adopt the account's (`adopted: 'account'`,
-  logged "The interface language was taken from the account: he"); a local choice newer (or the account has none;
+  logged "The interface language was taken from the account: he"; both writes go through `uiLangWrite`, which logs a
+  failure — no silent catch around a write); a local choice newer (or the account has none;
   a pre-v40.57 choice counts as at 1) → keep it on the account; otherwise nothing — never overriding a device's choice.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in

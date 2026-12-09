@@ -22296,12 +22296,18 @@ function uiLangPlan(local, cloud) {
   if (!cloud.lang || (+local.at || 1) > (+cloud.langAt || 0)) return { keep: { lang: local.lang, langAt: +local.at || 1 } };
   return {};
 }
+// The write, said in the log when it fails (not dropped silently: the H3 audit's rule, self-tests.yml)
+function uiLangWrite(d, f) {
+  return d.set(f, { merge: true }).catch(function(e){
+    syncLog('error', 'The interface language could not be kept on the account', String((e && (e.code || e.message)) || e).slice(0, 120));
+  });
+}
 function uiLangToAccount(lang) {
   try { localStorage.setItem(I18N_LANG_AT_KEY, String(Date.now())); } catch(e) {}
   var d = uiPrefsDoc(), k = deviceKind();
   if (!d) return false;   // sent at the next sign-in (uiLangSync: newer here)
   var f = {}; f['lang_' + k] = lang; f['langAt_' + k] = Date.now();
-  d.set(f, { merge: true }).catch(function(){});
+  uiLangWrite(d, f);
   return true;
 }
 async function uiLangSync() {
@@ -22315,7 +22321,7 @@ async function uiLangSync() {
     if (await i18nSetLanguage(plan.adopt, { adopted: 'account' })) syncLog('system', 'The interface language was taken from the account: ' + plan.adopt, { device: k });
   } else if (plan.keep) {
     var f = {}; f['lang_' + k] = plan.keep.lang; f['langAt_' + k] = plan.keep.langAt;
-    d.set(f, { merge: true }).catch(function(){});
+    uiLangWrite(d, f);
   }
   return plan;
 }
