@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.55 -->
+<!-- Tony's Recipes Collection v40.56 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12511,7 +12511,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.55';
+var APP_VERSION = 'v40.56';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16415,7 +16415,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.55</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.56</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16503,7 +16503,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.55</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.56</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20713,6 +20713,9 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v40.56 — the iPhone's Share test opens the Share menu over the app (deviceCheckTest): drawn only in the check
+  'The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.',
+  'The Share menu did not open \u2014 please try again.',
   // v40.54 — ✅ Check this device (openDeviceCheck): its lines are drawn only when it is opened, and its result
   // window only when the Share button's test page comes back — so no harvest reaches them
   '✅ Check this device',
@@ -39805,7 +39808,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
-  "- ✅ CHECK THIS DEVICE (v40.54; asked as 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT: opens a small test page; tap Share → Save to My Kitchen Notes (iPhone) or ⋮ → Share → My Kitchen Notes (Android); the app opens and says ✅ Your Share button works — nothing is imported. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. THE LOG (v40.55): each check is written to the sync log with every line's result ('Checked this device'), and so is every button pressed in it ('Check this device: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
+  "- ✅ CHECK THIS DEVICE (v40.54; asked as 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — choose Save to My Kitchen Notes there (the line says so before you tap; on the test copy the shortcut is Save to My Kitchen Notes (TEST)); closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. THE LOG (v40.55): each check is written to the sync log with every line's result ('Checked this device'), and so is every button pressed in it ('Check this device: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
   "- Android: 📱 Save from the phone’s Share menu — installs the app, which then appears in the phone's Share menu",
   "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise 🧩 Browser extension) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
@@ -46929,9 +46932,11 @@ function deviceCheckRows(env) {
     if (env.standalone) row('home', 'ok', P('On the Home Screen'));
     else row('home', 'opt', P('Opened in Safari'), P('Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.'));
     if (env.shortcut) {
-      if (env.shortcutSeen) row('share', 'ok', P('Save from the Share menu works'), env.shortcutAt ? F('Last seen working on your account on {1}.', deviceCheckDate(env.shortcutAt)) : '', again('ios'));
+      // v40.56 — the test opens the Share menu over the app: what to choose there is said before the tap
+      var how = P('The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.');
+      if (env.shortcutSeen) row('share', 'ok', P('Save from the Share menu works'), (env.shortcutAt ? F('Last seen working on your account on {1}.', deviceCheckDate(env.shortcutAt)) + ' ' : '') + how, again('ios'));
       else row('share', 'unknown', P('Save from the Share menu: not seen yet'),
-        P('An iPhone does not let the app see its shortcuts. Add it if you have not, then test it — it takes ten seconds.'),
+        P('An iPhone does not let the app see its shortcuts. Add it if you have not, then test it — it takes ten seconds.') + ' ' + how,
         [{ a: 'add-ios', label: P('➕ Add it') }, { a: 'test-ios', label: P('▶ Test it') }]);
     }
   } else if (env.kind === 'android') {
@@ -47060,9 +47065,32 @@ function shareTestUrl(kind) {
   var lang = typeof i18nLang === 'function' ? i18nLang() : 'en';
   return new URL('share-test.html?mkn-share-test=1&d=' + encodeURIComponent(kind) + '&lang=' + encodeURIComponent(lang), location.href).href;
 }
+// v40.56 — Tony, 10 Dec 2026, on his iPhone's Home Screen app: ▶ Test it opened the test page INSIDE the app — "no
+// button and no way to close" (his screenshot: no Safari bar, so no Share button and nothing to go back with; he had
+// to close the app). An iPhone keeps the Home Screen app's own pages in the app. So on an iPhone ▶ Test it opens the
+// Share menu itself, over the app (navigator.share, straight from the tap, with the test page's address): choose
+// "Save to My Kitchen Notes" there — the same menu every other app shows. Closed without a choice, or not opened: said
+// in the log, and nothing left to follow up. A phone with no Share menu here gets the page, which now has its own
+// Share button and ↩ Back to the app (share-test.html), as Android always does.
 function deviceCheckTest(kind) {
   try { localStorage.setItem(SHARE_TEST_PENDING_KEY, JSON.stringify({ kind: kind, at: Date.now() })); } catch(e) {}
-  return window.open(shareTestUrl(kind), '_blank');
+  var url = shareTestUrl(kind);
+  if (kind !== 'ios' || typeof navigator.share !== 'function') return window.open(url, '_blank');
+  var p;
+  try { p = navigator.share({ url: url }); } catch(e) { p = Promise.reject(e); }
+  return Promise.resolve(p).then(function(){
+    syncLog('system', 'The Share menu closed after a choice \u2014 the test is under way', { kind: kind });
+    return 'shared';
+  }, function(e){
+    shareTestPendingClear();
+    if (e && e.name === 'AbortError') {
+      syncLog('system', 'The Share menu was closed without a choice \u2014 no test', { kind: kind });
+      return null;
+    }
+    syncLog('system', 'The Share menu did not open for the test', { kind: kind, why: String((e && (e.name || e.message)) || e).slice(0, 80) });
+    toast('\u26a0\ufe0f ' + i18nPhrase('The Share menu did not open \u2014 please try again.'));
+    return null;
+  });
 }
 // What each button is for, as the log says it (in English, like the rest of the log).
 function deviceCheckActWords(a) {

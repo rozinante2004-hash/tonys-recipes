@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796602525948,
- "count": 3040,
+ "count": 3042,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1403,6 +1403,7 @@
   "The Save recipe button is installed ({1})": "A Recept mentése gomb telepítve van ({1})",
   "The Save recipe button is not installed": "A Recept mentése gomb nincs telepítve",
   "The Save recipe button needs an update: {1} → {2}": "A Recept mentése gombot frissíteni kell: {1} → {2}",
+  "The Share menu did not open — please try again.": "A Megosztás menü nem nyílt meg – próbáld újra.",
   "The Share menu works": "A Megosztás menü működik",
   "The Share menu: not tested yet": "A Megosztás menü: még nincs kipróbálva",
   "The Work Planner and the measurement converter": "A Munkatervező és a mértékegység-átváltó",
@@ -1497,6 +1498,7 @@
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "Az önteszt-csomag egy külön, kb. 590 KB-os letöltés, hogy ne minden eszközre kerüljön rá egy fejlesztői eszköz. Letöltsük, és megtartsuk ezen az eszközön?",
   "The shared translations did not accept them from this device.": "A megosztott fordítások nem fogadták el őket erről az eszközről.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Az a hang, amellyel az időzítő megszólal, amíg az alkalmazás nyitva van – külön az üzenetek hangjától. Ezen az eszközön.",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "A próba megnyitja a Megosztás menüt: ott válaszd a „Save to My Kitchen Notes” lehetőséget.",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "A tesztcsomagot nem sikerült letölteni. {1} A self-tests.js fájlban található, az app mellett. Enélkül is minden más működik.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "A tesztelői meghívó (angolul vagy héberül) ennek a példánynak a linkjével — az app saját e-mailjén küldve, egyenként mindenkinek (Gmail tartalékként), vagy WhatsAppon, illetve a levelező appon keresztül (csak az app tulajdonosának).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "A tesztelői meghívó, angolul vagy héberül, ennek a példánynak a linkjével – elküldve a Gmail fiókodon keresztül, egy e-mail személyenként, vagy WhatsAppon, illetve a levelezőappon (csak az app tulajdonosának).",

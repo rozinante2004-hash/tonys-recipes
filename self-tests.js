@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share test page, and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -9871,7 +9871,7 @@ window.SELF_TESTS = [
       if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Check this device is not the first item of \u{1F4E5} Saving recipes from other apps');
       var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null,
                  log:window.syncLog, offer:window.openDeviceOffer, ext:window.openExtensionOffer, inst:window.androidShareInstall, login:window.showLoginScreen,
-                 resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null };
+                 resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null, toast:window.toast };
       try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); real.pending=localStorage.getItem(SHARE_TEST_PENDING_KEY); }catch(e){}
       var opened=null, ran=0, told=null, logs=[], did=[];
       var logged=function(re){ return logs.some(function(l){ return re.test(l); }); };
@@ -9911,6 +9911,43 @@ window.SELF_TESTS = [
         var lost=logs.filter(function(l){ return /did not come back/.test(l); }).length;
         await deviceCheckAct('again');
         if(logs.filter(function(l){ return /did not come back/.test(l); }).length!==lost) throw new Error('a lost test is said more than once');
+        // v40.56 — Tony's iPhone, the Home Screen app: the test page opened inside the app, "no button and no way to close".
+        // On an iPhone ▶ Test it opens the Share menu itself, over the app, with the test page's address alone; the line says
+        // what to choose there; closed without a choice → no test; not opened → said; no Share menu here → the page.
+        var shareOwn=Object.getOwnPropertyDescriptor(navigator, 'share'), sharedWith=[], shareAnswer=null, iosOpened=null, said=null;
+        try{
+          Object.defineProperty(navigator, 'share', { configurable:true, writable:true, value:function(d){ sharedWith.push(d); return shareAnswer(); } });
+          window.open=function(u){ iosOpened=String(u); return null; };
+          window.toast=function(m){ said=String(m); };
+          window._deviceCheckEnvForTest=E({ kind:'ios', standalone:true, shortcut:true });
+          await deviceCheckAct('again');
+          var how=ov.querySelector('[data-row="share"] .dc-d');
+          if(!how || how.textContent.indexOf('Save to My Kitchen Notes')<0) throw new Error('the iPhone’s line does not say what to choose in the Share menu: '+(how && how.textContent));
+          window._deviceCheckEnvForTest=E({ kind:'ios', standalone:true, shortcut:true, shortcutSeen:true, shortcutAt:Date.now() - 86400000 });
+          await deviceCheckAct('again');
+          how=ov.querySelector('[data-row="share"] .dc-d');
+          if(!how || how.textContent.indexOf('Save to My Kitchen Notes')<0) throw new Error('▶ Test it again does not say what to choose in the Share menu');
+          shareAnswer=function(){ return Promise.resolve(); };
+          ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
+          if(iosOpened) throw new Error('on an iPhone ▶ Test it still opens a page (inside the Home Screen app: no Share button, no way back): '+iosOpened);
+          if(sharedWith.length!==1 || !/\/share-test\.html\?mkn-share-test=1&d=ios&lang=[a-z]{2}$/.test(sharedWith[0].url || '') || sharedWith[0].text || sharedWith[0].title)
+            throw new Error('the Share menu was not opened with the test page’s address alone: '+JSON.stringify(sharedWith));
+          if(!logged(/^The Share menu closed after a choice — the test is under way$/) || !shareTestPendingRead()) throw new Error('a choice in the Share menu is not logged, or the test is not followed up');
+          shareAnswer=function(){ var e=new Error('Share canceled'); e.name='AbortError'; return Promise.reject(e); };
+          ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
+          if(!logged(/^The Share menu was closed without a choice — no test$/) || shareTestPendingRead() || said) throw new Error('a Share menu closed without a choice still counts as a test, or is told as a fault');
+          shareAnswer=function(){ var e=new Error('not allowed'); e.name='NotAllowedError'; return Promise.reject(e); };
+          ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
+          if(!said || said.indexOf('The Share menu did not open')<0 || !logged(/^The Share menu did not open for the test$/) || shareTestPendingRead())
+            throw new Error('a Share menu that did not open is not said: '+said);
+          Object.defineProperty(navigator, 'share', { configurable:true, writable:true, value:undefined });
+          ov.querySelector('[data-act="test-ios"]').click();
+          if(!/\/share-test\.html\?mkn-share-test=1&d=ios&/.test(iosOpened || '')) throw new Error('with no Share menu, the iPhone’s test page did not open: '+iosOpened);
+          if(sharedWith.length!==3) throw new Error('the Share menu was asked '+sharedWith.length+' times for 3');
+        } finally {
+          window.open=real.open; window.toast=real.toast;
+          try{ if(shareOwn) Object.defineProperty(navigator, 'share', shareOwn); else delete navigator.share; }catch(e){}
+        }
         // Every button a line offers: pressed, logged with what it is for, and done.
         window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true, signedIn:true, emailOk:false, latest:'v40.99', push:'off' });
         await deviceCheckAct('again');
@@ -9964,7 +10001,7 @@ window.SELF_TESTS = [
       } finally {
         window.open=real.open; window.runUrlImport=real.run; window.openFreehandModal=real.fh; window.askConfirm=real.ask; window.newestAppThen=real.newest;
         window.syncLog=real.log; window.openDeviceOffer=real.offer; window.openExtensionOffer=real.ext; window.androidShareInstall=real.inst;
-        window.showLoginScreen=real.login; window.resendConfirmation=real.resend; window.swUpdateNow=real.upd; window.pushTurnOn=real.push;
+        window.showLoginScreen=real.login; window.resendConfirmation=real.resend; window.swUpdateNow=real.upd; window.pushTurnOn=real.push; window.toast=real.toast;
         window._deviceCheckEnvForTest=null; window._shareTestForTest=false;
         try{ if(real.kept===null) localStorage.removeItem(SHARE_TEST_KEY); else localStorage.setItem(SHARE_TEST_KEY, real.kept); }catch(e){}
         try{ if(real.pending===null) localStorage.removeItem(SHARE_TEST_PENDING_KEY); else localStorage.setItem(SHARE_TEST_PENDING_KEY, real.pending); }catch(e){}
@@ -9976,6 +10013,11 @@ window.SELF_TESTS = [
       var page=await (await fetch('share-test.html?t='+Date.now(), { cache:'no-store' })).text();
       var langs=(page.match(/\n    (en|he|ar|de|es|fr|hu|it|ja|pt|ru|zh): \{/g) || []).length;
       if(langs!==12 || page.indexOf('Save to My Kitchen Notes')<0 || page.indexOf('mkn-share-test')<0) throw new Error('the test page: '+langs+' languages');
+      // v40.56 — its own Share button and a way back, worded in all twelve
+      if(!/<button[^>]*id="share"/.test(page) || !/<a[^>]*id="back"[^>]*href="\.\/"/.test(page) || !/navigator\.share\(\{ url: location\.href \}\)/.test(page))
+        throw new Error('the test page has no Share button of its own, or no way back to the app');
+      var words=['below','share','back'].map(function(k){ return (page.match(new RegExp('[{,] '+k+": '", 'g')) || []).length; });
+      if(words.join()!=='12,12,12') throw new Error('the test page’s Share button and way back are not in all twelve languages: '+words.join());
     } },
   { id:'closing_stops_long_jobs', group:'Features', name:'Closing stops it: \u{1F310} Translate (another recipe’s translation never comes in), ✨ Calculate (nothing saved into a closed recipe), \u{1F4F8} Auto-fetch missing photos (⏹ Stop: the fetched kept and undoable, the rest said), the \u{1F5D3}️ Work Planner (no further dish read; the one being read kept) (v40.51)',
     test: async()=>{

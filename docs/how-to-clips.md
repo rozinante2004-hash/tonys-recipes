@@ -58,7 +58,7 @@ app's player.
 the shortcut, and test it. Then, on any recipe post or web page, tap Share, then Save to My Kitchen Notes. The app opens
 and reads the recipe by itself. Check it, and tap Add to My Collection."
 Shown: ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device → "❓ Save from the Share menu: not seen yet" → ➕ Add
-it → the iPhone's Add Shortcut screen (drawn) → ▶ Test it → the test page → Share → Save to My Kitchen Notes → "✅ Your
+it → the iPhone's Add Shortcut screen (drawn) → ▶ Test it → the Share menu over the app (v40.56) → Save to My Kitchen Notes → "✅ Your
 Share button works" → later, a drawn post → Share sheet (drawn) → Save to My Kitchen Notes → the app reading → the
 preview → Add.
 

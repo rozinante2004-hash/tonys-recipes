@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796602525948,
- "count": 3264,
+ "count": 3266,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -1512,6 +1512,7 @@
   "The Save recipe button is installed ({1})": "保存食谱按钮已安装（{1}）",
   "The Save recipe button is not installed": "保存食谱按钮尚未安装",
   "The Save recipe button needs an update: {1} → {2}": "保存食谱按钮需要更新：{1} → {2}",
+  "The Share menu did not open — please try again.": "分享菜单没有打开——请再试一次。",
   "The Share menu works": "分享菜单可以正常使用",
   "The Share menu: not tested yet": "分享菜单：尚未测试",
   "The Work Planner and the measurement converter": "工作规划和单位换算器",
@@ -1613,6 +1614,7 @@
   "The server test did not run: {1}": "服务器测试未运行：{1}",
   "The shared translations did not accept them from this device.": "共享翻译未接受此设备的更改。",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "应用打开时计时器响起的声音——与消息提示音分开。仅限本设备。",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "测试会打开分享菜单：请在其中选择“Save to My Kitchen Notes”。",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "测试套件下载失败。{1}它位于应用旁的 self-tests.js,没有它其他功能照常运行。",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "测试者邀请（英文或希伯来文），附带此副本的链接——通过应用自带的邮件发送，每人一份（Gmail 作为备用），或通过 WhatsApp 或邮件应用发送（仅限应用所有者）。",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "测试人员邀请（英文或希伯来文），附带此副本的链接——通过你的Gmail发送，每人一封邮件，或通过WhatsApp或邮件应用发送（仅限应用所有者）。",

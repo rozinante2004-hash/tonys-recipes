@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796602525948,
- "count": 3688,
+ "count": 3690,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1793,6 +1793,7 @@
   "The Save recipe button is installed ({1})": "כפתור שמירת המתכון מותקן ({1})",
   "The Save recipe button is not installed": "כפתור שמירת המתכון לא מותקן",
   "The Save recipe button needs an update: {1} → {2}": "כפתור שמירת המתכון צריך עדכון: {1} ← {2}",
+  "The Share menu did not open — please try again.": "תפריט השיתוף לא נפתח — נסו שוב.",
   "The Share menu works": "תפריט השיתוף עובד",
   "The Share menu: not tested yet": "תפריט השיתוף: עוד לא נבדק",
   "The Word export embeds the photo itself (v{1})": "ייצוא ה-Word משבץ את התמונה עצמה (v{1})",
@@ -1920,6 +1921,7 @@
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "הצליל שבו טיימר מצלצל כשהאפליקציה פתוחה — בנפרד מצליל ההודעות. במכשיר הזה.",
   "The suite is not inside index.html (v{1})": "החבילה לא נמצאת בתוך index.html (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "יומן הסנכרון כבוי כברירת מחדל ומוגבל פעמיים (v{1})",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "הבדיקה פותחת את תפריט השיתוף: בחרו בו \"Save to My Kitchen Notes\".",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "לא הצלחנו להוריד את חבילת הבדיקות. {1} היא נמצאת בקובץ self-tests.js לצד האפליקציה. כל השאר עובד בלעדיה.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "הזמנת הבודקים, באנגלית או בעברית, עם הקישור של העותק הזה — נשלחת במייל של האפליקציה עצמה, אחד לכל אדם (Gmail כגיבוי), או דרך WhatsApp או אפליקציית המייל (רק למנהל האפליקציה).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "הזמנת הבודקים, באנגלית או בעברית, עם הקישור של העותק הזה - נשלחת דרך ה-Gmail שלכם, מייל אחד לכל אדם, או דרך WhatsApp או אפליקציית המייל (רק למנהל האפליקציה).",

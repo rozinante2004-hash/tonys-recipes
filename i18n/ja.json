@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796602525948,
- "count": 3565,
+ "count": 3567,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -1738,6 +1738,7 @@
   "The Save recipe button is installed ({1})": "レシピ保存ボタンはインストール済みです（{1}）",
   "The Save recipe button is not installed": "レシピ保存ボタンがインストールされていません",
   "The Save recipe button needs an update: {1} → {2}": "レシピ保存ボタンの更新が必要です：{1} → {2}",
+  "The Share menu did not open — please try again.": "共有メニューが開きませんでした。もう一度お試しください。",
   "The Share menu works": "共有メニューは動作しています",
   "The Share menu: not tested yet": "共有メニュー：まだテストしていません",
   "The Word export embeds the photo itself (v{1})": "Word書き出しに写真そのものを埋め込み（v{1}）",
@@ -1862,6 +1863,7 @@
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "アプリを開いているときにタイマーが鳴らす音 — メッセージの音とは別です。このデバイスの設定。",
   "The suite is not inside index.html (v{1})": "このテストスイートはindex.htmlには含まれていません (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "同期ログは初期状態でオフで、上限も二重に設けられています (v{1})",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "テストを始めると共有メニューが開きます。そこで「Save to My Kitchen Notes」を選んでください。",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "テストスイートをダウンロードできませんでした。{1} self-tests.jsはアプリの隣に置かれています。それ以外の機能はこれがなくても動作します。",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "テスター招待状（英語またはヘブライ語、このリンク付き）。アプリ専用のメールで一人ずつ送信（バックアップとしてGmailも使用）、またはWhatsAppやメールアプリで送信（オーナーのみ可）。",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "テスター招待(英語かヘブライ語、このコピーのリンク入り)を、あなたのGmailから一人ずつメールで、またはWhatsAppやメールアプリで送信します(アプリのオーナーのみ)。",

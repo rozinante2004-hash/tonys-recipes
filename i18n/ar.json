@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796602525948,
- "count": 3262,
+ "count": 3264,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -1512,6 +1512,7 @@
   "The Save recipe button is installed ({1})": "زر حفظ الوصفة مثبّت ({1})",
   "The Save recipe button is not installed": "زر حفظ الوصفة غير مثبّت",
   "The Save recipe button needs an update: {1} → {2}": "زر حفظ الوصفة يحتاج إلى تحديث: {1} ← {2}",
+  "The Share menu did not open — please try again.": "لم تُفتح قائمة المشاركة — حاول مرة أخرى.",
   "The Share menu works": "قائمة المشاركة تعمل",
   "The Share menu: not tested yet": "قائمة المشاركة: لم تُختبر بعد",
   "The Work Planner and the measurement converter": "مخطط العمل ومحوّل القياسات",
@@ -1613,6 +1614,7 @@
   "The server test did not run: {1}": "لم يُشغَّل اختبار الخادم: {1}",
   "The shared translations did not accept them from this device.": "لم تقبل الترجمات المشتركة هذه التغييرات من هذا الجهاز.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "الصوت الذي يرنّ به المؤقّت والتطبيق مفتوح — منفصل عن صوت الرسائل. على هذا الجهاز.",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "يفتح الاختبار قائمة المشاركة: اختر فيها «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "تعذّر تنزيل مجموعة الاختبارات. {1} يوجد الملف في self-tests.js بجانب التطبيق. كل شيء آخر يعمل بدونه.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "دعوة المُختبِر، بالإنجليزية أو العبرية، مع رابط هذه النسخة — تُرسَل عبر البريد الإلكتروني الخاص بالتطبيق، واحدة لكل شخص (وGmail كبديل احتياطي)، أو عبر WhatsApp أو تطبيق البريد (لمالك التطبيق فقط).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "دعوة المختبرين، بالإنجليزية أو العبرية، مع رابط هذه النسخة — تُرسل عبر Gmail الخاص بك، بريد إلكتروني لكل شخص، أو عبر WhatsApp أو تطبيق البريد (لمالك التطبيق فقط).",

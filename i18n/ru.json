@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1796602525948,
- "count": 3560,
+ "count": 3562,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -1736,6 +1736,7 @@
   "The Save recipe button is installed ({1})": "Кнопка «Сохранить рецепт» установлена ({1})",
   "The Save recipe button is not installed": "Кнопка «Сохранить рецепт» не установлена",
   "The Save recipe button needs an update: {1} → {2}": "Кнопку «Сохранить рецепт» нужно обновить: {1} → {2}",
+  "The Share menu did not open — please try again.": "Меню «Поделиться» не открылось — попробуйте ещё раз.",
   "The Share menu works": "Меню «Поделиться» работает",
   "The Share menu: not tested yet": "Меню «Поделиться»: ещё не проверено",
   "The Word export embeds the photo itself (v{1})": "Экспорт в Word включает саму фотографию (v{1})",
@@ -1860,6 +1861,7 @@
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Звук, которым звенит таймер, пока приложение открыто, — отдельно от звука сообщений. На этом устройстве.",
   "The suite is not inside index.html (v{1})": "Набор тестов не встроен в index.html (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "Журнал синхронизации по умолчанию выключен и дважды ограничен (v{1})",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "Проверка открывает меню «Поделиться»: выберите в нём «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Не удалось загрузить набор тестов. {1} Он находится в self-tests.js рядом с приложением. Всё остальное работает и без него.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "Приглашение тестировщику на английском или иврите со ссылкой на эту копию — отправляется собственной почтой приложения, каждому отдельно (Gmail как резервный вариант), либо через WhatsApp или почтовое приложение (только для владельца приложения).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "Приглашение тестировщику на английском или иврите со ссылкой на эту копию — отправляется через ваш Gmail, по одному письму каждому, либо через WhatsApp или почтовое приложение (только для владельца приложения).",

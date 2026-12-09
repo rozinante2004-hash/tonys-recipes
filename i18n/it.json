@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1796602525948,
- "count": 3167,
+ "count": 3169,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -1468,6 +1468,7 @@
   "The Save recipe button is installed ({1})": "Il pulsante Salva ricetta è installato ({1})",
   "The Save recipe button is not installed": "Il pulsante Salva ricetta non è installato",
   "The Save recipe button needs an update: {1} → {2}": "Il pulsante Salva ricetta va aggiornato: {1} → {2}",
+  "The Share menu did not open — please try again.": "Il menu Condividi non si è aperto: riprova.",
   "The Share menu works": "Il menu Condividi funziona",
   "The Share menu: not tested yet": "Il menu Condividi: non ancora provato",
   "The Work Planner and the measurement converter": "Il Pianificatore di lavoro e il convertitore di misure",
@@ -1565,6 +1566,7 @@
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "Il pacchetto di self-test è un download separato di circa 590 KB, tenuto fuori dall'app per non far portare a ogni dispositivo uno strumento da sviluppatore. Scaricarlo e tenerlo disponibile su questo dispositivo?",
   "The shared translations did not accept them from this device.": "Le traduzioni condivise non le hanno accettate da questo dispositivo.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Il suono con cui squilla un timer mentre l’app è aperta — separato da quello dei messaggi. Su questo dispositivo.",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "La prova apre il menu Condividi: scegli lì «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Impossibile scaricare il pacchetto di test. {1} Si trova in self-tests.js accanto all'app. Tutto il resto funziona anche senza.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "L'invito per i tester, in inglese o in ebraico, con il link di questa copia — inviato tramite l'e-mail dell'app, uno per persona (Gmail come riserva), oppure tramite WhatsApp o l'app Mail (solo per il proprietario dell'app).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "L'invito per i tester, in inglese o ebraico, con il link di questa copia — inviato tramite il tuo Gmail, una e-mail per ogni persona, oppure tramite WhatsApp o l'app Mail (solo il proprietario dell'app).",

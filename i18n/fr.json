@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1796602525948,
- "count": 3260,
+ "count": 3262,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -1512,6 +1512,7 @@
   "The Save recipe button is installed ({1})": "Le bouton Enregistrer la recette est installé ({1})",
   "The Save recipe button is not installed": "Le bouton Enregistrer la recette n’est pas installé",
   "The Save recipe button needs an update: {1} → {2}": "Le bouton Enregistrer la recette doit être mis à jour : {1} → {2}",
+  "The Share menu did not open — please try again.": "Le menu Partager ne s’est pas ouvert — réessaie.",
   "The Share menu works": "Le menu Partager fonctionne",
   "The Share menu: not tested yet": "Le menu Partager : pas encore testé",
   "The Work Planner and the measurement converter": "Le Planificateur de travail et le convertisseur de mesures",
@@ -1613,6 +1614,7 @@
   "The server test did not run: {1}": "Le test du serveur n'a pas pu s'exécuter : {1}",
   "The shared translations did not accept them from this device.": "Les traductions partagées ne les ont pas acceptées depuis cet appareil.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Le son d'un minuteur qui sonne pendant que l'app est ouverte — distinct de celui des messages. Sur cet appareil.",
+  "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "Le test ouvre le menu Partager : choisis-y « Save to My Kitchen Notes ».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Impossible de télécharger la suite de tests. {1} Elle se trouve dans self-tests.js, à côté de l'app. Tout le reste fonctionne sans elle.",
   "The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only).": "L'invitation testeur, en anglais ou en hébreu, avec le lien de cette copie — envoyée par l'e-mail de l'application elle-même, une à chaque personne (Gmail en secours), ou via WhatsApp ou l'application mail (réservé au propriétaire de l'application).",
   "The tester invitation, in English or Hebrew, with this copy's link — sent through your Gmail, one e-mail to each person, or by WhatsApp or the mail app (the app's owner only).": "L'invitation testeur, en anglais ou en hébreu, avec le lien de cette copie — envoyée depuis votre Gmail, un e-mail par personne, ou par WhatsApp ou l'app Mail (propriétaire de l'app uniquement).",

@@ -3512,7 +3512,16 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the update's version from `_deviceCheckEnvLast`); ▶ Test it writes `mkn_share_test_pending` ({kind, at}),
   `shareTestPassed` clears it, and `shareTestFollowUp(env)` after each run logs "The Share button’s test came back: it
   works" (seen: iPhone `shortcutAt`, Android `tested` ≥ the note's time) or, after `SHARE_TEST_GRACE_MS` (20 s), "The
-  Share button’s test did not come back" — once, the note then cleared.
+  Share button’s test did not come back" — once, the note then cleared. **The iPhone's test (v40.56):** a page opened
+  from the Home Screen app stays INSIDE it (no Safari bar: no Share button, no way back), so on an iPhone
+  `deviceCheckTest('ios')` calls `navigator.share({ url: shareTestUrl('ios') })` straight from the tap (no title, no
+  text) — resolved: logs "The Share menu closed after a choice — the test is under way"; AbortError: the note cleared,
+  "… was closed without a choice — no test"; any other error: the note cleared, "The Share menu did not open for the
+  test" and the toast "⚠️ The Share menu did not open — please try again."; no `navigator.share`: the page, as Android.
+  The iPhone's share line adds "The test opens the Share menu: choose “Save to My Kitchen Notes” there." The page has
+  `#share` (shown only with `navigator.share`; shares `location.href`; the step becomes "Tap Share below, then choose
+  “{1}”" with the name in non-breaking spaces) and `#back` (href "./"; with `window.opener`: `window.close()`, then
+  the app after 300 ms), worded in all twelve (`below`, `share`, `back`); RTL turns its arrow to →.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the
