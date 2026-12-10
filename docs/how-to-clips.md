@@ -17,7 +17,9 @@ rules) and `docs/instructional-clip.md` (the witch clip) before touching these.
 - **Square, 1080 × 1080**, like the other two: the in-app player is square, and it plays well when sent in a chat. The
   phone (a plain one, no maker's logo) stands in the middle at its real proportions; the caption runs under it.
 - **The first frame is the logo** (~1 s, the frame WhatsApp shows before the clip plays), then a title card with the
-  method's name as the app shows it (~1.5 s). **The end:** the logo and "All your recipes. One place. For good.", and
+  method's name as the app shows it, **which Jon says** (Tony, 10 Dec 2026: "I think it would be good to also narrate the
+  subject of the clip at the beginning") — the logo alone 0.7 s, then the title card while he says it, then straight to
+  the phone. **The end:** the logo and "All your recipes. One place. For good.", and
   Jon says the tagline — "My Kitchen Notes. All your recipes, in one place, for good." No web address and no "By
   invitation only. For now" (Tony: "the beta version and the invitation only parts are not necessary. However, the
   tag line should be narrated").
@@ -26,8 +28,9 @@ rules) and `docs/instructional-clip.md` (the witch clip) before touching these.
   own screens and other apps (the share sheet, the camera, the gallery, a social post, a chat, a video player) are drawn
   plain: no other company's logo or screens. Never a web page's photo; recipe photos are Tony's own (the promo's ten).
 - **A caption for every sentence**; a soft tune under the voice (the first clip's, quieter) and a click on each tap.
-- **Length:** 30–39 seconds each (Jon's pace in the first clip: about 2.45 words a second; plus ~4.5 s of logo, title
-  and end card, the spoken tagline ~4.5 s, and short pauses). Tony: "I do not think any of them should exceed 30-40
+- **Length:** 30–40 seconds each (Jon's pace in the first clip: about 2.45 words a second; plus the logo, the spoken
+  title ~2–3.5 s, the end card with the spoken tagline ~4.5 s, and short pauses). Each line lasts until 0.2 s after its
+  last letter (the takes' trailing silence is cut anyway); 0.3 s before the next line, 0.25–0.35 s after. Tony: "I do not think any of them should exceed 30-40
   seconds".
 - **The first step of every clip that needs something set up (3, 4, 5) is ✅ Check this device** (v40.54, Tony: "Once
   we have this feature, it should be mentioned as the 1st step in all relevant clips"): ⚙️ → 📥 Saving recipes from
@@ -46,15 +49,16 @@ Recipe ▾ → 🔗 Import from URL → 📋 Paste → 🔍 Fetch & Import Recip
 three recipes, one unticked → ✓ Add to My Collection → the new card at the top → the saved recipe with its Source link →
 the end card. Every tap: a ring where the finger goes and the button zoomed beside the phone, cut from the same screen.
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb — 29.8 s of speech, 39.7 s in all; its
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb — with the spoken title ("Import from URL: a
+recipe from a website."), 39.4 s; its
 sources are kept beside it under `src/` (build1.js, shots1.js, engine1.js, scenes1.html, the CSS parts, narr.json,
 rects.json, rec.py, clean.py, frames.js, opening.js, render.js). Changed from the plan above: "the link it came from"
 moved to the last line, because the preview does not show the link — the saved recipe does, so that is where it is shown.
 The app's screens are taken at 390×844 at 2× from the real app (`shots1.js`); Tony's photos come from the promo sketch
 at 240 px. Tony, 10 Dec: "The clip looks very good".
 
-**Video (10 Dec 2026):** `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (1080×1080, 30 frames a second, H.264
-+ AAC, 39.7 s, 4.3 MB; the sound's peak −0.4 dB, mean −17 dB) with its still
+**Video (10 Dec 2026, made again the same evening with the spoken title):** `media/my-kitchen-notes-how-to-import-from-url-en.mp4`
+(1080×1080, 30 frames a second, H.264 + AAC, 39.4 s) with its still
 `media/my-kitchen-notes-how-to-import-from-url-en.jpg` (the title card, 540 px). Made by `render.js` (the sketch's
 sources, `src/render.js.txt`): every frame set by the clip's own clock (`__clip.seek`) and photographed, the sound
 rendered from the same clock (`__clip.soundtrack`), joined by ffmpeg; 1,191 frames in 50 s, no page errors. Not yet
@@ -69,8 +73,8 @@ Shown: a drawn video player → Share → Copy link → the import → "▶️ W
 → the preview ("▶️ Read from the video itself … Check the amounts") → Add → the recipe's ▶ Source link playing in the
 app's player.
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/7oaNJgx1rovje8PekkEeRC — 39.5 s; sources under `src/`. Jon:
-"Saw a recipe in a video? Copy the video's link." / clip 1's "In My Kitchen Notes, tap Add Recipe, then Import from URL."
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/7oaNJgx1rovje8PekkEeRC — 37.9 s; sources under `src/`. Jon: "A
+recipe video, from its link." (the title; the card's subtitle is now "From its link") / "Saw a recipe in a video? Copy the video's link." / clip 1's "In My Kitchen Notes, tap Add Recipe, then Import from URL."
 and "Paste the link, and tap Fetch and Import." (the same takes) / "If the recipe isn't written under the video, Google
 watches it for you. It takes a minute or two." / "Check the amounts, then tap Add to My Collection." / "The video stays
 with the recipe, and plays right inside the app." / the tagline. Changed from the plan: "and the seconds are counted"
@@ -87,7 +91,8 @@ it → the iPhone's Add Shortcut screen (drawn) → ▶ Test it → the Share me
 Share button works" → later, a drawn post → Share sheet (drawn) → Save to My Kitchen Notes → the app reading → the
 preview → Add.
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/PwrveiwzCMoNBZMZFmD6x8 — 40.1 s. Jon: "Check your iPhone first:
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/PwrveiwzCMoNBZMZFmD6x8 — 40.9 s. Jon: "Share from another app, on an
+iPhone." (the title) / "Check your iPhone first:
 Settings, Saving recipes from other apps, Check this device." / "The app checks itself, then asks for your test." / "Tap
 Test it, and in the Share menu, tap Save to My Kitchen Notes." / "Not there? Tap It's not in my Share menu." / "Then, on
 any recipe post, tap Share, and Save to My Kitchen Notes." / "The app reads it by itself. Check it, and tap Add to My
@@ -105,7 +110,8 @@ Shown: ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device 
 prompt (drawn) → ▶ Test it → "✅ Your Share button works" → a drawn post → Share sheet (drawn) → My Kitchen Notes → the
 preview → Add. (To be checked on a real Android before recording.)
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/FAhhNRwUPZsCCvb7bgtSxA — 39.0 s. Jon: "Check your phone first:
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/FAhhNRwUPZsCCvb7bgtSxA — 40.5 s. Jon: "Share from another app, on an
+Android phone." (the title) / "Check your phone first:
 Settings, Saving recipes from other apps, Check this device." / "If the app isn't installed yet, tap Install, and open it
 from its icon." / "Check again, then tap Test it." / "In the Share menu, choose My Kitchen Notes." / "Then, on any recipe
 post, tap Share, and choose My Kitchen Notes." / clip 3's "The app reads it by itself…" / the tagline. "🚫 It's not in
