@@ -163,8 +163,8 @@ where.
   with a turning ring for a second; each line says what it checks and what its result means; the test's line says to
   find the shortcut's name (this copy's: `iosShortcutName`, "(TEST)" on the test copy) and tap it, with "🚫 It's not in
   my Share menu"; Safari's extra tab closes itself once the result is on the account. **v40.54–v40.58 are on Test;
-  Tony said "Not just yet" (10 Dec) — wait for his yes.** **Owed before that release: v40.58's 24 new phrases in the
-  ten languages other than Hebrew** (I18N_EXTRA's v40.58 block; scratchpad i18n4058/he.py has the list). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  Tony, 10 Dec: "Looks great. Please move it on to prod" — v40.58's phrases then translated by hand in the other ten
+  languages (gaps 0) before the release.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

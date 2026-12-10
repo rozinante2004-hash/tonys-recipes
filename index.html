@@ -47420,10 +47420,10 @@ function shareTestCloseTab(from) {
     }, testing ? 10 : 700);
   };
   setTimeout(close, testing ? (+window._shareTestCloseMsForTest || 0) : SHARE_TEST_CLOSE_MS);
-  var p = askConfirm({ icon: '\u2705', title: 'Your Share button works', okLabel: 'Close this tab', okOnly: true, z: 10001,
-    message: from === 'home'
-      ? 'Your result is saved to your account. This extra Safari tab closes now \u2014 go back to My Kitchen Notes on your Home Screen.'
-      : 'Your result is saved to your account. This extra Safari tab closes now.' });
+  // (two plain sentences: the phrase harvest reads "cond ? 'A' : 'B'" as one phrase)
+  var said = 'Your result is saved to your account. This extra Safari tab closes now.';
+  if (from === 'home') said = 'Your result is saved to your account. This extra Safari tab closes now \u2014 go back to My Kitchen Notes on your Home Screen.';
+  var p = askConfirm({ icon: '\u2705', title: 'Your Share button works', okLabel: 'Close this tab', okOnly: true, z: 10001, message: said });
   Promise.resolve(p).then(close);
   return p;
 }
