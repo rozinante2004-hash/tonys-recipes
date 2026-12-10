@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1796917125909,
+ "updatedAt": 1796945543686,
  "count": 3595,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1176,6 +1176,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "Откройте рецепт. В красном баннере сверху есть кнопка «↻ Взять версию с другого устройства» — она подгружает именно этот рецепт, а ваша копия сохраняется в 🕘 Истории версий, так что её можно сравнить и восстановить.",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Откройте приложение в Chrome, затем выберите ⋮ → Установить приложение (или Добавить на главный экран). После этого оно появится в меню «Поделиться» на телефоне. Теперь на любом посте с рецептом или сайте нажмите «Поделиться» и выберите это приложение — рецепт попадёт сюда без копирования и вставки.",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "Откройте приложение-аутентификатор (или «Пароли» на iPhone) и введите 6-значный код для My Kitchen Notes.",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "Откройте {1} и удалите копию с более старым номером — страница не может сделать это за вас. Затем ↻ Проверить снова.",
   "Open ↗": "Открыть ↗",
   "Opened in Safari": "Открыто в Safari",
   "Opened in the browser": "Открыто в браузере",
@@ -2025,6 +2026,7 @@
   "Turn each into its own recipe": "Превратить каждый в отдельный рецепт",
   "Twelve dishes at most": "Не больше двенадцати блюд",
   "Twelve dishes at most.": "Не больше двенадцати блюд.",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "Установлены две копии кнопки «Сохранить рецепт»: {1} и {2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "Два устройства добавили разные рецепты в офлайн-режиме, и обоим достался один и тот же номер. Ничего не потерялось — номера изменили так, чтобы сохранились оба рецепта: {1} Если у рецепта не та фотография, откройте его и задайте фото заново: фотографии привязаны к номеру, так что у переехавшего рецепта может остаться чужая картинка.",
   "Two devices adding offline do not overwrite each other (v{1})": "Два устройства не перезаписывают друг друга при офлайн-добавлении (v{1})",
   "Type DELETE to delete your account": "Введите DELETE, чтобы удалить аккаунт",
@@ -2885,6 +2887,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ Обновлено существующих рецептов: {1}{2}",
   "✅ Updated “{1}”": "✅ Обновлено «{1}»",
   "✅ Updated “{1}” — its photo and history were kept": "✅ Обновлено «{1}» — фото и история сохранены",
+  "✅ Verify shortcuts & extensions": "✅ Проверить быстрые команды и расширения",
   "✅ You have joined the household": "✅ Ты присоединился к семье",
   "✅ You’re in — welcome to the kitchen!": "✅ Вы на кухне — добро пожаловать!",
   "✅ {1} can now join — the moment they sign in with that Google account.": "✅ {1} теперь может присоединиться — как только войдёт с этим аккаунтом Google.",
@@ -3594,9 +3597,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "✅ Verify shortcuts & extensions": "✅ Проверить быстрые команды и расширения",
-  "Two copies of the Save recipe button are installed: {1} and {2}": "Установлены две копии кнопки «Сохранить рецепт»: {1} и {2}",
-  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "Откройте {1} и удалите копию с более старым номером — страница не может сделать это за вас. Затем ↻ Проверить снова."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

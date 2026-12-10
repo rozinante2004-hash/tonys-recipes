@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1796917125909,
+ "updatedAt": 1796945543686,
  "count": 3600,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1177,6 +1177,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "レシピを開いてください。上部の赤いバナーに「↻ 相手の端末のバージョンを使う」があり、そのレシピだけを取得します — あなたの版は🕘バージョン履歴に残るので、比較や復元ができます。",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Chromeでこのアプリを開き、⋮ → アプリをインストール（またはホーム画面に追加）を選んでください。すると、スマホの共有メニューにこのアプリが表示されます。あとはレシピの投稿やサイトで共有をタップしてこのアプリを選ぶだけで、レシピがここに届きます。コピペは不要です。",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "認証アプリ（またはiPhoneの「パスワード」）を開き、My Kitchen Notesの6桁のコードを入力してください。",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "{1} を開き、番号の古いほうを削除してください。ページからは削除できません。その後 ↻ もう一度チェック。",
   "Open ↗": "開く ↗",
   "Opened in Safari": "Safari で開いています",
   "Opened in the browser": "ブラウザで開いています",
@@ -2028,6 +2029,7 @@
   "Turn each into its own recipe": "それぞれを個別のレシピに変換",
   "Twelve dishes at most": "最大12品まで",
   "Twelve dishes at most.": "最大12品までです。",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "レシピ保存ボタンが2つインストールされています：{1} と {2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "オフラインで2台の端末がそれぞれ違うレシピを追加し、同じ番号が割り振られてしまいました。データは失われていません。両方残るように番号を変更しました：{1} 写真が違うレシピのものになっている場合は、開いて写真を設定し直してください。写真は番号に紐づいているため、番号が変わった側が別のレシピの写真を持ったままになっていることがあります。",
   "Two devices adding offline do not overwrite each other (v{1})": "オフラインで2台の端末が追加しても上書きされません（v{1}）",
   "Type DELETE to delete your account": "「DELETE」と入力してアカウントを削除",
@@ -2890,6 +2892,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ 既存のレシピ{1}件を更新しました{2}",
   "✅ Updated “{1}”": "✅ 「{1}」を更新しました",
   "✅ Updated “{1}” — its photo and history were kept": "✅ 「{1}」を更新しました（写真と履歴はそのまま）",
+  "✅ Verify shortcuts & extensions": "✅ ショートカットと拡張機能を確認",
   "✅ You have joined the household": "✅ 世帯に参加しました",
   "✅ You’re in — welcome to the kitchen!": "✅ 参加完了 — ようこそキッチンへ！",
   "✅ {1} can now join — the moment they sign in with that Google account.": "✅ {1}はそのGoogleアカウントでサインインした瞬間に参加できるようになりました。",
@@ -3599,9 +3602,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "✅ Verify shortcuts & extensions": "✅ ショートカットと拡張機能を確認",
-  "Two copies of the Save recipe button are installed: {1} and {2}": "レシピ保存ボタンが2つインストールされています：{1} と {2}",
-  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "{1} を開き、番号の古いほうを削除してください。ページからは削除できません。その後 ↻ もう一度チェック。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }
