@@ -3511,8 +3511,12 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
 
 ## 9. AI features (all via `aiCall` → Worker → Claude)
 
-- **✅ Check this device (v40.54, Tony: an "Installation verification" button "based on the device it was pressed on").**
-  ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device (`#deviceCheckItem`, first in that group; `openDeviceCheck`,
+- **✅ Verify shortcuts & extensions (v40.54, Tony: an "Installation verification" button "based on the device it was
+  pressed on"; called "✅ Check this device" until v40.60 — Tony: "'Check this device' is meaningless, as it does not convey
+  what sort of checking it is. Better modify the item menu to something along the lines of 'Verify shortcuts &
+  extensions'" — the item, the window's title `#dcTitle`, Help's answer and the log all use the new name; Hebrew
+  "✅ אימות קיצורי דרך ותוספים"; the id `#deviceCheckItem`, `openDeviceCheck` and the rest keep their names).**
+  ⚙️ → 📥 Saving recipes from other apps → ✅ Verify shortcuts & extensions (`#deviceCheckItem`, first in that group; `openDeviceCheck`,
   a dynamic `#deviceCheckOverlay`). `deviceCheckEnv()` (a test gives `_deviceCheckEnvForTest`): `deviceKind()`, the
   sign-in and `emailVerified`, `version.json` against `APP_VERSION` (6 s), the service worker controlling the page,
   `pushState()` when the server has push, `appInstalled()`, the iPhone shortcut (`iosShortcutUrl`, `iosShortcutUsed`,
@@ -3528,8 +3532,9 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   `shareTestPassed(kind)` — kept (not during a Self Test unless `_shareTestForTest`), told to the account, the iPhone's
   shortcut noted as used, and `askConfirm({ title: 'Your Share button works', okOnly, z: 10001 })` (above the sign-in
   screen). The window checks again when the page becomes visible with it open. 60 phrases in I18N_EXTRA, by hand in
-  all 11 languages. Self Test `device_check`. **The log (v40.55):** each run logs "Checked this device" with every line's
-  `id:st`; `deviceCheckAct` logs every button as "Check this device: <what it is for>" (`deviceCheckActWords`, English,
+  all 11 languages. Self Test `device_check` (since v40.60 it also checks the item's and the title's name, in English or
+  the suite's language). **The log (v40.55; v40.60's words):** each run logs "Verified shortcuts & extensions" with every
+  line's `id:st`; `deviceCheckAct` logs every button as "Verify shortcuts & extensions: <what it is for>" (`deviceCheckActWords`, English,
   the update's version from `_deviceCheckEnvLast`); ▶ Test it writes `mkn_share_test_pending` ({kind, at}),
   `shareTestPassed` clears it, and `shareTestFollowUp(env)` after each run logs "The Share button’s test came back: it
   works" (seen: iPhone `shortcutAt`, Android `tested` ≥ the note's time) or, after `SHARE_TEST_GRACE_MS` (20 s), "The
@@ -3557,7 +3562,7 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   (set on visibilitychange → visible), kept in `mkn_share_test_lost` ({kind, at}; cleared on back/pass) →
   `env.lostAt` → the iPhone's ❓ line adds "The last test did not reach your account. If Safari showed “Your Share
   button works”, sign in there with the same account — recipes you share open in Safari."; while 'waiting' the open
-  window re-runs every `SHARE_TEST_RECHECK_MS` (4000) quietly (logs "Checked this device" only when lines change).
+  window re-runs every `SHARE_TEST_RECHECK_MS` (4000) quietly (logs "Verified shortcuts & extensions" only when lines change).
   Buttons: 'home-ios' "📲 How to add it" (iPhone Safari's home line and push 'install') → askConfirm "Add the app to
   your Home Screen" with the Safari steps; 'reload' "↻ Reload the app" (offline warn) → `deviceCheckReload()`. The
   page: `#add` (iPhone, only `^https://www.icloud.com/shortcuts/[0-9a-f]{32}$` from `?add=`) and `#install`

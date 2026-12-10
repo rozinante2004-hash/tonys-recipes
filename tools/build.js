@@ -177,7 +177,7 @@ copyTree(repo, outDir);
 // shared back in): it must be in the copy, and its address must be the one the app looks for.
 {
   const f = path.join(outDir, 'share-test.html');
-  if (!fs.existsSync(f)) fail('share-test.html is missing: ▶ Test it in ✅ Check this device would lead nowhere');
+  if (!fs.existsSync(f)) fail('share-test.html is missing: ▶ Test it in ✅ Verify shortcuts & extensions would lead nowhere');
   const c = fs.readFileSync(f, 'utf8');
   if (c.indexOf('Save to My Kitchen Notes') === -1 || c.indexOf('My Kitchen Notes') === -1) fail('share-test.html does not name the Share menu’s entries');
 }

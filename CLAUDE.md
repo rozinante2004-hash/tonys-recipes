@@ -171,7 +171,9 @@ where.
   languages first; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). v40.59 — the photo
   issues in Tony's iPhone log of 10 Dec: "Read every photo from the cloud" now says why, the periodic check every photo
   is monthly (it was weekly), and a photo document with no recipe (96 for 95 recipes) is removed by the owner or an
-  admin on a full read (`photoLeftoversCheck`); on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  admin on a full read (`photoLeftoversCheck`); on Test. v40.60 — ✅ Check this device is renamed ✅ Verify shortcuts &
+  extensions (Tony: "'Check this device' is meaningless"), in the item, the window, Help and the log; Hebrew by hand, the
+  other ten languages still to translate by hand before the release; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -231,14 +233,14 @@ keep the owed list in "where things stand" until done (the release's Translate j
 - **The how-to clips (from 9 Dec 2026): `docs/how-to-clips.md`** — one short clip (26–34 s) for each way to add a
   recipe, to go under Help's answer about that way; Jon in English and Nimrod in Hebrew (Tony: "Same voice selection as
   in the 1st clip"); English first. Eleven agreed (9 Dec): square, narrated, the tagline spoken at the end; in Help, in
-  each window and a clips library; ✅ Check this device (v40.54) the first step of clips 3–5. Clip 1 (Import from
+  each window and a clips library; ✅ Verify shortcuts & extensions (v40.54; ✅ Check this device until v40.60) the first step of clips 3–5, and Jon says why (Tony, 10 Dec). Clip 1 (Import from
   URL), the pilot: the sketch is up (10 Dec, https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb, its sources under
   `src/`); Tony: "The clip looks very good"; the video is `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (+ `.jpg`),
   not yet linked from the app. Clips 2–4 sketched (10 Dec; links in the guide); every clip now says its subject over the title card (Tony,
   10 Dec), clip 1's video made again with it. Tony, 10 Dec: "Clips 1, 2 & 4 look great" — their videos are in `media/`
-  (`…-recipe-video-en`, `…-share-android-en`; clip 4's Android steps still to try on a real Android); clip 3 reworked on
-  his notes (why to check; what to do when the shortcut is missing; 46.7 s), waiting for his verdict; clip 12, ✅ Check
-  this device (once on each device), sketched (https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). The sketch pages'
+  (`…-recipe-video-en`, `…-share-android-en`, the latter made again with its why, 46.0 s; clip 4's Android steps still to
+  try on a real Android); clip 3 reworked on his notes (why to check; what to do when the shortcut is missing; 47.6 s),
+  waiting for his verdict; clip 12, ✅ Verify shortcuts & extensions (once on each device), sketched (https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). The sketch pages'
   player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 in
   batches, the clips in the app, then Hebrew.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
@@ -554,7 +556,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.59: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.60: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

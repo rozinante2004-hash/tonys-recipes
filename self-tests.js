@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57; the design — each line checked in turn, said in full, the ✅ first and the person’s test last, the extra Safari tab closing itself v40.58): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Verify shortcuts & extensions (v40.54, named so in v40.60; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57; the design — each line checked in turn, said in full, the ✅ first and the person’s test last, the extra Safari tab closing itself v40.58): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -9877,7 +9877,11 @@ window.SELF_TESTS = [
          || deviceCheckSummary(deviceCheckRows(E({ kind:'android', signedIn:false })))!=='3 things to look at.') throw new Error('the summary does not count what is to see to (optional lines left out)');
       // 2. The window, under ⚙️ → 📥 Saving recipes from other apps, first.
       var item=document.getElementById('deviceCheckItem');
-      if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Check this device is not the first item of \u{1F4E5} Saving recipes from other apps');
+      if(!item || !item.closest('.set-group[data-group="bringin"]') || item.parentNode.querySelector('.drop-item')!==item) throw new Error('✅ Verify shortcuts & extensions is not the first item of \u{1F4E5} Saving recipes from other apps');
+      // v40.60 — its name says what is checked (Tony: "'Check this device' is meaningless … 'Verify shortcuts & extensions'"),
+      // in the item and in the window's title (in English, or in the language the suite runs in)
+      var dcName=function(t){ t=String(t||'').trim(); return t==='✅ Verify shortcuts & extensions' || (typeof i18nPhrase==='function' && t===i18nPhrase('✅ Verify shortcuts & extensions')); };
+      if(!dcName(item.textContent)) throw new Error('the item reads “'+item.textContent.trim()+'”, not ✅ Verify shortcuts & extensions');
       var real={ open:window.open, run:window.runUrlImport, fh:window.openFreehandModal, ask:window.askConfirm, newest:window.newestAppThen, href:location.href, kept:null,
                  log:window.syncLog, offer:window.openDeviceOffer, ext:window.openExtensionOffer, inst:window.androidShareInstall, login:window.showLoginScreen,
                  resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null, toast:window.toast,
@@ -9901,7 +9905,8 @@ window.SELF_TESTS = [
         if(!ov || !ov.classList.contains('open')) throw new Error('the window did not open');
         if(ov.querySelectorAll('.dc-row').length!==shown.length || shown.length!==5) throw new Error('the window shows '+ov.querySelectorAll('.dc-row').length+' lines for '+shown.length);
         if(ov.querySelector('#dcSummary').textContent!=='2 things to look at.') throw new Error('the summary reads: '+ov.querySelector('#dcSummary').textContent);
-        if(!logged(/^Checked this device$/)) throw new Error('the check itself is not in the log');
+        if(!logged(/^Verified shortcuts & extensions$/)) throw new Error('the check itself is not in the log');
+        if(!dcName(ov.querySelector('#dcTitle').textContent)) throw new Error('the window is called “'+ov.querySelector('#dcTitle').textContent+'”, not ✅ Verify shortcuts & extensions');
         // v40.58 — Tony: "Add a 1 second animation between each line, with a dedicated animation conveying active checking
         // of each item." Each line in turn: its heading, "Checking…" and a turning ring; then its result; then the next.
         if(DEVICE_CHECK_STEP_MS!==1000) throw new Error('a line is checked for '+DEVICE_CHECK_STEP_MS+' ms, not a second');
@@ -9921,7 +9926,7 @@ window.SELF_TESTS = [
         ov.querySelector('[data-act="test-android"]').click();
         window.open=real.open;
         if(!/\/share-test\.html\?mkn-share-test=1&d=android&lang=[a-z]{2}$/.test(opened || '')) throw new Error('▶ Test it did not open the test page: '+opened);
-        if(!logged(/^Check this device: ▶ Test it — the Share button \(Android\)$/)) throw new Error('▶ Test it pressed is not in the log: '+logs.join(' | '));
+        if(!logged(/^Verify shortcuts & extensions: ▶ Test it — the Share button \(Android\)$/)) throw new Error('▶ Test it pressed is not in the log: '+logs.join(' | '));
         if(!shareTestPendingRead()) throw new Error('▶ Test it left no note to follow up');
         // A check while the test is still under way says nothing of it yet…
         await deviceCheckAct('again');
@@ -10011,8 +10016,8 @@ window.SELF_TESTS = [
         await deviceCheckAct('again');
         ['missing-ios','confirm','update','push'].forEach(function(a){ ov.querySelector('[data-act="'+a+'"]').click(); });
         await pause(30);
-        [[/^Check this device: 🚫 It’s not in my Share menu — the iPhone shortcut$/, 'offer-ios'], [/^Check this device: 📨 Send it again — the confirmation e-mail$/, 'resend'],
-         [/^Check this device: ⬆️ Update now — to v40\.99$/, 'update'], [/^Check this device: 🔔 Turn on — chat notifications$/, 'push']].forEach(function(w){
+        [[/^Verify shortcuts & extensions: 🚫 It’s not in my Share menu — the iPhone shortcut$/, 'offer-ios'], [/^Verify shortcuts & extensions: 📨 Send it again — the confirmation e-mail$/, 'resend'],
+         [/^Verify shortcuts & extensions: ⬆️ Update now — to v40\.99$/, 'update'], [/^Verify shortcuts & extensions: 🔔 Turn on — chat notifications$/, 'push']].forEach(function(w){
           if(!logged(w[0]) || did.indexOf(w[1])<0) throw new Error('a button was not logged or not done: '+w[1]+' — '+logs.slice(-6).join(' | '));
         });
         // v40.57 — "anything that is missing should be installable from this page": the Home Screen (also for chat
@@ -10025,18 +10030,18 @@ window.SELF_TESTS = [
         ov.querySelector('[data-row="home"] [data-act="home-ios"]').click(); ov.querySelector('[data-act="reload"]').click();
         window.askConfirm=real.ask; window.deviceCheckReload=real.reload;
         if(!asked || asked.title!=='Add the app to your Home Screen' || !/Add to Home Screen/.test(asked.message) || did.indexOf('reload')<0) throw new Error('📲 How to add it / ↻ Reload the app do nothing: '+JSON.stringify(asked));
-        if(!logged(/^Check this device: 📲 How to add it — the app on the Home Screen$/) || !logged(/^Check this device: ↻ Reload the app — to work offline$/)) throw new Error('the new buttons are not logged');
+        if(!logged(/^Verify shortcuts & extensions: 📲 How to add it — the app on the Home Screen$/) || !logged(/^Verify shortcuts & extensions: ↻ Reload the app — to work offline$/)) throw new Error('the new buttons are not logged');
         window._deviceCheckEnvForTest=E({ kind:'computer', signedIn:false, ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } });
         await deviceCheckAct('again');
         ov.querySelector('[data-act="ext"]').click();
         ov.querySelector('[data-act="signin"]').click();
-        if(!logged(/^Check this device: ⬆️ Update — the Save recipe button/) || did.indexOf('ext')<0) throw new Error('the extension’s Update was not logged');
-        if(!logged(/^Check this device: Sign in$/) || did.indexOf('login')<0) throw new Error('Sign in was not logged');
+        if(!logged(/^Verify shortcuts & extensions: ⬆️ Update — the Save recipe button/) || did.indexOf('ext')<0) throw new Error('the extension’s Update was not logged');
+        if(!logged(/^Verify shortcuts & extensions: Sign in$/) || did.indexOf('login')<0) throw new Error('Sign in was not logged');
         await openDeviceCheck(); ov=document.getElementById('deviceCheckOverlay');   // Sign in closed it
         window._deviceCheckEnvForTest=E({ kind:'android' });
         await deviceCheckAct('again');
         ov.querySelector('[data-act="install"]').click();
-        if(!logged(/^Check this device: 📲 Install — the app/)) throw new Error('📲 Install was not logged');
+        if(!logged(/^Verify shortcuts & extensions: 📲 Install — the app/)) throw new Error('📲 Install was not logged');
         window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() });
         await deviceCheckAct('again');
         closeM('deviceCheckOverlay');
