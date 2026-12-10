@@ -2996,6 +2996,27 @@ recipe and put a new photo on another without changing it): 18 reads / 123 KB, b
 photo replaced by another of the same length, the recipe unchanged, was never written to IndexedDB — the next opening
 showed the old one (found by the same measurement). Self Tests `full_read_keeps_held_photos`,
 `stored_photo_replaced_same_length`.
+**Why every photo was read, monthly, and the photos left without a recipe (v40.59).** Tony, 10 Dec 2026, on his
+iPhone's report ("Please address the issues with the photo in the log"): two days of "Kept 89 photo(s) already on this
+device, read 1", then the first opening of v40.58 said "Read every photo from the cloud {docs:96}" — no reason given,
+and 96 photo documents for 95 recipes. Now `heldPhotosPlan(list, held, basesBefore, db, why)` tells `why.why`:
+'first' (no mark), 'clock' (the mark is from the future), 'month' (+ `why.days`), 'many' (+ `why.n`), 'asked' (the
+question refused); `attachCloudPhotos` adds 'error' when the plan throws, and logs "Read every photo from the cloud —
+<photoFullReadWhy(why)>" with `{docs, why, noRecipe}` (the first layout: no reason, the bare line). The periodic check
+`PHOTO_FULL_EVERY_MS` is 30 days (a week until v40.59): since v40.39 every photo written carries the server's time, and
+an app opened from before then updates itself within seconds, so it is only the last safety net. The "recipe document
+changed → read its photo by itself" rule stays (an old app's photo change). **Photos left without a recipe:** a full read
+lists in `out.leftovers` the photo documents (ordinary or 🔒, `{id, secret}`) whose id is not in the list read. The
+sweeps (`syncCloudPhotos`' gone ids, `sweepOrphanPhotos`) only know the photos this device itself recorded
+(`_cloudPhotoIds`), so one whose recipe was deleted elsewhere was read on every full read and never removed.
+`photoLeftoversCheck(left, db)` (at most `PHOTO_LEFTOVER_MAX` 10) reads `recipes/<id>` and `secretRecipes/<id>`: only
+when neither exists is the photo a leftover (a refused or failed read is not proof — left alone; a leftover test
+recipe's photo, whose recipe document is still there, is not one). The owner or an admin (`hhMayDelete`) deletes it
+where it is (`photos` or `secretPhotos`) and logs "Removed N photo(s) left in the cloud without their recipe"; anyone
+else logs "N photo(s) are in the cloud without their recipe — only the household's owner or an admin can remove them".
+The full read starts it after `setPhotoSyncMark`, not awaited (`window._photoLeftoversRun`), and not while a Self Test
+runs (`_selfTestRunning`: its made-up clouds would be looked at after the real one was put back). Help's "WHAT OPENING
+THE APP READS" says so. Self Test `full_read_keeps_held_photos` (10 knock-outs, each caught).
 `loadFromFirestore`/`applyRemoteUpdate` re‑attach photos via `attachCloudPhotos` (fetch
 `shared/photo_<id>` for `_ph` recipes — reads also accept the pre‑5.8 spelling `hp`, writes never
 emit it; legacy inline photos are kept and migrated on next save).

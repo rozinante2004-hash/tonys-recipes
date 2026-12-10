@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.58 -->
+<!-- Tony's Recipes Collection v40.59 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.58';
+var APP_VERSION = 'v40.59';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16438,7 +16438,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.58</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.59</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16526,7 +16526,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.58</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.59</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -33447,12 +33447,23 @@ window.readCloudPhotoDocs = readCloudPhotoDocs;
 //    held here whose digest is the one this device last wrote or read (`_cloudPhotoSums`, v40.38) and whose recipe
 //    document did not change. Any other is read by itself; more than PHOTO_ONE_BY_ONE_MAX of those, and every photo is
 //    read, as before.
-//  • Every photo is read again once a week (PHOTO_FULL_EVERY_MS), and whenever the mark is missing, refused or old: what
+//  • Every photo is read again once a month (PHOTO_FULL_EVERY_MS; a week until v40.59), and whenever the mark is missing, refused or old: what
 //    an app from before v40.39 wrote over a photo without changing its recipe (a photo rescue) is caught there.
 //  • The mark ({ at: the newest syncedAt seen, fullAt: when every photo was last read }) is recorded only after the
 //    photos' digests are (saveCloudBase): a read cut short asks again, and a photo held here that is not the one the
 //    digest names is read again.
-var PHOTO_SYNC_KEY = 'mkn_cloud_sync_photos_', PHOTO_FULL_EVERY_MS = 7 * 24 * 3600e3, PHOTO_ONE_BY_ONE_MAX = 20;
+// v40.59 — Tony, 10 Dec 2026, on his iPhone's report ("Please address the issues with the photo in the log"): after two
+// days of "Kept 89 photo(s) already on this device, read 1", the first opening of v40.58 said "Read every photo from the
+// cloud {docs:96}" — every photo downloaded again, with nothing saying why, and 96 photo documents for 95 recipes.
+//  • The line now says why every photo was read (photoFullReadWhy): the first time on this device, the periodic check
+//    and how long since the last, the clock, too many to read by themselves, or the question refused.
+//  • The periodic check is once a month, not once a week: since v40.39 (3 Dec) every photo written carries the server's
+//    time, and an app opened from before then updates itself within seconds — the check is only the last safety net.
+//  • A photo document with no recipe (none in the household's recipes, nor 🔒 secret ones) was read on every full read
+//    and never removed: the sweeps know only the photos this device itself recorded. A full read now finds them
+//    (photoLeftoversCheck: each confirmed absent by reading where its recipe would be) and removes them when this
+//    account may delete (the owner or an admin); otherwise it says so.
+var PHOTO_SYNC_KEY = 'mkn_cloud_sync_photos_', PHOTO_FULL_EVERY_MS = 30 * 24 * 3600e3, PHOTO_ONE_BY_ONE_MAX = 20, PHOTO_LEFTOVER_MAX = 10;
 function photoSyncMark() {
   try { var m = JSON.parse(localStorage.getItem(PHOTO_SYNC_KEY + (_cloudHid || '')) || 'null'); return m && typeof m === 'object' ? m : {}; }
   catch(e) { return {}; }
@@ -33494,10 +33505,14 @@ async function readChangedPhotoDocs(sinceMs, db) {
 }
 // Which photos a full read can keep from this device: { keep: id -> photo, changed: photoDocId -> doc, mark }, or null
 // to read every photo. `held`: id -> { photo } as held before the read; `basesBefore`: the recipes' versions held then.
-async function heldPhotosPlan(list, held, basesBefore, db) {
+// v40.59 — `why` (optional) is told why every photo must be read: { why: 'first' | 'clock' | 'month' | 'many' | 'asked' }.
+async function heldPhotosPlan(list, held, basesBefore, db, why) {
+  why = why || {};
   if (_cloudLayout !== 'households' || !_cloudHid || !held) return null;
   var mark = photoSyncMark(), now = Date.now();
-  if (!mark.fullAt || now - mark.fullAt > PHOTO_FULL_EVERY_MS || mark.fullAt > now + 60e3) return null;
+  if (!mark.fullAt) { why.why = 'first'; return null; }
+  if (mark.fullAt > now + 60e3) { why.why = 'clock'; return null; }
+  if (now - mark.fullAt > PHOTO_FULL_EVERY_MS) { why.why = 'month'; why.days = Math.round((now - mark.fullAt) / 864e5); return null; }
   var keep = {}, need = 0, b = basesBefore || {};
   list.forEach(function(r) {
     if (!r || r.photo || !(r._ph || r.hp)) return;
@@ -33505,11 +33520,53 @@ async function heldPhotosPlan(list, held, basesBefore, db) {
     if (h && h.photo && sum && sum === photoSum(h.photo) && b[r.id] !== undefined && b[r.id] === _cloudRecipeBase[r.id]) keep[r.id] = h.photo;
     else need++;
   });
-  if (need > PHOTO_ONE_BY_ONE_MAX) return null;
+  if (need > PHOTO_ONE_BY_ONE_MAX) { why.why = 'many'; why.n = need; return null; }
   var changed = await readChangedPhotoDocs(mark.at || 0, db);
-  if (!changed) return null;
+  if (!changed) { why.why = 'asked'; return null; }
   return { keep: keep, changed: changed.byId, mark: { at: changed.newest, fullAt: mark.fullAt } };
 }
+// v40.59 — why every photo was read, in the log's words ('' when there is no reason to give: the first layout)
+function photoFullReadWhy(w) {
+  w = w || {};
+  if (w.why === 'first') return 'the first time on this device';
+  if (w.why === 'month') return 'the monthly check: every photo was last read ' + w.days + ' days ago';
+  if (w.why === 'clock') return 'this device\u2019s clock has changed since every photo was last read';
+  if (w.why === 'many') return w.n + ' photos to read by themselves, more than ' + PHOTO_ONE_BY_ONE_MAX;
+  if (w.why === 'asked') return 'which photos changed could not be asked';
+  if (w.why === 'error') return 'the plan for reading only what changed failed';
+  return '';
+}
+// v40.59 — photo documents a full read found with no recipe in the list: each confirmed absent (neither in the household's
+// recipes nor its 🔒 secret ones), then removed when this account may delete, or reported. A refused or failed read is
+// not proof of absence: that one is left alone.
+async function photoLeftoversCheck(left, db) {
+  db = db || _fbDb;
+  left = (left || []).slice(0, PHOTO_LEFTOVER_MAX);
+  if (!left.length || _cloudLayout !== 'households' || !_cloudHid || !db) return { removed: 0, kept: 0 };
+  var hb = 'households/' + _cloudHid + '/', removed = [], kept = [];
+  for (var i = 0; i < left.length; i++) {
+    var id = String(left[i].id), gone = false;
+    try {
+      var a = await db.collection(hb + 'recipes').doc(id).get(), b = await db.collection(hb + 'secretRecipes').doc(id).get();
+      countCloudRead(2);
+      gone = !a.exists && !b.exists;
+    } catch (e) { dlog('[photos] whether #' + id + '\u2019s recipe exists could not be read:', e && e.message); gone = false; }
+    if (!gone) continue;
+    if (!hhMayDelete()) { kept.push(id); continue; }
+    try {
+      await db.collection(hb + (left[i].secret ? 'secretPhotos' : 'photos')).doc(id).delete();
+      forgetPhotoInCloud(id);
+      removed.push(id);
+    } catch (e) {
+      kept.push(id);
+      syncLog('photo', 'A photo left in the cloud without its recipe could not be removed', { id: id, why: String(e && (e.code || e.message) || e).slice(0, 80) });
+    }
+  }
+  if (removed.length) syncLog('photo', 'Removed ' + removed.length + ' photo(s) left in the cloud without their recipe', { ids: removed.join(', ') });
+  if (kept.length && !hhMayDelete()) syncLog('photo', kept.length + ' photo(s) are in the cloud without their recipe \u2014 only the household\u2019s owner or an admin can remove them', { ids: kept.join(', ') });
+  return { removed: removed.length, kept: kept.length };
+}
+window.photoLeftoversCheck = photoLeftoversCheck; window.photoFullReadWhy = photoFullReadWhy;
 // After every photo was read: the newest syncedAt among them, and now.
 function photosAllReadMark(bulk) {
   var newest = 0;
@@ -33524,10 +33581,13 @@ window.readChangedPhotoDocs = readChangedPhotoDocs; window.photoDocData = photoD
 async function attachCloudPhotos(list, out, opts) {
   // v38.65 — `one`: a few changed recipes; each photo by itself, not every photo of the kitchen at once
   // v40.39 — `held` (a full read): keep the photos this device already holds, read only the ones written since
-  var plan = null, bulk;
+  var plan = null, bulk, why = {};
   if (opts && opts.one) bulk = { byId: {}, complete: false };
   else {
-    if (opts && opts.held) { try { plan = await heldPhotosPlan(list, opts.held, opts.basesBefore); } catch(e) { plan = null; } }
+    if (opts && opts.held) {
+      try { plan = await heldPhotosPlan(list, opts.held, opts.basesBefore, null, why); }
+      catch(e) { plan = null; why = { why: 'error' }; dlog('[photos] the plan failed:', e && e.message); }
+    }
     bulk = plan ? { byId: {}, complete: false } : await readCloudPhotoDocs();
   }
   if (out) out.bulk = bulk;                // v38.56 — handed to repairMissingPhotos by the same load
@@ -33586,7 +33646,18 @@ async function attachCloudPhotos(list, out, opts) {
       { changed: fromChanged, oneByOne: oneByOne });
   } else if (!(opts && opts.one) && bulk.complete) {
     if (out) out.mark = photosAllReadMark(bulk);
-    syncLog('load', 'Read every photo from the cloud', { docs: Object.keys(bulk.byId).length });
+    // v40.59 — why, and the photo documents with no recipe here (photoLeftoversCheck confirms and removes them)
+    var inList = {}, left = [];
+    list.forEach(function(r){ if (r) inList[String(r.id)] = true; });
+    Object.keys(bulk.byId).forEach(function(k){
+      var id = k.indexOf(PHOTO_DOC_LO) === 0 ? k.slice(PHOTO_DOC_LO.length) : k;   // the builder's prefix (cloud_photo_docid)
+      if (!inList[id]) left.push({ id: id, secret: !!(bulk.byId[k] || {})._secret });
+    });
+    if (out) out.leftovers = left;
+    var said = photoFullReadWhy(why), data = { docs: Object.keys(bulk.byId).length };
+    if (why.why) data.why = why.why;
+    if (left.length) data.noRecipe = left.length;
+    syncLog('load', 'Read every photo from the cloud' + (said ? ' \u2014 ' + said : ''), data);
   }
   return list;
 }
@@ -35230,6 +35301,13 @@ async function _loadFromFirestoreInner(user) {
         photoStampsFromSums();   // v40.38 — a recipe kept from this device (a merge) whose photo the cloud already holds
         saveCloudBase();   // v40.38 — the photos just read: which the cloud holds, for the next opening
         if (photoRead.mark) setPhotoSyncMark(photoRead.mark);   // v40.39 — only once their digests are kept
+        // v40.59 — photo documents with no recipe: confirmed and removed (or reported) without holding the opening up
+        // (not while a Self Test runs: its made-up clouds would be looked at after the test had put the real one back)
+        if (photoRead.leftovers && photoRead.leftovers.length && !_selfTestRunning) {
+          window._photoLeftoversRun = photoLeftoversCheck(photoRead.leftovers).catch(function(e){
+            syncLog('photo', 'Looking for photos left without their recipe failed', String(e && e.message || e).slice(0, 120));
+          });
+        }
         // Photo safety net (see _localPhoto comment above)
         var recoveredPhotos = 0;
         recipes.forEach(function(r) {
@@ -39822,7 +39900,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Sign in with Google to sync recipes across all your devices via Firebase",
   "- Green dot in header = synced; yellow = working, and the line beside it says what: ☁️ Checking for changes… when the app opens or after signing in (it is reading, not saving), Saving to cloud… while a change is being sent; red = error",
   "- WHAT A SAVE SENDS (v40.38; asked as 'what are we saving?', 'does it save all the recipes?', 'why is the save slow?'): only what changed — each recipe that changed (one small document each), the list of the kitchen's recipes (one small document), and only the photos that are new or changed since this device last sent them. Not all the recipes, and not all the photos. Until v40.38 the first save after opening the app sent every photo again, which made it slow — that is fixed",
-  "- WHAT OPENING THE APP READS: when nothing changed anywhere since this device last looked, one small document; when someone changed something, only the recipes that changed (and their photos); now and then (about once a day, when something changed) every recipe again, to be sure nothing was missed — and since v40.39 only the photos written since, plus the photo of any recipe that changed: the photos this device already holds are kept, not downloaded again (every photo is read again about once a week). Signing out removes this device's copy, so the first sign-in after it downloads all the recipes and photos — that one takes longer",
+  "- WHAT OPENING THE APP READS: when nothing changed anywhere since this device last looked, one small document; when someone changed something, only the recipes that changed (and their photos); now and then (about once a day, when something changed) every recipe again, to be sure nothing was missed — and since v40.39 only the photos written since, plus the photo of any recipe that changed: the photos this device already holds are kept, not downloaded again (every photo is read again about once a month since v40.59 — once a week before; the sync log says why every photo was read: the first time on this device, the monthly check, or too many to read one by one). A photo left in the cloud without its recipe (its recipe deleted, the photo not) is removed the next time the owner's or an admin's device reads every photo (v40.59); on anyone else's the log says it is there. Signing out removes this device's copy, so the first sign-in after it downloads all the recipes and photos — that one takes longer",
   "- If another device changes a recipe, a 🔄 banner appears at the top — tap to refresh",
   "- If opened offline: tap 'Continue offline', make changes, then sign in when back online",
   "- Offline changes are automatically merged with cloud data on sign-in",

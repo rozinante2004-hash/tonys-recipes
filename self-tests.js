@@ -12366,12 +12366,13 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'full_read_keeps_held_photos', group:'Sync', name:'☁️ The daily full read keeps the photos this device already holds — it asks only for the photos written since (the server’s time), reads by itself one whose recipe changed or whose copy here is not the cloud’s, and reads every photo once a week, or when the question is refused or too many are unknown (v40.39)',
+  { id:'full_read_keeps_held_photos', group:'Sync', name:'☁️ The daily full read keeps the photos this device already holds — it asks only for the photos written since (the server’s time), reads by itself one whose recipe changed or whose copy here is not the cloud’s, and reads every photo once a month (a week until v40.59), or when the question is refused or too many are unknown — and the log says why; a photo document with no recipe is removed by the owner or an admin, reported to anyone else (v40.39, v40.59)',
     test: async()=>{
       // Tony, 2 Dec 2026, on his iPhone's report (all 86 recipes read a day and a half after the last time): "Please do both" —
       // the offer: "make the daily full read skip photos the phone already has". Until now it read every photo document.
       var cloudWas=_cloudSnapshotForTest();
-      var keep={ db:window._fbDb, layout:window._cloudLayout, hid:window._cloudHid, max:window.PHOTO_ONE_BY_ONE_MAX, secret:Object.assign({}, window._secretIds||{}) };
+      var keep={ db:window._fbDb, layout:window._cloudLayout, hid:window._cloudHid, max:window.PHOTO_ONE_BY_ONE_MAX, secret:Object.assign({}, window._secretIds||{}),
+                 hh:window._household, user:window._fbUser };
       var kOn=null, kLog=null; try{ kOn=localStorage.getItem('tonys_log_enabled'); kLog=localStorage.getItem('tonys_sync_log'); }catch(e){}
       var TS=firebase.firestore.Timestamp, store, calls, refuse=false;
       var docObj=function(id, data){ return { id:String(id), exists:!!data, data:function(){ return data; } }; };
@@ -12382,7 +12383,8 @@ window.SELF_TESTS = [
           calls.push('since '+c); if(refuse) throw new Error('refused');
           var lim=v && v.toMillis ? v.toMillis() : v;
           return snapOf(c, Object.keys(store[c]||{}).filter(function(id){ var x=store[c][id][f]; x=x && x.toMillis ? x.toMillis() : null; return op==='>' && typeof x==='number' && x>lim; })); } }; },
-        doc:function(id){ return { get:async function(){ calls.push('one '+c+'/'+id); return docObj(id, (store[c]||{})[id]); } }; } }; };
+        doc:function(id){ return { get:async function(){ calls.push('one '+c+'/'+id); if(refuse && /Recipes$|^recipes$/.test(c)) throw new Error('refused'); return docObj(id, (store[c]||{})[id]); },
+                                   delete:async function(){ calls.push('del '+c+'/'+id); delete (store[c]||{})[id]; } }; } }; };
       var F={ collection:function(path){ return colApi(path.split('/').pop()); } };
       var P=function(n){ return 'data:image/jpeg;base64,'+n+'UEhPVE8='; };
       var list=function(){ return [71,72,73,74].map(function(id){ return { id:id, name:'K'+id, _ph:1 }; }); };
@@ -12391,6 +12393,8 @@ window.SELF_TESTS = [
       var bases={ 71:5, 72:5, 73:5, 74:5 };
       var attach=async function(h){ var l=list(), out={}; calls=[]; await attachCloudPhotos(l, out, { held:h, basesBefore:bases }); return { l:l, out:out }; };
       var bulkRead=function(){ return calls.indexOf('all photos')!==-1; };
+      var lastFull=function(){ return readSyncLog().filter(function(e){ return e.k==='load' && e.m.indexOf('Read every photo from the cloud')===0; })[0]; };
+      var dOf=function(e){ try{ return JSON.parse((e && e.d) || '{}'); }catch(x){ return {}; } };
       try{
         setLogEnabled(true);
         window._cloudLayout='households'; window._cloudHid='hK'; window._fbDb=F; window._secretIds={};
@@ -12403,7 +12407,8 @@ window.SELF_TESTS = [
         if(!bulkRead()) throw new Error('with nothing known yet, not every photo was read: '+JSON.stringify(calls));
         if(photoOf(a.l,71)!==P(71) || photoOf(a.l,73)!==P(73)) throw new Error('the photos read were not attached');
         if(!a.out.mark || a.out.mark.at!==1100 || Math.abs(a.out.mark.fullAt-Date.now())>60e3) throw new Error('the mark after reading every photo: '+JSON.stringify(a.out.mark));
-        if(!readSyncLog().some(function(e){ return e.k==='load' && e.m==='Read every photo from the cloud'; })) throw new Error('the log does not say every photo was read');
+        if(!lastFull() || lastFull().m!=='Read every photo from the cloud \u2014 the first time on this device') throw new Error('the log does not say every photo was read, and why: '+JSON.stringify(lastFull()));
+        if(a.out.leftovers.length) throw new Error('photos with their recipes counted as left without one: '+JSON.stringify(a.out.leftovers));
         setPhotoSyncMark(a.out.mark);
         // 2. the next day. Another device put a new photo on 72 without changing its recipe (a photo rescue: the server's time
         //    says so); 73's recipe changed and its photo with it (an app from before v40.39: no server time); 74 is new, 🔒 secret.
@@ -12433,14 +12438,24 @@ window.SELF_TESTS = [
         window.PHOTO_ONE_BY_ONE_MAX=0;
         await attach(held({ 71:P(55) }));
         if(!bulkRead()) throw new Error('more photos to read one by one than allowed, and not every photo read');
+        if(!/^Read every photo from the cloud \u2014 \d+ photos to read by themselves, more than 0$/.test(lastFull().m) || dOf(lastFull()).why!=='many') throw new Error('the log does not say too many were unknown: '+JSON.stringify(lastFull()));
         window.PHOTO_ONE_BY_ONE_MAX=keep.max;
+        // v40.59 — a week is no longer the limit: eight days on, still only what changed; a month on, every photo, and the log says so
         setPhotoSyncMark({ at:2100, fullAt:Date.now()-8*24*3600e3 });
         await attach(held({ 71:P(71) }));
-        if(!bulkRead()) throw new Error('a week since every photo was read, and still only what changed');
+        if(bulkRead()) throw new Error('eight days since every photo was read, and every photo read again (the check is monthly since v40.59)');
+        setPhotoSyncMark({ at:2100, fullAt:Date.now()-31*24*3600e3 });
+        await attach(held({ 71:P(71) }));
+        if(!bulkRead()) throw new Error('a month since every photo was read, and still only what changed');
+        if(lastFull().m!=='Read every photo from the cloud \u2014 the monthly check: every photo was last read 31 days ago' || dOf(lastFull()).why!=='month') throw new Error('the monthly check is not said: '+JSON.stringify(lastFull()));
+        setPhotoSyncMark({ at:2100, fullAt:Date.now()+5*24*3600e3 });
+        await attach(held({ 71:P(71) }));
+        if(!bulkRead() || dOf(lastFull()).why!=='clock') throw new Error('a mark from the future (the clock moved) and not every photo read, or not said: '+JSON.stringify(lastFull()));
         setPhotoSyncMark(b.out.mark); refuse=true;
         var d=await attach(held({ 71:P(71), 72:P(92), 73:P(93), 74:P(74) }));
         refuse=false;
         if(!bulkRead() || photoOf(d.l,72)!==P(92)) throw new Error('the question refused, and not every photo read: '+JSON.stringify(calls));
+        if(lastFull().m!=='Read every photo from the cloud \u2014 which photos changed could not be asked') throw new Error('the refused question is not said: '+JSON.stringify(lastFull()));
         window._cloudLayout='shared'; calls=[];
         if(await heldPhotosPlan(list(), held({ 71:P(71) }), bases, F)!==null) throw new Error('the first layout kept photos');
         window._cloudLayout='households';
@@ -12457,9 +12472,43 @@ window.SELF_TESTS = [
         if(lf.indexOf('attachCloudPhotos(recipes, photoRead, { held: _localPhoto, basesBefore: basesBefore })')===-1) throw new Error('the full read does not hand over the photos held here');
         if(!/^mkn_(linked_|cloud_sync_)/.test(PHOTO_SYNC_KEY+'hK')) throw new Error('the photo mark would survive signing out (localCopyClear)');
         if(String(clearAllData).indexOf('forgetPhotoSyncMarks()')===-1) throw new Error('Reset this device keeps the photo mark');
-        if(!/WHAT OPENING THE APP READS[^"]*only the photos written since[^"]*already holds are kept[^"]*once a week/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say the daily read keeps the photos held here');
+        if(!/WHAT OPENING THE APP READS[^"]*only the photos written since[^"]*already holds are kept[^"]*once a month[^"]*says why[^"]*without its recipe[^"]*removed/.test(HELP_SYSTEM_PROMPT)) throw new Error('Help does not say the daily read keeps the photos held here, the monthly check, and the photos left without a recipe');
+        // 6. v40.59 — photo documents with no recipe (Tony's iPhone, 10 Dec: 96 photos for 95 recipes). 75: its recipe gone;
+        //    76: its recipe is in the cloud but not in this list (a leftover test recipe ignored on reading): not a leftover;
+        //    77: a 🔒 secret photo with no recipe.
+        store.photos['75']={ photo:P(75), updatedAt:5, syncedAt:TS.fromMillis(900) };
+        store.photos['76']={ photo:P(76), updatedAt:5, syncedAt:TS.fromMillis(900) };
+        store.secretPhotos['77']={ photo:P(77), updatedAt:5, syncedAt:TS.fromMillis(900) };
+        store.recipes={ '76':{ r:'{}', updatedAt:5 } }; store.secretRecipes={};
+        try{ localStorage.removeItem(PHOTO_SYNC_KEY+'hK'); }catch(e){}
+        var e6=await attach(held({}));
+        var lo=e6.out.leftovers.map(function(x){ return x.id+(x.secret?'s':''); }).sort().join(',');
+        if(lo!=='75,76,77s') throw new Error('the photos with no recipe in the list: '+lo);
+        if(dOf(lastFull()).noRecipe!==3) throw new Error('the log does not count the photos with no recipe here: '+JSON.stringify(lastFull()));
+        // an editor: nothing removed, the log says only the owner or an admin can
+        window._fbUser={ uid:'uK' }; window._household={ hid:'hK', role:'editor' }; calls=[];
+        var r1=await photoLeftoversCheck(e6.out.leftovers, F);
+        if(calls.some(function(c){ return c.indexOf('del ')===0; })) throw new Error('an editor removed a photo: '+JSON.stringify(calls));
+        if(r1.kept!==2 || !readSyncLog().some(function(e){ return e.k==='photo' && /^2 photo\(s\) are in the cloud without their recipe/.test(e.m) && dOf(e).ids==='75, 77'; }))
+          throw new Error('an editor is not told of the two photos with no recipe: '+JSON.stringify(r1));
+        // the owner: 75 and 77 removed, each where it is; 76 kept (its recipe exists)
+        window._household={ hid:'hK', role:'owner' }; calls=[];
+        var r2=await photoLeftoversCheck(e6.out.leftovers, F);
+        if(calls.indexOf('del photos/75')===-1 || calls.indexOf('del secretPhotos/77')===-1) throw new Error('the owner did not remove the photos with no recipe: '+JSON.stringify(calls));
+        if(calls.indexOf('del photos/76')!==-1 || !store.photos['76']) throw new Error('a photo whose recipe is in the cloud was removed');
+        if(r2.removed!==2 || !readSyncLog().some(function(e){ return e.k==='photo' && e.m==='Removed 2 photo(s) left in the cloud without their recipe'; })) throw new Error('the removal is not in the log: '+JSON.stringify(r2));
+        // a refused read of where the recipe would be is not proof of absence
+        store.photos['78']={ photo:P(78), updatedAt:5 }; refuse=true; calls=[];
+        var r3=await photoLeftoversCheck([{ id:'78', secret:false }], F);
+        refuse=false;
+        if(calls.indexOf('del photos/78')!==-1 || r3.removed) throw new Error('a photo was removed when its recipe could not be looked for');
+        // the full read starts it (not while a Self Test runs), without holding the opening up
+        var lf6=String(_loadFromFirestoreInner);
+        if(!/photoRead\.leftovers\.length && !_selfTestRunning\)[\s\S]{0,200}photoLeftoversCheck\(photoRead\.leftovers\)/.test(lf6)) throw new Error('the full read does not look for the photos with no recipe');
+        if(PHOTO_FULL_EVERY_MS!==30*24*3600e3) throw new Error('the periodic check is not monthly');
       } finally {
         window._fbDb=keep.db; window._cloudLayout=keep.layout; window._cloudHid=keep.hid; window.PHOTO_ONE_BY_ONE_MAX=keep.max; window._secretIds=keep.secret;
+        window._household=keep.hh; window._fbUser=keep.user;
         try{
           if(kLog===null) localStorage.removeItem('tonys_sync_log'); else localStorage.setItem('tonys_sync_log', kLog);
           if(kOn===null) localStorage.removeItem('tonys_log_enabled'); else localStorage.setItem('tonys_log_enabled', kOn);

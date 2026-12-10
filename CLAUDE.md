@@ -168,7 +168,10 @@ where.
   find the shortcut's name (this copy's: `iosShortcutName`, "(TEST)" on the test copy) and tap it, with "🚫 It's not in
   my Share menu"; Safari's extra tab closes itself once the result is on the account. v40.54–v40.58 released 10 Dec, 17:29, on
   5580220 (Tony: "Looks great. Please move it on to prod"; v40.58's phrases translated by hand in the other ten
-  languages first; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  languages first; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). v40.59 — the photo
+  issues in Tony's iPhone log of 10 Dec: "Read every photo from the cloud" now says why, the periodic check every photo
+  is monthly (it was weekly), and a photo document with no recipe (96 for 95 recipes) is removed by the owner or an
+  admin on a full read (`photoLeftoversCheck`); on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -544,7 +547,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.58: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.59: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N
