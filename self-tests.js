@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Check this device (v40.54; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57; the design — each line checked in turn, said in full, the ✅ first and the person’s test last, the extra Safari tab closing itself v40.58): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -9836,23 +9836,32 @@ window.SELF_TESTS = [
       var E=function(o){ return Object.assign({}, base, o); };
       var ids=function(rows){ return rows.map(function(r){ return r.id+':'+r.st; }).join(' '); };
       var acts=function(rows, id){ var r=rows.filter(function(x){ return x.id===id; })[0]; return r ? r.acts.map(function(a){ return a.a; }).join(',') : null; };
+      var line=function(rows, id){ return rows.filter(function(x){ return x.id===id; })[0] || {}; };
       var want=function(rows, w, what){ if(ids(rows)!==w) throw new Error(what+': '+ids(rows)+' (wanted '+w+')'); };
       // 1. The lines, device by device.
+      // v40.58 — Tony: "Place the connected and validated items first. The user test should come last." — and each line
+      // says what it checks (sub) and what its result means (detail): "Connected" is insufficient.
       var r=deviceCheckRows(E({ kind:'ios', standalone:true, shortcut:true, shortcutSeen:true, shortcutAt:Date.UTC(2026,11,9,12) }));
-      want(r, 'home:ok share:ok account:ok version:ok offline:ok', 'an iPhone with everything');
-      if(!/2026/.test(r[1].detail) || acts(r,'share')!=='test-ios') throw new Error('a working shortcut does not say when, or offers no test again: '+JSON.stringify(r[1]));
+      want(r, 'home:ok account:ok version:ok offline:ok share:ok', 'an iPhone with everything');
+      if(!/2026/.test(line(r,'share').detail) || acts(r,'share')!=='test-ios,missing-ios') throw new Error('a working shortcut does not say when, or offers no test again / no “not in my Share menu”: '+JSON.stringify(line(r,'share')));
+      r.forEach(function(x){ if(!x.sub || !x.detail) throw new Error('a line does not say what it checks, or what its result means: '+JSON.stringify(x)); });
+      if(!line(r,'share').manual || line(r,'account').manual) throw new Error('the person’s own test is not marked apart from what the app checks');
       r=deviceCheckRows(E({ kind:'ios', shortcut:true }));
-      want(r, 'home:opt share:unknown account:ok version:ok offline:ok', 'an iPhone in Safari, its shortcut never seen');
-      if(acts(r,'share')!=='add-ios,test-ios') throw new Error('an unseen shortcut does not offer ➕ Add it and ▶ Test it: '+acts(r,'share'));
+      want(r, 'account:ok version:ok offline:ok home:opt share:unknown', 'an iPhone in Safari, its shortcut never seen');
+      if(acts(r,'share')!=='test-ios,missing-ios') throw new Error('an unseen shortcut does not offer ▶ Test it and 🚫 It’s not in my Share menu: '+acts(r,'share'));
+      // Tony: "it should explicitly say the the user should look for the shortcuts name … and click it" — this copy's name
+      if(line(r,'share').detail.indexOf('\u201c'+iosShortcutName()+'\u201d and tap it')<0 || !/scroll down/.test(line(r,'share').detail))
+        throw new Error('the test’s line does not say to find the shortcut’s name in the Share menu and tap it: '+line(r,'share').detail);
       if(/share:/.test(ids(deviceCheckRows(E({ kind:'ios', shortcut:false }))))) throw new Error('a copy with no shortcut still asks about it');
       r=deviceCheckRows(E({ kind:'android' }));
-      want(r, 'install:warn share:unknown account:ok version:ok offline:ok', 'Android in the browser, untested');
-      if(acts(r,'install')!=='install' || acts(r,'share')!=='test-android') throw new Error('Android offers no Install or Test it');
-      want(deviceCheckRows(E({ kind:'android', standalone:true, tested:Date.now() })), 'install:ok share:ok account:ok version:ok offline:ok', 'Android installed and tested');
+      want(r, 'account:ok version:ok offline:ok install:warn share:unknown', 'Android in the browser, untested');
+      if(acts(r,'install')!=='install' || acts(r,'share')!=='test-android,missing-android') throw new Error('Android offers no Install, Test it or “not in my Share menu”');
+      want(deviceCheckRows(E({ kind:'android', standalone:true, tested:Date.now() })), 'install:ok account:ok version:ok offline:ok share:ok', 'Android installed and tested');
       r=deviceCheckRows(E({ kind:'computer', ext:{ have:'', latest:'1.9', from:'', offerable:true } }));
-      if(ids(r).indexOf('ext:bad')!==0 || acts(r,'ext')!=='ext') throw new Error('a computer without the extension: '+ids(r));
-      if(ids(deviceCheckRows(E({ kind:'computer', ext:{ have:'', latest:'1.9', from:'', offerable:false } }))).indexOf('ext:opt')!==0) throw new Error('Safari is told to install an extension it cannot have');
-      if(ids(deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } }))).indexOf('ext:warn')!==0) throw new Error('an old extension loaded by hand is not offered its update');
+      want(r, 'account:ok version:ok offline:ok ext:bad', 'a computer without the extension');
+      if(acts(r,'ext')!=='ext') throw new Error('a computer without the extension is not offered it');
+      want(deviceCheckRows(E({ kind:'computer', ext:{ have:'', latest:'1.9', from:'', offerable:false } })), 'account:ok version:ok offline:ok ext:opt', 'Safari, which cannot have the extension');
+      want(deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7', latest:'1.9', from:'folder', offerable:true } })), 'account:ok version:ok offline:ok ext:warn', 'an old extension loaded by hand');
       r=deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7', latest:'1.9', from:'store', offerable:true } }));
       if(ids(r).indexOf('ext:ok')!==0 || !/1\.7/.test(r[0].title) || !r[0].detail) throw new Error('a store extension (it updates itself) is not ✅ with its version: '+JSON.stringify(r[0]));
       // …and what every device needs.
@@ -9860,7 +9869,7 @@ window.SELF_TESTS = [
       want(r, 'account:bad version:warn offline:warn push:opt', 'signed out, old, not offline-ready, notifications off');
       if(acts(r,'account')!=='signin' || acts(r,'version')!=='update' || acts(r,'push')!=='push') throw new Error('the fixes are missing: '+JSON.stringify(r.map(function(x){ return x.acts; })));
       r=deviceCheckRows(E({ emailOk:false, latest:null, push:'blocked' }));
-      want(r, 'account:warn version:unknown offline:ok push:warn', 'unconfirmed, no answer about versions, notifications blocked');
+      want(r, 'offline:ok account:warn version:unknown push:warn', 'unconfirmed, no answer about versions, notifications blocked');
       if(acts(r,'account')!=='confirm') throw new Error('an unconfirmed address is not offered the e-mail again');
       if(ids(deviceCheckRows(E({ push:'on' }))).slice(-7)!=='push:ok' || ids(deviceCheckRows(E({ push:'install' }))).slice(-8)!=='push:opt') throw new Error('notifications on / needing the Home Screen');
       if(deviceCheckSummary(deviceCheckRows(E({ kind:'ios', shortcut:false, push:'off' })))!=='Everything is in place.') throw new Error('an optional line (Safari, notifications off) is counted as something to see to');
@@ -9874,7 +9883,7 @@ window.SELF_TESTS = [
                  resend:window.resendConfirmation, upd:window.swUpdateNow, push:window.pushTurnOn, pending:null, toast:window.toast,
                  toastA:window.toastAction, setLang:window.i18nSetLanguage, reload:window.deviceCheckReload, offersDoc:window.offersDoc, uiDoc:window.uiPrefsDoc,
                  offers:window._offersCloud, unsent:window._offersUnsent, backAt:window._deviceCheckBackAt, leftMs:window.SHARE_TEST_LEFT_MS,
-                 lost:null, iosUsed:null, lang:null, langAt:null };
+                 lost:null, iosUsed:null, lang:null, langAt:null, closeWin:window.shareTestCloseWindow };
       try{ real.kept=localStorage.getItem(SHARE_TEST_KEY); real.pending=localStorage.getItem(SHARE_TEST_PENDING_KEY); real.lost=localStorage.getItem(SHARE_TEST_LOST_KEY);
            real.iosUsed=localStorage.getItem(IOS_SHORTCUT_USED_KEY); real.lang=localStorage.getItem(I18N_LANG_KEY); real.langAt=localStorage.getItem(I18N_LANG_AT_KEY); }catch(e){}
       var opened=null, ran=0, told=null, logs=[], did=[];
@@ -9893,6 +9902,21 @@ window.SELF_TESTS = [
         if(ov.querySelectorAll('.dc-row').length!==shown.length || shown.length!==5) throw new Error('the window shows '+ov.querySelectorAll('.dc-row').length+' lines for '+shown.length);
         if(ov.querySelector('#dcSummary').textContent!=='2 things to look at.') throw new Error('the summary reads: '+ov.querySelector('#dcSummary').textContent);
         if(!logged(/^Checked this device$/)) throw new Error('the check itself is not in the log');
+        // v40.58 — Tony: "Add a 1 second animation between each line, with a dedicated animation conveying active checking
+        // of each item." Each line in turn: its heading, "Checking…" and a turning ring; then its result; then the next.
+        if(DEVICE_CHECK_STEP_MS!==1000) throw new Error('a line is checked for '+DEVICE_CHECK_STEP_MS+' ms, not a second');
+        window._deviceCheckStepForTest=60;
+        var going=deviceCheckAct('again'); await pause(25);
+        var ch=ov.querySelectorAll('#dcBody .dc-row.dc-checking');
+        if(ch.length!==1 || ov.querySelectorAll('#dcBody .dc-row').length!==1 || !ch[0].querySelector('.dc-spin') || !ch[0].querySelector('.dc-s'))
+          throw new Error('the first line is not shown being checked (alone, with its heading and a turning ring): '+ov.querySelector('#dcBody').innerHTML.slice(0, 240));
+        for(var w2=0; w2<60 && ov.querySelectorAll('#dcBody .dc-row').length<2; w2++) await pause(10);
+        if(ov.querySelectorAll('#dcBody .dc-row.dc-checking').length!==1 || !ov.querySelector('#dcBody .dc-row.dc-in'))
+          throw new Error('the next line is not checked only after the first shows its result');
+        await going;
+        if(ov.querySelectorAll('#dcBody .dc-checking').length || ov.querySelectorAll('#dcBody .dc-row').length!==5 || ov.querySelector('#dcSummary').textContent!=='2 things to look at.')
+          throw new Error('the check does not end with every line’s result and the summary');
+        window._deviceCheckStepForTest=0;
         window.open=function(u){ opened=String(u); return null; };
         ov.querySelector('[data-act="test-android"]').click();
         window.open=real.open;
@@ -9904,7 +9928,10 @@ window.SELF_TESTS = [
         if(logged(/test (came back|did not come back)/) || !shareTestPendingRead()) throw new Error('a test under way was judged at once');
         // …one that sees it working says it came back (on an iPhone the page itself came back in Safari, another log)…
         window._deviceCheckEnvForTest=E({ kind:'android', standalone:true, tested:Date.now() + 1000 });
+        var backSaid=null; window.toast=function(m){ backSaid=String(m); };
         await deviceCheckAct('again');
+        window.toast=real.toast;
+        if(!backSaid || backSaid.indexOf('Your Share button works')<0) throw new Error('a test come back is not said where it was started: '+backSaid);
         if(ov.querySelector('#dcSummary').textContent!=='Everything is in place.' || !ov.querySelector('#dcSummary').classList.contains('dc-all')) throw new Error('↻ Check again did not check again');
         if(!logged(/^The Share button’s test came back: it works$/) || shareTestPendingRead()) throw new Error('a test seen working is not said to have come back');
         // …and one that does not come back in time is said, once. v40.57 — the time counts from the app being back in front:
@@ -9919,7 +9946,7 @@ window.SELF_TESTS = [
         if(!(shareTestLostAt('ios')>0)) throw new Error('a test that never came back is not kept for the line to say why');
         r=deviceCheckRows(E({ kind:'ios', shortcut:true, lostAt:shareTestLostAt('ios') }));
         if(!/did not reach your account/.test(r.filter(function(x){ return x.id==='share'; })[0].detail)) throw new Error('the iPhone’s line does not say why a test may not have reached the account (Safari not signed in)');
-        if(/did not reach/.test(deviceCheckRows(E({ kind:'ios', shortcut:true }))[1].detail)) throw new Error('the line says a test did not reach the account though none was lost');
+        if(/did not reach/.test(line(deviceCheckRows(E({ kind:'ios', shortcut:true })), 'share').detail)) throw new Error('the line says a test did not reach the account though none was lost');
         var lost=logs.filter(function(l){ return /did not come back/.test(l); }).length;
         await deviceCheckAct('again');
         if(logs.filter(function(l){ return /did not come back/.test(l); }).length!==lost) throw new Error('a lost test is said more than once');
@@ -9945,7 +9972,8 @@ window.SELF_TESTS = [
           ov.querySelector('[data-act="test-ios"]').click(); await pause(20);
           if(iosOpened) throw new Error('on an iPhone ▶ Test it still opens a page (inside the Home Screen app: no Share button, no way back): '+iosOpened);
           var addQ=iosShortcutUrl() ? '&add='+encodeURIComponent(iosShortcutUrl()) : '';
-          if(sharedWith.length!==1 || (sharedWith[0].url || '').indexOf('/share-test.html?mkn-share-test=1&d=ios&lang=')<0 || !/&lang=[a-z]{2}(&add=[^&]+)?$/.test(sharedWith[0].url)
+          if(sharedWith.length!==1 || (sharedWith[0].url || '').indexOf('/share-test.html?mkn-share-test=1&d=ios&lang=')<0 || !/&lang=[a-z]{2}(&from=home)?(&add=[^&]+)?$/.test(sharedWith[0].url)
+             || /&from=home/.test(sharedWith[0].url)!==appInstalled()
              || (addQ && sharedWith[0].url.slice(-addQ.length)!==addQ) || sharedWith[0].text || sharedWith[0].title)
             throw new Error('the Share menu was not opened with the test page’s address alone (with the shortcut to add on its page): '+JSON.stringify(sharedWith));
           if(!logged(/^The Share menu closed after a choice — the test is under way$/) || !shareTestPendingRead()) throw new Error('a choice in the Share menu is not logged, or the test is not followed up');
@@ -9981,9 +10009,9 @@ window.SELF_TESTS = [
         // Every button a line offers: pressed, logged with what it is for, and done.
         window._deviceCheckEnvForTest=E({ kind:'ios', shortcut:true, signedIn:true, emailOk:false, latest:'v40.99', push:'off' });
         await deviceCheckAct('again');
-        ['add-ios','confirm','update','push'].forEach(function(a){ ov.querySelector('[data-act="'+a+'"]').click(); });
+        ['missing-ios','confirm','update','push'].forEach(function(a){ ov.querySelector('[data-act="'+a+'"]').click(); });
         await pause(30);
-        [[/^Check this device: ➕ Add it — the iPhone shortcut$/, 'offer-ios'], [/^Check this device: 📨 Send it again — the confirmation e-mail$/, 'resend'],
+        [[/^Check this device: 🚫 It’s not in my Share menu — the iPhone shortcut$/, 'offer-ios'], [/^Check this device: 📨 Send it again — the confirmation e-mail$/, 'resend'],
          [/^Check this device: ⬆️ Update now — to v40\.99$/, 'update'], [/^Check this device: 🔔 Turn on — chat notifications$/, 'push']].forEach(function(w){
           if(!logged(w[0]) || did.indexOf(w[1])<0) throw new Error('a button was not logged or not done: '+w[1]+' — '+logs.slice(-6).join(' | '));
         });
@@ -10042,6 +10070,36 @@ window.SELF_TESTS = [
         if(!/Sign in here too/.test(shareTestPassedMessage({ ios:true, standalone:false, signedIn:false })) || /Sign in/.test(shareTestPassedMessage({ ios:true, standalone:false, signedIn:true }))
            || /Sign in/.test(shareTestPassedMessage({ ios:true, standalone:true, signedIn:false })) || /Sign in/.test(shareTestPassedMessage({ ios:false, standalone:false, signedIn:false })))
           throw new Error('Safari’s ✅ window does not ask for a sign-in there when (and only when) nobody is signed in');
+        // v40.58 — Tony: two app windows after the test are confusing. Safari's copy tells the account (waiting until it is
+        // stored), then closes its own tab, saying to go back to the app; refused, it says so. Not signed in: it stays.
+        var closed=0, wroteS=[], asks=[];
+        window.offersDoc=function(){ return { set:function(f){ wroteS.push(f); return Promise.resolve(); } }; };
+        if(!(await shareTestTellAccount({ shareTestIos:5, iosUsed:5 })) || wroteS.length!==1 || !logged(/^The Share test’s result is on the account$/)) throw new Error('the result is not stored on the account before the tab closes');
+        window.offersDoc=function(){ return { set:function(){ return Promise.reject(new Error('permission-denied')); } }; };
+        if((await shareTestTellAccount({ shareTestIos:5 })) || !logged(/^The Share test’s result could not be told to the account$/)) throw new Error('a result not stored is not said (and the tab would close anyway)');
+        window.offersDoc=function(){ return { set:function(f){ wroteS.push(f); return Promise.resolve(); } }; };
+        window.shareTestCloseWindow=function(){ closed++; }; window._shareTestCloseMsForTest=20;
+        window.askConfirm=function(o){ asks.push(o); return new Promise(function(){}); };   // nobody taps: it closes by itself
+        var realKind=window.deviceKind, realInst=window.appInstalled, realUser=window.fbSignedInUser;
+        try{
+          window.deviceKind=function(){ return 'ios'; }; window.appInstalled=function(){ return false; }; window.fbSignedInUser=function(){ return { uid:'st' }; };
+          window._shareTestCloseForTest=true;
+          shareTestPassed('ios', '', 'home'); await pause(120);
+          if(closed!==1 || asks.length!==2 || asks[0].okLabel!=='Close this tab' || !/go back to My Kitchen Notes on your Home Screen/.test(asks[0].message)
+             || !/did not let the app close this tab/.test(asks[1].message) || !logged(/^Safari did not let the extra tab close$/))
+            throw new Error('Safari’s extra tab does not close itself once the result is stored (or a refusal is not said): '+closed+' '+JSON.stringify(asks.map(function(a){ return a.message; })));
+          asks=[]; closed=0; window.fbSignedInUser=function(){ return null; };
+          shareTestPassed('ios', '', 'home'); await pause(120);
+          if(closed || asks.length!==1 || !/Sign in here too/.test(asks[0].message)) throw new Error('Safari not signed in closes its tab, or does not ask for a sign-in');
+          asks=[]; window.fbSignedInUser=function(){ return { uid:'st' }; };
+          shareTestCloseTab(''); await pause(80);
+          if(/Home Screen/.test(asks[0].message)) throw new Error('a test not started on the Home Screen is told to go back there');
+        } finally {
+          window.deviceKind=realKind; window.appInstalled=realInst; window.fbSignedInUser=realUser; window._shareTestCloseForTest=false;
+          window.shareTestCloseWindow=real.closeWin; window._shareTestCloseMsForTest=0; window.offersDoc=real.offersDoc;
+        }
+        if(shareTestInfo('https://a.example/share-test.html?mkn-share-test=1&d=ios&lang=he&from=home').from!=='home') throw new Error('where the test began is not read');
+        window.askConfirm=function(o){ told=o; return Promise.resolve(true); };
         // Android's Share menu sends the address inside the text; the iPhone's test is told apart.
         told=null;
         history.replaceState(null, '', location.pathname + '?title=Test&text=' + encodeURIComponent('Have a look ' + shareTestUrl('ios')));
@@ -10104,6 +10162,7 @@ window.SELF_TESTS = [
         window.showLoginScreen=real.login; window.resendConfirmation=real.resend; window.swUpdateNow=real.upd; window.pushTurnOn=real.push; window.toast=real.toast;
         window.toastAction=real.toastA; window.i18nSetLanguage=real.setLang; window.deviceCheckReload=real.reload; window.offersDoc=real.offersDoc; window.uiPrefsDoc=real.uiDoc;
         window._offersCloud=real.offers; window._offersUnsent=real.unsent || {}; window._offersForTest=false; window._deviceCheckBackAt=real.backAt || 0; window.SHARE_TEST_LEFT_MS=real.leftMs;
+        window.shareTestCloseWindow=real.closeWin; window._deviceCheckStepForTest=0; window._shareTestCloseForTest=false;
         try{ if(real.lost===null) localStorage.removeItem(SHARE_TEST_LOST_KEY); else localStorage.setItem(SHARE_TEST_LOST_KEY, real.lost);
              if(real.iosUsed===null) localStorage.removeItem(IOS_SHORTCUT_USED_KEY); else localStorage.setItem(IOS_SHORTCUT_USED_KEY, real.iosUsed);
              if(real.lang===null) localStorage.removeItem(I18N_LANG_KEY); else localStorage.setItem(I18N_LANG_KEY, real.lang);
@@ -19499,8 +19558,11 @@ window.SELF_TESTS = [
       // Raised to 2400 in v40.21, on purpose: v39.64–v40.20 brought the page to 2,262 KB (the timers, the calculator, the
       // Work Planner, chat notifications, Recent), and v40.21 adds ~40 KB (the WhatsApp link with its page and the line
       // for the app, 🖼️ the recipe card drawn as a picture, the saved web page laid out right to left) → 2,302 KB.
+      // Raised to 2500 in v40.58, on purpose: v40.21–v40.53 brought the page to 2,360 KB, and ✅ Check this device
+      // (v40.54–v40.58: its lines, each said in full, the Share-button test, the account's record, the language on the
+      // account, Help) adds 46 KB → 2,406 KB.
       kb = Math.round(lean.length/1024);
-      if(kb > 2400) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
+      if(kb > 2500) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
         + 'checked above — so this is the app growing. Either something large went in that should not '
         + 'have, or the budget needs raising on purpose rather than by accident.');
 

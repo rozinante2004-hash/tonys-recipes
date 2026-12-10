@@ -158,8 +158,13 @@ where.
   Safari signs in a moment later (a note before sign-in used to be lost and block the read), an iPhone's "cancelled"
   Share menu counts as the test when the app was left, the test link carries the language and the language goes with
   the account per kind of device (`prefs/ui`, only a copy that never chose takes it), Safari not signed in is told,
-  and every missing thing has its button (the test page's "Not in the list?" too). **v40.54–v40.57 are on Test,
-  waiting for Tony's yes.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  and every missing thing has its button (the test page's "Not in the list?" too). v40.58 — the check's design (Tony's
+  five points): what the app checks by itself first, ✅ at the top, the person's Share test last; each line in turn
+  with a turning ring for a second; each line says what it checks and what its result means; the test's line says to
+  find the shortcut's name (this copy's: `iosShortcutName`, "(TEST)" on the test copy) and tap it, with "🚫 It's not in
+  my Share menu"; Safari's extra tab closes itself once the result is on the account. **v40.54–v40.58 are on Test;
+  Tony said "Not just yet" (10 Dec) — wait for his yes.** **Owed before that release: v40.58's 24 new phrases in the
+  ten languages other than Hebrew** (I18N_EXTRA's v40.58 block; scratchpad i18n4058/he.py has the list). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -175,7 +180,10 @@ where.
 **The audit of 10 Nov 2026 (`AUDIT-2026-11-10.md`) — Tony's answers of 11 Nov, and where each item is.** In the
 order of work; update this list as items land. Each change: Self Tests + knock-outs, the local checks, Help and
 `RECONSTRUCTION_PROMPT.md`, every new phrase in all 11 languages (gaps 0), a note in `docs/history/2026-12.md`, push
-to `test`; releases only on his yes.
+to `test`; releases only on his yes. **Tony, 10 Dec 2026: "for testing on Test, we do not need to translate for all
+languages, as I cannot read most of them. It may be faster to include only the English and Hebrew."** So while a
+change is iterated on Test: Hebrew by hand (and I18N_EXTRA); the other ten languages by hand BEFORE its release —
+keep the owed list in "where things stand" until done (the release's Translate job would otherwise fill them by AI).
 1. **H6 — split CLAUDE.md: done** (this file; `docs/history/`).
 2. **U1(a) — the nutrition box folded on phones: done, v39.64 on Test** (one line, "Nutrition per 100g · 245 kcal ▸",
    a tap opens the four values; a computer always shows them; screenshots sent to Tony).
@@ -530,7 +538,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.57: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.58: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

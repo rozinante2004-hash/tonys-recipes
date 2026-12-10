@@ -3548,6 +3548,23 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   logged "The interface language was taken from the account: he"; both writes go through `uiLangWrite`, which logs a
   failure — no silent catch around a write); a local choice newer (or the account has none;
   a pre-v40.57 choice counts as at 1) → keep it on the account; otherwise nothing — never overriding a device's choice.
+  **v40.58 (the design):** each row is {id, st, sub (what is checked), title, detail (what it means), acts, manual};
+  `deviceCheckOrder`: automatic rows with st 'ok' first, then the other automatic rows, then manual (the Share test,
+  `.dc-manual`: dashed top border). `deviceCheckRun(opts)`: on open / ↻ Check again it adds each row as
+  `deviceCheckRowCheckingHtml` (`.dc-checking`: `.dc-s` heading, "Checking…", `.dc-spin` ring, a sweeping gradient),
+  waits `DEVICE_CHECK_STEP_MS` (1000; in a Self Test `_deviceCheckStepForTest`, default 0), then replaces it by
+  `deviceCheckRowHtml(r, true)` (`.dc-in`: the icon pops, the text fades in); `{instant:true}` (visibility, after a
+  button, after the test came in) and `{quiet:true}` (the 4 s re-check) draw at once, popping changed rows. The test's
+  detail: "Tap ▶ Test it. The Share menu opens: scroll down to its list of actions, find “{1}” and tap it." with
+  `iosShortcutName()` (`APP_CONFIG.iosShortcutName`, default "Save to My Kitchen Notes"; test copy "(TEST)"); acts
+  test-ios / test-android and `missing-ios` / `missing-android` ("🚫 It’s not in my Share menu", ghost) →
+  `openDeviceOffer`. `shareTestUrl` adds `&from=home` from the Home Screen app; `shareTestPassed(kind, lang, from)` on
+  an iPhone's Safari, signed in (≤ 6 s for `_fbAuthSettled`): `shareTestTellAccount({shareTestIos, iosUsed})`
+  (awaits the set, ≤ 8 s, logs either way) then `shareTestCloseTab(from)`: askConfirm ✅ "Your result is saved to your
+  account. This extra Safari tab closes now[ — go back to My Kitchen Notes on your Home Screen]." (okLabel "Close this
+  tab"), `shareTestCloseWindow()` (window.close) after `SHARE_TEST_CLOSE_MS` (3500) or on the tap; still visible 700 ms
+  later → "Safari did not let the app close this tab. Close it yourself, then go back to My Kitchen Notes." A test
+  come back ('back') also toasts "✅ Your Share button works" in the app where it began.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the
