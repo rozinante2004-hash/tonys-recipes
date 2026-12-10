@@ -34,7 +34,8 @@ rules) and `docs/instructional-clip.md` (the witch clip) before touching these.
   seconds".
 - **The first step of every clip that needs something set up (3, 4, 5) is ✅ Check this device** (v40.54, Tony: "Once
   we have this feature, it should be mentioned as the 1st step in all relevant clips"): ⚙️ → 📥 Saving recipes from
-  other apps → ✅ Check this device, which says what this device lacks and adds it, and tests the Share button.
+  other apps → ✅ Check this device, which says what this device lacks and adds it, and tests the Share button. The check
+  itself has a clip of its own (12, below; Tony, 10 Dec 2026), which says it is done once, on each device.
 
 ## The clips (the eleven ways in that the app has today)
 Each: what Jon says (the caption follows it), then what is shown.
@@ -82,6 +83,10 @@ left out to stay within 40 s (the counter shows, 2 s → 81 s). The video app is
 watching line and its seconds are the app's own screen set by hand (a `.example` link is not a video site the app knows);
 the player is the app's real window with the photo standing in for the video.
 
+**Video (10 Dec 2026, after Tony's "Clips 1, 2 & 4 look great"):** `media/my-kitchen-notes-how-to-recipe-video-en.mp4`
+(1080×1080, 30 frames a second, H.264 + AAC, 38.0 s; 1,139 frames, no page errors, peak −0.4 dB) with its still
+`media/my-kitchen-notes-how-to-recipe-video-en.jpg` (at 2.0 s, the title card, 540 px). Not yet linked from the app.
+
 ### 3. 📱 Share from another app — iPhone (~35 s)
 "First, check your iPhone: in Settings, open Saving recipes from other apps, and tap Check this device. If it asks, add
 the shortcut, and test it. Then, on any recipe post or web page, tap Share, then Save to My Kitchen Notes. The app opens
@@ -91,16 +96,22 @@ it → the iPhone's Add Shortcut screen (drawn) → ▶ Test it → the Share me
 Share button works" → later, a drawn post → Share sheet (drawn) → Save to My Kitchen Notes → the app reading → the
 preview → Add.
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/PwrveiwzCMoNBZMZFmD6x8 — 40.9 s. Jon: "Share from another app, on an
-iPhone." (the title) / "Check your iPhone first:
-Settings, Saving recipes from other apps, Check this device." / "The app checks itself, then asks for your test." / "Tap
-Test it, and in the Share menu, tap Save to My Kitchen Notes." / "Not there? Tap It's not in my Share menu." / "Then, on
-any recipe post, tap Share, and Save to My Kitchen Notes." / "The app reads it by itself. Check it, and tap Add to My
-Collection." / the tagline. Follows v40.58's check (the plan's "❓ not seen yet → ➕ Add it" is now the test line with
-▶ Test it and 🚫 It's not in my Share menu): the check runs line by line as the installed app (the Self Tests' made-up
-device state); ▶ Test it → the Share menu (drawn) → the extra Safari tab's ✅ → Close this tab → the line ✅; 🚫 → the
-shortcut's Add screen (drawn). Each line lasts until 0.2 s after its last letter (not to the end of the take's silence)
-and the gaps are 0.1 s shorter, to stay within 40 s.
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/PwrveiwzCMoNBZMZFmD6x8 — 46.7 s. Jon: "Share from another app, on an
+iPhone." (the title) / "First, check that your iPhone has the Save to My Kitchen Notes shortcut: Settings, Saving recipes
+from other apps, Check this device." / "Tap Test it, and in the Share menu, tap Save to My Kitchen Notes." / "Not there?
+Tap It's not in my Share menu, then Add it to my Share menu, and Add Shortcut. Then test again." / "Then, on any recipe
+post, tap Share, and Save to My Kitchen Notes." / "The app reads it by itself. Check it, and tap Add to My Collection." /
+the tagline. Follows v40.58's check (the plan's "❓ not seen yet → ➕ Add it" is now the test line with ▶ Test it and
+🚫 It's not in my Share menu): the check runs line by line as the installed app (the Self Tests' made-up device state);
+▶ Test it → the Share menu (drawn) → the extra Safari tab's ✅ → Close this tab → the line ✅. Each line lasts until 0.2 s
+after its last letter (not to the end of the take's silence) and the gaps are 0.1 s shorter.
+Tony's notes (10 Dec): "Check your iPhone first does not convey the reason for checking - You should also explain why - to
+verify you have the relevant shortcut" — the first line now says it, while the Share menu (drawn) shows the shortcut's line;
+"If a user finds he does not have the shortcut, the clip does not explain what they should do (click the "Add shortcut"
+button to create it)" — 🚫 → the app's own window (`openDeviceOffer('ios')`, photographed by `shots3b.js`) → Add it to my
+Share menu → the shortcut's Add screen (drawn) → Add Shortcut → ✓ Added → back on the check, its ▶ Test it ringed. Kept
+near 40 s by leaving out the line "The app checks itself, then asks for your test." (the check runs silently at the end of
+the first step; clip 12 explains it): 46.7 s, longer than 40 for the two additions.
 
 ### 4. 📱 Share from another app — Android (~35 s)
 "First, check your phone: in Settings, open Saving recipes from other apps, and tap Check this device. If it asks,
@@ -118,6 +129,11 @@ post, tap Share, and choose My Kitchen Notes." / clip 3's "The app reads it by i
 my Share menu" is not shown: on Android it helps only when the app is not installed (its offer says an installed app is
 already in the Share menu), and the check's install line covers that. Still to check on a real Android phone before the
 video, as planned.
+
+**Video (10 Dec 2026, after Tony's "Clips 1, 2 & 4 look great"):** `media/my-kitchen-notes-how-to-share-android-en.mp4`
+(1080×1080, 30 frames a second, H.264 + AAC, 40.5 s; 1,216 frames, no page errors, peak −0.4 dB) with its still
+`media/my-kitchen-notes-how-to-share-android-en.jpg` (at 2.0 s, 540 px). Not yet linked from the app; the Android steps
+are still to be tried on a real Android phone before it is.
 
 ### 5. 🧩 The Save recipe button on a computer — the browser extension (~35 s)
 "First, check your computer: in Settings, open Saving recipes from other apps, and click Check this device. If it asks,
@@ -169,6 +185,23 @@ Tap Save Recipe. It's in your collection, on all your devices."
 Shown: + Add Recipe ▾ → ✏️ Fill in manually → the name typed, a category chosen → three ingredient rows filled → the
 steps → 📷 a photo → Save Recipe → the card in the collection, on a phone and a computer.
 
+### 12. ✅ Check this device — once on each device (~38 s) — Tony, 10 Dec 2026
+Tony: "I think we should also create a dedicated clip for the test page, also mentioning that it only needs to run once,
+but on each connected device (iPhone, Android, Laptop, etc.)"
+
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm — 38.4 s; sources under `src/`. The title card
+"How to set up / ✅ Check this device / Once on each device you use". Jon: "Check this device, once on each device you
+use." (the title) / "In Settings, open Saving recipes from other apps, and tap Check this device." / "It checks what this
+device needs, one line at a time." / "Anything missing has a button that fixes it." / "On a phone, also test the Share
+button." / "Do it once on each device you use: an iPhone, an Android phone, a laptop." / "And if saving from another app
+ever stops working, check again." / the tagline (clip 1's take).
+Shown: the iPhone (as the app on its Home Screen; clip 3's screens) ⚙️ → 📥 → ✅ Check this device → the lines checked one by
+one → "Everything is in place." → the same check with an older version (⬆️ Update now, zoomed) and chat notifications off
+(🔔 Turn on) → the test's line: ▶ Test it → the Share menu (drawn) → Save to My Kitchen Notes → ✅ → three devices side by
+side, each with its finished check: an iPhone, an Android phone (installed, tested) and a laptop (Chrome, the Save recipe
+button 1.7.3 from the store) — the phones and the laptop drawn plainly → ↻ Check again, zoomed. New screens by
+`shots12.js` (the made-up device states as the Self Tests hand them, `_deviceCheckEnvForTest`).
+
 ## Possible later (ways in that are not "+ Add Recipe")
 - 📨 A recipe someone sent you (📥 Save to my recipes), or one in a linked kitchen (📥 Save a copy to my recipes).
 - ✨ From the AI's ideas: ··· More → 💡 Ideas → ✨ Suggest recipes → + Add to My Recipes.
@@ -184,6 +217,18 @@ steps → 📷 a photo → Save Recipe → the card in the collection, on a phon
   create a videos library with a TOC for all the clips"): with eleven more, it is time.
 
 ## How they would be made
+**The sketch pages' player (10 Dec 2026).** Tony: "if I play one of the clips and pause it in the middle, I cannot
+re-watch it. It gets stuck on the 1st frame. Once that happens, I cannot run any other clip" — ▶ turned to ❚❚ Pause and
+nothing moved. Two faults: the pictures followed the clock of the browser's live sound engine (an `AudioContext`), and
+when the browser left it stalled (its clock standing still) nothing moved, in every clip; and the big ▶ over the picture
+was never really hidden (`.go { display: grid }` beat `[hidden]`), and from the spoken titles on, the logo lay over it, so
+a click there did nothing. Now the sound is made once as two recordings (with and without the tune and effects) and
+plays through the page's own audio player (`new Audio()`, a WAV from the same mix); the pictures run on the page's clock,
+kept in step with it; if the sound will not start (3 s) or its clock stops (1.5 s), the clip goes on with captions only
+and says so. A tap on the picture pauses, the big ▶ comes back on pause and is on top (`z-index: 20`,
+`.go[hidden] { display: none }`). The clip leaves the sound when the page is hidden. The videos are made as before
+(`__clip.seek`, `__clip.soundtrack`).
+
 The first clip's way: a sketch page (the artifact engine: captions, the pictures waiting for the words, `__clip.seek`,
 `__clip.soundtrack`) for Tony to see and hear; then the video (`render.js`, 30 frames a second, H.264 + AAC), with a
 still for each. Proposed order: **1 (Import from URL) first, as the pilot** — to settle the look, the pace and the end

@@ -235,8 +235,12 @@ keep the owed list in "where things stand" until done (the release's Translate j
   URL), the pilot: the sketch is up (10 Dec, https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb, its sources under
   `src/`); Tony: "The clip looks very good"; the video is `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (+ `.jpg`),
   not yet linked from the app. Clips 2–4 sketched (10 Dec; links in the guide); every clip now says its subject over the title card (Tony,
-  10 Dec), clip 1's video made again with it; waiting for Tony's verdict on 2–4; then their videos,
-  clips 5–11 in batches, the clips in the app, then Hebrew.
+  10 Dec), clip 1's video made again with it. Tony, 10 Dec: "Clips 1, 2 & 4 look great" — their videos are in `media/`
+  (`…-recipe-video-en`, `…-share-android-en`; clip 4's Android steps still to try on a real Android); clip 3 reworked on
+  his notes (why to check; what to do when the shortcut is missing; 46.7 s), waiting for his verdict; clip 12, ✅ Check
+  this device (once on each device), sketched (https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). The sketch pages'
+  player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 in
+  batches, the clips in the app, then Hebrew.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").
