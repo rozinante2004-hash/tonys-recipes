@@ -69,6 +69,15 @@ Shown: a drawn video player → Share → Copy link → the import → "▶️ W
 → the preview ("▶️ Read from the video itself … Check the amounts") → Add → the recipe's ▶ Source link playing in the
 app's player.
 
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/7oaNJgx1rovje8PekkEeRC — 39.5 s; sources under `src/`. Jon:
+"Saw a recipe in a video? Copy the video's link." / clip 1's "In My Kitchen Notes, tap Add Recipe, then Import from URL."
+and "Paste the link, and tap Fetch and Import." (the same takes) / "If the recipe isn't written under the video, Google
+watches it for you. It takes a minute or two." / "Check the amounts, then tap Add to My Collection." / "The video stays
+with the recipe, and plays right inside the app." / the tagline. Changed from the plan: "and the seconds are counted"
+left out to stay within 40 s (the counter shows, 2 s → 81 s). The video app is drawn (Tony's stuffed-cabbage photo); the
+watching line and its seconds are the app's own screen set by hand (a `.example` link is not a video site the app knows);
+the player is the app's real window with the photo standing in for the video.
+
 ### 3. 📱 Share from another app — iPhone (~35 s)
 "First, check your iPhone: in Settings, open Saving recipes from other apps, and tap Check this device. If it asks, add
 the shortcut, and test it. Then, on any recipe post or web page, tap Share, then Save to My Kitchen Notes. The app opens
@@ -78,6 +87,16 @@ it → the iPhone's Add Shortcut screen (drawn) → ▶ Test it → the Share me
 Share button works" → later, a drawn post → Share sheet (drawn) → Save to My Kitchen Notes → the app reading → the
 preview → Add.
 
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/PwrveiwzCMoNBZMZFmD6x8 — 40.1 s. Jon: "Check your iPhone first:
+Settings, Saving recipes from other apps, Check this device." / "The app checks itself, then asks for your test." / "Tap
+Test it, and in the Share menu, tap Save to My Kitchen Notes." / "Not there? Tap It's not in my Share menu." / "Then, on
+any recipe post, tap Share, and Save to My Kitchen Notes." / "The app reads it by itself. Check it, and tap Add to My
+Collection." / the tagline. Follows v40.58's check (the plan's "❓ not seen yet → ➕ Add it" is now the test line with
+▶ Test it and 🚫 It's not in my Share menu): the check runs line by line as the installed app (the Self Tests' made-up
+device state); ▶ Test it → the Share menu (drawn) → the extra Safari tab's ✅ → Close this tab → the line ✅; 🚫 → the
+shortcut's Add screen (drawn). Each line lasts until 0.2 s after its last letter (not to the end of the take's silence)
+and the gaps are 0.1 s shorter, to stay within 40 s.
+
 ### 4. 📱 Share from another app — Android (~35 s)
 "First, check your phone: in Settings, open Saving recipes from other apps, and tap Check this device. If it asks,
 install the app, and test the Share menu. Then, on any recipe post or web page, tap Share, and choose My Kitchen Notes.
@@ -85,6 +104,14 @@ The app opens and reads the recipe by itself. Check it, and tap Add to My Collec
 Shown: ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device → "⚠️ Opened in the browser" → 📲 Install → the install
 prompt (drawn) → ▶ Test it → "✅ Your Share button works" → a drawn post → Share sheet (drawn) → My Kitchen Notes → the
 preview → Add. (To be checked on a real Android before recording.)
+
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/FAhhNRwUPZsCCvb7bgtSxA — 39.0 s. Jon: "Check your phone first:
+Settings, Saving recipes from other apps, Check this device." / "If the app isn't installed yet, tap Install, and open it
+from its icon." / "Check again, then tap Test it." / "In the Share menu, choose My Kitchen Notes." / "Then, on any recipe
+post, tap Share, and choose My Kitchen Notes." / clip 3's "The app reads it by itself…" / the tagline. "🚫 It's not in
+my Share menu" is not shown: on Android it helps only when the app is not installed (its offer says an installed app is
+already in the Share menu), and the check's install line covers that. Still to check on a real Android phone before the
+video, as planned.
 
 ### 5. 🧩 The Save recipe button on a computer — the browser extension (~35 s)
 "First, check your computer: in Settings, open Saving recipes from other apps, and click Check this device. If it asks,
@@ -170,6 +197,7 @@ the Starter plan's monthly credits even with retakes.
 7. Before the clips (his idea): an "Installation verification" button under Settings, run as fits the device —
    built as ✅ Check this device (v40.54), and the first step of clips 3, 4 and 5.
 
-**Next:** clip 1, the pilot, is done (the sketch, Tony's "The clip looks very good", the video — 10 Dec 2026). Then:
-the other ten in batches of three or four (sketch → Tony → video), and the clips in the app (under Help's answer about
-each way, "🎬 Show me how" in its window, the clips library); Hebrew with Nimrod after the English.
+**Next:** clip 1, the pilot, is done (the sketch, Tony's "The clip looks very good", the video — 10 Dec 2026). The
+first batch, clips 2–4, is sketched (10 Dec) and waits for Tony; then their videos, the next batch (5–8), and the clips in
+the app (under Help's answer about each way, "🎬 Show me how" in its window, the clips library); Hebrew with Nimrod after
+the English.
