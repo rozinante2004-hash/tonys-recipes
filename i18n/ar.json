@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796917125909,
- "count": 3294,
+ "count": 3297,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -1021,6 +1021,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "افتح الوصفة. الشريط الأحمر في الأعلى فيه \"↻ خذ نسخة الجهاز الآخر\"، وهذا يجلب تلك الوصفة وحدها — نسختك تُحفظ في 🕘 سجل الإصدارات حتى تقدر تقارنها وتستعيدها.",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "افتح هذا التطبيق في Chrome، ثم اختر ⋮ ← تثبيت التطبيق (أو إضافة إلى الشاشة الرئيسية). سيظهر التطبيق بعدها في قائمة المشاركة بهاتفك. بعد ذلك، في أي منشور وصفة أو موقع، اضغط مشاركة واختر هذا التطبيق، وستصل الوصفة هنا مباشرة — بدون نسخ أو لصق.",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "افتح تطبيق المصادقة (أو كلمات مرور آيفون) واكتب الرمز المكوّن من 6 أرقام الخاص بـ My Kitchen Notes.",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "افتح {1} واحذف النسخة ذات الرقم الأقدم — لا تستطيع صفحة الويب فعل ذلك نيابةً عنك. ثم ↻ افحص مرة أخرى.",
   "Open ↗": "افتح ↗",
   "Opened in Safari": "مفتوح في Safari",
   "Opened in the browser": "مفتوح في المتصفح",
@@ -1773,6 +1774,7 @@
   "Turn each into its own recipe": "حوّل كل واحدة إلى وصفة مستقلة",
   "Twelve dishes at most": "اثنا عشر طبقًا على الأكثر",
   "Twelve dishes at most.": "اثنا عشر طبقًا على الأكثر.",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "توجد نسختان مثبّتتان من زر حفظ الوصفة: {1} و{2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "أضاف جهازان وصفات مختلفة أثناء عدم الاتصال، وأُعطيا نفس الرقم. لم يُفقد شيء: تم تغيير الأرقام لتبقى الوصفتان: {1} إذا ظهرت صورة خاطئة في وصفة ما، افتحها وأعد ضبط الصورة: الصور مرتبطة بالرقم، لذا قد تكون الوصفة التي تغيّر رقمها لا تزال تحمل صورة الوصفة الأخرى.",
   "Type DELETE to delete your account": "اكتب DELETE لحذف حسابك",
   "Type a question first": "اكتب سؤالاً أولاً",
@@ -2586,6 +2588,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ تم تحديث {1} وصفة موجودة{2}",
   "✅ Updated “{1}”": "✅ تم تحديث ”{1}“",
   "✅ Updated “{1}” — its photo and history were kept": "✅ تم تحديث «{1}» — تم الاحتفاظ بصورتها وتاريخها",
+  "✅ Verify shortcuts & extensions": "✅ التحقق من الاختصارات والإضافات",
   "✅ You have joined the household": "✅ انضممت إلى المنزل",
   "✅ You’re in — welcome to the kitchen!": "✅ أهلاً بك في المطبخ!",
   "✅ {1} can now join — the moment they sign in with that Google account.": "✅ يمكن الآن لـ {1} الانضمام — بمجرد تسجيل الدخول بحساب Google هذا.",

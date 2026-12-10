@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796917125909,
- "count": 3597,
+ "count": 3600,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3599,6 +3599,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "✅ Verify shortcuts & extensions": "✅ ショートカットと拡張機能を確認",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "レシピ保存ボタンが2つインストールされています：{1} と {2}",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "{1} を開き、番号の古いほうを削除してください。ページからは削除できません。その後 ↻ もう一度チェック。"
  }
 }

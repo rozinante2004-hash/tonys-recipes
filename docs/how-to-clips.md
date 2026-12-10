@@ -230,6 +230,7 @@ name; not yet linked from the app.
 - ⧉ Duplicate, or 🌐 Translate → 💾 Save as new recipe — a variation of one you have.
 
 ## Where they appear (Tony: "All 3")
+**Not before the Hebrew clips** (Tony, 10 Dec 2026: "Please wait until we have the Hebrew clips before linking to help").
 - **Under a Help answer about that way in**, its own clip (as `[CLIP:ADD-RECIPE]` does today: one mark per clip in
   `APP_CLIPS`); an answer about adding in general keeps the witch clip, the overview.
 - **A "🎬 Show me how" link inside its own window** — Import from URL, Paste free-hand text, the Scan recipe choice, From

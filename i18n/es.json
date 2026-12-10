@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1796917125909,
- "count": 3291,
+ "count": 3294,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1021,6 +1021,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "Abre la receta. El banner rojo de arriba tiene «↻ Usar la versión del otro dispositivo», que descarga solo esa receta por su cuenta — tu copia se guarda en su 🕘 Historial de versiones para que puedas compararla y restaurarla.",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Abre esta app en Chrome y elige ⋮ → Instalar app (o Añadir a pantalla de inicio). La app aparecerá entonces en el menú Compartir de tu teléfono. Después, en cualquier publicación o web de recetas, toca Compartir y elige esta app, y la receta llegará aquí — sin copiar ni pegar.",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "Abre tu app autenticadora (o las Contraseñas del iPhone) y escribe el código de 6 dígitos para My Kitchen Notes.",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "Abre {1} y quita la que tenga el número más antiguo: una página no puede hacerlo por ti. Luego, ↻ Comprobar de nuevo.",
   "Open ↗": "Abrir ↗",
   "Opened in Safari": "Abierta en Safari",
   "Opened in the browser": "Abierta en el navegador",
@@ -1773,6 +1774,7 @@
   "Turn each into its own recipe": "Convertir cada una en su propia receta",
   "Twelve dishes at most": "Doce platos como máximo",
   "Twelve dishes at most.": "Doce platos como máximo.",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "Hay dos copias del botón Guardar receta instaladas: {1} y {2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "Dos dispositivos añadieron recetas distintas sin conexión y a ambas se les asignó el mismo número. No se perdió nada: se cambiaron los números para que las dos sobrevivieran: {1} Si una receta muestra la foto equivocada, ábrela y vuelve a poner la foto: las fotos se guardan según el número, así que la que se movió puede seguir teniendo la imagen de la otra receta.",
   "Type DELETE to delete your account": "Escribe ELIMINAR para eliminar tu cuenta",
   "Type a question first": "Escribe una pregunta primero",
@@ -2586,6 +2588,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ Se actualizaron {1} receta(s) existente(s){2}",
   "✅ Updated “{1}”": "✅ Se actualizó “{1}”",
   "✅ Updated “{1}” — its photo and history were kept": "✅ Se actualizó “{1}” — se conservaron su foto e historial",
+  "✅ Verify shortcuts & extensions": "✅ Verificar atajos y extensiones",
   "✅ You have joined the household": "✅ Te has unido al hogar",
   "✅ You’re in — welcome to the kitchen!": "✅ Ya estás dentro — ¡bienvenido a la cocina!",
   "✅ {1} can now join — the moment they sign in with that Google account.": "✅ {1} ya puede unirse — en cuanto inicie sesión con esa cuenta de Google.",

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796917125909,
- "count": 3296,
+ "count": 3299,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -1021,6 +1021,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "打开这个食谱。顶部的红色横幅上有“↻ 使用另一台设备的版本”，点击后只会获取那一份食谱——你的版本会保留在🕘版本历史中，方便你比较和恢复。",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "在 Chrome 中打开此应用，然后选择 ⋮ →“安装应用”（或“添加到主屏幕”）。此后，手机的分享菜单中就会出现这个应用。之后，在任意食谱帖子或网站上点“分享”并选择这个应用，食谱就会自动存到这里——无需复制粘贴。",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "打开您的动态验证码 App（或 iPhone 的密码 App），输入 My Kitchen Notes 的 6 位验证码。",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "打开 {1}，删除版本号较旧的那一份——网页无法替你完成。然后 ↻ 再检查一次。",
   "Open ↗": "打开 ↗",
   "Opened in Safari": "在 Safari 中打开",
   "Opened in the browser": "在浏览器中打开",
@@ -1773,6 +1774,7 @@
   "Turn each into its own recipe": "将每一项都变成独立的食谱",
   "Twelve dishes at most": "最多十二道菜",
   "Twelve dishes at most.": "最多十二道菜。",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "安装了两份保存食谱按钮：{1} 和 {2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "两台设备离线时添加了不同的菜谱，结果编号相同。数据都没有丢失——编号已自动调整，两份菜谱都保留了下来：{1} 如果某个菜谱显示的照片不对，打开它重新设置照片：照片是按编号存储的，所以被改动编号的那个菜谱，可能还留着另一份菜谱的图片。",
   "Type DELETE to delete your account": "输入DELETE删除你的账户",
   "Type a question first": "先输入问题",
@@ -2586,6 +2588,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ 已更新 {1} 个现有菜谱{2}",
   "✅ Updated “{1}”": "✅ 已更新“{1}”",
   "✅ Updated “{1}” — its photo and history were kept": "✅ 已更新“{1}”——保留了照片和历史记录",
+  "✅ Verify shortcuts & extensions": "✅ 检查快捷指令和扩展程序",
   "✅ You have joined the household": "✅ 你已加入该家庭",
   "✅ You’re in — welcome to the kitchen!": "✅ 你已加入——欢迎来到厨房！",
   "✅ {1} can now join — the moment they sign in with that Google account.": "✅ {1} 现在可以加入了——只需用该 Google 账号登录即可。",

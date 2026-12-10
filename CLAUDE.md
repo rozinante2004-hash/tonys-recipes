@@ -245,8 +245,9 @@ keep the owed list in "where things stand" until done (the release's Translate j
   "The rest I've seen and approve" (10 Dec) — their videos are in `media/` too (`…-share-iphone-en`, `…-verify-shortcuts-en`);
   3, 4 and 12 show v40.60's name, so they match once v40.60 is released (clip 12's sketch:
   https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). Five videos done (1, 2, 3, 4, 12). The sketch pages'
-  player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 in
-  batches, the clips in the app, then Hebrew.
+  player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 (sketches
+  asked for, 10 Dec), then Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips
+  before linking to help").
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").

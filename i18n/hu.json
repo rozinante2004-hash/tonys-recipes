@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796917125909,
- "count": 3072,
+ "count": 3075,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -947,6 +947,7 @@
   "Open the link in the e-mail we sent you: imports from links and videos need it.": "Nyisd meg a linket az e-mailben, amit küldtünk: a linkekből és videókból való importáláshoz szükséges.",
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "Nyisd meg a receptet. A fenti piros sávon található a „↻ A másik eszköz verziójának átvétele” gomb, ami lehívja azt az egy receptet — a te példányod megmarad a 🕘 Verzióelőzmények között, így összehasonlíthatod és visszaállíthatod.",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Nyisd meg ezt az alkalmazást Chrome-ban, majd válaszd a ⋮ → Alkalmazás telepítése (vagy Hozzáadás a kezdőképernyőhöz) lehetőséget. Az app ezután megjelenik a telefonod Megosztás menüjében. Ezután bármelyik recept bejegyzésen vagy weboldalon koppints a Megosztásra, válaszd ki ezt az appot, és a recept idekerül — másolás és beillesztés nélkül.",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "Nyisd meg ezt: {1}, és távolítsd el a régebbi számút – egy weboldal ezt nem tudja megtenni helyetted. Utána ↻ Újra ellenőrzés.",
   "Open ↗": "Megnyitás ↗",
   "Opened in Safari": "Safariban megnyitva",
   "Opened in the browser": "Böngészőben megnyitva",
@@ -1644,6 +1645,7 @@
   "Turn each into its own recipe": "Alakítsd mindet önálló recepté",
   "Twelve dishes at most": "Legfeljebb tizenkét fogás",
   "Twelve dishes at most.": "Legfeljebb tizenkét fogás.",
+  "Two copies of the Save recipe button are installed: {1} and {2}": "A Recept mentése gomb két példányban van telepítve: {1} és {2}",
   "Two devices added different recipes while offline and both were given the same number. Nothing was lost — the numbers were changed so both survive: {1} If a recipe is showing the wrong photo, open it and set the photo again: photos are stored against the number, so the one that moved may still be holding the other recipe's picture.": "Két eszköz különböző recepteket adott hozzá offline módban, és mindkettő ugyanazt a számot kapta. Semmi sem veszett el — a számok megváltoztak, hogy mindkettő megmaradjon: {1} Ha egy recept rossz fotót mutat, nyisd meg, és állítsd be újra a fotót: a fotók a számhoz vannak rendelve, így az áthelyezett szám még mindig a másik recept képét tarthatja.",
   "Type DELETE to delete your account": "Írd be: TÖRLÉS a fiókod törléséhez",
   "Type a question first": "Előbb írj be egy kérdést",
@@ -2394,6 +2396,7 @@
   "✅ Updated {1} existing recipe(s){2}": "✅ {1} meglévő recept frissítve{2}",
   "✅ Updated “{1}”": "✅ „{1}” frissítve",
   "✅ Updated “{1}” — its photo and history were kept": "✅ „{1}” frissítve — a fotója és előzményei megmaradtak",
+  "✅ Verify shortcuts & extensions": "✅ Parancsok és bővítmények ellenőrzése",
   "✅ You have joined the household": "✅ Csatlakoztál a háztartáshoz",
   "✅ You’re in — welcome to the kitchen!": "✅ Bent vagy — üdv a konyhában!",
   "✅ {1} can now join — the moment they sign in with that address.": "✅ {1} most már csatlakozhat — amint bejelentkezik azzal a címmel.",
