@@ -233,7 +233,8 @@ keep the owed list in "where things stand" until done (the release's Translate j
   in the 1st clip"); English first. Eleven agreed (9 Dec): square, narrated, the tagline spoken at the end; in Help, in
   each window and a clips library; ✅ Check this device (v40.54) the first step of clips 3–5. Clip 1 (Import from
   URL), the pilot: the sketch is up (10 Dec, https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb, its sources under
-  `src/`), waiting for Tony's verdict before the video.
+  `src/`); Tony: "The clip looks very good"; the video is `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (+ `.jpg`),
+  not yet linked from the app. Next: clips 2–11 in batches, then the clips in the app, then Hebrew.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").

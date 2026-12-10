@@ -51,7 +51,14 @@ sources are kept beside it under `src/` (build1.js, shots1.js, engine1.js, scene
 rects.json, rec.py, clean.py, frames.js, opening.js, render.js). Changed from the plan above: "the link it came from"
 moved to the last line, because the preview does not show the link — the saved recipe does, so that is where it is shown.
 The app's screens are taken at 390×844 at 2× from the real app (`shots1.js`); Tony's photos come from the promo sketch
-at 240 px. Waiting for Tony's verdict before the video.
+at 240 px. Tony, 10 Dec: "The clip looks very good".
+
+**Video (10 Dec 2026):** `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (1080×1080, 30 frames a second, H.264
++ AAC, 39.7 s, 4.3 MB; the sound's peak −0.4 dB, mean −17 dB) with its still
+`media/my-kitchen-notes-how-to-import-from-url-en.jpg` (the title card, 540 px). Made by `render.js` (the sketch's
+sources, `src/render.js.txt`): every frame set by the clip's own clock (`__clip.seek`) and photographed, the sound
+rendered from the same clock (`__clip.soundtrack`), joined by ffmpeg; 1,191 frames in 50 s, no page errors. Not yet
+linked from the app.
 
 ### 2. 🎬 A recipe video's link — YouTube, Instagram, Facebook, TikTok (~39 s)
 "Saw a recipe in a video? Copy the video's link and import it the same way: Add Recipe, Import from URL, paste, Fetch and
@@ -163,5 +170,6 @@ the Starter plan's monthly credits even with retakes.
 7. Before the clips (his idea): an "Installation verification" button under Settings, run as fits the device —
    built as ✅ Check this device (v40.54), and the first step of clips 3, 4 and 5.
 
-**Next:** clip 1, the pilot — Jon's narration is recorded and the sketch is up for Tony to see and hear (10 Dec 2026);
-then the video, and then the other ten in batches.
+**Next:** clip 1, the pilot, is done (the sketch, Tony's "The clip looks very good", the video — 10 Dec 2026). Then:
+the other ten in batches of three or four (sketch → Tony → video), and the clips in the app (under Help's answer about
+each way, "🎬 Show me how" in its window, the clips library); Hebrew with Nimrod after the English.
