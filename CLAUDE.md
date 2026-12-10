@@ -238,9 +238,11 @@ keep the owed list in "where things stand" until done (the release's Translate j
   `src/`); Tony: "The clip looks very good"; the video is `media/my-kitchen-notes-how-to-import-from-url-en.mp4` (+ `.jpg`),
   not yet linked from the app. Clips 2–4 sketched (10 Dec; links in the guide); every clip now says its subject over the title card (Tony,
   10 Dec), clip 1's video made again with it. Tony, 10 Dec: "Clips 1, 2 & 4 look great" — their videos are in `media/`
-  (`…-recipe-video-en`, `…-share-android-en`, the latter made again with its why, 46.0 s; clip 4's Android steps still to
-  try on a real Android); clip 3 reworked on his notes (why to check; what to do when the shortcut is missing; 47.6 s),
-  waiting for his verdict; clip 12, ✅ Verify shortcuts & extensions (once on each device), sketched (https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). The sketch pages'
+  (`…-recipe-video-en`, `…-share-android-en`; clip 4's Android steps still to try on a real Android). Clips 3 (iPhone,
+  reworked on his notes) and 12 (✅ Verify shortcuts & extensions, once on each device) and clip 4's shorter first line:
+  "The rest I've seen and approve" (10 Dec) — their videos are in `media/` too (`…-share-iphone-en`, `…-verify-shortcuts-en`);
+  3, 4 and 12 show v40.60's name, so they match once v40.60 is released (clip 12's sketch:
+  https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). Five videos done (1, 2, 3, 4, 12). The sketch pages'
   player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 in
   batches, the clips in the app, then Hebrew.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;

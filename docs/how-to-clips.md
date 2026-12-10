@@ -117,6 +117,11 @@ button to create it)" — 🚫 → the app's own window (`openDeviceOffer('ios')
 Share menu → the shortcut's Add screen (drawn) → Add Shortcut → ✓ Added → back on the check, its ▶ Test it ringed. Kept
 near 40 s by leaving out the line "The app checks itself, then asks for your test." (the check runs silently at the end of
 the first step; clip 12 explains it): 47.6 s with the new name, longer than 40 for the two additions.
+Tony, 10 Dec: "The rest I've seen and approve".
+
+**Video (10 Dec 2026):** `media/my-kitchen-notes-how-to-share-iphone-en.mp4` (1080×1080, 30 frames a second, H.264 + AAC,
+47.6 s) with its still `media/my-kitchen-notes-how-to-share-iphone-en.jpg` (at 2.0 s, 540 px). It shows the item's v40.60
+name, so it matches the Family and Beta apps once v40.60 is released. Not yet linked from the app.
 
 ### 4. 📱 Share from another app — Android (~35 s)
 "First, check your phone: in Settings, open Saving recipes from other apps, and tap Check this device. If it asks,
@@ -126,11 +131,12 @@ Shown: ⚙️ → 📥 Saving recipes from other apps → ✅ Check this device 
 prompt (drawn) → ▶ Test it → "✅ Your Share button works" → a drawn post → Share sheet (drawn) → My Kitchen Notes → the
 preview → Add. (To be checked on a real Android before recording.)
 
-**Sketch (10 Dec 2026):** https://claude.ai/artifact/FAhhNRwUPZsCCvb7bgtSxA — 46.0 s. Jon: "Share from another app, on an
-Android phone." (the title) / "First, make sure the app is installed correctly, so it shows in your phone's Share menu:
-Settings, Saving recipes from other apps, Verify shortcuts and extensions." (Tony, 10 Dec: "Jon does not say why to
-'check your phone first'. he should explain that it is to make sure you have all the relevant connectivity or have a
-correct installation" — said while the Share menu, drawn, shows My Kitchen Notes in it; its caption in two parts) / "If the app isn't installed yet, tap Install, and open it
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/FAhhNRwUPZsCCvb7bgtSxA — 43.1 s. Jon: "Share from another app, on an
+Android phone." (the title) / "First, make sure the app is installed correctly: Settings, Saving recipes from other apps,
+Verify shortcuts and extensions." (Tony, 10 Dec: "Jon does not say why to 'check your phone first'. he should explain
+that it is to make sure you have all the relevant connectivity or have a correct installation"; then "you can skip the
+'so it shown in your phone's share menu' line and slide. It appears later on as well and might be confusing" — so no
+Share menu in the first step; its caption in two parts, at the colon) / "If the app isn't installed yet, tap Install, and open it
 from its icon." / "Check again, then tap Test it." / "In the Share menu, choose My Kitchen Notes." / "Then, on any recipe
 post, tap Share, and choose My Kitchen Notes." / clip 3's "The app reads it by itself…" / the tagline. "🚫 It's not in
 my Share menu" is not shown: on Android it helps only when the app is not installed (its offer says an installed app is
@@ -138,8 +144,8 @@ already in the Share menu), and the check's install line covers that. Still to c
 video, as planned.
 
 **Video (10 Dec 2026, after Tony's "Clips 1, 2 & 4 look great"):** `media/my-kitchen-notes-how-to-share-android-en.mp4`
-(1080×1080, 30 frames a second, H.264 + AAC; made again the same evening with the why and the new name: 46.0 s, no page
-errors, peak −0.4 dB) with its still
+(1080×1080, 30 frames a second, H.264 + AAC; made again the same evening with the why, the new name and the shorter first
+line, which Tony approved: 43.2 s) with its still
 `media/my-kitchen-notes-how-to-share-android-en.jpg` (at 2.0 s, 540 px). Not yet linked from the app; the Android steps
 are still to be tried on a real Android phone before it is.
 
@@ -210,7 +216,12 @@ one → "Everything is in place." → the same check with an older version (⬆�
 (🔔 Turn on) → the test's line: ▶ Test it → the Share menu (drawn) → Save to My Kitchen Notes → ✅ → three devices side by
 side, each with its finished check: an iPhone, an Android phone (installed, tested) and a laptop (Chrome, the Save recipe
 button 1.7.3 from the store) — the phones and the laptop drawn plainly → ↻ Check again, zoomed. New screens by
-`shots12.js` (the made-up device states as the Self Tests hand them, `_deviceCheckEnvForTest`).
+`shots12.js` (the made-up device states as the Self Tests hand them, `_deviceCheckEnvForTest`). Tony, 10 Dec: "The rest
+I've seen and approve".
+
+**Video (10 Dec 2026):** `media/my-kitchen-notes-how-to-verify-shortcuts-en.mp4` (1080×1080, 30 frames a second, H.264 +
+AAC, 40.6 s) with its still `media/my-kitchen-notes-how-to-verify-shortcuts-en.jpg` (at 2.0 s, 540 px). Shows the v40.60
+name; not yet linked from the app.
 
 ## Possible later (ways in that are not "+ Add Recipe")
 - 📨 A recipe someone sent you (📥 Save to my recipes), or one in a linked kitchen (📥 Save a copy to my recipes).
