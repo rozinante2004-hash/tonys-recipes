@@ -9826,7 +9826,7 @@ window.SELF_TESTS = [
         });
       });
     } },
-  { id:'device_check', group:'Features', name:'✅ Verify shortcuts & extensions (v40.54, named so in v40.60; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57; the design — each line checked in turn, said in full, the ✅ first and the person’s test last, the extra Safari tab closing itself v40.58): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
+  { id:'device_check', group:'Features', name:'✅ Verify shortcuts & extensions (v40.54, named so in v40.60; on a computer ↻ Check again reloads the page to see the Save recipe button as it is, and two copies are named v40.61; what it logs v40.55; the iPhone’s test through the Share menu v40.56; the result told to the account after sign-in, the language carried, a button for everything missing v40.57; the design — each line checked in turn, said in full, the ✅ first and the person’s test last, the extra Safari tab closing itself v40.58): one line for each thing this device needs — iPhone, Android or computer, then sign-in, the newest version, offline, chat notifications — each with the button that fixes it; the summary; ▶ Test it opens the Share menu over the app on an iPhone (the test page on Android, with its own Share button and a way back), and that page shared back in says the Share button works instead of importing it',
     test: async()=>{
       // Tony, 9 Dec 2026: an "Installation verification" button under Settings, "which will check whether all the relevant
       // extensions, shortcuts, etc. Are indeed installed on the device at hand … based on the device it was pressed on."
@@ -10038,6 +10038,66 @@ window.SELF_TESTS = [
         if(!logged(/^Verify shortcuts & extensions: ⬆️ Update — the Save recipe button/) || did.indexOf('ext')<0) throw new Error('the extension’s Update was not logged');
         if(!logged(/^Verify shortcuts & extensions: Sign in$/) || did.indexOf('login')<0) throw new Error('Sign in was not logged');
         await openDeviceCheck(); ov=document.getElementById('deviceCheckOverlay');   // Sign in closed it
+        // v40.61 — Tony removed the Save recipe button, added it again, pressed ↻ Check again: "the exact same message again"
+        // (needs an update 1.7.1 → 1.7.3). Its mark on the page is written once per page load, so on a computer ↻ Check again
+        // reloads the page and the check opens again by itself; coming back after ⬆️ Update / ➕ Add it does the same; two
+        // copies marking the page are both named.
+        var reloads=0, realOpen=window.openDeviceCheck, settled=window._fbAuthSettled, dEl=document.documentElement, tg=extTag();
+        var keepA=dEl.getAttribute('data-mkn-extension-'+tg), keepF=dEl.getAttribute('data-mkn-extension-'+tg+'-from'), keepMarks=window._extMarks;
+        try{
+          window.deviceCheckReload=function(){ reloads++; }; window._deviceCheckReopenForTest=true;
+          try{ sessionStorage.removeItem(DEVICE_CHECK_REOPEN_KEY); }catch(e){}
+          window._deviceCheckEnvForTest=E({ kind:'computer', ext:{ have:'1.7.1', latest:'1.7.3', from:'folder', offerable:true } });
+          await deviceCheckRun({ instant:true });
+          await deviceCheckAct('again');
+          if(reloads!==1 || !(+sessionStorage.getItem(DEVICE_CHECK_REOPEN_KEY)>0)) throw new Error('↻ Check again on a computer does not reload the page to see the Save recipe button as it is now');
+          if(!logged(/^Verify shortcuts & extensions: the page reloaded, to see the Save recipe button as it is now$/)) throw new Error('the reload is not in the log');
+          var reopened=0; window.openDeviceCheck=function(){ reopened++; }; window._fbAuthSettled=true;
+          if(!deviceCheckReopenIfAsked()) throw new Error('after the reload the check is not opened again');
+          await pause(800);
+          if(reopened!==1) throw new Error('the check did not open again by itself after the reload ('+reopened+')');
+          if(sessionStorage.getItem(DEVICE_CHECK_REOPEN_KEY)) throw new Error('the mark to open it again stays — it would open at every reload');
+          sessionStorage.setItem(DEVICE_CHECK_REOPEN_KEY, String(Date.now()-180000));
+          if(deviceCheckReopenIfAsked()) throw new Error('a reload asked for three minutes ago opens the check again');
+          window.openDeviceCheck=realOpen;
+          // back in this tab after ⬆️ Update: reloaded too
+          reloads=0; window.openExtensionOffer=function(){ did.push('ext'); };
+          ov.querySelector('[data-act="ext"]').click();
+          var vis2='visible'; Object.defineProperty(document, 'visibilityState', { configurable:true, get:function(){ return vis2; } });
+          try{ document.dispatchEvent(new Event('visibilitychange')); } finally { delete document.visibilityState; }
+          if(reloads!==1) throw new Error('back from ⬆️ Update, the page is not reloaded to see the new Save recipe button');
+          // a phone: ↻ Check again checks, it reloads nothing
+          reloads=0; window._deviceCheckEnvForTest=E({ kind:'android' }); await deviceCheckRun({ instant:true }); await deviceCheckAct('again');
+          if(reloads) throw new Error('↻ Check again reloads the page on a phone');
+          try{ sessionStorage.removeItem(DEVICE_CHECK_REOPEN_KEY); }catch(e){}
+          // two copies — the store's 1.7.3 and an old one from a folder — both mark the page, one after the other or at once
+          window._extMarksForTest=true;
+          var both=async function(at){ window._extMarks={ v:[], f:[] };
+            dEl.setAttribute('data-mkn-extension-'+tg,'1.7.3'); dEl.setAttribute('data-mkn-extension-'+tg+'-from','store');
+            if(at) await pause(0);   // one after the other; else both before the page looks (one batch of changes)
+            dEl.setAttribute('data-mkn-extension-'+tg,'1.7.1'); dEl.setAttribute('data-mkn-extension-'+tg+'-from','folder'); await pause(0); };
+          for(var at=0; at<2; at++){
+            await both(at); var cs=extInstalledCopies();
+            if(cs.length!==2 || cs[0].v!=='1.7.3' || cs[0].from!=='store' || cs[1].v!=='1.7.1' || cs[1].from!=='folder') throw new Error('two copies marking the page are not both seen'+(at?'':' (at once)')+': '+JSON.stringify(cs));
+          }
+          var r2=deviceCheckRows(E({ kind:'computer', ext:{ have:'1.7.3', latest:'1.7.3', from:'store', offerable:true, copies:['1.7.3','1.7.1'] } })).filter(function(r){ return r.id==='ext'; })[0];
+          if(!r2 || r2.st!=='warn' || r2.title!=='Two copies of the Save recipe button are installed: 1.7.1 and 1.7.3' || !/remove the one with the older number/.test(r2.detail))
+            throw new Error('two copies are not said: '+JSON.stringify(r2));
+          if(deviceKind()==='computer'){ delete window._deviceCheckEnvForTest; var env2=await deviceCheckEnv();
+            if(!env2.ext || env2.ext.have!=='1.7.3' || env2.ext.from!=='store' || (env2.ext.copies||[]).join()!=='1.7.3,1.7.1') throw new Error('the check does not take the newer copy and both numbers: '+JSON.stringify(env2.ext)); }
+          dEl.removeAttribute('data-mkn-extension-'+tg); dEl.removeAttribute('data-mkn-extension-'+tg+'-from'); await pause(0);
+          if(window._extMarks.v.length || extInstalledCopies().length) throw new Error('a mark taken away still counts');
+          // and while the Self Tests make marks of their own, nothing is kept
+          window._extMarksForTest=false; dEl.setAttribute('data-mkn-extension-'+tg,'1.0.0'); await pause(0);
+          if(window._extMarks.v.length) throw new Error('the Self Tests’ own marks are counted as copies');
+        } finally {
+          window.deviceCheckReload=real.reload; window.openDeviceCheck=realOpen; window._fbAuthSettled=settled;
+          window._deviceCheckReopenForTest=false; window._extMarksForTest=false; window.openExtensionOffer=real.ext;
+          try{ sessionStorage.removeItem(DEVICE_CHECK_REOPEN_KEY); }catch(e){}
+          if(keepA===null) dEl.removeAttribute('data-mkn-extension-'+tg); else dEl.setAttribute('data-mkn-extension-'+tg, keepA);
+          if(keepF===null) dEl.removeAttribute('data-mkn-extension-'+tg+'-from'); else dEl.setAttribute('data-mkn-extension-'+tg+'-from', keepF);
+          window._extMarks=keepMarks;
+        }
         window._deviceCheckEnvForTest=E({ kind:'android' });
         await deviceCheckAct('again');
         ov.querySelector('[data-act="install"]').click();

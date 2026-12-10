@@ -173,7 +173,9 @@ where.
   is monthly (it was weekly), and a photo document with no recipe (96 for 95 recipes) is removed by the owner or an
   admin on a full read (`photoLeftoversCheck`); on Test. v40.60 — ✅ Check this device is renamed ✅ Verify shortcuts &
   extensions (Tony: "'Check this device' is meaningless"), in the item, the window, Help and the log; Hebrew by hand, the
-  other ten languages still to translate by hand before the release; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  other ten languages still to translate by hand before the release; on Test. v40.61 — on a computer ↻ Check again reloads the
+  page (the extension's mark is fresh only in a page opened after it was added, updated or removed — Tony's "1.7.1 → 1.7.3"
+  after re-adding it), and two copies are named; Hebrew "ללא רשת"; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -558,7 +560,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.60: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.61: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

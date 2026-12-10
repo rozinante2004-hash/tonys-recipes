@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.60 -->
+<!-- Tony's Recipes Collection v40.61 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.60';
+var APP_VERSION = 'v40.61';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16438,7 +16438,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.60</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.61</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16526,7 +16526,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.60</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.61</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20812,6 +20812,9 @@ var I18N_EXTRA = [
   'The Save recipe button is not installed',
   'A button on recipe sites, and under Facebook, Instagram and TikTok posts.',
   'The Save recipe button needs an update: {1} → {2}',
+  // v40.61 — two copies of the extension installed at once
+  'Two copies of the Save recipe button are installed: {1} and {2}',
+  'Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.',
   '⬆️ Update',
   'The Save recipe button is installed ({1})',
   'It updates itself.',
@@ -40001,7 +40004,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
-  "- ✅ VERIFY SHORTCUTS & EXTENSIONS (v40.54; called Check this device until v40.60, renamed because that name did not say what is checked; asked as 'check this device', 'verify shortcuts', 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Verify shortcuts & extensions — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each (v40.58: each in turn, with a turning ring while it is checked, about a second a line; each line says WHAT it checks — Home Screen, Your account, App version, Working offline, Chat notifications, the Save recipe button — what it found, and what that means; the lines the app checks by itself come first, the ✅ ones at the top, and your own test of the Share button last; coming back to the app, or after a button, the lines show at once) — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — scroll down to its list of actions, find Save to My Kitchen Notes and tap it (the line says so before you tap; on the test copy the line names Save to My Kitchen Notes (TEST)). NOT IN YOUR SHARE MENU? (v40.58) Tap 🚫 It’s not in my Share menu on the test's line: it opens the shortcut's installation (Android: the app's install). THE EXTRA SAFARI TAB (v40.58): the shortcut can only open Safari, so the test opens a second copy of the app there; once the result is saved to your account (Safari signed in), that tab closes itself after a few seconds (or tap Close this tab) — go back to My Kitchen Notes on your Home Screen, where the check shows ✅ and says 'Your Share button works'. If Safari will not let the tab close, it says so: close it yourself. Nothing on an iPhone can switch back to a Home Screen app by itself. closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. (v40.57) On an iPhone the shortcut opens the app in SAFARI, which keeps its own storage: the test carries the app's language, so Safari shows the same language; if nobody is signed in there, the ✅ window says so — sign in there with the same account, because recipes you share this way open in Safari. Safari's result is told to your account as soon as it is signed in, and the check on the Home Screen looks again by itself every few seconds while a test is under way. If the Share menu closes and you were NOT taken anywhere, it counts as closed without a choice and offers ➕ Add it ('Was Save to My Kitchen Notes not in the list?'). If the test did not reach your account, the line says why it may not have (Safari not signed in). EVERY MISSING THING HAS ITS BUTTON (v40.57): 📲 How to add it (the app on the iPhone's Home Screen, also for chat notifications), ↻ Reload the app (not ready to work offline yet), ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on; the test page's 'Not in the list?' has ➕ Add “Save to My Kitchen Notes” (iPhone) or 📲 Install the app (Android) right there. THE LANGUAGE GOES WITH YOUR ACCOUNT (v40.57): the language you choose with 🌐 is kept on your account for that kind of device (iPhone, Android, computer); a copy of the app where no language was ever chosen — like Safari opened by the iPhone's shortcut — takes it when you sign in. A language chosen on a device stays that device's own. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. THE LOG (v40.55): each check is written to the sync log with every line's result ('Verified shortcuts & extensions'), and so is every button pressed in it ('Verify shortcuts & extensions: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
+  "- ✅ VERIFY SHORTCUTS & EXTENSIONS (v40.54; called Check this device until v40.60, renamed because that name did not say what is checked; asked as 'check this device', 'verify shortcuts', 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Verify shortcuts & extensions — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each (v40.58: each in turn, with a turning ring while it is checked, about a second a line; each line says WHAT it checks — Home Screen, Your account, App version, Working offline, Chat notifications, the Save recipe button — what it found, and what that means; the lines the app checks by itself come first, the ✅ ones at the top, and your own test of the Share button last; coming back to the app, or after a button, the lines show at once) — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — scroll down to its list of actions, find Save to My Kitchen Notes and tap it (the line says so before you tap; on the test copy the line names Save to My Kitchen Notes (TEST)). NOT IN YOUR SHARE MENU? (v40.58) Tap 🚫 It’s not in my Share menu on the test's line: it opens the shortcut's installation (Android: the app's install). THE EXTRA SAFARI TAB (v40.58): the shortcut can only open Safari, so the test opens a second copy of the app there; once the result is saved to your account (Safari signed in), that tab closes itself after a few seconds (or tap Close this tab) — go back to My Kitchen Notes on your Home Screen, where the check shows ✅ and says 'Your Share button works'. If Safari will not let the tab close, it says so: close it yourself. Nothing on an iPhone can switch back to a Home Screen app by itself. closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. (v40.57) On an iPhone the shortcut opens the app in SAFARI, which keeps its own storage: the test carries the app's language, so Safari shows the same language; if nobody is signed in there, the ✅ window says so — sign in there with the same account, because recipes you share this way open in Safari. Safari's result is told to your account as soon as it is signed in, and the check on the Home Screen looks again by itself every few seconds while a test is under way. If the Share menu closes and you were NOT taken anywhere, it counts as closed without a choice and offers ➕ Add it ('Was Save to My Kitchen Notes not in the list?'). If the test did not reach your account, the line says why it may not have (Safari not signed in). EVERY MISSING THING HAS ITS BUTTON (v40.57): 📲 How to add it (the app on the iPhone's Home Screen, also for chat notifications), ↻ Reload the app (not ready to work offline yet), ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on; the test page's 'Not in the list?' has ➕ Add “Save to My Kitchen Notes” (iPhone) or 📲 Install the app (Android) right there. THE LANGUAGE GOES WITH YOUR ACCOUNT (v40.57): the language you choose with 🌐 is kept on your account for that kind of device (iPhone, Android, computer); a copy of the app where no language was ever chosen — like Safari opened by the iPhone's shortcut — takes it when you sign in. A language chosen on a device stays that device's own. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. ON A COMPUTER (v40.61): ↻ Check again reloads the page first, and the check opens again by itself — a browser shows a Save recipe button that was just added, updated or removed only to pages opened after it (before v40.61 the check kept saying 'needs an update' after the new one was in); coming back to the app after its ➕ Add it or ⬆️ Update does the same. If two copies are installed at once (an old one loaded from a folder and the store's), the line says 'Two copies of the Save recipe button are installed' with both numbers: remove the older one on chrome://extensions (edge://extensions; about:addons in Firefox), then ↻ Check again. THE LOG (v40.55): each check is written to the sync log with every line's result ('Verified shortcuts & extensions'), and so is every button pressed in it ('Verify shortcuts & extensions: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
   "- Android: 📱 Save from the phone’s Share menu — installs the app, which then appears in the phone's Share menu",
   "- Computer: 🧩 Chrome extension (Save-recipe button) — named after your browser (Edge, Firefox, Brave, Opera, Vivaldi, Safari; otherwise 🧩 Browser extension) — adds a Save-recipe button under Facebook, Instagram and TikTok posts and on recipe sites (Chrome, Edge, Firefox)",
@@ -46778,6 +46781,41 @@ function extInstalledFrom() {
   // so the extension says "folder" there: in Firefox it is the store's.
   return f && extBrowser() === 'firefox' ? 'store' : f;
 }
+// v40.61 — Tony: "I have removed the extension and re-added it, and then clicked check again - it gave me the exact same
+// message again" ("The Save recipe button needs an update: 1.7.1 → 1.7.3"). The extension's mark on this page is written
+// once, by its appmark.js, when the page loads; a browser shows an extension that was just added, updated or removed only
+// to pages opened after it — so the mark stays as it was until the page is reloaded (the check now reloads it: see
+// deviceCheckReopenAfterReload). And two copies installed at once (an old one loaded from a folder and the store's) both
+// write it, the last one winning. So every value the mark takes on this page is kept, in order, to see two copies. Not
+// while the Self Tests make marks of their own (unless one of them asks); a mark taken away starts the list again.
+var _extMarks = { v: [], f: [] };
+(function extMarksWatch() {
+  try {
+    var A = 'data-mkn-extension-' + extTag(), FR = A + '-from', de = document.documentElement;
+    var seq = function(recs, name) {
+      var mine = recs.filter(function(r){ return r.attributeName === name; }), out = [];
+      for (var i = 0; i < mine.length; i++) out.push(i + 1 < mine.length ? mine[i + 1].oldValue : de.getAttribute(name));
+      return out;
+    };
+    var take = function(recs) {
+      if (window._selfTestRunning && !window._extMarksForTest) return;
+      [[A, 'v'], [FR, 'f']].forEach(function(p){
+        seq(recs, p[0]).forEach(function(val){ if (val == null) _extMarks = { v: [], f: [] }; else _extMarks[p[1]].push(val); });
+      });
+    };
+    if (de.getAttribute(A)) { _extMarks.v.push(de.getAttribute(A)); if (de.getAttribute(FR)) _extMarks.f.push(de.getAttribute(FR)); }
+    new MutationObserver(take).observe(de, { attributes: true, attributeOldValue: true, attributeFilter: [A, FR] });
+  } catch(e) {}
+})();
+// The copies that wrote the mark: [{ v, from }], each once (two when an old copy and a new one are both installed).
+function extInstalledCopies() {
+  var out = [], seen = {}, ff = extBrowser() === 'firefox';
+  for (var i = 0; i < _extMarks.v.length; i++) {
+    var f = _extMarks.f[i] || '', c = { v: _extMarks.v[i], from: f && ff ? 'store' : f };
+    if (!seen[c.v + '|' + c.from]) { seen[c.v + '|' + c.from] = 1; out.push(c); }
+  }
+  return out;
+}
 function extStoreUrl(b) {
   var st = window._extStoresOverride || APP_CONFIG.extensionStores || {};
   // v38.13 — Tony: "point Edge to the Chrome Web Store" — Edge installs from it (after a one-time
@@ -47122,6 +47160,12 @@ async function deviceCheckEnv() {
   if (kind === 'computer') {
     try { await extLoadLatest(); } catch(e) {}
     ext = { have: extInstalledVersion(), latest: _extLatest, from: extInstalledFrom(), offerable: extOfferable() };
+    // v40.61 — two copies: the check speaks of the newer, and says there are two
+    var cs = extInstalledCopies();
+    if (cs.length > 1) {
+      cs.sort(function(a, b){ return verCmp(b.v, a.v); });
+      ext.have = cs[0].v; ext.from = cs[0].from; ext.copies = cs.map(function(c){ return c.v; });
+    }
   }
   return { kind: kind, signedIn: !!u, emailOk: !(u && u.emailVerified === false), running: APP_VERSION, latest: latest,
     offline: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
@@ -47176,7 +47220,9 @@ function deviceCheckRows(env) {
       [{ a: 'test-android', label: P('▶ Test it') }, notThere('android')], true);
   } else if (env.kind === 'computer' && env.ext) {
     var x = env.ext, xs = P('Save recipe button (browser extension)'), xd = P('A button on recipe sites, and under Facebook, Instagram and TikTok posts.');
-    if (!x.have && !x.offerable) row('ext', 'opt', xs, P('No Save recipe button for this browser'),
+    if (x.copies && x.copies.length > 1) row('ext', 'warn', xs, F('Two copies of the Save recipe button are installed: {1} and {2}', x.copies[x.copies.length - 1], x.copies[0]),
+      F('Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.', extBrowser() === 'firefox' ? 'about:addons' : extBrowser() + '://extensions'));   // v40.61
+    else if (!x.have && !x.offerable) row('ext', 'opt', xs, P('No Save recipe button for this browser'),
       P('It is made for Chrome, Edge and Firefox. Here, import a recipe by its link, or paste its text.'));
     else if (!x.have) row('ext', 'bad', xs, P('The Save recipe button is not installed'), xd, [{ a: 'ext', label: P('➕ Add it') }]);
     else if (x.latest && verCmp(x.latest, x.have) > 0 && x.from !== 'store')
@@ -47340,7 +47386,10 @@ function openDeviceCheck() {
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible') _deviceCheckBackAt = Date.now();   // v40.57 — the grace counts from here
   var ov = document.getElementById('deviceCheckOverlay');
-  if (document.visibilityState === 'visible' && ov && ov.classList.contains('open')) deviceCheckRun({ instant: true });
+  if (document.visibilityState !== 'visible' || !ov || !ov.classList.contains('open')) return;
+  // v40.61 — back from adding or updating the Save recipe button (its store, or the folder): reload to see it
+  if (_extActedAt && Date.now() - _extActedAt < 30 * 60e3 && deviceCheckOnComputer() && deviceCheckMayReload()) return deviceCheckReopenAfterReload();
+  deviceCheckRun({ instant: true });
 });
 function shareTestUrl(kind) {
   var lang = typeof i18nLang === 'function' ? i18nLang() : 'en';
@@ -47418,7 +47467,8 @@ function deviceCheckActWords(a) {
 function deviceCheckAct(a) {
   var words = deviceCheckActWords(a);
   if (words) syncLog('system', 'Verify shortcuts & extensions: ' + words, { kind: deviceKind() });   // v40.60 — its new name
-  if (a === 'again') return deviceCheckRun();
+  if (a === 'again') return deviceCheckOnComputer() && deviceCheckMayReload() ? deviceCheckReopenAfterReload() : deviceCheckRun();
+  if (a === 'ext') _extActedAt = Date.now();   // v40.61 — back in this tab after it, the page is reloaded to see the change
   if (a === 'test-ios' || a === 'test-android') return deviceCheckTest(a.slice(5));
   if (a === 'add-ios') return openDeviceOffer('ios');
   if (a === 'install') return (_pwaInstallEvent && typeof androidShareInstall === 'function') ? androidShareInstall() : openDeviceOffer('android');
@@ -47435,6 +47485,31 @@ function deviceCheckAct(a) {
   return null;
 }
 function deviceCheckReload() { location.reload(); }
+// v40.61 — on a computer the Save recipe button's mark is fresh only in a page opened after it was added, updated or removed
+// (see _extMarks): ↻ Check again, and coming back to this tab after its ➕ Add it / ⬆️ Update, reload the page, and the check
+// opens again by itself once the page has loaded (and the extension has marked it). The Self Tests reload nothing unless a
+// test asks (_deviceCheckReopenForTest, with deviceCheckReload replaced).
+var DEVICE_CHECK_REOPEN_KEY = 'mkn_device_check_reopen', _extActedAt = 0;
+function deviceCheckOnComputer() { return ((window._deviceCheckEnvForTest && window._deviceCheckEnvForTest.kind) || (_deviceCheckEnvLast && _deviceCheckEnvLast.kind) || deviceKind()) === 'computer'; }
+function deviceCheckMayReload() { return !window._selfTestRunning || !!window._deviceCheckReopenForTest; }
+function deviceCheckReopenAfterReload() {
+  try { sessionStorage.setItem(DEVICE_CHECK_REOPEN_KEY, String(Date.now())); } catch(e) { return deviceCheckRun(); }
+  syncLog('system', 'Verify shortcuts & extensions: the page reloaded, to see the Save recipe button as it is now', { kind: 'computer' });
+  _extActedAt = 0; deviceCheckReload();
+  return null;
+}
+// After that reload: open the check again (once the page has loaded, the extension's mark in, and the sign-in known — up to 4 s)
+function deviceCheckReopenIfAsked() {
+  var at = 0; try { at = +sessionStorage.getItem(DEVICE_CHECK_REOPEN_KEY) || 0; sessionStorage.removeItem(DEVICE_CHECK_REOPEN_KEY); } catch(e) {}
+  if (!at || Date.now() - at > 120000) return false;
+  var go = async function() {
+    for (var w = 0; w < 16 && !window._fbAuthSettled; w++) await new Promise(function(r){ setTimeout(r, 250); });
+    setTimeout(function(){ try { openDeviceCheck(); } catch(e) {} }, 500);
+  };
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  return true;
+}
+if (!window._selfTestRunning) deviceCheckReopenIfAsked();
 // The test page, shared into the app: which device's test it was ('' if none), and the app's language there (v40.57).
 function shareTestInfo(blob) {
   var s = String(blob || '');

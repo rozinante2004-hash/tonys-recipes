@@ -3591,6 +3591,22 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   tab"), `shareTestCloseWindow()` (window.close) after `SHARE_TEST_CLOSE_MS` (3500) or on the tap; still visible 700 ms
   later → "Safari did not let the app close this tab. Close it yourself, then go back to My Kitchen Notes." A test
   come back ('back') also toasts "✅ Your Share button works" in the app where it began.
+- **The Save recipe button seen as it is now (v40.61).** Tony removed the extension, added it again and pressed ↻ Check
+  again: still "needs an update: 1.7.1 → 1.7.3". The extension's `appmark.js` writes `data-mkn-extension-<tag>` (and
+  `-from`) once per page load, and a browser shows an extension added, updated or removed only to pages opened after it.
+  `_extMarks` ({v, f}): a `MutationObserver` (attributeOldValue) set up at parse time keeps every value the two marks take,
+  in order (`mine[i+1].oldValue`, the last one the attribute itself — so a batch of changes loses none); a removal starts
+  it again; nothing is kept while `_selfTestRunning` unless `_extMarksForTest`. `extInstalledCopies()` → [{v, from}] each
+  once (Firefox's 'folder' is the store's). `deviceCheckEnv` on a computer: two copies → `ext.have`/`from` of the newer,
+  `ext.copies` newest first; `deviceCheckRows`: 'warn' "Two copies of the Save recipe button are installed: {1} and {2}"
+  (older, newer) / "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check
+  again." (`chrome://extensions`, `edge://…`, Firefox `about:addons`). On a computer (`deviceCheckOnComputer`: the test env's
+  kind, the last run's, `deviceKind()`), ↻ Check again → `deviceCheckReopenAfterReload()`: sessionStorage
+  `mkn_device_check_reopen` = now, the log "Verify shortcuts & extensions: the page reloaded, to see the Save recipe button
+  as it is now", `deviceCheckReload()`; at parse `deviceCheckReopenIfAsked()` (the mark under 2 minutes old, removed) opens
+  the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
+  visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
+  `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the
