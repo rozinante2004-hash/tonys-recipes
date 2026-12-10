@@ -36,13 +36,22 @@ rules) and `docs/instructional-clip.md` (the witch clip) before touching these.
 ## The clips (the eleven ways in that the app has today)
 Each: what Jon says (the caption follows it), then what is shown.
 
-### 1. 🔗 A recipe website — Import from URL (~37 s) — the pilot
+### 1. 🔗 A recipe website — Import from URL (~40 s) — the pilot
 "Found a recipe on a website? Copy the page's link. In My Kitchen Notes, tap Add Recipe, then Import from URL. Paste the
-link and tap Fetch and Import. In a few seconds the recipe is there: the ingredients, the steps, and the link it came
-from. A page with several recipes? Keep the ones you want. Tap Add to My Collection, and it's yours."
-Shown: a made-up recipe page in the phone's browser → Share → Copy (drawn) → the app → + Add Recipe ▾ → 🔗 Import from
-URL → 📋 Paste → 🔍 Fetch & Import Recipe → "Extracting recipe…" → the preview → ✓ Add to My Collection → the new card
-at the top of the collection.
+link, and tap Fetch and Import. In a few seconds, the recipe is there: its ingredients, and its steps. A page with several
+recipes? Keep the ones you want. Tap Add to My Collection, and it's yours, with the link it came from."
+Shown: the logo alone → the title → a made-up recipe page (summer-kitchen.example, Tony's ratatouille photo) in a drawn
+phone browser → Share → Copy (drawn plainly) → the real app on a made-up kitchen ("Our Kitchen", Tony's photos) → + Add
+Recipe ▾ → 🔗 Import from URL → 📋 Paste → 🔍 Fetch & Import Recipe → "Extracting recipe…" → the preview → a page with
+three recipes, one unticked → ✓ Add to My Collection → the new card at the top → the saved recipe with its Source link →
+the end card. Every tap: a ring where the finger goes and the button zoomed beside the phone, cut from the same screen.
+
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb — 29.8 s of speech, 39.7 s in all; its
+sources are kept beside it under `src/` (build1.js, shots1.js, engine1.js, scenes1.html, the CSS parts, narr.json,
+rects.json, rec.py, clean.py, frames.js, opening.js, render.js). Changed from the plan above: "the link it came from"
+moved to the last line, because the preview does not show the link — the saved recipe does, so that is where it is shown.
+The app's screens are taken at 390×844 at 2× from the real app (`shots1.js`); Tony's photos come from the promo sketch
+at 240 px. Waiting for Tony's verdict before the video.
 
 ### 2. 🎬 A recipe video's link — YouTube, Instagram, Facebook, TikTok (~39 s)
 "Saw a recipe in a video? Copy the video's link and import it the same way: Add Recipe, Import from URL, paste, Fetch and
@@ -154,4 +163,5 @@ the Starter plan's monthly credits even with retakes.
 7. Before the clips (his idea): an "Installation verification" button under Settings, run as fits the device —
    built as ✅ Check this device (v40.54), and the first step of clips 3, 4 and 5.
 
-**Next:** clip 1, the pilot — Jon's narration recorded, the sketch for Tony to see and hear, then the video.
+**Next:** clip 1, the pilot — Jon's narration is recorded and the sketch is up for Tony to see and hear (10 Dec 2026);
+then the video, and then the other ten in batches.

@@ -17,7 +17,11 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
+  **v40.58 + Worker v116** (released 10 Dec 2026, 17:29 Israel time, on 5580220 — v40.54–v40.58: ✅ Check this device
+  under ⚙️ → 📥 Saving recipes from other apps, the Share-button test last, the language going with the account per
+  kind of device; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). The releases
+  between v40.39 and v40.58 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, Workers v112–v116) are recorded in
+  `docs/history/2026-12.md`. Before them: **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
   the device already holds, a stored photo's stamp samples its data, and the log report's errors say when and on which
   version; the languages publish after it, ce571a0, changed no phrase). Before it: **v40.38** (released 2 Dec 2026, 23:07
   Israel time, on fe77632 — the first save after opening the app no longer sends every photo again, and the line under
@@ -162,9 +166,9 @@ where.
   five points): what the app checks by itself first, ✅ at the top, the person's Share test last; each line in turn
   with a turning ring for a second; each line says what it checks and what its result means; the test's line says to
   find the shortcut's name (this copy's: `iosShortcutName`, "(TEST)" on the test copy) and tap it, with "🚫 It's not in
-  my Share menu"; Safari's extra tab closes itself once the result is on the account. **v40.54–v40.58 are on Test;
-  Tony, 10 Dec: "Looks great. Please move it on to prod" — v40.58's phrases then translated by hand in the other ten
-  languages (gaps 0) before the release.** The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  my Share menu"; Safari's extra tab closes itself once the result is on the account. v40.54–v40.58 released 10 Dec, 17:29, on
+  5580220 (Tony: "Looks great. Please move it on to prod"; v40.58's phrases translated by hand in the other ten
+  languages first; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -224,7 +228,9 @@ keep the owed list in "where things stand" until done (the release's Translate j
 - **The how-to clips (from 9 Dec 2026): `docs/how-to-clips.md`** — one short clip (26–34 s) for each way to add a
   recipe, to go under Help's answer about that way; Jon in English and Nimrod in Hebrew (Tony: "Same voice selection as
   in the 1st clip"); English first. Eleven agreed (9 Dec): square, narrated, the tagline spoken at the end; in Help, in
-  each window and a clips library; ✅ Check this device (v40.54) the first step of clips 3–5. Next: clip 1, the pilot.
+  each window and a clips library; ✅ Check this device (v40.54) the first step of clips 3–5. Clip 1 (Import from
+  URL), the pilot: the sketch is up (10 Dec, https://claude.ai/artifact/Q6Lvg9rEkXjdtdVwFqtuFb, its sources under
+  `src/`), waiting for Tony's verdict before the video.
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").
