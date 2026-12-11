@@ -320,8 +320,8 @@
   "to": "ב-Chrome: תפריט סימניות ← הוסף דף ← הדביקו את הקוד בתור הכתובת.{1}קראו לזה \"Refresh Bring! Token\"."
  },
  "🤖 Parse & Import Recipe": {
-  "from": "🤖 נתח וייבא מתכון",
-  "to": "🤖 נתחו וייבאו מתכון"
+  "from": "🤖 נתחו וייבאו מתכון",
+  "to": "🤖 פענוח וייבוא מתכון"
  },
  "To approve a single suggestion, mouse over it and click on suggestion": {
   "from": "כדי לאשר הצעה בודדת, העבר את העכבר מעליה ולחץ עליה",
@@ -722,5 +722,17 @@
  "Which collection?": {
   "from": "לאיזו אוסף?",
   "to": "לאיזה אוסף?"
+ },
+ "Save Recipe": {
+  "from": "שמרו מתכון",
+  "to": "שמירת מתכון"
+ },
+ "✍️ Paste free-hand text": {
+  "from": "✍️ הדביקו טקסט חופשי",
+  "to": "✍️ הדבקת טקסט חופשי"
+ },
+ "✍️ Paste free-hand text to fill this in": {
+  "from": "✍️ הדביקו טקסט חופשי כדי למלא כאן",
+  "to": "✍️ הדבקת טקסט חופשי למילוי"
  }
 }
