@@ -267,7 +267,8 @@ steps → 📷 a photo → Save Recipe → the card in the collection, on a phon
 know by heart. Your own recipe, or one you know by heart? Tap Add Recipe, then Fill in manually. Give it a name and a
 category, and add a photo if you like. Add the ingredients, one per row: the amount, then the ingredient. Write the steps,
 one per line. Tap Save Recipe. It's in your collection, on all your devices." Tony (11 Dec): "looks good". (It has the
-same kind of pause, 0.7 s before "Fill in manually" — not touched, as it was approved; one command shortens it.)
+same kind of pause, 0.7 s before "Fill in manually" — Tony heard it again, 11 Dec: "Clip 11 look good to me. No need for
+changes".)
 
 ### 12. ✅ Verify shortcuts & extensions — once on each device (~41 s) — Tony, 10 Dec 2026
 Tony: "I think we should also create a dedicated clip for the test page, also mentioning that it only needs to run once,
