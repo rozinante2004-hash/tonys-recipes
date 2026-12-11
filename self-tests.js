@@ -24712,7 +24712,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64; a step worded the assistant’s own way, by its emoji, with 📍 Take me there too, v40.65)',
+  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64; a step worded the assistant’s own way, by its emoji, with 📍 Take me there too, v40.65; the end never repeats a step’s clip, v40.66)',
     // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
     // Hebrew clips ready, we'll replace them accordingly."
     test: async()=>{
@@ -24737,7 +24737,8 @@ window.SELF_TESTS = [
         };
         _i18nLang='en'; openHelp();
         // one way, marked: its own button, the mark out of the text, and it plays that way's clip
-        var ans=await ask('1. Tap + Add Recipe ▾ → Scan recipe.\n2. Take a photo of the page.\n[CLIP:SCAN]');
+        // (its steps do not name the way, so no step carries its 🎬: the big button at the end does)
+        var ans=await ask('1. Open the camera from the add menu.\n2. Take a photo of the page.\n[CLIP:SCAN]');
         var b=ans.querySelector('.help-clip[data-clip="scanPaper"]');
         if(!b) throw new Error('an answer marked [CLIP:SCAN] has no clip of its own');
         if(ans.querySelector('.help-clip[data-clip="addRecipe"]')) throw new Error('the general clip shows beside the way’s own');
@@ -24748,7 +24749,8 @@ window.SELF_TESTS = [
         closeM('playerOverlay');
         // two ways: two buttons
         ans=await ask('On a computer use the Save recipe button; on an iPhone, Share.\n[CLIP:SAVE-BUTTON]\n[CLIP:SHARE-IPHONE]');
-        if(!ans.querySelector('.help-clip[data-clip="saveButton"]') || !ans.querySelector('.help-clip[data-clip="shareIphone"]')) throw new Error('two marked ways did not get both clips');
+        // v40.66 — the line names the Save recipe button: its 🎬 is there, so the end has only the other one
+        if(!ans.querySelector('.help-clipicon[data-clip="saveButton"]') || ans.querySelector('.help-clip[data-clip="saveButton"]') || !ans.querySelector('.help-clip[data-clip="shareIphone"]')) throw new Error('two marked ways did not get both clips');
         // v40.64 — a step that names one way has 🎬 beside its 🔍 Details; a step that names none has not
         ans=await ask('There are several ways:\n1. \u270F\uFE0F Fill in manually — type the recipe in yourself.\n2. \u{1F4F7} Scan recipe (camera/photo) — photograph the page.\n3. Ask a friend to read it out to you slowly.');
         var icons=ans.querySelectorAll('.help-dpair .help-clipicon');
@@ -24768,6 +24770,14 @@ window.SELF_TESTS = [
         var gos=Array.prototype.map.call(ans.querySelectorAll('.help-go'), function(x){ return x.getAttribute('data-place')||x.textContent; });
         if(ans.querySelectorAll('.help-go').length<3) throw new Error('reworded steps have no 📍 Take me there ('+ans.querySelectorAll('.help-go').length+')');
         if(/CLIP/.test(ans.textContent)) throw new Error('a step’s own mark shows in the answer');
+        // v40.66 — three ways in its steps: the end has 🎬 How to add a recipe, not one of the steps' clips again
+        var ends=Array.prototype.map.call(ans.querySelectorAll('.help-clip'), function(x){ return x.getAttribute('data-clip'); });
+        if(ends.join(',')!=='addRecipe') throw new Error('the end of an answer of three ways: '+ends.join(','));
+        // Tony: "Why am I getting the clip link for the last answer twice?" — seven ways, only the last named as the menu does
+        ans=await ask('The main ways:\n1. \u{1F4F7} Scanning — a printed recipe\n2. \u{1F517} From a link — a site or a video\n3. \u270D\uFE0F Pasting — copy and paste\n4. \u{1F4C1} A file — Word or PDF\n5. \u270F\uFE0F Fill in manually — type the recipe in');
+        ends=Array.prototype.map.call(ans.querySelectorAll('.help-clip'), function(x){ return x.getAttribute('data-clip'); });
+        if(ends.indexOf('fillIn')>-1) throw new Error('the last step’s clip is repeated at the end');
+        if(ans.querySelectorAll('.help-clipicon[data-clip="fillIn"]').length!==1) throw new Error('the last step has not its own 🎬');
         // the emoji only counts at the step's start
         if(helpStepWay('3. Then tap Save \u{1F4F7}') || helpStepWay('Take a \u{1F517} with you')) throw new Error('an emoji in the middle of a line was taken for a way');
         _i18nLang='en';

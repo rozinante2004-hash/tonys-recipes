@@ -187,7 +187,8 @@ where.
   the Help answer about it, in every language (Tony: "attach the English clips to the correct Help entries in all
   languages"); their phrases by hand in all eleven languages; v40.64 — 🎬 beside a step's 🔍 Details for the way it
   names (Tony: "add the clip icon next to it"); v40.65 — also when the assistant words the way its own way (the step's
-  emoji), and with 📍 Take me there; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  emoji), and with 📍 Take me there; v40.66 — the end of an answer never repeats a step's clip (Tony: "the clip link for
+  the last answer twice"); on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.65 -->
+<!-- Tony's Recipes Collection v40.66 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.65';
+var APP_VERSION = 'v40.66';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.65</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.66</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.65</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.66</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -40435,7 +40435,9 @@ var HELP_ANY_CLIP_MARK = /\[\s*CLIP\s*:\s*([A-Za-z][A-Za-z\s_-]*?)\s*\]/g;   // 
 // v40.63 — the ways an answer is about: their marks ([CLIP:URL] …), or — if the assistant left them out — the way's own
 // name in the text (English, or as this language's menu says it). Two at most; an answer naming more is about adding a
 // recipe in general, and gets 🎬 How to add a recipe instead.
-function helpWayClips(text) {
+function helpWayClips(text) { var w = helpWayClipsAll(text); return w.length > 2 ? [] : w; }
+// every way the text names, by mark or by name — however many (v40.66)
+function helpWayClipsAll(text) {
   var t = String(text || ''), out = [], m, rx = new RegExp(HELP_ANY_CLIP_MARK.source, 'g');
   while ((m = rx.exec(t))) {
     var key = m[1].toUpperCase().replace(/[\s_]+/g, '-');
@@ -40452,7 +40454,20 @@ function helpWayClips(text) {
         return false; })) out.push(w[1]);
     });
   }
-  return out.length > 2 ? [] : out;
+  return out;
+}
+// v40.66 — Tony (an answer of seven ways, the last named as the menu names it): "Why am I getting the clip link for the
+// last answer twice? It's not only on this page." The end of the answer had counted only the ways named by their menu
+// names — one — and repeated that step's 🎬 as a big button. Now: the ways of the whole answer are its steps' and its
+// marks' together; three or more → 🎬 How to add a recipe; one or two → a big button only for a way no step already
+// carries a 🎬 for; none → 🎬 How to add a recipe if the answer is about adding at all.
+function helpEndClips(answer, iconWays, aboutAdding) {
+  var all = (iconWays || []).slice();
+  helpWayClipsAll(answer).forEach(function (w) { if (all.indexOf(w) < 0) all.push(w); });
+  if (all.length >= 3) return ['addRecipe'];
+  var rest = all.filter(function (w) { return (iconWays || []).indexOf(w) < 0; });
+  if (rest.length) return rest;
+  return !all.length && aboutAdding ? ['addRecipe'] : [];
 }
 var ADD_RECIPE_LABELS = ['+ Add Recipe ▾', '✏️ Fill in manually', '✍️ Paste free-hand text', '\u{1F517} Import from URL', '\u{1F4F7} Scan recipe (camera/photo)'];
 function helpClipLabel(s) {
@@ -40528,7 +40543,7 @@ function helpClipIcon(way) {
 }
 window.appClip = appClip; window.openAppClip = openAppClip; window.openAddRecipeClip = openAddRecipeClip; window.APP_CLIPS = APP_CLIPS;
 window.helpAboutAdding = helpAboutAdding; window.helpClipStrip = helpClipStrip; window.helpClipButton = helpClipButton;
-window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpClipIcon = helpClipIcon; window.helpStepWay = helpStepWay; window.HOW_TO_PLACE = HOW_TO_PLACE;
+window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpWayClipsAll = helpWayClipsAll; window.helpEndClips = helpEndClips; window.helpClipIcon = helpClipIcon; window.helpStepWay = helpStepWay; window.HOW_TO_PLACE = HOW_TO_PLACE;
 window.inviteClipLink = inviteClipLink; window.tourClip = tourClip; window.openPlayer = openPlayer; window.playerStop = playerStop; window.openTourClip = openTourClip;
 window.playerSource = playerSource; window.sourcePlay = sourcePlay;
 window.playerOpenAnim = playerOpenAnim; window.playerAnimStop = playerAnimStop; window.playerIrisBuild = playerIrisBuild; window.playerIrisFrame = playerIrisFrame; window.playerReducedMotion = playerReducedMotion;
@@ -40761,12 +40776,12 @@ async function askHelp() {
     var answer=await aiCall(q+'\n\nBe concise.',500,null,AI_MODEL_SMALL,helpSystemPrompt());
     answer=answer.trim(); answerEl.innerHTML='';
     var wayByLine={}; answer.split('\n').forEach(function(l){ var k=helpClipStrip(l).trim(); if(k) wayByLine[k]=helpStepWay(l); });   // v40.65 — each step's way, its own mark included
-    var aboutAdding=helpAboutAdding(answer), ways=helpWayClips(answer); answer=helpClipStrip(answer);   // v39.91 — the clip under an answer about adding a recipe; v40.63 — the way's own
+    var aboutAdding=helpAboutAdding(answer), rawAnswer=answer; answer=helpClipStrip(answer);   // v39.91 — the clip under an answer about adding a recipe; v40.63 — the way's own
     var lines=answer.split('\n');
     // v39.63 (audit) — 🔍 Details beside each numbered or bulleted step; an answer with no steps keeps one per line
     var stepRe=/^\s*(\d+[.)]|[-*\u2022]|\(\d+\))\s+/, hasSteps=lines.some(function(l){ return stepRe.test(l); });
     var acts=function(row){ var a=row.querySelector('.help-acts'); if(!a){ a=document.createElement('div'); a.className='help-acts'; row.appendChild(a); } return a; };
-    var names=helpPlaceNames(), gone={};   // v40.03 — a step's place by its name too; each place's button once
+    var names=helpPlaceNames(), gone={}, iconWays=[];   // v40.03 — a step's place by its name too; each place's button once; v40.66 — the ways that got a 🎬
     lines.forEach(function(line) {
       var go=helpGoSplit(line, names); line=go.text;   // v40.01 — 📍 Take me there: the step's place, its mark out of the text
       var lineWay=(line.trim() in wayByLine) ? wayByLine[line.trim()] : helpStepWay(line);   // v40.65 — the step's way
@@ -40780,14 +40795,13 @@ async function askHelp() {
         var btn=document.createElement('button'); btn.style.cssText='flex-shrink:0;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:DM Sans,Heebo,sans-serif;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;'; btn.textContent='🔍 Details';
         (function(topic, place){ btn.onclick=function(){ showHelpDetail(topic,q,place); }; })(line.trim().replace(/^#+\s*/,'').replace(/\*\*/g,''), go.place);
         // v40.64 — the step names one way in: its clip, 🎬, beside 🔍 Details (v40.65 — or starts with its emoji)
-        if(lineWay && APP_CLIPS[lineWay]) { var pair=document.createElement('div'); pair.className='help-dpair'; pair.appendChild(btn); pair.appendChild(helpClipIcon(lineWay)); acts(row).appendChild(pair); }
+        if(lineWay && APP_CLIPS[lineWay]) { var pair=document.createElement('div'); pair.className='help-dpair'; pair.appendChild(btn); pair.appendChild(helpClipIcon(lineWay)); acts(row).appendChild(pair); if(iconWays.indexOf(lineWay)<0) iconWays.push(lineWay); }
         else acts(row).appendChild(btn);
       }
       if(go.place) acts(row).appendChild(helpGoButton(go.place));   // v40.01 — under 🔍 Details, so the step keeps its width
       answerEl.appendChild(row);
     });
-    if(ways.length) ways.forEach(function(w){ answerEl.appendChild(helpClipButton(null, w)); });
-    else if(aboutAdding) answerEl.appendChild(helpClipButton());
+    helpEndClips(rawAnswer, iconWays, aboutAdding).forEach(function(w){ answerEl.appendChild(w==='addRecipe' ? helpClipButton() : helpClipButton(null, w)); });   // v40.66
     var followRow=document.createElement('div'); followRow.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--border);';
     followRow.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Ask a follow-up:</div>';
     var followInp=document.createElement('input'); followInp.className='help-input'; followInp.placeholder='Ask more...';
@@ -40817,7 +40831,7 @@ function showHelpDetail(topic, context, place) {
   document.body.appendChild(overlay);
   aiCall('The user asked: "'+context+'"\nThey want details about: "'+topic+'"\nProvide focused step-by-step details, under 200 words.',600,null,AI_MODEL_SMALL,helpSystemPrompt())
     .then(function(d){
-      var aboutAdding=helpAboutAdding(d)||helpAboutAdding(topic), ways=helpWayClips(d); if(!ways.length) ways=helpWayClips(topic); d=helpClipStrip(d);   // v39.91 — as under the answer itself; v40.63 — the way's own
+      var aboutAdding=helpAboutAdding(d)||helpAboutAdding(topic), rawD=helpWayClipsAll(d).length ? d : topic; d=helpClipStrip(d);   // v39.91 — as under the answer itself; v40.63 — the way's own
       // v40.01 — Tony: "The "Take me there" button should appear both next to the Details button and also inside the modal
       // opening in response to clicking the Details button, in the appropriate places": beside each of these steps that
       // leads to a place this person has (its mark taken out); with none, under the text for the step it came from.
@@ -40833,8 +40847,7 @@ function showHelpDetail(topic, context, place) {
         if(g.place) row.appendChild(helpGoButton(g.place, function(){ overlay.remove(); }));
         body.appendChild(row);
       });
-      if(ways.length) ways.forEach(function(w){ card.appendChild(helpClipButton(function(){ overlay.remove(); }, w)); });
-      else if(aboutAdding) card.appendChild(helpClipButton(function(){ overlay.remove(); }));
+      helpEndClips(rawD || topic, [], aboutAdding).forEach(function(w){ card.appendChild(w==='addRecipe' ? helpClipButton(function(){ overlay.remove(); }) : helpClipButton(function(){ overlay.remove(); }, w)); });   // v40.66
       if(!anyGo && place && helpPlaceShown(helpPlace(place))) { var gb=helpGoButton(place, function(){ overlay.remove(); }); gb.style.marginTop='12px'; card.appendChild(gb); }
     })
     .catch(function(e){ body.textContent='Error: '+e.message; });
