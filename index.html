@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.63 -->
+<!-- Tony's Recipes Collection v40.64 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.63';
+var APP_VERSION = 'v40.64';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -15882,6 +15882,14 @@ body.banner-shown .header {
 .help-go { padding: 4px 10px; border: 1px solid var(--terracotta); border-radius: 6px; background: var(--card-bg); color: var(--terracotta);
   font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .help-go:hover, .help-go:focus-visible { background: var(--terracotta-fill); color: #fff; }
+/* v40.64 — Tony (11 Dec, from a Hebrew answer listing the ways in): "Please also add the clip icon at a higher stage -
+   shorten the details button and add the clip icon next to it." A step that names one way in has 🎬 beside its 🔍 Details,
+   the two sharing the width 📍 Take me there takes under them. */
+.help-dpair { display: flex; gap: 4px; }
+.help-dpair > button:first-child { flex: 1 1 auto; min-width: 0; padding-inline: 7px !important; }
+.help-clipicon { flex: 0 0 auto; padding: 3px 8px; border: 1px solid var(--terracotta); border-radius: 6px; background: var(--card-bg);
+  color: var(--terracotta); font-size: 13px; line-height: 1.2; cursor: pointer; }
+.help-clipicon:hover, .help-clipicon:focus-visible { background: var(--terracotta-fill); }
 .drop-item.help-here { outline: 3px solid var(--terracotta); outline-offset: -3px; border-radius: 6px; animation: helpHere 0.9s ease-in-out 2; }
 @keyframes helpHere { 50% { background: rgba(232,120,74,0.18); } }
 @media (prefers-reduced-motion: reduce) { .drop-item.help-here { animation: none; } }
@@ -16448,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.63</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.64</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16536,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.63</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.64</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -40106,7 +40114,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
   "- 📍 TAKE ME THERE (v40.01): in an answer from 💬 Ask About the App, a step that leads to a place in the app has 📍 Take me there beside its 🔍 Details (and beside each such step inside the Details window). One tap closes Help, opens the menu and its section, shows the item for a moment and then opens it — the window you were told about. A setting that switches something (the theme, units, farm guests, a reset or a backup) is only shown, never pressed for you. It appears only for places you have: the app owner’s items for the owner alone, a feature switched off not at all.",
-  "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. The clips are in English in every language for now (the Hebrew ones are being made).",
+  "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. A step of an answer that names one way also has a small 🎬 beside its 🔍 Details, playing that way's clip (v40.64). The clips are in English in every language for now (the Hebrew ones are being made).",
   "- 🎬 HOW TO ADD A RECIPE, THE CLIP (v39.91): + Add Recipe ▾ → 🎬 How to add a recipe (the menu's last item; also on the 'Add your first recipe' screen a new collection starts on, v39.92) plays an 80-second clip of every way to add a recipe — 📷 Scan recipe from a photo of a page, 🔗 Import from URL (a video's link too), ✍️ Paste free-hand text, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, and ✏️ Fill in manually — in a window inside the app (✕ closes it and stops it). The same button appears under an answer here about adding a recipe. Hebrew when the app is in Hebrew, English in every other language; it needs an internet connection.",
   "- ▶ A RECIPE'S VIDEO PLAYS INSIDE THE APP (v39.74): in a recipe (or a recipe inside a collection — your own or a linked kitchen's — or a linked kitchen's recipe, or a recipe sent to you), a Source link with a small ▶ before it is a video the app can play: tap the link and it plays in a window inside the app — a YouTube video (Shorts too), Vimeo, an Instagram post or reel, a Facebook video or reel, a TikTok video, or a link straight to a video or sound file. The window opens through a camera lens — a small lens appears, its blades open, and it widens into the window, in about a second (a device set to reduce motion shows the window at once). ✕ closes the window and stops the video. Under the video, ↗ Open outside the app opens it in its own app or site — use it if the video does not play here (a private video, or one whose owner does not allow playing it elsewhere). A source that is an ordinary web page (a recipe site) has no ▶ and opens in the browser as before; so do short links that hide where they lead (fb.watch, vm.tiktok.com). TO ALWAYS OPEN VIDEOS OUTSIDE THE APP: ⚙️ Settings → 🎨 How it looks → tick 🎬 Use external players only (on this device; untick to play inside the app again). When a video plays inside the app, the device loads it from the site that hosts it, as when opening it there; the app sends that site nothing about you or your recipes (🔒 What leaves this device lists it).",
   "",
@@ -40486,9 +40494,17 @@ function helpClipButton(before, way) {
   b.onclick = function () { if (before) before(); openAddRecipeClip(); };
   return b;
 }
+// v40.64 — the same clip as a small 🎬 beside a step's 🔍 Details; its full name on hover and for a screen reader
+function helpClipIcon(way) {
+  var full = helpClipButton(null, way), i = document.createElement('button');
+  i.type = 'button'; i.className = 'help-clipicon'; i.setAttribute('data-clip', way); i.setAttribute('data-no-i18n', '');
+  i.textContent = '\u{1F3AC}'; i.title = full.textContent; i.setAttribute('aria-label', full.textContent);
+  i.onclick = full.onclick;
+  return i;
+}
 window.appClip = appClip; window.openAppClip = openAppClip; window.openAddRecipeClip = openAddRecipeClip; window.APP_CLIPS = APP_CLIPS;
 window.helpAboutAdding = helpAboutAdding; window.helpClipStrip = helpClipStrip; window.helpClipButton = helpClipButton;
-window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips;
+window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpClipIcon = helpClipIcon;
 window.inviteClipLink = inviteClipLink; window.tourClip = tourClip; window.openPlayer = openPlayer; window.playerStop = playerStop; window.openTourClip = openTourClip;
 window.playerSource = playerSource; window.sourcePlay = sourcePlay;
 window.playerOpenAnim = playerOpenAnim; window.playerAnimStop = playerAnimStop; window.playerIrisBuild = playerIrisBuild; window.playerIrisFrame = playerIrisFrame; window.playerReducedMotion = playerReducedMotion;
@@ -40736,7 +40752,9 @@ async function askHelp() {
       if(line.trim().length>15 && !line.trim().endsWith(':') && (!hasSteps || stepRe.test(line))) {
         var btn=document.createElement('button'); btn.style.cssText='flex-shrink:0;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:DM Sans,Heebo,sans-serif;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;'; btn.textContent='🔍 Details';
         (function(topic, place){ btn.onclick=function(){ showHelpDetail(topic,q,place); }; })(line.trim().replace(/^#+\s*/,'').replace(/\*\*/g,''), go.place);
-        acts(row).appendChild(btn);
+        var stepWay=helpWayClips(line);   // v40.64 — the step names one way in: its clip, 🎬, beside 🔍 Details
+        if(stepWay.length===1) { var pair=document.createElement('div'); pair.className='help-dpair'; pair.appendChild(btn); pair.appendChild(helpClipIcon(stepWay[0])); acts(row).appendChild(pair); }
+        else acts(row).appendChild(btn);
       }
       if(go.place) acts(row).appendChild(helpGoButton(go.place));   // v40.01 — under 🔍 Details, so the step keeps its width
       answerEl.appendChild(row);

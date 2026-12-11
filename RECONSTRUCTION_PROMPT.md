@@ -3618,7 +3618,11 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   ways' own labels in the text (English, or this language's), two at most (three or more → none: the general clip).
   `helpClipStrip` takes out any [CLIP:…] mark (`HELP_ANY_CLIP_MARK`). Under the answer and in 🔍 Details:
   `helpClipButton(before, way)` → "🎬 Show me how: {1}" with the way's translated label, playing its clip in the player;
-  without a way, 🎬 How to add a recipe as before. Self Tests `help_way_clips`, `player_how_to_add_a_recipe`.
+  without a way, 🎬 How to add a recipe as before. v40.64 (Tony: "add the clip icon at a higher stage - shorten the
+  details button and add the clip icon next to it"): a step whose line names exactly one way (`helpWayClips(line)`) has
+  `helpClipIcon(way)` — a small 🎬 (`.help-clipicon`, its full name as title and aria-label) — beside its 🔍 Details in
+  `.help-dpair` (Details narrowed, the two sharing the width 📍 Take me there takes under them). Self Tests
+  `help_way_clips`, `player_how_to_add_a_recipe`.
 - **A tall choice window scrolls; 📚 Add to a collection can be searched (v40.62).** Tony (iPhone, with some twenty
   collections): "When adding to a collection, the list of collections is not scrolling, so I can't see all of them. Also,
   please add a search box for this list". `askChoice`'s card grew past the screen's bottom and the page behind is held

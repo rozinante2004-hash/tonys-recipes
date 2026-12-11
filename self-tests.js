@@ -24712,7 +24712,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it — English in every language until the Hebrew ones exist (v40.63)',
+  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64)',
     // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
     // Hebrew clips ready, we'll replace them accordingly."
     test: async()=>{
@@ -24738,9 +24738,9 @@ window.SELF_TESTS = [
         _i18nLang='en'; openHelp();
         // one way, marked: its own button, the mark out of the text, and it plays that way's clip
         var ans=await ask('1. Tap + Add Recipe ▾ → Scan recipe.\n2. Take a photo of the page.\n[CLIP:SCAN]');
-        var b=ans.querySelector('[data-clip="scanPaper"]');
+        var b=ans.querySelector('.help-clip[data-clip="scanPaper"]');
         if(!b) throw new Error('an answer marked [CLIP:SCAN] has no clip of its own');
-        if(ans.querySelector('[data-clip="addRecipe"]')) throw new Error('the general clip shows beside the way’s own');
+        if(ans.querySelector('.help-clip[data-clip="addRecipe"]')) throw new Error('the general clip shows beside the way’s own');
         if(/CLIP/.test(ans.textContent)) throw new Error('the mark shows in the answer');
         if(b.textContent.indexOf('Show me how')<0 || b.textContent.indexOf('Scan recipe')<0) throw new Error('the button says: '+b.textContent);
         b.click();
@@ -24748,7 +24748,17 @@ window.SELF_TESTS = [
         closeM('playerOverlay');
         // two ways: two buttons
         ans=await ask('On a computer use the Save recipe button; on an iPhone, Share.\n[CLIP:SAVE-BUTTON]\n[CLIP:SHARE-IPHONE]');
-        if(!ans.querySelector('[data-clip="saveButton"]') || !ans.querySelector('[data-clip="shareIphone"]')) throw new Error('two marked ways did not get both clips');
+        if(!ans.querySelector('.help-clip[data-clip="saveButton"]') || !ans.querySelector('.help-clip[data-clip="shareIphone"]')) throw new Error('two marked ways did not get both clips');
+        // v40.64 — a step that names one way has 🎬 beside its 🔍 Details; a step that names none has not
+        ans=await ask('There are several ways:\n1. \u270F\uFE0F Fill in manually — type the recipe in yourself.\n2. \u{1F4F7} Scan recipe (camera/photo) — photograph the page.\n3. Ask a friend to read it out to you slowly.');
+        var icons=ans.querySelectorAll('.help-dpair .help-clipicon');
+        if(icons.length!==2 || icons[0].getAttribute('data-clip')!=='fillIn' || icons[1].getAttribute('data-clip')!=='scanPaper') throw new Error('the steps’ clip icons: '+Array.prototype.map.call(icons, function(x){ return x.getAttribute('data-clip'); }).join(','));
+        if(!icons[0].previousElementSibling || icons[0].previousElementSibling.textContent.indexOf('Details')<0) throw new Error('the clip icon is not beside 🔍 Details');
+        if((icons[0].getAttribute('aria-label')||'').indexOf('Fill in manually')<0) throw new Error('the clip icon does not say which clip: '+icons[0].getAttribute('aria-label'));
+        icons[1].click();
+        if(!ov.classList.contains('open') || v.getAttribute('src')!=='media/my-kitchen-notes-how-to-scan-paper-en.mp4') throw new Error('a step’s 🎬 played '+v.getAttribute('src'));
+        closeM('playerOverlay');
+        if(ans.querySelectorAll('.help-clipicon').length!==2) throw new Error('a step that names no way got a clip icon');
         // unmarked, naming three ways: about adding in general — the general clip only
         ans=await ask('Use \u{1F517} Import from URL, ✍️ Paste free-hand text, or ✏️ Fill in manually under + Add Recipe ▾.');
         if(ans.querySelectorAll('[data-clip]').length!==1 || !ans.querySelector('[data-clip="addRecipe"]')) throw new Error('an answer naming three ways did not get the general clip alone');
