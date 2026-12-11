@@ -350,3 +350,13 @@ linking to help"; then (11 Dec): "please attach the English clips to the correct
 we'll have the Hebrew clips ready, we'll replace them accordingly" — done in v40.63 (under the Help answers; the
 windows and a library are still to come). The Hebrew text of all twelve went to Tony as a Word file
 (`docs/clips/how-to-clips-hebrew-text.docx`, its text in `docs/clips/how-to-clips-hebrew-text.json`), with five questions, for his corrections; then Nimrod records it.
+
+## The Hebrew clips — the pilot (12 Dec 2026)
+Clip 1 in Hebrew, from the reviewed text (`docs/clips/how-to-clips-hebrew-text.json`): Nimrod in `eleven_v3` (the
+Hebrew-speaking model; `/with-timestamps` works), vowel marks for the voice only where the letters stay the same (the
+timings then map onto the captions by dropping the marks), his level raised with a limiter to Jon's (~−17.5 LUFS);
+the app's real screens in Hebrew (its `i18n/he.json` saved as the device's copy, `tonys_ui_lang` = he) on the made-up
+kitchen in Hebrew; drawn pictures in Hebrew; the stage right to left (Frank Ruhl Libre / Heebo), addresses and the app's
+name left to right; zoom offsets mirrored. Sketch: https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (41.8 s). The other
+eleven follow the same recipe once Tony approves the pilot.
+
