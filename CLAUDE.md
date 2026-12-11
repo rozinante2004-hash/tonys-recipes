@@ -19,8 +19,8 @@ where.
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
   **v40.61 + Worker v116** (released 11 Dec 2026, 01:31 Israel time, on 9fe95ce — v40.59–v40.61: the photo fixes,
   ✅ Verify shortcuts & extensions (the new name), the check seeing the Save recipe button as it is now; the languages
-  publish after it, 553ddc5, put back "בלי חיבור" in three Hebrew lines — the fix waits in `tools/he-plural-overrides.json`
-  for `he-plural.yml` to write it to the central Hebrew). Before it: **v40.58** (released 10 Dec 2026, 17:29 Israel time,
+  publish after it, 553ddc5, put back "בלי חיבור" in three Hebrew lines — written to the central Hebrew from
+  `tools/he-plural-overrides.json` by `he-plural.yml` on 11 Dec, 12:32, and published, a7c2318). Before it: **v40.58** (released 10 Dec 2026, 17:29 Israel time,
   on 5580220 — v40.54–v40.58: ✅ Check this device under ⚙️ → 📥 Saving recipes from other apps, the Share-button test
   last, the language going with the account per kind of device). The releases
   between v40.39 and v40.61 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, Workers v112–v116) are recorded in
@@ -180,8 +180,8 @@ where.
   page (the extension's mark is fresh only in a page opened after it was added, updated or removed — Tony's "1.7.1 → 1.7.3"
   after re-adding it), and two copies are named; Hebrew "ללא רשת". v40.59–v40.61 released 11 Dec, 01:31, on 9fe95ce (the
   three phrases translated by hand in the other ten languages first); the languages publish after it (553ddc5) undid the
-  Hebrew "ללא רשת" (changed in the file only) — now reviewed fixes in `tools/he-plural-overrides.json`, waiting for a
-  run of `he-plural.yml` ("make it plural") to write them to the central Hebrew. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  Hebrew "ללא רשת" (changed in the file only) — now reviewed fixes in `tools/he-plural-overrides.json`, written to the
+  central Hebrew by `he-plural.yml` ("make it plural", 11 Dec 12:32) and published (a7c2318). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
