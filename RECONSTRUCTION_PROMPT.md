@@ -3621,8 +3621,14 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   without a way, 🎬 How to add a recipe as before. v40.64 (Tony: "add the clip icon at a higher stage - shorten the
   details button and add the clip icon next to it"): a step whose line names exactly one way (`helpWayClips(line)`) has
   `helpClipIcon(way)` — a small 🎬 (`.help-clipicon`, its full name as title and aria-label) — beside its 🔍 Details in
-  `.help-dpair` (Details narrowed, the two sharing the width 📍 Take me there takes under them). Self Tests
-  `help_way_clips`, `player_how_to_add_a_recipe`.
+  `.help-dpair` (Details narrowed, the two sharing the width 📍 Take me there takes under them). v40.65 (Tony: "Where did
+  the Take me there and the clip icon go?" — the assistant had reworded the ways, "📷 סריקה", and left out the marks):
+  `helpStepWay(line)` — the line's own mark or name, else the way's emoji at the very START of the step (`HOW_TO_EMOJI`:
+  📷 scan, 🔗 URL, ✍️ paste, ✏️ by hand, 📁/📂 file, 📘/🧩 Save recipe button, 🖼️ screenshots, ✅ verify, 📱 this device's
+  Share — on a computer by the words); each line's way is read before the marks are taken out, so a step may carry its
+  own [CLIP:…]; with no [GO:] mark, the way's place (`HOW_TO_PLACE`) gives the step its 📍 Take me there. The assistant
+  is told to start such a step with the way's emoji and end its line with its marks. Self Tests `help_way_clips`,
+  `player_how_to_add_a_recipe`.
 - **A tall choice window scrolls; 📚 Add to a collection can be searched (v40.62).** Tony (iPhone, with some twenty
   collections): "When adding to a collection, the list of collections is not scrolling, so I can't see all of them. Also,
   please add a search box for this list". `askChoice`'s card grew past the screen's bottom and the page behind is held

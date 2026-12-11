@@ -24712,7 +24712,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64)',
+  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64; a step worded the assistant’s own way, by its emoji, with 📍 Take me there too, v40.65)',
     // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
     // Hebrew clips ready, we'll replace them accordingly."
     test: async()=>{
@@ -24759,6 +24759,18 @@ window.SELF_TESTS = [
         if(!ov.classList.contains('open') || v.getAttribute('src')!=='media/my-kitchen-notes-how-to-scan-paper-en.mp4') throw new Error('a step’s 🎬 played '+v.getAttribute('src'));
         closeM('playerOverlay');
         if(ans.querySelectorAll('.help-clipicon').length!==2) throw new Error('a step that names no way got a clip icon');
+        // v40.65 — Tony's Hebrew answer: the ways worded the assistant's own way, no marks — each step's emoji is enough,
+        // for its 🎬 and for its 📍 Take me there; a step's own mark counts for that step
+        ans=await ask('The main ways:\n1. \u{1F4F7} Scanning — a photo of a printed recipe\n2. \u{1F517} From a link — a recipe site, or a YouTube video\n3. Paste the text you copied [CLIP:PASTE]\n4. Ask a friend to read it to you.');
+        var rows=Array.prototype.filter.call(ans.querySelectorAll('.help-acts'), function(a){ return a.closest('div') && a.parentElement.textContent; });
+        var got=Array.prototype.map.call(ans.querySelectorAll('.help-dpair .help-clipicon'), function(x){ return x.getAttribute('data-clip'); });
+        if(got.join(',')!=='scanPaper,importFromUrl,pasteText') throw new Error('reworded steps’ clip icons: '+got.join(','));
+        var gos=Array.prototype.map.call(ans.querySelectorAll('.help-go'), function(x){ return x.getAttribute('data-place')||x.textContent; });
+        if(ans.querySelectorAll('.help-go').length<3) throw new Error('reworded steps have no 📍 Take me there ('+ans.querySelectorAll('.help-go').length+')');
+        if(/CLIP/.test(ans.textContent)) throw new Error('a step’s own mark shows in the answer');
+        // the emoji only counts at the step's start
+        if(helpStepWay('3. Then tap Save \u{1F4F7}') || helpStepWay('Take a \u{1F517} with you')) throw new Error('an emoji in the middle of a line was taken for a way');
+        _i18nLang='en';
         // unmarked, naming three ways: about adding in general — the general clip only
         ans=await ask('Use \u{1F517} Import from URL, ✍️ Paste free-hand text, or ✏️ Fill in manually under + Add Recipe ▾.');
         if(ans.querySelectorAll('[data-clip]').length!==1 || !ans.querySelector('[data-clip="addRecipe"]')) throw new Error('an answer naming three ways did not get the general clip alone');

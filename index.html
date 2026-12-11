@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.64 -->
+<!-- Tony's Recipes Collection v40.65 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.64';
+var APP_VERSION = 'v40.65';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.64</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.65</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.64</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.65</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -39844,7 +39844,7 @@ var HELP_SYSTEM_PROMPT = [
   "You are the built-in help assistant for My Kitchen Notes — a recipe app for a household (the family's own copy is called Tony's Recipes Collection; the header shows the household's own name).",
   "Answer questions clearly, practically, and in the same language the user writes in.",
   "THE CLIP'S MARK (v39.91): when the question is about ADDING a recipe to the app — any way of getting one in (+ Add Recipe ▾ and its items, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, a video's link) — end the answer with one last line holding only [CLIP:ADD-RECIPE]. The app shows a button there that plays the clip 🎬 How to add a recipe; never mention the mark itself. Never write it for anything else (adding a recipe to a collection, ingredients to Bring!, a photo to a recipe, editing a recipe).",
-  "THE WAYS' OWN CLIPS (v40.63): when the answer is about ONE or TWO particular ways in, end it with their marks instead, each on a line of its own, and the app shows each way's own short clip: [CLIP:URL] = a recipe from a website (+ Add Recipe ▾ → 🔗 Import from URL); [CLIP:VIDEO-LINK] = a recipe video from its link (YouTube, Instagram, Facebook, TikTok, through 🔗 Import from URL); [CLIP:SHARE-IPHONE] = on an iPhone, Share → Save to My Kitchen Notes from another app (the shortcut); [CLIP:SHARE-ANDROID] = on an Android phone, Share → My Kitchen Notes from another app (the installed app); [CLIP:SAVE-BUTTON] = on a computer, the 📘 Save recipe button (the browser extension); [CLIP:PASTE] = a recipe as text (✍️ Paste free-hand text); [CLIP:SCAN] = a recipe on paper (📷 Scan recipe → 📸 Take a photo now); [CLIP:SCREENSHOTS] = screenshots of a recipe whose text cannot be copied (📷 Scan recipe → 🖼️ Choose from gallery); [CLIP:VIDEO-FILE] = a video file, e.g. a screen recording (📷 Scan recipe → 🎬 A video); [CLIP:FILE] = a Word, PDF, Excel, web page or text file (📁 Files & backup → 📁 From File, or 📂 Drop File Here); [CLIP:MANUAL] = typing a recipe in (✏️ Fill in manually); [CLIP:VERIFY] = checking a device can save from other apps (⚙️ → 📥 → ✅ Verify shortcuts & extensions) — the same list as HOW_TO_CLIPS. For a general question about adding recipes (or one naming three ways or more), [CLIP:ADD-RECIPE] alone. Never mention the marks.",
+  "THE WAYS' OWN CLIPS (v40.63; v40.65): a numbered or bulleted step about one particular way in ends ITS OWN LINE with that way's mark (and its [GO:] mark when it has one), and starts with the way's emoji as the menu shows it (📷, 🔗, ✍️, ✏️, 📁, 📘, 📱); an answer about ONE or TWO ways in ends with their marks, each on a line of its own. The app shows each way's own short clip: [CLIP:URL] = a recipe from a website (+ Add Recipe ▾ → 🔗 Import from URL); [CLIP:VIDEO-LINK] = a recipe video from its link (YouTube, Instagram, Facebook, TikTok, through 🔗 Import from URL); [CLIP:SHARE-IPHONE] = on an iPhone, Share → Save to My Kitchen Notes from another app (the shortcut); [CLIP:SHARE-ANDROID] = on an Android phone, Share → My Kitchen Notes from another app (the installed app); [CLIP:SAVE-BUTTON] = on a computer, the 📘 Save recipe button (the browser extension); [CLIP:PASTE] = a recipe as text (✍️ Paste free-hand text); [CLIP:SCAN] = a recipe on paper (📷 Scan recipe → 📸 Take a photo now); [CLIP:SCREENSHOTS] = screenshots of a recipe whose text cannot be copied (📷 Scan recipe → 🖼️ Choose from gallery); [CLIP:VIDEO-FILE] = a video file, e.g. a screen recording (📷 Scan recipe → 🎬 A video); [CLIP:FILE] = a Word, PDF, Excel, web page or text file (📁 Files & backup → 📁 From File, or 📂 Drop File Here); [CLIP:MANUAL] = typing a recipe in (✏️ Fill in manually); [CLIP:VERIFY] = checking a device can save from other apps (⚙️ → 📥 → ✅ Verify shortcuts & extensions) — the same list as HOW_TO_CLIPS. For a general question about adding recipes (or one naming three ways or more), [CLIP:ADD-RECIPE] alone. Never mention the marks.",
   "",
   "=== APP OVERVIEW ===",
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
@@ -40494,6 +40494,30 @@ function helpClipButton(before, way) {
   b.onclick = function () { if (before) before(); openAddRecipeClip(); };
   return b;
 }
+// v40.65 — Tony, from a Hebrew answer: "Where did the Take me there and the clip icon go?" The assistant had worded the
+// ways its own way ("📷 סריקה", "🔗 ייבוא מקישור") and left out the marks, so neither the menu's names nor a mark was
+// there. It keeps each way's emoji, though: a step that STARTS with a way's emoji is about that way. 📱 (sharing from
+// another app) is this device's kind — an iPhone's or an Android phone's; on a computer, by the words.
+var HOW_TO_EMOJI = [['\u{1F4F7}', 'scanPaper'], ['\u{1F517}', 'importFromUrl'], ['\u270D', 'pasteText'], ['\u270F', 'fillIn'],
+  ['\u{1F4C1}', 'fromFile'], ['\u{1F4C2}', 'fromFile'], ['\u{1F4D8}', 'saveButton'], ['\u{1F9E9}', 'saveButton'], ['\u{1F5BC}', 'screenshots'],
+  ['\u2705', 'verifyShortcuts'], ['\u{1F4F1}', 'share']];
+// where a way's step leads, for 📍 Take me there when the step has no [GO:] mark of its own
+var HOW_TO_PLACE = { importFromUrl: 'import-url', recipeVideo: 'import-url', pasteText: 'paste-text', scanPaper: 'scan-recipe', screenshots: 'scan-recipe',
+  videoFile: 'scan-recipe', fillIn: 'add-manually', shareIphone: 'iphone-share', shareAndroid: 'android-share', saveButton: 'chrome-extension' };
+function helpStepWay(line) {
+  var w = helpWayClips(line); if (w.length === 1) return w[0]; if (w.length > 1) return null;
+  var t = String(line || '').replace(/^\s*(\d+[.)]|[-*\u2022]|\(\d+\))\s+/, '').replace(/\*\*/g, '').trim();
+  for (var i = 0; i < HOW_TO_EMOJI.length; i++) {
+    if (t.indexOf(HOW_TO_EMOJI[i][0]) !== 0) continue;
+    var id = HOW_TO_EMOJI[i][1];
+    if (id !== 'share') return id;
+    var k = typeof deviceKind === 'function' ? deviceKind() : 'computer';
+    if (k === 'ios') return 'shareIphone';
+    if (k === 'android') return 'shareAndroid';
+    return /android|אנדרואיד/i.test(t) && !/iphone|אייפון/i.test(t) ? 'shareAndroid' : 'shareIphone';
+  }
+  return null;
+}
 // v40.64 — the same clip as a small 🎬 beside a step's 🔍 Details; its full name on hover and for a screen reader
 function helpClipIcon(way) {
   var full = helpClipButton(null, way), i = document.createElement('button');
@@ -40504,7 +40528,7 @@ function helpClipIcon(way) {
 }
 window.appClip = appClip; window.openAppClip = openAppClip; window.openAddRecipeClip = openAddRecipeClip; window.APP_CLIPS = APP_CLIPS;
 window.helpAboutAdding = helpAboutAdding; window.helpClipStrip = helpClipStrip; window.helpClipButton = helpClipButton;
-window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpClipIcon = helpClipIcon;
+window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpClipIcon = helpClipIcon; window.helpStepWay = helpStepWay; window.HOW_TO_PLACE = HOW_TO_PLACE;
 window.inviteClipLink = inviteClipLink; window.tourClip = tourClip; window.openPlayer = openPlayer; window.playerStop = playerStop; window.openTourClip = openTourClip;
 window.playerSource = playerSource; window.sourcePlay = sourcePlay;
 window.playerOpenAnim = playerOpenAnim; window.playerAnimStop = playerAnimStop; window.playerIrisBuild = playerIrisBuild; window.playerIrisFrame = playerIrisFrame; window.playerReducedMotion = playerReducedMotion;
@@ -40736,6 +40760,7 @@ async function askHelp() {
   try {
     var answer=await aiCall(q+'\n\nBe concise.',500,null,AI_MODEL_SMALL,helpSystemPrompt());
     answer=answer.trim(); answerEl.innerHTML='';
+    var wayByLine={}; answer.split('\n').forEach(function(l){ var k=helpClipStrip(l).trim(); if(k) wayByLine[k]=helpStepWay(l); });   // v40.65 — each step's way, its own mark included
     var aboutAdding=helpAboutAdding(answer), ways=helpWayClips(answer); answer=helpClipStrip(answer);   // v39.91 — the clip under an answer about adding a recipe; v40.63 — the way's own
     var lines=answer.split('\n');
     // v39.63 (audit) — 🔍 Details beside each numbered or bulleted step; an answer with no steps keeps one per line
@@ -40744,6 +40769,8 @@ async function askHelp() {
     var names=helpPlaceNames(), gone={};   // v40.03 — a step's place by its name too; each place's button once
     lines.forEach(function(line) {
       var go=helpGoSplit(line, names); line=go.text;   // v40.01 — 📍 Take me there: the step's place, its mark out of the text
+      var lineWay=(line.trim() in wayByLine) ? wayByLine[line.trim()] : helpStepWay(line);   // v40.65 — the step's way
+      if(!go.place && lineWay && HOW_TO_PLACE[lineWay]) { var wp=helpPlace(HOW_TO_PLACE[lineWay]); if(wp && helpPlaceShown(wp)) go.place=wp[0]; }   // and where it leads
       if(go.place && gone[go.place]) go.place=null; else if(go.place) gone[go.place]=1;
       if(!line.trim()) return;
       var row=document.createElement('div'); row.style.cssText='display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;';
@@ -40752,8 +40779,8 @@ async function askHelp() {
       if(line.trim().length>15 && !line.trim().endsWith(':') && (!hasSteps || stepRe.test(line))) {
         var btn=document.createElement('button'); btn.style.cssText='flex-shrink:0;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:DM Sans,Heebo,sans-serif;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;'; btn.textContent='🔍 Details';
         (function(topic, place){ btn.onclick=function(){ showHelpDetail(topic,q,place); }; })(line.trim().replace(/^#+\s*/,'').replace(/\*\*/g,''), go.place);
-        var stepWay=helpWayClips(line);   // v40.64 — the step names one way in: its clip, 🎬, beside 🔍 Details
-        if(stepWay.length===1) { var pair=document.createElement('div'); pair.className='help-dpair'; pair.appendChild(btn); pair.appendChild(helpClipIcon(stepWay[0])); acts(row).appendChild(pair); }
+        // v40.64 — the step names one way in: its clip, 🎬, beside 🔍 Details (v40.65 — or starts with its emoji)
+        if(lineWay && APP_CLIPS[lineWay]) { var pair=document.createElement('div'); pair.className='help-dpair'; pair.appendChild(btn); pair.appendChild(helpClipIcon(lineWay)); acts(row).appendChild(pair); }
         else acts(row).appendChild(btn);
       }
       if(go.place) acts(row).appendChild(helpGoButton(go.place));   // v40.01 — under 🔍 Details, so the step keeps its width
