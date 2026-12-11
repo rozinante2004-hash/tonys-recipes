@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.61 -->
+<!-- Tony's Recipes Collection v40.62 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.61';
+var APP_VERSION = 'v40.62';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14242,6 +14242,16 @@ html.setup-first #loginScreen > * { visibility: hidden; }   /* v39.02 — a firs
 .wcim-tag.have { color:var(--green); border-color:var(--green); font-weight:600; }
 .voice-btn { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 11px; color: var(--muted); cursor: pointer; font-family: 'DM Sans', 'Heebo', sans-serif; }
 .ask-card { background: var(--card-bg); border-radius: 16px; width: 92%; max-width: 420px; padding: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.28); }
+/* v40.62 — Tony (11 Dec 2026, iPhone): "When adding to a collection, the list of collections is not scrolling, so I can't
+   see all of them." A window taller than the screen ran off its bottom, and the page behind is held still while a window
+   is open, so nothing could scroll. Now the card is never taller than the screen and scrolls inside itself. (Not the
+   first-visit notebook pages: their tape sits above the card's edge, and overflow would cut it.) */
+.ask-card:not(.nb-page) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* v40.62 — "please add a search box for this list": it stays at the top while the list scrolls under it */
+.ask-search { position: sticky; top: -22px; z-index: 1; background: var(--card-bg); margin: -22px -22px 8px; padding: 22px 22px 8px; }
+.ask-card > .ask-search:not(:first-child) { margin-top: 0; padding-top: 8px; }
+.ask-search .ask-input { margin: 0; }
+.ask-none { font-size: 13px; color: var(--muted); text-align: center; padding: 6px 0 10px; }
 .ask-icon { font-size: 32px; text-align: center; margin-bottom: 6px; }
 .ask-title { font-family: 'Playfair Display', 'Frank Ruhl Libre', serif; font-size: 18px; color: var(--heading); text-align: center; margin-bottom: 8px; }
 .ask-body { font-size: 13px; color: var(--muted); line-height: 1.65; text-align: center; margin-bottom: 16px; white-space: pre-wrap; unicode-bidi: plaintext; }
@@ -16438,7 +16448,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.61</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.62</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16526,7 +16536,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.61</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.62</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20774,6 +20784,9 @@ var I18N_EXTRA = [
   // v40.56 — the iPhone's Share test opens the Share menu over the app (deviceCheckTest): drawn only in the check
   'The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.',
   'The Share menu did not open \u2014 please try again.',
+  // v40.62 — the search box of 📚 Add to a collection (askChoice's opts.search), drawn only when the window opens
+  '🔍 Search collections…',
+  'Nothing matches.',
   // v40.54 — ✅ Check this device (openDeviceCheck): its lines are drawn only when it is opened, and its result
   // window only when the Share button's test page comes back — so no harvest reaches them
   // v40.60 — named "✅ Verify shortcuts & extensions" (Tony, 10 Dec 2026: "'Check this device' is meaningless, as it does
@@ -26639,7 +26652,7 @@ async function addSelectedToCollection() {
   }
   var picked = await askChoice('Which collection?', colls.map(function(c){
     return { value: c.id, label: c.name + '  (' + recipeParts(c).length + ')' };
-  }), { icon:'📚', title:'Add to a collection' });
+  }), { icon:'📚', title:'Add to a collection', search: colls.length > 5 ? '🔍 Search collections…' : '' });   // v40.62 — Tony: "a search box for this list"
   if (picked == null) return;
   await collectSelectedInto(picked);
 }
@@ -26685,6 +26698,9 @@ function askChoice(message, options, opts) {
       + (opts.icon ? '<div class="ask-icon">' + escH(opts.icon) + '</div>' : '')
       + (opts.title ? '<div class="ask-title">' + escH(opts.title) + '</div>' : '')
       + '<div class="ask-body" dir="auto">' + escH(i18nAsk(message || '')) + '</div>'   // v38.90 — i18nAsk: dir="auto" is never translated
+      // v40.62 — opts.search: its placeholder; a box that keeps only the choices whose words match (Enter takes the first)
+      + (opts.search ? '<div class="ask-search"><input type="search" class="ask-input" id="askSearch" dir="auto" autocomplete="off" enterkeyhint="go" placeholder="'
+          + escA(i18nAsk(opts.search)) + '" aria-label="' + escA(i18nAsk(opts.search)) + '"></div>' : '')
       + '<div class="ask-actions" id="askChoices">'
       + options.map(function(o, i) {   // v38.53 — o.primary: highlighted (the recommended one); o.title: its tool tip
           return '<button class="ask-btn' + (o.primary ? '' : ' ghost') + '" data-i="' + i + '" dir="auto"' + (o.title ? ' title="' + escA(i18nAsk(o.title)) + '"' : '') + '>' + escH(i18nAsk(o.label)) + '</button>'
@@ -26700,12 +26716,38 @@ function askChoice(message, options, opts) {
       b.onclick = function(){ done(options[+b.getAttribute('data-i')].value); };
     });
     ov.querySelector('#askCancel').onclick = function(){ done(null); };
+    var sb = ov.querySelector('#askSearch');
+    if (sb) {
+      var none = document.createElement('div'); none.className = 'ask-none'; none.textContent = i18nAsk('Nothing matches.'); none.hidden = true;
+      var list = ov.querySelector('#askChoices'); list.insertBefore(none, ov.querySelector('#askCancel'));
+      sb.oninput = function() {
+        var q = askSearchFold(sb.value), shown = 0;
+        list.querySelectorAll('button[data-i]').forEach(function(b) {
+          var hit = !q || askSearchFold(b.textContent).indexOf(q) > -1;
+          b.hidden = !hit; if (hit) shown++;
+          var h = b.nextElementSibling; if (h && h.classList.contains('ask-opt-hint')) h.hidden = !hit;
+        });
+        none.hidden = shown > 0;
+      };
+      sb.onkeydown = function(e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var first = list.querySelector('button[data-i]:not([hidden])'); if (first) first.click();
+      };
+      // on a computer the box is ready to type in; on a phone the keyboard waits for a tap, so the list shows first
+      if (!(window.matchMedia && matchMedia('(hover: none)').matches)) setTimeout(function(){ try { sb.focus(); } catch(e) {} }, 0);
+    }
     var bk = ov.querySelector('#askBack'); if (bk) bk.onclick = function(){ done(ASK_BACK); };
     ov.onclick = function(e){ if (e.target === ov && !opts.noBackdrop) done(null); };   // v38.47 — noBackdrop: only a button decides
     document.addEventListener('keydown', onKey, true);
   });
 }
 window.askChoice = askChoice;
+// v40.62 — what the search box compares: no capitals, no accents, no Hebrew points, one space
+function askSearchFold(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+window.askSearchFold = askSearchFold;
 
 window.togglePartFav = togglePartFav; window.markPartCooked = markPartCooked;
 window.editPart = editPart;
@@ -39810,7 +39852,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Omnivore in the filter shows all recipes regardless of diet",
   "- Clicking 'All' resets all filters",
   "- ☑ SELECT (at the end of the filter bar): tap recipes to pick several (each shows a tick; the bar at the bottom counts them), then for all of them at once: 🍳 Cooked, 📄 Word, 📤 Share, 🖨️ Print, 📚 New collection (makes a collection of them), 📚 Add to collection, or 🗑️ Delete. ✕ Cancel ends it (v39.43).",
-  "- 📚 COLLECTIONS: one recipe that holds several — a magazine article's ten chestnut dishes, a holiday menu. Its card shows 📚 and how many recipes are in it; 📚 Collections in the filter bar shows only collections. To make one: ☑ Select the recipes → 📚 New collection (it asks for a name; the chosen recipes move into it), or 📚 Add to collection to put them into one you have; importing a page with several recipes offers ✓ Add all N as one collection. In an open collection each recipe has its own 📄 Word, 🖨️ Print, 📤 Share, 🛒 Bring! and ⤴ Make its own (takes that one out as a recipe of its own); ✂️ Split them up turns every one back into its own recipe (v39.43).",
+  "- 📚 COLLECTIONS: one recipe that holds several — a magazine article's ten chestnut dishes, a holiday menu. Its card shows 📚 and how many recipes are in it; 📚 Collections in the filter bar shows only collections. To make one: ☑ Select the recipes → 📚 New collection (it asks for a name; the chosen recipes move into it), or 📚 Add to collection to put them into one you have (its list scrolls; with more than five collections a 🔍 Search collections… box at its top keeps only the ones whose names match what you type, and Enter takes the first — v40.62); importing a page with several recipes offers ✓ Add all N as one collection. In an open collection each recipe has its own 📄 Word, 🖨️ Print, 📤 Share, 🛒 Bring! and ⤴ Make its own (takes that one out as a recipe of its own); ✂️ Split them up turns every one back into its own recipe (v39.43).",
   "- ON A PHONE, SWIPE a recipe card sideways (left or right) to ❤ favourite it; swipe again to take the heart off (v39.43).",
   "- Favourites shows only hearted recipes; Clips shows only video bookmarks",
   "- With linked households: 🏠 Kitchens ▾ in the filter bar lists your kitchen and each linked one, each with a tick — untick a kitchen to hide its recipes, tick it to bring them back (the menu stays open while you tick). The other filters act only on the kitchens ticked. ✦ All ticks them all again. On a phone: 🏠 Kitchens ▾ beside Meal and Diet",

@@ -181,7 +181,10 @@ where.
   after re-adding it), and two copies are named; Hebrew "ללא רשת". v40.59–v40.61 released 11 Dec, 01:31, on 9fe95ce (the
   three phrases translated by hand in the other ten languages first); the languages publish after it (553ddc5) undid the
   Hebrew "ללא רשת" (changed in the file only) — now reviewed fixes in `tools/he-plural-overrides.json`, written to the
-  central Hebrew by `he-plural.yml` ("make it plural", 11 Dec 12:32) and published (a7c2318). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  central Hebrew by `he-plural.yml` ("make it plural", 11 Dec 12:32) and published (a7c2318). v40.62 — 📚 Add to a collection:
+  the list scrolls (every choice window keeps within the screen and scrolls inside itself) and, with more than five
+  collections, has a 🔍 Search collections… box (Tony, 11 Dec); Hebrew by hand, the other ten languages owed before the
+  release; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -255,8 +258,8 @@ keep the owed list in "where things stand" until done (the release's Translate j
   Dec; links in the guide): 11 "looks good"; 6–10 put right on his notes of 11 Dec (Jon's words matching the screens, no
   long pause before a button's name — `clipkit/clean.py` cuts any mid-sentence pause over 0.3 s — no swallowed "then",
   "From File." as its own sentence); 9 approved after a second round ("narrated", "a video" said lightly, "The app
-  watches it"). Clip 5 (the extension, on a laptop) sketched 11 Dec (https://claude.ai/artifact/G6t5DoMQ5fC1B9JwXLkvvE)
-  and waits for him; then videos, Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips before linking to
+  watches it"). Clip 5 (the extension, on a laptop) sketched 11 Dec (https://claude.ai/artifact/G6t5DoMQ5fC1B9JwXLkvvE):
+  "Clip 5 looks good"; 11 too ("No need for changes"); 10 sent for his final look; then videos, Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips before linking to
   help").
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
@@ -571,7 +574,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.61: 511 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.62: 512 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N

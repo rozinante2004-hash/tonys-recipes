@@ -3607,6 +3607,18 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
   visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
   `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
+- **A tall choice window scrolls; 📚 Add to a collection can be searched (v40.62).** Tony (iPhone, with some twenty
+  collections): "When adding to a collection, the list of collections is not scrolling, so I can't see all of them. Also,
+  please add a search box for this list". `askChoice`'s card grew past the screen's bottom and the page behind is held
+  still while a window is open, so nothing scrolled. `.ask-card:not(.nb-page) { max-height: 100%; overflow-y: auto;
+  overscroll-behavior: contain }` — never taller than the overlay (whose padding keeps the safe areas), it scrolls inside
+  itself (the notebook pages are left out: their tape sits above the card's edge). `askChoice(message, options,
+  { search })`: a sticky `.ask-search` box (`#askSearch`, its placeholder `opts.search`) above `#askChoices`; typing keeps
+  the buttons whose text contains it, compared by `askSearchFold` (NFD, no Latin accents or Hebrew points, lower case,
+  one space), hides their hints with them, and shows `.ask-none` "Nothing matches." when none is left; Enter takes the
+  first shown; on a computer the box has the focus, on a phone (`hover: none`) it waits for a tap so the list shows first.
+  `addSelectedToCollection` asks with `search: '🔍 Search collections…'` when there are more than five collections. Self
+  Test `add_to_collection_scrolls_and_searches`.
 - **✕ stops what a window is doing (v40.51, Tony: "Using the x to close the ongoing modal should also terminate the
   activities going inside it").** A window's job: `winJobBegin(window, name, kind)` when it starts — a job already going in
   that window is stopped ("another was started in its window") — and `winJobEnd(job)` when it ends; `closeM` stops the

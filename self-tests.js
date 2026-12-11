@@ -19405,6 +19405,55 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'add_to_collection_scrolls_and_searches', group:'UI', name:'📚 Add to a collection: the list scrolls within the screen, and a search box finds one (v40.62)',
+    // Tony, 11 Dec 2026 (iPhone): "When adding to a collection, the list of collections is not scrolling, so I can't see
+    // all of them. Also, please add a search box for this list, for easier and faster navigation."
+    test: async()=>{
+      var realAsk=window.askChoice, seen=null, n0=recipes.length;
+      try{
+        // 📚 Add to collection offers the search box once there are more than five collections
+        for(var i=0;i<7;i++) recipes.push(normalizeRecipe({ id:990000+i, uid:'stAddColl'+i, name:'ST collection '+i, category:'Dinner',
+          parts:[{ name:'a', servings:'2', ingredients:[{a:'1',n:'egg'}], steps:['Cook.'] }], ingredients:[], steps:[], updatedAt:Date.now() }));
+        window.askChoice=async function(m, o, opts){ seen=opts||{}; return null; };
+        await addSelectedToCollection();
+        if(!seen) throw new Error('📚 Add to collection did not ask which collection');
+        if(!seen.search) throw new Error('with more than five collections, no search box was offered');
+        window.askChoice=realAsk;
+        // the window itself: forty choices — never taller than the screen, it scrolls, and the box keeps only what matches
+        var opts=[]; for(var j=0;j<40;j++) opts.push({ value:'v'+j, label:(j===17 ? 'Crème brûlée corner' : j===23 ? 'מרקים לחורף' : 'Shelf '+j)+'  (2)' });
+        var pr=askChoice('Which collection?', opts, { icon:'📚', title:'Add to a collection', search:'🔍 Search collections…' });
+        await new Promise(function(r){ setTimeout(r, 60); });
+        var ov=document.getElementById('askOverlay'), card=ov && ov.querySelector('.ask-card'), sb=ov && ov.querySelector('#askSearch');
+        if(!card || !sb) throw new Error('the window or its search box is missing');
+        var cr=card.getBoundingClientRect();
+        if(cr.height > ov.clientHeight + 1) throw new Error('the window is taller than the screen ('+Math.round(cr.height)+' > '+ov.clientHeight+')');
+        if(getComputedStyle(card).overflowY!=='auto' || card.scrollHeight <= card.clientHeight) throw new Error('the list does not scroll inside the window');
+        card.scrollTop=card.scrollHeight;
+        if(card.scrollTop < 1) throw new Error('the window did not scroll');
+        var shown=function(){ return Array.prototype.filter.call(ov.querySelectorAll('#askChoices button[data-i]'), function(b){ return !b.hidden; }).map(function(b){ return b.textContent; }); };
+        sb.value='creme brulee'; sb.dispatchEvent(new Event('input'));
+        if(shown().length!==1 || shown()[0].indexOf('Crème brûlée')!==0) throw new Error('"creme brulee" (no accents) did not find "Crème brûlée": '+JSON.stringify(shown()));
+        sb.value='מרק'; sb.dispatchEvent(new Event('input'));
+        if(shown().length!==1 || shown()[0].indexOf('מרקים')!==0) throw new Error('a Hebrew word did not find its collection: '+JSON.stringify(shown()));
+        sb.value='zzz'; sb.dispatchEvent(new Event('input'));
+        var none=ov.querySelector('.ask-none');
+        if(shown().length!==0 || !none || none.hidden) throw new Error('nothing matching did not say so');
+        sb.value='shelf 3'; sb.dispatchEvent(new Event('input'));
+        sb.dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', bubbles:true }));
+        var got=await Promise.race([pr, new Promise(function(r){ setTimeout(function(){ r('(no answer)'); }, 1500); })]);
+        if(got!=='v3') throw new Error('Enter did not take the first match ("Shelf 3"): '+got);
+        // and a short list has no box at all
+        var pr2=askChoice('Pick one', [{ value:1, label:'One' }, { value:2, label:'Two' }]);
+        await new Promise(function(r){ setTimeout(r, 30); });
+        if(document.querySelector('#askOverlay #askSearch')) throw new Error('a search box appeared where none was asked for');
+        document.querySelector('#askOverlay #askCancel').click(); await pr2;
+      } finally {
+        window.askChoice=realAsk;
+        var o=document.getElementById('askOverlay'); if(o) { var c=o.querySelector('#askCancel'); if(c) c.click(); else o.remove(); }
+        for(var k=recipes.length-1;k>=n0;k--) if(recipes[k] && recipes[k].id>=990000 && recipes[k].id<990007) recipes.splice(k,1);
+      }
+    } },
+
   { id:'collection_photo_cards', group:'Features', name:'A new collection is offered its recipes’ photos (v36.10)',
     test: async()=>{
       if(typeof chooseCollectionPhoto!=='function') throw new Error('chooseCollectionPhoto not defined');
