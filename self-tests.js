@@ -23312,11 +23312,69 @@ window.SELF_TESTS = [
         throw new Error('an empty list did not come back empty');
     } },
 
+  { id:'import_one_recipe_with_method_sections', group:'Import/Export', name:'A long article with ONE recipe whose method has sections of its own is read whole — no step left out (v40.67)',
+    // Tony, 11 Dec 2026 (a minestrone page): "Significant parts of the steps were omitted". The outline may list the
+    // method's own sections ("Cooking the beans:", "Preparing the vegetables:") as recipes; the cut split the method.
+    test: async()=>{
+      var realAi=window.aiCall, asked=[];
+      var intro='Minestrone, the way I make it\n'+'A long story about winter soups and grandmothers. '.repeat(160)+'\n';
+      var recipe='Minestrone recipe\nServes 6\n\nIngredients:\n2 onions\n3 carrots\n100 g small pasta\n1.5 cups cooked beans\n\nMethod:\n\n'
+        +'Cooking the beans (if you cook them yourself):\nDrain the beans and simmer them for an hour.\nKeep one and a half cups for the soup.\n'
+        +'Preparing the vegetables:\nDice the onion, the carrot and the celery.\n'
+        +'Cooking:\nSoften the vegetables in olive oil for a quarter of an hour.\nAdd the passata and water, and simmer.\n'
+        +'Serving and storing:\nServe with grated parmesan.\n';
+      var text=intro+recipe;
+      if(text.length<=MULTI_SPLIT_OVER) throw new Error('the fixture is not long enough to be outlined');
+      if(multiRecipePrompt('x').indexOf('{"sub"')<0 || multiRecipePrompt('x').indexOf('never shorten')<0) throw new Error('the reading is not told to keep every step and the method’s sections');
+      if(multiOutlinePrompt('x').indexOf('NOT recipes')<0) throw new Error('the outline is not told that a recipe’s sections are not recipes');
+      var run=async function(titles){
+        asked.length=0;
+        window.aiCall=function(prompt, maxTokens){
+          asked.push(prompt);
+          if(prompt.indexOf('List the recipes in it')!==-1) return Promise.resolve(JSON.stringify({ titles:titles }));
+          return Promise.resolve(JSON.stringify({ recipes:[{ name:'Minestrone', ingredients:[{a:'2',n:'onions'}], steps:['s'] }] }));
+        };
+        return await extractRecipesFromText(text, 'webpage text');
+      };
+      try{
+        var cases=[
+          ['Cooking the beans (if you cook them yourself):','Preparing the vegetables:','Cooking:','Serving and storing:'],   // only the sections
+          ['Minestrone recipe','Preparing the vegetables:','Cooking:'],   // the recipe and two of its sections
+        ];
+        for(var c=0;c<cases.length;c++){
+          var got=await run(cases[c]);
+          var reads=asked.filter(function(p){ return p.indexOf('List the recipes in it')===-1; });
+          if(reads.length!==1) throw new Error('case '+(c+1)+': the one recipe was read in '+reads.length+' pieces');
+          ['2 onions','Drain the beans','Dice the onion','Add the passata','Serve with grated parmesan'].forEach(function(w){
+            if(reads[0].indexOf(w)<0) throw new Error('case '+(c+1)+': the reading never saw “'+w+'”');
+          });
+          if(!got || !got.recipes || got.recipes.length!==1) throw new Error('case '+(c+1)+': not one recipe back');
+        }
+        // a section first, then a real recipe: the text before the first title would be lost — the whole text, once
+        var text3=intro+'Preparing the vegetables:\nDice the onion.\nLeek soup\n2 leeks\n1 litre water\nSimmer.\n';
+        asked.length=0;
+        window.aiCall=function(prompt){ asked.push(prompt);
+          if(prompt.indexOf('List the recipes in it')!==-1) return Promise.resolve(JSON.stringify({ titles:['Preparing the vegetables:','Leek soup'] }));
+          return Promise.resolve(JSON.stringify({ recipes:[{ name:'Leek soup', ingredients:[{a:'2',n:'leeks'}], steps:['s'] }] })); };
+        await extractRecipesFromText(text3, 'webpage text');
+        var reads3=asked.filter(function(p){ return p.indexOf('List the recipes in it')===-1; });
+        if(reads3.length!==1 || reads3[0].indexOf('A long story about winter soups')<0) throw new Error('a section before a recipe: '+reads3.length+' readings, the start '+(reads3[0]&&reads3[0].indexOf('A long story')>-1?'kept':'lost'));
+        // two real recipes are still read one each
+        var two='Two soups\n'+'Story. '.repeat(1200)+'\nLeek soup\n2 leeks\n1 litre water\nSimmer.\n\nPea soup\n500 g peas\n1 onion\nBlend.\n';
+        asked.length=0;
+        window.aiCall=function(prompt){ asked.push(prompt);
+          if(prompt.indexOf('List the recipes in it')!==-1) return Promise.resolve(JSON.stringify({ titles:['Leek soup','Pea soup'] }));
+          return Promise.resolve(JSON.stringify({ recipes:[{ name:/Pea soup/.test(prompt.slice(prompt.lastIndexOf('TEXT:')))?'Pea soup':'Leek soup', ingredients:[{a:'1',n:'x'}], steps:['s'] }] })); };
+        var both=await extractRecipesFromText(two, 'webpage text');
+        if(asked.length!==3 || both.recipes.length!==2) throw new Error('two real recipes were not read one each ('+asked.length+' calls, '+(both.recipes||[]).length+' recipes)');
+      } finally { window.aiCall=realAi; }
+    } },
+
   { id:'ai_chunked_extract', group:'Import/Export', name:'A ten-recipe article is asked for in pieces (v36.1)',
     test: async()=>{
       var realAi = window.aiCall, asked = [];
       var body = function(n){
-        return 'Recipe number '+n+'\n'+'filler '.repeat(120)+'\nsteps for '+n+'\n';
+        return 'Recipe number '+n+'\n2 cups chestnuts\n'+'filler '.repeat(120)+'\nsteps for '+n+'\n';   // v40.67 — a recipe has an ingredient line
       };
       var article = 'Chestnuts: 10 recipes\nIntro.\n';
       for(var i=1;i<=10;i++) article += body(i);

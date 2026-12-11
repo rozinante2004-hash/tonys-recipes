@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.66 -->
+<!-- Tony's Recipes Collection v40.67 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.66';
+var APP_VERSION = 'v40.67';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.66</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.67</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.66</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.67</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -32039,6 +32039,11 @@ function multiRecipePrompt(text, hint) {
     + '"for the filling". Put that heading in the "g" field of each ingredient it covers.\n\n'
     + 'If a recipe names its own cook or author, put that in "by". If it states how many '
     + 'it serves, put just the number in "servings".\n\n'
+    // v40.67 — Tony, a minestrone page: "Significant parts of the steps were omitted"
+    + 'Copy EVERY step of the method in full and in order — never shorten, summarise, merge or leave out a step. '
+    + 'A method set out under its own sub-headings (e.g. "cooking the beans:", "preparing the vegetables:", '
+    + '"cooking:", "to serve:") is ONE recipe: keep every part, and put each sub-heading in "steps" as '
+    + '{"sub":"the heading"} just before its steps.\n\n'
     + 'Return ONLY valid JSON, no markdown fences:\n'
     + '{"collectionName":"the article\'s own title, if it has one covering all the recipes",'
     + '"collectionNotes":"the article\'s intro paragraph, if any",'
@@ -32080,6 +32085,9 @@ function multiOutlinePrompt(text) {
     + '"collectionNotes":"the article\'s intro paragraph, if any",'
     + '"category":"one of Breakfast/Lunch/Dinner/Snack/Dessert/Soup/Skills & Methods",'
     + '"titles":["each recipe\'s heading, copied EXACTLY as it appears in the text, in order"]}\n\n'
+    + 'Only whole recipes: the sections of ONE recipe\'s method (e.g. "cooking the beans:", "preparing the '
+    + 'vegetables:", "cooking:", "serving and storing:") and variations mentioned in passing are NOT recipes — '
+    + 'never list them. An article about a single recipe has one title.\n\n'   // v40.67
     + 'Copy each title character for character — do not translate, tidy or renumber it. '
     + 'The titles are used to find where each recipe starts, so a title that is not in '
     + 'the text word for word is worse than useless.\n\n'
@@ -32104,6 +32112,26 @@ function sliceByTitles(text, titles) {
     return { title: m.title, text: text.slice(m.at, end) };
   });
 }
+
+// v40.67 — Tony (a minestrone page, 11 Dec 2026): "Significant parts of the steps were omitted". A long article with ONE
+// recipe whose method has sections of its own (cooking the beans, preparing the vegetables, cooking, serving): the
+// outline may list those sections as recipes, and the cut then split one method between slices — and dropped what came
+// before the first title. A slice whose title ends with a colon, or with no short line holding a number (no ingredient
+// list of its own), is part of a recipe, not one: it goes back into the slice before it. Merging never loses words
+// (the reading asks for every recipe in its text); if one slice is left, the whole text is read in one call.
+function sliceLooksLikeRecipe(sl) {
+  if (/[:：]\s*$/.test(String(sl.title || ''))) return false;
+  return String(sl.text || '').split('\n').some(function (l) { l = l.trim(); return l.length > 0 && l.length <= 90 && /[0-9\u00BC-\u00BE\u2150-\u215E]/.test(l); });
+}
+function mergeRecipeParts(slices) {
+  var out = [];
+  (slices || []).forEach(function (sl) {
+    if (out.length && !sliceLooksLikeRecipe(sl)) { var last = out[out.length - 1]; out[out.length - 1] = { title: last.title, text: last.text + sl.text }; return; }
+    out.push({ title: sl.title, text: sl.text });
+  });
+  return out;
+}
+window.mergeRecipeParts = mergeRecipeParts; window.sliceLooksLikeRecipe = sliceLooksLikeRecipe;
 
 // Run jobs a few at a time. Serial would be ten round trips end to end; all at
 // once would walk into the Worker's per-minute limit on a long article.
@@ -32170,6 +32198,16 @@ async function extractRecipesFromText(text, hint, onProgress, opts) {
     if (viaLinks && Array.isArray(viaLinks.recipes) && viaLinks.recipes.length) return viaLinks;
   }
 
+  var whole = mergeRecipeParts(slices);   // v40.67 — a recipe's own sections are not recipes
+  if (whole.length < slices.length) syncLog('import', (slices.length - whole.length) + ' of the outline\u2019s titles were parts of a recipe, not recipes \u2014 put back with it');
+  slices = whole;
+  if (slices.length < 2 || !sliceLooksLikeRecipe(slices[0])) {
+    syncLog('import', 'One recipe after all \u2014 the whole text in one call');
+    say(0, 1, 'Reading the recipe…');
+    var oneAll = extractJSON(await winJobStep(job, aiCall(multiRecipePrompt(text.slice(0, 24000), hint), Math.min(8000, multiRecipeMaxTokens(text.slice(0, 24000))))));
+    say(1, 1, '');
+    return oneAll;
+  }
   syncLog('import', 'Cut into ' + slices.length + ' recipes — extracting each separately');
   var done = 0, failures = [];
   say(0, slices.length, '');
@@ -39886,6 +39924,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🔗 Import from URL: paste any recipe website URL — app fetches and extracts the recipe via AI (the recipe's words — never the page's photo, see the next line)",
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
+  "- 📜 A LONG PAGE WITH ONE RECIPE IS READ WHOLE (v40.67): a long article (a story, then the recipe, then many comments) is first outlined to find its recipes, then each is read on its own. A recipe whose method is set out under its own headings — 'cooking the beans:', 'preparing the vegetables:', 'to serve:' — used to have those headings taken for recipes, and parts of the method were lost. Now a recipe's own sections stay with it, the whole page is read in one go when it holds one recipe, and every step is copied in full and in order, each section kept as a sub-heading in the method. A page that still comes in with steps missing: look in the sync log (⚙️ → 🔧 Troubleshooting → Logging & debugging) — its 'import' lines say how the page was read — and tell us the page's link",
   "- ✕ STOPS AN IMPORT (v40.51): closing an import window with ✕ (or Escape on a computer, or the phone's Back) while it is still working stops that import at once — from a link (a page, a collection, a video read by Google), pasted text, a photo or screenshots, or a video file. No more pages are opened and nothing more is asked of the AI; nothing was saved (an import adds a recipe only when you press ✓ Add to My Collection), and the next import starts clean. Something already sent (the AI reading a page, Google watching a video) still finishes on the server and counts towards the AI allowance; its answer is dropped. While an import is working, a tap outside its window does not close it — use ✕. Starting another import in the same window stops the one before it too. The sync log notes 'The import was stopped'.",
   "- 🔤 A PAGE IN AN OLDER CHARACTER SET (v40.50, the server's v116): some sites — older Hebrew ones especially — write their pages in an older character set (windows-1255, ISO-8859-8) instead of today's UTF-8; such a page used to come in with every letter a '�'. A page is now read in the character set it names — in its headers or in the page itself — and one that names none but is plainly Hebrew in the older set is read as that, so its words come in right. If an import still shows '�' in place of letters, open the page, copy the recipe's text and use ✍️ Paste free-hand text.",
   "- SIGNED IN FOR THE WEB (v39.65): importing from a web page, a Facebook or Instagram post or a video, and searching for photos, go through the app's own server with your sign-in, so a stranger cannot use it. If the app says 'Sign in first', sign in; 'Confirm your e-mail address first' means the confirmation link we e-mailed you has not been opened yet; 'could not be checked' — reload the app and try again",

@@ -3607,6 +3607,17 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
   visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
   `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
+- **One recipe with a sectioned method is read whole (v40.67).** Tony (a long Hebrew article with one minestrone recipe
+  whose method has four headed sections — cooking the beans, preparing the vegetables, cooking, serving and storing):
+  "Significant parts of the steps were omitted". Above `MULTI_SPLIT_OVER` the reading first asks for an outline and cuts
+  the text at its titles (`sliceByTitles`); a section listed as a recipe split the method between readings, and the text
+  before the first title was never read. `mergeRecipeParts(slices)`: a slice whose title ends with a colon, or with no
+  short line (≤ 90 characters) holding a number — no ingredient list of its own — goes back into the slice before it
+  (`sliceLooksLikeRecipe`); if one slice is left, or the first is not a recipe, the whole text (to 24,000 characters) is
+  read in one call. Merging never loses words: the reading asks for every recipe in its text. `multiOutlinePrompt`: a
+  recipe's own sections and variations mentioned in passing are not recipes. `multiRecipePrompt`: every step in full and
+  in order, never shortened or left out; a method's sub-headings kept as {"sub": …} steps. Self Tests
+  `import_one_recipe_with_method_sections`, `ai_chunked_extract`.
 - **🎬 Show me how — each way in has its own clip under Help (v40.63).** Tony: "please attach the English clips to the
   correct Help entries in all languages. Once we'll have the Hebrew clips ready, we'll replace them accordingly."
   `HOW_TO_CLIPS` = [mark, id, file name, the way's own app label, what it is] for twelve ways (URL, VIDEO-LINK,

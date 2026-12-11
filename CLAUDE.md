@@ -191,7 +191,8 @@ where.
   languages"); their phrases by hand in all eleven languages; v40.64 — 🎬 beside a step's 🔍 Details for the way it
   names (Tony: "add the clip icon next to it"); v40.65 — also when the assistant words the way its own way (the step's
   emoji), and with 📍 Take me there; v40.66 — the end of an answer never repeats a step's clip (Tony: "the clip link for
-  the last answer twice"). v40.62–v40.66 released 11 Dec, 14:22, on 549a6cd. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  the last answer twice"). v40.62–v40.66 released 11 Dec, 14:22, on 549a6cd. v40.67 — a long page with one recipe whose method has
+  sections is read whole (Tony: "Significant parts of the steps were omitted", a minestrone page); on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -583,7 +584,7 @@ That runner is in the repo and is what CI runs (`.github/workflows/self-tests.ym
 5.6). It exits non-zero on a failure **and** on a test that closes the suite or
 strands a dialog.
 
-**As of v40.63: 513 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
+**As of v40.67: 514 checks, all passing, 7 skipped** (530 before the audit of 3 Dec 2026, AUDIT-2026-12-03-selftest.md:
 22 existence checks became `app_parts_present`, nine "a window opens" tests `main_windows_open`). The skips are `net_*` and
 `stor_firebase` — they need real network and a signed-in Firebase session and
 cannot run in a sandbox. `--phone` runs it as an iPhone (CI's "as Tony's phone" run does), `--times N` lists the N
