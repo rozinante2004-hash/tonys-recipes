@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1796987024061,
- "count": 3725,
+ "count": 3726,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3727,6 +3727,7 @@
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
   "🫙 Low FODMAP": "🫙 דל FODMAP",
   "🔍 Search collections…": "🔍 חיפוש אוסף…",
-  "Nothing matches.": "אין התאמה."
+  "Nothing matches.": "אין התאמה.",
+  "🎬 Show me how: {1}": "🎬 הראו לי איך: {1}"
  }
 }

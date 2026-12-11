@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796945543686,
- "count": 3297,
+ "count": 3300,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -931,6 +931,7 @@
   "Nothing in those recipes to collect": "لا شيء في تلك الوصفات لجمعه",
   "Nothing is sold, shared or used for advertising": "لا شيء يُباع أو يُشارك أو يُستخدم في الإعلانات",
   "Nothing looks wrong": "لا شيء يبدو خاطئًا",
+  "Nothing matches.": "لا توجد نتائج مطابقة.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "لن يصلك منهم شيء بعد الآن: تبقى طلباتهم على حالة \"قيد الانتظار\" لديهم، ولا يُخبَرون بذلك. يمكنك إلغاء الحظر عنهم هنا في أي وقت.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "لن يصلك منهم أي شيء بعد الآن — لا وصفات ولا طلبات روابط. لن يُخبَروا بذلك.",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "لا شيء من بياناتك — مثل أي موقع تزوره، يرون عنوان إنترنت جهازك عندما يحمّل التطبيق الخطوط والأكواد منهم.",
@@ -2788,6 +2789,7 @@
   "🎬 Another video": "🎬 فيديو آخر",
   "🎬 How to add a recipe": "🎬 كيفية إضافة وصفة",
   "🎬 Import the video": "🎬 استيراد الفيديو",
+  "🎬 Show me how: {1}": "🎬 أرني كيف: {1}",
   "🎬 The app in one minute": "🎬 التطبيق في دقيقة واحدة",
   "🎬 Use external players only": "🎬 استخدام المشغّلات الخارجية فقط",
   "🎬 Watch the one-minute clip": "🎬 شاهد مقطع الدقيقة الواحدة",
@@ -3100,6 +3102,7 @@
   "🔍 Details": "🔍 التفاصيل",
   "🔍 Fetch & Import Recipe": "🔍 جلب واستيراد الوصفة",
   "🔍 Search Photo": "🔍 بحث عن صورة",
+  "🔍 Search collections…": "🔍 ابحث في المجموعات…",
   "🔍 Search web for photo": "🔍 بحث عن صورة على الويب",
   "🔍 Searching {1}…": "🔍 جارٍ البحث في {1}…",
   "🔐 GitHub secrets": "🔐 أسرار GitHub",

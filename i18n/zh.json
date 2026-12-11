@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796945543686,
- "count": 3299,
+ "count": 3302,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -931,6 +931,7 @@
   "Nothing in those recipes to collect": "这些食谱里没有可收集的内容",
   "Nothing is sold, shared or used for advertising": "不出售、不共享、不用于广告",
   "Nothing looks wrong": "一切正常",
+  "Nothing matches.": "没有匹配项。",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "对方的任何消息都不会再发送给你：他们的请求在他们那边会一直显示“等待中”，他们不会收到通知。你可以随时在这里取消屏蔽。",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "对方再也无法向你的厨房发送任何内容——无论是菜谱还是链接请求。对方不会收到通知。",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "不会获取你的任何信息 —— 就像你访问的任何网站一样，应用从它们那里加载字体和代码时，它们只能看到你设备的网络地址。",
@@ -2789,6 +2790,7 @@
   "🎬 Another video": "🎬 换一个视频",
   "🎬 How to add a recipe": "🎬 如何添加食谱",
   "🎬 Import the video": "🎬 导入视频",
+  "🎬 Show me how: {1}": "🎬 演示怎么做：{1}",
   "🎬 The app in one minute": "🎬 一分钟了解这款应用",
   "🎬 Use external players only": "🎬 仅使用外部播放器",
   "🎬 Watch the one-minute clip": "🎬 观看一分钟短片",
@@ -3101,6 +3103,7 @@
   "🔍 Details": "🔍 详情",
   "🔍 Fetch & Import Recipe": "🔍 获取并导入食谱",
   "🔍 Search Photo": "🔍 搜索照片",
+  "🔍 Search collections…": "🔍 搜索收藏夹…",
   "🔍 Search web for photo": "🔍 在网上搜索照片",
   "🔍 Searching {1}…": "🔍 正在搜索{1}…",
   "🔐 GitHub secrets": "🔐 GitHub 密钥",

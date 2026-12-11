@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1796945543686,
- "count": 3295,
+ "count": 3298,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -931,6 +931,7 @@
   "Nothing in those recipes to collect": "Rien à collecter dans ces recettes",
   "Nothing is sold, shared or used for advertising": "Rien n'est vendu, partagé ou utilisé à des fins publicitaires",
   "Nothing looks wrong": "Rien d'anormal",
+  "Nothing matches.": "Aucun résultat.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "Vous ne recevrez plus rien de leur part : leurs demandes restent « en attente » de leur côté, sans qu'ils en soient informés. Vous pouvez les débloquer ici à tout moment.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "Plus rien de leur part n’atteint votre cuisine — ni recettes, ni demandes de lien. Ils ne sont pas prévenus.",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "Rien qui vous appartienne — comme pour n'importe quel site que vous visitez, ils voient l'adresse internet de votre appareil quand l'app charge ses polices et son code depuis eux.",
@@ -2786,6 +2787,7 @@
   "🎬 Another video": "🎬 Une autre vidéo",
   "🎬 How to add a recipe": "🎬 Comment ajouter une recette",
   "🎬 Import the video": "🎬 Importer la vidéo",
+  "🎬 Show me how: {1}": "🎬 Montrez-moi comment : {1}",
   "🎬 The app in one minute": "🎬 L’application en une minute",
   "🎬 Use external players only": "🎬 Utiliser uniquement des lecteurs externes",
   "🎬 Watch the one-minute clip": "🎬 Regarder le clip d’une minute",
@@ -3098,6 +3100,7 @@
   "🔍 Details": "🔍 Détails",
   "🔍 Fetch & Import Recipe": "🔍 Récupérer et importer la recette",
   "🔍 Search Photo": "🔍 Rechercher une photo",
+  "🔍 Search collections…": "🔍 Rechercher une collection…",
   "🔍 Search web for photo": "🔍 Rechercher une photo sur le web",
   "🔍 Searching {1}…": "🔍 Recherche de {1}…",
   "🔐 GitHub secrets": "🔐 Secrets GitHub",

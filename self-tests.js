@@ -24712,6 +24712,62 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it — English in every language until the Hebrew ones exist (v40.63)',
+    // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
+    // Hebrew clips ready, we'll replace them accordingly."
+    test: async()=>{
+      var real={ lang:_i18nLang, dict:_i18nDict, ai:window.aiCall, play:HTMLMediaElement.prototype.play, load:HTMLMediaElement.prototype.load };
+      var ov=document.getElementById('playerOverlay'), v=document.getElementById('playerVideo');
+      var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms||30); }); };
+      try{
+        if(!Array.isArray(window.HOW_TO_CLIPS) || HOW_TO_CLIPS.length!==12) throw new Error('not twelve ways with a clip: '+(window.HOW_TO_CLIPS||[]).length);
+        for(var i=0;i<HOW_TO_CLIPS.length;i++){
+          var w=HOW_TO_CLIPS[i], c=appClip(w[1],'he');
+          if(c.src!=='media/my-kitchen-notes-how-to-'+w[2]+'-en.mp4' || c.poster!=='media/my-kitchen-notes-how-to-'+w[2]+'-en.jpg') throw new Error('a Hebrew app does not get the English '+w[1]+': '+c.src);
+          if(HELP_SYSTEM_PROMPT.indexOf('[CLIP:'+w[0]+']')<0) throw new Error('the help assistant is not told about [CLIP:'+w[0]+']');
+          var r=await fetch(c.src, { method:'HEAD', cache:'no-store' }).catch(function(){ return null; });
+          if(r && !r.ok) throw new Error(c.src+' is not on the site ('+r.status+')');
+        }
+        if(appClip('addRecipe','he').src!=='media/my-kitchen-notes-add-a-recipe-he.mp4') throw new Error('the Hebrew 🎬 How to add a recipe lost its own file');
+        HTMLMediaElement.prototype.play=function(){ return Promise.resolve(); }; HTMLMediaElement.prototype.load=function(){};
+        var ask=async function(answer){
+          window.aiCall=async function(){ return answer; };
+          document.getElementById('helpInput').value='How do I scan a recipe?'; await askHelp(); await wait();
+          return document.getElementById('helpAnswer');
+        };
+        _i18nLang='en'; openHelp();
+        // one way, marked: its own button, the mark out of the text, and it plays that way's clip
+        var ans=await ask('1. Tap + Add Recipe ▾ → Scan recipe.\n2. Take a photo of the page.\n[CLIP:SCAN]');
+        var b=ans.querySelector('[data-clip="scanPaper"]');
+        if(!b) throw new Error('an answer marked [CLIP:SCAN] has no clip of its own');
+        if(ans.querySelector('[data-clip="addRecipe"]')) throw new Error('the general clip shows beside the way’s own');
+        if(/CLIP/.test(ans.textContent)) throw new Error('the mark shows in the answer');
+        if(b.textContent.indexOf('Show me how')<0 || b.textContent.indexOf('Scan recipe')<0) throw new Error('the button says: '+b.textContent);
+        b.click();
+        if(!ov.classList.contains('open') || v.getAttribute('src')!=='media/my-kitchen-notes-how-to-scan-paper-en.mp4') throw new Error('the button played '+v.getAttribute('src'));
+        closeM('playerOverlay');
+        // two ways: two buttons
+        ans=await ask('On a computer use the Save recipe button; on an iPhone, Share.\n[CLIP:SAVE-BUTTON]\n[CLIP:SHARE-IPHONE]');
+        if(!ans.querySelector('[data-clip="saveButton"]') || !ans.querySelector('[data-clip="shareIphone"]')) throw new Error('two marked ways did not get both clips');
+        // unmarked, naming three ways: about adding in general — the general clip only
+        ans=await ask('Use \u{1F517} Import from URL, ✍️ Paste free-hand text, or ✏️ Fill in manually under + Add Recipe ▾.');
+        if(ans.querySelectorAll('[data-clip]').length!==1 || !ans.querySelector('[data-clip="addRecipe"]')) throw new Error('an answer naming three ways did not get the general clip alone');
+        // in Hebrew, the way as this language's menu calls it; the clip in English; the button in Hebrew words
+        _i18nLang='he'; _i18nDict=Object.assign({}, real.dict||{}, { '\u{1F4C1} From File':'\u{1F4C1} מקובץ', '\u{1F3AC} Show me how: {1}':'\u{1F3AC} הראו לי איך: {1}' });
+        var ways=helpWayClips('הקישו על קבצים וגיבוי ← \u{1F4C1} מקובץ');
+        if(ways.length!==1 || ways[0]!=='fromFile') throw new Error('a Hebrew answer naming 📁 מקובץ did not find its clip: '+JSON.stringify(ways));
+        var hb=helpClipButton(null, 'fromFile');
+        if(hb.textContent!=='\u{1F3AC} הראו לי איך: \u{1F4C1} מקובץ') throw new Error('in Hebrew the button says: '+hb.textContent);
+        hb.click();
+        if(v.getAttribute('src')!=='media/my-kitchen-notes-how-to-from-file-en.mp4') throw new Error('in Hebrew the way’s clip is not the English one: '+v.getAttribute('src'));
+        closeM('playerOverlay');
+      } finally {
+        HTMLMediaElement.prototype.play=real.play; HTMLMediaElement.prototype.load=real.load; window.aiCall=real.ai; _i18nLang=real.lang; _i18nDict=real.dict;
+        try{ closeM('playerOverlay'); }catch(e){}
+        try{ closeM('helpOverlay'); }catch(e){}
+      }
+    } },
+
   { id:'player_how_to_add_a_recipe', group:'Features', name:'🎬 How to add a recipe: the last item of + Add Recipe ▾, on the “Add your first recipe” screen, and under a Help answer about adding a recipe — Hebrew for a Hebrew app, English otherwise (v39.91, v39.92)',
     test: async()=>{
       // Tony, 17 Nov 2026: "I'm fine with the bottom of the “+ Add Recipe ▾” menu. It makes sense. However, stacking
@@ -24767,7 +24823,8 @@ window.SELF_TESTS = [
         closeM('playerOverlay');
         // unmarked, but the answer sends the person to the menu
         ans=await ask('1. Tap + Add Recipe ▾\n2. Choose \u{1F517} Import from URL and paste the link.');
-        if(!ans.querySelector('[data-clip="addRecipe"]')) throw new Error('an answer that sends you to + Add Recipe has no clip');
+        // v40.63 — it names one way in (🔗 Import from URL), so it gets that way's own clip
+        if(!ans.querySelector('[data-clip="importFromUrl"]')) throw new Error('an answer that sends you to 🔗 Import from URL has not its own clip');
         // about something else: no clip ("Add recipes" to a collection is not the menu)
         ans=await ask('Open the collection and tap Add recipes, then tick the ones you want.');
         if(ans.querySelector('[data-clip]')) throw new Error('an answer about collections got the clip');

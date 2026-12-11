@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.62 -->
+<!-- Tony's Recipes Collection v40.63 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.62';
+var APP_VERSION = 'v40.63';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16448,7 +16448,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.62</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.63</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16536,7 +16536,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.62</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.63</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20784,6 +20784,8 @@ var I18N_EXTRA = [
   // v40.56 — the iPhone's Share test opens the Share menu over the app (deviceCheckTest): drawn only in the check
   'The test opens the Share menu: choose \u201cSave to My Kitchen Notes\u201d there.',
   'The Share menu did not open \u2014 please try again.',
+  // v40.63 — the button under a Help answer about one way in: "🎬 Show me how: 🔗 Import from URL"
+  '\u{1F3AC} Show me how: {1}',
   // v40.62 — the search box of 📚 Add to a collection (askChoice's opts.search), drawn only when the window opens
   '🔍 Search collections…',
   'Nothing matches.',
@@ -39834,6 +39836,7 @@ var HELP_SYSTEM_PROMPT = [
   "You are the built-in help assistant for My Kitchen Notes — a recipe app for a household (the family's own copy is called Tony's Recipes Collection; the header shows the household's own name).",
   "Answer questions clearly, practically, and in the same language the user writes in.",
   "THE CLIP'S MARK (v39.91): when the question is about ADDING a recipe to the app — any way of getting one in (+ Add Recipe ▾ and its items, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, a video's link) — end the answer with one last line holding only [CLIP:ADD-RECIPE]. The app shows a button there that plays the clip 🎬 How to add a recipe; never mention the mark itself. Never write it for anything else (adding a recipe to a collection, ingredients to Bring!, a photo to a recipe, editing a recipe).",
+  "THE WAYS' OWN CLIPS (v40.63): when the answer is about ONE or TWO particular ways in, end it with their marks instead, each on a line of its own, and the app shows each way's own short clip: [CLIP:URL] = a recipe from a website (+ Add Recipe ▾ → 🔗 Import from URL); [CLIP:VIDEO-LINK] = a recipe video from its link (YouTube, Instagram, Facebook, TikTok, through 🔗 Import from URL); [CLIP:SHARE-IPHONE] = on an iPhone, Share → Save to My Kitchen Notes from another app (the shortcut); [CLIP:SHARE-ANDROID] = on an Android phone, Share → My Kitchen Notes from another app (the installed app); [CLIP:SAVE-BUTTON] = on a computer, the 📘 Save recipe button (the browser extension); [CLIP:PASTE] = a recipe as text (✍️ Paste free-hand text); [CLIP:SCAN] = a recipe on paper (📷 Scan recipe → 📸 Take a photo now); [CLIP:SCREENSHOTS] = screenshots of a recipe whose text cannot be copied (📷 Scan recipe → 🖼️ Choose from gallery); [CLIP:VIDEO-FILE] = a video file, e.g. a screen recording (📷 Scan recipe → 🎬 A video); [CLIP:FILE] = a Word, PDF, Excel, web page or text file (📁 Files & backup → 📁 From File, or 📂 Drop File Here); [CLIP:MANUAL] = typing a recipe in (✏️ Fill in manually); [CLIP:VERIFY] = checking a device can save from other apps (⚙️ → 📥 → ✅ Verify shortcuts & extensions) — the same list as HOW_TO_CLIPS. For a general question about adding recipes (or one naming three ways or more), [CLIP:ADD-RECIPE] alone. Never mention the marks.",
   "",
   "=== APP OVERVIEW ===",
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
@@ -40103,6 +40106,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
   "- 📍 TAKE ME THERE (v40.01): in an answer from 💬 Ask About the App, a step that leads to a place in the app has 📍 Take me there beside its 🔍 Details (and beside each such step inside the Details window). One tap closes Help, opens the menu and its section, shows the item for a moment and then opens it — the window you were told about. A setting that switches something (the theme, units, farm guests, a reset or a backup) is only shown, never pressed for you. It appears only for places you have: the app owner’s items for the owner alone, a feature switched off not at all.",
+  "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. The clips are in English in every language for now (the Hebrew ones are being made).",
   "- 🎬 HOW TO ADD A RECIPE, THE CLIP (v39.91): + Add Recipe ▾ → 🎬 How to add a recipe (the menu's last item; also on the 'Add your first recipe' screen a new collection starts on, v39.92) plays an 80-second clip of every way to add a recipe — 📷 Scan recipe from a photo of a page, 🔗 Import from URL (a video's link too), ✍️ Paste free-hand text, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, and ✏️ Fill in manually — in a window inside the app (✕ closes it and stops it). The same button appears under an answer here about adding a recipe. Hebrew when the app is in Hebrew, English in every other language; it needs an internet connection.",
   "- ▶ A RECIPE'S VIDEO PLAYS INSIDE THE APP (v39.74): in a recipe (or a recipe inside a collection — your own or a linked kitchen's — or a linked kitchen's recipe, or a recipe sent to you), a Source link with a small ▶ before it is a video the app can play: tap the link and it plays in a window inside the app — a YouTube video (Shorts too), Vimeo, an Instagram post or reel, a Facebook video or reel, a TikTok video, or a link straight to a video or sound file. The window opens through a camera lens — a small lens appears, its blades open, and it widens into the window, in about a second (a device set to reduce motion shows the window at once). ✕ closes the window and stops the video. Under the video, ↗ Open outside the app opens it in its own app or site — use it if the video does not play here (a private video, or one whose owner does not allow playing it elsewhere). A source that is an ordinary web page (a recipe site) has no ▶ and opens in the browser as before; so do short links that hide where they lead (fb.watch, vm.tiktok.com). TO ALWAYS OPEN VIDEOS OUTSIDE THE APP: ⚙️ Settings → 🎨 How it looks → tick 🎬 Use external players only (on this device; untick to play inside the app again). When a video plays inside the app, the device loads it from the site that hosts it, as when opening it there; the app sends that site nothing about you or your recipes (🔒 What leaves this device lists it).",
   "",
@@ -40192,10 +40196,31 @@ var APP_CLIPS = {
   tour:      { base: 'media/my-kitchen-notes-clip-',         title: '\u{1F3AC} The app in one minute' },       // v39.72
   addRecipe: { base: 'media/my-kitchen-notes-add-a-recipe-', title: '\u{1F3AC} How to add a recipe' }          // v39.91
 };
+// v40.63 — Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll
+// have the Hebrew clips ready, we'll replace them accordingly." One short clip for each way in (docs/how-to-clips.md),
+// under the Help answer about that way: [the help mark's name, the clip, the way as the app's own label calls it (its
+// translations exist), what the assistant is told it is]. English only for now (langs) — a Hebrew clip is added to
+// langs when it is made.
+var HOW_TO_CLIPS = [
+  ['URL', 'importFromUrl', 'import-from-url', '\u{1F517} Import from URL', 'a recipe from a website — + Add Recipe ▾ → 🔗 Import from URL'],
+  ['VIDEO-LINK', 'recipeVideo', 'recipe-video', '\u{1F3AC} Import the video', 'a recipe video from its link (YouTube, Instagram, Facebook, TikTok) — 🔗 Import from URL with the video’s link'],
+  ['SHARE-IPHONE', 'shareIphone', 'share-iphone', '\u{1F4F1} Save from the iPhone’s Share menu', 'on an iPhone: Share → Save to My Kitchen Notes from another app (the shortcut)'],
+  ['SHARE-ANDROID', 'shareAndroid', 'share-android', '\u{1F4F1} Save from the phone’s Share menu', 'on an Android phone: Share → My Kitchen Notes from another app (the installed app)'],
+  ['SAVE-BUTTON', 'saveButton', 'save-button', 'Save recipe button (browser extension)', 'on a computer: the 📘 Save recipe button, the browser extension'],
+  ['PASTE', 'pasteText', 'paste-text', '\u270D\uFE0F Paste free-hand text', 'a recipe as text — + Add Recipe ▾ → ✍️ Paste free-hand text'],
+  ['SCAN', 'scanPaper', 'scan-paper', '\u{1F4F7} Scan recipe (camera/photo)', 'a recipe on paper — 📷 Scan recipe → 📸 Take a photo now'],
+  ['SCREENSHOTS', 'screenshots', 'screenshots', '\u{1F4F7} Import screenshots', 'screenshots of a recipe whose text cannot be copied — 📷 Scan recipe → 🖼️ Choose from gallery'],
+  ['VIDEO-FILE', 'videoFile', 'video-file', '\u{1F3AC} A video — e.g. a screen recording of a reel', 'a video file (a screen recording) — 📷 Scan recipe → 🎬 A video'],
+  ['FILE', 'fromFile', 'from-file', '\u{1F4C1} From File', 'a Word, PDF, Excel, web page or text file — 📁 Files & backup → 📁 From File, or 📂 Drop File Here'],
+  ['MANUAL', 'fillIn', 'fill-in', '\u270F\uFE0F Fill in manually', 'typing a recipe in — + Add Recipe ▾ → ✏️ Fill in manually'],
+  ['VERIFY', 'verifyShortcuts', 'verify-shortcuts', '\u2705 Verify shortcuts & extensions', 'checking a device can save from other apps — ⚙️ → 📥 → ✅ Verify shortcuts & extensions']
+];
+HOW_TO_CLIPS.forEach(function (w) { APP_CLIPS[w[1]] = { base: 'media/my-kitchen-notes-how-to-' + w[2] + '-', title: w[3], way: true, langs: ['en'] }; });
 var PLAYER_TOUR = APP_CLIPS.tour.base;
 function appClip(id, lang) {
   var c = APP_CLIPS[id]; if (!c) return null;
   var l = (lang == null ? _i18nLang : lang) === 'he' ? 'he' : 'en';
+  if (c.langs && c.langs.indexOf(l) < 0) l = c.langs[0];   // v40.63 — a clip made in English only, for every language
   return { id: id, lang: l, src: c.base + l + '.mp4', poster: c.base + l + '.jpg', title: c.title };
 }
 function tourClip(lang) { return appClip('tour', lang); }
@@ -40398,6 +40423,29 @@ function openAddRecipeClip() { return openAppClip('addRecipe'); }   // v39.91 �
 // under the answer. Should the mark be missing, an answer that sends the person to + Add Recipe ▾ or one of its items —
 // named in English, or as the menu reads in this language — counts as well.
 var HELP_CLIP_MARK = /\[\s*CLIP\s*:\s*ADD[\s_-]*RECIPE\s*\]/i;
+var HELP_ANY_CLIP_MARK = /\[\s*CLIP\s*:\s*([A-Za-z][A-Za-z\s_-]*?)\s*\]/g;   // v40.63 — any clip's mark, the ways' too
+// v40.63 — the ways an answer is about: their marks ([CLIP:URL] …), or — if the assistant left them out — the way's own
+// name in the text (English, or as this language's menu says it). Two at most; an answer naming more is about adding a
+// recipe in general, and gets 🎬 How to add a recipe instead.
+function helpWayClips(text) {
+  var t = String(text || ''), out = [], m, rx = new RegExp(HELP_ANY_CLIP_MARK.source, 'g');
+  while ((m = rx.exec(t))) {
+    var key = m[1].toUpperCase().replace(/[\s_]+/g, '-');
+    HOW_TO_CLIPS.forEach(function (w) { if (w[0] === key && out.indexOf(w[1]) < 0) out.push(w[1]); });
+  }
+  if (!out.length) {
+    var low = ' ' + t.toLowerCase().replace(/\s+/g, ' ') + ' ';
+    HOW_TO_CLIPS.forEach(function (w) {
+      var names = [helpClipLabel(w[3])], mine = _i18nLang !== 'en' && _i18nDict && _i18nDict[w[3]];
+      if (mine) names.push(helpClipLabel(mine));
+      if (names.some(function (n) { if (n.length < 4) return false;
+        for (var i = low.indexOf(n); i >= 0; i = low.indexOf(n, i + 1))
+          if (!/[\p{L}\p{N}]/u.test(low.charAt(i - 1)) && !/[\p{L}\p{N}]/u.test(low.charAt(i + n.length))) return true;
+        return false; })) out.push(w[1]);
+    });
+  }
+  return out.length > 2 ? [] : out;
+}
 var ADD_RECIPE_LABELS = ['+ Add Recipe ▾', '✏️ Fill in manually', '✍️ Paste free-hand text', '\u{1F517} Import from URL', '\u{1F4F7} Scan recipe (camera/photo)'];
 function helpClipLabel(s) {
   return String(s || '').replace(/\([^)]*\)/g, ' ').replace(/[+▾]/g, ' ')
@@ -40405,7 +40453,7 @@ function helpClipLabel(s) {
 }
 // the answer's text without the mark (and without the empty line it leaves)
 function helpClipStrip(text) {
-  return String(text || '').split('\n').map(function (l) { return l.replace(new RegExp(HELP_CLIP_MARK.source, 'gi'), '').replace(/\s+$/, ''); })
+  return String(text || '').split('\n').map(function (l) { return l.replace(new RegExp(HELP_ANY_CLIP_MARK.source, 'gi'), '').replace(/\s+$/, ''); })
     .filter(function (l, i, a) { return l.trim() || (i > 0 && a[i - 1].trim()); }).join('\n').trim();
 }
 function helpAboutAdding(text) {
@@ -40425,14 +40473,22 @@ function helpAboutAdding(text) {
   });
 }
 // The clip's button under an answer. before(): what to close first (the 🔍 Details window sits above the player).
-function helpClipButton(before) {
-  var b = document.createElement('button'); b.type = 'button'; b.className = 'help-clip help-clip-answer'; b.setAttribute('data-clip', 'addRecipe');
+function helpClipButton(before, way) {
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'help-clip help-clip-answer'; b.setAttribute('data-clip', way || 'addRecipe');
+  if (way && APP_CLIPS[way]) {   // v40.63 — the way's own clip: "🎬 Show me how: 🔗 Import from URL", in the reader's language
+    var P = function (t) { return typeof i18nPhrase === 'function' ? i18nPhrase(t) : t; };
+    b.textContent = String(P('\u{1F3AC} Show me how: {1}')).replace('{1}', function () { return P(APP_CLIPS[way].title); });
+    b.setAttribute('data-no-i18n', '');
+    b.onclick = function () { if (before) before(); var c = appClip(way); openPlayer({ title: b.textContent, titleIsData: true, src: c.src, poster: c.poster, aspect: '1 / 1' }); };
+    return b;
+  }
   b.textContent = APP_CLIPS.addRecipe.title; b.title = 'A short clip that shows every way to add a recipe.';
   b.onclick = function () { if (before) before(); openAddRecipeClip(); };
   return b;
 }
 window.appClip = appClip; window.openAppClip = openAppClip; window.openAddRecipeClip = openAddRecipeClip; window.APP_CLIPS = APP_CLIPS;
 window.helpAboutAdding = helpAboutAdding; window.helpClipStrip = helpClipStrip; window.helpClipButton = helpClipButton;
+window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips;
 window.inviteClipLink = inviteClipLink; window.tourClip = tourClip; window.openPlayer = openPlayer; window.playerStop = playerStop; window.openTourClip = openTourClip;
 window.playerSource = playerSource; window.sourcePlay = sourcePlay;
 window.playerOpenAnim = playerOpenAnim; window.playerAnimStop = playerAnimStop; window.playerIrisBuild = playerIrisBuild; window.playerIrisFrame = playerIrisFrame; window.playerReducedMotion = playerReducedMotion;
@@ -40664,7 +40720,7 @@ async function askHelp() {
   try {
     var answer=await aiCall(q+'\n\nBe concise.',500,null,AI_MODEL_SMALL,helpSystemPrompt());
     answer=answer.trim(); answerEl.innerHTML='';
-    var aboutAdding=helpAboutAdding(answer); answer=helpClipStrip(answer);   // v39.91 — the clip under an answer about adding a recipe
+    var aboutAdding=helpAboutAdding(answer), ways=helpWayClips(answer); answer=helpClipStrip(answer);   // v39.91 — the clip under an answer about adding a recipe; v40.63 — the way's own
     var lines=answer.split('\n');
     // v39.63 (audit) — 🔍 Details beside each numbered or bulleted step; an answer with no steps keeps one per line
     var stepRe=/^\s*(\d+[.)]|[-*\u2022]|\(\d+\))\s+/, hasSteps=lines.some(function(l){ return stepRe.test(l); });
@@ -40685,7 +40741,8 @@ async function askHelp() {
       if(go.place) acts(row).appendChild(helpGoButton(go.place));   // v40.01 — under 🔍 Details, so the step keeps its width
       answerEl.appendChild(row);
     });
-    if(aboutAdding) answerEl.appendChild(helpClipButton());
+    if(ways.length) ways.forEach(function(w){ answerEl.appendChild(helpClipButton(null, w)); });
+    else if(aboutAdding) answerEl.appendChild(helpClipButton());
     var followRow=document.createElement('div'); followRow.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--border);';
     followRow.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Ask a follow-up:</div>';
     var followInp=document.createElement('input'); followInp.className='help-input'; followInp.placeholder='Ask more...';
@@ -40715,7 +40772,7 @@ function showHelpDetail(topic, context, place) {
   document.body.appendChild(overlay);
   aiCall('The user asked: "'+context+'"\nThey want details about: "'+topic+'"\nProvide focused step-by-step details, under 200 words.',600,null,AI_MODEL_SMALL,helpSystemPrompt())
     .then(function(d){
-      var aboutAdding=helpAboutAdding(d)||helpAboutAdding(topic); d=helpClipStrip(d);   // v39.91 — as under the answer itself
+      var aboutAdding=helpAboutAdding(d)||helpAboutAdding(topic), ways=helpWayClips(d); if(!ways.length) ways=helpWayClips(topic); d=helpClipStrip(d);   // v39.91 — as under the answer itself; v40.63 — the way's own
       // v40.01 — Tony: "The "Take me there" button should appear both next to the Details button and also inside the modal
       // opening in response to clicking the Details button, in the appropriate places": beside each of these steps that
       // leads to a place this person has (its mark taken out); with none, under the text for the step it came from.
@@ -40731,7 +40788,8 @@ function showHelpDetail(topic, context, place) {
         if(g.place) row.appendChild(helpGoButton(g.place, function(){ overlay.remove(); }));
         body.appendChild(row);
       });
-      if(aboutAdding) card.appendChild(helpClipButton(function(){ overlay.remove(); }));
+      if(ways.length) ways.forEach(function(w){ card.appendChild(helpClipButton(function(){ overlay.remove(); }, w)); });
+      else if(aboutAdding) card.appendChild(helpClipButton(function(){ overlay.remove(); }));
       if(!anyGo && place && helpPlaceShown(helpPlace(place))) { var gb=helpGoButton(place, function(){ overlay.remove(); }); gb.style.marginTop='12px'; card.appendChild(gb); }
     })
     .catch(function(e){ body.textContent='Error: '+e.message; });

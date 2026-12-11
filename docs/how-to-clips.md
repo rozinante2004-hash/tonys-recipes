@@ -344,5 +344,8 @@ the Starter plan's monthly credits even with retakes.
 right after Tony's notes (9, after a second round, approved); clip 5 (the extension, on a computer) sketched 11 Dec and
 waits for him. Then the
 videos of the approved sketches, Hebrew with Nimrod, and only then the clips in the app (under Help's answer about each
-way, "🎬 Show me how" in its window, the clips library) — Tony: "Please wait until we have the Hebrew clips before
-linking to help".
+way, "🎬 Show me how" in its window, the clips library). Tony first: "Please wait until we have the Hebrew clips before
+linking to help"; then (11 Dec): "please attach the English clips to the correct Help entries in all languages. Once
+we'll have the Hebrew clips ready, we'll replace them accordingly" — done in v40.63 (under the Help answers; the
+windows and a library are still to come). The Hebrew text of all twelve went to Tony as a Word file
+(`docs/clips/how-to-clips-hebrew-text.docx`, its text in `docs/clips/how-to-clips-hebrew-text.json`), with five questions, for his corrections; then Nimrod records it.

@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1796945543686,
- "count": 3294,
+ "count": 3297,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -931,6 +931,7 @@
   "Nothing in those recipes to collect": "Esas recetas no tienen nada que recopilar",
   "Nothing is sold, shared or used for advertising": "No se vende, comparte ni se usa nada con fines publicitarios",
   "Nothing looks wrong": "No parece haber ningún problema",
+  "Nothing matches.": "No hay coincidencias.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "No te llegará nada más de ellos: sus solicitudes se quedan «en espera» en su lado, y no se les avisa. Puedes desbloquearlos aquí cuando quieras.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "Nada más de ellos llega a tu cocina: ni recetas ni solicitudes de enlace. No se les avisa.",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "Nada tuyo — como en cualquier web que visitas, ven la dirección de internet de tu dispositivo cuando la app carga desde ellos sus fuentes y código.",
@@ -2785,6 +2786,7 @@
   "🎬 Another video": "🎬 Otro vídeo",
   "🎬 How to add a recipe": "🎬 Cómo añadir una receta",
   "🎬 Import the video": "🎬 Importar el vídeo",
+  "🎬 Show me how: {1}": "🎬 Muéstrame cómo: {1}",
   "🎬 The app in one minute": "🎬 La app en un minuto",
   "🎬 Use external players only": "🎬 Usar solo reproductores externos",
   "🎬 Watch the one-minute clip": "🎬 Ver el clip de un minuto",
@@ -3097,6 +3099,7 @@
   "🔍 Details": "🔍 Detalles",
   "🔍 Fetch & Import Recipe": "🔍 Buscar e importar receta",
   "🔍 Search Photo": "🔍 Buscar foto",
+  "🔍 Search collections…": "🔍 Buscar colecciones…",
   "🔍 Search web for photo": "🔍 Buscar foto en la web",
   "🔍 Searching {1}…": "🔍 Buscando en {1}…",
   "🔐 GitHub secrets": "🔐 Secretos de GitHub",

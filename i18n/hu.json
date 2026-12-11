@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796945543686,
- "count": 3075,
+ "count": 3078,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -866,6 +866,7 @@
   "Nothing in those recipes to collect": "Azokban a receptekben nincs mit gyűjteni",
   "Nothing is sold, shared or used for advertising": "Semmit nem adunk el, nem osztunk meg, és nem használunk reklámra",
   "Nothing looks wrong": "Semmi sem tűnik gyanúsnak",
+  "Nothing matches.": "Nincs találat.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "Tőlük többé semmi nem jut el hozzád: a kéréseik az ő oldalukon „várakozó” állapotban maradnak, és nem kapnak értesítést. Bármikor feloldhatod a letiltást itt.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "Többé semmi nem érkezik tőlük a konyhádba — sem receptek, sem linkkérések. Nem értesítjük őket.",
   "Nothing recorded yet": "Még nincs rögzítve semmi",
@@ -2586,6 +2587,7 @@
   "🎬 Another video": "🎬 Másik videó",
   "🎬 How to add a recipe": "🎬 Így adhat hozzá receptet",
   "🎬 Import the video": "🎬 A videó importálása",
+  "🎬 Show me how: {1}": "🎬 Mutasd meg, hogyan: {1}",
   "🎬 The app in one minute": "🎬 Az alkalmazás egy percben",
   "🎬 Use external players only": "🎬 Csak külső lejátszók használata",
   "🎬 Watch the one-minute clip": "🎬 Az egyperces klip megtekintése",
@@ -2883,6 +2885,7 @@
   "🔍 Details": "🔍 Részletek",
   "🔍 Fetch & Import Recipe": "🔍 Recept lekérése és importálása",
   "🔍 Search Photo": "🔍 Fotó keresése",
+  "🔍 Search collections…": "🔍 Gyűjtemények keresése…",
   "🔍 Search web for photo": "🔍 Fotó keresése a weben",
   "🔍 Searching {1}…": "🔍 {1} keresése…",
   "🔐 GitHub secrets": "🔐 GitHub secrets",

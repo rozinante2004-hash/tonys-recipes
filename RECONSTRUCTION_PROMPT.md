@@ -3607,6 +3607,18 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
   visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
   `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
+- **🎬 Show me how — each way in has its own clip under Help (v40.63).** Tony: "please attach the English clips to the
+  correct Help entries in all languages. Once we'll have the Hebrew clips ready, we'll replace them accordingly."
+  `HOW_TO_CLIPS` = [mark, id, file name, the way's own app label, what it is] for twelve ways (URL, VIDEO-LINK,
+  SHARE-IPHONE, SHARE-ANDROID, SAVE-BUTTON, PASTE, SCAN, SCREENSHOTS, VIDEO-FILE, FILE, MANUAL, VERIFY); each becomes an
+  `APP_CLIPS` entry (`media/my-kitchen-notes-how-to-<file>-<lang>.mp4/.jpg`, square) with `langs: ['en']` — `appClip`
+  falls back to the first of `langs`, so every language plays the English clip until a Hebrew one is made and 'he' added.
+  `HELP_SYSTEM_PROMPT` ("THE WAYS' OWN CLIPS") tells the assistant to end an answer about one or two ways with their marks
+  ([CLIP:SCAN] …), and a general one with [CLIP:ADD-RECIPE] alone. `helpWayClips(text)`: the marks, or — if missing — the
+  ways' own labels in the text (English, or this language's), two at most (three or more → none: the general clip).
+  `helpClipStrip` takes out any [CLIP:…] mark (`HELP_ANY_CLIP_MARK`). Under the answer and in 🔍 Details:
+  `helpClipButton(before, way)` → "🎬 Show me how: {1}" with the way's translated label, playing its clip in the player;
+  without a way, 🎬 How to add a recipe as before. Self Tests `help_way_clips`, `player_how_to_add_a_recipe`.
 - **A tall choice window scrolls; 📚 Add to a collection can be searched (v40.62).** Tony (iPhone, with some twenty
   collections): "When adding to a collection, the list of collections is not scrolling, so I can't see all of them. Also,
   please add a search box for this list". `askChoice`'s card grew past the screen's bottom and the page behind is held

@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1796945543686,
- "count": 3062,
+ "count": 3065,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -863,6 +863,7 @@
   "Nothing in those recipes to collect": "Nada para coletar nessas receitas",
   "Nothing is sold, shared or used for advertising": "Nada é vendido, compartilhado ou usado para publicidade",
   "Nothing looks wrong": "Nada parece errado",
+  "Nothing matches.": "Nenhum resultado.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "Nada mais deles chega até você: os pedidos deles continuam “aguardando” do lado deles, e eles não são avisados. Você pode desbloqueá-los aqui a qualquer momento.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "Mais nada deles chega à sua cozinha — nem receitas nem pedidos de link. Eles não são avisados.",
   "Nothing recorded yet": "Nada registrado ainda",
@@ -2574,6 +2575,7 @@
   "🎬 Another video": "🎬 Outro vídeo",
   "🎬 How to add a recipe": "🎬 Como adicionar uma receita",
   "🎬 Import the video": "🎬 Importar o vídeo",
+  "🎬 Show me how: {1}": "🎬 Mostre-me como: {1}",
   "🎬 The app in one minute": "🎬 A app num minuto",
   "🎬 Use external players only": "🎬 Usar apenas reprodutores externos",
   "🎬 Watch the one-minute clip": "🎬 Ver o vídeo de um minuto",
@@ -2870,6 +2872,7 @@
   "🔍 Details": "🔍 Detalhes",
   "🔍 Fetch & Import Recipe": "🔍 Buscar e Importar Receita",
   "🔍 Search Photo": "🔍 Buscar Foto",
+  "🔍 Search collections…": "🔍 Pesquisar coleções…",
   "🔍 Search web for photo": "🔍 Buscar foto na web",
   "🔍 Searching {1}…": "🔍 A pesquisar {1}…",
   "🔐 GitHub secrets": "🔐 GitHub secrets",

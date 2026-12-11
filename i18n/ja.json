@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796945543686,
- "count": 3600,
+ "count": 3603,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3602,6 +3602,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "🎬 Show me how: {1}": "🎬 やり方を見る：{1}",
+  "🔍 Search collections…": "🔍 コレクションを検索…",
+  "Nothing matches.": "一致するものはありません。"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1796945543686,
- "count": 3202,
+ "count": 3205,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -904,6 +904,7 @@
   "Nothing in those recipes to collect": "Niente da raccogliere in queste ricette",
   "Nothing is sold, shared or used for advertising": "Niente viene venduto, condiviso o usato per pubblicità",
   "Nothing looks wrong": "Nessuna anomalia",
+  "Nothing matches.": "Nessun risultato.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "Non riceverai più nulla da loro: le loro richieste restano \"in attesa\" dal loro lato, e non vengono avvisati. Puoi sbloccarli qui in qualsiasi momento.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "Niente di loro arriva più alla tua cucina — ricette o richieste di link. Non vengono avvisati.",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "Niente che ti riguardi — come per qualsiasi sito web che visiti, vedono l'indirizzo internet del tuo dispositivo quando l'app carica da loro font e codice.",
@@ -2700,6 +2701,7 @@
   "🎬 Another video": "🎬 Un altro video",
   "🎬 How to add a recipe": "🎬 Come aggiungere una ricetta",
   "🎬 Import the video": "🎬 Importa il video",
+  "🎬 Show me how: {1}": "🎬 Mostrami come: {1}",
   "🎬 The app in one minute": "🎬 L’app in un minuto",
   "🎬 Use external players only": "🎬 Usa solo lettori esterni",
   "🎬 Watch the one-minute clip": "🎬 Guarda il video di un minuto",
@@ -3006,6 +3008,7 @@
   "🔍 Details": "🔍 Dettagli",
   "🔍 Fetch & Import Recipe": "🔍 Recupera e importa ricetta",
   "🔍 Search Photo": "🔍 Cerca foto",
+  "🔍 Search collections…": "🔍 Cerca nelle raccolte…",
   "🔍 Search web for photo": "🔍 Cerca foto sul web",
   "🔍 Searching {1}…": "🔍 Ricerca su {1}…",
   "🔐 GitHub secrets": "🔐 Secret di GitHub",
