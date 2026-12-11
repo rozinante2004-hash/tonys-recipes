@@ -217,14 +217,16 @@ it" → the preview ("Read from the video itself") → Add.
 
 **Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/8KSJatiHAxTYXa84BPoKWa — 33.9 s. Jon: "A
 video file: when the recipe is only narrated or shown. Its link doesn't work? Record your screen while the video plays: just
-the part with the recipe. Tap Add Recipe, Scan recipe, then A video, and pick it. Google watches it, and writes the recipe
-out. It takes a minute or two. Check the amounts, then tap Add to My Collection." Shown: a drawn player with ● REC. Tony
+the part with the recipe. Tap Add Recipe, Scan recipe, then A video, and pick it. The app watches it, and writes the
+recipe out. It takes a minute or two. Check the amounts, then tap Add to My Collection." Shown: a drawn player with ● REC. Tony
 (11 Dec): "there is a long pause between 'check the amounts then tap' to 'Add to my collection'" — 0.6 s, cut to 0.14 s
 by the cleaner (the same take). Tony again (11 Dec): "the 'said' doesn't feel like the right word. Perhaps 'narrated' or
 'discussed'?" — "narrated" (the recipe is told in the video; "discussed" would be talk around it), in the title, the
 card and the heading; "Jon said 'a video' with the stress on the 'a'" — the voice reads the button's capital A as the
 letter: Jon is now given "a video" in small letters (`voice/say.json`, the same letters as the captions, so the timings
-fit both), and says it lightly (the "a" 0.02 s and quieter than "video", where it was 0.08 s and louder). 34.5 s.
+fit both), and says it lightly (the "a" 0.02 s and quieter than "video", where it was 0.08 s and louder). And
+"The app watches it" for "Google watches it" (Tony: "I think it will be better to say the app watches it"; the app's
+own line says "…then watching it for the recipe"). 34.7 s.
 
 ### 10. 📁 From a file — Word, PDF, Excel, a web page (~33 s)
 "Recipes in a document? Open Files and backup, then From File, and choose it: Word, PDF, Excel, a saved web page, or
