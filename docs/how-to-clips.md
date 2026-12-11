@@ -158,6 +158,19 @@ Shown on a computer screen: ⚙️ → 📥 Saving recipes from other apps → �
 installed" → ➕ Add it → the browser's add-extension step (drawn) → ↻ Check again → "✅ The Save recipe button is installed"
 → a made-up recipe page with the extension's 📘 Save recipe button → the app opening with the recipe → Add.
 
+**Sketch (11 Dec 2026):** https://claude.ai/artifact/G6t5DoMQ5fC1B9JwXLkvvE — 41.0 s; sources under `src/`. All on a laptop
+(the app at 1024×640 in Chrome, `clipkit/common.js`'s computer screen; the taps placed in % of it, each button zoomed below
+it). Jon: "The Save recipe button, on a computer. First, make sure your browser has the Save recipe button: Settings,
+Saving recipes from other apps, Verify shortcuts and extensions. Not there? Click Add it, Add to Chrome, and confirm. On
+any recipe site, click its button in the toolbar, or Save recipe under a Facebook or Instagram post. My Kitchen Notes
+opens and reads the recipe. Check it, and click Add to My Collection." Shown: ⚙️ → 📥 → ✅ the check (❌ not installed)
+→ ➕ Add it → the app's ➕ Add to Chrome → the browser's step, drawn plainly (`store.html`: a page and the question
+"Add “My Kitchen Notes”?") → back in the app the check has run again by itself (v40.61) → ✅ installed (1.7.3) → a
+made-up site (`site.html`, summer-kitchen.example, Tony's ratatouille photo) and the toolbar button → a social post
+drawn plainly with the extension's own pill under it ("Save recipe to My Kitchen Notes") → "📘 Reading the recipe you
+sent…" → the preview → ✓ Add to My Collection → the card. Changed from the plan: no "↻ Check again" (since v40.61 the
+check reopens by itself when you come back), and the title is shorter, to stay near 40 s.
+
 ### 6. ✍️ Paste the recipe's text (~30 s)
 "Got a recipe as text, in a message, an email or a note? Copy it. Tap Add Recipe, then Paste free-hand text. Paste it
 in, and tap Parse and Import. Any format, any language: the app finds the name, the ingredients and the steps. Tap Add
@@ -327,7 +340,8 @@ the Starter plan's monthly credits even with retakes.
    built as ✅ Check this device (v40.54), and the first step of clips 3, 4 and 5.
 
 **Next (11 Dec 2026):** clips 1, 2, 3, 4 and 12 are approved and their videos made; 11 approved as a sketch; 6–10 put
-right after Tony's notes and wait for him again; clip 5 (the extension, on a computer) is the one left to sketch. Then the
+right after Tony's notes (9, after a second round, approved); clip 5 (the extension, on a computer) sketched 11 Dec and
+waits for him. Then the
 videos of the approved sketches, Hebrew with Nimrod, and only then the clips in the app (under Help's answer about each
 way, "🎬 Show me how" in its window, the clips library) — Tony: "Please wait until we have the Hebrew clips before
 linking to help".

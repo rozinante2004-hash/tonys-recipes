@@ -254,8 +254,9 @@ keep the owed list in "where things stand" until done (the release's Translate j
   player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Clips 6–11 sketched (10
   Dec; links in the guide): 11 "looks good"; 6–10 put right on his notes of 11 Dec (Jon's words matching the screens, no
   long pause before a button's name — `clipkit/clean.py` cuts any mid-sentence pause over 0.3 s — no swallowed "then",
-  "From File." as its own sentence) and wait for him again. Clip 5 (the extension) is the one left to sketch; then
-  Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips before linking to
+  "From File." as its own sentence); 9 approved after a second round ("narrated", "a video" said lightly, "The app
+  watches it"). Clip 5 (the extension, on a laptop) sketched 11 Dec (https://claude.ai/artifact/G6t5DoMQ5fC1B9JwXLkvvE)
+  and waits for him; then videos, Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips before linking to
   help").
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
