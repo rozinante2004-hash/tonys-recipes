@@ -702,5 +702,17 @@
  "🔒 Your recipes are stored in {1} Google account (Firebase cloud).{2} Nothing is kept on this app's servers — though some features do send a recipe through them. {3}.": {
   "from": "🔒 המתכונים שלכם נשמרים בחשבון {1} שלכם ב-Google (עננן Firebase).{2} שום דבר לא נשמר בשרתי האפליקציה — אבל חלק מהתכונות שולחות מתכון דרכם. {3}.",
   "to": "🔒 המתכונים שלכם נשמרים בחשבון {1} שלכם ב-Google (ענן Firebase).{2} שום דבר לא נשמר בשרתי האפליקציה — אבל חלק מהתכונות שולחות מתכון דרכם. {3}."
+ },
+ "Working offline": {
+  "from": "עבודה בלי חיבור",
+  "to": "עבודה ללא רשת"
+ },
+ "Ready to work offline": {
+  "from": "מוכנה לעבוד בלי חיבור",
+  "to": "מוכנה לעבוד ללא רשת"
+ },
+ "Not ready to work offline yet": {
+  "from": "עדיין לא מוכנה לעבוד בלי חיבור",
+  "to": "עדיין לא מוכנה לעבוד ללא רשת"
  }
 }
