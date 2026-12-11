@@ -165,12 +165,32 @@ to My Collection."
 Shown: a drawn chat message with a recipe → Copy → + Add Recipe ▾ → ✍️ Paste free-hand text → the text in the box →
 🤖 Parse & Import Recipe → the preview → Add.
 
+**Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/5dX2XWoYhYBqr9jJyaZzbU — 36.0 s; sources
+under `src/`; the clips' shared kit (`clipkit/common.js`: the made-up kitchen with Tony's photos, a phone or a computer).
+Jon: "Paste free-hand text: a recipe from a message or a note. Got a recipe as text, in a message, an email or a note? Copy
+it. In My Kitchen Notes, tap Add Recipe, then Paste free-hand text. Paste it in, and tap Parse and Import Recipe. The app
+finds the name, the ingredients and the method. Check it, and tap Add to My Collection." Tony (11 Dec): "Please be sure to
+match the wording to the actual graphics though. Something feels off in that area." What was off: Jon said "Parse and
+Import" under a button that says 🤖 Parse & Import Recipe, and "the steps" over the preview's METHOD; "Any format, any
+language" had nothing on screen to show it (dropped); the zoom beside the phone cut "Paste free-hand tex(t)" and showed the
+Parse button too small to read; and the window jumped when "Parsing recipe…" appeared, so the two pictures crossed as a
+double image. All five put right.
+
 ### 7. 📸 A recipe on paper — take a photo (~33 s)
 "A recipe on paper? A cookbook, a magazine, a handwritten card? Tap Add Recipe, Scan recipe, then Take a photo now. Hold
 the phone straight over the page, in good light. The app reads every word, and builds the recipe. Your photo of the page
 stays with it, under Show Original. Tap Add to My Collection."
 Shown: + Add Recipe ▾ → 📷 Scan recipe → 📸 Take a photo now → the camera (drawn) over a handwritten card → "Step 1:
 Reading text…" → "What Claude read" → the preview with 📸 Show Original → Add.
+
+**Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/LJAWnm5povM1x2ER4NpN3T — 35.6 s. Jon: "Scan
+recipe: a recipe on paper. A cookbook, a magazine, a handwritten card? Tap Add Recipe, Scan recipe, and Take a photo now.
+Hold the phone straight over the page, in good light. The app reads every word, and builds the recipe. Your photo of the
+page stays with it, under Show Original. Tap Add to My Collection." Shown: a handwritten card (`card.html`, made up) and a
+drawn camera. Tony (11 Dec): "There is a long pause between 'Tap' and 'Add recipe' … I'm not sure what he says after
+'Scan recipe' … It sounds clipped." The voice stops before a button's name as if it were a heading (0.8 s there), and
+swallowed "then": a new take with "and" in its place, and the shared cleaner (`clipkit/clean.py`) now cuts a pause in
+the middle of a sentence longer than 0.3 s down to 0.14 s.
 
 ### 8. 🖼️ Screenshots — when the text can't be copied (~34 s)
 "Some apps won't let you copy a recipe's text. Take screenshots instead, as many as it needs. Tap Add Recipe, Scan
@@ -179,12 +199,28 @@ to you to check. Tap Parse and Import, then Add to My Collection."
 Shown: three screenshots of a drawn post → 📷 Scan recipe → 🖼️ Choose from gallery → three ticked → "Reading screenshot 1
 of 3…" → the joined text in the paste window, with "📷 Read from 3 screenshots" → 🤖 Parse & Import Recipe → Add.
 
+**Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/9196kYNa6pjf3iiWcNEMNA — 39.9 s. Jon:
+"Screenshots: when the text can't be copied. Some apps won't let you copy a recipe's text. Take screenshots instead, as
+many as it needs. Tap Add Recipe, Scan recipe, and Choose from gallery. Pick them all. The app reads them in order, and
+joins them into one text. Next, it reads the recipe by itself. If a word is wrong, fix it in the text. Check it, and tap
+Add to My Collection." Changed from the plan: the app reads the joined text by itself, so Jon does not say "Tap Parse and
+Import". Tony (11 Dec): "The 'Then' after 'Scan recipe' is clipped. So is the 'then' after 'one text'" — new takes with
+"and" and "Next" in their place (the first take of "Next" started cut off, the second cleanly); the holds a little
+shorter to stay under 40 s; and the zoom now shows "Choose from gallery" whole (it showed "Choose fro").
+
 ### 9. 🎬 A video file — when the recipe is only said or shown (~35 s)
 "Is the recipe only said or shown in a video, and its link doesn't work? Record your screen while it plays, or save the
 video. Tap Add Recipe, Scan recipe, then A video, and pick it. Google watches it and writes the recipe out. Check the
 amounts, then Add to My Collection. Keep it short: just the part with the recipe."
 Shown: a drawn screen recording → 📷 Scan recipe → 🎬 A video → the video picked → "🎬 Sending the video… then watching
 it" → the preview ("Read from the video itself") → Add.
+
+**Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/8KSJatiHAxTYXa84BPoKWa — 33.9 s. Jon: "A
+video file: when the recipe is only said or shown. Its link doesn't work? Record your screen while the video plays: just
+the part with the recipe. Tap Add Recipe, Scan recipe, then A video, and pick it. Google watches it, and writes the recipe
+out. It takes a minute or two. Check the amounts, then tap Add to My Collection." Shown: a drawn player with ● REC. Tony
+(11 Dec): "there is a long pause between 'check the amounts then tap' to 'Add to my collection'" — 0.6 s, cut to 0.14 s
+by the cleaner (the same take).
 
 ### 10. 📁 From a file — Word, PDF, Excel, a web page (~33 s)
 "Recipes in a document? Open Files and backup, then From File, and choose it: Word, PDF, Excel, a saved web page, or
@@ -193,12 +229,26 @@ the ones you want, and Add to My Collection."
 Shown: 📁 Files & backup ▾ → 📁 From File → a made-up "Grandma's recipes.docx" → the collection preview, every recipe
 ticked → one unticked → Add; then on a computer, the file dragged onto 📂 Drop File Here.
 
+**Sketch (10 Dec 2026; 11 Dec after Tony's notes):** https://claude.ai/artifact/7nvzVx9m1JsX2N76rRWCei — 38.9 s. Jon: "From
+File. Word, PDF, Excel, or a web page. Recipes in a document? Tap Files and backup, then From File, and choose it. Word,
+PDF, Excel, a saved web page or plain text: the app reads them all. A file with several recipes comes in as a list. Keep
+the ones you want: they're added as one collection. On a computer, you can also drag the file onto Drop File Here."
+Changed from the plan: the recipes kept come in as ONE collection (📚, a recipe with parts), as the app does. Tony (11
+Dec): "Put a period after 'From file'. 'Word, PDF, Excel, a web page' is a new sentence" — the title is said, captioned
+and headed so.
+
 ### 11. ✏️ Fill it in by hand (~34 s)
 "Your own recipe, or one you know by heart? Tap Add Recipe, then Fill in manually. Give it a name and a category. Add the
 ingredients, one per row: the amount, then the ingredient. Write the steps, one per line, and add a photo if you like.
 Tap Save Recipe. It's in your collection, on all your devices."
 Shown: + Add Recipe ▾ → ✏️ Fill in manually → the name typed, a category chosen → three ingredient rows filled → the
 steps → 📷 a photo → Save Recipe → the card in the collection, on a phone and a computer.
+
+**Sketch (10 Dec 2026):** https://claude.ai/artifact/HZpfdCDdCcTkVNugaYnUAn — 37.5 s. Jon: "Fill in manually: a recipe you
+know by heart. Your own recipe, or one you know by heart? Tap Add Recipe, then Fill in manually. Give it a name and a
+category, and add a photo if you like. Add the ingredients, one per row: the amount, then the ingredient. Write the steps,
+one per line. Tap Save Recipe. It's in your collection, on all your devices." Tony (11 Dec): "looks good". (It has the
+same kind of pause, 0.7 s before "Fill in manually" — not touched, as it was approved; one command shortens it.)
 
 ### 12. ✅ Verify shortcuts & extensions — once on each device (~41 s) — Tony, 10 Dec 2026
 Tony: "I think we should also create a dedicated clip for the test page, also mentioning that it only needs to run once,
@@ -270,7 +320,8 @@ the Starter plan's monthly credits even with retakes.
 7. Before the clips (his idea): an "Installation verification" button under Settings, run as fits the device —
    built as ✅ Check this device (v40.54), and the first step of clips 3, 4 and 5.
 
-**Next:** clip 1, the pilot, is done (the sketch, Tony's "The clip looks very good", the video — 10 Dec 2026). The
-first batch, clips 2–4, is sketched (10 Dec) and waits for Tony; then their videos, the next batch (5–8), and the clips in
-the app (under Help's answer about each way, "🎬 Show me how" in its window, the clips library); Hebrew with Nimrod after
-the English.
+**Next (11 Dec 2026):** clips 1, 2, 3, 4 and 12 are approved and their videos made; 11 approved as a sketch; 6–10 put
+right after Tony's notes and wait for him again; clip 5 (the extension, on a computer) is the one left to sketch. Then the
+videos of the approved sketches, Hebrew with Nimrod, and only then the clips in the app (under Help's answer about each
+way, "🎬 Show me how" in its window, the clips library) — Tony: "Please wait until we have the Hebrew clips before
+linking to help".

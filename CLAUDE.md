@@ -17,10 +17,13 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.58 + Worker v116** (released 10 Dec 2026, 17:29 Israel time, on 5580220 — v40.54–v40.58: ✅ Check this device
-  under ⚙️ → 📥 Saving recipes from other apps, the Share-button test last, the language going with the account per
-  kind of device; the languages publish after it, d9bb06a, changed only the dictionaries' stamps). The releases
-  between v40.39 and v40.58 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, Workers v112–v116) are recorded in
+  **v40.61 + Worker v116** (released 11 Dec 2026, 01:31 Israel time, on 9fe95ce — v40.59–v40.61: the photo fixes,
+  ✅ Verify shortcuts & extensions (the new name), the check seeing the Save recipe button as it is now; the languages
+  publish after it, 553ddc5, put back "בלי חיבור" in three Hebrew lines — the fix waits in `tools/he-plural-overrides.json`
+  for `he-plural.yml` to write it to the central Hebrew). Before it: **v40.58** (released 10 Dec 2026, 17:29 Israel time,
+  on 5580220 — v40.54–v40.58: ✅ Check this device under ⚙️ → 📥 Saving recipes from other apps, the Share-button test
+  last, the language going with the account per kind of device). The releases
+  between v40.39 and v40.61 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, Workers v112–v116) are recorded in
   `docs/history/2026-12.md`. Before them: **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
   the device already holds, a stored photo's stamp samples its data, and the log report's errors say when and on which
   version; the languages publish after it, ce571a0, changed no phrase). Before it: **v40.38** (released 2 Dec 2026, 23:07
@@ -175,7 +178,10 @@ where.
   extensions (Tony: "'Check this device' is meaningless"), in the item, the window, Help and the log; Hebrew by hand, the
   other ten languages still to translate by hand before the release; on Test. v40.61 — on a computer ↻ Check again reloads the
   page (the extension's mark is fresh only in a page opened after it was added, updated or removed — Tony's "1.7.1 → 1.7.3"
-  after re-adding it), and two copies are named; Hebrew "ללא רשת"; on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  after re-adding it), and two copies are named; Hebrew "ללא רשת". v40.59–v40.61 released 11 Dec, 01:31, on 9fe95ce (the
+  three phrases translated by hand in the other ten languages first); the languages publish after it (553ddc5) undid the
+  Hebrew "ללא רשת" (changed in the file only) — now reviewed fixes in `tools/he-plural-overrides.json`, waiting for a
+  run of `he-plural.yml` ("make it plural") to write them to the central Hebrew. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
@@ -245,9 +251,12 @@ keep the owed list in "where things stand" until done (the release's Translate j
   "The rest I've seen and approve" (10 Dec) — their videos are in `media/` too (`…-share-iphone-en`, `…-verify-shortcuts-en`);
   3, 4 and 12 show v40.60's name, so they match once v40.60 is released (clip 12's sketch:
   https://claude.ai/artifact/PLfNQH1xTUbFPaEqUiXBsm). Five videos done (1, 2, 3, 4, 12). The sketch pages'
-  player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Then clips 5–11 (sketches
-  asked for, 10 Dec), then Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips
-  before linking to help").
+  player fixed the same day (it stuck when the browser's sound engine stalled — see the guide). Clips 6–11 sketched (10
+  Dec; links in the guide): 11 "looks good"; 6–10 put right on his notes of 11 Dec (Jon's words matching the screens, no
+  long pause before a button's name — `clipkit/clean.py` cuts any mid-sentence pause over 0.3 s — no swallowed "then",
+  "From File." as its own sentence) and wait for him again. Clip 5 (the extension) is the one left to sketch; then
+  Hebrew, and only then the clips in the app (Tony: "Please wait until we have the Hebrew clips before linking to
+  help").
 - **The instructional clip "How to add a recipe" (16–17 Nov 2026): `docs/instructional-clip.md`** — Tony's witch idea;
   English (Bella) and Hebrew (Danit) made and approved; in the app since **v39.91–v39.92 (live, 17 Nov)** (+ Add Recipe
   ▾'s last item, the "Add your first recipe" screen, and under Help answers about adding a recipe). "החליפי": A, stressed on "לי" (Tony: "Definitely A").
