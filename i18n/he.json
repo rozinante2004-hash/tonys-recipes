@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1796988918219,
+ "updatedAt": 1796991839524,
  "count": 3726,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -3210,6 +3210,7 @@
   "🎬 Another video": "🎬 סרטון אחר",
   "🎬 How to add a recipe": "🎬 איך מוסיפים מתכון",
   "🎬 Import the video": "🎬 ייבוא הסרטון",
+  "🎬 Show me how: {1}": "🎬 הראו לי איך: {1}",
   "🎬 The app in one minute": "🎬 האפליקציה בדקה אחת",
   "🎬 Use external players only": "🎬 שימוש בנגנים חיצוניים בלבד",
   "🎬 Watch the one-minute clip": "🎬 צפו בסרטון של דקה",
@@ -3727,7 +3728,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "🎬 Show me how: {1}": "🎬 הראו לי איך: {1}"
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

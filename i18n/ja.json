@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1796945543686,
+ "updatedAt": 1796991839524,
  "count": 3603,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1085,6 +1085,7 @@
   "Nothing in those recipes to collect": "これらのレシピには集める材料がありません",
   "Nothing is sold, shared or used for advertising": "販売・共有・広告への利用は一切ありません",
   "Nothing looks wrong": "おかしなところはありません",
+  "Nothing matches.": "一致するものはありません。",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "相手からの連絡はもう届きません。相手側ではリクエストが「保留中」のままになり、通知もされません。ここでいつでもブロックを解除できます。",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "相手からの情報はあなたのキッチンに届かなくなります — レシピもリンクのリクエストも。相手には通知されません。",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "あなたの情報は何も渡りません。普通のウェブサイトと同じく、アプリがフォントやコードを読み込む際に、端末のIPアドレスが相手に見えるだけです。",
@@ -3090,6 +3091,7 @@
   "🎬 Another video": "🎬 別の動画",
   "🎬 How to add a recipe": "🎬 レシピの追加方法",
   "🎬 Import the video": "🎬 動画を取り込む",
+  "🎬 Show me how: {1}": "🎬 やり方を見る：{1}",
   "🎬 The app in one minute": "🎬 1分でわかるアプリ",
   "🎬 Use external players only": "🎬 外部プレーヤーのみを使う",
   "🎬 Watch the one-minute clip": "🎬 1分の紹介動画を見る",
@@ -3402,6 +3404,7 @@
   "🔍 Details": "🔍 詳細",
   "🔍 Fetch & Import Recipe": "🔍 レシピを取得してインポート",
   "🔍 Search Photo": "🔍 写真を検索",
+  "🔍 Search collections…": "🔍 コレクションを検索…",
   "🔍 Search web for photo": "🔍 ウェブで写真を検索",
   "🔍 Searching {1}…": "🔍 {1}を検索中…",
   "🔐 GitHub secrets": "🔐 GitHub secrets",
@@ -3602,9 +3605,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "🎬 Show me how: {1}": "🎬 やり方を見る：{1}",
-  "🔍 Search collections…": "🔍 コレクションを検索…",
-  "Nothing matches.": "一致するものはありません。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

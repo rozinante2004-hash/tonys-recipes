@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1796945543686,
+ "updatedAt": 1796991839524,
  "count": 3598,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1084,6 +1084,7 @@
   "Nothing in those recipes to collect": "В этих рецептах нечего собирать",
   "Nothing is sold, shared or used for advertising": "Ничего не продаётся, не передаётся и не используется в рекламе",
   "Nothing looks wrong": "Ошибок не видно",
+  "Nothing matches.": "Ничего не найдено.",
   "Nothing more from them reaches you: their requests stay “waiting” on their side, and they are not told. You can unblock them here at any time.": "Больше ничего от них к вам не попадёт: их запросы останутся «в ожидании» на их стороне, и им ничего не сообщат. Разблокировать их можно здесь в любой момент.",
   "Nothing more from them reaches your kitchen — recipes or link requests. They are not told.": "От них больше ничего не придёт на вашу кухню — ни рецепты, ни запросы на ссылки. Они об этом не узнают.",
   "Nothing of yours — like any website you visit, they see your device’s internet address when the app loads its fonts and code from them.": "Ничего личного — как и любой сайт, который вы посещаете, они видят интернет-адрес вашего устройства, когда приложение загружает от них шрифты и код.",
@@ -3085,6 +3086,7 @@
   "🎬 Another video": "🎬 Другое видео",
   "🎬 How to add a recipe": "🎬 Как добавить рецепт",
   "🎬 Import the video": "🎬 Импортировать видео",
+  "🎬 Show me how: {1}": "🎬 Покажите, как: {1}",
   "🎬 The app in one minute": "🎬 Приложение за одну минуту",
   "🎬 Use external players only": "🎬 Только внешние проигрыватели",
   "🎬 Watch the one-minute clip": "🎬 Посмотреть минутный ролик",
@@ -3397,6 +3399,7 @@
   "🔍 Details": "🔍 Подробнее",
   "🔍 Fetch & Import Recipe": "🔍 Загрузить рецепт по ссылке",
   "🔍 Search Photo": "🔍 Найти фото",
+  "🔍 Search collections…": "🔍 Поиск по коллекциям…",
   "🔍 Search web for photo": "🔍 Искать фото в интернете",
   "🔍 Searching {1}…": "🔍 Поиск: {1}…",
   "🔐 GitHub secrets": "🔐 GitHub secrets",
@@ -3597,9 +3600,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "🎬 Show me how: {1}": "🎬 Покажите, как: {1}",
-  "🔍 Search collections…": "🔍 Поиск по коллекциям…",
-  "Nothing matches.": "Ничего не найдено."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }
