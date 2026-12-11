@@ -80,8 +80,9 @@ app's player.
 
 **Sketch (10 Dec 2026):** https://claude.ai/artifact/7oaNJgx1rovje8PekkEeRC — 37.9 s; sources under `src/`. Jon: "A
 recipe video, from its link." (the title; the card's subtitle is now "From its link") / "Saw a recipe in a video? Copy the video's link." / clip 1's "In My Kitchen Notes, tap Add Recipe, then Import from URL."
-and "Paste the link, and tap Fetch and Import." (the same takes) / "If the recipe isn't written under the video, Google
-watches it for you. It takes a minute or two." / "Check the amounts, then tap Add to My Collection." / "The video stays
+and "Paste the link, and tap Fetch and Import." (the same takes) / "If the recipe isn't written under the video, the app
+watches it for you. It takes a minute or two." (until 11 Dec 2026 "Google watches it" — changed like clip 9's, Tony: "it
+should change") / "Check the amounts, then tap Add to My Collection." / "The video stays
 with the recipe, and plays right inside the app." / the tagline. Changed from the plan: "and the seconds are counted"
 left out to stay within 40 s (the counter shows, 2 s → 81 s). The video app is drawn (Tony's stuffed-cabbage photo); the
 watching line and its seconds are the app's own screen set by hand (a `.example` link is not a video site the app knows);
