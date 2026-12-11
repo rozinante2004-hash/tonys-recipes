@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1796985152836,
+ "updatedAt": 1796986133731,
  "count": 3723,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -2667,7 +2667,7 @@
   "{1} would like to link with your kitchen. Once linked, each of you sees the other’s recipes — read-only; nothing is copied or changed. Either of you can remove the link at any time in ⚙️ → 🏠 My household → 👥 Family Access. Every request is kept in ⚙️ → 🏠 My household → 📬 Link requests, where you can also block a household.": "{1} רוצה להתחבר למטבח שלכם. לאחר החיבור, כל אחד מכם יראה את המתכונים של השני — לקריאה בלבד; שום דבר לא מועתק או משתנה. כל אחד מכם יכול להסיר את החיבור בכל עת ב-⚙️ ← 🏠 משק הבית שלי ← 👥 ניהול משק בית. כל בקשה נשמרת ב-⚙️ ← 🏠 משק הבית שלי ← 📬 בקשות חיבור, שם ניתן גם לחסום משק בית.",
   "{1} {2}D cartoon": "קריקטורה {1} {2}D",
   "{1} — each save is being refused for the same reason, so the two versions were never reconciled.": "{1} — כל שמירה נדחית מאותה סיבה, כך ששתי הגרסאות מעולם לא הותאמו.",
-  "{1} — the rest on another day": "{1} — השאירו ביום אחר",
+  "{1} — the rest on another day": "{1} — השאר ביום אחר",
   "{1} “{2}” Keep both, or update the existing one with what was just parsed? Updating replaces its ingredients, method, prep and servings, and keeps its photo, favourite and cooking history.": "{1} \"{2}\" לשמור את שניהם, או לעדכן את הקיים עם מה שזה עתה נותח? עדכון מחליף את המצרכים, ההוראות, ההכנה וכמות המנות, ושומר את התמונה, המועדפים וההיסטוריית בישול שלו.",
   "{1} → {2} ready": "{1} → {2} מוכן",
   "{1} ▾{2}🗂 Show ({3}) ▾{4}🗂 Show ▾": "{1} ▾{2}🗂 הציגו ({3}) ▾{4}🗂 הציגו ▾",
