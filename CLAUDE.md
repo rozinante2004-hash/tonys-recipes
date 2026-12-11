@@ -17,13 +17,16 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.61 + Worker v116** (released 11 Dec 2026, 01:31 Israel time, on 9fe95ce — v40.59–v40.61: the photo fixes,
+  **v40.66 + Worker v116** (released 11 Dec 2026, 14:22 Israel time, on 549a6cd — v40.62–v40.66: 📚 Add to a
+  collection scrolls and has a search box; every way in has its English how-to clip under its Help answer, in every
+  language, with 🎬 beside a step's 🔍 Details; the languages publish after it, b2c10fe, deployed by run 612). Before it:
+  **v40.61** (released 11 Dec 2026, 01:31 Israel time, on 9fe95ce — v40.59–v40.61: the photo fixes,
   ✅ Verify shortcuts & extensions (the new name), the check seeing the Save recipe button as it is now; the languages
   publish after it, 553ddc5, put back "בלי חיבור" in three Hebrew lines — written to the central Hebrew from
   `tools/he-plural-overrides.json` by `he-plural.yml` on 11 Dec, 12:32, and published, a7c2318). Before it: **v40.58** (released 10 Dec 2026, 17:29 Israel time,
   on 5580220 — v40.54–v40.58: ✅ Check this device under ⚙️ → 📥 Saving recipes from other apps, the Share-button test
   last, the language going with the account per kind of device). The releases
-  between v40.39 and v40.61 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, Workers v112–v116) are recorded in
+  between v40.39 and v40.66 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, v40.61, Workers v112–v116) are recorded in
   `docs/history/2026-12.md`. Before them: **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
   the device already holds, a stored photo's stamp samples its data, and the log report's errors say when and on which
   version; the languages publish after it, ce571a0, changed no phrase). Before it: **v40.38** (released 2 Dec 2026, 23:07
@@ -188,7 +191,7 @@ where.
   languages"); their phrases by hand in all eleven languages; v40.64 — 🎬 beside a step's 🔍 Details for the way it
   names (Tony: "add the clip icon next to it"); v40.65 — also when the assistant words the way its own way (the step's
   emoji), and with 📍 Take me there; v40.66 — the end of an answer never repeats a step's clip (Tony: "the clip link for
-  the last answer twice"); on Test. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  the last answer twice"). v40.62–v40.66 released 11 Dec, 14:22, on 549a6cd. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,
