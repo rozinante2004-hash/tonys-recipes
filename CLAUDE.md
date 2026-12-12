@@ -211,7 +211,8 @@ where.
   Tuesday after 11:00, once my credits reset"): recipes with no saved date (imported before the app kept one; the
   loader makes it 0) show no "Updated" line — give them the newest date in their version history, else the cloud's
   first-saved date (Firestore's createTime, read once; Tony: "Option 1 is acceptable. Perhaps, for older recipes, we
-  can also use the version history?"); then "Updated {1}" in the other ten languages before the release. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
+  can also use the version history?"); also Tony: "the versions are not displayed in recipes without notes. Please
+  look into it on Tuesday as well."; then "Updated {1}" in the other ten languages before the release. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
   The voice's spellings Tony approved: `docs/clips/hebrew-voice-lexicon.json`. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
