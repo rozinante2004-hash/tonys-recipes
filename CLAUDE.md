@@ -17,7 +17,10 @@ where.
 **Live now**
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
-  **v40.67 + Worker v116** (released 11 Dec 2026, 20:17 Israel time, on 7b2c2df — a long page with one recipe whose
+  **v40.69 + Worker v116** (released 12 Dec 2026, 03:29 Israel time, on d1dbefd — v40.68: the several-recipes button
+  and the video note translated, in all eleven languages, the video's seconds left to right; v40.69: the Hebrew how-to
+  clips 1 and 2 under Help in a Hebrew app; the languages publish after it, f8e8463, deployed by run 618). Before it:
+  **v40.67** (released 11 Dec 2026, 20:17 Israel time, on 7b2c2df — a long page with one recipe whose
   method has its own headings is read whole, every step kept; the languages publish after it, db17c09, changed only the
   dates, deployed by run 615). Before it: **v40.66** (released 11 Dec 2026, 14:22 Israel time, on 549a6cd — v40.62–v40.66: 📚 Add to a
   collection scrolls and has a search box; every way in has its English how-to clip under its Help answer, in every
@@ -28,7 +31,7 @@ where.
   `tools/he-plural-overrides.json` by `he-plural.yml` on 11 Dec, 12:32, and published, a7c2318). Before it: **v40.58** (released 10 Dec 2026, 17:29 Israel time,
   on 5580220 — v40.54–v40.58: ✅ Check this device under ⚙️ → 📥 Saving recipes from other apps, the Share-button test
   last, the language going with the account per kind of device). The releases
-  between v40.39 and v40.67 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, v40.61, v40.66, Workers v112–v116) are recorded in
+  between v40.39 and v40.69 (v40.42, v40.47, v40.49, v40.51, v40.52, v40.53, v40.58, v40.61, v40.66, v40.67, Workers v112–v116) are recorded in
   `docs/history/2026-12.md`. Before them: **v40.39 + Worker v111** (released 3 Dec 2026, 00:12 Israel time, on 7c9149f — the daily full read keeps the photos
   the device already holds, a stored photo's stamp samples its data, and the log report's errors say when and on which
   version; the languages publish after it, ce571a0, changed no phrase). Before it: **v40.38** (released 2 Dec 2026, 23:07
@@ -201,7 +204,8 @@ where.
   bug"); Hebrew by hand, the other ten before the release; on Test. Also the video note ("▶️ Read from the
   video itself…"), never listed to translate before. The Hebrew pilot clip 1:
   https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (Tony's four voice fixes in). v40.69 — the Hebrew clips 1 and 2
-  (approved) play under Help in a Hebrew app (`HOW_TO_HE`); on Test. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
+  (approved) play under Help in a Hebrew app (`HOW_TO_HE`). v40.68–v40.69 released 12 Dec, 03:29, on d1dbefd.
+  Hebrew clip 3 (sketch, for Tony's ear): https://claude.ai/artifact/RkFsBWxKUjyxK2T5jRjhG5. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
   The voice's spellings Tony approved: `docs/clips/hebrew-voice-lexicon.json`. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
