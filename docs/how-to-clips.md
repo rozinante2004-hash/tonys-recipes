@@ -359,4 +359,8 @@ the app's real screens in Hebrew (its `i18n/he.json` saved as the device's copy,
 kitchen in Hebrew; drawn pictures in Hebrew; the stage right to left (Frank Ruhl Libre / Heebo), addresses and the app's
 name left to right; zoom offsets mirrored. Sketch: https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (41.8 s). The other
 eleven follow the same recipe once Tony approves the pilot.
+- **Lessons from Tony's ear (12 Dec):** vowel marks can mislead `eleven_v3` (a dagesh read as v, a bare כ as k) — mark
+  only what is needed (הַדביקו), leave common words bare (ההכנה); silence cut into a take can land in a breath and sound
+  like a hiccup — for a comma's pause give the voice an ellipsis there and pick the take that pauses (measure the quiet
+  between the words); a full stop in the voice's text (caption unchanged) makes a comma sound like a period.
 
