@@ -24795,12 +24795,17 @@ window.SELF_TESTS = [
       var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms||30); }); };
       try{
         if(!Array.isArray(window.HOW_TO_CLIPS) || HOW_TO_CLIPS.length!==12) throw new Error('not twelve ways with a clip: '+(window.HOW_TO_CLIPS||[]).length);
+        if(['importFromUrl','recipeVideo'].some(function(id){ return (window.HOW_TO_HE||[]).indexOf(id)<0; })) throw new Error('the Hebrew clips 1 and 2 (approved 12 Dec) are not on the Hebrew list: '+JSON.stringify(window.HOW_TO_HE));
         for(var i=0;i<HOW_TO_CLIPS.length;i++){
-          var w=HOW_TO_CLIPS[i], c=appClip(w[1],'he');
-          if(c.src!=='media/my-kitchen-notes-how-to-'+w[2]+'-en.mp4' || c.poster!=='media/my-kitchen-notes-how-to-'+w[2]+'-en.jpg') throw new Error('a Hebrew app does not get the English '+w[1]+': '+c.src);
+          // v40.69 — a way whose Hebrew clip is made (HOW_TO_HE) plays it in a Hebrew app; the rest, and every other language, the English
+          var w=HOW_TO_CLIPS[i], he=(window.HOW_TO_HE||[]).indexOf(w[1])>=0, c=appClip(w[1],'he'), want=he?'he':'en';
+          if(c.src!=='media/my-kitchen-notes-how-to-'+w[2]+'-'+want+'.mp4' || c.poster!=='media/my-kitchen-notes-how-to-'+w[2]+'-'+want+'.jpg') throw new Error('a Hebrew app gets '+c.src+' for '+w[1]+' (wanted the '+(he?'Hebrew':'English')+' one)');
+          ['fr','en','ar'].forEach(function(l){ if(appClip(w[1],l).src!=='media/my-kitchen-notes-how-to-'+w[2]+'-en.mp4') throw new Error(l+' does not get the English '+w[1]); });
           if(HELP_SYSTEM_PROMPT.indexOf('[CLIP:'+w[0]+']')<0) throw new Error('the help assistant is not told about [CLIP:'+w[0]+']');
-          var r=await fetch(c.src, { method:'HEAD', cache:'no-store' }).catch(function(){ return null; });
-          if(r && !r.ok) throw new Error(c.src+' is not on the site ('+r.status+')');
+          for(var f of [c.src, c.poster]){
+            var r=await fetch(f, { method:'HEAD', cache:'no-store' }).catch(function(){ return null; });
+            if(r && !r.ok) throw new Error(f+' is not on the site ('+r.status+')');
+          }
         }
         if(appClip('addRecipe','he').src!=='media/my-kitchen-notes-add-a-recipe-he.mp4') throw new Error('the Hebrew 🎬 How to add a recipe lost its own file');
         HTMLMediaElement.prototype.play=function(){ return Promise.resolve(); }; HTMLMediaElement.prototype.load=function(){};

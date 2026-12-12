@@ -200,7 +200,9 @@ where.
   button ("✓ Add all {1} as one collection" and its three other wordings) translated at last (Tony: "Please fix the
   bug"); Hebrew by hand, the other ten before the release; on Test. Also the video note ("▶️ Read from the
   video itself…"), never listed to translate before. The Hebrew pilot clip 1:
-  https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (Tony's four voice fixes in). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
+  https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (Tony's four voice fixes in). v40.69 — the Hebrew clips 1 and 2
+  (approved) play under Help in a Hebrew app (`HOW_TO_HE`); on Test. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
+  The voice's spellings Tony approved: `docs/clips/hebrew-voice-lexicon.json`. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an
   invitation for someone else (v39.61: 📊 Households → ✉️ Beta invitation requests, with a red dot while one waits,

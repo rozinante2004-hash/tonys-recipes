@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.68 -->
+<!-- Tony's Recipes Collection v40.69 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.68';
+var APP_VERSION = 'v40.69';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.68</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.69</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.68</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.69</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -40165,7 +40165,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
   "- 📍 TAKE ME THERE (v40.01): in an answer from 💬 Ask About the App, a step that leads to a place in the app has 📍 Take me there beside its 🔍 Details (and beside each such step inside the Details window). One tap closes Help, opens the menu and its section, shows the item for a moment and then opens it — the window you were told about. A setting that switches something (the theme, units, farm guests, a reset or a backup) is only shown, never pressed for you. It appears only for places you have: the app owner’s items for the owner alone, a feature switched off not at all.",
-  "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. A step of an answer that names one way also has a small 🎬 beside its 🔍 Details, playing that way's clip (v40.64). The clips are in English in every language for now (the Hebrew ones are being made).",
+  "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. A step of an answer that names one way also has a small 🎬 beside its 🔍 Details, playing that way's clip (v40.64). The clips are in English in every language, except where the Hebrew clip is made: in a Hebrew app 🔗 Import from URL and 🎬 a recipe video play in Hebrew (v40.69), the others in English until theirs are made.",
   "- 🎬 HOW TO ADD A RECIPE, THE CLIP (v39.91): + Add Recipe ▾ → 🎬 How to add a recipe (the menu's last item; also on the 'Add your first recipe' screen a new collection starts on, v39.92) plays an 80-second clip of every way to add a recipe — 📷 Scan recipe from a photo of a page, 🔗 Import from URL (a video's link too), ✍️ Paste free-hand text, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, and ✏️ Fill in manually — in a window inside the app (✕ closes it and stops it). The same button appears under an answer here about adding a recipe. Hebrew when the app is in Hebrew, English in every other language; it needs an internet connection.",
   "- ▶ A RECIPE'S VIDEO PLAYS INSIDE THE APP (v39.74): in a recipe (or a recipe inside a collection — your own or a linked kitchen's — or a linked kitchen's recipe, or a recipe sent to you), a Source link with a small ▶ before it is a video the app can play: tap the link and it plays in a window inside the app — a YouTube video (Shorts too), Vimeo, an Instagram post or reel, a Facebook video or reel, a TikTok video, or a link straight to a video or sound file. The window opens through a camera lens — a small lens appears, its blades open, and it widens into the window, in about a second (a device set to reduce motion shows the window at once). ✕ closes the window and stops the video. Under the video, ↗ Open outside the app opens it in its own app or site — use it if the video does not play here (a private video, or one whose owner does not allow playing it elsewhere). A source that is an ordinary web page (a recipe site) has no ▶ and opens in the browser as before; so do short links that hide where they lead (fb.watch, vm.tiktok.com). TO ALWAYS OPEN VIDEOS OUTSIDE THE APP: ⚙️ Settings → 🎨 How it looks → tick 🎬 Use external players only (on this device; untick to play inside the app again). When a video plays inside the app, the device loads it from the site that hosts it, as when opening it there; the app sends that site nothing about you or your recipes (🔒 What leaves this device lists it).",
   "",
@@ -40274,7 +40274,11 @@ var HOW_TO_CLIPS = [
   ['MANUAL', 'fillIn', 'fill-in', '\u270F\uFE0F Fill in manually', 'typing a recipe in — + Add Recipe ▾ → ✏️ Fill in manually'],
   ['VERIFY', 'verifyShortcuts', 'verify-shortcuts', '\u2705 Verify shortcuts & extensions', 'checking a device can save from other apps — ⚙️ → 📥 → ✅ Verify shortcuts & extensions']
 ];
-HOW_TO_CLIPS.forEach(function (w) { APP_CLIPS[w[1]] = { base: 'media/my-kitchen-notes-how-to-' + w[2] + '-', title: w[3], way: true, langs: ['en'] }; });
+// v40.69 — Tony, 12 Dec 2026: "please add these clips to the relevant places in Help, replacing the English ones in
+// Hebrew-based systems". The ways whose Hebrew clip is made (…-he.mp4 and .jpg in media/): a Hebrew app plays it; every
+// other language keeps the English. Each Hebrew clip is added here when Tony has approved its sketch.
+var HOW_TO_HE = ['importFromUrl', 'recipeVideo'];
+HOW_TO_CLIPS.forEach(function (w) { APP_CLIPS[w[1]] = { base: 'media/my-kitchen-notes-how-to-' + w[2] + '-', title: w[3], way: true, langs: HOW_TO_HE.indexOf(w[1]) >= 0 ? ['en', 'he'] : ['en'] }; });
 var PLAYER_TOUR = APP_CLIPS.tour.base;
 function appClip(id, lang) {
   var c = APP_CLIPS[id]; if (!c) return null;
@@ -40594,7 +40598,7 @@ function helpClipIcon(way) {
 }
 window.appClip = appClip; window.openAppClip = openAppClip; window.openAddRecipeClip = openAddRecipeClip; window.APP_CLIPS = APP_CLIPS;
 window.helpAboutAdding = helpAboutAdding; window.helpClipStrip = helpClipStrip; window.helpClipButton = helpClipButton;
-window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.helpWayClips = helpWayClips; window.helpWayClipsAll = helpWayClipsAll; window.helpEndClips = helpEndClips; window.helpClipIcon = helpClipIcon; window.helpStepWay = helpStepWay; window.HOW_TO_PLACE = HOW_TO_PLACE;
+window.HOW_TO_CLIPS = HOW_TO_CLIPS; window.HOW_TO_HE = HOW_TO_HE; window.helpWayClips = helpWayClips; window.helpWayClipsAll = helpWayClipsAll; window.helpEndClips = helpEndClips; window.helpClipIcon = helpClipIcon; window.helpStepWay = helpStepWay; window.HOW_TO_PLACE = HOW_TO_PLACE;
 window.inviteClipLink = inviteClipLink; window.tourClip = tourClip; window.openPlayer = openPlayer; window.playerStop = playerStop; window.openTourClip = openTourClip;
 window.playerSource = playerSource; window.sourcePlay = sourcePlay;
 window.playerOpenAnim = playerOpenAnim; window.playerAnimStop = playerAnimStop; window.playerIrisBuild = playerIrisBuild; window.playerIrisFrame = playerIrisFrame; window.playerReducedMotion = playerReducedMotion;
