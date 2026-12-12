@@ -362,5 +362,5 @@ eleven follow the same recipe once Tony approves the pilot.
 - **Lessons from Tony's ear (12 Dec):** vowel marks can mislead `eleven_v3` (a dagesh read as v, a bare כ as k) — mark
   only what is needed (הַדביקו), leave common words bare (ההכנה, המרכיבים — marked, it came out "hamorkivim"); silence cut into a take can land in a breath and sound
   like a hiccup — for a comma's pause give the voice an ellipsis there and pick the take that pauses (measure the quiet
-  between the words); a full stop in the voice's text (caption unchanged) makes a comma sound like a period.
+  between the words); a full stop in the voice's text (caption unchanged) makes a comma sound like a period. A question that sounds flat: "??" for the voice, several takes, and the one whose pitch rises most at the end (`pitch.py`).
 
