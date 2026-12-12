@@ -31888,6 +31888,7 @@ function applyParsedOntoRecipe(r, parsed) {
   // has nowhere to show one. Writing it here would add a key that nothing
   // reads, normalises or exports.
   r.updatedAt = Date.now();
+  r.editedAt = r.updatedAt;         // v40.70 — Tony: "consider reloading (from source) of a recipe as an update date as well", even word for word the same
   normalizeRecipe(r);               // owns the parts/flat invariant — do not restate it here
   return true;
 }
@@ -33069,12 +33070,16 @@ function editKeys() {
   }
   return _editKeys;
 }
+var EDIT_NEW_MS = 10 * 60 * 1000;   // a recipe first seen here, saved this recently, was just made: its creation is its date
 function stampEdits() {
-  var seen = editKeys(), out = {};
+  var seen = editKeys(), out = {}, firstLook = !Object.keys(seen).length, now = Date.now();
   (Array.isArray(recipes) ? recipes : []).forEach(function (r) {
     if (!r || typeof r !== 'object' || !r.uid) return;
     var k = recipeContentKey(r), was = seen[r.uid];
-    if (was && was.k !== k && !(r.editedAt && r.editedAt !== was.e)) r.editedAt = r.updatedAt || Date.now();
+    if (was && was.k !== k && !(r.editedAt && r.editedAt !== was.e)) r.editedAt = r.updatedAt || now;
+    // Tony: "And, of course, the initial creation of the recipe" — made just now (here, or a moment ago elsewhere):
+    // it carries its creation as its date, to every device. An older one arriving from the cloud writes nothing.
+    else if (!was && !firstLook && !r.editedAt && r.updatedAt && now - r.updatedAt < EDIT_NEW_MS) { r.editedAt = r.updatedAt; if (!r.createdAt) r.createdAt = r.updatedAt; }
     // first seen here: the date it stands for is its last save then — a ❤️ afterwards does not move it
     out[r.uid] = { k: k, e: r.editedAt || (was && was.e) || r.updatedAt || r.createdAt || 0 };
   });
@@ -33091,7 +33096,7 @@ function recipeEditedLine(r) {
   var day; try { day = new Date(at).toLocaleDateString(typeof i18nLang === 'function' ? i18nLang() : undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { day = new Date(at).toDateString(); }
   return '\u{1F553} ' + i18nPhrase('Updated {1}').replace('{1}', day);
 }
-window.stampEdits = stampEdits; window.recipeEditedAt = recipeEditedAt; window.recipeEditedLine = recipeEditedLine;
+window.EDIT_NEW_MS = EDIT_NEW_MS; window.stampEdits = stampEdits; window.recipeEditedAt = recipeEditedAt; window.recipeEditedLine = recipeEditedLine;
 function saveData() {
   try { stampEdits(); } catch (e) { dlog('[edited] stamp failed', e && e.message); }   // v40.70
   saveLocal();
@@ -40018,7 +40023,7 @@ var HELP_SYSTEM_PROMPT = [
   "- The buttons under a recipe: 🎤 Voice (where the browser can listen), ✏️ Edit, 🍳 Cooked!, 🌐 Translate, 📄 Word, 🖨️ Print, 📤 Share, ⧉ Duplicate (an editable copy, named '… (copy)', opened for editing — e.g. to make a variation), 🗑️ Delete (asks first, and can be undone straight afterwards), 🛒 Send to Bring!. ✨ Calculate (nutrition per serving) is in the recipe above them; the ✏️ beside its source link changes the link (v39.43)",
   "- Scaling also changes the amounts written in the method (\"add 2 eggs\" becomes \"add 4 eggs\" at ×2) — shown in bold; the recipe itself is not changed",
   "- On a computer, drag the recipe window's bottom-right corner to make it bigger; click the corner once for full size, again for the usual size",
-  "- 🕓 LAST EDITED (v40.70): under a recipe's name and details, '🕓 Updated <date>' — when what the recipe says last changed (its name, ingredients, method, notes, servings, time, category, source, or getting or losing its photo), on whichever device it was edited. A ❤️, cooking it, its ticks, scaling it or a sync do not count. A recipe not edited since v40.70 shows the date it was last saved. The date is written in the app's language",
+  "- 🕓 LAST EDITED (v40.70): under a recipe's name and details, '🕓 Updated <date>' — when what the recipe says last changed (its name, ingredients, method, notes, servings, time, category, source, or getting or losing its photo), on whichever device it was edited; also when it is created, and when it is updated from its source (importing its link again → Update the existing one), even if nothing in it changed. A ❤️, cooking it, its ticks, scaling it or a sync do not count. A recipe not edited since v40.70 shows the date it was last saved. The date is written in the app's language",
   "- ☐ TICK AS YOU COOK: a tick box beside every ingredient and every step — tick an ingredient once it is in the bowl, a step once it is done; the line is struck through. Clear ticks unticks them all. The ticks are for this cooking only: closing the recipe clears them. Tap a line itself (not its box) to mark where you are — it is highlighted, and 🎤 Voice moves that mark; double-tap to clear it (v39.43).",
   "- ⏱ STEP TIMERS: a time written in a step ('bake for 20 minutes', 'לבשל 20 דקות', 'כחצי שעה', 'an hour and a half') shows a ⏱ button with that time beside it — tap it to start the countdown, tap again to cancel; at the end it says ⏰ Time! and the phone vibrates where it can (v39.43). The app reads the time from the step's own words each time the recipe opens — figures or words, in Hebrew, English and the app's other languages (v40.14) — so every recipe has them, old or new, and there is nothing to add or switch on; a range ('25–30 minutes') gives the shorter time, to look then; hours and minutes together ('1 hour 30 minutes', 'שעה ו-20 דקות') are one timer; up to three timers in a step. A step with no time written in it has none (the app does not guess one).",
   "- 🎤 VOICE, for messy hands: in an open recipe tap 🎤 Voice, then say 'next', 'back', 'repeat' (it reads the line aloud) or 'clear' — in Hebrew too (הבא, אחורה, שוב, נקה); 'ingredients' goes to the first ingredient. It only moves your place in the recipe and reads it — it never changes anything. Shown only where the browser can listen (Chrome, Edge — not on an iPhone or iPad); it stops by itself after 10 minutes, or tap 🎤 again (v39.43).",

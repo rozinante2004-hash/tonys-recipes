@@ -1504,7 +1504,20 @@ window.SELF_TESTS = [
         if(recipeEditedAt(r)!==t2) throw new Error('cooking it moved the date');
         var t4=t3+864e5; r.notes='Add lemon.'; r.updatedAt=t4+5000; r.editedAt=t4; stampEdits();   // stamped by another device
         if(r.editedAt!==t4) throw new Error('the date another device gave it was replaced');
+        // Tony: "consider reloading (from source) of a recipe as an update date as well" — even word for word the same
+        var reAt0=Date.now(); if(!applyParsedOntoRecipe(r, { ingredients:r.ingredients, steps:r.steps.slice(), notes:r.notes })) throw new Error('the re-import did not apply');
+        stampEdits(); if(!(r.editedAt>=reAt0)) throw new Error('updating it from its source, word for word the same, did not move the date');
+        var t5=r.editedAt;
+        // "And, of course, the initial creation of the recipe": made now → its creation is its date, in the recipe itself
+        var nw=normalizeRecipe({ id:978778, uid:'edt-new', name:'Fresh salad', ingredients:[{a:'1',n:'cucumber'}], steps:['Chop.'], updatedAt:Date.now() }); recipes.push(nw);
+        stampEdits(); if(nw.editedAt!==nw.updatedAt || nw.createdAt!==nw.updatedAt) throw new Error('a new recipe does not carry its creation as its date');
+        // …but an old one arriving from the cloud gets nothing written into it (its last save is shown)
+        var old=normalizeRecipe({ id:978779, uid:'edt-old', name:'Old stew', ingredients:[{a:'1',n:'onion'}], steps:['Stew.'], updatedAt:t0 }); recipes.push(old);
+        stampEdits(); if(old.editedAt || old.createdAt) throw new Error('an old recipe arriving from the cloud was stamped');
+        if(recipeEditedAt(old)!==t0) throw new Error('an old recipe arriving does not show its last save');
+        recipes.splice(recipes.indexOf(nw),1); recipes.splice(recipes.indexOf(old),1);
         // at the top of the recipe, under its name, in the reader's language
+        var t4=t5;
         openView(978777); await new Promise(function(res){ setTimeout(res,60); });
         var line=document.querySelector('#viewOverlay .view-edited'), want=new Date(t4).toLocaleDateString(i18nLang(), { day:'numeric', month:'long', year:'numeric' });
         if(!line || line.textContent.indexOf(want)<0) throw new Error('the recipe does not show "Updated '+want+'": '+(line?line.textContent:'no line'));

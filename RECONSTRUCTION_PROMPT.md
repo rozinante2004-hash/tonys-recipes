@@ -3615,7 +3615,12 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   saw last (`tonys_edit_keys` in localStorage — nothing extra is written to the cloud); changed → `editedAt` = the
   `updatedAt` the change came with, unless the recipe arrived carrying a newer `editedAt` of its own (another device
   stamped it). The fingerprint keeps the date it stands for, so a recipe not edited since v40.70 shows its last save as
-  first seen, and a ❤️ afterwards does not move it. Self Test `view_shows_last_edit`.
+  first seen, and a ❤️ afterwards does not move it. Tony then: "Please consider reloading (from source) of a recipe as
+  an update date as well — And, of course, the initial creation of the recipe": `applyParsedOntoRecipe` (importing a
+  link again → Update the existing one) sets `editedAt` itself, word for word the same or not; a recipe first seen by
+  this device and saved in the last 10 minutes (`EDIT_NEW_MS`) was just made — it carries its creation as `editedAt`
+  and `createdAt`, to every device; an older one arriving from the cloud gets nothing written. Self Test
+  `view_shows_last_edit`.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
   (`importFromUrl`, `recipeVideo` so far; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);
