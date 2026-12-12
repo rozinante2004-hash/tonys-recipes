@@ -365,7 +365,9 @@ eleven follow the same recipe once Tony approves the pilot.
   between the words); a full stop in the voice's text (caption unchanged) makes a comma sound like a period. A question that sounds flat: "??" for the voice, several takes, and the one whose pitch rises at the end without a jump inside the phrase (`track.py`: a big drop across a gap between two words sounds like two recordings joined — "??" overdid it).
 - **Clip 2 in Hebrew (12 Dec):** https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6 — lines the same as clip 1's reuse
   its corrected takes; every comma measured (`commas.py`) and given an ellipsis for the voice where it had no pause.
-- **The rule for vowel marks (Tony, 12 Dec, clip 2):** a COMMAND verb always gets its first vowel (הַעתיקו, בִּדקו,
-  הַקישו, הַדביקו, שִׁמרו) — bare, `eleven_v3` reads it as the past tense, which changes the meaning; full marks mislead
-  it on consonants (ב as v, כ as k). Everything else stays bare unless Nimrod misreads it.
+- **The rule for vowel marks (Tony, 12 Dec, clip 2):** a COMMAND verb must be marked — bare, `eleven_v3` reads it as
+  the past tense, which changes the meaning; but full marks mislead it on ב and כ. The spellings Tony's ear approved are
+  in `docs/clips/hebrew-voice-lexicon.json` (הַעְתִּיקוּ, הַקִּישׁוּ, הַדביקו, בִּדקו, שִׁמְרוּ — the first vowel alone was not
+  enough for העתיקו and הקישו), and every line's voice text is made from it. A word not in it stays bare unless Nimrod
+  misreads it; each new fix goes into the list.
 
