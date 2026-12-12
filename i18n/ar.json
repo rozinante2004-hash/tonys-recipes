@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3305,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -1733,6 +1733,7 @@
   "Tick at least one recipe to keep.": "حدد وصفة واحدة على الأقل للاحتفاظ بها.",
   "Tick at least one sentence for them to say.": "اختر جملة واحدة على الأقل ليقولها.",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "عند تفعيله، يُفتح مصدر الفيديو في الوصفة (YouTube, Instagram, Facebook, TikTok…) في تطبيقه أو موقعه بدلًا من تشغيله داخل هذا التطبيق. على هذا الجهاز.",
+  "Tick the recipes to keep": "حدّد الوصفات التي تريد الاحتفاظ بها",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "مؤقتات ضمن الخطوات، وتحكم صوتي ليديك المشغولتين، وشاشة تبقى مضاءة.",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "للمؤقّتات صوت خاص بها — مؤقّت مطبخ ميكانيكي، أو صفير الفرن، أو جرس الخدمة؛ اختره من الإعدادات.",
   "Timers will ring only while the app is open.": "لن ترنّ المؤقّتات إلا والتطبيق مفتوح.",
@@ -2456,6 +2457,7 @@
   "▶︎ Continue": "▶︎ متابعة",
   "▶️ Deploy the Worker": "▶️ نشر Worker",
   "▶️ Jobs": "▶️ المهام",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ قُرئت من الفيديو نفسه (ما يُقال ويُعرض فيه). تحقّق من الكميات قبل إضافتها.",
   "▶️ Submit the extension": "▶️ إرسال الإضافة",
   "▶️ The recipe is in the video, not in its description.": "▶️ الوصفة موجودة في الفيديو، لا في وصفه.",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ نشاهد الفيديو بحثًا عن الوصفة… (قد يستغرق ذلك دقيقة أو دقيقتين)",
@@ -2652,6 +2654,9 @@
   "✏️ Type it in": "✏️ اكتبه بنفسك",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ تُحفظ تغييراتك على هذا الجهاز حتى تتم مشاركتها — افتح ✏️ تعديل الترجمات واضغط 💾 حفظ.",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ عادت تغييراتك التي لم تُشارك بعد — اضغط 💾 حفظ لمشاركتها.",
+  "✓ Add all {1} as one collection": "✓ أضف كل الـ{1} كمجموعة واحدة",
+  "✓ Add the selected recipe": "✓ أضف الوصفة المحددة",
+  "✓ Add the {1} selected as one collection": "✓ أضف الـ{1} المحددة كمجموعة واحدة",
   "✓ Add to My Collection": "✓ أضف إلى مجموعتي",
   "✓ Added!": "✓ تمت الإضافة!",
   "✓ Done": "✓ منجز",
@@ -3302,11 +3307,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Tick the recipes to keep": "حدّد الوصفات التي تريد الاحتفاظ بها",
-  "✓ Add all {1} as one collection": "✓ أضف كل الـ{1} كمجموعة واحدة",
-  "✓ Add the selected recipe": "✓ أضف الوصفة المحددة",
-  "✓ Add the {1} selected as one collection": "✓ أضف الـ{1} المحددة كمجموعة واحدة",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ قُرئت من الفيديو نفسه (ما يُقال ويُعرض فيه). تحقّق من الكميات قبل إضافتها."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

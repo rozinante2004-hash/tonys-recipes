@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3210,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
@@ -1679,6 +1679,7 @@
   "Tick at least one recipe to keep.": "Seleziona almeno una ricetta da conservare.",
   "Tick at least one sentence for them to say.": "Seleziona almeno una frase da far dire.",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "Spuntala e la sorgente video di una ricetta (YouTube, Instagram, Facebook, TikTok…) si apre nella sua app o nel suo sito invece di essere riprodotta in questa app. Su questo dispositivo.",
+  "Tick the recipes to keep": "Spunta le ricette da tenere",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "Timer nei passaggi, controllo vocale per le mani impegnate, e uno schermo che resta acceso.",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "I timer suonano con un suono tutto loro — un timer da cucina a carica, i bip di un forno o il campanello di servizio; sceglilo in Impostazioni.",
   "Timers will ring only while the app is open.": "I timer suoneranno solo mentre l’app è aperta.",
@@ -2380,6 +2381,7 @@
   "▶︎ Continue": "▶︎ Continua",
   "▶️ Deploy the Worker": "▶️ Esegui il deploy del Worker",
   "▶️ Jobs": "▶️ Job",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Letta dal video stesso (ciò che si dice e si vede). Controlla le quantità prima di aggiungerla.",
   "▶️ Submit the extension": "▶️ Invia l'estensione",
   "▶️ The recipe is in the video, not in its description.": "▶️ La ricetta è nel video, non nella sua descrizione.",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ Guardo il video per trovare la ricetta… (può volerci un minuto o due)",
@@ -2570,6 +2572,9 @@
   "✏️ Type it in": "✏️ Scrivilo",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ Le tue modifiche restano su questo dispositivo finché non vengono condivise — apri ✏️ Modifica traduzioni e premi 💾 Salva.",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ Le tue modifiche non ancora condivise sono di nuovo qui — premi 💾 Salva per condividerle.",
+  "✓ Add all {1} as one collection": "✓ Aggiungi tutte e {1} come un’unica raccolta",
+  "✓ Add the selected recipe": "✓ Aggiungi la ricetta selezionata",
+  "✓ Add the {1} selected as one collection": "✓ Aggiungi le {1} selezionate come un’unica raccolta",
   "✓ Added!": "✓ Aggiunto!",
   "✓ Done": "✓ Pronto",
   "✓ Fill in what’s missing": "✓ Completa ciò che manca",
@@ -3207,11 +3212,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "Tick the recipes to keep": "Spunta le ricette da tenere",
-  "✓ Add all {1} as one collection": "✓ Aggiungi tutte e {1} come un’unica raccolta",
-  "✓ Add the selected recipe": "✓ Aggiungi la ricetta selezionata",
-  "✓ Add the {1} selected as one collection": "✓ Aggiungi le {1} selezionate come un’unica raccolta",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Letta dal video stesso (ciò che si dice e si vede). Controlla le quantità prima di aggiungerla."
+  "🫙 Low FODMAP": "🫙 Low FODMAP"
  }
 }

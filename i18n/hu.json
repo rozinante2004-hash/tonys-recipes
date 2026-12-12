@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3083,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -1609,6 +1609,7 @@
   "Tick at least one recipe to keep.": "Jelölj ki legalább egy megtartandó receptet.",
   "Tick at least one sentence for them to say.": "Jelölj ki legalább egy mondatot, amit mondjon.",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "Ha bejelölöd, a recept videóforrása (YouTube, Instagram, Facebook, TikTok…) a saját alkalmazásában vagy oldalán nyílik meg, nem ebben az alkalmazásban játszódik le. Csak ezen a készüléken.",
+  "Tick the recipes to keep": "Jelöld be a megtartandó recepteket",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "Időzítők a lépésekben, hangvezérlés, ha koszos a kezed, és a képernyő nem alszik el.",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "Az időzítők saját hangon szólnak – felhúzós konyhai időzítő, a sütő sípolása vagy a konyha csengője; válaszd ki a Beállításokban.",
   "Timers will ring only while the app is open.": "Az időzítők csak akkor szólalnak meg, ha az app nyitva van.",
@@ -2276,6 +2277,7 @@
   "▶︎ Continue": "▶︎ Folytatás",
   "▶️ Deploy the Worker": "▶️ Worker telepítése",
   "▶️ Jobs": "▶️ Feladatok",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Magából a videóból olvasva (ami elhangzik és látszik). Hozzáadás előtt ellenőrizd a mennyiségeket.",
   "▶️ Submit the extension": "▶️ Kiterjesztés beküldése",
   "▶️ The recipe is in the video, not in its description.": "▶️ A recept a videóban van, nem a leírásában.",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ A videó átnézése a receptért… (ez egy-két percig is eltarthat)",
@@ -2458,6 +2460,9 @@
   "✏️ Type it in": "✏️ Gépeld be",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ A változtatásaid ezen az eszközön maradnak, amíg meg nem osztod őket — nyisd meg a ✏️ Fordítások szerkesztése menüt, és nyomd meg a 💾 Mentés gombot.",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ A még meg nem osztott változtatásaid visszatértek — nyomd meg a 💾 Mentés gombot a megosztásukhoz.",
+  "✓ Add all {1} as one collection": "✓ Mind a(z) {1} hozzáadása egy gyűjteményként",
+  "✓ Add the selected recipe": "✓ A kiválasztott recept hozzáadása",
+  "✓ Add the {1} selected as one collection": "✓ A kiválasztott {1} hozzáadása egy gyűjteményként",
   "✓ Added!": "✓ Hozzáadva!",
   "✓ Done": "✓ Kész",
   "✓ Nothing is missing — every phrase the app has shown is in {1}.": "✓ Semmi sem hiányzik — minden kifejezés, amit az app mutatott, megvan {1}-ban.",
@@ -3080,11 +3085,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Tick the recipes to keep": "Jelöld be a megtartandó recepteket",
-  "✓ Add all {1} as one collection": "✓ Mind a(z) {1} hozzáadása egy gyűjteményként",
-  "✓ Add the selected recipe": "✓ A kiválasztott recept hozzáadása",
-  "✓ Add the {1} selected as one collection": "✓ A kiválasztott {1} hozzáadása egy gyűjteményként",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Magából a videóból olvasva (ami elhangzik és látszik). Hozzáadás előtt ellenőrizd a mennyiségeket."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3608,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1985,6 +1985,7 @@
   "Tick at least one recipe to keep.": "残すレシピを1つ以上選んでください。",
   "Tick at least one sentence for them to say.": "セリフを1つ以上選んでください。",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "オンにすると、レシピの動画ソース（YouTube、Instagram、Facebook、TikTok など）は、このアプリ内で再生されず、それぞれのアプリやサイトで開きます。この端末のみ。",
+  "Tick the recipes to keep": "残すレシピにチェックを入れてください",
   "Tick-off boxes strike lines through, cleared on close": "チェックを入れると取り消し線が引かれ、閉じるとクリアされます",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "手順にはタイマー、手が汚れていても使える音声操作、画面が消えない設定も。",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "タイマーは専用の音で鳴ります — ぜんまい式キッチンタイマー、オーブンのビープ音、サービスベル。設定で選べます。",
@@ -2757,6 +2758,7 @@
   "▶︎ Continue": "▶︎ 続ける",
   "▶️ Deploy the Worker": "▶️ Workerをデプロイ",
   "▶️ Jobs": "▶️ ジョブ",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 動画そのものから読み取りました（話している内容と映っている内容）。追加する前に分量を確認してください。",
   "▶️ Submit the extension": "▶️ 拡張機能を提出",
   "▶️ The recipe is in the video, not in its description.": "▶️ レシピは動画の中にあり、説明文にはありません。",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ 動画からレシピを探しています…（1〜2分かかることがあります）",
@@ -2957,6 +2959,9 @@
   "✏️ Type it in": "✏️ 手入力する",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ 変更は共有されるまでこの端末に保存されます。✏️翻訳を編集を開いて💾保存を押してください。",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ まだ共有されていない変更が復元されました。💾保存を押して共有してください。",
+  "✓ Add all {1} as one collection": "✓ {1}件すべてを1つのコレクションとして追加",
+  "✓ Add the selected recipe": "✓ 選択したレシピを追加",
+  "✓ Add the {1} selected as one collection": "✓ 選択した{1}件を1つのコレクションとして追加",
   "✓ Add to My Collection": "✓ マイコレクションに追加",
   "✓ Added!": "✓ 追加しました！",
   "✓ Done": "✓ 完了",
@@ -3605,11 +3610,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Tick the recipes to keep": "残すレシピにチェックを入れてください",
-  "✓ Add all {1} as one collection": "✓ {1}件すべてを1つのコレクションとして追加",
-  "✓ Add the selected recipe": "✓ 選択したレシピを追加",
-  "✓ Add the {1} selected as one collection": "✓ 選択した{1}件を1つのコレクションとして追加",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 動画そのものから読み取りました（話している内容と映っている内容）。追加する前に分量を確認してください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

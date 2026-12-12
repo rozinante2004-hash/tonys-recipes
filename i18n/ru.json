@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3603,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1982,6 +1982,7 @@
   "Tick at least one recipe to keep.": "Отметьте хотя бы один рецепт, чтобы сохранить.",
   "Tick at least one sentence for them to say.": "Отметь хотя бы одну фразу для них.",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "Отметьте, и видеоисточник рецепта (YouTube, Instagram, Facebook, TikTok…) будет открываться в своём приложении или на своём сайте, а не воспроизводиться в этом приложении. На этом устройстве.",
+  "Tick the recipes to keep": "Отметьте рецепты, которые нужно оставить",
   "Tick-off boxes strike lines through, cleared on close": "Отмеченные пункты зачёркиваются, при закрытии — сбрасываются",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "Таймеры в шагах, голосовое управление для грязных рук и экран, который не гаснет.",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "У таймеров свой звук — заводной кухонный таймер, писк духовки или кухонный колокольчик; выбрать можно в Настройках.",
@@ -2752,6 +2753,7 @@
   "▶︎ Continue": "▶︎ Продолжить",
   "▶️ Deploy the Worker": "▶️ Развернуть Worker",
   "▶️ Jobs": "▶️ Задачи",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Прочитано из самого видео (что говорится и показывается). Проверьте количества, прежде чем добавлять.",
   "▶️ Submit the extension": "▶️ Отправить расширение",
   "▶️ The recipe is in the video, not in its description.": "▶️ Рецепт — в самом видео, а не в его описании.",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ Смотрим видео в поисках рецепта… (это может занять минуту-другую)",
@@ -2952,6 +2954,9 @@
   "✏️ Type it in": "✏️ Ввести вручную",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ Ваши изменения хранятся на этом устройстве, пока не станут доступны всем — откройте ✏️ Редактировать переводы и нажмите 💾 Сохранить.",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ Ваши ещё не опубликованные изменения вернулись — нажмите 💾 Сохранить, чтобы сделать их доступными всем.",
+  "✓ Add all {1} as one collection": "✓ Добавить все {1} как одну коллекцию",
+  "✓ Add the selected recipe": "✓ Добавить выбранный рецепт",
+  "✓ Add the {1} selected as one collection": "✓ Добавить выбранные ({1}) как одну коллекцию",
   "✓ Add to My Collection": "✓ Добавить в мою коллекцию",
   "✓ Added!": "✓ Добавлено!",
   "✓ Done": "✓ Готово",
@@ -3600,11 +3605,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Tick the recipes to keep": "Отметьте рецепты, которые нужно оставить",
-  "✓ Add all {1} as one collection": "✓ Добавить все {1} как одну коллекцию",
-  "✓ Add the selected recipe": "✓ Добавить выбранный рецепт",
-  "✓ Add the {1} selected as one collection": "✓ Добавить выбранные ({1}) как одну коллекцию",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Прочитано из самого видео (что говорится и показывается). Проверьте количества, прежде чем добавлять."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

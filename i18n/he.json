@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797031372162,
+ "updatedAt": 1797039029393,
  "count": 3731,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -2045,6 +2045,7 @@
   "Tick at least one recipe to keep.": "סמנו לפחות מתכון אחד לשמירה.",
   "Tick at least one sentence for them to say.": "סמנו לפחות משפט אחד שהן יגידו.",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "סמנו, ומקור וידאו של מתכון (YouTube, Instagram, Facebook, TikTok…) ייפתח באפליקציה או באתר שלו במקום להתנגן בתוך האפליקציה הזו. במכשיר הזה.",
+  "Tick the recipes to keep": "סמנו את המתכונים שתרצו לשמור",
   "Tick-off boxes strike lines through, cleared on close": "תיבות סימון מוחקות שורות בקו, ומתאפסות בסגירה",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "טיימרים בשלבי ההכנה, שליטה קולית לידיים מלוכלכות, ומסך שנשאר דלוק.",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "לטיימרים צליל משלהם — טיימר מטבח מכני, צפצופי תנור או פעמון השירות; בחרו אותו בהגדרות.",
@@ -2875,6 +2876,7 @@
   "▶︎ Continue": "▶︎ המשיכו",
   "▶️ Deploy the Worker": "▶️ פריסת ה-Worker",
   "▶️ Jobs": "▶️ משימות",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ נקרא מהסרטון עצמו (ממה שנאמר ומוצג בו). בדקו את הכמויות לפני שאתם מוסיפים אותו.",
   "▶️ Submit the extension": "▶️ שליחת ההרחבה",
   "▶️ The recipe is in the video, not in its description.": "▶️ המתכון נמצא בסרטון, לא בתיאור שלו.",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ צופים בסרטון כדי למצוא את המתכון… (זה יכול לקחת דקה או שתיים)",
@@ -3075,6 +3077,9 @@
   "✏️ Type it in": "✏️ הקלידו את זה",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ השינויים שלכם נשמרים במכשיר הזה עד שישותפו — פתחו ✏️ עריכת תרגומים ולחצו 💾 שמירה.",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ השינויים שלכם שעדיין לא שותפו חזרו — לחצו 💾 שמירה כדי לשתף אותם.",
+  "✓ Add all {1} as one collection": "✓ הוספת כל {1} כאוסף אחד",
+  "✓ Add the selected recipe": "✓ הוספת המתכון שנבחר",
+  "✓ Add the {1} selected as one collection": "✓ הוספת {1} שנבחרו כאוסף אחד",
   "✓ Add to My Collection": "✓ הוספה לאוסף שלי",
   "✓ Added!": "✓ נוסף!",
   "✓ Done": "✓ מוכן",
@@ -3728,11 +3733,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "Tick the recipes to keep": "סמנו את המתכונים שתרצו לשמור",
-  "✓ Add all {1} as one collection": "✓ הוספת כל {1} כאוסף אחד",
-  "✓ Add the selected recipe": "✓ הוספת המתכון שנבחר",
-  "✓ Add the {1} selected as one collection": "✓ הוספת {1} שנבחרו כאוסף אחד",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ נקרא מהסרטון עצמו (ממה שנאמר ומוצג בו). בדקו את הכמויות לפני שאתם מוסיפים אותו."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

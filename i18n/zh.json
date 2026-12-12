@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1796991839524,
+ "updatedAt": 1797039029393,
  "count": 3307,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -1733,6 +1733,7 @@
   "Tick at least one recipe to keep.": "请至少勾选一个要保留的食谱。",
   "Tick at least one sentence for them to say.": "至少勾选一句供它们说出的话。",
   "Tick it and a recipe’s video source (YouTube, Instagram, Facebook, TikTok…) opens in its own app or site instead of playing inside this app. On this device.": "勾选后，食谱的视频来源（YouTube、Instagram、Facebook、TikTok 等）会在其自己的应用或网站中打开，而不是在本应用内播放。仅限本设备。",
+  "Tick the recipes to keep": "勾选要保留的食谱",
   "Timers in the steps, voice control for messy hands, and a screen that stays on.": "步骤内置计时器，语音控制解放双手，屏幕常亮不黑屏。",
   "Timers ring with a sound of their own — a wind-up kitchen timer, an oven’s beeps or the service bell; choose it in Settings.": "计时器有自己的铃声——发条式厨房计时器、烤箱的哔哔声或服务铃；在设置中选择。",
   "Timers will ring only while the app is open.": "只有应用打开时计时器才会响铃。",
@@ -2456,6 +2457,7 @@
   "▶︎ Continue": "▶︎ 继续",
   "▶️ Deploy the Worker": "▶️ 部署 Worker",
   "▶️ Jobs": "▶️ 任务",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 从视频本身读取（所说和所展示的内容）。添加前请核对用量。",
   "▶️ Submit the extension": "▶️ 提交扩展",
   "▶️ The recipe is in the video, not in its description.": "▶️ 食谱在视频里，而不在视频说明中。",
   "▶️ Watching the video for the recipe… (this can take a minute or two)": "▶️ 正在观看视频寻找食谱…（可能需要一两分钟）",
@@ -2652,6 +2654,9 @@
   "✏️ Type it in": "✏️ 手动输入",
   "✏️ Your changes are kept on this device until they are shared — open ✏️ Edit translations and press 💾 Save.": "✏️ 你的更改会保存在此设备上，直到共享为止——打开 ✏️ 编辑翻译 并点击 💾 保存。",
   "✏️ Your changes that are not shared yet are back — press 💾 Save to share them.": "✏️ 你尚未共享的更改又回来了——点击 💾 保存 来共享它们。",
+  "✓ Add all {1} as one collection": "✓ 将全部 {1} 个添加为一个合集",
+  "✓ Add the selected recipe": "✓ 添加所选食谱",
+  "✓ Add the {1} selected as one collection": "✓ 将所选的 {1} 个添加为一个合集",
   "✓ Add to My Collection": "✓ 添加到我的收藏",
   "✓ Added!": "✓ 已添加！",
   "✓ Done": "✓ 已完成",
@@ -3304,11 +3309,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "Tick the recipes to keep": "勾选要保留的食谱",
-  "✓ Add all {1} as one collection": "✓ 将全部 {1} 个添加为一个合集",
-  "✓ Add the selected recipe": "✓ 添加所选食谱",
-  "✓ Add the {1} selected as one collection": "✓ 将所选的 {1} 个添加为一个合集",
-  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 从视频本身读取（所说和所展示的内容）。添加前请核对用量。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }
