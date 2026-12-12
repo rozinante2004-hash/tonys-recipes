@@ -205,7 +205,9 @@ where.
   video itself…"), never listed to translate before. The Hebrew pilot clip 1:
   https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (Tony's four voice fixes in). v40.69 — the Hebrew clips 1 and 2
   (approved) play under Help in a Hebrew app (`HOW_TO_HE`). v40.68–v40.69 released 12 Dec, 03:29, on d1dbefd.
-  Hebrew clip 3 (sketch, for Tony's ear): https://claude.ai/artifact/RkFsBWxKUjyxK2T5jRjhG5. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
+  Hebrew clip 3 (sketch, for Tony's ear): https://claude.ai/artifact/RkFsBWxKUjyxK2T5jRjhG5. v40.70 — "🕓 Updated <date>" under each
+  recipe's name (editedAt: what the recipe says changed; a ❤️ or cooking it does not count); on Test. Tony continues
+  the Hebrew clips (from clip 3, his review) on Tuesday. Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
   The voice's spellings Tony approved: `docs/clips/hebrew-voice-lexicon.json`. The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an

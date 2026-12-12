@@ -1484,6 +1484,41 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'view_shows_last_edit', group:'Features', name:'The recipe says when it was last edited — a ❤️ or cooking it does not count (v40.70)',
+    // Tony, 12 Dec 2026: "in each recipe, somewhere at the top, please indicate the last update date"
+    test: async()=>{
+      var before=recipes.slice(), real={ keys:localStorage.getItem('tonys_edit_keys'), lang:_i18nLang, dict:_i18nDict };
+      try{
+        recipes.length=0;
+        var t0=Date.UTC(2026,9,3,12), r=normalizeRecipe({ id:978777, uid:'edt', name:'Lentil soup', category:'Soup', ingredients:[{a:'1 cup',n:'lentils'}], steps:['Simmer.'], updatedAt:t0 });
+        recipes.push(r);
+        localStorage.removeItem('tonys_edit_keys'); _editKeys=null;
+        stampEdits();   // the first look: nothing is stamped (nothing to write); the date is its last save
+        if(r.editedAt) throw new Error('the first look stamped an edit');
+        if(recipeEditedAt(r)!==t0) throw new Error('a recipe not edited since does not show its last save');
+        var t1=t0+864e5; r.fav=true; r.updatedAt=t1; stampEdits();   // a ❤️ is not an edit
+        if(recipeEditedAt(r)!==t0) throw new Error('a ❤️ moved the date to '+new Date(recipeEditedAt(r)).toISOString());
+        var t2=t1+864e5; r.steps=['Simmer for 30 minutes.']; r.updatedAt=t2; stampEdits();   // the method changed
+        if(r.editedAt!==t2) throw new Error('an edit to the method did not move the date');
+        var t3=t2+864e5; r.cookCount=3; r.updatedAt=t3; stampEdits();   // cooked: not an edit
+        if(recipeEditedAt(r)!==t2) throw new Error('cooking it moved the date');
+        var t4=t3+864e5; r.notes='Add lemon.'; r.updatedAt=t4+5000; r.editedAt=t4; stampEdits();   // stamped by another device
+        if(r.editedAt!==t4) throw new Error('the date another device gave it was replaced');
+        // at the top of the recipe, under its name, in the reader's language
+        openView(978777); await new Promise(function(res){ setTimeout(res,60); });
+        var line=document.querySelector('#viewOverlay .view-edited'), want=new Date(t4).toLocaleDateString(i18nLang(), { day:'numeric', month:'long', year:'numeric' });
+        if(!line || line.textContent.indexOf(want)<0) throw new Error('the recipe does not show "Updated '+want+'": '+(line?line.textContent:'no line'));
+        if(!(document.getElementById('viewTitle').compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING)) throw new Error('the date is not under the name');
+        closeM('viewOverlay');
+        _i18nLang='he'; _i18nDict={ 'Updated {1}':'ע {1}' };
+        if(recipeEditedLine(r).indexOf('ע ')<0) throw new Error('the line is not in the reader\'s language: '+recipeEditedLine(r));
+      } finally {
+        _i18nLang=real.lang; _i18nDict=real.dict; try{ closeM('viewOverlay'); }catch(e){}
+        recipes.length=0; before.forEach(function(x){ recipes.push(x); });
+        try{ if(real.keys==null) localStorage.removeItem('tonys_edit_keys'); else localStorage.setItem('tonys_edit_keys', real.keys); }catch(e){} _editKeys=null;
+      }
+    } },
+
   { id:'import_pick_from_several', group:'Import/Export', name:'Several recipes in one page: all ticked, untick the ones not wanted (v37.25); the button in the reader\'s language (v40.68)',
     test: async()=>{
       var real={ confirm:window.confirmImportParsed };

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.69 -->
+<!-- Tony's Recipes Collection v40.70 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.69';
+var APP_VERSION = 'v40.70';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.69</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.70</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.69</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.70</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20910,6 +20910,8 @@ var I18N_EXTRA = [
   'The clip could not be played here.',
   // v39.68 — a recipe taken from the page's own recipe data (the import preview)
   '\u{1F4C4} Taken as the site itself publishes it \u2014 no AI was needed.',
+  // v40.70 — when a recipe was last edited, at the top of the recipe (recipeEditedLine)
+  'Updated {1}',
   // v40.68 — the note under a recipe read from a video (found on the Hebrew clip 2: it stayed English)
   '\u25b6\ufe0f Read from the video itself (what is said and shown). Check the amounts before you add it.',
   // v39.65 — a refused sign-in on the page, video and photo fetches (workerErrorText; Worker v105)
@@ -26967,6 +26969,7 @@ function drawView(){
           : `<bdi>🍽 <span dir="auto" data-no-i18n>${escH(r.servings)}</span> servings</bdi>`}
         <span class="difficulty ${escA(String(r.difficulty||'').toLowerCase())}">${escH(r.difficulty)}</span>`}
       </div>
+      ${recipeEditedLine(r) ? `<div class="view-edited" data-no-i18n style="font-size:12px;color:var(--muted);margin:-4px 0 8px;">${escH(recipeEditedLine(r))}</div>` : ''}
       <div class="source-link" style="margin-bottom:8px;font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><bdi style="color:var(--muted);font-weight:500;flex-shrink:0;">Source:</bdi><span id="srcDisplay-${r.id}">${r.source ? `<span dir="auto" data-no-i18n style="word-break:break-word;">${sourceHtml(r.source, '', { title: r.name })}</span>` : `<span style="color:var(--muted);font-style:italic;">Not specified</span>`}</span><button onclick="editSource(${r.id})" style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--muted);padding:2px 6px;border-radius:4px;border:1px solid var(--border);font-family:'DM Sans','Heebo',sans-serif;flex-shrink:0;" title="Edit source">✏️</button></div><div id="srcEdit-${r.id}" style="display:none;margin-bottom:8px;"><div style="display:flex;gap:6px;align-items:center;"><input id="srcInput-${r.id}" type="text" value="${escA(r.source||'')}" placeholder="URL or 'AI generated' or leave blank" onkeydown="if(event.key==='Enter')saveSource(${r.id});if(event.key==='Escape')cancelSource(${r.id});" style="flex:1;padding:6px 10px;border-radius:7px;border:1.5px solid var(--terracotta);font-size:12px;font-family:'DM Sans','Heebo',sans-serif;color:var(--ink);"><button onclick="saveSource(${r.id})" style="padding:6px 12px;border-radius:7px;border:none;background:var(--terracotta-fill);color:white;font-size:12px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;font-weight:500;flex-shrink:0;">Save</button><button onclick="cancelSource(${r.id})" style="padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--card-bg);color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;flex-shrink:0;">✕</button></div></div>
       <div id="nutrition-${r.id}" class="nutrition-panel" data-folded="1"${isCollection(r) ? ' style="display:none;"' : ''}>
         ${r.nutrition
@@ -33045,7 +33048,52 @@ function loadLocal() {
 }
 
 let saveTimer = null;
+// ─── WHEN A RECIPE WAS LAST EDITED (v40.70) ──────────────────────────────────
+// Tony, 12 Dec 2026: "in each recipe, somewhere at the top, please indicate the last update date". updatedAt moves for
+// a ❤️, a cooking note or a sync as well, so the date shown is editedAt: when what the recipe SAYS last changed — its
+// name, category, time, servings, difficulty, source, notes, ingredients, method, its parts, having a photo. Every save
+// compares a fingerprint of those with the one this device saw last (kept on the device, so nothing is written for
+// it): changed → editedAt becomes the updatedAt the change came with (the moment it was made, here or on another
+// device), unless the recipe arrived already carrying a newer editedAt of its own. Never edited since → updatedAt.
+var EDIT_KEYS_KEY = 'tonys_edit_keys';
+function recipeContentKey(r) {
+  var s = JSON.stringify([r.name, r.category, r.prep, r.servings, r.difficulty, r.source, r.notes, r.ingredients, r.steps, r.parts || null, !!(r.photo || r._ph)]);
+  var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + '.' + s.length.toString(36);
+}
+var _editKeys = null;   // this device's fingerprints: { uid: { k: fingerprint, e: the edited date it stands for } }
+function editKeys() {
+  if (!_editKeys) {
+    try { _editKeys = JSON.parse(localStorage.getItem(EDIT_KEYS_KEY) || 'null'); } catch (e) { _editKeys = null; }
+    if (!_editKeys || typeof _editKeys !== 'object') _editKeys = {};
+  }
+  return _editKeys;
+}
+function stampEdits() {
+  var seen = editKeys(), out = {};
+  (Array.isArray(recipes) ? recipes : []).forEach(function (r) {
+    if (!r || typeof r !== 'object' || !r.uid) return;
+    var k = recipeContentKey(r), was = seen[r.uid];
+    if (was && was.k !== k && !(r.editedAt && r.editedAt !== was.e)) r.editedAt = r.updatedAt || Date.now();
+    // first seen here: the date it stands for is its last save then — a ❤️ afterwards does not move it
+    out[r.uid] = { k: k, e: r.editedAt || (was && was.e) || r.updatedAt || r.createdAt || 0 };
+  });
+  _editKeys = out;
+  try { localStorage.setItem(EDIT_KEYS_KEY, JSON.stringify(out)); } catch (e) { dlog('[edited] could not keep the fingerprints', e && e.message); }
+}
+function recipeEditedAt(r) {
+  if (!r) return 0;
+  var w = r.uid ? editKeys()[r.uid] : null;
+  return r.editedAt || (w && w.e) || r.updatedAt || r.createdAt || 0;
+}
+function recipeEditedLine(r) {
+  var at = recipeEditedAt(r); if (!at) return '';
+  var day; try { day = new Date(at).toLocaleDateString(typeof i18nLang === 'function' ? i18nLang() : undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { day = new Date(at).toDateString(); }
+  return '\u{1F553} ' + i18nPhrase('Updated {1}').replace('{1}', day);
+}
+window.stampEdits = stampEdits; window.recipeEditedAt = recipeEditedAt; window.recipeEditedLine = recipeEditedLine;
 function saveData() {
+  try { stampEdits(); } catch (e) { dlog('[edited] stamp failed', e && e.message); }   // v40.70
   saveLocal();
   if (window._driveMode && window._fbUser) {
     if (readerHere()) _readerChangedAt = Date.now();   // v39.23 — sent nowhere; said once (readerKeepsChanges)
@@ -39970,6 +40018,7 @@ var HELP_SYSTEM_PROMPT = [
   "- The buttons under a recipe: 🎤 Voice (where the browser can listen), ✏️ Edit, 🍳 Cooked!, 🌐 Translate, 📄 Word, 🖨️ Print, 📤 Share, ⧉ Duplicate (an editable copy, named '… (copy)', opened for editing — e.g. to make a variation), 🗑️ Delete (asks first, and can be undone straight afterwards), 🛒 Send to Bring!. ✨ Calculate (nutrition per serving) is in the recipe above them; the ✏️ beside its source link changes the link (v39.43)",
   "- Scaling also changes the amounts written in the method (\"add 2 eggs\" becomes \"add 4 eggs\" at ×2) — shown in bold; the recipe itself is not changed",
   "- On a computer, drag the recipe window's bottom-right corner to make it bigger; click the corner once for full size, again for the usual size",
+  "- 🕓 LAST EDITED (v40.70): under a recipe's name and details, '🕓 Updated <date>' — when what the recipe says last changed (its name, ingredients, method, notes, servings, time, category, source, or getting or losing its photo), on whichever device it was edited. A ❤️, cooking it, its ticks, scaling it or a sync do not count. A recipe not edited since v40.70 shows the date it was last saved. The date is written in the app's language",
   "- ☐ TICK AS YOU COOK: a tick box beside every ingredient and every step — tick an ingredient once it is in the bowl, a step once it is done; the line is struck through. Clear ticks unticks them all. The ticks are for this cooking only: closing the recipe clears them. Tap a line itself (not its box) to mark where you are — it is highlighted, and 🎤 Voice moves that mark; double-tap to clear it (v39.43).",
   "- ⏱ STEP TIMERS: a time written in a step ('bake for 20 minutes', 'לבשל 20 דקות', 'כחצי שעה', 'an hour and a half') shows a ⏱ button with that time beside it — tap it to start the countdown, tap again to cancel; at the end it says ⏰ Time! and the phone vibrates where it can (v39.43). The app reads the time from the step's own words each time the recipe opens — figures or words, in Hebrew, English and the app's other languages (v40.14) — so every recipe has them, old or new, and there is nothing to add or switch on; a range ('25–30 minutes') gives the shorter time, to look then; hours and minutes together ('1 hour 30 minutes', 'שעה ו-20 דקות') are one timer; up to three timers in a step. A step with no time written in it has none (the app does not guess one).",
   "- 🎤 VOICE, for messy hands: in an open recipe tap 🎤 Voice, then say 'next', 'back', 'repeat' (it reads the line aloud) or 'clear' — in Hebrew too (הבא, אחורה, שוב, נקה); 'ingredients' goes to the first ingredient. It only moves your place in the recipe and reads it — it never changes anything. Shown only where the browser can listen (Chrome, Edge — not on an iPhone or iPad); it stops by itself after 10 minutes, or tap 🎤 again (v39.43).",

@@ -3607,6 +3607,15 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
   visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
   `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
+- **When a recipe was last edited (v40.70).** Tony, 12 Dec 2026: "in each recipe, somewhere at the top, please indicate
+  the last update date". `updatedAt` also moves for a ❤️, a cooking note or a sync, so the view shows `editedAt`: under
+  the name and details, "🕓 Updated {1}" (`recipeEditedLine`, the date in the app's language, long month). `saveData`
+  first calls `stampEdits()`: a fingerprint of what the recipe says (`recipeContentKey`: name, category, prep,
+  servings, difficulty, source, notes, ingredients, steps, parts, having a photo) is compared with the one this device
+  saw last (`tonys_edit_keys` in localStorage — nothing extra is written to the cloud); changed → `editedAt` = the
+  `updatedAt` the change came with, unless the recipe arrived carrying a newer `editedAt` of its own (another device
+  stamped it). The fingerprint keeps the date it stands for, so a recipe not edited since v40.70 shows its last save as
+  first seen, and a ❤️ afterwards does not move it. Self Test `view_shows_last_edit`.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
   (`importFromUrl`, `recipeVideo` so far; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);
