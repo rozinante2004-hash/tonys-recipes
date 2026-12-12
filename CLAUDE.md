@@ -217,7 +217,11 @@ where.
   fixed this issue." — only the log's reason was fixed on 1 Dec; then "Succeeded uploading the same photo on a second
   try", and "If a retry is going to happen, please indicate it in a message with a countdown, if it to happen in more
   than 1 second."): one retry with a countdown when the wait is over 1 s, back to the results with the host named,
-  "no photo yet" wording, the host in the log; then "Updated {1}" in the other ten languages before the release. NEXT after the
+  "no photo yet" wording, the host in the log; Hebrew clip 3's three notes (Tony, 12 Dec: אימות said "I-mot", should be
+  "I-mut"; ובתפריט said "Ve-betafrit", should be "U-betafrit"; line 5 now "מאותו רגע, בכל פוסט עם מתכון…" — "Otherwise we
+  get too many ואז in a row" — already in the reviewed text and the word list); then "Updated {1}" in the other ten
+  languages before the release. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
+  being referenced by other clips"). NEXT after the
   Hebrew clips: the clip library (Tony, 12 Dec: "When we're done with the Hebrew clips, let's start on the clip library
   development. I think it will provide much needed order. Especially in view of the fact that I intend to add more
   clips in the future." — his 17 Nov idea, "a videos library with a TOC for all the clips"; APP_CLIPS is its list). Hebrew clip 2: https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6.
