@@ -371,3 +371,10 @@ eleven follow the same recipe once Tony approves the pilot.
   enough for העתיקו and הקישו), and every line's voice text is made from it. A word not in it stays bare unless Nimrod
   misreads it; each new fix goes into the list.
 
+## Next: the clip library (after the Hebrew clips)
+Tony, 12 Dec 2026: "When we're done with the Hebrew clips, let's start on the clip library development. I think it will
+provide much needed order. Especially in view of the fact that I intend to add more clips in the future." (His 17 Nov
+idea: "Once we accumulate enough such manual clips, we would create a videos library with a TOC for all the clips".)
+`APP_CLIPS` (the tour, How to add a recipe, the twelve ways in, each with its languages) is the list it starts from;
+a new clip should only need its entry there to appear in the library.
+
