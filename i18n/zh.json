@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1796991839524,
- "count": 3302,
+ "count": 3307,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3304,6 +3304,11 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Tick the recipes to keep": "勾选要保留的食谱",
+  "✓ Add all {1} as one collection": "✓ 将全部 {1} 个添加为一个合集",
+  "✓ Add the selected recipe": "✓ 添加所选食谱",
+  "✓ Add the {1} selected as one collection": "✓ 将所选的 {1} 个添加为一个合集",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 从视频本身读取（所说和所展示的内容）。添加前请核对用量。"
  }
 }

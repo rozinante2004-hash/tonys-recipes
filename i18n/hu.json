@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1796991839524,
- "count": 3078,
+ "count": 3083,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3080,6 +3080,11 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Tick the recipes to keep": "Jelöld be a megtartandó recepteket",
+  "✓ Add all {1} as one collection": "✓ Mind a(z) {1} hozzáadása egy gyűjteményként",
+  "✓ Add the selected recipe": "✓ A kiválasztott recept hozzáadása",
+  "✓ Add the {1} selected as one collection": "✓ A kiválasztott {1} hozzáadása egy gyűjteményként",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Magából a videóból olvasva (ami elhangzik és látszik). Hozzáadás előtt ellenőrizd a mennyiségeket."
  }
 }

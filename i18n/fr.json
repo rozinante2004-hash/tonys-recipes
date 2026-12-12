@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1796991839524,
- "count": 3298,
+ "count": 3303,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3300,6 +3300,11 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "Tick the recipes to keep": "Cochez les recettes à garder",
+  "✓ Add all {1} as one collection": "✓ Ajouter les {1} en une seule collection",
+  "✓ Add the selected recipe": "✓ Ajouter la recette sélectionnée",
+  "✓ Add the {1} selected as one collection": "✓ Ajouter les {1} sélectionnées en une seule collection",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Lue dans la vidéo elle-même (ce qui est dit et montré). Vérifiez les quantités avant de l’ajouter."
  }
 }

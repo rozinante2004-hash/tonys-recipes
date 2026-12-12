@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1796991839524,
- "count": 3065,
+ "count": 3070,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3067,6 +3067,11 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Tick the recipes to keep": "Marque as receitas que quer manter",
+  "✓ Add all {1} as one collection": "✓ Adicionar as {1} como uma única coleção",
+  "✓ Add the selected recipe": "✓ Adicionar a receita selecionada",
+  "✓ Add the {1} selected as one collection": "✓ Adicionar as {1} selecionadas como uma única coleção",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Lida a partir do próprio vídeo (o que é dito e mostrado). Confira as quantidades antes de adicioná-la."
  }
 }

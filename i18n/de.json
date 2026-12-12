@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1796991839524,
- "count": 3297,
+ "count": 3302,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3299,6 +3299,11 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "Tick the recipes to keep": "Kreuze die Rezepte an, die du behalten willst",
+  "✓ Add all {1} as one collection": "✓ Alle {1} als eine Sammlung hinzufügen",
+  "✓ Add the selected recipe": "✓ Das ausgewählte Rezept hinzufügen",
+  "✓ Add the {1} selected as one collection": "✓ Die {1} ausgewählten als eine Sammlung hinzufügen",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ Aus dem Video selbst gelesen (was gesagt und gezeigt wird). Prüfe die Mengen, bevor du es hinzufügst."
  }
 }

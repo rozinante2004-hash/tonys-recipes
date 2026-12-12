@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1796991839524,
- "count": 3603,
+ "count": 3608,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3605,6 +3605,11 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "Tick the recipes to keep": "残すレシピにチェックを入れてください",
+  "✓ Add all {1} as one collection": "✓ {1}件すべてを1つのコレクションとして追加",
+  "✓ Add the selected recipe": "✓ 選択したレシピを追加",
+  "✓ Add the {1} selected as one collection": "✓ 選択した{1}件を1つのコレクションとして追加",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ 動画そのものから読み取りました（話している内容と映っている内容）。追加する前に分量を確認してください。"
  }
 }

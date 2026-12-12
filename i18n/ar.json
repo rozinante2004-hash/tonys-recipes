@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1796991839524,
- "count": 3300,
+ "count": 3305,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3302,6 +3302,11 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Tick the recipes to keep": "حدّد الوصفات التي تريد الاحتفاظ بها",
+  "✓ Add all {1} as one collection": "✓ أضف كل الـ{1} كمجموعة واحدة",
+  "✓ Add the selected recipe": "✓ أضف الوصفة المحددة",
+  "✓ Add the {1} selected as one collection": "✓ أضف الـ{1} المحددة كمجموعة واحدة",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ قُرئت من الفيديو نفسه (ما يُقال ويُعرض فيه). تحقّق من الكميات قبل إضافتها."
  }
 }
