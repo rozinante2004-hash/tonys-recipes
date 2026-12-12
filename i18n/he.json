@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797031372162,
- "count": 3730,
+ "count": 3731,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3732,6 +3732,7 @@
   "Tick the recipes to keep": "סמנו את המתכונים שתרצו לשמור",
   "✓ Add all {1} as one collection": "✓ הוספת כל {1} כאוסף אחד",
   "✓ Add the selected recipe": "✓ הוספת המתכון שנבחר",
-  "✓ Add the {1} selected as one collection": "✓ הוספת {1} שנבחרו כאוסף אחד"
+  "✓ Add the {1} selected as one collection": "✓ הוספת {1} שנבחרו כאוסף אחד",
+  "▶️ Read from the video itself (what is said and shown). Check the amounts before you add it.": "▶️ נקרא מהסרטון עצמו (ממה שנאמר ומוצג בו). בדקו את הכמויות לפני שאתם מוסיפים אותו."
  }
 }

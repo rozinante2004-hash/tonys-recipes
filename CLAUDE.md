@@ -198,7 +198,8 @@ where.
   20:17, on 7b2c2df. The Hebrew clip text reviewed by Tony (11 Dec: `docs/clips/how-to-clips-hebrew-text.json`),
   and four Hebrew buttons made nouns in the central Hebrew (שמירת מתכון, הדבקת טקסט חופשי, פענוח וייבוא מתכון, …למילוי). v40.68 — the several-recipes
   button ("✓ Add all {1} as one collection" and its three other wordings) translated at last (Tony: "Please fix the
-  bug"); Hebrew by hand, the other ten before the release; on Test. The Hebrew pilot clip 1:
+  bug"); Hebrew by hand, the other ten before the release; on Test. Also the video note ("▶️ Read from the
+  video itself…"), never listed to translate before. The Hebrew pilot clip 1:
   https://claude.ai/artifact/A1UoVSe7vuxwaaPnegqwhZ (Tony's four voice fixes in). The test copy (https://tonys-recipes-test.pages.dev, its own database and rules) follows `test`.
 - **The beta has had testers since Sunday 25 Oct 2026** and is **by invitation only**: the owner invites with
   ⚙️ → 👑 → ✉️ Invite testers (the congratulatory wording of v39.60); a tester's share button asks the owner for an

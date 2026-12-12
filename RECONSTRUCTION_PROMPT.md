@@ -3614,6 +3614,8 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   one phrase through `i18nPhrase`, the number in its {1}; the four are in I18N_EXTRA (the source scrape reads toasts,
   prompts and labels, not `i18nPhrase(...)`). Self Test `import_pick_from_several` also checks the button in a translated
   interface.
+  Also in I18N_EXTRA since v40.68: the note under a recipe read from a video ("▶️ Read from the video itself (what is said
+  and shown). Check the amounts before you add it."), which had never been listed.
 - **One recipe with a sectioned method is read whole (v40.67).** Tony (a long Hebrew article with one minestrone recipe
   whose method has four headed sections — cooking the beans, preparing the vegetables, cooking, serving and storing):
   "Significant parts of the steps were omitted". Above `MULTI_SPLIT_OVER` the reading first asks for an outline and cuts

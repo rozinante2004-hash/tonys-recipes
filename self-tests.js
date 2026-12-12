@@ -1523,6 +1523,9 @@ window.SELF_TESTS = [
           picks[2].checked=false; collectionPickChanged('collPickTest'); seen.push(btn.textContent.trim());
           picks[0].checked=false; collectionPickChanged('collPickTest'); seen.push(btn.textContent.trim());
           if(seen.join('|')!=='ס1 3|ס3 2|ס2|ס0') throw new Error('in Hebrew the button reads: '+seen.join(' | '));
+          // …and the note under a recipe read from a video (it was never in the list to translate)
+          var vnote='\u25b6\ufe0f Read from the video itself (what is said and shown). Check the amounts before you add it.';
+          if((window.I18N_EXTRA||[]).indexOf(vnote)<0) throw new Error('the video note is not among the phrases to translate');
         } finally { _i18nLang=rl.lang; _i18nDict=rl.dict; }
       } finally { window.confirmImportParsed=real.confirm; box.remove(); }
     } },
