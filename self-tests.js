@@ -1484,7 +1484,7 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'import_pick_from_several', group:'Import/Export', name:'Several recipes in one page: all ticked, untick the ones not wanted (v37.25)',
+  { id:'import_pick_from_several', group:'Import/Export', name:'Several recipes in one page: all ticked, untick the ones not wanted (v37.25); the button in the reader\'s language (v40.68)',
     test: async()=>{
       var real={ confirm:window.confirmImportParsed };
       var box=document.createElement('div'); box.id='collPickTest'; document.body.appendChild(box);
@@ -1511,6 +1511,19 @@ window.SELF_TESTS = [
         // None: nothing to add.
         picks[0].checked=false; collectionPickChanged('collPickTest');
         if(!btn.disabled) throw new Error('with none ticked the button still adds');
+        // v40.68 — the button in the reader's language (it was put together around the number, so it stayed English)
+        var rl={ lang:_i18nLang, dict:_i18nDict };
+        try{
+          _i18nLang='he'; _i18nDict={ 'Tick the recipes to keep':'ס0', '✓ Add all {1} as one collection':'ס1 {1}', '✓ Add the selected recipe':'ס2', '✓ Add the {1} selected as one collection':'ס3 {1}' };
+          box.innerHTML='';
+          applyParsedCollection({ name:'Shawarma page', category:'Dinner', source:'https://www.instagram.com/p/X/', parts:[mk('Shawarma'), mk('Pickled onion'), mk('White cabbage')] }, 'collPickTest', 'freehandOverlay');
+          picks=box.querySelectorAll('.coll-pick'); btn=box.querySelector('.coll-add-btn');
+          var seen=[btn.textContent.trim()];
+          picks[1].checked=false; collectionPickChanged('collPickTest'); seen.push(btn.textContent.trim());
+          picks[2].checked=false; collectionPickChanged('collPickTest'); seen.push(btn.textContent.trim());
+          picks[0].checked=false; collectionPickChanged('collPickTest'); seen.push(btn.textContent.trim());
+          if(seen.join('|')!=='ס1 3|ס3 2|ס2|ס0') throw new Error('in Hebrew the button reads: '+seen.join(' | '));
+        } finally { _i18nLang=rl.lang; _i18nDict=rl.dict; }
       } finally { window.confirmImportParsed=real.confirm; box.remove(); }
     } },
 

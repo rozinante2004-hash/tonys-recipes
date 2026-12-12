@@ -3607,6 +3607,13 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   the check after `load`, the sign-in known (≤ 4 s) and 0.5 s. `deviceCheckAct('ext')` sets `_extActedAt`; the window's
   visibilitychange, within 30 minutes of it on a computer, reloads the same way. The Self Tests reload nothing unless
   `_deviceCheckReopenForTest` (`deviceCheckMayReload`). Hebrew "Working offline" and its two lines: "ללא רשת" (Tony).
+- **The several-recipes button is translated (v40.68).** Found on the Hebrew clip's screen (Tony: "Yes. Please fix the
+  bug."): under several recipes found at once, the button ("✓ Add all 3 as one collection", "✓ Add the 2 selected as one
+  collection", "✓ Add the selected recipe", "Tick the recipes to keep") was put together around the number, so no phrase
+  in the translations matched it and it stayed English in every language. `collAddLabel(n, all)` gives each wording as
+  one phrase through `i18nPhrase`, the number in its {1}; the four are in I18N_EXTRA (the source scrape reads toasts,
+  prompts and labels, not `i18nPhrase(...)`). Self Test `import_pick_from_several` also checks the button in a translated
+  interface.
 - **One recipe with a sectioned method is read whole (v40.67).** Tony (a long Hebrew article with one minestrone recipe
   whose method has four headed sections — cooking the beans, preparing the vegetables, cooking, serving and storing):
   "Significant parts of the steps were omitted". Above `MULTI_SPLIT_OVER` the reading first asks for an outline and cuts

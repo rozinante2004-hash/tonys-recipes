@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.67 -->
+<!-- Tony's Recipes Collection v40.68 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.67';
+var APP_VERSION = 'v40.68';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.67</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.68</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.67</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.68</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21141,6 +21141,8 @@ var I18N_EXTRA = [
    'Then, on another day: {1} \u2014 not planned here.',
    '\u201c{1}\u201d was given a new number \u2014 another device had used its number for another recipe. Both are kept.',
    '{1} recipes were given new numbers \u2014 another device had used theirs. All are kept.',
+   // v40.68 — the button under several recipes found at once (collAddLabel)
+   'Tick the recipes to keep', '\u2713 Add all {1} as one collection', '\u2713 Add the selected recipe', '\u2713 Add the {1} selected as one collection',
    'one day', '{1} days', '{1} h', '\u{1F469}\u200D\u{1F373} You', '\u{1F469}\u200D\u{1F373} The second cook', 'One thing at a time',
    '\u{1F4CB} Run sheet', 'Each step in the order to do it \u2014 tick it as you go.', 'Start at', 'Now', 'Nothing to do until {1} ({2})',
    '{1} is ready', '{1} \u2014 the rest on another day', 'Everything is ready',
@@ -31730,7 +31732,7 @@ function applyParsedCollection(parsed, resultDivId, overlayId, originalPhoto) {
     + relay + cut + missed + more + warn
     + '</div>'
     + '<button class="save-translation-btn coll-add-btn" onclick="confirmImportPicked(\'' + resultDivId + '\')">'
-    + '&#10003; Add all ' + parts.length + ' as one collection</button>';
+    + escH(collAddLabel(parts.length, parts.length)) + '</button>';
 }
 window.applyParsedCollection = applyParsedCollection;
 var _collPreview = {};
@@ -31746,11 +31748,18 @@ function collectionPickChanged(resultDivId) {
   var n = collectionPicked(resultDivId).length, all = p.parsed.parts.length;
   btn.disabled = n === 0;
   btn.style.opacity = n ? '' : '0.5';
-  btn.innerHTML = n === 0 ? 'Tick the recipes to keep'
-    : n === all ? '&#10003; Add all ' + all + ' as one collection'
-    : n === 1 ? '&#10003; Add the selected recipe'
-    : '&#10003; Add the ' + n + ' selected as one collection';
+  btn.textContent = collAddLabel(n, all);
 }
+// v40.68 — Tony, from the Hebrew clip's screen: "Add all 3 as one collection" stayed English in every language — it was
+// put together around the number, so no phrase in the translations ever matched it. Now each wording is one phrase, the
+// number in its {1}.
+function collAddLabel(n, all) {
+  return n === 0 ? i18nPhrase('Tick the recipes to keep')
+    : n === all ? i18nPhrase('✓ Add all {1} as one collection').replace('{1}', String(all))
+    : n === 1 ? i18nPhrase('✓ Add the selected recipe')
+    : i18nPhrase('✓ Add the {1} selected as one collection').replace('{1}', String(n));
+}
+window.collAddLabel = collAddLabel;
 window.collectionPickChanged = collectionPickChanged;
 // Only the ticked ones: all → the collection as it was read; several → a
 // collection of those; one → an ordinary recipe of its own.
@@ -39901,6 +39910,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Omnivore in the filter shows all recipes regardless of diet",
   "- Clicking 'All' resets all filters",
   "- ☑ SELECT (at the end of the filter bar): tap recipes to pick several (each shows a tick; the bar at the bottom counts them), then for all of them at once: 🍳 Cooked, 📄 Word, 📤 Share, 🖨️ Print, 📚 New collection (makes a collection of them), 📚 Add to collection, or 🗑️ Delete. ✕ Cancel ends it (v39.43).",
+  "- ✓ ADD ALL AS ONE COLLECTION, IN YOUR LANGUAGE (v40.68): when an import finds several recipes, each is ticked; the button under them says what it will add — all of them as one collection, the ones still ticked as one collection, the one recipe left, or (none ticked) to tick the ones to keep. Until v40.68 that button stayed in English in every language; it now speaks the app's language like the rest of the window",
   "- 📚 COLLECTIONS: one recipe that holds several — a magazine article's ten chestnut dishes, a holiday menu. Its card shows 📚 and how many recipes are in it; 📚 Collections in the filter bar shows only collections. To make one: ☑ Select the recipes → 📚 New collection (it asks for a name; the chosen recipes move into it), or 📚 Add to collection to put them into one you have (its list scrolls; with more than five collections a 🔍 Search collections… box at its top keeps only the ones whose names match what you type, and Enter takes the first — v40.62); importing a page with several recipes offers ✓ Add all N as one collection. In an open collection each recipe has its own 📄 Word, 🖨️ Print, 📤 Share, 🛒 Bring! and ⤴ Make its own (takes that one out as a recipe of its own); ✂️ Split them up turns every one back into its own recipe (v39.43).",
   "- ON A PHONE, SWIPE a recipe card sideways (left or right) to ❤ favourite it; swipe again to take the heart off (v39.43).",
   "- Favourites shows only hearted recipes; Clips shows only video bookmarks",
