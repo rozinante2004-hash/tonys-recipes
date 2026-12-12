@@ -31518,7 +31518,7 @@ async function youtubeRecipeFromVideo(url, res, ask, lead, job) {
     // v40.44 \u2014 how long it has been waiting, counted under the spinner (Tony, 3 Dec 2026: "Seems it is now looping on
     // "\u23f3 Google was busy \u2014 asking again\u2026"" \u2014 one ask took two minutes, with nothing moving to say it was not stuck)
     var vidT0 = Date.now();
-    res.insertAdjacentHTML('beforeend', '<div class="vid-secs" data-no-i18n style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;"></div>');
+    res.insertAdjacentHTML('beforeend', '<div class="vid-secs" data-no-i18n dir="ltr" style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;"></div>');   // v40.68 — dir="ltr": "27 s", not "s 27", in Hebrew or Arabic
     var vidTick = setInterval(function(){
       if (job && job.stopped) { clearInterval(vidTick); return; }   // v40.51 — a stopped read's `finally` never comes
       var el = res.querySelector('.vid-secs'); if (el) el.textContent = Math.round((Date.now() - vidT0) / 1000) + ' s'; }, 1000);

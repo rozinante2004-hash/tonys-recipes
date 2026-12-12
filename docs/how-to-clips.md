@@ -363,4 +363,6 @@ eleven follow the same recipe once Tony approves the pilot.
   only what is needed (הַדביקו), leave common words bare (ההכנה, המרכיבים — marked, it came out "hamorkivim"); silence cut into a take can land in a breath and sound
   like a hiccup — for a comma's pause give the voice an ellipsis there and pick the take that pauses (measure the quiet
   between the words); a full stop in the voice's text (caption unchanged) makes a comma sound like a period. A question that sounds flat: "??" for the voice, several takes, and the one whose pitch rises at the end without a jump inside the phrase (`track.py`: a big drop across a gap between two words sounds like two recordings joined — "??" overdid it).
+- **Clip 2 in Hebrew (12 Dec):** https://claude.ai/artifact/S824vLSYa5vYX7ySoPwVu6 — lines the same as clip 1's reuse
+  its corrected takes; every comma measured (`commas.py`) and given an ellipsis for the voice where it had no pause.
 
