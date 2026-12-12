@@ -214,7 +214,9 @@ where.
   can also use the version history?"); also Tony: "the versions are not displayed in recipes without notes. Please
   look into it on Tuesday as well."; and the photo-search 429 (Tony, 12 Dec: "The photo was not changed. PHOTO_FETCH: the
   image host answered 429 … Since this is a newly uploaded recipe, there is no previous photo. I thought we've already
-  fixed this issue." — only the log's reason was fixed on 1 Dec): one retry, back to the results with the host named,
+  fixed this issue." — only the log's reason was fixed on 1 Dec; then "Succeeded uploading the same photo on a second
+  try", and "If a retry is going to happen, please indicate it in a message with a countdown, if it to happen in more
+  than 1 second."): one retry with a countdown when the wait is over 1 s, back to the results with the host named,
   "no photo yet" wording, the host in the log; then "Updated {1}" in the other ten languages before the release. NEXT after the
   Hebrew clips: the clip library (Tony, 12 Dec: "When we're done with the Hebrew clips, let's start on the clip library
   development. I think it will provide much needed order. Especially in view of the fact that I intend to add more
