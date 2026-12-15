@@ -231,7 +231,7 @@ where.
   clip12he/: shots12he.js, scenes12he.html, build12he.js; Tony's notes: שמעדכן for שמתקן — given as שֶׁמְּעַדְכֵּן —
   "…אייפון, אנדרואיד ומחשב." with וּמחשב, the pauses there shortened, "↻ בדיקה חוזרת" on the screens) — APPROVED with
   clip 3 ("Clips 3 and 12 look good", 15 Dec): both play under Help in a Hebrew app (v40.75, on Test; HOW_TO_HE), and
-  the two spellings are in the word list. Next: Hebrew clip 4 (📱 Share on an Android phone). Tony, 15 Dec, accepted both newcomer proposals
+  the two spellings are in the word list. Hebrew clip 4 (📱 Share on an Android phone), first sketch 15 Dec for Tony's ear: https://claude.ai/artifact/HgXBQr95u3qWMwSyYk4arw (scratchpad clip4he/; new spellings tried there: וּפִתחו, בַּחֲרוּ, וּבַחֲרוּ). Tony's computer held at v40.58: his Surfshark VPN blocks mykitchennotes.community (fixed by letting the site through; nothing in the app). Tony, 15 Dec, accepted both newcomer proposals
   ("I accept your 2 suggestions. We need better granularity to understand the problematic step."): the 5 examples added
   when someone founds their own kitchen (and once for an existing empty kitchen), and the setup steps counted per
   household and shown in 📊 Households — built as v40.73 (15 Dec, on Test): `examplesForEmptyKitchen` (owner only,
