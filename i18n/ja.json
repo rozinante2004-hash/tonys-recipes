@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797039029393,
- "count": 3614,
+ "count": 3617,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3616,6 +3616,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ 写真のサイトが混み合っています — 1 秒後にもう一度試します…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} は現在混み合っています。別の写真を選ぶか、1 分後にこの写真をもう一度お試しください。",
   "That photo’s site": "この写真のサイト",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "写真は変更されませんでした。{1} レシピにはまだ写真がありません。ファイルから写真を設定することもできます：レシピを開き、写真をタップして「アップロード」を選んでください。"
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "写真は変更されませんでした。{1} レシピにはまだ写真がありません。ファイルから写真を設定することもできます：レシピを開き、写真をタップして「アップロード」を選んでください。",
+  "This device cannot reach {1}": "この端末は {1} に接続できません",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "レシピの同期は続いていますが、ここではアプリの更新を受け取れないため、{1} のままです。多くの場合、VPN、広告ブロッカー、またはネットワークフィルターがサイトをブロックしています。その設定で {2} を許可するか、いったんオフにしてからアプリを開き直してください。",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "レシピの同期は続いていますが、この端末はアプリの更新を受け取れません。VPN、広告ブロッカー、またはネットワークフィルターがサイトをブロックしている可能性があります。その設定で {1} を許可してください。"
  }
 }

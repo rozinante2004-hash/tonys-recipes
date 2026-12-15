@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797039029393,
- "count": 3311,
+ "count": 3314,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3313,6 +3313,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ موقع الصورة مشغول — ستتم المحاولة مجددًا بعد ثانية…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} مشغول الآن. اختر صورة أخرى، أو جرّب هذه مرة أخرى بعد دقيقة.",
   "That photo’s site": "موقع هذه الصورة",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "لم تتغيّر الصورة. {1} لا توجد صورة للوصفة بعد. يمكنك أيضًا تعيين صورة من ملف: افتح الوصفة، اضغط على الصورة، واختر رفع."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "لم تتغيّر الصورة. {1} لا توجد صورة للوصفة بعد. يمكنك أيضًا تعيين صورة من ملف: افتح الوصفة، اضغط على الصورة، واختر رفع.",
+  "This device cannot reach {1}": "لا يستطيع هذا الجهاز الوصول إلى {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "ما زالت وصفاتك تتزامن، لكن التطبيق لا يستطيع تلقي تحديثاته هنا، لذلك يبقى على الإصدار {1}. عادةً ما يحجب الموقعَ برنامجُ VPN أو مانع إعلانات أو مرشّح شبكة: اسمح بالوصول إلى {2} في إعداداته، أو أوقفه للحظة ثم أعد فتح التطبيق.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "ما زالت وصفاتك تتزامن، لكن هذا الجهاز لا يستطيع تلقي تحديثات التطبيق. على الأرجح يحجب الموقعَ برنامجُ VPN أو مانع إعلانات أو مرشّح شبكة: اسمح بالوصول إلى {1} في إعداداته."
  }
 }

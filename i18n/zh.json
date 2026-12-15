@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797039029393,
- "count": 3313,
+ "count": 3316,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3315,6 +3315,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ 照片网站很忙 — 1 秒后重试…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} 现在很忙。请选择另一张照片，或一分钟后再试这张。",
   "That photo’s site": "这张照片的网站",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "照片未更改。{1} 该食谱还没有照片。你也可以从文件设置照片：打开食谱，点击图片，选择「上传」。"
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "照片未更改。{1} 该食谱还没有照片。你也可以从文件设置照片：打开食谱，点击图片，选择「上传」。",
+  "This device cannot reach {1}": "这台设备无法访问 {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "你的食谱仍在同步，但应用在这里无法获取更新，因此仍停留在 {1}。通常是 VPN、广告拦截器或网络过滤器屏蔽了该网站：请在其设置中允许 {2}，或暂时关闭它后重新打开应用。",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "你的食谱仍在同步，但这台设备无法获取应用的更新。很可能是 VPN、广告拦截器或网络过滤器屏蔽了该网站：请在其设置中允许 {1}。"
  }
 }

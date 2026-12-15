@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1797039029393,
- "count": 3309,
+ "count": 3312,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3311,6 +3311,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ Le site de la photo est occupé — nouvel essai dans une seconde…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} est occupé pour le moment. Choisissez une autre photo, ou réessayez celle-ci dans une minute.",
   "That photo’s site": "Le site de cette photo",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "La photo n'a pas été modifiée. {1} La recette n'a pas encore de photo. Vous pouvez aussi définir une photo depuis un fichier : ouvrez la recette, touchez l'image, puis choisissez Importer."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "La photo n'a pas été modifiée. {1} La recette n'a pas encore de photo. Vous pouvez aussi définir une photo depuis un fichier : ouvrez la recette, touchez l'image, puis choisissez Importer.",
+  "This device cannot reach {1}": "Cet appareil ne parvient pas à joindre {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "Vos recettes se synchronisent toujours, mais l’application ne peut pas recevoir ses mises à jour ici et reste donc en {1}. En général, un VPN, un bloqueur de publicités ou un filtre réseau bloque le site : autorisez {2} dans ses réglages, ou désactivez-le un instant et rouvrez l’application.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "Vos recettes se synchronisent toujours, mais cet appareil ne peut pas recevoir les mises à jour de l’application. Un VPN, un bloqueur de publicités ou un filtre réseau bloque probablement le site : autorisez {1} dans ses réglages."
  }
 }

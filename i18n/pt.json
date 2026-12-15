@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797039029393,
- "count": 3076,
+ "count": 3079,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3078,6 +3078,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ O site da foto está ocupado — nova tentativa daqui a um segundo…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} está ocupado agora. Escolha outra foto ou tente esta de novo daqui a um minuto.",
   "That photo’s site": "O site dessa foto",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "A foto não foi alterada. {1} A receita ainda não tem foto. Você também pode definir uma foto a partir de um arquivo: abra a receita, toque na imagem e escolha Enviar."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "A foto não foi alterada. {1} A receita ainda não tem foto. Você também pode definir uma foto a partir de um arquivo: abra a receita, toque na imagem e escolha Enviar.",
+  "This device cannot reach {1}": "Este dispositivo não consegue aceder a {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "As suas receitas continuam a sincronizar, mas aqui a app não consegue receber as atualizações, por isso fica na {1}. Normalmente é uma VPN, um bloqueador de anúncios ou um filtro de rede que está a bloquear o site: permita {2} nas definições dele, ou desligue-o por um momento e volte a abrir a app.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "As suas receitas continuam a sincronizar, mas este dispositivo não consegue receber as atualizações da app. Provavelmente uma VPN, um bloqueador de anúncios ou um filtro de rede está a bloquear o site: permita {1} nas definições dele."
  }
 }

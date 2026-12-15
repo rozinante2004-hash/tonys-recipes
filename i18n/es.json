@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1797039029393,
- "count": 3308,
+ "count": 3311,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3310,6 +3310,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ El sitio de la foto está ocupado — se reintentará en un segundo…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} está ocupado ahora mismo. Elige otra foto o vuelve a intentarlo con esta en un minuto.",
   "That photo’s site": "El sitio de esa foto",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "La foto no cambió. {1} La receta todavía no tiene foto. También puedes poner una foto desde un archivo: abre la receta, toca la imagen y elige Subir."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "La foto no cambió. {1} La receta todavía no tiene foto. También puedes poner una foto desde un archivo: abre la receta, toca la imagen y elige Subir.",
+  "This device cannot reach {1}": "Este dispositivo no puede acceder a {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "Tus recetas se siguen sincronizando, pero aquí la app no puede recibir sus actualizaciones, así que se queda en la {1}. Normalmente una VPN, un bloqueador de anuncios o un filtro de red está bloqueando el sitio: permite {2} en su configuración, o desactívalo un momento y vuelve a abrir la app.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "Tus recetas se siguen sincronizando, pero este dispositivo no puede recibir las actualizaciones de la app. Probablemente una VPN, un bloqueador de anuncios o un filtro de red está bloqueando el sitio: permite {1} en su configuración."
  }
 }

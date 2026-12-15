@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797039029393,
- "count": 3089,
+ "count": 3092,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3091,6 +3091,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ A fotó oldala foglalt — újrapróbálás egy másodperc múlva…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} most foglalt. Válassz másik fotót, vagy próbáld újra ezt egy perc múlva.",
   "That photo’s site": "A fotó oldala",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "A fénykép nem változott. {1} A receptnek még nincs fényképe. Fényképet fájlból is beállíthatsz: nyisd meg a receptet, koppints a képre, és válaszd a Feltöltés lehetőséget."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "A fénykép nem változott. {1} A receptnek még nincs fényképe. Fényképet fájlból is beállíthatsz: nyisd meg a receptet, koppints a képre, és válaszd a Feltöltés lehetőséget.",
+  "This device cannot reach {1}": "Ez az eszköz nem éri el: {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "A receptjeid továbbra is szinkronizálódnak, de az app itt nem kap frissítéseket, ezért a {1} verzión marad. Általában egy VPN, egy reklámblokkoló vagy egy hálózati szűrő blokkolja az oldalt: engedélyezd a beállításaiban ezt: {2}, vagy kapcsold ki egy pillanatra, és nyisd meg újra az appot.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "A receptjeid továbbra is szinkronizálódnak, de ez az eszköz nem kapja meg az app frissítéseit. Valószínűleg egy VPN, egy reklámblokkoló vagy egy hálózati szűrő blokkolja az oldalt: engedélyezd a beállításaiban ezt: {1}."
  }
 }

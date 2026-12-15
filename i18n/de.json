@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797039029393,
- "count": 3308,
+ "count": 3311,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3310,6 +3310,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ Die Fotoseite ist ausgelastet — neuer Versuch in einer Sekunde…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} ist gerade ausgelastet. Wähle ein anderes Foto oder versuche dieses in einer Minute noch einmal.",
   "That photo’s site": "Die Seite dieses Fotos",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "Das Foto wurde nicht geändert. {1} Das Rezept hat noch kein Foto. Du kannst ein Foto auch aus einer Datei festlegen: Öffne das Rezept, tippe auf das Bild und wähle Hochladen."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "Das Foto wurde nicht geändert. {1} Das Rezept hat noch kein Foto. Du kannst ein Foto auch aus einer Datei festlegen: Öffne das Rezept, tippe auf das Bild und wähle Hochladen.",
+  "This device cannot reach {1}": "Dieses Gerät erreicht {1} nicht",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "Deine Rezepte werden weiter synchronisiert, aber die App bekommt hier keine Updates und bleibt deshalb auf {1}. Meist blockiert ein VPN, ein Werbeblocker oder ein Netzwerkfilter die Seite: Gib {2} in seinen Einstellungen frei, oder schalte ihn kurz aus und öffne die App neu.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "Deine Rezepte werden weiter synchronisiert, aber dieses Gerät bekommt keine Updates der App. Wahrscheinlich blockiert ein VPN, ein Werbeblocker oder ein Netzwerkfilter die Seite: Gib {1} in seinen Einstellungen frei."
  }
 }
