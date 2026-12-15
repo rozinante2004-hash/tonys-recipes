@@ -219,8 +219,16 @@ where.
   where he expected versions. "Updated {1}" and v40.72's phrases are in all eleven languages (by hand). Hebrew clip 3's three notes
   (Tony, 12 Dec: אימות said "I-mot", should be "I-mut"; ובתפריט said "Ve-betafrit", should be "U-betafrit"; line 5 now
   "מאותו רגע, בכל פוסט עם מתכון…" — "Otherwise we get too many ואז in a row"): lines 1, 3 and 5 re-recorded from the word
-  list (אימוּת, וּבתפריט; line 5's pauses 0.33/0.39/0.45 s), republished 15 Dec at the same link — waiting for Tony's
-  ear. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
+  list (אימוּת, וּבתפריט; line 5's pauses 0.33/0.39/0.45 s), republished 15 Dec at the same link — APPROVED by Tony
+  ("Clip 3 is approved", 15 Dec; its video into Help under HOW_TO_HE is next, as for clips 1–2). Hebrew clip 12 (✅ אימות
+  קיצורי דרך ותוספים), first sketch 15 Dec for Tony's ear: https://claude.ai/artifact/Ugphx1zxP1u7hJPHmgDkCG (scratchpad
+  clip12he/: shots12he.js, scenes12he.html, build12he.js; two new voice spellings tried there, not yet in the word list:
+  פִּתחו, שמְתַקֵּן; line 5's device list given full stops for the voice). Tony, 15 Dec, accepted both newcomer proposals
+  ("I accept your 2 suggestions. We need better granularity to understand the problematic step."): the 5 examples added
+  when someone founds their own kitchen (and once for an existing empty kitchen), and the setup steps counted per
+  household and shown in 📊 Households — to build. His 3 recipes (מלפוף קטוגני, ביף ג׳רקי, ואסיו) as the defaults
+  instead of the 5 examples: their photos came from the app's own 🔍 photo search (Pexels, Unsplash, Pixabay, Wikimedia
+  Commons) — fine with the credit kept where the licence asks; asked him for a backup file to take the 3 from. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
   being referenced by other clips"). NEXT after the
   Hebrew clips: the clip library (Tony, 12 Dec: "When we're done with the Hebrew clips, let's start on the clip library
   development. I think it will provide much needed order. Especially in view of the fact that I intend to add more
