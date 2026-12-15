@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797039029393,
+ "updatedAt": 1797367755126,
  "count": 3737,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -1209,7 +1209,7 @@
   "Open the recipe. The red banner at the top has \"↻ Take the other device’s version\", which fetches that one recipe on its own — your copy is kept in its 🕘 Version history so you can compare and restore it.": "פתחו את המתכון. בבאנר האדום למעלה יש כפתור \"↻ קחו את הגרסה של המכשיר השני\", שמביא את המתכון הזה בלבד — העותק שלכם נשמר ב🕘 היסטוריית הגרסאות שלכם כדי שתוכלו להשוות ולשחזר אותו.",
   "Open this app in Chrome, then choose ⋮ → Install app (or Add to Home screen). The app then appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "פתחו את האפליקציה הזו ב-Chrome, ואז בחרו ⋮ ← התקנת אפליקציה (או הוספה למסך הבית). האפליקציה תופיע אז בתפריט השיתוף של הטלפון. לאחר מכן, בכל פוסט מתכון או אתר, הקישו שיתוף ובחרו באפליקציה הזו, והמתכון יגיע לכאן — בלי להעתיק ולהדביק.",
   "Open your authenticator app (or the iPhone’s Passwords) and type the 6-digit code for My Kitchen Notes.": "פתחו את אפליקציית האימות שלכם (או את הסיסמאות באייפון) והקלידו את קוד ה-6 ספרות עבור My Kitchen Notes.",
-  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "פתחו את {1} והסירו את העותק עם המספר הישן יותר — דף אינטרנט לא יכול לעשות זאת בשבילכם. אחר כך ↻ לבדוק שוב.",
+  "Open {1} and remove the one with the older number — a page cannot do that for you. Then ↻ Check again.": "פתחו את {1} והסירו את העותק עם המספר הישן יותר — דף אינטרנט לא יכול לעשות זאת בשבילכם. אחר כך ↻ בדיקה חוזרת.",
   "Open ↗": "פתחו ↗",
   "Opened in Safari": "נפתחה בספארי",
   "Opened in the browser": "נפתחה בדפדפן",
@@ -2802,7 +2802,7 @@
   "↩️ {1} put back. Press Save to keep them.": "↩️ {1} הוחזרו. הקישו על שמירה כדי לשמור אותם.",
   "↺ Reset": "↺ איפוס",
   "↻ Again": "↻ שוב",
-  "↻ Check again": "↻ לבדוק שוב",
+  "↻ Check again": "↻ בדיקה חוזרת",
   "↻ Picking up where you left off — the app was reloaded before this import finished.": "↻ ממשיכים מהמקום שבו עצרתם — האפליקציה נטענה מחדש לפני שהייבוא הזה הסתיים.",
   "↻ Put the newest version there": "↻ שימו שם את הגרסה החדשה ביותר",
   "↻ Read everything again": "↻ קריאת הכול מחדש",
