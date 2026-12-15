@@ -15,7 +15,7 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
-- On Test, unreleased (CI green on eb50a56, 15 Dec 2026): v40.70 (🕓 "Updated <date>" under a recipe's name), v40.71
+- On Test, unreleased (CI green on 18dd71d, v40.76, 15 Dec 2026): v40.70 (🕓 "Updated <date>" under a recipe's name), v40.71
   (older recipes dated from their versions, else the cloud's first save), v40.72 (a busy photo site asked again with a
   countdown; the new phrases in all eleven languages), v40.73 (newcomers: the examples in an owner's new or empty
   kitchen, once; every setup step counted; 📊 Households' 🧭 Setup column), v40.74 (the examples are Tony's three —
