@@ -207,11 +207,9 @@ where.
   (approved) play under Help in a Hebrew app (`HOW_TO_HE`). v40.68–v40.69 released 12 Dec, 03:29, on d1dbefd.
   Hebrew clip 3 (sketch, for Tony's ear): https://claude.ai/artifact/RkFsBWxKUjyxK2T5jRjhG5. v40.70 — "🕓 Updated <date>" under each
   recipe's name (editedAt: what the recipe says changed; a ❤️ or cooking it does not count); on Test. Tony continues
-  the Hebrew clips (from clip 3, his review) on Tuesday. Pending, Tuesday 15 Dec after 11:00 (Tony: "please time it for
-  Tuesday after 11:00, once my credits reset"): recipes with no saved date (imported before the app kept one; the
-  loader makes it 0) show no "Updated" line — give them the newest date in their version history, else the cloud's
-  first-saved date (Firestore's createTime, read once; Tony: "Option 1 is acceptable. Perhaps, for older recipes, we
-  can also use the version history?"); also Tony: "the versions are not displayed in recipes without notes. Please
+  the Hebrew clips (from clip 3, his review) on Tuesday. Recipes with no saved date (imported before the app kept one) now
+  show the newest date in their version history, else the cloud's first-saved date (Firestore's createTime, read once,
+  kept on the device; v40.71, 15 Dec, on Test). Pending, Tuesday 15 Dec: also Tony: "the versions are not displayed in recipes without notes. Please
   look into it on Tuesday as well."; and the photo-search 429 (Tony, 12 Dec: "The photo was not changed. PHOTO_FETCH: the
   image host answered 429 … Since this is a newly uploaded recipe, there is no previous photo. I thought we've already
   fixed this issue." — only the log's reason was fixed on 1 Dec; then "Succeeded uploading the same photo on a second

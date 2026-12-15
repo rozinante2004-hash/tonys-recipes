@@ -3619,8 +3619,14 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   an update date as well — And, of course, the initial creation of the recipe": `applyParsedOntoRecipe` (importing a
   link again → Update the existing one) sets `editedAt` itself, word for word the same or not; a recipe first seen by
   this device and saved in the last 10 minutes (`EDIT_NEW_MS`) was just made — it carries its creation as `editedAt`
-  and `createdAt`, to every device; an older one arriving from the cloud gets nothing written. Self Test
-  `view_shows_last_edit`.
+  and `createdAt`, to every device; an older one arriving from the cloud gets nothing written. Tony: "I cannot see the last updated date in test on
+  already existing recipes" (v40.71) — recipes imported before the app kept a date have `updatedAt` 0 (`normalizeRecipe`). Then
+  "Perhaps, for older recipes, we can also use the version history?": `recipeOlderDate` = the newest `history[].at`
+  (`recipeHistoryAt`), else the day the cloud first stored the recipe — Firestore's `createTime`, read by
+  `cloudBornFetch` with one REST `documents:batchGet` (the sign-in's ID token as Bearer, field mask `id`, 100 names a
+  request; households layout only) for the recipes with no date at all, the first time one of them is opened
+  (`cloudBornSoon`, once a session; the recipe is drawn again), kept in `tonys_cloud_born` (uid → ms) and never written
+  into a recipe. Self Test `view_shows_last_edit`.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
   (`importFromUrl`, `recipeVideo` so far; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);

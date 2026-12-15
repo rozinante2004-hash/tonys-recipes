@@ -1516,6 +1516,26 @@ window.SELF_TESTS = [
         stampEdits(); if(old.editedAt || old.createdAt) throw new Error('an old recipe arriving from the cloud was stamped');
         if(recipeEditedAt(old)!==t0) throw new Error('an old recipe arriving does not show its last save');
         recipes.splice(recipes.indexOf(nw),1); recipes.splice(recipes.indexOf(old),1);
+        // Tony: "I cannot see the last updated date … on already existing recipes" — a recipe from before the app kept a date
+        var tH=Date.UTC(2026,4,6,9), hist=normalizeRecipe({ id:978780, uid:'edt-hist', name:'Old pie', ingredients:[{a:'1',n:'apple'}], steps:['Bake.'],
+          history:[{ at:tH-864e5, name:'Old pie' }, { at:tH, name:'Old pie' }] });
+        if(hist.updatedAt) throw new Error('the fixture should have no saved date');
+        if(recipeEditedAt(hist)!==tH) throw new Error('an undated recipe does not take the newest date in its version history');
+        // …none in its history either: the date the cloud first stored it, asked once, for those recipes only
+        var bare=normalizeRecipe({ id:978781, uid:'edt-bare', name:'Old jam', ingredients:[{a:'1',n:'plum'}], steps:['Boil.'] });
+        recipes.push(hist, bare); var asked=[], realLayout=_cloudLayout; _cloudBorn={};
+        try{
+          _cloudLayout='households';
+          var n=await cloudBornFetch({ user:{ getIdToken:async function(){ return 'tok'; } }, hid:'hhT', fetch:async function(u, o){
+            var b=JSON.parse(o.body); asked=asked.concat(b.documents);
+            if(!/documents:batchGet$/.test(u) || o.headers.Authorization!=='Bearer tok' || b.mask.fieldPaths[0]!=='id') throw new Error('not the batched, masked request with the sign-in: '+u);
+            return { ok:true, json:async function(){ return b.documents.map(function(d){ return { found:{ name:d, createTime:'2026-03-04T05:06:07.123Z' } }; }); } };
+          } });
+          if(asked.length!==1 || !/households\/hhT\/recipes\/recipe_978781$/.test(asked[0])) throw new Error('the cloud was asked about '+JSON.stringify(asked)+' (only the undated one without history)');
+          if(n!==1 || recipeEditedAt(bare)!==Date.parse('2026-03-04T05:06:07.123Z')) throw new Error('the cloud\'s first-saved date is not the date shown');
+          asked=[]; await cloudBornFetch({ user:{ getIdToken:async function(){ return 'tok'; } }, hid:'hhT', fetch:async function(){ asked.push(1); return { ok:true, json:async function(){ return []; } }; } });
+          if(asked.length) throw new Error('the cloud was asked again for a date already known');
+        } finally { _cloudLayout=realLayout; _cloudBorn=null; try{ localStorage.removeItem('tonys_cloud_born'); }catch(e){} recipes.splice(recipes.indexOf(hist),1); recipes.splice(recipes.indexOf(bare),1); }
         // at the top of the recipe, under its name, in the reader's language
         var t4=t5;
         openView(978777); await new Promise(function(res){ setTimeout(res,60); });

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.70 -->
+<!-- Tony's Recipes Collection v40.71 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12514,7 +12514,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.70';
+var APP_VERSION = 'v40.71';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16456,7 +16456,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.70</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.71</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16544,7 +16544,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.70</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.71</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -33081,7 +33081,7 @@ function stampEdits() {
     // it carries its creation as its date, to every device. An older one arriving from the cloud writes nothing.
     else if (!was && !firstLook && !r.editedAt && r.updatedAt && now - r.updatedAt < EDIT_NEW_MS) { r.editedAt = r.updatedAt; if (!r.createdAt) r.createdAt = r.updatedAt; }
     // first seen here: the date it stands for is its last save then — a ❤️ afterwards does not move it
-    out[r.uid] = { k: k, e: r.editedAt || (was && was.e) || r.updatedAt || r.createdAt || 0 };
+    out[r.uid] = { k: k, e: r.editedAt || (was && was.e) || r.updatedAt || r.createdAt || recipeOlderDate(r) || 0 };
   });
   _editKeys = out;
   try { localStorage.setItem(EDIT_KEYS_KEY, JSON.stringify(out)); } catch (e) { dlog('[edited] could not keep the fingerprints', e && e.message); }
@@ -33089,14 +33089,66 @@ function stampEdits() {
 function recipeEditedAt(r) {
   if (!r) return 0;
   var w = r.uid ? editKeys()[r.uid] : null;
-  return r.editedAt || (w && w.e) || r.updatedAt || r.createdAt || 0;
+  return r.editedAt || (w && w.e) || r.updatedAt || r.createdAt || recipeOlderDate(r) || 0;
+}
+// v40.70 — Tony, 12 Dec: "Is the change retroactive? I cannot see the last updated date in test on already existing
+// recipes." — a recipe imported before the app kept a date has none (normalizeRecipe makes updatedAt 0). Then: "Option
+// 1 is acceptable. Perhaps, for older recipes, we can also use the version history?" So, in this order: the newest date
+// in its version history (each is when an edit replaced that version), else the date the cloud first stored it
+// (Firestore's createTime — read once, for those recipes only, in one request the first time one of them is opened;
+// kept on this device in tonys_cloud_born, never written into the recipes).
+var CLOUD_BORN_KEY = 'tonys_cloud_born', _cloudBorn = null, _cloudBornAsked = false;
+function cloudBorn() {
+  if (!_cloudBorn) {
+    try { _cloudBorn = JSON.parse(localStorage.getItem(CLOUD_BORN_KEY) || 'null'); } catch (e) { _cloudBorn = null; }
+    if (!_cloudBorn || typeof _cloudBorn !== 'object') _cloudBorn = {};
+  }
+  return _cloudBorn;
+}
+function recipeHistoryAt(r) {
+  return (Array.isArray(r && r.history) ? r.history : []).reduce(function (m, v) { var a = +(v && v.at) || 0; return a > m ? a : m; }, 0);
+}
+function recipeOlderDate(r) { return recipeHistoryAt(r) || (r && r.uid && +cloudBorn()[r.uid]) || 0; }
+async function cloudBornFetch(opts) {
+  opts = opts || {};
+  var user = opts.user || (typeof fbSignedInUser === 'function' ? fbSignedInUser() : null);
+  var hid = opts.hid || _cloudHid, pid = window.APP_CONFIG && APP_CONFIG.firebase && APP_CONFIG.firebase.projectId;
+  if (!user || !user.getIdToken || !hid || !pid || _cloudLayout !== 'households') return 0;
+  var want = (Array.isArray(recipes) ? recipes : []).filter(function (r) {
+    return r && r.uid && r.id != null && !(r.editedAt || r.updatedAt || r.createdAt || recipeOlderDate(r));
+  });
+  if (!want.length) return 0;
+  var base = 'projects/' + pid + '/databases/(default)/documents/households/' + hid + '/recipes/', byDoc = {}, got = 0, tok = await user.getIdToken();
+  want.forEach(function (r) { byDoc[base + recipeDocId(r.id)] = r; });
+  var names = Object.keys(byDoc), f = opts.fetch || window.fetch.bind(window);
+  for (var i = 0; i < names.length; i += 100) {
+    var res = await f('https://firestore.googleapis.com/v1/' + 'projects/' + pid + '/databases/(default)/documents:batchGet', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify({ documents: names.slice(i, i + 100), mask: { fieldPaths: ['id'] } }) });
+    if (!res || !res.ok) throw new Error('the cloud answered ' + (res ? res.status : 'nothing'));
+    (await res.json() || []).forEach(function (x) {
+      var d = x && x.found, r = d && byDoc[d.name], at = d && Date.parse(d.createTime);
+      if (r && at > 0) { cloudBorn()[r.uid] = at; var w = editKeys()[r.uid]; if (w && !w.e) w.e = at; got++; }
+    });
+  }
+  try { localStorage.setItem(CLOUD_BORN_KEY, JSON.stringify(cloudBorn())); localStorage.setItem(EDIT_KEYS_KEY, JSON.stringify(editKeys())); }
+  catch (e) { dlog('[edited] could not keep the cloud dates', e && e.message); }
+  if (!window._selfTestRunning) syncLog('load', 'Asked the cloud when ' + want.length + ' undated recipe(s) were first saved', { found: got });
+  return got;
+}
+// the first time a recipe with no date is opened: one request for all of them, then the recipe is drawn again
+function cloudBornSoon(r) {
+  if (_cloudBornAsked || !r || recipeEditedAt(r)) return;
+  _cloudBornAsked = true;
+  cloudBornFetch().then(function (n) { if (n && typeof viewId !== 'undefined' && viewId === r.id && typeof drawView === 'function') drawView(); })
+    .catch(function (e) { _cloudBornAsked = false; dlog('[edited] the cloud dates were not read', e && e.message); });
 }
 function recipeEditedLine(r) {
-  var at = recipeEditedAt(r); if (!at) return '';
+  var at = recipeEditedAt(r); if (!at) { cloudBornSoon(r); return ''; }
   var day; try { day = new Date(at).toLocaleDateString(typeof i18nLang === 'function' ? i18nLang() : undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { day = new Date(at).toDateString(); }
   return '\u{1F553} ' + i18nPhrase('Updated {1}').replace('{1}', day);
 }
-window.EDIT_NEW_MS = EDIT_NEW_MS; window.stampEdits = stampEdits; window.recipeEditedAt = recipeEditedAt; window.recipeEditedLine = recipeEditedLine;
+window.EDIT_NEW_MS = EDIT_NEW_MS; window.cloudBornFetch = cloudBornFetch; window.recipeHistoryAt = recipeHistoryAt; window.stampEdits = stampEdits; window.recipeEditedAt = recipeEditedAt; window.recipeEditedLine = recipeEditedLine;
 function saveData() {
   try { stampEdits(); } catch (e) { dlog('[edited] stamp failed', e && e.message); }   // v40.70
   saveLocal();
@@ -40023,7 +40075,7 @@ var HELP_SYSTEM_PROMPT = [
   "- The buttons under a recipe: 🎤 Voice (where the browser can listen), ✏️ Edit, 🍳 Cooked!, 🌐 Translate, 📄 Word, 🖨️ Print, 📤 Share, ⧉ Duplicate (an editable copy, named '… (copy)', opened for editing — e.g. to make a variation), 🗑️ Delete (asks first, and can be undone straight afterwards), 🛒 Send to Bring!. ✨ Calculate (nutrition per serving) is in the recipe above them; the ✏️ beside its source link changes the link (v39.43)",
   "- Scaling also changes the amounts written in the method (\"add 2 eggs\" becomes \"add 4 eggs\" at ×2) — shown in bold; the recipe itself is not changed",
   "- On a computer, drag the recipe window's bottom-right corner to make it bigger; click the corner once for full size, again for the usual size",
-  "- 🕓 LAST EDITED (v40.70): under a recipe's name and details, '🕓 Updated <date>' — when what the recipe says last changed (its name, ingredients, method, notes, servings, time, category, source, or getting or losing its photo), on whichever device it was edited; also when it is created, and when it is updated from its source (importing its link again → Update the existing one), even if nothing in it changed. A ❤️, cooking it, its ticks, scaling it or a sync do not count. A recipe not edited since v40.70 shows the date it was last saved. The date is written in the app's language",
+  "- 🕓 LAST EDITED (v40.70): under a recipe's name and details, '🕓 Updated <date>' — when what the recipe says last changed (its name, ingredients, method, notes, servings, time, category, source, or getting or losing its photo), on whichever device it was edited; also when it is created, and when it is updated from its source (importing its link again → Update the existing one), even if nothing in it changed. A ❤️, cooking it, its ticks, scaling it or a sync do not count. A recipe not edited since v40.70 shows the date it was last saved. A recipe from before the app kept dates shows the newest date in its version history, else the day the cloud first stored it (v40.71; asked once, the first time such a recipe is opened, for those recipes only, and kept on the device). The date is written in the app's language",
   "- ☐ TICK AS YOU COOK: a tick box beside every ingredient and every step — tick an ingredient once it is in the bowl, a step once it is done; the line is struck through. Clear ticks unticks them all. The ticks are for this cooking only: closing the recipe clears them. Tap a line itself (not its box) to mark where you are — it is highlighted, and 🎤 Voice moves that mark; double-tap to clear it (v39.43).",
   "- ⏱ STEP TIMERS: a time written in a step ('bake for 20 minutes', 'לבשל 20 דקות', 'כחצי שעה', 'an hour and a half') shows a ⏱ button with that time beside it — tap it to start the countdown, tap again to cancel; at the end it says ⏰ Time! and the phone vibrates where it can (v39.43). The app reads the time from the step's own words each time the recipe opens — figures or words, in Hebrew, English and the app's other languages (v40.14) — so every recipe has them, old or new, and there is nothing to add or switch on; a range ('25–30 minutes') gives the shorter time, to look then; hours and minutes together ('1 hour 30 minutes', 'שעה ו-20 דקות') are one timer; up to three timers in a step. A step with no time written in it has none (the app does not guess one).",
   "- 🎤 VOICE, for messy hands: in an open recipe tap 🎤 Voice, then say 'next', 'back', 'repeat' (it reads the line aloud) or 'clear' — in Hebrew too (הבא, אחורה, שוב, נקה); 'ingredients' goes to the first ingredient. It only moves your place in the recipe and reads it — it never changes anything. Shown only where the browser can listen (Chrome, Edge — not on an iPhone or iPad); it stops by itself after 10 minutes, or tap 🎤 again (v39.43).",
