@@ -3677,7 +3677,7 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   with notes and one without through the editor and looks.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
-  (`importFromUrl`, `recipeVideo` so far; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);
+  (`importFromUrl`, `recipeVideo`; v40.75, 15 Dec: `shareIphone`, `verifyShortcuts` — clips 3 and 12, "Clips 3 and 12 look good"; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);
   those get `langs: ['en','he']`, so `appClip` gives a Hebrew app the Hebrew file — under the Help answer, beside a step's
   🔍 Details, in the end-of-answer button — and every other language the English. A Hebrew clip joins the list once Tony
   approves its sketch. Self Test `help_way_clips` checks each way's file per language and that both files exist.

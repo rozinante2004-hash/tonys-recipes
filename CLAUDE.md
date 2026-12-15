@@ -20,7 +20,7 @@ where.
   countdown; the new phrases in all eleven languages), v40.73 (newcomers: the examples in an owner's new or empty
   kitchen, once; every setup step counted; 📊 Households' 🧭 Setup column), v40.74 (the examples are Tony's three —
   מלפוף קטוגני, ביף ג'רקי, ואסיו, from his backup: Hebrew in a Hebrew app, English otherwise; photos in media/, fetched
-  when added; credits kept). Released only on Tony's typed yes.
+  when added; credits kept), v40.75 (the Hebrew clips 3 and 12 play under Help in a Hebrew app). Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
   **v40.69 + Worker v116** (released 12 Dec 2026, 03:29 Israel time, on d1dbefd — v40.68: the several-recipes button
@@ -228,8 +228,10 @@ where.
   list (אימוּת, וּבתפריט; line 5's pauses 0.33/0.39/0.45 s), republished 15 Dec at the same link — APPROVED by Tony
   ("Clip 3 is approved", 15 Dec; its video into Help under HOW_TO_HE is next, as for clips 1–2). Hebrew clip 12 (✅ אימות
   קיצורי דרך ותוספים), first sketch 15 Dec for Tony's ear: https://claude.ai/artifact/Ugphx1zxP1u7hJPHmgDkCG (scratchpad
-  clip12he/: shots12he.js, scenes12he.html, build12he.js; two new voice spellings tried there, not yet in the word list:
-  פִּתחו, שמְתַקֵּן; line 5's device list given full stops for the voice). Tony, 15 Dec, accepted both newcomer proposals
+  clip12he/: shots12he.js, scenes12he.html, build12he.js; Tony's notes: שמעדכן for שמתקן — given as שֶׁמְּעַדְכֵּן —
+  "…אייפון, אנדרואיד ומחשב." with וּמחשב, the pauses there shortened, "↻ בדיקה חוזרת" on the screens) — APPROVED with
+  clip 3 ("Clips 3 and 12 look good", 15 Dec): both play under Help in a Hebrew app (v40.75, on Test; HOW_TO_HE), and
+  the two spellings are in the word list. Next: Hebrew clip 4 (📱 Share on an Android phone). Tony, 15 Dec, accepted both newcomer proposals
   ("I accept your 2 suggestions. We need better granularity to understand the problematic step."): the 5 examples added
   when someone founds their own kitchen (and once for an existing empty kitchen), and the setup steps counted per
   household and shown in 📊 Households — built as v40.73 (15 Dec, on Test): `examplesForEmptyKitchen` (owner only,
