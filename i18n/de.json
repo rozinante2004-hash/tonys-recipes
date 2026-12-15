@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797039029393,
- "count": 3302,
+ "count": 3308,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3304,6 +3304,12 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "Updated {1}": "Aktualisiert am {1}",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ Die Fotoseite ist ausgelastet — neuer Versuch in {1} Sekunden…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ Die Fotoseite ist ausgelastet — neuer Versuch in einer Sekunde…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} ist gerade ausgelastet. Wähle ein anderes Foto oder versuche dieses in einer Minute noch einmal.",
+  "That photo’s site": "Die Seite dieses Fotos",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "Das Foto wurde nicht geändert. {1} Das Rezept hat noch kein Foto. Du kannst ein Foto auch aus einer Datei festlegen: Öffne das Rezept, tippe auf das Bild und wähle Hochladen."
  }
 }

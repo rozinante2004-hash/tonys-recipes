@@ -209,16 +209,18 @@ where.
   recipe's name (editedAt: what the recipe says changed; a ❤️ or cooking it does not count); on Test. Tony continues
   the Hebrew clips (from clip 3, his review) on Tuesday. Recipes with no saved date (imported before the app kept one) now
   show the newest date in their version history, else the cloud's first-saved date (Firestore's createTime, read once,
-  kept on the device; v40.71, 15 Dec, on Test). Pending, Tuesday 15 Dec: also Tony: "the versions are not displayed in recipes without notes. Please
-  look into it on Tuesday as well."; and the photo-search 429 (Tony, 12 Dec: "The photo was not changed. PHOTO_FETCH: the
-  image host answered 429 … Since this is a newly uploaded recipe, there is no previous photo. I thought we've already
-  fixed this issue." — only the log's reason was fixed on 1 Dec; then "Succeeded uploading the same photo on a second
-  try", and "If a retry is going to happen, please indicate it in a message with a countdown, if it to happen in more
-  than 1 second."): one retry with a countdown when the wait is over 1 s, back to the results with the host named,
-  "no photo yet" wording, the host in the log; Hebrew clip 3's three notes (Tony, 12 Dec: אימות said "I-mot", should be
-  "I-mut"; ובתפריט said "Ve-betafrit", should be "U-betafrit"; line 5 now "מאותו רגע, בכל פוסט עם מתכון…" — "Otherwise we
-  get too many ואז in a row" — already in the reviewed text and the word list); then "Updated {1}" in the other ten
-  languages before the release. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
+  kept on the device; v40.71, 15 Dec, on Test). v40.72 (15 Dec, on Test) — a picked photo whose site answers 429
+  (Tony, 12 Dec: "… there is no previous photo"; "Succeeded uploading the same photo on a second try"; "please indicate
+  it in a message with a countdown"): asked once more after a counted-down wait (`PHOTO_RETRY_WAIT_MS`, 4 s), busy
+  again → back to the same results with a note naming the site; other failures say "no photo yet" when there was none;
+  only the host in the log. Tony's "the versions are not displayed in recipes without notes": nothing in the code ties
+  them to notes (the view draws 🕘 Version history for any recipe with an earlier version; checked editing one with and
+  one without) — a recipe imported and never changed has none; a Self Test now guards it; asked Tony for a recipe
+  where he expected versions. "Updated {1}" and v40.72's phrases are in all eleven languages (by hand). Hebrew clip 3's three notes
+  (Tony, 12 Dec: אימות said "I-mot", should be "I-mut"; ובתפריט said "Ve-betafrit", should be "U-betafrit"; line 5 now
+  "מאותו רגע, בכל פוסט עם מתכון…" — "Otherwise we get too many ואז in a row"): lines 1, 3 and 5 re-recorded from the word
+  list (אימוּת, וּבתפריט; line 5's pauses 0.33/0.39/0.45 s), republished 15 Dec at the same link — waiting for Tony's
+  ear. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
   being referenced by other clips"). NEXT after the
   Hebrew clips: the clip library (Tony, 12 Dec: "When we're done with the Hebrew clips, let's start on the clip library
   development. I think it will provide much needed order. Especially in view of the fact that I intend to add more

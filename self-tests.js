@@ -1484,6 +1484,33 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'view_versions_without_notes', group:'Features', name:'🕘 Version history shows after an edit, with or without notes (v40.72)',
+    // Tony, 13 Dec 2026: "I've noticed that the versions are not displayed in recipes without notes." The view draws them
+    // for any recipe with an earlier version; this edits one with notes and one without, through the editor, and looks.
+    test: async()=>{
+      var before=recipes.slice(), kv=viewId, kAsk=window.askConfirm, kToast=window.toast, shown={};
+      try{
+        window.askConfirm=async function(){ return true; }; window.toast=function(){};
+        for(const notes of ['', 'Kids loved it']){
+          var id=978790+(notes?1:0);
+          recipes.push(normalizeRecipe({ id:id, uid:'vh-'+id, name:'Versions '+(notes?'with':'without'), category:'Dinner',
+            ingredients:[{a:'1',n:'egg'}], steps:['Boil.'], notes:notes, updatedAt:Date.now()-1e6 }));
+          openAddModal(id);
+          document.getElementById('f-name').value='Versions edited '+(notes?'with':'without');
+          await saveRecipe();
+          closeM('editOverlay');
+          var r=recipes.find(function(x){ return x.id===id; });
+          if(!r.history || r.history.length!==1) throw new Error('the edit kept '+((r.history||[]).length)+' earlier version(s) '+(notes?'with':'without')+' notes');
+          viewId=id; drawView();
+          shown[notes?'with':'without']=/Version history/.test(document.getElementById('viewModal').innerHTML);
+        }
+        if(!shown.without) throw new Error('a recipe without notes does not show its earlier version');
+        if(!shown.with) throw new Error('a recipe with notes does not show its earlier version');
+      } finally {
+        window.askConfirm=kAsk; window.toast=kToast; recipes.length=0; before.forEach(function(r){ recipes.push(r); });
+        viewId=kv; closeM('editOverlay'); closeM('viewOverlay');
+      }
+    } },
   { id:'view_shows_last_edit', group:'Features', name:'The recipe says when it was last edited — a ❤️ or cooking it does not count (v40.70)',
     // Tony, 12 Dec 2026: "in each recipe, somewhere at the top, please indicate the last update date"
     test: async()=>{
@@ -17961,6 +17988,77 @@ window.SELF_TESTS = [
         if(/href=/.test(h)) throw new Error('a source called "'+src+'" was made into a link: '+h);
         if(h.indexOf(src)===-1) throw new Error('the source "'+src+'" went missing from the credit');
       });
+    } },
+  { id:'photo_pick_busy_retry', group:'Features', name:'A picked photo whose site is busy (429) is asked again once, with a countdown; busy again → back to the results (v40.72)',
+    // Tony, 12 Dec 2026: "PHOTO_FETCH: the image host answered 429 … The recipe still has its previous photo" on a new recipe —
+    // "there is no previous photo"; "Succeeded uploading the same photo on a second try"; "If a retry is going to happen,
+    // please indicate it in a message with a countdown, if it to happen in more than 1 second."
+    test: async()=>{
+      var k={ recipes:recipes, sel:_photoSearchSelected, res:_photoSearchResults, target:heroPhotoTargetId, fetch:window.fetch,
+        up:window.compressPhotoToDataUrl, save:window.saveData, grid:window.renderGrid, toast:window.toast, err:window.showServiceError,
+        log:window.syncLog, wait:PHOTO_RETRY_WAIT_MS };
+      var toasts=[], logs=[], errs=[], calls=0, answers=[];
+      function img(){ return { ok:true, status:200, headers:{ get:function(h){ return /content-type/i.test(h) ? 'image/jpeg' : null; } },
+        blob:function(){ return Promise.resolve(new Blob(['x'],{type:'image/jpeg'})); } }; }
+      function refuse(status, error){ var b={ error:error }; return { ok:false, status:status, headers:{ get:function(){ return 'application/json'; } },
+        clone:function(){ return { json:function(){ return Promise.resolve(b); } }; }, json:function(){ return Promise.resolve(b); } }; }
+      async function pick(photo){
+        recipes=[normalizeRecipe({ id:9311, name:'Busy target', ingredients:[], steps:['x'], photo:photo||'' })]; heroPhotoTargetId=9311;
+        _photoSearchResults=[{ url:'https://cdn.photos.example/big/123.jpg?token=secret', sourceLabel:'Pixabay' }, { url:'https://x/other.jpg' }];
+        _photoSearchSelected=0; toasts=[]; logs=[]; errs=[]; calls=0;
+        await useSelectedSearchPhoto();
+        return recipes[0];
+      }
+      try{
+        window.toast=function(m){ toasts.push(String(m)); }; window.saveData=function(){}; window.renderGrid=function(){};
+        window.showServiceError=function(m){ errs.push(String(m)); };
+        window.syncLog=function(kind, m, d){ logs.push(kind+' '+m+' '+JSON.stringify(d||{})); };
+        window.compressPhotoToDataUrl=function(){ return Promise.resolve('data:image/jpeg;base64,PICKED'); };
+        // only the photo's own fetch is answered here — anything else the app asks meanwhile (the wait is real time) goes out as usual
+        window.fetch=function(u, o){
+          if(!(o && typeof o.body==='string' && o.body.indexOf('photo-fetch')!==-1)) return k.fetch.apply(window, arguments);
+          calls++; return Promise.resolve(answers.length ? answers.shift() : img()); };
+        // 1. the site busy once (the Worker passes its 429 on), then fine: asked again after a counted-down wait — the photo is set
+        PHOTO_RETRY_WAIT_MS=1200; answers=[refuse(502, 'PHOTO_FETCH: the image host answered 429')];
+        var r=await pick('');
+        if(calls!==2) throw new Error('a busy photo site was asked '+calls+' time(s), not twice');
+        if(r.photo!=='data:image/jpeg;base64,PICKED') throw new Error('the second try did not set the photo');
+        if(errs.length) throw new Error('an error was shown although the second try worked: '+errs[0]);
+        var cd=toasts.filter(function(m){ return /busy/.test(m); });
+        if(!cd.some(function(m){ return /trying again in 2 seconds/.test(m); }) || !cd.some(function(m){ return /trying again in a second/.test(m); }))
+          throw new Error('no countdown for a wait over 1 s: '+JSON.stringify(cd));
+        if(!logs.some(function(l){ return /busy \(429\)/.test(l) && /cdn\.photos\.example/.test(l); })) throw new Error('the sync log does not name the busy site: '+JSON.stringify(logs));
+        if(logs.some(function(l){ return /token=secret|\/big\//.test(l); })) throw new Error('the sync log holds the full address, not only the site');
+        // 2. a wait of a second or less: no countdown
+        PHOTO_RETRY_WAIT_MS=300; answers=[refuse(429, 'Too many requests')];
+        await pick('');
+        if(calls!==2 || toasts.some(function(m){ return /trying again/.test(m); })) throw new Error('a short wait showed a countdown, or was not asked again ('+calls+')');
+        // 3. busy twice (the Worker's own limit): back to the same results, with a note naming the site — the photo untouched
+        answers=[refuse(429, 'Too many requests'), refuse(502, 'PHOTO_FETCH: the image host answered 429')];
+        r=await pick('data:image/jpeg;base64,OLD');
+        var ov=document.getElementById('photoSearchOverlay'), st=document.getElementById('photoSearchStatus');
+        if(calls!==2) throw new Error('busy twice was asked '+calls+' time(s)');
+        if(errs.length) throw new Error('busy twice ended in the error window instead of the results: '+errs[0]);
+        if(!ov.classList.contains('open')) throw new Error('busy twice did not go back to the photo results');
+        if(_photoSearchResults.length!==2) throw new Error('the photo results were lost');
+        if(!/cdn\.photos\.example/.test(st.textContent) || !/another photo/.test(st.textContent)) throw new Error('the results do not say the site is busy: '+st.textContent);
+        if(r.photo!=='data:image/jpeg;base64,OLD') throw new Error('the recipe\'s photo changed');
+        closeM('photoSearchOverlay');
+        // 4. any other failure is not asked again; it says whether the recipe keeps a photo or has none yet
+        answers=[refuse(502, 'PHOTO_FETCH: the image host answered 404')];
+        await pick('');
+        if(calls!==1) throw new Error('a 404 was asked again');
+        if(!errs.length || !/no photo yet/.test(errs[0]) || /previous photo/.test(errs[0])) throw new Error('a recipe with no photo was told it keeps its previous photo: '+errs[0]);
+        answers=[refuse(502, 'PHOTO_FETCH: the image host answered 404')];
+        await pick('data:image/jpeg;base64,OLD');
+        if(!errs.length || !/previous photo/.test(errs[0])) throw new Error('a recipe with a photo was not told it keeps it: '+errs[0]);
+      } finally {
+        recipes=k.recipes; _photoSearchSelected=k.sel; _photoSearchResults=k.res; heroPhotoTargetId=k.target; window.fetch=k.fetch;
+        window.compressPhotoToDataUrl=k.up; window.saveData=k.save; window.renderGrid=k.grid; window.toast=k.toast; window.showServiceError=k.err;
+        window.syncLog=k.log; PHOTO_RETRY_WAIT_MS=k.wait;
+        var st2=document.getElementById('photoSearchStatus'); if(st2){ st2.textContent=''; st2.style.color=''; }
+        closeM('photoSearchOverlay');
+      }
     } },
   { id:'coll_toc', group:'Features', name:'📑 A collection opens with its contents — each line jumps to its recipe, each recipe has ↑ Contents, it follows the collection; in print, the shared page and Word too (v39.52)',
     test: async()=>{

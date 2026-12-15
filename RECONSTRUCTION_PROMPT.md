@@ -3627,6 +3627,23 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   request; households layout only) for the recipes with no date at all, the first time one of them is opened
   (`cloudBornSoon`, once a session; the recipe is drawn again), kept in `tonys_cloud_born` (uid → ms) and never written
   into a recipe. Self Test `view_shows_last_edit`.
+- **A busy photo site (v40.72).** Tony, 12 Dec 2026, a photo picked in 🔍 photo search for a new recipe: "The photo was
+  not changed. PHOTO_FETCH: the image host answered 429 … The recipe still has its previous photo" — "Since this is a
+  newly uploaded recipe, there is no previous photo"; then "Succeeded uploading the same photo on a second try", and
+  "If a retry is going to happen, please indicate it in a message with a countdown, if it to happen in more than 1
+  second." `fetchPhotoBlob` keeps the Worker's HTTP status on its error; `photoBusy(e)` is a 429 from the Worker itself
+  or the Worker's "PHOTO_FETCH: the image host answered 429". `useSelectedSearchPhoto` then waits
+  `PHOTO_RETRY_WAIT_MS` (4 s) — `photoRetryCountdown` toasts "⏳ The photo site is busy — trying again in {1}
+  seconds…" each second ("…in a second…" for the last), only when the wait is over 1 s — and fetches once more. Busy
+  again: `photoBackToResults(host)` reopens 🔍 Search Photo with its results and choice as they were and a note in
+  its status line naming the site. Any other failure: two whole messages ("The recipe still has its previous photo." /
+  "The recipe has no photo yet." — each scraped and translated as one). The sync log gets the host only, never the full
+  address. Self Test `photo_pick_busy_retry`.
+- **Version history with or without notes (v40.72).** Tony, 13 Dec 2026: "the versions are not displayed in recipes
+  without notes." Nothing ties them: the view draws 🕘 Version history for any `r.history` entry, and every edit path
+  (`saveRecipe`, `applyParsedOntoRecipe`, `restoreVersion`, the collection edits, a kept conflict) calls `pushHistory`
+  whatever the notes. A recipe imported and never changed has none. Self Test `view_versions_without_notes` edits one
+  with notes and one without through the editor and looks.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
   (`importFromUrl`, `recipeVideo` so far; `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);

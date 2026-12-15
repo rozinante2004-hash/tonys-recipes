@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1797039029393,
- "count": 3303,
+ "count": 3309,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3305,6 +3305,12 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "Updated {1}": "Mis à jour le {1}",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ Le site de la photo est occupé — nouvel essai dans {1} secondes…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ Le site de la photo est occupé — nouvel essai dans une seconde…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} est occupé pour le moment. Choisissez une autre photo, ou réessayez celle-ci dans une minute.",
+  "That photo’s site": "Le site de cette photo",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "La photo n'a pas été modifiée. {1} La recette n'a pas encore de photo. Vous pouvez aussi définir une photo depuis un fichier : ouvrez la recette, touchez l'image, puis choisissez Importer."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797039029393,
- "count": 3608,
+ "count": 3614,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3610,6 +3610,12 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "Updated {1}": "{1} 更新",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ 写真のサイトが混み合っています — {1} 秒後にもう一度試します…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ 写真のサイトが混み合っています — 1 秒後にもう一度試します…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} は現在混み合っています。別の写真を選ぶか、1 分後にこの写真をもう一度お試しください。",
+  "That photo’s site": "この写真のサイト",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "写真は変更されませんでした。{1} レシピにはまだ写真がありません。ファイルから写真を設定することもできます：レシピを開き、写真をタップして「アップロード」を選んでください。"
  }
 }

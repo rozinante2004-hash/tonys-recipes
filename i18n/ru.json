@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797039029393,
- "count": 3603,
+ "count": 3609,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3605,6 +3605,12 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "Updated {1}": "Обновлено {1}",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ Сайт фотографии занят — повторная попытка через {1} с…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ Сайт фотографии занят — повторная попытка через секунду…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} сейчас перегружен. Выберите другую фотографию или попробуйте эту ещё раз через минуту.",
+  "That photo’s site": "Сайт этой фотографии",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "Фото не изменилось. {1} У рецепта пока нет фото. Можно также задать фото из файла: откройте рецепт, нажмите на картинку и выберите «Загрузить»."
  }
 }

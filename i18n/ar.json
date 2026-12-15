@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797039029393,
- "count": 3305,
+ "count": 3311,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3307,6 +3307,12 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Updated {1}": "تم التحديث في {1}",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ موقع الصورة مشغول — ستتم المحاولة مجددًا بعد {1} ثانية…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ موقع الصورة مشغول — ستتم المحاولة مجددًا بعد ثانية…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} مشغول الآن. اختر صورة أخرى، أو جرّب هذه مرة أخرى بعد دقيقة.",
+  "That photo’s site": "موقع هذه الصورة",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "لم تتغيّر الصورة. {1} لا توجد صورة للوصفة بعد. يمكنك أيضًا تعيين صورة من ملف: افتح الوصفة، اضغط على الصورة، واختر رفع."
  }
 }

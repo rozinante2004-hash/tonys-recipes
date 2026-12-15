@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797039029393,
- "count": 3083,
+ "count": 3089,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3085,6 +3085,12 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Updated {1}": "Frissítve: {1}",
+  "⏳ The photo site is busy — trying again in {1} seconds…": "⏳ A fotó oldala foglalt — újrapróbálás {1} másodperc múlva…",
+  "⏳ The photo site is busy — trying again in a second…": "⏳ A fotó oldala foglalt — újrapróbálás egy másodperc múlva…",
+  "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} most foglalt. Válassz másik fotót, vagy próbáld újra ezt egy perc múlva.",
+  "That photo’s site": "A fotó oldala",
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "A fénykép nem változott. {1} A receptnek még nincs fényképe. Fényképet fájlból is beállíthatsz: nyisd meg a receptet, koppints a képre, és válaszd a Feltöltés lehetőséget."
  }
 }
