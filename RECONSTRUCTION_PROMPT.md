@@ -2057,6 +2057,22 @@ The `share_target` lets Android/iOS "Share to app" send a URL/text; the app read
   version has landed. The **pre‑cached assets only** (`isPrecachedAsset()`) → cache‑first,
   then network. **Everything else returns without `respondWith`** and goes straight to the
   network.
+- **This device cannot reach the app's own site (v40.76).** The stored app keeps opening when its site is blocked, so a
+  device can stay on an old version for days with nothing visibly wrong (Tony, 15 Dec 2026: a computer on v40.58 for five
+  days — his VPN, Surfshark, blocked mykitchennotes.community; opening version.json in a tab gave ERR_FAILED, because the
+  worker answers for every address on the site and hides the browser's own reason; checked that the worker serves
+  version.json in a tab when the site answers). Tony: "Go for it. It may be an important indicator. Just be sure to avoid
+  false alarms." `checkAppVersion` and the device check record each answer in `mkn_site_reach` (`siteReachNote`: a failure
+  only while `navigator.onLine`; an answer starts the count again; nothing during a Self Test run or on localhost unless a
+  test sets `_siteReachProbeForTest`). `siteReachPersistent`: ≥ 3 failures in a row (`SITE_REACH_FAILS`), the first
+  ≥ 15 minutes ago, the last < 2 hours ago, and `_lastSyncOkAt` after the first (the account syncs). `siteReachConfirmed`
+  then asks once more (`siteReachProbe`: version.json and `https://firestore.googleapis.com/` with `mode: 'no-cors'`,
+  8 s each): only "the site fails while Google answers" confirms. `siteReachMaybeTell` (after a failed version check):
+  at most once a day (`toldAt`), never over another window on the screen (`siteReachOtherWindow`), a sync-log line, and
+  ⚠️ "This device cannot reach {1}" — the recipes still sync, the app stays on its version, usually a VPN, an ad blocker
+  or a network filter: let the site through, or turn it off for a moment. ✅ Verify shortcuts & extensions' App version
+  line says the same (`env.siteBlocked`, ⚠️) instead of "Could not check for a newer version". Self Test
+  `site_unreachable_said` checks each condition (15 knock-outs caught).
 - **This worker caches the app shell and nothing else, and that is load‑bearing (v34.9).**
   It used to match the document branch on `event.request.destination === 'document'`, which
   is true of *every* html page in scope — so `filename-test.html` was served stale‑while‑

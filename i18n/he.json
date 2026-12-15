@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797367755126,
- "count": 3737,
+ "count": 3740,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3739,6 +3739,9 @@
   "⏳ The photo site is busy — trying again in a second…": "⏳ אתר התמונה עמוס — מנסים שוב בעוד שנייה…",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} עמוס כרגע. בחרו תמונה אחרת, או נסו את זו שוב בעוד דקה.",
   "That photo’s site": "האתר של התמונה",
-  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "התמונה לא השתנתה. {1} למתכון עדיין אין תמונה. אפשר גם להגדיר תמונה מקובץ: פתחו את המתכון, הקישו על התמונה, ובחרו העלאה."
+  "The photo was not changed. {1} The recipe has no photo yet. You can also set a photo from a file: open the recipe, tap the picture, and choose Upload.": "התמונה לא השתנתה. {1} למתכון עדיין אין תמונה. אפשר גם להגדיר תמונה מקובץ: פתחו את המתכון, הקישו על התמונה, ובחרו העלאה.",
+  "This device cannot reach {1}": "המכשיר הזה לא מצליח להגיע אל {1}",
+  "Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.": "המתכונים שלכם עדיין מסתנכרנים, אבל האפליקציה לא יכולה לקבל כאן עדכונים, ולכן היא נשארת בגרסה {1}. בדרך כלל VPN, חוסם פרסומות או מסנן רשת חוסמים את האתר: אפשרו בהגדרות שלו גישה אל {2}, או כבו אותו לרגע ופתחו מחדש את האפליקציה.",
+  "Your recipes still sync, but this device cannot get the app’s updates. A VPN, an ad blocker or a network filter is probably blocking the site: let {1} through in its settings.": "המתכונים שלכם עדיין מסתנכרנים, אבל המכשיר הזה לא יכול לקבל את העדכונים של האפליקציה. כנראה VPN, חוסם פרסומות או מסנן רשת חוסמים את האתר: אפשרו בהגדרות שלו גישה אל {1}."
  }
 }

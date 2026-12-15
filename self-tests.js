@@ -25073,6 +25073,93 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'site_unreachable_said', group:'Features', name:'⚠️ This device cannot reach the site: said only after 3 failed version checks over 15+ minutes with the account syncing since, and only if, asked once more, the site still fails while Google answers — once a day, never over another window, in the sync log; the check’s App version line says it; Self Tests never count (v40.76)',
+    // Tony, 15 Dec 2026, after his VPN had kept a computer on v40.58 for five days: "Go for it. It may be an important
+    // indicator. Just be sure to avoid false alarms."
+    test: async()=>{
+      var real={ rec:localStorage.getItem(SITE_REACH_KEY), sync:_lastSyncOkAt, probe:window._siteReachProbeForTest, log:window.syncLog, other:window.siteReachOtherWindow };
+      var now=Date.now(), MIN=60000, logged=[], s, v;
+      var set=function(o){ localStorage.setItem(SITE_REACH_KEY, JSON.stringify(o)); };
+      var closeAsk=function(){ var a=document.getElementById('askOverlay'); if(a) a.remove(); };
+      try{
+        window._siteReachProbeForTest=async function(){ return { site:false, google:true }; };
+        window.syncLog=function(k, m){ logged.push(String(m)); return true; };
+        // 1. The record: three failures kept as such; with the account synced since the first, enough.
+        localStorage.removeItem(SITE_REACH_KEY);
+        siteReachNote(false, now-20*MIN); siteReachNote(false, now-10*MIN); siteReachNote(false, now-MIN);
+        s=siteReachRead(); if(s.fails!==3 || s.since!==now-20*MIN || s.lastFail!==now-MIN) throw new Error('three failures not kept as such: '+JSON.stringify(s));
+        _lastSyncOkAt=now-5*MIN;
+        if(!siteReachPersistent(now)) throw new Error('three failures over 20 minutes, the account syncing since — not enough');
+        // 2. No false alarms.
+        set({ fails:2, since:now-20*MIN, lastFail:now-MIN }); if(siteReachPersistent(now)) throw new Error('two failures are enough');
+        set({ fails:3, since:now-10*MIN, lastFail:now-MIN }); if(siteReachPersistent(now)) throw new Error('three failures within 10 minutes are enough');
+        set({ fails:3, since:now-4*60*MIN, lastFail:now-3*60*MIN }); if(siteReachPersistent(now)) throw new Error('the last failure, 3 hours ago, still counts');
+        set({ fails:3, since:now-20*MIN, lastFail:now-MIN }); _lastSyncOkAt=now-30*MIN; if(siteReachPersistent(now)) throw new Error('no sync since the first failure, and still enough');
+        _lastSyncOkAt=null; if(siteReachPersistent(now)) throw new Error('enough with no sync at all (signed out)');
+        _lastSyncOkAt=now-5*MIN;
+        Object.defineProperty(navigator, 'onLine', { configurable:true, get:function(){ return false; } });
+        if(siteReachPersistent(now)) throw new Error('enough while the device is offline');
+        siteReachNote(false, now); if(siteReachRead().fails!==3) throw new Error('a failure while offline was counted');
+        delete navigator.onLine;
+        siteReachNote(true, now); s=siteReachRead(); if(s.fails || s.since) throw new Error('an answer did not start the count again: '+JSON.stringify(s));
+        // 3. Asked once more right then: only "the site fails while Google answers" confirms it.
+        set({ fails:3, since:now-20*MIN, lastFail:now-MIN });
+        if(!(await siteReachConfirmed(now))) throw new Error('not confirmed when the site fails and Google answers');
+        window._siteReachProbeForTest=async function(){ return { site:false, google:false }; };
+        if(await siteReachConfirmed(now)) throw new Error('confirmed while Google does not answer either (the connection itself is down)');
+        window._siteReachProbeForTest=async function(){ return { site:true, google:true }; };
+        if(await siteReachConfirmed(now)) throw new Error('confirmed while the site answers');
+        if(siteReachRead().fails) throw new Error('the site answered, and the count went on');
+        // 4. The notice: never over another window (and then not marked as said), names the site and the version, logged, once a day.
+        window._siteReachProbeForTest=async function(){ return { site:false, google:true }; };
+        closeAsk();
+        var other=document.createElement('div'); other.className='modal-overlay open'; other.id='siteReachOther'; other.style.cssText='display:flex;position:fixed;inset:0;opacity:0;pointer-events:none';
+        var hidden=document.createElement('div'); hidden.id='siteReachHidden'; hidden.className='modal-overlay'; hidden.style.display='none';
+        document.body.appendChild(hidden);
+        var otherNow=real.other;   // the Self Test's own window may be open: whether another window is up is asked of the real look, then set
+        window.siteReachOtherWindow=function(){ return otherNow(); };
+        document.body.appendChild(other);
+        if(!real.other()) throw new Error('an open window on the screen is not seen');
+        other.remove();
+        set({ fails:3, since:Date.now()-20*MIN, lastFail:Date.now()-MIN });
+        otherNow=function(){ return true; };
+        if(await siteReachMaybeTell()) throw new Error('said over another open window');
+        if(siteReachRead().toldAt) throw new Error('marked as said, though it was not');
+        otherNow=function(){ return false; };
+        if(!(await siteReachMaybeTell())) throw new Error('not said when everything holds');
+        var a=document.getElementById('askOverlay');
+        if(!a || a.textContent.indexOf(location.hostname)<0 || a.textContent.indexOf(APP_VERSION)<0) throw new Error('the notice does not name the site and the version: '+(a ? a.textContent : 'none'));
+        if(!logged.some(function(m){ return m.indexOf('cannot reach '+location.hostname)>=0; })) throw new Error('not written to the sync log: '+JSON.stringify(logged));
+        closeAsk();
+        if(await siteReachMaybeTell()) throw new Error('said twice in a day');
+        // 5. What a Self Test run causes (its stubs fail on purpose) is never kept.
+        delete window._siteReachProbeForTest; localStorage.removeItem(SITE_REACH_KEY);
+        siteReachNote(false); if(siteReachRead().fails) throw new Error('a failure during a Self Test run was kept');
+        // 6. ✅ Verify shortcuts & extensions: the App version line says it — and a plain failure says no more than before.
+        var base={ kind:'other', signedIn:true, emailOk:true, running:'v40.76', latest:null, offline:true, push:'', standalone:false, shortcut:false, shortcutSeen:false, shortcutAt:0, tested:0, ext:null };
+        v=deviceCheckRows(Object.assign({}, base, { siteBlocked:'example.community' })).filter(function(r){ return r.id==='version'; })[0];
+        if(!v || v.st!=='warn' || v.title.indexOf('example.community')<0 || !/VPN/.test(v.detail) || v.detail.indexOf('example.community')<0) throw new Error('the check does not say the site cannot be reached: '+JSON.stringify(v));
+        v=deviceCheckRows(base).filter(function(r){ return r.id==='version'; })[0];
+        if(!v || v.st!=='unknown' || v.title!==i18nPhrase('Could not check for a newer version')) throw new Error('a plain failure now says more than it knows: '+JSON.stringify(v));
+        // 7. The app's own version check is what feeds it: a failed ask counts one, an answer starts again.
+        window._siteReachProbeForTest=async function(){ return { site:false, google:true }; }; localStorage.removeItem(SITE_REACH_KEY);
+        var realFetch=window.fetch, ver=function(answer){ window.fetch=function(u){ if(String(u).indexOf('version.json')===0) return answer();
+          return realFetch.apply(this, arguments); }; };
+        try{
+          ver(function(){ return Promise.reject(new TypeError('Failed to fetch')); }); await checkAppVersion();
+          if(siteReachRead().fails!==1) throw new Error('a failed version check was not counted: '+JSON.stringify(siteReachRead()));
+          ver(function(){ return Promise.resolve({ json:async function(){ return { version:APP_VERSION }; } }); }); await checkAppVersion();
+          if(siteReachRead().fails) throw new Error('an answered version check did not start the count again: '+JSON.stringify(siteReachRead()));
+        } finally { window.fetch=realFetch; }
+      } finally {
+        if(real.rec==null) localStorage.removeItem(SITE_REACH_KEY); else localStorage.setItem(SITE_REACH_KEY, real.rec);
+        _lastSyncOkAt=real.sync;
+        if(real.probe) window._siteReachProbeForTest=real.probe; else delete window._siteReachProbeForTest;
+        try{ delete navigator.onLine; }catch(e){}
+        window.syncLog=real.log; window.siteReachOtherWindow=real.other; ['siteReachOther','siteReachHidden'].forEach(function(id){ var o=document.getElementById(id); if(o) o.remove(); }); closeAsk();
+      }
+    } },
+
   { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64; a step worded the assistant’s own way, by its emoji, with 📍 Take me there too, v40.65; the end never repeats a step’s clip, v40.66)',
     // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
     // Hebrew clips ready, we'll replace them accordingly."
