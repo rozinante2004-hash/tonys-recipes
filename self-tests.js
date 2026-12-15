@@ -3092,7 +3092,7 @@ window.SELF_TESTS = [
       }
       if(localStorage.getItem(SETUP_SEEN_KEY)!==kept[SETUP_SEEN_KEY]) throw new Error('the test left this device marked as one the wizard ran on');
     } },
-  { id:'examples_for_empty_kitchen', group:'Features', name:'🍝 The owner of an empty kitchen finds the 5 examples in it — once per kitchen, ever; never beside recipes, never for a member (v40.73)',
+  { id:'examples_for_empty_kitchen', group:'Features', name:'🍝 The owner of an empty kitchen finds the 3 examples in it (Tony’s own, with their photos) — once per kitchen, ever; never beside recipes, never for a member (v40.73)',
     // Tony, 14 Dec 2026: "I think we should provide them with some good recipes to awaken their taste buds."
     test: async()=>{
       var real={ hh:window._household, layout:_cloudLayout, sync:_lastSyncOkAt, toast:window.toast, save:window.saveData, recipes:recipes, next:nextId }, claims=[];
@@ -3104,7 +3104,15 @@ window.SELF_TESTS = [
         // a kitchen just made: claimed for the kitchen first, then the five added
         window._household={ hid:'hEx', role:'owner', createdAt:Date.now() }; recipes=[];
         var n=await go(true);
-        if(n!==SAMPLE_RECIPES.length || recipes.length!==SAMPLE_RECIPES.length) throw new Error('a new kitchen got '+n+' example(s)');
+        var three=exampleRecipesNow();
+        if(n!==three.length || recipes.length!==three.length) throw new Error('a new kitchen got '+n+' example(s)');
+        // v40.74 — Tony's three: each with its photo (fetched from its file beside the app, not carried in the page) and the
+        // photographer's credit
+        if(!EXAMPLE_PHOTOS.every(function(u){ return /^media\/[\w-]+\.jpg$/.test(u); })) throw new Error('the examples\' photos are carried in the page again');
+        if(await window._examplePhotosP!==three.length) throw new Error('the examples\' photos were not all fetched');
+        if(!recipes.every(function(r){ return /^data:image\/jpeg;base64,/.test(r.photo) && r.photoCredit && r.photoCredit.license && r.photoCredit.source && r.photoIx===undefined && r._exPhoto===undefined; }))
+          throw new Error('an example came without its photo or its credit');
+        if(!recipes.some(function(r){ return photoCreditHtml(r).indexOf('CC BY 2.0')!==-1; })) throw new Error('the credit a licence asks for is not shown');
         if(claims.join()!=='hEx:founded') throw new Error('not claimed for the kitchen first: '+claims.join());
         if(!recipes.every(function(r){ return /^sample-/.test(r.uid); })) throw new Error('what was added is not the examples');
         // given before — on another device, or deleted since: never put back
@@ -3124,7 +3132,13 @@ window.SELF_TESTS = [
         if(n || claims.length) throw new Error('examples were added before the kitchen was read');
         // a kitchen left empty since before: its owner's next visit
         _lastSyncOkAt=Date.now(); n=await go(true);
-        if(n!==SAMPLE_RECIPES.length || claims.join()!=='hEx:empty') throw new Error('an empty older kitchen: '+n+' '+claims.join());
+        if(n!==exampleRecipesNow().length || claims.join()!=='hEx:empty') throw new Error('an empty older kitchen: '+n+' '+claims.join());
+        // in a Hebrew app, the Hebrew ones; in any other language, the English ones — the same three, the same photos
+        if(EXAMPLE_RECIPES.he.length!==EXAMPLE_RECIPES.en.length || EXAMPLE_RECIPES.he.some(function(r, i){ return r.photoIx!==EXAMPLE_RECIPES.en[i].photoIx || r.category!==EXAMPLE_RECIPES.en[i].category; }))
+          throw new Error('the Hebrew and English examples are not the same recipes');
+        if(!/[\u0590-\u05FF]/.test(EXAMPLE_RECIPES.he[0].name) || /[\u0590-\u05FF]/.test(JSON.stringify(EXAMPLE_RECIPES.en))) throw new Error('the examples are not each in their own language');
+        var langWas=_i18nLang; try{ _i18nLang='he'; if(exampleRecipesNow()!==EXAMPLE_RECIPES.he) throw new Error('a Hebrew app is not given the Hebrew examples');
+          _i18nLang='fr'; if(exampleRecipesNow()!==EXAMPLE_RECIPES.en) throw new Error('a French app is not given the English examples'); } finally { _i18nLang=langWas; }
         // the app starts it when a kitchen opens
         if(!/examplesForEmptyKitchen\(\)/.test(String(householdUse))) throw new Error('opening a kitchen does not look for an empty one');
       } finally {
@@ -6478,10 +6492,10 @@ window.SELF_TESTS = [
         ['From a website','Paste the text','From a photo','Type it in','example recipes'].forEach(function(w){
           if(empty.textContent.indexOf(w)===-1) throw new Error('the first steps do not offer "'+w+'"'); });
         window.saveData=function(){};
-        var added=addSampleRecipes();
-        if(added.length!==5 || recipes.length!==5 || !recipes.some(function(r){ return /Carbonara/.test(r.name); }))
+        var added=addSampleRecipes(), want=exampleRecipesNow();   // v40.73 — Tony's three (in the app's language)
+        if(added.length!==want.length || recipes.length!==want.length || !want.every(function(w){ return recipes.some(function(r){ return r.name===w.name; }); }))
           throw new Error('the examples were not added');
-        var ids=recipes.map(function(r){ return r.id; }); if(new Set(ids).size!==5) throw new Error('two examples share a number');
+        var ids=recipes.map(function(r){ return r.id; }); if(new Set(ids).size!==want.length) throw new Error('two examples share a number');
         if(SAMPLE_RECIPES.length!==5 || SAMPLE_RECIPES[0].id!==1) throw new Error('the examples themselves were changed');
       } finally {
         recipes=real.recipes; window.askChoice=real.choice; window.askPrompt=real.prompt; window.askConfirm=real.confirm;

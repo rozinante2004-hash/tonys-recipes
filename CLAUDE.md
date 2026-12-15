@@ -18,7 +18,9 @@ where.
 - On Test, unreleased (CI green on eb50a56, 15 Dec 2026): v40.70 (🕓 "Updated <date>" under a recipe's name), v40.71
   (older recipes dated from their versions, else the cloud's first save), v40.72 (a busy photo site asked again with a
   countdown; the new phrases in all eleven languages), v40.73 (newcomers: the examples in an owner's new or empty
-  kitchen, once; every setup step counted; 📊 Households' 🧭 Setup column). Released only on Tony's typed yes.
+  kitchen, once; every setup step counted; 📊 Households' 🧭 Setup column), v40.74 (the examples are Tony's three —
+  מלפוף קטוגני, ביף ג'רקי, ואסיו, from his backup: Hebrew in a Hebrew app, English otherwise; photos in media/, fetched
+  when added; credits kept). Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
   **v40.69 + Worker v116** (released 12 Dec 2026, 03:29 Israel time, on d1dbefd — v40.68: the several-recipes button

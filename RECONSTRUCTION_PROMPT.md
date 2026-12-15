@@ -3627,6 +3627,19 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   request; households layout only) for the recipes with no date at all, the first time one of them is opened
   (`cloudBornSoon`, once a session; the recipe is drawn again), kept in `tonys_cloud_born` (uid → ms) and never written
   into a recipe. Self Test `view_shows_last_edit`.
+- **The examples are Tony's three (v40.74).** Tony, 14 Dec 2026: "Please add these recipes to the app as default
+  recipes everyone gets: מלפוף קטוגני, ביף ג׳רקי, ואסיו — Together with their photos"; 15 Dec: their photos came from
+  the app's photo search ("Are these fine to include?" — yes, with the credit the licences ask for), "share these 3
+  recipes instead of the ones you've provided", and a backup to take them from. `EXAMPLE_RECIPES` = { he: his own
+  words (one typo mended, "1 hour" → שעה), en: the same three in English }, `EXAMPLE_PHOTOS` (files beside the app,
+  media/my-kitchen-notes-example-{malfuf,jerky,vacio}.jpg, 560 px, ~110 KB together; `photoIx` points at one) — fetched
+  by `examplePhotosFill` only when the examples are added (inside the page they took every device's download past the
+  2,500 KB budget, `selftests_are_a_separate_download`), turned into the data a recipe photo always is, then saved and
+  sent like any photo; offline, the recipe stays without one, `photoCredit` kept (Wikimedia Commons CC BY 2.0; Openverse/Flickr CC BY-SA 2.0;
+  Pixabay); source left empty. `exampleRecipesNow()`: the Hebrew ones while the app shows Hebrew (`_i18nLang`),
+  the English otherwise. `addSampleRecipes` adds those (with the photo); the empty kitchen's link counts them ("Or look
+  around with 3 example recipes" — the translations already hold the number as {1}). `SAMPLE_RECIPES` — the demo list a
+  device with nothing starts on, and `exampleTwinsRemove`'s — is unchanged.
 - **Newcomers: the examples given, and every setup step counted (v40.73).** Tony, 14 Dec 2026: "I see people are
   connecting but never adding recipes … I think we should provide them with some good recipes to awaken their taste
   buds", then "why I cannot see the 5 default recipes in many of the newcomers' accounts … Is it because they are all
