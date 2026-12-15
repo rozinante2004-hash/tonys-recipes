@@ -226,7 +226,9 @@ where.
   פִּתחו, שמְתַקֵּן; line 5's device list given full stops for the voice). Tony, 15 Dec, accepted both newcomer proposals
   ("I accept your 2 suggestions. We need better granularity to understand the problematic step."): the 5 examples added
   when someone founds their own kitchen (and once for an existing empty kitchen), and the setup steps counted per
-  household and shown in 📊 Households — to build. His 3 recipes (מלפוף קטוגני, ביף ג׳רקי, ואסיו) as the defaults
+  household and shown in 📊 Households — built as v40.73 (15 Dec, on Test): `examplesForEmptyKitchen` (owner only,
+  after the first sync, claimed in state/setup.examplesAt), `setupStepCount` (setup.*, once per device; the steps before
+  the kitchen go with it), manage.js SETUP_ORDER → the 🧭 Setup column, the details' path and 📈 Trends' section. His 3 recipes (מלפוף קטוגני, ביף ג׳רקי, ואסיו) as the defaults
   instead of the 5 examples: their photos came from the app's own 🔍 photo search (Pexels, Unsplash, Pixabay, Wikimedia
   Commons) — fine with the credit kept where the licence asks; asked him for a backup file to take the 3 from. The next Hebrew clip after 3: clip 12, ✅ verify shortcuts & extensions ("as it is
   being referenced by other clips"). NEXT after the

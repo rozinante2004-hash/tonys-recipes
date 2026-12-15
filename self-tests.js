@@ -3046,6 +3046,113 @@ window.SELF_TESTS = [
         Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
       }
     } },
+  { id:'setup_steps_counted', group:'Sharing', name:'🧭 Each step of setting up is counted once on the device; a step before there was a kitchen goes with the kitchen’s counts (v40.73)',
+    // Tony, 15 Dec 2026: "I accept your 2 suggestions. We need better granularity to understand the problematic step."
+    test: async()=>{
+      var real={ fetch:window.fetch, h:_workerHealth, user:window._fbUser, hh:window._household, ov:Object.assign({}, window._featureOverride), once:_insOnce, via:_insVia,
+        save:window.saveData, toast:window.toast, recipes:recipes, next:nextId, cat:activeCat };
+      try{ fsReadsSave(); }catch(e){}
+      // (and SETUP_SEEN_KEY: the account page marks the device as one the wizard ran on — the tester welcome then words its buttons otherwise)
+      var kept={}; [INS_USE_KEY, INS_ERR_KEY, FS_READS_KEY, SETUP_STEPS_KEY, SETUP_SEEN_KEY].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); }catch(e){} });
+      var sent=[];
+      function bucket(h){ var u=JSON.parse(localStorage.getItem(INS_USE_KEY)||'{"list":[]}'); var b=u.list.filter(function(x){ return x.hid===h; })[0]; return (b && b.counts) || {}; }
+      try{
+        [INS_USE_KEY, INS_ERR_KEY, FS_READS_KEY, SETUP_STEPS_KEY].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+        window._featureOverride.insights=true; window._insUnderTest=true; _insOnce={}; _insVia=null;
+        window._household=null; window._fbUser=null; window.toast=function(){}; window.saveData=function(){};
+        // the owner's walk-through of the wizard counts nothing
+        _setupPreview=true; try{ setupWelcome(); } finally { _setupPreview=false; setupWizClose(); }
+        if(bucket('')['setup.welcome']) throw new Error('the owner\'s preview of the wizard was counted');
+        // a newcomer, before there is a kitchen: the welcome, the account page — each once, however often it is shown
+        setupWelcome(); setupAccount(); setupWelcome(); setupWizClose();
+        var c=bucket('');
+        if(c['setup.welcome']!==1 || c['setup.account']!==1) throw new Error('the pages before the kitchen: '+JSON.stringify(c));
+        // in the kitchen: the empty kitchen drawn, the examples taken from its link, a recipe of their own
+        window._household={ hid:'hS', name:'Setup', role:'owner' }; window._fbUser={ uid:'uS', email:'s@example.com', getIdToken:async function(){ return 'tokS'; } };
+        recipes=[]; activeCat='All'; renderGrid();
+        if(!document.getElementById('firstRunEmpty')) throw new Error('the empty kitchen was not drawn');
+        addSampleRecipes();
+        insightAdded({ source:'' }, 'typed');
+        c=bucket('hS');
+        ['setup.empty','setup.examples-link','setup.recipe'].forEach(function(k){ if(c[k]!==1) throw new Error(k+' was not counted once: '+JSON.stringify(c)); });
+        // what was counted before the kitchen goes with it
+        _workerHealth={ ok:true, signals:true };
+        window.fetch=async function(u, init){ var b={}; try{ b=JSON.parse(init.body); }catch(e){} sent.push(b); return new Response('{"ok":true}', { status:200 }); };
+        if(await insightsSend()!==true) throw new Error('not sent');
+        var pre=sent.filter(function(b){ return b.usage && b.usage.counts && b.usage.counts['setup.welcome']; })[0];
+        if(!pre || pre.hid!=='hS' || pre.usage.counts['setup.account']!==1) throw new Error('the steps before the kitchen were not sent with it: '+JSON.stringify(sent));
+        if(JSON.parse(localStorage.getItem(INS_USE_KEY)||'{"list":[]}').list.length) throw new Error('still waiting on the device after the server had them');
+        if(setupStepCount('welcome')!==false) throw new Error('a step was counted again once sent');
+      } finally {
+        window.fetch=real.fetch; _workerHealth=real.h; window._fbUser=real.user; window._household=real.hh; window._insUnderTest=false; _insOnce=real.once; _insVia=real.via;
+        window.saveData=real.save; window.toast=real.toast; recipes=real.recipes; nextId=real.next; activeCat=real.cat;
+        window._featureOverride={}; Object.keys(real.ov).forEach(function(k){ window._featureOverride[k]=real.ov[k]; }); applyFeatureFlags();
+        Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
+        setupWizClose(); renderFilters(); renderGrid();
+      }
+      if(localStorage.getItem(SETUP_SEEN_KEY)!==kept[SETUP_SEEN_KEY]) throw new Error('the test left this device marked as one the wizard ran on');
+    } },
+  { id:'examples_for_empty_kitchen', group:'Features', name:'🍝 The owner of an empty kitchen finds the 5 examples in it — once per kitchen, ever; never beside recipes, never for a member (v40.73)',
+    // Tony, 14 Dec 2026: "I think we should provide them with some good recipes to awaken their taste buds."
+    test: async()=>{
+      var real={ hh:window._household, layout:_cloudLayout, sync:_lastSyncOkAt, toast:window.toast, save:window.saveData, recipes:recipes, next:nextId }, claims=[];
+      function claim(answer){ return async function(hid, why){ claims.push(hid+':'+why); return answer; }; }
+      function go(answer, why){ claims=[]; return examplesForEmptyKitchen({ test:true, claim:claim(answer), waitMs:0, why:why }); }
+      try{
+        window.toast=function(){}; window.saveData=function(){};
+        _cloudLayout='households'; _lastSyncOkAt=Date.now();
+        // a kitchen just made: claimed for the kitchen first, then the five added
+        window._household={ hid:'hEx', role:'owner', createdAt:Date.now() }; recipes=[];
+        var n=await go(true);
+        if(n!==SAMPLE_RECIPES.length || recipes.length!==SAMPLE_RECIPES.length) throw new Error('a new kitchen got '+n+' example(s)');
+        if(claims.join()!=='hEx:founded') throw new Error('not claimed for the kitchen first: '+claims.join());
+        if(!recipes.every(function(r){ return /^sample-/.test(r.uid); })) throw new Error('what was added is not the examples');
+        // given before — on another device, or deleted since: never put back
+        recipes=[]; n=await go(false);
+        if(n!==0 || recipes.length) throw new Error('examples given before were put back');
+        // a kitchen with a recipe of its own: not even asked
+        recipes=[normalizeRecipe({ id:978795, uid:'ex-own', name:'Mine', ingredients:[], steps:['x'] })];
+        n=await go(true);
+        if(n!==0 || claims.length || recipes.length!==1) throw new Error('a kitchen with recipes was given examples');
+        // a member who is not the owner, a reader, a kitchen not read yet: nothing
+        recipes=[];
+        window._household={ hid:'hEx', role:'editor' }; n=await go(true);
+        if(n || claims.length) throw new Error('a member who is not the owner was given examples');
+        window._household={ hid:'hEx', role:'viewer' }; n=await go(true);
+        if(n || claims.length) throw new Error('a reader was given examples');
+        window._household={ hid:'hEx', role:'owner', createdAt:0 }; _lastSyncOkAt=null; n=await go(true);
+        if(n || claims.length) throw new Error('examples were added before the kitchen was read');
+        // a kitchen left empty since before: its owner's next visit
+        _lastSyncOkAt=Date.now(); n=await go(true);
+        if(n!==SAMPLE_RECIPES.length || claims.join()!=='hEx:empty') throw new Error('an empty older kitchen: '+n+' '+claims.join());
+        // the app starts it when a kitchen opens
+        if(!/examplesForEmptyKitchen\(\)/.test(String(householdUse))) throw new Error('opening a kitchen does not look for an empty one');
+      } finally {
+        window._household=real.hh; _cloudLayout=real.layout; _lastSyncOkAt=real.sync; window.toast=real.toast; window.saveData=real.save;
+        recipes=real.recipes; nextId=real.next; renderFilters(); renderGrid();
+      }
+    } },
+  { id:'households_setup_column', group:'Sharing', name:'📊 Households says how far each kitchen got in setting up — the furthest step, and the whole path in its details (v40.73)',
+    test: async()=>{
+      if(typeof mknManage==='undefined' || !mknManage._setupFurthest) {
+        if(typeof loadManagement==='function') await loadManagement();
+      }
+      if(typeof mknManage==='undefined' || !mknManage._setupFurthest) throw new Error('the Households screen did not load');
+      var f=mknManage._setupFurthest, O=mknManage._setupOrder;
+      // stopped at this device's page (one month), then nothing
+      var r={ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.account':1, 'setup.signedin':1, 'setup.device':1 } }, recipesN:0 };
+      if(f(r).label!==O[3][1]) throw new Error('stopped at the device page reads: '+f(r).label);
+      // a kitchen from before v40.73: made, opened, no recipe
+      r={ usage:{ '2026-11':{ 'joined.founded':1 }, '2026-12':{ open:3 } }, recipesN:0 };
+      if(!/opened/.test(f(r).label)) throw new Error('an older kitchen that was opened reads: '+f(r).label);
+      if(!/made or joined/.test(f({ usage:{ '2026-11':{ 'joined.invitation':1 } }, recipesN:0 }).label)) throw new Error('an older kitchen joined and never opened reads nothing');
+      // one with recipes is at the last step; nothing counted reads nothing
+      if(f({ usage:{ '2026-12':{ 'added.url':2 } }, recipesN:2 }).i!==O.length-1) throw new Error('a kitchen with its own recipes is not at the last step');
+      if(f({ usage:null, recipesN:0 }).i!==-1) throw new Error('a kitchen with nothing counted reads a step');
+      var h=mknManage._setupPathHtml({ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.account':1, 'setup.empty':1, 'setup.tour-no':1 } }, recipesN:0 });
+      if(!/Got as far as/.test(h) || !/Saw the empty kitchen/.test(h) || !/the next step was/.test(h) || !/Said no to the tour/.test(h)) throw new Error('the details: '+h.replace(/<[^>]+>/g,' ').slice(0,300));
+      if(mknManage._phoneCols && !mknManage._phoneCols.setup) throw new Error('sorting by setup shows no columns on a phone');
+    } },
   { id:'tester_feature_counts', group:'Sharing', name:'📈 The beta counts how recipes arrive and which features are used — names and numbers per household, nothing else; a tap repeated is one use; sent and taken off the device (v38.15)',
     test: async()=>{
       var real={ fetch:window.fetch, h:_workerHealth, user:window._fbUser, hh:window._household, ov:Object.assign({}, window._featureOverride), once:_insOnce, via:_insVia };

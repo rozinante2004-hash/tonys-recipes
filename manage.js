@@ -28,7 +28,7 @@
   // v39.88 — Tony, 16 Nov: "Make the sorting persistent. The sorting order selected should keep until I change it, no
   // matter if the app was restarted or updated." Kept on this device (as Hide deleted), read back when the page loads.
   var SORT_KEY = 'mkn_manage_sort';
-  var SORT_KEYS = ['name', 'copy', 'owner', 'members', 'recipes', 'month', 'cap', 'links', 'referred', 'seen'];
+  var SORT_KEYS = ['name', 'copy', 'owner', 'members', 'recipes', 'setup', 'month', 'cap', 'links', 'referred', 'seen'];
   function sortSaved() {
     try { var p = String(localStorage.getItem(SORT_KEY) || '').split(':'); if (SORT_KEYS.indexOf(p[0]) !== -1) return { sort: p[0], dir: +p[1] < 0 ? -1 : 1 }; }
     catch (e) {}
@@ -42,7 +42,7 @@
   // cap. "Last active" will show Household, Owner, Last active & Recipes. etc." — the two columns beside those two.
   var PHONE_COLS = { month: ['month', 'cap'], seen: ['seen', 'recipes'], name: ['members', 'seen'], owner: ['members', 'seen'],
                      members: ['members', 'recipes'], recipes: ['recipes', 'seen'], copy: ['copy', 'seen'], cap: ['cap', 'month'],
-                     links: ['links', 'members'], referred: ['referred', 'seen'] };
+                     links: ['links', 'members'], referred: ['referred', 'seen'], setup: ['setup', 'recipes'] };   // v40.73
   var PHONE_MQ = '(max-width:700px)';
   function phoneNow() { try { return !!(window.matchMedia && window.matchMedia(PHONE_MQ).matches); } catch (e) { return false; } }
   // A phone turned on its side (or a window made narrower) draws the lines again with its own columns.
@@ -570,8 +570,56 @@
     // v39.17 — shown as their keys until now
     'access.usual-colours': 'Usual colours', 'access.red-green': 'Red–green colours',
     'sound.glass': 'Spoon on a wine glass', 'sound.bell': 'The service bell', 'sound.pot': 'Wooden spoon on a pot', 'sound.muted': 'Muted',
+    'setup.welcome': 'Welcome page', 'setup.account': 'Account page', 'setup.signedin': 'Signed in', 'setup.device': 'This device’s page',
+    'setup.device-act': 'Tapped this device’s button', 'setup.rules': 'Past the kitchen rules', 'setup.choose': 'Asked: own kitchen or invitation',
+    'setup.choose-out': 'Signed out at that question', 'setup.name': 'Naming the kitchen', 'setup.founded': 'Made their own kitchen',
+    'setup.tour': 'Took the tour', 'setup.tour-no': 'Said no to the tour', 'setup.opened': 'Kitchen opened', 'setup.empty': 'Saw the empty kitchen',
+    'setup.examples': 'Examples put in their kitchen', 'setup.examples-link': 'Added the examples themselves', 'setup.recipe': 'A recipe of their own',
+    'setup.offline': 'Chose “without an account” first',
     'invite-testers': 'Invited testers (the owner)', 'invite-for-other': 'Asked for an invitation for someone else', 'rank.look': 'Looked at the recipe badge'
   };
+  // v40.73 — the steps of setting up, in order (Tony, 15 Dec 2026: "We need better granularity to understand the
+  // problematic step"). Counted once per device (index.html setupStepCount); a step before the kitchen existed waits on
+  // the device and comes with the kitchen's counts. Some are counted from older names, so a kitchen from before v40.73
+  // still shows how far it got: made or joined (joined.*), opened (open / session), a recipe of its own (added.*).
+  var SETUP_ORDER = [
+    ['welcome', '👋 Welcome page', /^setup\.welcome$/], ['account', '🔑 Account page', /^setup\.account$/],
+    ['signedin', '✅ Signed in', /^setup\.signedin$/], ['device', '📲 This device’s page', /^setup\.device$/],
+    ['rules', '📜 Past the kitchen rules', /^setup\.rules$/], ['choose', '🚪 Asked: own kitchen or invitation', /^setup\.choose$/],
+    ['name', '🏷️ Naming the kitchen', /^setup\.name$/], ['kitchen', '🏠 Kitchen made or joined', /^(joined\.|setup\.founded$)/],
+    ['opened', '🍳 Kitchen opened', /^(setup\.opened|open|session)$/], ['empty', '🍽️ Saw the empty kitchen', /^setup\.empty$/],
+    ['examples', '🍝 Examples in the kitchen', /^setup\.examples(-link)?$/], ['recipe', '📝 A recipe of their own', /^(added\.|setup\.recipe$)/]
+  ];
+  var SETUP_ASIDE = { 'setup.device-act': '📲 Tapped this device’s button', 'setup.tour': '🧭 Took the tour', 'setup.tour-no': '🧭 Said no to the tour',
+    'setup.offline': '📴 Chose “without an account” first', 'setup.choose-out': '🚪 Signed out at the kitchen question (came back later)',
+    'setup.examples-link': '🍝 Added the examples themselves' };
+  // { step: true } — every step this household's counts show it reached (any of the last three months)
+  function setupSteps(r) {
+    var got = {};
+    Object.keys(r.usage || {}).forEach(function (m) { Object.keys(r.usage[m] || {}).forEach(function (k) {
+      if (!(r.usage[m][k] > 0)) return;
+      SETUP_ORDER.forEach(function (st) { if (st[2].test(k)) got[st[0]] = true; });
+      if (SETUP_ASIDE[k]) got[k] = true; }); });
+    if (r.recipesN > 0) got.recipe = true;   // (a kitchen counted before v38.30 still has its recipes)
+    return got;
+  }
+  // the furthest step: its place in SETUP_ORDER (-1: nothing counted) and its words
+  function setupFurthest(r) {
+    var got = setupSteps(r), i = -1;
+    SETUP_ORDER.forEach(function (st, j) { if (got[st[0]]) i = j; });
+    return { i: i, label: i < 0 ? '' : SETUP_ORDER[i][1], got: got };
+  }
+  function setupPathHtml(r) {
+    var f = setupFurthest(r);
+    if (f.i < 0) return '';
+    var aside = Object.keys(SETUP_ASIDE).filter(function (k) { return f.got[k]; });
+    return '<div class="mg-h">Setting up</div><div class="mg-setup">' + SETUP_ORDER.map(function (st, j) {
+        var on = !!f.got[st[0]], past = j < f.i;
+        return '<span class="mg-step' + (on ? ' mg-on' : past ? ' mg-skip' : '') + '" title="' + escA(on ? 'Reached' : past ? 'Not counted (skipped, or from before v40.73)' : 'Not reached') + '">'
+          + (on ? '✓ ' : past ? '– ' : '· ') + esc(st[1]) + '</span>'; }).join('<span class="mg-arrow" aria-hidden="true">→</span>')
+      + '</div><div class="mg-muted">Got as far as: <b>' + esc(f.label) + '</b>' + (f.i < SETUP_ORDER.length - 1 ? ' — the next step was ' + esc(SETUP_ORDER[f.i + 1][1]) : '')
+      + (aside.length ? '. Also: ' + aside.map(function (k) { return esc(SETUP_ASIDE[k]); }).join(' · ') : '') + '</div>';
+  }
   var LANG_NAMES = { en: 'English', he: 'Hebrew', ar: 'Arabic', ru: 'Russian', fr: 'French', es: 'Spanish', de: 'German', it: 'Italian', pt: 'Portuguese', zh: 'Chinese', ja: 'Japanese', hu: 'Hungarian' };
   function useWord(k) {
     if (USE_WORDS[k]) return USE_WORDS[k];
@@ -606,7 +654,7 @@
     // each household keeps?"), with when its app counted them
     var rn = r.recipesN ? '<div class="mg-muted"><b>' + Number(r.recipesN).toLocaleString() + '</b> recipe' + (r.recipesN === 1 ? '' : 's') + ' in the collection'
       + (r.reportAt ? ' (counted ' + ago(r.reportAt) + ')' : '') + '</div>' : '';
-    if (!months.length) return r.remote || r.copy !== 'family' ? '<div class="mg-h">What they use</div>' + rn + '<div class="mg-muted">Nothing counted yet'
+    if (!months.length) return r.remote || r.copy !== 'family' ? setupPathHtml(r) + '<div class="mg-h">What they use</div>' + rn + '<div class="mg-muted">Nothing counted yet'
       + ' (counted in the beta and the test copy only).</div>' : (rn ? '<div class="mg-h">Recipes</div>' + rn : '');
     // v39.17 — Tony: "The details are a bit messy and hard to follow … Could you please put it in a table, for easier
     // readability?" The household's own counts the way 📈 Use shows a copy's: in sections, a row each, a column a month.
@@ -628,7 +676,7 @@
     // … turn it into 2 narrower tables, side by side": the sections in two columns, about as long as each other (one
     // under the other on a narrow screen)
     var head = '<tr><th class="mg-trk"></th>' + months.map(function (m) { return '<th class="mg-c">' + esc(mon(m) + ' ' + m.slice(0, 4)) + '</th>'; }).join('') + '</tr>';
-    return '<div class="mg-h">What they use</div>' + rn + twoColumns(parts, months.length, function (x) {
+    return setupPathHtml(r) + '<div class="mg-h">What they use</div>' + rn + twoColumns(parts, months.length, function (x) {
       return '<div class="mg-scroll"><table class="mg-table mg-trend mg-usetab">' + head + x.join('') + '</table></div>'; });
   }
   // v39.19 — sections in two columns about as long as each other, in their order (left first); one under the other
@@ -646,6 +694,8 @@
   // Tony: "I'd like to understand trends and foresee needs before they arise." Every copy's counts,
   // added up by month (newest first), in sections; a share of its group where that says more than the
   // number. The tables come from the server's sums (24 months); an older server: the view below.
+  var SETUP_KEYS = ['setup.welcome', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.choose',
+    'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.recipe'];
   var TREND_SECTIONS = [
     { title: '🗓 How often', note: 'Visits, and when. “Days a week” and “Times a week”: per device, for each week it was used.', parts: [
       { label: null, test: /^(session|open|offline)$/ },
@@ -659,6 +709,8 @@
     { title: '🚪 How they came', note: 'How each new device first reached the app, and how its person came into a household.', parts: [
       { label: 'First reached the app through', test: /^first\./, share: true }, { label: 'Into a household', test: /^joined\./, share: true },
       { label: 'Bringing others', test: /^(invite|share-app|link-request|install)$/ } ] },
+    { title: '🧭 Setting up', note: 'Once per device, in the order a newcomer meets them (v40.73). A step before the kitchen existed is counted with the kitchen.', parts: [
+      { label: null, test: /^setup\./, order: function (k) { var i = SETUP_KEYS.indexOf(k); return i < 0 ? 99 : i; } } ] },
     { title: '🍲 Recipes added', note: '', parts: [
       { label: 'How', test: /^added\./, share: true }, { label: 'From which kind of site', test: /^from\./, share: true } ] },
     { title: '🐑 The farm', note: '', parts: [
@@ -863,7 +915,7 @@
                 members: function (r) { return r.members.length; }, month: function (r) { return r.month; },
                 cap: function (r) { return r.cap == null ? 1e9 : r.cap; }, links: function (r) { return r.links.length; },
                 referred: function (r) { return r.referred; }, seen: function (r) { return r.lastSeen; },
-                recipes: function (r) { return r.recipesN || 0; } }[S.sort] || function (r) { return r.month; };   // v39.17
+                recipes: function (r) { return r.recipesN || 0; }, setup: function (r) { return setupFurthest(r).i; } }[S.sort] || function (r) { return r.month; };   // v39.17; v40.73
     return list.sort(function (a, b) {
       if (!!a.deleted !== !!b.deleted) return a.deleted ? 1 : -1;     // v37.72 — the deleted ones last
       var x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * S.dir; });
@@ -927,6 +979,8 @@
       + '<td class="mg-c" data-col="members" data-label="Members">' + r.members.length + '</td>'
       + '<td class="mg-c" data-col="recipes" data-label="Recipes"' + (r.recipesN && r.reportAt ? ' title="' + escA('Counted by their app ' + ago(r.reportAt)) + '"' : '') + '>'
       + (r.recipesN ? Number(r.recipesN).toLocaleString() : '—') + '</td>'   // v39.17
+      + (function () { var f = setupFurthest(r); return '<td data-col="setup" data-label="Setup"' + (f.i >= 0 ? ' title="' + escA('Got as far as: ' + f.label) + '"' : '') + '>'
+          + one(f.i < 0 ? '—' : esc(f.label)) + '</td>'; })()   // v40.73
       + '<td data-col="month" data-label="AI this month">' + one('<span class="mg-num"' + (tone ? ' style="color:' + tone + ';font-weight:700;"' : '') + '>' + money(r.month) + '</span>') + '</td>'
       + '<td class="mg-c" data-col="cap" data-label="AI cap"' + (r.capSet ? ' title="Set for this household"' : '') + '>' + one(r.cap == null ? '—' : money(r.cap)) + '</td>'
       + '<td class="mg-muted" data-col="before" data-label="AI before">' + one(beforeText(r)) + '</td>'
@@ -947,6 +1001,7 @@
       + item('Owner', copyable(r.owner, 'mg-email') + (r.owner && !r.deleted ? ' <button type="button" class="mg-btn mg-pwbtn" title="E-mails them a link to choose a new password themselves \u2014 you never see it" onclick="event.stopPropagation();mknManage.resetPw(' + jsA(r.key) + ',' + jsA(r.owner) + ')">\u{1F511} Reset password</button>' : ''))
       + item('Members', String(r.members.length))
       + item('Recipes', r.recipesN ? Number(r.recipesN).toLocaleString() + (r.reportAt ? ' <span class="mg-muted">(counted ' + ago(r.reportAt) + ')</span>' : '') : '—')
+      + item('Setup', (function () { var f = setupFurthest(r); return f.i < 0 ? '—' : 'got as far as ' + esc(f.label); })())   // v40.73
       + item('AI this month', '<div class="mg-xbar">' + barHtml(r) + '</div>')
       + item('AI cap', r.cap == null ? '—' : money(r.cap) + (r.capSet ? ' ✎' : ''))
       + item(esc(beforeLabel), beforeText(r))
@@ -1023,7 +1078,8 @@
     // v38.84 — Tony's iPhone: ten columns at least 900 px wide, four of them on the screen, addresses broken letter by letter.
     // v39.88 — one line per household (Tony: "a compressed table of 1 line per household"); on a phone, Household, Owner
     // and the two columns the sort is about (PHONE_COLS). A tap opens the line; ⊞ Expand all opens every one.
-    var sortOpts = [['month:-1', 'AI spent this month'], ['seen:-1', 'Last active'], ['name:1', 'Household (A–Z)'], ['members:-1', 'Members'], ['recipes:-1', 'Recipes']]
+    var sortOpts = [['month:-1', 'AI spent this month'], ['seen:-1', 'Last active'], ['name:1', 'Household (A–Z)'], ['members:-1', 'Members'], ['recipes:-1', 'Recipes'],
+                    ['setup:1', 'Setup (stopped earliest first)']]   // v40.73
       .concat(multi ? [['copy:1', 'Copy']] : []).concat([['owner:1', 'Owner (A–Z)'], ['links:-1', 'Linked with'], ['referred:-1', 'Shared the app'], ['cap:-1', 'AI cap']]);
     var sortNow = S.sort + ':' + S.dir;
     var sortBar = '<div class="mg-sortbar"><label>Sort by <select id="mgSortBy" onchange="mknManage.sortTo(this.value)">'
@@ -1032,11 +1088,11 @@
       + '</select></label>'
       + '<button type="button" class="mg-btn mg-xall" id="mgExpandAll" aria-pressed="' + S.allLines + '" onclick="mknManage.expandAll(' + !S.allLines + ')">'
       + (S.allLines ? '⊟ Collapse all' : '⊞ Expand all') + '</button></div>';
-    var cols = multi ? 11 : 10, phoneSet = PHONE_COLS[S.sort] ? S.sort : 'month';
+    var cols = multi ? 12 : 11, phoneSet = PHONE_COLS[S.sort] ? S.sort : 'month';
     var beforeLabel = months.length ? 'AI in ' + months.slice(1).map(mon).reverse().join(' · ') : 'AI before';   // v39.17
     var span = phoneNow() ? 2 + PHONE_COLS[phoneSet].length : cols;
     var table = sortBar + '<div class="mg-scroll mg-hhwrap"><table class="mg-table mg-hh mg-s-' + phoneSet + '"><thead><tr>'
-      + th('name', 'Household') + (multi ? th('copy', 'Copy') : '') + th('owner', 'Owner') + th('members', 'Members') + th('recipes', 'Recipes') + th('month', 'AI this month')
+      + th('name', 'Household') + (multi ? th('copy', 'Copy') : '') + th('owner', 'Owner') + th('members', 'Members') + th('recipes', 'Recipes') + th('setup', 'Setup') + th('month', 'AI this month')
       + th('cap', 'AI cap') + '<th data-col="before"><span class="mg-thx">' + esc(beforeLabel) + '</span></th>'
       + th('links', 'Linked with') + th('referred', 'Shared the app') + th('seen', 'Last active') + '</tr></thead><tbody>'
       + (list.length ? list.map(function (r) { return lineHtml(r, multi) + (lineOpen(r.key) ? lineMoreHtml(r, multi, span, beforeLabel) : ''); }).join('')
@@ -1244,6 +1300,10 @@
     + '.mg-svrow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px;}.mg-svlab{flex:0 0 46%;}'
     + '.mg-svbar{flex:1;min-width:60px;margin-top:0;}.mg-svword{border-top:1px solid var(--border);padding:6px 0;}'
     + '.mg-use{display:inline-block;margin:2px 10px 2px 0;}.mg-use b{color:var(--heading);}'
+    // v40.73 — the setup path: each step a chip, the reached ones green, the ones passed without a count grey
+    + '.mg-setup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin:4px 0 6px;}.mg-step{display:inline-block;padding:2px 8px;border-radius:10px;'
+    + 'font-size:12px;border:1px solid var(--border);color:var(--muted);background:var(--card-bg);}.mg-step.mg-on{color:#1f6b3a;border-color:#9fd2ae;background:#ecf8ef;font-weight:600;}'
+    + '.mg-step.mg-skip{opacity:.75;}.mg-arrow{color:var(--muted);font-size:11px;padding:0 2px;}'
     + '.mg-usemonth{margin:6px 0 10px;}'
     + '.mg-trend{min-width:0;}.mg-trend th,.mg-trend td{padding:5px 8px;}.mg-trend th.mg-c{text-align:center;}.mg-trk{min-width:150px;width:40%;}'
     + '.mg-trsub{font-weight:700;color:var(--heading);padding-top:10px !important;background:var(--note-bg);}'
@@ -1715,7 +1775,7 @@
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       return lines.length - 1;
     },
-    _state: S, _load: load, _render: render, _trendsText: trendsCsvText
+    _state: S, _load: load, _render: render, _trendsText: trendsCsvText, _setupFurthest: setupFurthest, _setupPathHtml: setupPathHtml, _setupOrder: SETUP_ORDER
   };
   window._manageLoaded = true;
 })();

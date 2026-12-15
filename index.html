@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.72 -->
+<!-- Tony's Recipes Collection v40.73 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -718,8 +718,10 @@
             if (notice2) notice2.style.display = 'none';
             // v37.83 — the kitchen rules, agreed to once, before anything else.
             // v38.95 — the wizard's page for this device (the shortcut, the app, the extension), once on each new device
+            if (typeof setupStepCount === 'function') setupStepCount('signedin');   // v40.73
             if (typeof setupDeviceStep === 'function') { try { await setupDeviceStep(user); } catch(e) {} }
             if (typeof legalGate === 'function' && !(await legalGate(user))) { _autoLoginTimer = null; return; }
+            if (typeof setupStepCount === 'function') setupStepCount('rules');   // v40.73 — past the kitchen rules
             // v38.40 — another account's copy on this device is set aside before anything is drawn or sent.
             if (typeof localCopyForAccount === 'function') { try { await localCopyForAccount(user, null); } catch(e) {} }
             // v40.38 — it reads what changed (one read when nothing did) and sends what waited: not "Saving to cloud…"
@@ -9710,6 +9712,7 @@ async function householdUse(hid, role) {
   if (!_selfTestRunning) setTimeout(function(){ hhReport({ afterSync: true }).catch(function(){}); }, 6000);   // v37.71 (v39.88: after the first sync)
   if (!_selfTestRunning && typeof recentCloudStart === 'function') setTimeout(function(){ if (!_selfTestRunning) recentCloudStart(); }, 2500);   // v39.89
   if (!_selfTestRunning && typeof insightsStart === 'function') setTimeout(insightsStart, 3000);   // v38.15
+  if (!_selfTestRunning && typeof examplesForEmptyKitchen === 'function') setTimeout(function(){ examplesForEmptyKitchen().catch(function(){}); }, 1500);   // v40.73
   if (!_selfTestRunning && typeof testerWelcomeMaybe === 'function') setTimeout(function(){ testerWelcomeMaybe().catch(function(){}); }, 4000);   // v38.15
   if (!_selfTestRunning && typeof surveyMaybe === 'function') setTimeout(function(){ surveyMaybe().catch(function(){}); }, 9000);   // v38.18 — only once Tony opens it
   if (_openManageOnSignIn && typeof isAppOwner === 'function' && isAppOwner()) { _openManageOnSignIn = false; setTimeout(function(){ openManagement(); }, 800); }
@@ -10834,6 +10837,7 @@ async function householdWelcome(user) {
       { value: 'join', label: '\u{1F517} I have an invitation link' }
     ].concat(elsewhere ? [{ value: 'elsewhere', label: '\u{1F373} Take me to My Kitchen Notes (my own recipes)' }] : []);
     if (unconfirmed) choices.push({ value: 'confirm', label: '\u{1F4EC} Someone added my e-mail \u2014 let me confirm it' });
+    setupStepCount('choose');   // v40.73 — the question: their own collection, or an invitation
     var v = await askChoice((invitedTester ? HH_WELCOME.invited : mayFound ? HH_WELCOME.open : elsewhere ? HH_WELCOME.elsewhere
         : HH_WELCOME.closed
           // v38.69 — a tester invited at another address
@@ -10865,10 +10869,12 @@ async function householdWelcome(user) {
     if (v === 'elsewhere' && elsewhere) { try { window.open(elsewhere, '_blank', 'noopener'); } catch(e) {} }
     if (v == null || v === 'elsewhere' || !mayFound) {
       if (!mayFound && v !== 'elsewhere' && v != null) continue;
+      if (v == null) setupStepCount('choose-out');   // v40.73 — Not now (signed out): sent if they come back
       signOutNow();
       return null;
     }
     // Their own — named as they like (or, the name box closed, the suggested name).
+    if (v === 'own') setupStepCount('name');   // v40.73
     var name = v === 'own'
       ? await askPrompt('What shall we call your recipe collection? You can change it any time.', householdDefaultName(user),
           { icon: '\u{1F3E0}', title: 'Name your kitchen', okLabel: 'Let\u2019s cook! \u{1F373}', cancelLabel: 'Use the suggested name', notebook: true })   // v39.03
@@ -10882,6 +10888,7 @@ async function householdWelcome(user) {
 }
 function firstRunAfterFounding() {
   if (!_hhJustFounded || window._selfTestRunning) return;
+  setupStepCount('founded');   // v40.73 — their own kitchen, made on this device
   _hhJustFounded = false;
   try { if (localStorage.getItem(TOUR_DONE_KEY)) return; } catch(e) {}
   // v38.15 — where testers are greeted, the welcome offers the tour: one window, not two.
@@ -10889,7 +10896,7 @@ function firstRunAfterFounding() {
   if (typeof setupWizRan === 'function' && setupWizRan()) { startTour(); return; }   // v38.95 — the wizard's last page: the tour itself
   askConfirm({ icon: '\u{1F9ED}', title: 'Your collection is ready',
     message: 'A 30-second tour of where everything is?', okLabel: 'Show me', cancelLabel: 'Not now', notebook: true })
-    .then(function(ok){ if (ok === true) startTour(); else { try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch(e) {} } });
+    .then(function(ok){ if (ok === true) startTour(); else { setupStepCount('tour-no'); try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch(e) {} } });
 }
 function firstRunEmptyHtml() {
   var b = 'style="display:block;width:100%;max-width:300px;margin:6px auto;padding:11px 14px;border-radius:9px;border:1px solid var(--border);'
@@ -10905,7 +10912,7 @@ function firstRunEmptyHtml() {
     + '<button ' + b + ' onclick="openAddModal(null)">✏️ Type it in</button>'
     // v39.92 — Tony, 17 Nov 2026 ("Yes please"): the clip on the screen a new kitchen starts on, after the ways in
     + '<button type="button" id="firstRunClipBtn" class="help-clip" style="max-width:300px;margin:10px auto 0;" onclick="openAddRecipeClip()" title="A short clip that shows every way to add a recipe.">\u{1F3AC} How to add a recipe</button>'
-    + '<button onclick="addSampleRecipes()" style="margin-top:10px;background:none;border:none;color:var(--terracotta);text-decoration:underline;font-size:13px;font-weight:600;cursor:pointer;font-family:DM Sans,Heebo,sans-serif;">\u{1F35D} Or look around with 5 example recipes</button>'
+    + '<button onclick="addSampleRecipes()" id="firstRunExamplesBtn" style="margin-top:10px;background:none;border:none;color:var(--terracotta);text-decoration:underline;font-size:13px;font-weight:600;cursor:pointer;font-family:DM Sans,Heebo,sans-serif;">\u{1F35D} Or look around with 5 example recipes</button>'
     + '</div>';
 }
 // v37.43 — Tony: "can we install the shortcut as part of the installation?"
@@ -10969,8 +10976,9 @@ function exampleTwinsRemove() {
   return gone.length;
 }
 window.exampleTwinsRemove = exampleTwinsRemove;
-function addSampleRecipes() {
+function addSampleRecipes(opts) {
   var now = Date.now();
+  if (typeof setupStepCount === 'function') setupStepCount(opts && opts.auto ? 'examples' : 'examples-link');   // v40.73
   var added = SAMPLE_RECIPES.map(function(r, i) {
     var c = JSON.parse(JSON.stringify(r)); c.id = nextId++; c.uid = 'sample-' + now + '-' + i; c.updatedAt = now + i;
     return typeof normalizeRecipe === 'function' ? normalizeRecipe(c) : c;
@@ -10981,6 +10989,43 @@ function addSampleRecipes() {
   toast('\u{1F35D} ' + added.length + ' example recipes added — delete them whenever you like', 6000);
   return added;
 }
+// ─── THE EXAMPLES IN A NEW KITCHEN (v40.73) ───────────────────────────────────
+// Tony, 14 Dec 2026: "I see people are connecting but never adding recipes. As I see they have no recipes, I understand
+// that they didn't even get to the stage of getting the default recipes … I think we should provide them with some good
+// recipes to awaken their taste buds." Since v37.00 a new kitchen started empty, the examples a link away ("🍝 Or look
+// around with 5 example recipes"). Now the OWNER of an empty kitchen finds them in it: a new kitchen at once, one left
+// empty on its owner's next visit. Once per kitchen, ever: state/setup.examplesAt, claimed in a transaction before
+// anything is added — two devices never both add them, and examples deleted are never put back. Only once the first
+// sync has said what the kitchen holds, and only the kitchen's own recipes count (a linked kitchen's are kept apart).
+var EXAMPLES_DOC = 'setup', EXAMPLES_WAIT_MS = 30000;
+async function examplesClaim(hid, why) {
+  var ref = hhRef(hid).collection('state').doc(EXAMPLES_DOC), claimed = false;
+  await hhDb().runTransaction(async function(tx) {
+    claimed = false;
+    var snap = await tx.get(ref);
+    if (snap.exists && (snap.data() || {}).examplesAt) return;
+    tx.set(ref, { examplesAt: Date.now(), examplesWhy: String(why || 'empty') }, { merge: true });
+    claimed = true;
+  });
+  return claimed;
+}
+async function examplesForEmptyKitchen(opts) {
+  opts = opts || {};
+  if (window._selfTestRunning && !opts.test) return 0;
+  var hh = window._household;
+  if (_cloudLayout !== 'households' || !hh || !hh.hid || hh.role !== 'owner' || readerHere()) return 0;
+  var hid = hh.hid, why = opts.why || (hh.createdAt && Date.now() - hh.createdAt < 15 * 60e3 ? 'founded' : 'empty');
+  for (var w = 0; w * 500 < (opts.waitMs != null ? opts.waitMs : EXAMPLES_WAIT_MS) && !_lastSyncOkAt; w++) await wait(500);   // what the cloud holds, first
+  if (!_lastSyncOkAt || !window._household || _household.hid !== hid || recipes.length) return 0;
+  var claimed = false;
+  try { claimed = await (opts.claim || examplesClaim)(hid, why); }
+  catch(e) { syncLog('error', 'Could not note the example recipes for this kitchen', String(e && e.message).slice(0, 160)); return 0; }
+  if (!claimed || recipes.length || !window._household || _household.hid !== hid) return 0;   // given before, or something came meanwhile
+  var added = addSampleRecipes({ auto: true });
+  syncLog('save', 'The example recipes were put in an empty kitchen (' + why + ')', { n: added.length });
+  return added.length;
+}
+window.examplesForEmptyKitchen = examplesForEmptyKitchen;
 // The tour: a few places, each pointed at in turn. Anything not on screen (a
 // narrow phone, a switched-off feature) is skipped rather than pointed at.
 var TOUR_STEPS = [
@@ -11004,6 +11049,7 @@ function startTour() {
   try { if (typeof applyHeaderGeometry === 'function') { _hdrHidden = 0; applyHeaderGeometry(); } } catch(e) {}
   var steps = tourTargets(), i = 0;
   if (!steps.length) return 0;
+  if (!_setupPreview) setupStepCount('tour');   // v40.73
   if (typeof legalFonts === 'function') legalFonts();   // v39.03 — its card on the first-visit pages' notebook
   var ov = document.createElement('div');
   ov.id = 'tourOverlay';
@@ -11242,6 +11288,7 @@ async function setupWizMaybeNow() {
 }
 function setupWelcome() {
   var T = SETUP_TEXT;
+  if (!_setupPreview) setupStepCount('welcome');   // v40.73
   var ov = setupWizPage(0, '<div class="tg-hand tg-title" id="swTitle">' + escH(T.hello) + '</div>'
     + '<div class="tg-hand tg-sub">' + escH(T.helloSub) + '</div>'
     + '<div class="tg-hand sw-list">' + T.helloList.map(function(l){ return '<div>' + escH(l) + '</div>'; }).join('') + '</div>'
@@ -11252,6 +11299,7 @@ function setupWelcome() {
 function setupAccount(preview) {
   var T = SETUP_TEXT;
   if (preview !== true) try { localStorage.setItem(SETUP_SEEN_KEY, 'wizard'); } catch(e) {}
+  if (preview !== true && !_setupPreview) setupStepCount('account');   // v40.73
   var remember = '<label class="tg-check tg-hand"><input type="checkbox" id="swRemember"' + (rememberChoice() ? ' checked' : '')
     + ' onchange="rememberSet(this.checked)"> ' + escH(T.remember) + '</label>';
   var offline = '<button type="button" class="tg-out" onclick="setupOffline()">' + escH(T.offline) + '</button>';
@@ -11302,7 +11350,7 @@ function setupHaveAccount() {
   var fe = document.getElementById('emailSignInEmail'); if (fe && v) fe.value = v;
   setTimeout(function(){ var x = document.getElementById(v ? 'emailSignInPassword' : 'emailSignInEmail'); if (x) try { x.focus(); } catch(err) {} }, 80);
 }
-function setupOffline() { setupWizClose(); useOfflineMode(); }
+function setupOffline() { setupStepCount('offline'); setupWizClose(); useOfflineMode(); }   // v40.73: counted (it waits until a kitchen is open here)
 function setupStandalone() { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch(e) { return false; } }
 // What this device can be given: 'ios' (the shortcut), 'android' (the installed app, in the Share menu), 'ext' (the
 // computer's extension), or '' (nothing to offer: a Mac's Safari, an installed Android app, …).
@@ -11349,9 +11397,11 @@ function setupDeviceStep(user, opts) {
     var ov = setupWizPage(2, body + '<div class="tg-hand sw-later">' + escH(T.later) + '</div>'
       + '<button type="button" class="sw-next" id="swNext">' + escH(T.next) + '</button>');
     var next = ov.querySelector('#swNext'), a = ov.querySelector('#swAct');
+    if (!preview) setupStepCount('device');   // v40.73
     // once the thing is done (or under way in the other tab), Next is the big button
     var promote = function(){ if (a) a.classList.add('sw-did'); next.classList.add('tg-go'); };
     if (a) a.addEventListener('click', function(ev){
+      if (!preview) setupStepCount('device-act');   // v40.73 — tapped Get the shortcut / Install / Get the extension
       if (kind === 'android' && _pwaInstallEvent) {
         ev.preventDefault();
         var p = _pwaInstallEvent; _pwaInstallEvent = null;
@@ -11706,6 +11756,22 @@ function insightCount(key, once, n) {
   insSoon(120000);
   return true;
 }
+// v40.73 — Tony, 14–15 Dec 2026: "why I cannot see the 5 default recipes in many of the newcomers' accounts … Is it
+// because they are all quiting the installation? If so, in which step?" … "We need better granularity to understand the
+// problematic step." Each step of setting up is counted once on this device (setup.<step>), with the kitchen's other
+// counts. A step before there is a kitchen (the welcome, the account page, the kitchen question) waits on the device
+// and goes with the kitchen's counts once it exists — insightsSend sends a count kept with no household as the
+// household now open. 📊 Households shows each kitchen's furthest step (manage.js SETUP_ORDER).
+var SETUP_STEPS_KEY = 'mkn_setup_steps';
+function setupStepCount(step) {
+  if (!/^[a-z][a-z0-9-]{0,30}$/.test(String(step)) || insQuiet()) return false;
+  var seen = insRead(SETUP_STEPS_KEY, {}); if (!seen || typeof seen !== 'object') seen = {};
+  if (seen[step]) return false;
+  if (!insightCount('setup.' + step)) return false;
+  seen[step] = Date.now(); insWrite(SETUP_STEPS_KEY, seen);
+  return true;
+}
+window.setupStepCount = setupStepCount;
 // How a new recipe came: the path that is filling the editor or importing says
 // so first (insightVia), and the moment the recipe is kept counts it.
 var _insVia = null;
@@ -11718,6 +11784,7 @@ function insightAdded(recipe, via, fallback) {
   var how = via || (_insVia && Date.now() - _insVia.at < 30 * 60e3 ? _insVia.via : (fallback || 'typed'));
   _insVia = null;
   insightCount('added.' + how);
+  setupStepCount('recipe');   // v40.73
   var src = String((recipe && recipe.source) || '');
   if (/^https?:\/\//i.test(src)) {
     var site = /facebook\.com|fb\.watch|fb\.com/i.test(src) ? 'facebook' : /instagram\.com/i.test(src) ? 'instagram'
@@ -11830,6 +11897,7 @@ function insightsStart() {
   if (insQuiet()) return false;
   var today = new Date().toISOString().slice(0, 10);
   if (insRead(INS_DAY_KEY, '') !== today) { insWrite(INS_DAY_KEY, today); insightCount('open'); }
+  setupStepCount('opened');   // v40.73 — the kitchen opened on this device
   insightSession();
   insightFirstContact();
   insightMonthly();
@@ -12516,7 +12584,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.72';
+var APP_VERSION = 'v40.73';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16458,7 +16526,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.72</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.73</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16546,7 +16614,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.72</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.73</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -25465,6 +25533,7 @@ function renderGrid() {
   if (!list.length && showOwn && !recipes.length && !q && !showFavOnly && typeof firstRunEmptyHtml === 'function') {
     g.className = '';
     g.innerHTML = firstRunEmptyHtml();      // v37.00 — a whole empty collection, not an empty filter
+    if (typeof setupStepCount === 'function' && window._fbUser) setupStepCount('empty');   // v40.73
     return;
   }
   if (!list.length && linkedN) { g.className = ''; g.innerHTML = ''; return; }   // v38.49 — only theirs match: shown below
@@ -40307,6 +40376,8 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== FOR THE APP'S OWNER ===",
   "- ⚙️ → 👑 App owner is shown only to the app's owner: 📊 Households, 🩺 Server allowances, 📲 Phone alerts (which alerts also ring on the phone in the Pushover app, each on or off, and a test — among them the recipe e-mails: Resend refusing or not answering, a quota at 70% or used up), ✉️ Invite testers, 💳 Payments, 🚀 Deployments (a link to every console the app runs on: My Kitchen Notes itself — its site, builds, Firebase project, database, accounts, domain and the mail to contact@ —; the test copy; GitHub's jobs, secrets and the testers' reports; the server and its database; Resend, which sends the recipe e-mails and the invitations; Pushover, the phone alerts; Anthropic; the photo sources; Google Cloud — YouTube and the Gmail API —; and the browser extension's stores), 🔑 Check the app's key, 🔐 Two-step sign-in for the owner, 🧑‍🍳 Preview the first-visit setup (every page of it, nothing recorded), 📧 Gmail Setup, 🛒 Bring!",
+  "- 🍝 THE EXAMPLES IN A NEW KITCHEN (v40.73): the owner of a new kitchen finds 5 example recipes in it, to look around with and cook from — and the owner of a kitchen left empty finds them there on their next visit. Once per kitchen, ever: deleted, they never come back (🍝 Or look around with 5 example recipes, on the empty kitchen's screen, adds them again on purpose). A kitchen that already has recipes, and anyone in it who is not its owner, gets nothing",
+  "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen, 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
   "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests.",
   "- 📊 Households → 💬 Feedback and ⚠️ Errors (the owner's): tick several (or Select all shown), then 👀 Seen (n), ✅ Done (n) or 🗑 Delete selected (n) for all of them at once. 👀 Seen = read, off the ⚙️ red dot, still under 'Not done yet'; ✅ Done = also off that list (still under All). Deleting several asks once and sends one alert",

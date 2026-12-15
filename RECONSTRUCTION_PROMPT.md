@@ -3627,6 +3627,24 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   request; households layout only) for the recipes with no date at all, the first time one of them is opened
   (`cloudBornSoon`, once a session; the recipe is drawn again), kept in `tonys_cloud_born` (uid → ms) and never written
   into a recipe. Self Test `view_shows_last_edit`.
+- **Newcomers: the examples given, and every setup step counted (v40.73).** Tony, 14 Dec 2026: "I see people are
+  connecting but never adding recipes … I think we should provide them with some good recipes to awaken their taste
+  buds", then "why I cannot see the 5 default recipes in many of the newcomers' accounts … Is it because they are all
+  quiting the installation? If so, in which step?"; 15 Dec: "I accept your 2 suggestions. We need better granularity to
+  understand the problematic step." (1) `examplesForEmptyKitchen` (started 1.5 s into `householdUse`): the OWNER of an
+  empty kitchen (households layout, not a reader), once the first sync has said what it holds (`_lastSyncOkAt`, up to
+  30 s), claims `households/<hid>/state/setup.examplesAt` in a transaction (`examplesClaim`; state/* is writable by
+  editors and above under the existing rules) and only then calls `addSampleRecipes({ auto: true })` — once per kitchen,
+  ever: never on two devices, never again after the examples are deleted. `examplesWhy`: 'founded' (made in the last 15
+  minutes) or 'empty'. (2) `setupStepCount(step)`: `insightCount('setup.' + step)` once per device
+  (`mkn_setup_steps`) — welcome, account, offline, signedin, device, device-act, rules, choose, choose-out, name,
+  founded, tour, tour-no, opened, empty, examples, examples-link, recipe. A count made before there is a household
+  waits on the device and `insightsSend` sends it as the household then open — so a kitchen carries the steps before it
+  existed. manage.js `SETUP_ORDER` (with the older names: joined.* = made or joined, open/session = opened, added.* or
+  recipes = a recipe of their own) gives each household its furthest step: the 🧭 Setup column (sortable, its own phone
+  columns), the details' path (`setupPathHtml`: ✓ reached, – passed without a count, the next step not taken, the steps
+  aside), and 📈 Trends' 🧭 Setting up section. Self Tests `setup_steps_counted`, `examples_for_empty_kitchen`,
+  `households_setup_column`.
 - **A busy photo site (v40.72).** Tony, 12 Dec 2026, a photo picked in 🔍 photo search for a new recipe: "The photo was
   not changed. PHOTO_FETCH: the image host answered 429 … The recipe still has its previous photo" — "Since this is a
   newly uploaded recipe, there is no previous photo"; then "Succeeded uploading the same photo on a second try", and
