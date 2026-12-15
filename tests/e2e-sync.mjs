@@ -639,8 +639,14 @@ try {
        JSON.stringify(await inPage(UC, () => [householdOf(), firebase.auth().currentUser.emailVerified,
          JSON.parse(localStorage.getItem('tonys_sync_log') || '[]').slice(-8).map(e => e.m + ' ' + JSON.stringify(e.d || '').slice(0, 140))])));
     ok('…and the word left for it is gone', await until(async () => !(await restDoc('pendingNotice/unconf@example.com')), 15000));
-    ok('…and a new household starts empty (no examples imposed)', await inPage(N, () => recipes.length === 0 && !!document.getElementById('firstRunEmpty')),
-       JSON.stringify(await inPage(N, () => recipes.map(r => r.name))));
+    // v40.73 — Tony, 14 Dec 2026: "I think we should provide them with some good recipes to awaken their taste buds."
+    // A new kitchen's owner now finds the 5 examples in it (from v37.00 to v40.72 it started empty) — noted in the
+    // kitchen's state/setup in a transaction first (the rules let its owner write there), so they are given once, ever.
+    const nHidEx = await inPage(N, () => (householdOf() || {}).hid);
+    ok('…and a new household finds the 5 examples in it, given once (v40.73)',
+       await until(() => inPage(N, () => recipes.length === 5 && recipes.every(r => /^sample-/.test(String(r.uid)))), 40000)
+       && !!((await restDoc('households/' + nHidEx + '/state/setup')) || {}).examplesAt,
+       JSON.stringify([await inPage(N, () => recipes.map(r => r.name)), await restDoc('households/' + nHidEx + '/state/setup')]));
 
     console.log('Family Access, household layout');
     await inPage(A, async () => {
