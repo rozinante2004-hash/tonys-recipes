@@ -15,14 +15,17 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
-- On Test, unreleased (CI green on 944d412, v40.77, 15 Dec 2026): v40.70 (🕓 "Updated <date>" under a recipe's name), v40.71
-  (older recipes dated from their versions, else the cloud's first save), v40.72 (a busy photo site asked again with a
-  countdown; the new phrases in all eleven languages), v40.73 (newcomers: the examples in an owner's new or empty
-  kitchen, once; every setup step counted; 📊 Households' 🧭 Setup column), v40.74 (the examples are Tony's three —
-  מלפוף קטוגני, ביף ג'רקי, ואסיו, from his backup: Hebrew in a Hebrew app, English otherwise; photos in media/, fetched
-  when added; credits kept), v40.75 (the Hebrew clips 3 and 12 play under Help in a Hebrew app), v40.76 ("This device cannot reach <the site>" — said only when the site keeps failing while the account syncs and Google answers; once a day; the check's App version line), v40.77 (the Hebrew clip 4 under Help; v40.76's phrases in all eleven languages). Released only on Tony's typed yes.
+- On Test, unreleased: nothing — Test and the two live copies run the same v40.77.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
+  **v40.77 + Worker v116** (released 16 Dec 2026, 01:56 Israel time, on fe2c36b, on Tony's "Once done, please release to
+  prod" — v40.70: 🕓 "Updated <date>" under a recipe's name; v40.71: older recipes dated from their versions, else the
+  cloud's first save; v40.72: a busy photo site asked again after a countdown; v40.73: newcomers get the examples in an
+  owner's new or empty kitchen, every setup step counted, 📊 Households' 🧭 Setup column; v40.74: the examples are
+  Tony's three (מלפוף קטוגני, ביף ג'רקי, ואסיו); v40.75 and v40.77: the Hebrew clips 3, 12 and 4 under Help; v40.76:
+  "This device cannot reach <the site>"; all their phrases in all eleven languages. The languages publish after it,
+  774c53b, merged into test by itself; its first Pages deploy failed on GitHub's side ("Fetching artifact metadata
+  failed"), a fresh dispatched run deployed it). Before it:
   **v40.69 + Worker v116** (released 12 Dec 2026, 03:29 Israel time, on d1dbefd — v40.68: the several-recipes button
   and the video note translated, in all eleven languages, the video's seconds left to right; v40.69: the Hebrew how-to
   clips 1 and 2 under Help in a Hebrew app; the languages publish after it, f8e8463, deployed by run 618). Before it:
