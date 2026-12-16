@@ -6844,6 +6844,21 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'freehand_parsing_line_translated', group:'UI', name:'The free-hand import’s “Parsing recipe…” line is translated in every language (v40.80)',
+    test: async()=>{
+      // Found making the Hebrew clip 6: the line under the spinner stayed English in every language.
+      var keys=['Parsing recipe\u2026','Parsing recipe {1} of {2}\u2026'];
+      keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
+      if(String(runFreehandImport).indexOf("'Parsing recipe ' + Math.min(done + 1, total) + ' of ' + total + '\u2026'")<0)
+        throw new Error('the app no longer writes the line the translations are for');
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
+          if(k.indexOf('{1}')>=0 && (d[k].indexOf('{1}')<0 || d[k].indexOf('{2}')<0)) throw new Error(l+' lost a number: '+d[k]); });
+      }
+      if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
+    } },
+
   { id:'confirmation_paused_not_asked_again', group:'Security', name:'Firebase’s pause on confirmation e-mails is not an app error, and is not asked again while it lasts (v40.79, kitchen-reports #95)',
     test: async()=>{
       // kitchen-reports #95 (beta v40.77): "auth/too-many-requests … We have blocked all requests from this device due to

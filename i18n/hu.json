@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797457758420,
- "count": 3094,
+ "count": 3096,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3096,6 +3096,8 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Parsing recipe…": "A recept feldolgozása…",
+  "Parsing recipe {1} of {2}…": "{1}. recept feldolgozása ({2} közül)…"
  }
 }

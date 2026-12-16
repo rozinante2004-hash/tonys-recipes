@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797457758420,
- "count": 3081,
+ "count": 3083,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3083,6 +3083,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Parsing recipe…": "A ler a receita…",
+  "Parsing recipe {1} of {2}…": "A ler a receita {1} de {2}…"
  }
 }

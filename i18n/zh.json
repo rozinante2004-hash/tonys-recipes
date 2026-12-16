@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797457758420,
- "count": 3318,
+ "count": 3320,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3320,6 +3320,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Parsing recipe…": "正在解析食谱…",
+  "Parsing recipe {1} of {2}…": "正在解析第 {1} 个食谱，共 {2} 个…"
  }
 }
