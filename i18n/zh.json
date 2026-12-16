@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797379111663,
- "count": 3316,
+ "count": 3318,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3318,6 +3318,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase 已暂时停止从这台设备发送确认邮件。应用会自动再试一次——或者在 {1} 之后再试。",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase 已暂时停止从这台设备发送确认邮件。请在 {1} 之后再试。"
  }
 }

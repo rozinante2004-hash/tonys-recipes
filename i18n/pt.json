@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797379111663,
- "count": 3079,
+ "count": 3081,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3081,6 +3081,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. A app volta a tentar sozinha — ou tente novamente depois das {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. Tente novamente depois das {1}."
  }
 }

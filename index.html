@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.78 -->
+<!-- Tony's Recipes Collection v40.79 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.78';
+var APP_VERSION = 'v40.79';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.78</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.79</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.78</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.79</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21105,6 +21105,9 @@ var I18N_EXTRA = [
   '\u23f3 The photo site is busy \u2014 trying again in a second\u2026',
   '\u26A0\uFE0F {1} is busy right now. Pick another photo, or try this one again in a minute.',
   'That photo\u2019s site',
+  // v40.79 — Firebase has paused the confirmation e-mails (resendConfirmation; kitchen-reports #95)
+  'Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself \u2014 or try again after {1}.',
+  'Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.',
   // v40.76 — this device cannot reach the app's own site (siteReachMaybeTell; the check's App version line)
   'This device cannot reach {1}',
   'Your recipes still sync, but the app cannot get its updates here, so it stays on {1}. Usually a VPN, an ad blocker or a network filter is blocking the site: let {2} through in its settings, or turn it off for a moment and reopen the app.',
@@ -29568,6 +29571,7 @@ async function aiCall(prompt, maxTokens=2000, tools=null, model=null, system=nul
 // recipe in JSON is that long, and a busy hour runs well under 125 tokens a second. 30 s for the first word + 25 ms
 // a token: 2,000 tokens → 80 s, 2,600 → 95 s; the 180 s cap is unchanged.
 var AI_MS_PER_TOKEN = 25;
+var AI_GROW_MAX = 8000;   // v40.79 — the most a cut-off answer is asked for again with (aiCall)
 function aiTimeoutMs(maxTokens) {
   return Math.min(180000, 30000 + (maxTokens || 2000) * AI_MS_PER_TOKEN);
 }
@@ -29631,7 +29635,8 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
 
   const MAX_RETRIES = 4;
   let delay = 2000;
-  const budget = aiTimeoutMs(maxTokens);
+  let budget = aiTimeoutMs(maxTokens);
+  let grown = false;   // v40.79 — a cut-off answer is asked for once more, with twice the room
   const t0 = Date.now();
   syncLog('ai', 'AI call: ' + Math.round(prompt.length / 1000) + 'k chars in, '
     + maxTokens + ' tokens out, ' + Math.round(budget / 1000) + 's budget');
@@ -29711,16 +29716,26 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
         throw new Error('API error: ' + (d.error.message || JSON.stringify(d.error)).slice(0,100));
       }
       var _out = (d.content || []).map(function(b){ return b.text || ''; }).join('\n');
-      // Only successful, non-empty answers are worth remembering.
-      if (_ck && _out && _out.trim()) aiCachePut(_ck, _out);
       syncLog('ai', 'AI answered in ' + Math.round((Date.now() - t0) / 1000) + 's, '
         + _out.length + ' chars'
         + (d.stop_reason ? ' (stop: ' + d.stop_reason + ')' : ''));
       // A reply cut off at the token ceiling is not valid JSON, and "could not
       // parse" told nobody why. Say what actually happened.
       if (d.stop_reason === 'max_tokens') {
+        // v40.79 — kitchen-reports #93 (beta v40.69, 12 Dec: a URL import's outline, "the answer hit the 1500-token
+        // ceiling"): the same question with the same ceiling is cut off again (v36.3), but with twice the room it is
+        // usually whole. Asked once more so, up to AI_GROW_MAX; only the words written are billed, so the larger
+        // ceiling costs nothing unless the answer is that long. Cut off again → TRUNCATED, as before.
+        if (!grown && maxTokens < AI_GROW_MAX) {
+          grown = true; var was = maxTokens; maxTokens = Math.min(AI_GROW_MAX, maxTokens * 2); budget = aiTimeoutMs(maxTokens);
+          syncLog('ai', 'The answer was cut off at the ' + was + '-token ceiling \u2014 asked once more with ' + maxTokens);
+          attempt--; continue;
+        }
         throw new Error('TRUNCATED: the answer hit the ' + maxTokens + '-token ceiling before it finished.');
       }
+      // Only successful, non-empty, WHOLE answers are worth remembering. v40.79 — this used to come before the check
+      // above, so a cut-off answer was kept, and the same question then got the half answer back from the cache.
+      if (_ck && _out && _out.trim()) aiCachePut(_ck, _out);
       return _out;
     } catch(e) {
       // An aborted fetch arrives as a bare TimeoutError with no useful text.
@@ -36141,7 +36156,7 @@ async function emailSignIn(mode) {
       var sentOk = false, again = false;
       try { await cred.user.sendEmailVerification({ url: continueUrl() }); sentOk = true; syncLog('auth', 'Sent the address confirmation', v.email); }
       catch(e) {
-        syncLog('error', 'Could not send the address confirmation', ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
+        confirmFailLog(e);
         if (e && e.code === 'auth/too-many-requests') again = confirmationRetryLater(cred.user);
       }
       toast(sentOk ? '✉️ Welcome! We sent a confirmation to ' + v.email + ' — look in spam too.'
@@ -36246,13 +36261,22 @@ async function resendConfirmation() {
     toast('✅ ' + user.email + ' is already confirmed — reload the app to use it.', 8000);
     return 'confirmed';
   }
+  var paused = confirmPausedUntil();   // v40.79 — Firebase's pause: not asked again until it has passed
+  if (paused) {
+    var at = ''; try { at = new Date(paused).toLocaleTimeString(typeof i18nLang === 'function' ? i18nLang() : undefined, { hour: '2-digit', minute: '2-digit' }); } catch(e) { at = new Date(paused).toTimeString().slice(0, 5); }
+    var P = function(t){ return typeof i18nPhrase === 'function' ? i18nPhrase(t) : t; };
+    toast('\u23f3 ' + String(P(_confirmRetry ? 'Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself \u2014 or try again after {1}.'
+      : 'Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.')).replace('{1}', function(){ return at; }), 9000);
+    syncLog('auth', 'The confirmation e-mail was not asked for again: Firebase has paused sending until ' + at);
+    return 'paused';
+  }
   try {
     await user.sendEmailVerification({ url: continueUrl() });
     syncLog('auth', 'Sent the address confirmation', user.email);
     toast('✉️ Sent to ' + user.email + ' — look in spam too. Open it, then reload the app.', 9000);
     return 'sent';
   } catch(e) {
-    syncLog('error', 'Could not send the address confirmation', ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
+    confirmFailLog(e);
     toast('❌ ' + (e && e.code === 'auth/too-many-requests'
       ? (confirmationRetryLater(user) ? 'Firebase is busy — the app tries again by itself in about a minute. Keep it open.'
          : 'Firebase allows about one of these a minute. Try again in a few minutes from ⚙️ → ✉️ Confirm my e-mail address.')
@@ -36261,6 +36285,20 @@ async function resendConfirmation() {
   }
 }
 window.resendConfirmation = resendConfirmation;
+// v40.79 — kitchen-reports #95 (beta v40.77, 16 Dec: "auth/too-many-requests … We have blocked all requests from this
+// device due to unusual activity"): Firebase's own pause after several sends — nothing in the app is broken, so it is
+// logged as 'auth', not as an error (each one was reported as a fault). And while it lasts, ⚙️ → ✉️ Confirm my e-mail
+// address and 📨 Send it again do not ask Firebase again (another ask only lengthens it): for CONFIRM_PAUSE_MS after a
+// refusal they say when to try; the app's own later tries (below) go on.
+var CONFIRM_PAUSE_KEY = 'mkn_confirm_paused_until', CONFIRM_PAUSE_MS = 15 * 60 * 1000;
+function confirmPausedUntil() { try { var t = +localStorage.getItem(CONFIRM_PAUSE_KEY) || 0; return t > Date.now() ? t : 0; } catch(e) { return 0; } }
+function confirmFailLog(e, what) {
+  var busy = !!(e && e.code === 'auth/too-many-requests');
+  if (busy) { try { localStorage.setItem(CONFIRM_PAUSE_KEY, String(Date.now() + CONFIRM_PAUSE_MS)); } catch(x) {} }
+  syncLog(busy ? 'auth' : 'error', (what || 'Could not send the address confirmation') + (busy ? ' \u2014 Firebase has paused sending from this device for a while' : ''),
+    ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
+}
+window.confirmPausedUntil = confirmPausedUntil; window.confirmFailLog = confirmFailLog; window.CONFIRM_PAUSE_KEY = CONFIRM_PAUSE_KEY;
 // v37.12 — Tony: "too many attempts" on the very first confirmation, every
 // time, while ⚙️ → Confirm a little later went through. Firebase refuses a
 // burst of these for a while; the app now tries again by itself (after about
@@ -36281,7 +36319,7 @@ function confirmationRetryLater(user, n) {
       syncLog('auth', 'Sent the address confirmation (tried again by itself)', u.email);
       toast('\u2709\ufe0f Sent the confirmation to ' + u.email + ' \u2014 look in spam too.', 9000);
     } catch(e) {
-      syncLog('error', 'Could not send the address confirmation (try ' + (n + 2) + ')', ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
+      confirmFailLog(e, 'Could not send the address confirmation (try ' + (n + 2) + ')');
       if (!(e && e.code === 'auth/too-many-requests' && confirmationRetryLater(user, n + 1)))
         toast('\u274c The confirmation e-mail could not be sent. Try later from \u2699\ufe0f \u2192 \u2709\ufe0f Confirm my e-mail address.', 9000,
           function(){ goSettings(null, '#confirmEmailItem'); });
@@ -40491,7 +40529,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 'Sign out' (in the header, next to the sync status) also removes this device's copy of the recipes — unless some changes have not reached the cloud yet; they come back when you sign in. Another account signing in on the same device never sees, or receives, the first account's recipes; recipes made on the device before signing in are added only if you choose 'Add them'.",
   "- FORGOT YOUR PASSWORD? On the sign-in screen, type your e-mail address and press 'Forgot password?' (under Sign in and Create an account): an e-mail comes with a link to choose a new one (look in spam too). The app says the same whether or not the address has an account. Or use 'Or e-mail me a one-time sign-in link' to sign in without a password. With Google, your password is Google's.",
   "- CHANGE YOUR PASSWORD: ⚙️ → 🔑 Change my password (also in the account menu) — your current password, then the new one twice (at least 8 characters). Shown for accounts with a password; with Google, change it in your Google account (myaccount.google.com → Security).",
-  "- An address used with a password must be CONFIRMED from the e-mail sent to it; until then, places kept for that address do not open (invitation links still work). ⚙️ → ✉️ Confirm my e-mail address sends it again.",
+  "- An address used with a password must be CONFIRMED from the e-mail sent to it; until then, places kept for that address do not open (invitation links still work). ⚙️ → ✉️ Confirm my e-mail address sends it again. Firebase allows only a few of these in a short time: after too many it pauses sending from that device for a while (\"We have blocked all requests from this device\"), and the app then does not ask again for 15 minutes — it says until when, and tries again by itself after a minute, 3 and 10 (v40.79).",
   "- ⚙️ → 💾 Backups and photos → 💾 Backups saves a file with everything (every recipe and photo). ⚙️ → 🗑 Delete my account… (the last item) deletes the account and the households you own alone. The app's owner has no such item: the owner's account is never deleted from the app.",
   "- ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… erases only this device's copy; nothing in the cloud is deleted.",
   "- ⚙️ Settings is in sections — 🎨 How it looks, ♿ Accessibility, 🏠 My household, 📥 Saving recipes from other apps, 💾 Backups and photos, 💬 Help and feedback, 🔧 Troubleshooting (and 👑 App owner, for the app's owner). Tap a section to open it. 🗑 Delete my account… is the last item, on its own. 🔒 What leaves this device (who receives what) is at the bottom of the ? window.",

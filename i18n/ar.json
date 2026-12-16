@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797379111663,
- "count": 3314,
+ "count": 3316,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3316,6 +3316,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "أوقف Firebase مؤقتًا إرسال رسائل التأكيد من هذا الجهاز لبعض الوقت. سيحاول التطبيق مرة أخرى من تلقاء نفسه — أو حاول مرة أخرى بعد {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "أوقف Firebase مؤقتًا إرسال رسائل التأكيد من هذا الجهاز لبعض الوقت. حاول مرة أخرى بعد {1}."
  }
 }

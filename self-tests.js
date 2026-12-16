@@ -6844,6 +6844,85 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'confirmation_paused_not_asked_again', group:'Security', name:'Firebase’s pause on confirmation e-mails is not an app error, and is not asked again while it lasts (v40.79, kitchen-reports #95)',
+    test: async()=>{
+      // kitchen-reports #95 (beta v40.77): "auth/too-many-requests … We have blocked all requests from this device due to
+      // unusual activity" — reported as an error each time; and pressing Send again only lengthens Firebase's pause.
+      var real={ st:window.setTimeout, auth:window._fbAuth, toast:window.toast, retry:_confirmRetry, log:window.syncLog, pause:localStorage.getItem(CONFIRM_PAUSE_KEY) };
+      var said=[], logged=[], sends=0, fail='auth/too-many-requests';
+      try{
+        window.toast=function(m){ said.push(String(m)); };
+        window.syncLog=function(k, m){ logged.push(k+': '+m); return true; };
+        window.setTimeout=function(fn, ms){ return 1; };   // the app's own later tries are not run here
+        _confirmRetry=null; localStorage.removeItem(CONFIRM_PAUSE_KEY);
+        var u={ uid:'u1', email:'a@example.com', emailVerified:false, reload:async function(){},
+                sendEmailVerification:async function(){ sends++; if(fail){ var e=new Error('busy'); e.code=fail; throw e; } } };
+        window._fbAuth={ currentUser:u };
+        // 1. Refused: logged as the sign-in's own kind, never as an error; the pause is kept for 15 minutes.
+        var r=await resendConfirmation();
+        if(sends!==1) throw new Error('not asked at all');
+        if(logged.some(function(l){ return /^error:/.test(l); })) throw new Error('Firebase’s pause was logged as an app error: '+JSON.stringify(logged));
+        if(!logged.some(function(l){ return /^auth: Could not send the address confirmation — Firebase has paused/.test(l); })) throw new Error('the refusal is not in the log: '+JSON.stringify(logged));
+        var until=confirmPausedUntil();
+        if(!until || until-Date.now()<14*60000 || until-Date.now()>16*60000) throw new Error('no 15-minute pause kept: '+(until-Date.now()));
+        // 2. Pressed again during the pause: Firebase is not asked; it says until when, and that the app tries by itself.
+        said=[]; r=await resendConfirmation();
+        if(r!=='paused' || sends!==1) throw new Error('Firebase was asked again during its pause: '+r+' '+sends);
+        var head=String(i18nPhrase('Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself \u2014 or try again after {1}.')).split('{1}')[0];
+        if(!said.length || said[0].indexOf(head)<0 || !/\d/.test(said[0])) throw new Error('the pause is not said, with its time: '+JSON.stringify(said));
+        _confirmRetry=null; said=[]; await resendConfirmation();
+        var head2=String(i18nPhrase('Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.')).split('{1}')[0];
+        if(said[0].indexOf(head2)<0) throw new Error('with no try of its own left, it does not say just when to try: '+JSON.stringify(said));
+        // 3. Once the pause has passed, it is asked again, and a sent e-mail is said.
+        localStorage.setItem(CONFIRM_PAUSE_KEY, String(Date.now()-1000)); fail=null; said=[];
+        r=await resendConfirmation();
+        if(r!=='sent' || sends!==2) throw new Error('not asked again after the pause: '+r+' '+sends);
+        // 4. Any other failure is still an error, and sets no pause.
+        localStorage.removeItem(CONFIRM_PAUSE_KEY); fail='auth/network-request-failed'; logged=[];
+        await resendConfirmation();
+        if(!logged.some(function(l){ return /^error: Could not send the address confirmation$/.test(l); })) throw new Error('a real failure is no longer an error: '+JSON.stringify(logged));
+        if(confirmPausedUntil()) throw new Error('a network failure set Firebase’s pause');
+        if(String(emailSignIn).indexOf('confirmFailLog')<0 || String(confirmationRetryLater).indexOf('confirmFailLog')<0)
+          throw new Error('signing up, or the app’s own later tries, still log the pause as an error');
+      } finally {
+        window.setTimeout=real.st; window._fbAuth=real.auth; window.toast=real.toast; _confirmRetry=real.retry; window.syncLog=real.log;
+        if(real.pause==null) localStorage.removeItem(CONFIRM_PAUSE_KEY); else localStorage.setItem(CONFIRM_PAUSE_KEY, real.pause);
+      }
+    } },
+
+  { id:'ai_cut_off_asked_again', group:'Import/Export', name:'An AI answer cut off at its ceiling is asked for once more with twice the room, and a cut-off answer is never cached (v40.79, kitchen-reports #93)',
+    test: async()=>{
+      // kitchen-reports #93 (beta v40.69): a URL import's outline "hit the 1500-token ceiling before it finished".
+      var realFetch=window.fetch, asked=[], answers;
+      var stub=function(){ window.fetch=function(u, init){ var b={}; try{ b=JSON.parse(init && init.body || '{}'); }catch(e){}
+        if(!b.messages) return realFetch.apply(window, arguments);
+        asked.push(b.max_tokens); var a=answers.shift() || answers.last;
+        return Promise.resolve(new Response(JSON.stringify({ content:[{ text:a.text }], stop_reason:a.stop, usage:{ input_tokens:10, output_tokens:10 } }), { status:200 })); }; };
+      try{
+        // 1. Cut off, then whole with twice the room: the whole answer, and it is what the cache keeps.
+        var p1='cut then whole '+Date.now()+Math.random();
+        answers=[{ text:'{"titles":["a",', stop:'max_tokens' }, { text:'{"titles":["a","b"]}', stop:'end_turn' }]; asked=[]; stub();
+        var out=await aiCall(p1, 1500);
+        if(out!=='{"titles":["a","b"]}') throw new Error('the second, whole answer was not given: '+out);
+        if(JSON.stringify(asked)!=='[1500,3000]') throw new Error('not asked once more with twice the room: '+JSON.stringify(asked));
+        asked=[]; out=await aiCall(p1, 1500);
+        if(asked.length || out!=='{"titles":["a","b"]}') throw new Error('the whole answer was not kept for the same question');
+        // 2. Cut off twice: TRUNCATED, after exactly two asks — and the half answer is not kept.
+        var p2='cut twice '+Date.now()+Math.random();
+        answers=[{ text:'{"a":', stop:'max_tokens' }]; answers.last=answers[0]; asked=[]; stub();
+        var msg=''; try{ await aiCall(p2, 1500); }catch(e){ msg=e.message; }
+        if(!/^TRUNCATED: the answer hit the 3000-token ceiling/.test(msg)) throw new Error('cut off twice does not say so, with the larger ceiling: '+msg);
+        if(asked.length!==2) throw new Error('a cut-off answer was asked for '+asked.length+' times, not twice');
+        answers=[{ text:'{"a":1}', stop:'end_turn' }]; answers.last=answers[0]; asked=[]; stub();
+        out=await aiCall(p2, 1500);
+        if(asked.length!==1 || out!=='{"a":1}') throw new Error('a cut-off answer was kept in the cache and given back: '+out);
+        // 3. At the most already: not asked again.
+        answers=[{ text:'{"a":', stop:'max_tokens' }]; answers.last=answers[0]; asked=[]; stub();
+        try{ await aiCall('at the most '+Date.now()+Math.random(), AI_GROW_MAX); }catch(e){}
+        if(asked.length!==1) throw new Error('an answer at AI_GROW_MAX was asked for again: '+asked.length);
+      } finally { window.fetch=realFetch; }
+    } },
+
   { id:'i18n_languages_central_for_everyone', group:'UI', name:'Every copy takes its languages from one central place (v36.88)',
     test: async()=>{
       // Tony: every translated language available to everyone from day one —
@@ -21962,7 +22041,7 @@ window.SELF_TESTS = [
           return realFetch.apply(window, arguments);
         };
         try{ await _aiCallUncached('cost test cut '+Date.now(), 500, null, null, AI_MODEL_SMALL); }catch(e){}
-        if(aiSpendRead().calls!==2) throw new Error('a truncated answer (still billed) was not counted');
+        if(aiSpendRead().calls!==3) throw new Error('a truncated answer (still billed) was not counted — v40.79: it is asked once more with twice the room, so both cut-off answers count: '+aiSpendRead().calls);
 
         // (4) H2 — a translation that would outrun today's Worker allowance
         // says so before it starts, and one that fits says nothing.

@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797379111663,
- "count": 3092,
+ "count": 3094,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3094,6 +3094,8 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Az app magától újra megpróbálja — vagy próbáld újra ennyi után: {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Próbáld újra ennyi után: {1}."
  }
 }

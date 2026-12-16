@@ -15,7 +15,7 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
-- On Test, unreleased: v40.78 (the Hebrew clip 5 under Help). Released only on Tony's typed yes.
+- On Test, unreleased: v40.78 (the Hebrew clip 5 under Help), v40.79 (beta reports #93–#95: an AI answer cut off at its ceiling is asked for once more with twice the room, and never cached; Firebase's pause on confirmation e-mails is not logged as an error and not asked again for 15 minutes; #94 was already answered by v40.72). Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
   **v40.77 + Worker v116** (released 16 Dec 2026, 01:56 Israel time, on fe2c36b, on Tony's "Once done, please release to

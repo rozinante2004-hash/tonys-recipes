@@ -2057,6 +2057,13 @@ The `share_target` lets Android/iOS "Share to app" send a URL/text; the app read
   version has landed. The **pre‑cached assets only** (`isPrecachedAsset()`) → cache‑first,
   then network. **Everything else returns without `respondWith`** and goes straight to the
   network.
+- **Firebase's pause on confirmation e-mails (v40.79, kitchen-reports #95).** "auth/too-many-requests — We have blocked
+  all requests from this device due to unusual activity" is Firebase's own pause after several sends, not a fault:
+  `confirmFailLog` logs it as `auth` (any other failure stays an `error`) and keeps `mkn_confirm_paused_until` for
+  `CONFIRM_PAUSE_MS` (15 minutes); while it lasts, `resendConfirmation` (⚙️ → ✉️ Confirm my e-mail address, 📨 Send it
+  again, the Link requests page) does not ask Firebase again — another ask only lengthens the pause — and says until
+  when, and that the app tries by itself when `confirmationRetryLater` (1, 3, 10 minutes, v37.12) is still waiting.
+  Self Test `confirmation_paused_not_asked_again`.
 - **This device cannot reach the app's own site (v40.76).** The stored app keeps opening when its site is blocked, so a
   device can stay on an old version for days with nothing visibly wrong (Tony, 15 Dec 2026: a computer on v40.58 for five
   days — his VPN, Surfshark, blocked mykitchennotes.community; opening version.json in a tab gave ERR_FAILED, because the
@@ -3906,7 +3913,11 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   "stuck, possibly in a loop": five attempts with 2/4/8/16s of backoff. A
   `stop_reason: 'max_tokens'` reply is rejected as `TRUNCATED:` rather than handed on as
   half a JSON document — and **`TRUNCATED:` is NOT retryable** (v36.3): same prompt, same
-  `max_tokens`, so retrying it is five paid calls that cannot succeed. Everything thrown
+  `max_tokens`, so retrying it is five paid calls that cannot succeed. v40.79 (kitchen-reports #93, a URL import's
+  outline cut off at 1,500 tokens): a cut-off answer is asked for ONCE more with twice the ceiling (up to `AI_GROW_MAX`,
+  8,000; the time budget grows with it; logged as `ai`), and only if that is cut off too is it `TRUNCATED:`. Only the
+  words written are billed, so the larger ceiling costs nothing unless the answer is that long. And a cut-off answer is
+  never put in the AI cache (it used to be, before the check, so the same question got the half answer back). Everything thrown
   from inside that `try` must be classified by `aiRetryable`, including new guards. `ai` and `import` are `LOG_KINDS`, and the import path logs — it
   logged **nothing** before v36.1, so turning logging on during the hang showed an empty
   panel.
