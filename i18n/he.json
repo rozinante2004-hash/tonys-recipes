@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3742,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -665,6 +665,8 @@
   "Firebase Console → Firestore Database → Rules": "Firebase Console ← Firestore Database ← Rules",
   "Firebase connection": "חיבור ל-Firebase",
   "Firebase connection failed. Sign in first, then re-run the test. Check Firebase project is active.": "החיבור ל-Firebase נכשל. התחברו קודם, ואז הפעילו את הבדיקה מחדש. בדקו שהפרויקט ב-Firebase פעיל.",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase השהתה לזמן מה את שליחת מיילי האישור מהמכשיר הזה. האפליקציה תנסה שוב בעצמה — או נסו שוב אחרי {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase השהתה לזמן מה את שליחת מיילי האישור מהמכשיר הזה. נסו שוב אחרי {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "המכסה היומית החינמית של Firebase למסד הנתונים (Firestore) נוצלה עד תום",
   "Firestore rules come from firestore.rules": "כללי Firestore מגיעים מ-firestore.rules",
   "Firestore {1} MiB error detected": "זוהתה שגיאת Firestore של {1} MiB",
@@ -3742,8 +3744,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase השהתה לזמן מה את שליחת מיילי האישור מהמכשיר הזה. האפליקציה תנסה שוב בעצמה — או נסו שוב אחרי {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase השהתה לזמן מה את שליחת מיילי האישור מהמכשיר הזה. נסו שוב אחרי {1}."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

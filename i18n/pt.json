@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3081,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -497,6 +497,8 @@
   "Finishing the {1} translation": "A terminar a tradução de {1}",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. A app volta a tentar sozinha — ou tente novamente depois das {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. Tente novamente depois das {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "O limite diário gratuito do Firebase para a base de dados (Firestore) foi esgotado",
   "First steps": "Primeiros passos",
   "First your current password, for {1}.": "Primeiro sua senha atual, para {1}.",
@@ -3081,8 +3083,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. A app volta a tentar sozinha — ou tente novamente depois das {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. Tente novamente depois das {1}."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

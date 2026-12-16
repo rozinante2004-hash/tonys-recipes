@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3094,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -500,6 +500,8 @@
   "Finishing the {1} translation": "A(z) {1} fordítás befejezése",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Az app magától újra megpróbálja — vagy próbáld újra ennyi után: {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Próbáld újra ennyi után: {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Elfogyott a Firebase ingyenes napi kerete az adatbázishoz (Firestore)",
   "First steps": "Első lépések",
   "First your current password, for {1}.": "Először a jelenlegi jelszavad kell {1}-hoz.",
@@ -3094,8 +3096,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Az app magától újra megpróbálja — vagy próbáld újra ennyi után: {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Próbáld újra ennyi után: {1}."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

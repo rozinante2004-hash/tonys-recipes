@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3221,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
@@ -521,6 +521,8 @@
   "Finishing the {1} translation": "Completamento della traduzione in {1}",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase ha sospeso per un po’ l’invio delle email di conferma da questo dispositivo. L’app riproverà da sola — oppure riprova dopo le {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase ha sospeso per un po’ l’invio delle email di conferma da questo dispositivo. Riprova dopo le {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Il limite giornaliero gratuito di Firebase per il database (Firestore) è esaurito",
   "First steps": "Primi passi",
   "First your current password, for {1}.": "Prima la tua password attuale, per {1}.",
@@ -3221,8 +3223,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase ha sospeso per un po’ l’invio delle email di conferma da questo dispositivo. L’app riproverà da sola — oppure riprova dopo le {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase ha sospeso per un po’ l’invio delle email di conferma da questo dispositivo. Riprova dopo le {1}."
+  "🫙 Low FODMAP": "🫙 Low FODMAP"
  }
 }

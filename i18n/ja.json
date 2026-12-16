@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3619,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -649,6 +649,8 @@
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase connection": "Firebase接続",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase がこの端末からの確認メールの送信をしばらく停止しています。アプリが自動でもう一度試します。または {1} 以降にもう一度お試しください。",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase がこの端末からの確認メールの送信をしばらく停止しています。{1} 以降にもう一度お試しください。",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "データベース（Firestore）のFirebase無料枠（1日分）を使い切りました",
   "Firestore rules come from firestore.rules": "Firestoreのルールはfirestore.rulesから読み込まれます",
   "Firestore {1} MiB error detected": "Firestoreの{1} MiBエラーを検出しました",
@@ -3619,8 +3621,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase がこの端末からの確認メールの送信をしばらく停止しています。アプリが自動でもう一度試します。または {1} 以降にもう一度お試しください。",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase がこの端末からの確認メールの送信をしばらく停止しています。{1} 以降にもう一度お試しください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

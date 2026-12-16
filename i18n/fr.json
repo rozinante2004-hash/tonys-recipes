@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3314,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -538,6 +538,8 @@
   "Finishing the {1} translation": "Finalisation de la traduction {1}",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase a suspendu pour un moment l’envoi des e-mails de confirmation depuis cet appareil. L’application réessaiera d’elle-même — ou réessayez après {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase a suspendu pour un moment l’envoi des e-mails de confirmation depuis cet appareil. Réessayez après {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Le quota gratuit quotidien de Firebase pour la base de données (Firestore) est épuisé",
   "First steps": "Premiers pas",
   "First your current password, for {1}.": "D'abord votre mot de passe actuel, pour {1}.",
@@ -3314,8 +3316,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase a suspendu pour un moment l’envoi des e-mails de confirmation depuis cet appareil. L’application réessaiera d’elle-même — ou réessayez après {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase a suspendu pour un moment l’envoi des e-mails de confirmation depuis cet appareil. Réessayez après {1}."
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

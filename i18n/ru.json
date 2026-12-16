@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3614,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -648,6 +648,8 @@
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase connection": "Соединение с Firebase",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase на время приостановил отправку писем с подтверждением с этого устройства. Приложение само попробует ещё раз — или попробуйте снова после {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase на время приостановил отправку писем с подтверждением с этого устройства. Попробуйте снова после {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Бесплатный дневной лимит Firebase для базы данных (Firestore) исчерпан",
   "Firestore rules come from firestore.rules": "Правила Firestore берутся из firestore.rules",
   "Firestore {1} MiB error detected": "Обнаружена ошибка Firestore {1} МиБ",
@@ -3614,8 +3616,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase на время приостановил отправку писем с подтверждением с этого устройства. Приложение само попробует ещё раз — или попробуйте снова после {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase на время приостановил отправку писем с подтверждением с этого устройства. Попробуйте снова после {1}."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

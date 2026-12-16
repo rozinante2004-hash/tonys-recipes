@@ -1,6 +1,6 @@
 {
  "lang": "es",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3313,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
@@ -538,6 +538,8 @@
   "Finishing the {1} translation": "Terminando la traducción de {1}",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase ha pausado un rato el envío de correos de confirmación desde este dispositivo. La app lo intentará de nuevo sola — o inténtalo otra vez después de las {1}.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase ha pausado un rato el envío de correos de confirmación desde este dispositivo. Inténtalo otra vez después de las {1}.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Se agotó la cuota diaria gratuita de Firebase para la base de datos (Firestore)",
   "First steps": "Primeros pasos",
   "First your current password, for {1}.": "Primero tu contraseña actual, para {1}.",
@@ -3313,8 +3315,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase ha pausado un rato el envío de correos de confirmación desde este dispositivo. La app lo intentará de nuevo sola — o inténtalo otra vez después de las {1}.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase ha pausado un rato el envío de correos de confirmación desde este dispositivo. Inténtalo otra vez después de las {1}."
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
  }
 }

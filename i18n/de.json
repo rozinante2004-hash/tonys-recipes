@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1797379111663,
+ "updatedAt": 1797457758420,
  "count": 3313,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -538,6 +538,8 @@
   "Finishing the {1} translation": "Die {1}-Übersetzung wird abgeschlossen",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
+  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase hat das Senden von Bestätigungs-E-Mails von diesem Gerät für eine Weile pausiert. Die App versucht es von selbst erneut — oder versuch es nach {1} noch einmal.",
+  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase hat das Senden von Bestätigungs-E-Mails von diesem Gerät für eine Weile pausiert. Versuch es nach {1} noch einmal.",
   "Firebase’s free daily allowance for the database (Firestore) is used up": "Firebases kostenloses Tageskontingent für die Datenbank (Firestore) ist aufgebraucht",
   "First steps": "Erste Schritte",
   "First your current password, for {1}.": "Zuerst dein aktuelles Passwort, für {1}.",
@@ -3313,8 +3315,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase hat das Senden von Bestätigungs-E-Mails von diesem Gerät für eine Weile pausiert. Die App versucht es von selbst erneut — oder versuch es nach {1} noch einmal.",
-  "Firebase has paused confirmation e-mails from this device for a while. Try again after {1}.": "Firebase hat das Senden von Bestätigungs-E-Mails von diesem Gerät für eine Weile pausiert. Versuch es nach {1} noch einmal."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }
