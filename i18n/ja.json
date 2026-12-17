@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797457758420,
- "count": 3621,
+ "count": 3624,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3623,6 +3623,9 @@
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
   "🫙 Low FODMAP": "🫙 低FODMAP",
   "Parsing recipe…": "レシピを解析中…",
-  "Parsing recipe {1} of {2}…": "レシピを解析中（{1} / {2}）…"
+  "Parsing recipe {1} of {2}…": "レシピを解析中（{1} / {2}）…",
+  "What Claude read:": "Claude が読み取った内容：",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "ステップ{1}：テキストを読み取り中（{2}px、{3}KB）...",
+  "Step {1}: Extracting recipe...": "ステップ{1}：レシピを抽出中..."
  }
 }

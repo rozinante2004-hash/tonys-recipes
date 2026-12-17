@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797457758420,
- "count": 3315,
+ "count": 3318,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3317,6 +3317,9 @@
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
   "🫙 Low FODMAP": "🫙 FODMAP-arm",
   "Parsing recipe…": "Rezept wird gelesen…",
-  "Parsing recipe {1} of {2}…": "Rezept {1} von {2} wird gelesen…"
+  "Parsing recipe {1} of {2}…": "Rezept {1} von {2} wird gelesen…",
+  "What Claude read:": "Was Claude gelesen hat:",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Schritt {1}: Text wird gelesen ({2}px, {3}KB)...",
+  "Step {1}: Extracting recipe...": "Schritt {1}: Rezept wird herausgelesen..."
  }
 }

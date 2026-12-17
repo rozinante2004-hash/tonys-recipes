@@ -6859,6 +6859,34 @@ window.SELF_TESTS = [
       if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
     } },
 
+  { id:'scan_reading_lines_translated', group:'UI', name:'The photo scan’s reading lines (“Step 1: Reading text…”, “What Claude read:”, “Step 2: Extracting recipe...”) are translated in every language (v40.82)',
+    test: async()=>{
+      // Found making the Hebrew clip 7: the three lines under 📷 Scan recipe stayed English in every language.
+      var keys=['Step {1}: Reading text ({2}px, {3}KB)...','What Claude read:','Step {1}: Extracting recipe...'];   // as the screen looks them up: numbers as slots
+      keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
+      var src=String(processCameraImage);
+      ["'Step 1: Reading text (2500px, ' + sizeKB + 'KB)...'", 'What Claude read:', "'Step 2: Extracting recipe...'"].forEach(function(w){
+        if(src.indexOf(w)<0) throw new Error('the scan no longer writes the line the translations are for: '+w); });
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
+          ['{1}','{2}','{3}'].forEach(function(n){ if(k.indexOf(n)>=0 && d[k].indexOf(n)<0) throw new Error(l+' lost a number ('+n+'): '+d[k]); }); });
+      }
+      // On the screen, as the app writes them: the lines are looked up with their numbers as slots, so a key kept any other
+      // way is never found there (the first try of v40.82 kept "Step 1: …" whole: i18nPhrase found it, the screen did not).
+      if(_i18nLang!=='en'){
+        var box=document.createElement('div'); document.body.appendChild(box);
+        try{
+          ['Step 1: Reading text (2500px, 412KB)...','Step 2: Extracting recipe...'].forEach(function(line){
+            box.innerHTML=spinner(line); i18nApply(box);
+            var shown=box.textContent.trim();
+            if(shown===line) throw new Error('“'+line+'” stays English on the screen in '+_i18nLang);
+            if(/412/.test(line) && !/412/.test(shown)) throw new Error('the size was lost on the screen: '+shown);
+          });
+        } finally { box.remove(); }
+      }
+    } },
+
   { id:'confirmation_paused_not_asked_again', group:'Security', name:'Firebase’s pause on confirmation e-mails is not an app error, and is not asked again while it lasts (v40.79, kitchen-reports #95)',
     test: async()=>{
       // kitchen-reports #95 (beta v40.77): "auth/too-many-requests … We have blocked all requests from this device due to

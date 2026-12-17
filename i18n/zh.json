@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797457758420,
- "count": 3320,
+ "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3322,6 +3322,9 @@
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
   "🫙 Low FODMAP": "🫙 低 FODMAP",
   "Parsing recipe…": "正在解析食谱…",
-  "Parsing recipe {1} of {2}…": "正在解析第 {1} 个食谱，共 {2} 个…"
+  "Parsing recipe {1} of {2}…": "正在解析第 {1} 个食谱，共 {2} 个…",
+  "What Claude read:": "Claude 读到的内容：",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "第 {1} 步：正在读取文字（{2}px，{3}KB）...",
+  "Step {1}: Extracting recipe...": "第 {1} 步：正在提取食谱..."
  }
 }

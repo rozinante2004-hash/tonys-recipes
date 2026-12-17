@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797457758420,
- "count": 3616,
+ "count": 3619,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3618,6 +3618,9 @@
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
   "🫙 Low FODMAP": "🫙 Низкий FODMAP",
   "Parsing recipe…": "Разбираем рецепт…",
-  "Parsing recipe {1} of {2}…": "Разбираем рецепт {1} из {2}…"
+  "Parsing recipe {1} of {2}…": "Разбираем рецепт {1} из {2}…",
+  "What Claude read:": "Что прочитал Claude:",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Шаг {1}: читаем текст ({2}px, {3}KB)...",
+  "Step {1}: Extracting recipe...": "Шаг {1}: извлекаем рецепт..."
  }
 }

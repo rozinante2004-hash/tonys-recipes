@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797457758420,
- "count": 3083,
+ "count": 3086,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3085,6 +3085,9 @@
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
   "🫙 Low FODMAP": "🫙 Baixo FODMAP",
   "Parsing recipe…": "A ler a receita…",
-  "Parsing recipe {1} of {2}…": "A ler a receita {1} de {2}…"
+  "Parsing recipe {1} of {2}…": "A ler a receita {1} de {2}…",
+  "What Claude read:": "O que o Claude leu:",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Passo {1}: a ler o texto ({2}px, {3}KB)...",
+  "Step {1}: Extracting recipe...": "Passo {1}: a extrair a receita..."
  }
 }
