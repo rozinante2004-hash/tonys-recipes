@@ -502,7 +502,8 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
 Try every route without asking; ask the person last, with ONE action. Website → schema.org /
 relays / AI; Facebook/Instagram/TikTok → caption from the page → the video → screenshots or the
 extension; YouTube → description → the video itself (Gemini); screenshots several at once
-(transcribed, overlaps removed, then the pasted-text reader); several recipes on one page → pick
+(transcribed, overlaps removed, then the pasted-text reader; "Reading screenshot 1 of 3…" and the note "📷 Read from
+3 screenshots… if a word is wrong, fix it…" in every language, keyed as the screen looks them up — v40.84); several recipes on one page → pick
 which to keep. A link shared in runs the NEWEST app first (`newestAppThen`), and `sw.js` caches the app
 under its plain path only (a `?url=` request goes network-first).
 

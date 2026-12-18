@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797555234186,
- "count": 3086,
+ "count": 3089,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3088,6 +3088,9 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} captura de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} capturas de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
+  "Reading screenshot {3} of {4}…": "A ler a captura de ecrã {3} de {4}…"
  }
 }

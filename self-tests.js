@@ -6859,6 +6859,40 @@ window.SELF_TESTS = [
       if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
     } },
 
+  { id:'screenshot_note_translated', group:'UI', name:'The screenshot import’s note (“📷 Read from 3 screenshots… if a word is wrong, fix it…”) is translated in every language, and its reading line too (v40.84)',
+    test: async()=>{
+      // Found making the Hebrew clip 8: the note under a recipe read from screenshots stayed English in every language,
+      // and “Reading screenshot 1 of 3…” had no Hungarian or Portuguese.
+      var S1='\u{1F4F7} Read from {1} screenshot. The text above is what was read \u2014 if a word is wrong, fix it and press \u{1F916} Parse & Import Recipe again.';
+      var keys=[S1, S1.replace('{1} screenshot.','{1} screenshots.'), 'Reading screenshot {3} of {4}\u2026'];   // as the screen looks them up
+      keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
+      var src=String(processScreenshots);
+      ["'Reading screenshot ' + (i + 1) + ' of ' + files.length + '\\u2026'", "' screenshot' + (files.length > 1 ? 's' : '') + '. The text above is what was read \\u2014 '",
+       "'if a word is wrong, fix it and press \\u{1F916} Parse &amp; Import Recipe again.</div>'"].forEach(function(w){
+        if(src.indexOf(w)<0) throw new Error('the screenshot import no longer writes the line the translations are for: '+w); });
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
+          ['{1}','{3}','{4}'].forEach(function(n){ if(k.indexOf(n)>=0 && d[k].indexOf(n)<0) throw new Error(l+' lost a number ('+n+'): '+d[k]); }); });
+      }
+      // On the screen, as the app writes them
+      if(_i18nLang!=='en'){
+        var box=document.createElement('div'); document.body.appendChild(box);
+        try{
+          [1,3].forEach(function(n){
+            box.innerHTML='<div style="font-size:12px;">\u{1F4F7} Read from ' + n + ' screenshot' + (n > 1 ? 's' : '') + '. The text above is what was read \u2014 '
+              + 'if a word is wrong, fix it and press \u{1F916} Parse &amp; Import Recipe again.</div>';
+            i18nApply(box); var shown=box.textContent.trim();
+            if(/The text above/.test(shown)) throw new Error('the note for '+n+' stays English on the screen in '+_i18nLang);
+            if(shown.indexOf(String(n))<0) throw new Error('the number was lost on the screen: '+shown);
+          });
+          box.innerHTML=spinner('Reading screenshot ' + 2 + ' of ' + 3 + '\u2026'); i18nApply(box);
+          var line=box.textContent.trim();
+          if(/Reading screenshot/.test(line)) throw new Error('“Reading screenshot 2 of 3…” stays English on the screen in '+_i18nLang);
+          if(line.indexOf('2')<0 || line.indexOf('3')<0) throw new Error('a number was lost on the screen: '+line);
+        } finally { box.remove(); }
+      }
+    } },
   { id:'scan_reading_lines_translated', group:'UI', name:'The photo scan’s reading lines (“Step 1: Reading text…”, “What Claude read:”, “Step 2: Extracting recipe...”) are translated in every language (v40.82)',
     test: async()=>{
       // Found making the Hebrew clip 7: the three lines under 📷 Scan recipe stayed English in every language.
