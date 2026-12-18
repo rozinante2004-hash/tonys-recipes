@@ -322,6 +322,15 @@ and says so. A tap on the picture pauses, the big ▶ comes back on pause and is
 `.go[hidden] { display: none }`). The clip leaves the sound when the page is hidden. The videos are made as before
 (`__clip.seek`, `__clip.soundtrack`).
 
+**The sketch's position slider on a phone (18 Dec 2026).** Tony: "I find it very difficult to move the position slider
+on the phone as the entire page moves with it." The phone's own slider moves only by its small knob, and a finger
+anywhere else on it — or a little up or down — scrolls the page. Now the slider takes the finger itself (`touch-action:
+none`, its touches not passed on to the page), a touch anywhere along it moves the clip there and the clip follows the
+finger (pointer events, the value from the finger's place); a mouse keeps the slider's own behaviour. A taller row (44 px),
+a bigger knob (26 px), the part already played filled in (`--fill`). In the kit's `engine1.js` and `css_tail.txt` (from
+clip8he/ on), so every sketch from Hebrew clip 9 on has it; the clip 8 sketch was made again with it. Chromium here
+cannot show the iPhone's behaviour (its own slider follows a finger too), so the iPhone check is Tony's.
+
 The first clip's way: a sketch page (the artifact engine: captions, the pictures waiting for the words, `__clip.seek`,
 `__clip.soundtrack`) for Tony to see and hear; then the video (`render.js`, 30 frames a second, H.264 + AAC), with a
 still for each. Proposed order: **1 (Import from URL) first, as the pilot** — to settle the look, the pace and the end
