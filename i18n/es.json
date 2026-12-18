@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1797591296039,
- "count": 3320,
+ "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3322,6 +3322,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo ({3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo (menos de {3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo ocupa {1} MB — el máximo es {2} MB. Graba solo la parte con la receta."
  }
 }

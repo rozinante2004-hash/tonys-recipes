@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797591296039,
- "count": 3320,
+ "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3322,6 +3322,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Das Video wird gesendet ({3} MB)… danach wird es nach dem Rezept angeschaut. Das kann ein, zwei Minuten dauern.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Das Video wird gesendet (unter {3} MB)… danach wird es nach dem Rezept angeschaut. Das kann ein, zwei Minuten dauern.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Dieses Video hat {1} MB — höchstens {2} MB sind möglich. Nimm nur den Teil mit dem Rezept auf."
  }
 }

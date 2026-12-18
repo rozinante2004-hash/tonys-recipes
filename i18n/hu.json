@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797591296039,
- "count": 3102,
+ "count": 3105,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3104,6 +3104,9 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB alatt)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Ez a videó {1} MB — legfeljebb {2} MB lehet. Csak a receptes részt vedd fel."
  }
 }

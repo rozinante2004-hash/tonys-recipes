@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797591296039,
- "count": 3325,
+ "count": 3328,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3327,6 +3327,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 正在发送视频（{3} MB）… 然后观看视频找出食谱。这可能需要一两分钟。",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 正在发送视频（不到 {3} MB）… 然后观看视频找出食谱。这可能需要一两分钟。",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 这个视频有 {1} MB — 最大是 {2} MB。只录下有食谱的那一段。"
  }
 }

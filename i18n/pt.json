@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797591296039,
- "count": 3089,
+ "count": 3092,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3091,6 +3091,9 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo ({3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo (menos de {3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo tem {1} MB — o máximo é {2} MB. Grave só a parte com a receita."
  }
 }

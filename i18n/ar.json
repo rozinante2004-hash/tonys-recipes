@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797591296039,
- "count": 3323,
+ "count": 3326,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3325,6 +3325,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 جارٍ إرسال الفيديو ({3} ميغابايت)… ثم مشاهدته للعثور على الوصفة. قد يستغرق ذلك دقيقة أو دقيقتين.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 جارٍ إرسال الفيديو (أقل من {3} ميغابايت)… ثم مشاهدته للعثور على الوصفة. قد يستغرق ذلك دقيقة أو دقيقتين.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 حجم هذا الفيديو {1} ميغابايت — والحد الأقصى {2} ميغابايت. سجّل الجزء الذي فيه الوصفة فقط."
  }
 }

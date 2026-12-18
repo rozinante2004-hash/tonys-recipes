@@ -491,7 +491,8 @@ dashboard must also be added to `wrangler.jsonc` or the next deploy drops it.
   the "▶️ The recipe is in the video" window (`showVideoRecipeFallback`) and every waiting line and reason in the
   interface's language: its phrases in I18N_EXTRA, the reasons through `i18nPhrase`, and no sentence loose beside other
   elements — the translator reads an element's words, so each sentence is an element of its own), `video-file` (an uploaded recipe video, ≤ 50 MB, Gemini Files API,
-  deleted afterwards), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
+  deleted afterwards; its "🎬 Sending the video (18 MB)… then watching it…" line and its too-large message in every
+  language, keyed as the screen looks them up — v40.86), `video-from-url` (only fbcdn.net / cdninstagram.com), `facebook-fetch` (the
   post's whole caption from the page's own data — `probeBestText`; oEmbed and embeds as fallbacks),
   `bring-recipe-page` + `GET /bring-recipe/<code>`.
 - Tests: `node tests/worker-cors.mjs` (no network; node:sqlite stands in for D1; real RS256 tokens;

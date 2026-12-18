@@ -6859,6 +6859,40 @@ window.SELF_TESTS = [
       if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
     } },
 
+  { id:'video_file_lines_translated', group:'UI', name:'The video-file import’s lines (“🎬 Sending the video (18 MB)… then watching it…”, “This video is 140 MB — the most is 50 MB…”) are translated in every language (v40.86)',
+    test: async()=>{
+      // Found making the Hebrew clip 9: both stayed English in every language.
+      var keys=['\u{1F3AC} Sending the video ({3} MB)\u2026 then watching it for the recipe. This can take a minute or two.',
+        '\u{1F3AC} Sending the video (<{3} MB)\u2026 then watching it for the recipe. This can take a minute or two.',
+        '\u{1F3AC} This video is {1} MB \u2014 the most is {2} MB. Record just the part with the recipe.'];   // as the screen looks them up
+      keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
+      var src=String(importRecipeVideoSteps);   // importRecipeVideo hands the file to its steps (v40.51)
+      ["'\\u{1F3AC} Sending the video (' + (mb < 1 ? '<1' : Math.round(mb)) + ' MB)\\u2026 then watching it for the recipe. This can take a minute or two.'",
+       "'This video is ' + Math.round(mb) + ' MB \\u2014 the most is ' + VIDEO_MAX_MB + ' MB. Record just the part with the recipe.'",
+       "'<strong>\\u{1F3AC} ' + escH(why) + '</strong>'"].forEach(function(w){
+        if(src.indexOf(w)<0) throw new Error('the video import no longer writes the line the translations are for: '+w); });
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
+          ['{1}','{2}','{3}'].forEach(function(n){ if(k.indexOf(n)>=0 && d[k].indexOf(n)<0) throw new Error(l+' lost a number ('+n+'): '+d[k]); }); });
+      }
+      // On the screen, as the app writes them
+      if(_i18nLang!=='en'){
+        var box=document.createElement('div'); document.body.appendChild(box);
+        try{
+          [['18','18'],['<1','1']].forEach(function(m){
+            box.innerHTML=spinner('\u{1F3AC} Sending the video (' + m[0] + ' MB)\u2026 then watching it for the recipe. This can take a minute or two.'); i18nApply(box);
+            var shown=box.textContent.trim();
+            if(/Sending the video/.test(shown)) throw new Error('the sending line ('+m[0]+' MB) stays English on the screen in '+_i18nLang);
+            if(shown.indexOf(m[1])<0) throw new Error('the size was lost on the screen: '+shown);
+          });
+          box.innerHTML='<div><strong>\u{1F3AC} ' + escH('This video is ' + 140 + ' MB \u2014 the most is ' + VIDEO_MAX_MB + ' MB. Record just the part with the recipe.') + '</strong></div>'; i18nApply(box);
+          var big=box.textContent.trim();
+          if(/This video is/.test(big)) throw new Error('the too-large message stays English on the screen in '+_i18nLang);
+          if(big.indexOf('140')<0 || big.indexOf(String(VIDEO_MAX_MB))<0) throw new Error('a number was lost on the screen: '+big);
+        } finally { box.remove(); }
+      }
+    } },
   { id:'screenshot_note_translated', group:'UI', name:'The screenshot import’s note (“📷 Read from 3 screenshots… if a word is wrong, fix it…”) is translated in every language, and its reading line too (v40.84)',
     test: async()=>{
       // Found making the Hebrew clip 8: the note under a recipe read from screenshots stayed English in every language,

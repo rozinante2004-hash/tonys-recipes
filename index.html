@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.85 -->
+<!-- Tony's Recipes Collection v40.86 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.85';
+var APP_VERSION = 'v40.86';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.85</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.86</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.85</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.86</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21105,6 +21105,12 @@ var I18N_EXTRA = [
   '\u23f3 The photo site is busy \u2014 trying again in a second\u2026',
   '\u26A0\uFE0F {1} is busy right now. Pick another photo, or try this one again in a minute.',
   'That photo\u2019s site',
+  // v40.86 — the video-file import (importRecipeVideo): its sending line and its too-large message had no translation in
+  // any language — found making the Hebrew clip 9, which shows the sending line. As the screen looks them up: the
+  // spinner's two children are {1} and {2}, so the size is {3}; under 1 MB the line reads "(<1 MB)".
+  '\u{1F3AC} Sending the video ({3} MB)\u2026 then watching it for the recipe. This can take a minute or two.',
+  '\u{1F3AC} Sending the video (<{3} MB)\u2026 then watching it for the recipe. This can take a minute or two.',
+  '\u{1F3AC} This video is {1} MB \u2014 the most is {2} MB. Record just the part with the recipe.',
   // v40.84 — the screenshot import's note (processScreenshots): no translation in any language — found making the
   // Hebrew clip 8, whose fourth line points at it. As the screen looks it up (the number a slot); its reading line had
   // no Hungarian or Portuguese — kept as the screen looks it up too (the spinner's two children are {1} and {2}).

@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797591296039,
- "count": 3749,
+ "count": 3752,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3751,6 +3751,9 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון ({3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון (פחות מ-{3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 הסרטון הזה הוא {1} MB — המקסימום הוא {2} MB. הקליטו רק את החלק עם המתכון."
  }
 }
