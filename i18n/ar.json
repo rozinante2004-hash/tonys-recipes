@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -3085,6 +3085,8 @@
   "📷 Import screenshots": "📷 استيراد لقطات الشاشة",
   "📷 No photo ({1})": "📷 لا توجد صورة ({1})",
   "📷 No photo ({2})": "📷 بلا صورة ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 تمت القراءة من {1} لقطة شاشة. النص أعلاه هو ما تمت قراءته — إذا كانت هناك كلمة خاطئة، فصحّحها واضغط على 🤖 تحليل واستيراد الوصفة مرة أخرى.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 تمت القراءة من {1} لقطات شاشة. النص أعلاه هو ما تمت قراءته — إذا كانت هناك كلمة خاطئة، فصحّحها واضغط على 🤖 تحليل واستيراد الوصفة مرة أخرى.",
   "📷 Scan (camera)": "📷 مسح ضوئي (كاميرا)",
   "📷 Scan a Recipe": "📷 امسح وصفة ضوئيًا",
   "📷 Scan recipe (camera/photo)": "📷 مسح الوصفة (كاميرا/صورة)",
@@ -3323,8 +3325,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 تمت القراءة من {1} لقطة شاشة. النص أعلاه هو ما تمت قراءته — إذا كانت هناك كلمة خاطئة، فصحّحها واضغط على 🤖 تحليل واستيراد الوصفة مرة أخرى.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 تمت القراءة من {1} لقطات شاشة. النص أعلاه هو ما تمت قراءته — إذا كانت هناك كلمة خاطئة، فصحّحها واضغط على 🤖 تحليل واستيراد الوصفة مرة أخرى."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

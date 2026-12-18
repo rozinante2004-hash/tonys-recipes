@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3325,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -3086,6 +3086,8 @@
   "📷 Import screenshots": "📷 导入截图",
   "📷 No photo ({1})": "📷 无照片（{1}）",
   "📷 No photo ({2})": "📷 无照片 ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 已从 {1} 张截图读取。上面的文字就是读到的内容 — 如果有字错了，请改正后再按一次 🤖 解析并导入食谱。",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 已从 {1} 张截图读取。上面的文字就是读到的内容 — 如果有字错了，请改正后再按一次 🤖 解析并导入食谱。",
   "📷 Scan (camera)": "📷 扫描（相机）",
   "📷 Scan a Recipe": "📷 扫描食谱",
   "📷 Scan recipe (camera/photo)": "📷 扫描食谱（相机/相册）",
@@ -3325,8 +3327,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 已从 {1} 张截图读取。上面的文字就是读到的内容 — 如果有字错了，请改正后再按一次 🤖 解析并导入食谱。",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 已从 {1} 张截图读取。上面的文字就是读到的内容 — 如果有字错了，请改正后再按一次 🤖 解析并导入食谱。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

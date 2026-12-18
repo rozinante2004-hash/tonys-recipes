@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3102,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -1066,6 +1066,7 @@
   "Read this kitchen’s recipes and photos again": "Nézd át újra ennek a konyhának a receptjeit és fotóit",
   "Read-only": "Csak olvasható",
   "Reading backup file…": "Biztonsági mentés beolvasása…",
+  "Reading screenshot {3} of {4}…": "Képernyőkép beolvasása: {3} / {4}…",
   "Reading the app’s own messages": "Az app saját üzeneteinek beolvasása",
   "Reading the recipe…": "Recept beolvasása…",
   "Reading the video itself did not work: the server answered {1}.": "Magát a videót nem sikerült beolvasni: a szerver válasza {1} volt.",
@@ -2869,6 +2870,8 @@
   "📷 Import screenshots": "📷 Képernyőképek importálása",
   "📷 No photo ({1})": "📷 Nincs fotó ({1})",
   "📷 No photo ({2})": "📷 Nincs fotó ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1} képernyőképből beolvasva. A fenti szöveg az, amit a program kiolvasott — ha egy szó hibás, javítsd ki, és nyomd meg újra a 🤖 Recept feldolgozása és importálása gombot.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1} képernyőképből beolvasva. A fenti szöveg az, amit a program kiolvasott — ha egy szó hibás, javítsd ki, és nyomd meg újra a 🤖 Recept feldolgozása és importálása gombot.",
   "📷 Scan (camera)": "📷 Beolvasás (kamera)",
   "📷 Scan a Recipe": "📷 Recept beolvasása",
   "📷 Scan recipe (camera/photo)": "📷 Recept beolvasása (kamera/fotó)",
@@ -3101,9 +3104,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1} képernyőképből beolvasva. A fenti szöveg az, amit a program kiolvasott — ha egy szó hibás, javítsd ki, és nyomd meg újra a 🤖 Recept feldolgozása és importálása gombot.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1} képernyőképből beolvasva. A fenti szöveg az, amit a program kiolvasott — ha egy szó hibás, javítsd ki, és nyomd meg újra a 🤖 Recept feldolgozása és importálása gombot.",
-  "Reading screenshot {3} of {4}…": "Képernyőkép beolvasása: {3} / {4}…"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

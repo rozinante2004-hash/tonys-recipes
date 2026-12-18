@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3749,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -3508,6 +3508,8 @@
   "📷 Import screenshots": "📷 ייבוא צילומי מסך",
   "📷 No photo ({1})": "📷 אין תמונה ({1})",
   "📷 No photo ({2})": "📷 אין תמונה ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 נקרא מ-{1} צילום מסך. הטקסט שלמעלה הוא מה שנקרא — אם מילה שגויה, תקנו אותה והקישו שוב על 🤖 פענוח וייבוא מתכון.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 נקרא מ-{1} צילומי מסך. הטקסט שלמעלה הוא מה שנקרא — אם מילה שגויה, תקנו אותה והקישו שוב על 🤖 פענוח וייבוא מתכון.",
   "📷 Scan (camera)": "📷 סרקו (מצלמה)",
   "📷 Scan a Recipe": "📷 סרקו מתכון",
   "📷 Scan recipe (camera/photo)": "📷 סריקת מתכון (מצלמה/תמונה)",
@@ -3749,8 +3751,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 נקרא מ-{1} צילום מסך. הטקסט שלמעלה הוא מה שנקרא — אם מילה שגויה, תקנו אותה והקישו שוב על 🤖 פענוח וייבוא מתכון.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 נקרא מ-{1} צילומי מסך. הטקסט שלמעלה הוא מה שנקרא — אם מילה שגויה, תקנו אותה והקישו שוב על 🤖 פענוח וייבוא מתכון."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

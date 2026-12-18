@@ -1,6 +1,6 @@
 {
  "lang": "es",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3320,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
@@ -3082,6 +3082,8 @@
   "📷 Import screenshots": "📷 Importar capturas de pantalla",
   "📷 No photo ({1})": "📷 Sin foto ({1})",
   "📷 No photo ({2})": "📷 Sin foto ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Leído de {1} captura de pantalla. El texto de arriba es lo que se leyó — si una palabra está mal, corrígela y pulsa de nuevo 🤖 Analizar e importar receta.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Leído de {1} capturas de pantalla. El texto de arriba es lo que se leyó — si una palabra está mal, corrígela y pulsa de nuevo 🤖 Analizar e importar receta.",
   "📷 Scan (camera)": "📷 Escanear (cámara)",
   "📷 Scan a Recipe": "📷 Escanear una receta",
   "📷 Scan recipe (camera/photo)": "📷 Escanear receta (cámara/foto)",
@@ -3320,8 +3322,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Leído de {1} captura de pantalla. El texto de arriba es lo que se leyó — si una palabra está mal, corrígela y pulsa de nuevo 🤖 Analizar e importar receta.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Leído de {1} capturas de pantalla. El texto de arriba es lo que se leyó — si una palabra está mal, corrígela y pulsa de nuevo 🤖 Analizar e importar receta."
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
  }
 }

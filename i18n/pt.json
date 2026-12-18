@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3089,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -1062,6 +1062,7 @@
   "Read the recipe again": "Ler a receita novamente",
   "Read this kitchen’s recipes and photos again": "Lê de novo as receitas e fotos desta cozinha",
   "Reading backup file…": "Lendo arquivo de backup…",
+  "Reading screenshot {3} of {4}…": "A ler a captura de ecrã {3} de {4}…",
   "Reading the app’s own messages": "Lendo as mensagens do próprio app",
   "Reading the recipe…": "Lendo a receita…",
   "Reading the video itself did not work: the server answered {1}.": "Não foi possível ler o próprio vídeo: o servidor respondeu {1}.",
@@ -2856,6 +2857,8 @@
   "📷 Import screenshots": "📷 Importar capturas de tela",
   "📷 No photo ({1})": "📷 Sem foto ({1})",
   "📷 No photo ({2})": "📷 Sem foto ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} captura de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} capturas de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
   "📷 Scan (camera)": "📷 Digitalizar (câmara)",
   "📷 Scan a Recipe": "📷 Digitalizar uma Receita",
   "📷 Scan recipe (camera/photo)": "📷 Digitalizar receita (câmara/foto)",
@@ -3088,9 +3091,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} captura de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lido a partir de {1} capturas de ecrã. O texto acima é o que foi lido — se uma palavra estiver errada, corrija-a e toque de novo em 🤖 Analisar e Importar Receita.",
-  "Reading screenshot {3} of {4}…": "A ler a captura de ecrã {3} de {4}…"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

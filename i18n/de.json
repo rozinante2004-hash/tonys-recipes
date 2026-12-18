@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3320,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -3082,6 +3082,8 @@
   "📷 Import screenshots": "📷 Screenshots importieren",
   "📷 No photo ({1})": "📷 Kein Foto ({1})",
   "📷 No photo ({2})": "📷 Kein Foto ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Aus {1} Screenshot gelesen. Der Text oben ist das, was gelesen wurde — ist ein Wort falsch, korrigiere es und tippe noch einmal auf 🤖 Rezept einlesen & importieren.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Aus {1} Screenshots gelesen. Der Text oben ist das, was gelesen wurde — ist ein Wort falsch, korrigiere es und tippe noch einmal auf 🤖 Rezept einlesen & importieren.",
   "📷 Scan (camera)": "📷 Scannen (Kamera)",
   "📷 Scan a Recipe": "📷 Rezept scannen",
   "📷 Scan recipe (camera/photo)": "📷 Rezept scannen (Kamera/Foto)",
@@ -3320,8 +3322,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Aus {1} Screenshot gelesen. Der Text oben ist das, was gelesen wurde — ist ein Wort falsch, korrigiere es und tippe noch einmal auf 🤖 Rezept einlesen & importieren.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Aus {1} Screenshots gelesen. Der Text oben ist das, was gelesen wurde — ist ein Wort falsch, korrigiere es und tippe noch einmal auf 🤖 Rezept einlesen & importieren."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }

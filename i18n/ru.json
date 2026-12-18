@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3621,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -3382,6 +3382,8 @@
   "📷 Import screenshots": "📷 Импортировать скриншоты",
   "📷 No photo ({1})": "📷 Без фото ({1})",
   "📷 No photo ({2})": "📷 Нет фото ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Прочитано с {1} скриншота. Текст выше — то, что было прочитано. Если какое-то слово неверно, исправьте его и снова нажмите 🤖 Разобрать и импортировать рецепт.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Прочитано с {1} скриншотов. Текст выше — то, что было прочитано. Если какое-то слово неверно, исправьте его и снова нажмите 🤖 Разобрать и импортировать рецепт.",
   "📷 Scan (camera)": "📷 Сканировать (камера)",
   "📷 Scan a Recipe": "📷 Сканировать рецепт",
   "📷 Scan recipe (camera/photo)": "📷 Сканировать рецепт (камера/фото)",
@@ -3621,8 +3623,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Прочитано с {1} скриншота. Текст выше — то, что было прочитано. Если какое-то слово неверно, исправьте его и снова нажмите 🤖 Разобрать и импортировать рецепт.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Прочитано с {1} скриншотов. Текст выше — то, что было прочитано. Если какое-то слово неверно, исправьте его и снова нажмите 🤖 Разобрать и импортировать рецепт."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

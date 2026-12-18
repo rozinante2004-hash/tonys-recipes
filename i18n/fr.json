@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3321,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -3083,6 +3083,8 @@
   "📷 Import screenshots": "📷 Importer des captures d'écran",
   "📷 No photo ({1})": "📷 Pas de photo ({1})",
   "📷 No photo ({2})": "📷 Aucune photo ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lu à partir de {1} capture d'écran. Le texte ci-dessus est ce qui a été lu — si un mot est faux, corrigez-le et appuyez de nouveau sur 🤖 Analyser et importer la recette.",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lu à partir de {1} captures d'écran. Le texte ci-dessus est ce qui a été lu — si un mot est faux, corrigez-le et appuyez de nouveau sur 🤖 Analyser et importer la recette.",
   "📷 Scan (camera)": "📷 Scanner (appareil photo)",
   "📷 Scan a Recipe": "📷 Scanner une recette",
   "📷 Scan recipe (camera/photo)": "📷 Scanner une recette (appareil photo)",
@@ -3321,8 +3323,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lu à partir de {1} capture d'écran. Le texte ci-dessus est ce qui a été lu — si un mot est faux, corrigez-le et appuyez de nouveau sur 🤖 Analyser et importer la recette.",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 Lu à partir de {1} captures d'écran. Le texte ci-dessus est ce qui a été lu — si un mot est faux, corrigez-le et appuyez de nouveau sur 🤖 Analyser et importer la recette."
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

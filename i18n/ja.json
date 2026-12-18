@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1797555234186,
+ "updatedAt": 1797591296039,
  "count": 3626,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -3387,6 +3387,8 @@
   "📷 Import screenshots": "📷 スクリーンショットを取り込む",
   "📷 No photo ({1})": "📷 写真なし（{1}）",
   "📷 No photo ({2})": "📷 写真なし ({2})",
+  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1}枚のスクリーンショットから読み取りました。上のテキストが読み取った内容です — 間違った語があれば直して、もう一度 🤖 レシピを解析して読み込む を押してください。",
+  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1}枚のスクリーンショットから読み取りました。上のテキストが読み取った内容です — 間違った語があれば直して、もう一度 🤖 レシピを解析して読み込む を押してください。",
   "📷 Scan (camera)": "📷 スキャン（カメラ）",
   "📷 Scan a Recipe": "📷 レシピをスキャン",
   "📷 Scan recipe (camera/photo)": "📷 レシピをスキャン（カメラ/写真）",
@@ -3626,8 +3628,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "📷 Read from {1} screenshot. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1}枚のスクリーンショットから読み取りました。上のテキストが読み取った内容です — 間違った語があれば直して、もう一度 🤖 レシピを解析して読み込む を押してください。",
-  "📷 Read from {1} screenshots. The text above is what was read — if a word is wrong, fix it and press 🤖 Parse & Import Recipe again.": "📷 {1}枚のスクリーンショットから読み取りました。上のテキストが読み取った内容です — 間違った語があれば直して、もう一度 🤖 レシピを解析して読み込む を押してください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }
