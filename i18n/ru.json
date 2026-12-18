@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3619,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1210,6 +1210,8 @@
   "Pantry ranks recipes by what you would need to buy": "Кладовая ранжирует рецепты по тому, что нужно докупить",
   "Parse this into a recipe": "Превратить в рецепт",
   "Parsed Name": "Распознанное название",
+  "Parsing recipe {1} of {2}…": "Разбираем рецепт {1} из {2}…",
+  "Parsing recipe…": "Разбираем рецепт…",
   "Partner Center — not listed yet": "Partner Center — пока не добавлен",
   "Password": "Пароль",
   "Pasta": "Паста",
@@ -1643,6 +1645,8 @@
   "Step timers live on the steps themselves": "Таймеры шагов находятся прямо в шагах",
   "Step {1}: Copy the bookmarklet code": "Шаг {1}: скопируйте код букмарклета",
   "Step {1}: Create a bookmark": "Шаг {1}: создайте закладку",
+  "Step {1}: Extracting recipe...": "Шаг {1}: извлекаем рецепт...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Шаг {1}: читаем текст ({2}px, {3}KB)...",
   "Step {1}: Use it": "Шаг {1}: используйте её",
   "Step {1}: the shared secret": "Шаг {1}: общий секрет",
   "Steps — one per line": "Шаги — один на строку",
@@ -2117,6 +2121,7 @@
   "Welcome to My Kitchen Notes! 👋": "Добро пожаловать в «Мои кулинарные заметки»! 👋",
   "Welcome to the My Kitchen Notes beta": "Добро пожаловать в бета-версию My Kitchen Notes",
   "Welcome to {1}": "Добро пожаловать в {1}",
+  "What Claude read:": "Что прочитал Claude:",
   "What can I make with what I have? Ideas from what is in your pantry.": "Что приготовить из того, что есть? Идеи из того, что лежит у вас в кладовой.",
   "What can I make? Ideas from what is in your pantry.": "Что приготовить? Идеи из того, что есть в кладовой.",
   "What is My Kitchen Notes?": "Что такое My Kitchen Notes?",
@@ -3616,11 +3621,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Parsing recipe…": "Разбираем рецепт…",
-  "Parsing recipe {1} of {2}…": "Разбираем рецепт {1} из {2}…",
-  "What Claude read:": "Что прочитал Claude:",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "Шаг {1}: читаем текст ({2}px, {3}KB)...",
-  "Step {1}: Extracting recipe...": "Шаг {1}: извлекаем рецепт..."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

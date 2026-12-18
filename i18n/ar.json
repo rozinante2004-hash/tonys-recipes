@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3321,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -1052,6 +1052,8 @@
   "Paleo": "باليو",
   "Parse this into a recipe": "حوّل هذا إلى وصفة",
   "Parsed Name": "الاسم المستخرج",
+  "Parsing recipe {1} of {2}…": "جارٍ تحليل الوصفة {1} من {2}…",
+  "Parsing recipe…": "جارٍ تحليل الوصفة…",
   "Partner Center — not listed yet": "Partner Center — غير مُدرَج بعد",
   "Password": "كلمة المرور",
   "Pasta": "باستا",
@@ -1431,6 +1433,8 @@
   "Start at": "البدء في",
   "Step {1}: Copy the bookmarklet code": "الخطوة {1}: انسخ كود الـ bookmarklet",
   "Step {1}: Create a bookmark": "الخطوة {1}: أنشئ إشارة مرجعية",
+  "Step {1}: Extracting recipe...": "الخطوة {1}: استخراج الوصفة...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "الخطوة {1}: قراءة النص ({2}px، {3}KB)...",
   "Step {1}: Use it": "الخطوة {1}: استخدمها",
   "Step {1}: the shared secret": "الخطوة {1}: الرمز السري المشترك",
   "Steps — one per line": "الخطوات — كل خطوة في سطر",
@@ -1850,6 +1854,7 @@
   "Welcome to My Kitchen Notes! 👋": "أهلًا بك في My Kitchen Notes! 👋",
   "Welcome to the My Kitchen Notes beta": "أهلًا بك في النسخة التجريبية من My Kitchen Notes",
   "Welcome to {1}": "مرحبًا بك في {1}",
+  "What Claude read:": "ما قرأه Claude:",
   "What can I make with what I have? Ideas from what is in your pantry.": "ماذا يمكنني أن أطبخ بما لدي؟ أفكار مما هو موجود في مخزن طعامك.",
   "What can I make? Ideas from what is in your pantry.": "ماذا يمكنني أن أطبخ؟ أفكار مما لديك في المطبخ.",
   "What is My Kitchen Notes?": "ما هو My Kitchen Notes؟",
@@ -3318,11 +3323,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Parsing recipe…": "جارٍ تحليل الوصفة…",
-  "Parsing recipe {1} of {2}…": "جارٍ تحليل الوصفة {1} من {2}…",
-  "What Claude read:": "ما قرأه Claude:",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "الخطوة {1}: قراءة النص ({2}px، {3}KB)...",
-  "Step {1}: Extracting recipe...": "الخطوة {1}: استخراج الوصفة..."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

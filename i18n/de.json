@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3318,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -1052,6 +1052,8 @@
   "Paleo": "Paleo",
   "Parse this into a recipe": "Daraus ein Rezept machen",
   "Parsed Name": "Erkannter Name",
+  "Parsing recipe {1} of {2}…": "Rezept {1} von {2} wird gelesen…",
+  "Parsing recipe…": "Rezept wird gelesen…",
   "Partner Center — not listed yet": "Partner Center — noch nicht gelistet",
   "Password": "Passwort",
   "Pasta": "Pasta",
@@ -1431,6 +1433,8 @@
   "Start at": "Start um",
   "Step {1}: Copy the bookmarklet code": "Schritt {1}: Bookmarklet-Code kopieren",
   "Step {1}: Create a bookmark": "Schritt {1}: Lesezeichen erstellen",
+  "Step {1}: Extracting recipe...": "Schritt {1}: Rezept wird herausgelesen...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Schritt {1}: Text wird gelesen ({2}px, {3}KB)...",
   "Step {1}: Use it": "Schritt {1}: Benutzen",
   "Step {1}: the shared secret": "Schritt {1}: das geheime Passwort",
   "Steps — one per line": "Schritte — eine pro Zeile",
@@ -1850,6 +1854,7 @@
   "Welcome to My Kitchen Notes! 👋": "Willkommen bei My Kitchen Notes! 👋",
   "Welcome to the My Kitchen Notes beta": "Willkommen zur Beta von My Kitchen Notes",
   "Welcome to {1}": "Willkommen bei {1}",
+  "What Claude read:": "Was Claude gelesen hat:",
   "What can I make with what I have? Ideas from what is in your pantry.": "Was kann ich mit dem machen, was ich habe? Ideen aus deinem Vorrat.",
   "What can I make? Ideas from what is in your pantry.": "Was kann ich kochen? Ideen aus dem, was du zu Hause hast.",
   "What is My Kitchen Notes?": "Was ist My Kitchen Notes?",
@@ -3315,11 +3320,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "Parsing recipe…": "Rezept wird gelesen…",
-  "Parsing recipe {1} of {2}…": "Rezept {1} von {2} wird gelesen…",
-  "What Claude read:": "Was Claude gelesen hat:",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "Schritt {1}: Text wird gelesen ({2}px, {3}KB)...",
-  "Step {1}: Extracting recipe...": "Schritt {1}: Rezept wird herausgelesen..."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }

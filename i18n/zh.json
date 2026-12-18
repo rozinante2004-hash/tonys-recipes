@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -1052,6 +1052,8 @@
   "Paleo": "原始饮食",
   "Parse this into a recipe": "把这个整理成菜谱",
   "Parsed Name": "解析出的名称",
+  "Parsing recipe {1} of {2}…": "正在解析第 {1} 个食谱，共 {2} 个…",
+  "Parsing recipe…": "正在解析食谱…",
   "Partner Center — not listed yet": "Partner Center — 尚未上架",
   "Password": "密码",
   "Pasta": "意面",
@@ -1431,6 +1433,8 @@
   "Start at": "开始时间",
   "Step {1}: Copy the bookmarklet code": "第 {1} 步：复制书签代码",
   "Step {1}: Create a bookmark": "第 {1} 步：新建书签",
+  "Step {1}: Extracting recipe...": "第 {1} 步：正在提取食谱...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "第 {1} 步：正在读取文字（{2}px，{3}KB）...",
   "Step {1}: Use it": "第 {1} 步：使用它",
   "Step {1}: the shared secret": "第 {1} 步：共享密钥",
   "Steps — one per line": "步骤——每行一条",
@@ -1850,6 +1854,7 @@
   "Welcome to My Kitchen Notes! 👋": "欢迎使用我的厨房笔记！👋",
   "Welcome to the My Kitchen Notes beta": "欢迎使用 My Kitchen Notes 测试版",
   "Welcome to {1}": "欢迎使用{1}",
+  "What Claude read:": "Claude 读到的内容：",
   "What can I make with what I have? Ideas from what is in your pantry.": "用现有食材能做什么？根据储藏室里的食材给你一些点子。",
   "What can I make? Ideas from what is in your pantry.": "能做什么？看看你的食材库存，获取灵感。",
   "What is My Kitchen Notes?": "什么是 My Kitchen Notes？",
@@ -3320,11 +3325,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "Parsing recipe…": "正在解析食谱…",
-  "Parsing recipe {1} of {2}…": "正在解析第 {1} 个食谱，共 {2} 个…",
-  "What Claude read:": "Claude 读到的内容：",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "第 {1} 步：正在读取文字（{2}px，{3}KB）...",
-  "Step {1}: Extracting recipe...": "第 {1} 步：正在提取食谱..."
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

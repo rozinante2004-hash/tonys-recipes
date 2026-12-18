@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3624,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1211,6 +1211,8 @@
   "Pantry ranks recipes by what you would need to buy": "買い足しが必要なものでレシピを順位付け",
   "Parse this into a recipe": "これをレシピにする",
   "Parsed Name": "解析された名前",
+  "Parsing recipe {1} of {2}…": "レシピを解析中（{1} / {2}）…",
+  "Parsing recipe…": "レシピを解析中…",
   "Partner Center — not listed yet": "パートナーセンター — まだ未登録",
   "Password": "パスワード",
   "Pasta": "パスタ",
@@ -1645,6 +1647,8 @@
   "Step timers live on the steps themselves": "ステップタイマーは各手順に付いています",
   "Step {1}: Copy the bookmarklet code": "手順{1}：ブックマークレットのコードをコピー",
   "Step {1}: Create a bookmark": "手順{1}：ブックマークを作成",
+  "Step {1}: Extracting recipe...": "ステップ{1}：レシピを抽出中...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "ステップ{1}：テキストを読み取り中（{2}px、{3}KB）...",
   "Step {1}: Use it": "手順{1}：使ってみる",
   "Step {1}: the shared secret": "手順{1}：共有シークレット",
   "Steps — one per line": "手順 — 1行に1つ",
@@ -2120,6 +2124,7 @@
   "Welcome to My Kitchen Notes! 👋": "My Kitchen Notesへようこそ! 👋",
   "Welcome to the My Kitchen Notes beta": "My Kitchen Notes ベータへようこそ",
   "Welcome to {1}": "{1}へようこそ",
+  "What Claude read:": "Claude が読み取った内容：",
   "What can I make with what I have? Ideas from what is in your pantry.": "今あるもので何が作れる？パントリーの中身からアイデアを提案します。",
   "What can I make? Ideas from what is in your pantry.": "何が作れる？家にある食材からアイデアを提案します。",
   "What is My Kitchen Notes?": "My Kitchen Notes とは？",
@@ -3621,11 +3626,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Parsing recipe…": "レシピを解析中…",
-  "Parsing recipe {1} of {2}…": "レシピを解析中（{1} / {2}）…",
-  "What Claude read:": "Claude が読み取った内容：",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "ステップ{1}：テキストを読み取り中（{2}px、{3}KB）...",
-  "Step {1}: Extracting recipe...": "ステップ{1}：レシピを抽出中..."
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

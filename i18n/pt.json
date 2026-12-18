@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3086,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -971,6 +971,8 @@
   "Paid Services": "Serviços pagos",
   "Paleo": "Paleo",
   "Parse this into a recipe": "Transformar isto numa receita",
+  "Parsing recipe {1} of {2}…": "A ler a receita {1} de {2}…",
+  "Parsing recipe…": "A ler a receita…",
   "Partner Center — not listed yet": "Partner Center — ainda não listado",
   "Password": "Palavra-passe",
   "Pasta": "Massa",
@@ -1327,6 +1329,8 @@
   "Start at": "Começar às",
   "Step {1}: Copy the bookmarklet code": "Passo {1}: copie o código do bookmarklet",
   "Step {1}: Create a bookmark": "Passo {1}: crie um favorito",
+  "Step {1}: Extracting recipe...": "Passo {1}: a extrair a receita...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "Passo {1}: a ler o texto ({2}px, {3}KB)...",
   "Step {1}: Use it": "Passo {1}: use-o",
   "Step {1}: the shared secret": "Passo {1}: o segredo compartilhado",
   "Steps — one per line": "Passos — um por linha",
@@ -1714,6 +1718,7 @@
   "Welcome to My Kitchen Notes! 👋": "Bem-vindo ao My Kitchen Notes! 👋",
   "Welcome to the My Kitchen Notes beta": "Bem-vindo ao beta do My Kitchen Notes",
   "Welcome to {1}": "Bem-vindo a {1}",
+  "What Claude read:": "O que o Claude leu:",
   "What can I make with what I have? Ideas from what is in your pantry.": "O que posso fazer com o que tenho? Ideias a partir do que está na sua despensa.",
   "What is My Kitchen Notes?": "O que é o My Kitchen Notes?",
   "What is the one thing you would change or add?": "Qual é a única coisa que você mudaria ou acrescentaria?",
@@ -3083,11 +3088,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "Parsing recipe…": "A ler a receita…",
-  "Parsing recipe {1} of {2}…": "A ler a receita {1} de {2}…",
-  "What Claude read:": "O que o Claude leu:",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "Passo {1}: a ler o texto ({2}px, {3}KB)...",
-  "Step {1}: Extracting recipe...": "Passo {1}: a extrair a receita..."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

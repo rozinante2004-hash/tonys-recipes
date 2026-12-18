@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1797457758420,
+ "updatedAt": 1797555234186,
  "count": 3099,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -974,6 +974,8 @@
   "Paid Services": "Fizetős szolgáltatások",
   "Paleo": "Paleo",
   "Parse this into a recipe": "Recept készítése ebből",
+  "Parsing recipe {1} of {2}…": "{1}. recept feldolgozása ({2} közül)…",
+  "Parsing recipe…": "A recept feldolgozása…",
   "Partner Center — not listed yet": "Partner Center — még nincs listázva",
   "Password": "Jelszó",
   "Pasta": "Tészta",
@@ -1331,6 +1333,8 @@
   "Start at": "Kezdés",
   "Step {1}: Copy the bookmarklet code": "{1}. lépés: Másold ki a bookmarklet kódját",
   "Step {1}: Create a bookmark": "{1}. lépés: Hozz létre egy könyvjelzőt",
+  "Step {1}: Extracting recipe...": "{1}. lépés: a recept kinyerése...",
+  "Step {1}: Reading text ({2}px, {3}KB)...": "{1}. lépés: a szöveg olvasása ({2}px, {3}KB)...",
   "Step {1}: Use it": "{1}. lépés: Használd",
   "Step {1}: the shared secret": "{1}. lépés: a megosztott titok",
   "Steps — one per line": "Lépések — soronként egy",
@@ -1718,6 +1722,7 @@
   "Welcome to My Kitchen Notes! 👋": "Üdvözlünk a Konyhai Jegyzeteimben! 👋",
   "Welcome to the My Kitchen Notes beta": "Üdv a My Kitchen Notes bétában",
   "Welcome to {1}": "Üdv itt: {1}",
+  "What Claude read:": "Amit Claude elolvasott:",
   "What can I make with what I have? Ideas from what is in your pantry.": "Mit tudok készíteni abból, amim van? Ötletek a kamrád tartalmából.",
   "What is My Kitchen Notes?": "Mi az a My Kitchen Notes?",
   "What is the one thing you would change or add?": "Mi az az egy dolog, amit megváltoztatnál vagy hozzáadnál?",
@@ -3096,11 +3101,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Parsing recipe…": "A recept feldolgozása…",
-  "Parsing recipe {1} of {2}…": "{1}. recept feldolgozása ({2} közül)…",
-  "What Claude read:": "Amit Claude elolvasott:",
-  "Step {1}: Reading text ({2}px, {3}KB)...": "{1}. lépés: a szöveg olvasása ({2}px, {3}KB)...",
-  "Step {1}: Extracting recipe...": "{1}. lépés: a recept kinyerése..."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }
