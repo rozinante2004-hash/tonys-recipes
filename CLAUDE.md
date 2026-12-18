@@ -15,9 +15,13 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
-- On Test, unreleased: v40.80 ("Parsing recipe…" under the free-hand import's spinner translated — it was English in every language), v40.81 (the Hebrew clip 6 under Help), v40.82 (the photo scan's three reading lines translated — English in every language before), v40.83 (the Hebrew clip 7 under Help). Released only on Tony's typed yes.
+- On Test, unreleased: nothing. Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
+  **v40.83 + Worker v116** (released 18 Dec 2026, 02:52 Israel time, on a25b9ab, on Tony's "Once done please move to
+  prod" — v40.80: "Parsing recipe…" translated; v40.81 and v40.83: the Hebrew clips 6 and 7 under Help; v40.82: the photo
+  scan's reading lines translated; all their phrases in all eleven languages. The languages publish after it, 88cce52,
+  deployed and in test). Before it:
   **v40.79 + Worker v116** (released 16 Dec 2026, 23:48 Israel time, on f61ce9a, on Tony's "Yes please" — v40.78: the
   Hebrew clip 5 under Help; v40.79: kitchen-reports #93–#95 — a cut-off AI answer asked for once more with twice the
   room and never cached, Firebase's pause on confirmation e-mails not an error and not asked again for 15 minutes; the
