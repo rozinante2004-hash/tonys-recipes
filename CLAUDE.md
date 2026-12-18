@@ -15,9 +15,13 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
-- On Test, unreleased: v40.84 (the screenshot import's note — "📷 Read from 3 screenshots… if a word is wrong, fix it…" — translated in all eleven languages, English everywhere before; "Reading screenshot 1 of 3…" in Hungarian and Portuguese), v40.85 (the Hebrew clip 8 under Help). Released only on Tony's typed yes.
+- On Test, unreleased: nothing. Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
+  **v40.85 + Worker v116** (released 18 Dec 2026, 12:53 Israel time, on fdb062b, on Tony's "When all is done and green
+  please move to prod" — v40.84: the screenshot import's note in every language, its reading line in Hungarian and
+  Portuguese; v40.85: the Hebrew clip 8 under Help. The languages publish after it, 4e4bf4c, deployed and in test).
+  Before it:
   **v40.83 + Worker v116** (released 18 Dec 2026, 02:52 Israel time, on a25b9ab, on Tony's "Once done please move to
   prod" — v40.80: "Parsing recipe…" translated; v40.81 and v40.83: the Hebrew clips 6 and 7 under Help; v40.82: the photo
   scan's reading lines translated; all their phrases in all eleven languages. The languages publish after it, 88cce52,
