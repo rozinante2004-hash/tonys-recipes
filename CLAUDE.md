@@ -19,7 +19,7 @@ where.
 - Two sessions work on `test` at once (Tony, 19 Dec: "the Beta reports session is running in parallel, fixing a bug"):
   fetch and rebase before every push; choose a version number only when committing (the next free one); before a
   release, list what the other session has on Test and say so — its work reaches Family and Beta only on Tony's yes.
-- On Test, unreleased: v40.90 (the source field itself says the corrected address — new imports, and older recipes on opening or any save; Tony: "Yes to both places"), v40.89 (a source link whose address has a second `?` opens it with an `&` — the Walla share link gave an empty page, a black screen on the iPhone; kitchen-reports #96) and v40.88 (the file import's "📂 Reading <file>…" toast looked up through i18nPhrase; a collection's "4 recipes" line translated in all eleven languages). Released only on Tony's typed yes.
+- Released 19 Dec 2026, 03:30 Israel time, on 74332f7 (Tony's "Yes please" in the reports session): **v40.88–v40.90 + Worker v117** — v40.89/v40.90: a source address with a second `?` (Walla's share links) is opened and saved with an `&`; every job green (`docs/history/2026-12.md`).
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run
   **v40.87 + Worker v117** (released 19 Dec 2026, 02:53 Israel time, on 372b1a1, on Tony's "Yes. Please release it and
