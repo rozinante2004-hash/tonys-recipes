@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.90 -->
+<!-- Tony's Recipes Collection v40.91 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.90';
+var APP_VERSION = 'v40.91';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.90</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.91</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.90</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.91</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -30661,6 +30661,14 @@ function sourceLinkHref(u) {
 // a recipe's (and each of a collection's recipes') source has the address in it tidied by sourceLinkHref, the words
 // around it kept. Done on every save (saveData — so a new import is saved with it, and an older recipe the next time
 // anything is saved) and when a recipe is opened (openView, which then saves). The recipe's time moves (it is sent).
+// v40.91 (kitchen-reports #99; Tony: "Go ahead and make the change") — a failed link import's error report names the
+// SITE it came from, the site's name only ("food.walla.co.il"), never the page's address: four reports in a month
+// (#82, #91, #96, #99) could not be checked because nothing said which site. ' — site: <host>', or '' when there is none.
+function importSiteNote(url) {
+  var h = '';
+  try { h = new URL(String(url == null ? '' : url).trim()).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { h = ''; }
+  return /^[a-z0-9.-]{1,120}$/.test(h) ? ' \u2014 site: ' + h : '';
+}
 function sourceTextTidy(src) {
   var s = String(src == null ? '' : src), u = sourceUrlIn(s);
   if (!u) return s;
@@ -30694,7 +30702,7 @@ function sourceHtml(src, style, play) {
     + ' style="' + escA(style || 'color:var(--terracotta);') + '">'
     + escH(u) + '</a>' + escH(s.slice(i + u.length));
 }
-window.sourceUrlIn = sourceUrlIn; window.sourceHtml = sourceHtml; window.sourceLinkHref = sourceLinkHref; window.sourceTextTidy = sourceTextTidy; window.tidyRecipeSources = tidyRecipeSources; window.tidyAllSources = tidyAllSources;
+window.sourceUrlIn = sourceUrlIn; window.sourceHtml = sourceHtml; window.sourceLinkHref = sourceLinkHref; window.sourceTextTidy = sourceTextTidy; window.importSiteNote = importSiteNote; window.tidyRecipeSources = tidyRecipeSources; window.tidyAllSources = tidyAllSources;
 function rndEmoji(){return EMOJIS[Math.floor(Math.random()*EMOJIS.length)];}
 // v38.90 — the audit: an imported recipe got a random emoji, so a lemon pasta showed 🍣 until it had a photo. The
 // emoji now comes from the recipe's name (English or Hebrew), then its category; random only when neither says.
@@ -31665,7 +31673,7 @@ async function runUrlImportSteps(run) {
         : [fbWhy ? 'Why the link alone did not work: ' + fbWhy.slice(0, 300) : '', _fbVideoUrl ? _videoAiWhy : 'Facebook gave no address for its video.'].filter(Boolean).join(' ')); return;
     }
     // v39.87 — said in the log too: Tony's first try of 16 Nov left no trace of why it failed
-    syncLog('error', 'URL import failed', 'the page could not be read: ' + attempts.join('; ').slice(0, 260));
+    syncLog('error', 'URL import failed', 'the page could not be read: ' + attempts.join('; ').slice(0, 260) + importSiteNote(url));
     res.innerHTML = importFailureHtml(url, attempts);
     return;
   }
@@ -31739,12 +31747,12 @@ async function runUrlImportSteps(run) {
     // no recipe is a step of the cascade; it is a failure only when the video holds none either.
     var videoNext = noRecipe && (videoPost === 'youtube' || videoPost === 'facebook');
     if (videoNext) syncLog('import', 'The page\u2019s words hold no recipe \u2014 now its video', { url: url.slice(0, 120) });
-    else syncLog('error', 'URL import failed', msg.slice(0, 300));
+    else syncLog('error', 'URL import failed', msg.slice(0, 300) + importSiteNote(url));
     if (noRecipe) {
       if (videoPost === 'youtube' && await winJobStep(run, youtubeRecipeFromVideo(url, res, undefined, undefined, run))) return;
       // THE CASCADE — the Facebook post's words hold no recipe: its video.
       if (videoPost === 'facebook' && await winJobStep(run, recipeFromReelVideo(url, _fbVideoUrl, res, '\u{1F4D8} The post\u2019s words hold no recipe \u2014 now its video.', run))) return;
-      if (videoNext) syncLog('error', 'URL import failed', 'no recipe in the page or in its video');
+      if (videoNext) syncLog('error', 'URL import failed', 'no recipe in the page or in its video' + importSiteNote(url));
       // v37.29 — the reason is always said: Tony's first reel from the Share
       // menu ended here with none, and nothing to go on.
       if (videoPost) showVideoRecipeFallback(url, videoPost, videoPost === 'youtube' ? _videoAiWhy

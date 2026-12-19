@@ -1841,7 +1841,8 @@ Beside it (v38.89, Worker v89): 👀 Seen / ✅ Done for the ticked notes and �
 **Testers' reports reach Claude (Worker v90):** with the secret REPORTS_GITHUB_TOKEN (a fine-grained token for
 the PRIVATE repository REPORTS_REPO, rozinante2004-hash/kitchen-reports: Contents, Issues, Pull requests), each new
 note (not done) and each new kind of error report (project, kind, version, place, wording) becomes an issue there.
-Screenshot and log go in as files beside it. Sent after each note or error report (waitUntil) and hourly, at most 6 a
+Screenshot and log go in as files beside it. A failed link import's report ends " — site: <host>" (v40.91,
+`importSiteNote`: the site's name only, never the page's path or query). Sent after each note or error report (waitUntil) and hourly, at most 6 a
 run, each claimed first in `report_links`. Nothing personal goes: a fingerprint instead of the sender, the tester's
 words in a fence, @ never live. A comment on the open "📥" pull request wakes the Claude session subscribed to it. That
 session prepares fixes on `test` and releases only on the owner's yes typed in that session. Privacy Statement 1.8

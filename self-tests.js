@@ -1292,6 +1292,17 @@ window.SELF_TESTS = [
       });
     } },
 
+  { id:'import_report_names_site', group:'UI', name:'🧾 A failed link import\'s error report names the site, never the page\'s address (v40.91, kitchen-reports #99)',
+    test: async()=>{
+      var n=importSiteNote('https://www.food.example.co.il/item/123?r=1&Source=x#y');
+      if(n!==' \u2014 site: food.example.co.il') throw new Error('the note: '+JSON.stringify(n));
+      if(/item|123|Source/.test(n)) throw new Error('the page\'s address leaked: '+n);
+      if(importSiteNote('not a link')!=='' || importSiteNote('')!=='') throw new Error('a note for no site');
+      // every "URL import failed" line carries it
+      var lines=document.documentElement.outerHTML.split('\n').filter(function(l){ return /syncLog\('error', 'URL import failed'/.test(l); });
+      if(lines.length<3 || lines.some(function(l){ return !/importSiteNote\(url\)/.test(l); })) throw new Error('not every failure line names the site: '+lines.length);
+    } },
+
   { id:'source_field_tidied', group:'UI', name:'🔗 The source field itself is corrected — a second "?" in its address made an "&", the words around it kept, a collection\'s recipes too; on every save and on opening (v40.90, kitchen-reports #96)',
     test: async()=>{
       var shared='https://food.example.co.il/item/123?r=1?Source=Generalshare&Medium=sharebuttonapp';
