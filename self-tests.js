@@ -25429,7 +25429,7 @@ window.SELF_TESTS = [
       var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms||30); }); };
       try{
         if(!Array.isArray(window.HOW_TO_CLIPS) || HOW_TO_CLIPS.length!==12) throw new Error('not twelve ways with a clip: '+(window.HOW_TO_CLIPS||[]).length);
-        if(['importFromUrl','recipeVideo','shareIphone','verifyShortcuts','shareAndroid','saveButton','pasteText','scanPaper','screenshots','videoFile'].some(function(id){ return (window.HOW_TO_HE||[]).indexOf(id)<0; })) throw new Error('the Hebrew clips 1, 2 (approved 12 Dec), 3, 12, 4 (15 Dec), 5 (16 Dec), 6 (17 Dec), 7, 8 (18 Dec) and 9 (19 Dec) are not all on the Hebrew list: '+JSON.stringify(window.HOW_TO_HE));
+        if(['importFromUrl','recipeVideo','shareIphone','verifyShortcuts','shareAndroid','saveButton','pasteText','scanPaper','screenshots','videoFile','fromFile'].some(function(id){ return (window.HOW_TO_HE||[]).indexOf(id)<0; })) throw new Error('the Hebrew clips 1, 2 (approved 12 Dec), 3, 12, 4 (15 Dec), 5 (16 Dec), 6 (17 Dec), 7, 8 (18 Dec), 9 (19 Dec) and 10 (20 Dec) are not all on the Hebrew list: '+JSON.stringify(window.HOW_TO_HE));
         for(var i=0;i<HOW_TO_CLIPS.length;i++){
           // v40.69 — a way whose Hebrew clip is made (HOW_TO_HE) plays it in a Hebrew app; the rest, and every other language, the English
           var w=HOW_TO_CLIPS[i], he=(window.HOW_TO_HE||[]).indexOf(w[1])>=0, c=appClip(w[1],'he'), want=he?'he':'en';
@@ -25504,8 +25504,16 @@ window.SELF_TESTS = [
         var hb=helpClipButton(null, 'fromFile');
         if(hb.textContent!=='\u{1F3AC} הראו לי איך: \u{1F4C1} מקובץ') throw new Error('in Hebrew the button says: '+hb.textContent);
         hb.click();
-        if(v.getAttribute('src')!=='media/my-kitchen-notes-how-to-from-file-en.mp4') throw new Error('in Hebrew the way’s clip is not the English one: '+v.getAttribute('src'));
+        // v40.92 — 📁 From File has its Hebrew clip now ("Clip 10 sounds good. Approved."); a way whose Hebrew clip is not
+        // made yet (✏️ Fill in manually, clip 11) still plays the English one
+        if(v.getAttribute('src')!=='media/my-kitchen-notes-how-to-from-file-he.mp4') throw new Error('in Hebrew the way’s clip is not its Hebrew one: '+v.getAttribute('src'));
         closeM('playerOverlay');
+        if(HOW_TO_HE.indexOf('fillIn')<0){
+          _i18nDict['\u270F\uFE0F Fill in manually']='\u270F\uFE0F מילוי ידני';
+          var hm=helpClipButton(null, 'fillIn'); hm.click();
+          if(v.getAttribute('src')!=='media/my-kitchen-notes-how-to-fill-in-en.mp4') throw new Error('in Hebrew a way without its Hebrew clip yet does not play the English one: '+v.getAttribute('src'));
+          closeM('playerOverlay');
+        }
       } finally {
         HTMLMediaElement.prototype.play=real.play; HTMLMediaElement.prototype.load=real.load; window.aiCall=real.ai; _i18nLang=real.lang; _i18nDict=real.dict;
         try{ closeM('playerOverlay'); }catch(e){}
