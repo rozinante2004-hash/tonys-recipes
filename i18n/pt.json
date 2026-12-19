@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1797641696289,
+ "updatedAt": 1797643881894,
  "count": 3093,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -2078,6 +2078,7 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "{1} frase(s) ainda estão em inglês. Algumas são partes da app que ainda não tinham sido abertas quando {2} foi feito — o texto de um diálogo só existe depois de ser pedido. Isto traduz apenas essas, e junta-as ao ficheiro existente. Não refaz o resto — {3} lote(s), {4}.{5}",
   "{1} phrases to go": "{1} frases em falta",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} frase{2} volta à redação anterior{3}.{4} Todos veem isso. Cada versão publicada permanece nesta lista, por isso isto também pode ser desfeito.",
+  "{1} recipes": "{1} receitas",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1} receitas receberam números novos — outro dispositivo já tinha usado os delas. Todas foram mantidas.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "{1} receitas seriam escritas. Um backup guarda todas as fotos dentro dele, por isso restaurá-lo daqui a anos não depende de mais nada.",
   "{1} recipe{2} still without a photo": "{1} receita{2} ainda sem foto",
@@ -3094,7 +3095,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "{1} recipes": "{1} receitas"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }
