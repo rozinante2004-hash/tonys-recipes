@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3092,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -2597,8 +2597,11 @@
   "🎬 Another video": "🎬 Outro vídeo",
   "🎬 How to add a recipe": "🎬 Como adicionar uma receita",
   "🎬 Import the video": "🎬 Importar o vídeo",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo (menos de {3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo ({3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
   "🎬 Show me how: {1}": "🎬 Mostre-me como: {1}",
   "🎬 The app in one minute": "🎬 A app num minuto",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo tem {1} MB — o máximo é {2} MB. Grave só a parte com a receita.",
   "🎬 Use external players only": "🎬 Usar apenas reprodutores externos",
   "🎬 Watch the one-minute clip": "🎬 Ver o vídeo de um minuto",
   "🎵 The sound: Spoon on a wine glass": "🎵 O som: Colher num copo de vinho",
@@ -3091,9 +3094,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo ({3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A enviar o vídeo (menos de {3} MB)… e depois a vê-lo para encontrar a receita. Pode demorar um ou dois minutos.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo tem {1} MB — o máximo é {2} MB. Grave só a parte com a receita."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

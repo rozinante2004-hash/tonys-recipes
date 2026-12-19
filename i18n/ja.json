@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3629,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -3112,8 +3112,11 @@
   "🎬 Another video": "🎬 別の動画",
   "🎬 How to add a recipe": "🎬 レシピの追加方法",
   "🎬 Import the video": "🎬 動画を取り込む",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 動画を送信しています（{3} MB 未満）… そのあとレシピを見つけるために動画を見ます。1〜2分かかることがあります。",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 動画を送信しています（{3} MB）… そのあとレシピを見つけるために動画を見ます。1〜2分かかることがあります。",
   "🎬 Show me how: {1}": "🎬 やり方を見る：{1}",
   "🎬 The app in one minute": "🎬 1分でわかるアプリ",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 この動画は {1} MB です — 上限は {2} MB です。レシピの部分だけを録画してください。",
   "🎬 Use external players only": "🎬 外部プレーヤーのみを使う",
   "🎬 Watch the one-minute clip": "🎬 1分の紹介動画を見る",
   "🎵 The sound: Spoon on a wine glass": "🎵 音：グラスを叩くスプーン",
@@ -3628,9 +3631,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 動画を送信しています（{3} MB）… そのあとレシピを見つけるために動画を見ます。1〜2分かかることがあります。",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 動画を送信しています（{3} MB 未満）… そのあとレシピを見つけるために動画を見ます。1〜2分かかることがあります。",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 この動画は {1} MB です — 上限は {2} MB です。レシピの部分だけを録画してください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3752,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -3231,8 +3231,11 @@
   "🎬 Another video": "🎬 סרטון אחר",
   "🎬 How to add a recipe": "🎬 איך מוסיפים מתכון",
   "🎬 Import the video": "🎬 ייבוא הסרטון",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון (פחות מ-{3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון ({3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
   "🎬 Show me how: {1}": "🎬 הראו לי איך: {1}",
   "🎬 The app in one minute": "🎬 האפליקציה בדקה אחת",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 הסרטון הזה הוא {1} MB — המקסימום הוא {2} MB. הקליטו רק את החלק עם המתכון.",
   "🎬 Use external players only": "🎬 שימוש בנגנים חיצוניים בלבד",
   "🎬 Watch the one-minute clip": "🎬 צפו בסרטון של דקה",
   "🎵 The sound: Spoon on a wine glass": "🎵 הצליל: כפית על כוס יין",
@@ -3751,9 +3754,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון ({3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 שולחים את הסרטון (פחות מ-{3} MB)… ואז צופים בו כדי למצוא את המתכון. זה יכול לקחת דקה או שתיים.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 הסרטון הזה הוא {1} MB — המקסימום הוא {2} MB. הקליטו רק את החלק עם המתכון."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

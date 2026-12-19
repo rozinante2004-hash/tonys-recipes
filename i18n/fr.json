@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3324,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -2808,8 +2808,11 @@
   "🎬 Another video": "🎬 Une autre vidéo",
   "🎬 How to add a recipe": "🎬 Comment ajouter une recette",
   "🎬 Import the video": "🎬 Importer la vidéo",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Envoi de la vidéo (moins de {3} Mo)… puis visionnage pour y trouver la recette. Cela peut prendre une minute ou deux.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Envoi de la vidéo ({3} Mo)… puis visionnage pour y trouver la recette. Cela peut prendre une minute ou deux.",
   "🎬 Show me how: {1}": "🎬 Montrez-moi comment : {1}",
   "🎬 The app in one minute": "🎬 L’application en une minute",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Cette vidéo fait {1} Mo — le maximum est de {2} Mo. Enregistrez seulement la partie avec la recette.",
   "🎬 Use external players only": "🎬 Utiliser uniquement des lecteurs externes",
   "🎬 Watch the one-minute clip": "🎬 Regarder le clip d’une minute",
   "🎵 The sound: Spoon on a wine glass": "🎵 Le son : Cuillère sur un verre",
@@ -3323,9 +3326,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Envoi de la vidéo ({3} Mo)… puis visionnage pour y trouver la recette. Cela peut prendre une minute ou deux.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Envoi de la vidéo (moins de {3} Mo)… puis visionnage pour y trouver la recette. Cela peut prendre une minute ou deux.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Cette vidéo fait {1} Mo — le maximum est de {2} Mo. Enregistrez seulement la partie avec la recette."
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

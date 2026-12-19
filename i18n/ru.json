@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3624,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -3107,8 +3107,11 @@
   "🎬 Another video": "🎬 Другое видео",
   "🎬 How to add a recipe": "🎬 Как добавить рецепт",
   "🎬 Import the video": "🎬 Импортировать видео",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Отправляем видео (меньше {3} МБ)… затем смотрим его, чтобы найти рецепт. Это может занять минуту-другую.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Отправляем видео ({3} МБ)… затем смотрим его, чтобы найти рецепт. Это может занять минуту-другую.",
   "🎬 Show me how: {1}": "🎬 Покажите, как: {1}",
   "🎬 The app in one minute": "🎬 Приложение за одну минуту",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Это видео весит {1} МБ — максимум {2} МБ. Запишите только ту часть, где рецепт.",
   "🎬 Use external players only": "🎬 Только внешние проигрыватели",
   "🎬 Watch the one-minute clip": "🎬 Посмотреть минутный ролик",
   "🎵 The sound: Spoon on a wine glass": "🎵 Звук: ложка о бокал",
@@ -3623,9 +3626,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Отправляем видео ({3} МБ)… затем смотрим его, чтобы найти рецепт. Это может занять минуту-другую.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Отправляем видео (меньше {3} МБ)… затем смотрим его, чтобы найти рецепт. Это может занять минуту-другую.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Это видео весит {1} МБ — максимум {2} МБ. Запишите только ту часть, где рецепт."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

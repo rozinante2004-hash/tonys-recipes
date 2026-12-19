@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3105,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -2609,8 +2609,11 @@
   "🎬 Another video": "🎬 Másik videó",
   "🎬 How to add a recipe": "🎬 Így adhat hozzá receptet",
   "🎬 Import the video": "🎬 A videó importálása",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB alatt)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
   "🎬 Show me how: {1}": "🎬 Mutasd meg, hogyan: {1}",
   "🎬 The app in one minute": "🎬 Az alkalmazás egy percben",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Ez a videó {1} MB — legfeljebb {2} MB lehet. Csak a receptes részt vedd fel.",
   "🎬 Use external players only": "🎬 Csak külső lejátszók használata",
   "🎬 Watch the one-minute clip": "🎬 Az egyperces klip megtekintése",
   "🎵 The sound: Spoon on a wine glass": "🎵 A hang: Kanál a borospoháron",
@@ -3104,9 +3107,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 A videó küldése ({3} MB alatt)… utána megnézzük, hogy kiolvassuk belőle a receptet. Ez egy-két percig is eltarthat.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Ez a videó {1} MB — legfeljebb {2} MB lehet. Csak a receptes részt vedd fel."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

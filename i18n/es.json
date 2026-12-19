@@ -1,6 +1,6 @@
 {
  "lang": "es",
- "updatedAt": 1797591296039,
+ "updatedAt": 1797641696289,
  "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
@@ -2807,8 +2807,11 @@
   "🎬 Another video": "🎬 Otro vídeo",
   "🎬 How to add a recipe": "🎬 Cómo añadir una receta",
   "🎬 Import the video": "🎬 Importar el vídeo",
+  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo (menos de {3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
+  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo ({3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
   "🎬 Show me how: {1}": "🎬 Muéstrame cómo: {1}",
   "🎬 The app in one minute": "🎬 La app en un minuto",
+  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo ocupa {1} MB — el máximo es {2} MB. Graba solo la parte con la receta.",
   "🎬 Use external players only": "🎬 Usar solo reproductores externos",
   "🎬 Watch the one-minute clip": "🎬 Ver el clip de un minuto",
   "🎵 The sound: Spoon on a wine glass": "🎵 El sonido: Cuchara en una copa de vino",
@@ -3322,9 +3325,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
-  "🎬 Sending the video ({3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo ({3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
-  "🎬 Sending the video (<{3} MB)… then watching it for the recipe. This can take a minute or two.": "🎬 Enviando el vídeo (menos de {3} MB)… y luego viéndolo para sacar la receta. Puede tardar un minuto o dos.",
-  "🎬 This video is {1} MB — the most is {2} MB. Record just the part with the recipe.": "🎬 Este vídeo ocupa {1} MB — el máximo es {2} MB. Graba solo la parte con la receta."
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
  }
 }
