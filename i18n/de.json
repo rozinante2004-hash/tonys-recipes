@@ -1,7 +1,7 @@
 {
  "lang": "de",
- "updatedAt": 1797643881894,
- "count": 3324,
+ "updatedAt": 1797724141752,
+ "count": 3321,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2538,7 +2538,6 @@
   "⚠️ Word reader still loading — please try again in a moment.": "⚠️ Word-Reader lädt noch — bitte versuch es gleich noch einmal.",
   "⚠️ You are offline — the update needs a connection. Try again when you are back online.": "⚠️ Du bist offline — für das Update wird eine Verbindung benötigt. Versuch es erneut, sobald du wieder online bist.",
   "⚠️ no English term found for “{1}” — searched as typed": "⚠️ kein englischer Begriff für „{1}“ gefunden — wie eingegeben gesucht",
-  "⚠️ {1} COPY — not the family’s recipes": "⚠️ {1} KOPIE — nicht die Rezepte der Familie",
   "⚠️ {1} could not replace anything and were imported instead": "⚠️ {1} konnte nichts ersetzen und wurde stattdessen importiert",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} ist gerade ausgelastet. Wähle ein anderes Foto oder versuche dieses in einer Minute noch einmal.",
   "⚠️ {1} than one import opens. Import these, then add the rest one at a time from their own pages.": "⚠️ {1} als ein Import geöffnet. Importiere diese, dann füge den Rest einzeln über die jeweiligen Seiten hinzu.",
@@ -2987,7 +2986,6 @@
   "📚 Collections": "📚 Sammlungen",
   "📚 New collection": "📚 Neue Sammlung",
   "📚 Which recipes from the collection?": "📚 Welche Rezepte aus der Sammlung?",
-  "📚 {1} recipes": "📚 {1} Rezepte",
   "📚 {1} recipes found — filling the form with the first": "📚 {1} Rezepte gefunden — Formular wird mit dem ersten gefüllt",
   "📚 {1} recipes in this collection": "📚 {1} Rezepte in dieser Sammlung",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} Rezept{2} jetzt in „{3}“",
@@ -3013,7 +3011,6 @@
   "📤 Transmit report to admin": "📤 Bericht an den Admin übertragen",
   "📤 Via another app": "📤 Über eine andere App",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Rezept hinzufügen: per Website-Link, Foto einer Kochbuchseite oder Screenshot.",
-  "📥 Save a copy to my recipes": "📥 Kopie in meinen Rezepten speichern",
   "📥 Save to my recipes": "📥 Zu meinen Rezepten speichern",
   "📥 Saved to your recipes: “{1}”": "📥 In deinen Rezepten gespeichert: „{1}“",
   "📥 Saving recipes from other apps": "📥 Rezepte aus anderen Apps speichern",

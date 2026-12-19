@@ -1,7 +1,7 @@
 {
  "lang": "fr",
- "updatedAt": 1797643881894,
- "count": 3325,
+ "updatedAt": 1797724150792,
+ "count": 3322,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -2538,7 +2538,6 @@
   "⚠️ Word reader still loading — please try again in a moment.": "⚠️ Le lecteur Word est encore en cours de chargement — réessayez dans un instant.",
   "⚠️ You are offline — the update needs a connection. Try again when you are back online.": "⚠️ Vous êtes hors ligne — la mise à jour nécessite une connexion. Réessayez une fois reconnecté.",
   "⚠️ no English term found for “{1}” — searched as typed": "⚠️ aucun terme anglais trouvé pour « {1} » — recherché tel quel",
-  "⚠️ {1} COPY — not the family’s recipes": "⚠️ COPIE {1} — pas les recettes de la famille",
   "⚠️ {1} could not replace anything and were imported instead": "⚠️ {1} n'ont rien pu remplacer et ont été importés à la place",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} est occupé pour le moment. Choisissez une autre photo, ou réessayez celle-ci dans une minute.",
   "⚠️ {1} than one import opens. Import these, then add the rest one at a time from their own pages.": "⚠️ {1} qu'un import s'ouvre. Importez-les, puis ajoutez le reste un par un depuis leurs propres pages.",
@@ -2988,7 +2987,6 @@
   "📚 Collections": "📚 Collections",
   "📚 New collection": "📚 Nouvelle collection",
   "📚 Which recipes from the collection?": "📚 Quelles recettes de la collection ?",
-  "📚 {1} recipes": "📚 {1} recettes",
   "📚 {1} recipes found — filling the form with the first": "📚 {1} recettes trouvées — remplissage du formulaire avec la première",
   "📚 {1} recipes in this collection": "📚 {1} recettes dans cette collection",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} recette{2} maintenant dans « {3} »",
@@ -3014,7 +3012,6 @@
   "📤 Transmit report to admin": "📤 Transmettre le rapport à l'administrateur",
   "📤 Via another app": "📤 Via une autre app",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Ajouter une recette : depuis un lien, une photo d'une page de livre, ou une capture d'écran.",
-  "📥 Save a copy to my recipes": "📥 Enregistrer une copie dans mes recettes",
   "📥 Save to my recipes": "📥 Enregistrer dans mes recettes",
   "📥 Saved to your recipes: “{1}”": "📥 Ajoutée à tes recettes : « {1} »",
   "📥 Saving recipes from other apps": "📥 Enregistrer des recettes depuis d'autres applis",

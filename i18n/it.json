@@ -1,7 +1,7 @@
 {
  "lang": "it",
- "updatedAt": 1797643881894,
- "count": 3232,
+ "updatedAt": 1797724161734,
+ "count": 3230,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -2900,7 +2900,6 @@
   "📚 Collections": "📚 Raccolte",
   "📚 New collection": "📚 Nuova raccolta",
   "📚 Which recipes from the collection?": "📚 Quali ricette della raccolta?",
-  "📚 {1} recipes": "📚 {1} ricette",
   "📚 {1} recipes found — filling the form with the first": "📚 {1} ricette trovate — form compilato con la prima",
   "📚 {1} recipes in this collection": "📚 {1} ricette in questa raccolta",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} ricetta{2} ora in “{3}”",
@@ -2926,7 +2925,6 @@
   "📤 Transmit report to admin": "📤 Invia report all'admin",
   "📤 Via another app": "📤 Tramite un'altra app",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Aggiungi ricetta: da un link, una foto di una pagina di un libro di cucina, o uno screenshot.",
-  "📥 Save a copy to my recipes": "📥 Salva una copia nelle mie ricette",
   "📥 Save to my recipes": "📥 Salva nelle mie ricette",
   "📥 Saved to your recipes: “{1}”": "📥 Salvata tra le tue ricette: \"{1}\"",
   "📥 Saving recipes from other apps": "📥 Salvare ricette da altre app",

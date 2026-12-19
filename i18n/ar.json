@@ -1,7 +1,7 @@
 {
  "lang": "ar",
- "updatedAt": 1797643881894,
- "count": 3327,
+ "updatedAt": 1797724136329,
+ "count": 3324,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2539,7 +2539,6 @@
   "⚠️ Word reader still loading — please try again in a moment.": "⚠️ قارئ الملفات لا يزال قيد التحميل — حاول مرة أخرى بعد قليل.",
   "⚠️ You are offline — the update needs a connection. Try again when you are back online.": "⚠️ أنت غير متصل — التحديث يحتاج إلى اتصال بالإنترنت. حاول مجدداً عند عودة الاتصال.",
   "⚠️ no English term found for “{1}” — searched as typed": "⚠️ لم يتم العثور على مصطلح إنجليزي لـ\"{1}\" — تم البحث كما كُتب",
-  "⚠️ {1} COPY — not the family’s recipes": "⚠️ نسخة {1} — ليست وصفات العائلة",
   "⚠️ {1} could not replace anything and were imported instead": "⚠️ {1} لم تتمكن من استبدال أي شيء فتم استيرادها بدلاً من ذلك",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} مشغول الآن. اختر صورة أخرى، أو جرّب هذه مرة أخرى بعد دقيقة.",
   "⚠️ {1} than one import opens. Import these, then add the rest one at a time from their own pages.": "⚠️ {1} من استيراد واحد مفتوح. استورد هذه، ثم أضف الباقي واحدة تلو الأخرى من صفحاتها الخاصة.",
@@ -2990,7 +2989,6 @@
   "📚 Collections": "📚 المجموعات",
   "📚 New collection": "📚 مجموعة جديدة",
   "📚 Which recipes from the collection?": "📚 أي وصفات من المجموعة؟",
-  "📚 {1} recipes": "📚 {1} وصفة",
   "📚 {1} recipes found — filling the form with the first": "📚 تم العثور على {1} وصفة — جاري تعبئة النموذج بالأولى",
   "📚 {1} recipes in this collection": "📚 {1} وصفة في هذه المجموعة",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} وصفة{2} الآن في «{3}»",
@@ -3016,7 +3014,6 @@
   "📤 Transmit report to admin": "📤 إرسال التقرير إلى المسؤول",
   "📤 Via another app": "📤 عبر تطبيق آخر",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + إضافة وصفة: من رابط موقع، أو صورة لصفحة كتاب طبخ، أو لقطة شاشة.",
-  "📥 Save a copy to my recipes": "📥 حفظ نسخة في وصفاتي",
   "📥 Save to my recipes": "📥 حفظ في وصفاتي",
   "📥 Saved to your recipes: “{1}”": "📥 تم الحفظ في وصفاتك: “{1}”",
   "📥 Saving recipes from other apps": "📥 حفظ الوصفات من تطبيقات أخرى",

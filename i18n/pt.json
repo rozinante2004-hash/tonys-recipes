@@ -1,7 +1,7 @@
 {
  "lang": "pt",
- "updatedAt": 1797643881894,
- "count": 3093,
+ "updatedAt": 1797724169046,
+ "count": 3092,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2771,7 +2771,6 @@
   "📚 Collections": "📚 Coleções",
   "📚 New collection": "📚 Nova coleção",
   "📚 Which recipes from the collection?": "📚 Quais receitas da coleção?",
-  "📚 {1} recipes": "📚 {1} receitas",
   "📚 {1} recipes found — filling the form with the first": "📚 {1} receitas encontradas — preenchendo o formulário com a primeira",
   "📚 {1} recipes in this collection": "📚 {1} receitas nesta coleção",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} receita{2} agora em “{3}”",

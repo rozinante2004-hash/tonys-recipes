@@ -1,7 +1,7 @@
 {
  "lang": "zh",
- "updatedAt": 1797643881894,
- "count": 3329,
+ "updatedAt": 1797724176384,
+ "count": 3326,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2539,7 +2539,6 @@
   "⚠️ Word reader still loading — please try again in a moment.": "⚠️ Word 阅读器还在加载，请稍等再试。",
   "⚠️ You are offline — the update needs a connection. Try again when you are back online.": "⚠️ 你已离线——更新需要联网。恢复网络后再试。",
   "⚠️ no English term found for “{1}” — searched as typed": "⚠️ 未找到“{1}”对应的英文词 — 按原文搜索",
-  "⚠️ {1} COPY — not the family’s recipes": "⚠️ {1}副本——并非家庭菜谱",
   "⚠️ {1} could not replace anything and were imported instead": "⚠️ {1} 无法替换任何内容，已改为直接导入",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} 现在很忙。请选择另一张照片，或一分钟后再试这张。",
   "⚠️ {1} than one import opens. Import these, then add the rest one at a time from their own pages.": "⚠️ 打开了{1}个以上的导入。先导入这些,然后再逐个从各自页面添加其余的。",
@@ -2991,7 +2990,6 @@
   "📚 Collections": "📚 收藏夹",
   "📚 New collection": "📚 新建收藏夹",
   "📚 Which recipes from the collection?": "📚 要加入收藏夹中的哪些食谱？",
-  "📚 {1} recipes": "📚 {1} 个食谱",
   "📚 {1} recipes found — filling the form with the first": "📚 找到 {1} 个食谱 — 已用第一个填充表单",
   "📚 {1} recipes in this collection": "📚 此收藏夹中有 {1} 个食谱",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} 个菜谱{2}已加入“{3}”",
@@ -3017,7 +3015,6 @@
   "📤 Transmit report to admin": "📤 发送报告给管理员",
   "📤 Via another app": "📤 通过其他应用",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + 添加食谱：支持网站链接、食谱书页面照片，或截图。",
-  "📥 Save a copy to my recipes": "📥 保存副本到我的食谱",
   "📥 Save to my recipes": "📥 保存到我的食谱",
   "📥 Saved to your recipes: “{1}”": "📥 已保存到你的食谱：“{1}”",
   "📥 Saving recipes from other apps": "📥 从其他应用保存食谱",

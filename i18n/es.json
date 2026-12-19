@@ -1,7 +1,7 @@
 {
  "lang": "es",
- "updatedAt": 1797643881894,
- "count": 3324,
+ "updatedAt": 1797724147291,
+ "count": 3321,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2539,7 +2539,6 @@
   "⚠️ Word reader still loading — please try again in a moment.": "⚠️ El lector de Word aún está cargando — inténtalo de nuevo en un momento.",
   "⚠️ You are offline — the update needs a connection. Try again when you are back online.": "⚠️ Estás sin conexión — la actualización necesita conexión a internet. Inténtalo de nuevo cuando vuelvas a estar en línea.",
   "⚠️ no English term found for “{1}” — searched as typed": "⚠️ no se encontró un término en inglés para “{1}” — se buscó tal cual",
-  "⚠️ {1} COPY — not the family’s recipes": "⚠️ COPIA {1} — no son las recetas de la familia",
   "⚠️ {1} could not replace anything and were imported instead": "⚠️ {1} no se pudieron reemplazar y se importaron en su lugar",
   "⚠️ {1} is busy right now. Pick another photo, or try this one again in a minute.": "⚠️ {1} está ocupado ahora mismo. Elige otra foto o vuelve a intentarlo con esta en un minuto.",
   "⚠️ {1} than one import opens. Import these, then add the rest one at a time from their own pages.": "⚠️ {1} de una importación se abre. Impórtalas y luego añade el resto una por una desde sus propias páginas.",
@@ -2987,7 +2986,6 @@
   "📚 Collections": "📚 Colecciones",
   "📚 New collection": "📚 Nueva colección",
   "📚 Which recipes from the collection?": "📚 ¿Qué recetas de la colección?",
-  "📚 {1} recipes": "📚 {1} recetas",
   "📚 {1} recipes found — filling the form with the first": "📚 {1} recetas encontradas — completando el formulario con la primera",
   "📚 {1} recipes in this collection": "📚 {1} recetas en esta colección",
   "📚 {1} recipe{2} now in “{3}”": "📚 {1} receta{2} ahora en “{3}”",
@@ -3013,7 +3011,6 @@
   "📤 Transmit report to admin": "📤 Transmitir informe al admin",
   "📤 Via another app": "📤 Por otra app",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Añadir receta: desde el enlace de una web, una foto de un libro de cocina o una captura de pantalla.",
-  "📥 Save a copy to my recipes": "📥 Guardar una copia en mis recetas",
   "📥 Save to my recipes": "📥 Guardar en mis recetas",
   "📥 Saved to your recipes: “{1}”": "📥 Guardado en tus recetas: “{1}”",
   "📥 Saving recipes from other apps": "📥 Guardar recetas de otras apps",
