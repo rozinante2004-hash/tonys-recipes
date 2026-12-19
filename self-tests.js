@@ -1275,6 +1275,23 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'source_stray_question_mark', group:'UI', name:'🔗 A source address with a second "?" opens with it made an "&" — the site answers the address as written with an empty page, a black screen on a phone (v40.89, kitchen-reports #96)',
+    test: async()=>{
+      var shared='https://food.example.co.il/item/123?r=1?Source=Generalshare&Medium=sharebuttonapp';
+      var want='https://food.example.co.il/item/123?r=1&Source=Generalshare&Medium=sharebuttonapp';
+      var div=document.createElement('div'); div.innerHTML=sourceHtml('From '+shared, '', { title:'Hamin' });
+      var a=div.querySelector('a');
+      if(!a || a.getAttribute('href')!==want) throw new Error('the link goes to '+(a && a.getAttribute('href')));
+      if(div.textContent!=='From '+shared) throw new Error('the words were changed: '+div.textContent);
+      [['https://example.com/cake', 'https://example.com/cake'],
+       ['https://example.com/r?id=4&x=1', 'https://example.com/r?id=4&x=1'],
+       ['https://example.com/r?a=1?b=2#top?x', 'https://example.com/r?a=1&b=2#top?x']].forEach(function(c){
+        var d=document.createElement('div'); d.innerHTML=sourceHtml(c[0]);
+        var h=d.querySelector('a') && d.querySelector('a').getAttribute('href');
+        if(h!==c[1]) throw new Error('"'+c[0]+'" links to '+h+', not '+c[1]);
+      });
+    } },
+
   { id:'source_words_and_link', group:'UI', name:'🔗 A source with words and an address links the address — "Loosely based on https://…" opens that page, not the app (v38.06)',
     test: async()=>{
       var cases=[

@@ -1538,7 +1538,10 @@ invitation-only (unless adding to the tester's household)."
   linked kitchen's or a sent **collection**: under each recipe's name its own "Source:" line and, for a clip, the 🎬
   badge; before, only the collection's own source showed and a clip inside it was a bare name) pass `{ title }`: the link
   gets `onclick="return sourcePlay(event,this)"`, and, when playable and the setting is off, a `.src-play` ▶ and the
-  tooltip "Plays here, inside the app"; `sourcePlay` leaves Ctrl/⌘/Shift/Alt/middle clicks alone. The e-mailed
+  tooltip "Plays here, inside the app"; `sourcePlay` leaves Ctrl/⌘/Shift/Alt/middle clicks alone. **The link's href
+  is `sourceLinkHref(u)` (v40.89)**: a second `?` in the query made an `&` (a news site's app shares
+  `…/item/<n>?r=1?Source=…`, which the site answers with an empty 204 — a black screen over the installed app on a
+  phone); the words shown stay as written. The e-mailed
   recipe's link stays plain. **The setting:** ⚙️ → 🎨 How it looks → 🎬 Use external players only (a checkbox,
   `mkn_player_external` = '1' on this device, default off; `playerExternalOnly()`, `playerExternalSet()`,
   refreshed by `accessRefreshSettings`). CSP: `frame-src` + the five players' sites, `media-src` + `https:`. Privacy:

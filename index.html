@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.88 -->
+<!-- Tony's Recipes Collection v40.89 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.88';
+var APP_VERSION = 'v40.89';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.88</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.89</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.88</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.89</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -30644,18 +30644,29 @@ function sourceUrlIn(src) {
 // v39.74 — `play` ({ title }) is given by the recipe views: a tap on the link then goes to sourcePlay, which plays what
 // the in-app player can play and lets every other link open as a link does. The ▶ before it says so beforehand. The
 // e-mailed recipe and the suggestions pass no `play`: their link is a plain link.
+// v40.89 (kitchen-reports #96) — an address whose query holds a second '?' ("…/item/<n>?r=1?Source=Generalshare&…", how a
+// news site's app shares a recipe) is opened with that '?' made an '&'. The site answers the address as written with an
+// empty page (204 No Content), which a phone showed as a black screen over the installed app. The words of the source
+// stay as written; only where the link goes changes. (Worker v117 asks the same tidier address when reading the page.)
+function sourceLinkHref(u) {
+  u = String(u == null ? '' : u);
+  var q = u.indexOf('?');
+  if (q < 0) return u;
+  var h = u.indexOf('#', q), end = h < 0 ? u.length : h;
+  return u.slice(0, q + 1) + u.slice(q + 1, end).replace(/\?/g, '&') + u.slice(end);
+}
 function sourceHtml(src, style, play) {
   var s = String(src == null ? '' : src), u = sourceUrlIn(s);
   if (!u) return escH(s);
   var i = s.indexOf(u), here = !!play && !playerExternalOnly() && !!playerSource(u);
   return escH(s.slice(0, i)) + (here ? '<span class="src-play" aria-hidden="true">\u25B6</span>' : '')
-    + '<a href="' + escA(u) + '" target="_blank" rel="noopener noreferrer"'
+    + '<a href="' + escA(sourceLinkHref(u)) + '" target="_blank" rel="noopener noreferrer"'
     + (play ? ' onclick="return sourcePlay(event,this)" data-title="' + escA(play.title || '') + '"' : '')
     + (here ? ' title="' + escA(i18nPhrase('Plays here, inside the app')) + '"' : '')
     + ' style="' + escA(style || 'color:var(--terracotta);') + '">'
     + escH(u) + '</a>' + escH(s.slice(i + u.length));
 }
-window.sourceUrlIn = sourceUrlIn; window.sourceHtml = sourceHtml;
+window.sourceUrlIn = sourceUrlIn; window.sourceHtml = sourceHtml; window.sourceLinkHref = sourceLinkHref;
 function rndEmoji(){return EMOJIS[Math.floor(Math.random()*EMOJIS.length)];}
 // v38.90 — the audit: an imported recipe got a random emoji, so a lemon pasta showed 🍣 until it had a photo. The
 // emoji now comes from the recipe's name (English or Hebrew), then its category; random only when neither says.
