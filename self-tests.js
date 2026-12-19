@@ -25359,7 +25359,7 @@ window.SELF_TESTS = [
       var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms||30); }); };
       try{
         if(!Array.isArray(window.HOW_TO_CLIPS) || HOW_TO_CLIPS.length!==12) throw new Error('not twelve ways with a clip: '+(window.HOW_TO_CLIPS||[]).length);
-        if(['importFromUrl','recipeVideo','shareIphone','verifyShortcuts','shareAndroid','saveButton','pasteText','scanPaper','screenshots'].some(function(id){ return (window.HOW_TO_HE||[]).indexOf(id)<0; })) throw new Error('the Hebrew clips 1, 2 (approved 12 Dec), 3, 12, 4 (15 Dec), 5 (16 Dec), 6 (17 Dec), 7 and 8 (18 Dec) are not all on the Hebrew list: '+JSON.stringify(window.HOW_TO_HE));
+        if(['importFromUrl','recipeVideo','shareIphone','verifyShortcuts','shareAndroid','saveButton','pasteText','scanPaper','screenshots','videoFile'].some(function(id){ return (window.HOW_TO_HE||[]).indexOf(id)<0; })) throw new Error('the Hebrew clips 1, 2 (approved 12 Dec), 3, 12, 4 (15 Dec), 5 (16 Dec), 6 (17 Dec), 7, 8 (18 Dec) and 9 (19 Dec) are not all on the Hebrew list: '+JSON.stringify(window.HOW_TO_HE));
         for(var i=0;i<HOW_TO_CLIPS.length;i++){
           // v40.69 — a way whose Hebrew clip is made (HOW_TO_HE) plays it in a Hebrew app; the rest, and every other language, the English
           var w=HOW_TO_CLIPS[i], he=(window.HOW_TO_HE||[]).indexOf(w[1])>=0, c=appClip(w[1],'he'), want=he?'he':'en';
