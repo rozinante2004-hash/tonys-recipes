@@ -1541,7 +1541,10 @@ invitation-only (unless adding to the tester's household)."
   tooltip "Plays here, inside the app"; `sourcePlay` leaves Ctrl/⌘/Shift/Alt/middle clicks alone. **The link's href
   is `sourceLinkHref(u)` (v40.89)**: a second `?` in the query made an `&` (a news site's app shares
   `…/item/<n>?r=1?Source=…`, which the site answers with an empty 204 — a black screen over the installed app on a
-  phone); the words shown stay as written. The e-mailed
+  phone); the words shown stay as written. **The source field itself is corrected too (v40.90, Tony: "Yes to both
+  places")**: `tidyRecipeSources(r)` (the recipe's `source` and each part's, the address via `sourceTextTidy`, the
+  words kept; `updatedAt` moves) runs on every save (`saveData` → `tidyAllSources`, so an import is saved corrected)
+  and when a recipe is opened (`openView`, then `saveData`). The e-mailed
   recipe's link stays plain. **The setting:** ⚙️ → 🎨 How it looks → 🎬 Use external players only (a checkbox,
   `mkn_player_external` = '1' on this device, default off; `playerExternalOnly()`, `playerExternalSet()`,
   refreshed by `accessRefreshSettings`). CSP: `frame-src` + the five players' sites, `media-src` + `https:`. Privacy:

@@ -1292,6 +1292,22 @@ window.SELF_TESTS = [
       });
     } },
 
+  { id:'source_field_tidied', group:'UI', name:'🔗 The source field itself is corrected — a second "?" in its address made an "&", the words around it kept, a collection\'s recipes too; on every save and on opening (v40.90, kitchen-reports #96)',
+    test: async()=>{
+      var shared='https://food.example.co.il/item/123?r=1?Source=Generalshare&Medium=sharebuttonapp';
+      var want='https://food.example.co.il/item/123?r=1&Source=Generalshare&Medium=sharebuttonapp';
+      if(sourceTextTidy('Loosely based on '+shared+'.')!=='Loosely based on '+want+'.') throw new Error('the words: '+sourceTextTidy('Loosely based on '+shared+'.'));
+      ['https://example.com/r?id=4&x=1', 'Grandma Rosa', ''].forEach(function(x){ if(sourceTextTidy(x)!==x) throw new Error('changed "'+x+'": '+sourceTextTidy(x)); });
+      var r={ id:987655, source:shared, updatedAt:5, parts:[{ name:'a', source:'From '+shared }, { name:'b', source:'https://example.com/x' }] };
+      if(!tidyRecipeSources(r)) throw new Error('reported no change');
+      if(r.source!==want || r.parts[0].source!=='From '+want || r.parts[1].source!=='https://example.com/x') throw new Error('not tidied: '+JSON.stringify(r));
+      if(!(r.updatedAt>5)) throw new Error('the recipe\'s time did not move, so the correction would not be sent');
+      if(tidyRecipeSources(r)) throw new Error('a tidy source was changed again');
+      // wired in: every save, and opening a recipe
+      if(!/tidyAllSources\(\)/.test(String(saveData))) throw new Error('saveData does not tidy the sources');
+      if(!/tidyRecipeSources\(/.test(String(openView))) throw new Error('opening a recipe does not tidy its source');
+    } },
+
   { id:'source_words_and_link', group:'UI', name:'🔗 A source with words and an address links the address — "Loosely based on https://…" opens that page, not the app (v38.06)',
     test: async()=>{
       var cases=[
