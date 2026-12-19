@@ -329,7 +329,8 @@ none`, its touches not passed on to the page), a touch anywhere along it moves t
 finger (pointer events, the value from the finger's place); a mouse keeps the slider's own behaviour. A taller row (44 px),
 a bigger knob (26 px), the part already played filled in (`--fill`). In the kit's `engine1.js` and `css_tail.txt` (from
 clip8he/ on), so every sketch from Hebrew clip 9 on has it; the clip 8 sketch was made again with it. Chromium here
-cannot show the iPhone's behaviour (its own slider follows a finger too), so the iPhone check is Tony's.
+cannot show the iPhone's behaviour (its own slider follows a finger too), so the iPhone check is Tony's — Tony, 19 Dec:
+"The clip viewer is much easier to handle now".
 
 The first clip's way: a sketch page (the artifact engine: captions, the pictures waiting for the words, `__clip.seek`,
 `__clip.soundtrack`) for Tony to see and hear; then the video (`render.js`, 30 frames a second, H.264 + AAC), with a
