@@ -6859,6 +6859,32 @@ window.SELF_TESTS = [
       if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
     } },
 
+  { id:'file_import_lines_translated', group:'UI', name:'The file import’s reading toast (“📂 Reading <file> (docx)…”) and a collection’s count (“4 recipes”) are translated in every language (v40.88)',
+    test: async()=>{
+      // Found making the Hebrew clip 10: both stayed English — the toast because the file's name made each one a key of its own.
+      var keys=['\u{1F4C2} Reading {1} ({2})\u2026','{1} recipes'];
+      keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
+      if(String(importFromFile).indexOf("i18nPhrase('📂 Reading {1} ({2})…')")<0) throw new Error('the file import no longer looks its reading toast up');
+      var col=String(applyParsedCollection);
+      if(col.indexOf('<span class="coll-count">\' + parts.length + \' recipes</span>')<0) throw new Error('a collection’s count is no longer an element of its own');
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
+          ['{1}','{2}'].forEach(function(n){ if(k.indexOf(n)>=0 && d[k].indexOf(n)<0) throw new Error(l+' lost a slot ('+n+'): '+d[k]); }); });
+      }
+      if(_i18nLang!=='en'){
+        var name='Grandma\u2019s recipes.docx', got=i18nPhrase('\u{1F4C2} Reading {1} ({2})\u2026').replace('{1}', function(){ return name; }).replace('{2}', function(){ return 'docx'; });
+        if(/Reading/.test(got)) throw new Error('the reading toast stays English in '+_i18nLang+': '+got);
+        if(got.indexOf(name)<0 || got.indexOf('docx')<0) throw new Error('the file’s name or kind was lost: '+got);
+        var box=document.createElement('div'); document.body.appendChild(box);
+        try{
+          box.innerHTML='<div style="font-size:12px;"><span class="coll-count">' + 4 + ' recipes</span> · <span class="coll-cat">Dinner</span></div>'; i18nApply(box);
+          var shown=box.textContent.trim();
+          if(/recipes/.test(shown)) throw new Error('“4 recipes” stays English on the screen in '+_i18nLang+': '+shown);
+          if(shown.indexOf('4')<0) throw new Error('the count was lost on the screen: '+shown);
+        } finally { box.remove(); }
+      }
+    } },
   { id:'video_file_lines_translated', group:'UI', name:'The video-file import’s lines (“🎬 Sending the video (18 MB)… then watching it…”, “This video is 140 MB — the most is 50 MB…”) are translated in every language (v40.86)',
     test: async()=>{
       // Found making the Hebrew clip 9: both stayed English in every language.

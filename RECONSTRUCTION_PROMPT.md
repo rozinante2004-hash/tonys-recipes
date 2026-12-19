@@ -3956,6 +3956,10 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
     `w:bidi` after `w:pBdr` and before `w:spacing`/`w:jc`, and `w:rtl` last in `w:rPr`.
   - `buildZip` values may be a string **or a `Uint8Array`**. Running image bytes through
     `TextEncoder` mangles everything above 0x7F and yields a broken‑image placeholder.
+- **The file import in every language (v40.88):** its "📂 Reading <file> (<kind>)…" toast goes through
+  `i18nPhrase('📂 Reading {1} ({2})…')` (the file's name in it made each one a key of its own, never found on the
+  screen), and a collection's count is an element of its own (`<span class="coll-count">4 recipes</span>`, the category
+  in another), so the screen looks up "{1} recipes".
 - **PDF/HTML/TXT** import supported by `importFromFile` (accept
   `.xlsx,.xls,.docx,.doc,.pdf,.html,.htm,.txt`), plus a **drag‑and‑drop** zone (`handleFileDrop`, which hands the
   file to `importFromFile`) and the native **File System Access API** picker (`importViaFilePicker`) as an option.
