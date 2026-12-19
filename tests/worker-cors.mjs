@@ -237,6 +237,61 @@ console.log('\nfetch-url text extraction (v36.0):');
   } finally { globalThis.fetch = realFetch2; }
 }
 
+console.log('\nfetch-url: an empty page asked for again at a tidier address (v117, kitchen-reports #96):');
+{
+  // Walla's app shares "…/item/<n>?r=1?Source=Generalshare&…" — a second '?' in the query — and Walla answers that
+  // address with an empty 204; the same page without it reads whole. Replayed from GitHub's servers, 19 Dec 2026.
+  const page = '<html><body><h1>Wheat hamin</h1><ul><li>2 cups wheat</li><li>4 eggs</li><li>1 kg beef</li></ul>'
+    + '<p>Soak the wheat overnight, then cook everything slowly for twelve hours.</p></body></html>';
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  // The site: an empty 204 for any address whose query holds a second '?'; the page otherwise.
+  globalThis.fetch = async (u) => {
+    asked.push(String(u));
+    const q = String(u).split('?');
+    if (q.length > 2) return new Response(null, { status: 204, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    return new Response(page, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  };
+  try {
+    const shared = 'https://food.example.co.il/item/123?r=1?Source=Generalshare&Medium=sharebuttonapp';
+    let d = await (await worker.fetch(post({ action: 'fetch-url', url: shared, appKey: 'secret-k' }), env)).json();
+    expect('v117: a shared link that comes back empty (204) is read at the tidied address',
+      String(d.text || '').includes('2 cups wheat') && String(d.text).includes('twelve hours'),
+      'the page came back empty again: ' + JSON.stringify(d).slice(0, 200) + ' asked ' + JSON.stringify(asked));
+    expect('v117: the address as given is asked first, then the stray "?" made an "&"',
+      asked[0] === shared && asked[1] === 'https://food.example.co.il/item/123?r=1&Source=Generalshare&Medium=sharebuttonapp',
+      JSON.stringify(asked));
+    expect('v117: the answer says which address gave the page', d.readFrom === asked[1], String(d.readFrom));
+
+    // A page that reads the first time is asked for once, and says nothing of another address.
+    asked.length = 0;
+    d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://food.example.co.il/item/123?x=1', appKey: 'secret-k' }), env)).json();
+    expect('v117: a page that reads at once is asked for once', asked.length === 1 && !d.readFrom && String(d.text).includes('4 eggs'),
+      JSON.stringify(asked));
+
+    // Empty with only a tracking query: asked again without it.
+    globalThis.fetch = async (u) => { asked.push(String(u));
+      return String(u).includes('?') ? new Response('<html><body><script>x</script></body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })
+        : new Response(page, { status: 200, headers: { 'Content-Type': 'text/html' } }); };
+    asked.length = 0;
+    d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://food.example.co.il/item/9?utm_source=app', appKey: 'secret-k' }), env)).json();
+    expect('v117: a page with no readable text is asked for again without its query',
+      String(d.text).includes('4 eggs') && asked[1] === 'https://food.example.co.il/item/9', JSON.stringify(asked));
+
+    // A refusal of the address as given is answered as before (the app decides on a relay from it), not retried.
+    globalThis.fetch = async (u) => { asked.push(String(u)); return new Response('no', { status: 403 }); };
+    asked.length = 0;
+    d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://food.example.co.il/item/9?a=1?b=2', appKey: 'secret-k' }), env)).json();
+    expect('v117: a refusal is still "Page returned 403", asked once', d.error === 'Page returned 403' && asked.length === 1, JSON.stringify([d, asked]));
+
+    // Empty everywhere: still an empty answer (the app says "no readable text"), never an invented one.
+    globalThis.fetch = async (u) => { asked.push(String(u)); return new Response(null, { status: 204 }); };
+    asked.length = 0;
+    d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://food.example.co.il/item/9?a=1?b=2', appKey: 'secret-k' }), env)).json();
+    expect('v117: empty at every address → an empty text, three addresses tried', d.text === '' && !d.error && asked.length === 3, JSON.stringify([d, asked]));
+  } finally { globalThis.fetch = realFetch; }
+}
+
 console.log('\nfetch-url link collection (v38):');
 {
   // A round-up that only LINKS to its recipes. Every <a> becomes its label and

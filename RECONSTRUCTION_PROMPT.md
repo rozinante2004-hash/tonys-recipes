@@ -2264,7 +2264,11 @@ default was committed to a public repo, so it was never a secret.
    `youtu.be/`, `shorts/`), call YouTube Data API v3 (`videos?part=snippet`) and return
    `{text: "Title:… Channel:… Description:…", isYouTube, title, videoId}` — with rich error
    objects for `quotaExceeded`/`keyInvalid`. Otherwise fetch the page with a browser‑ish
-   User‑Agent, **read it in its own character set (v116, `pageText`)** — never `r.text()`, which reads every
+   User‑Agent — **at the address as given first, and only when that comes back EMPTY (204 No Content, or under 100
+   characters of text and no recipe data) at a tidier one (v117, `pageUrlTries`)**: a stray second `?` in the query
+   made an `&` (a news site's app shares `…/item/<n>?r=1?Source=…` and answers it with an empty 204), then without the
+   query; `readFrom` names the address that gave the page; a refusal of the first address is answered as before (the
+   app's relay decision rests on it), and empty everywhere stays an empty text — then **read it in its own character set (v116, `pageText`)** — never `r.text()`, which reads every
    page as UTF-8 and turned a windows-1255 Hebrew page (foodsdictionary.co.il, Tony, 5 Dec 2026) into a "�" per
    letter: the bytes (`arrayBuffer`), a UTF-8 BOM first, else the Content-Type's `charset`, else the page's own
    `<meta charset>` / `http-equiv` in its first 4 KB (read as Latin-1); aliases normalised (`charsetName`: cp1255 →

@@ -15,6 +15,7 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
+- Worker v117 (19 Dec 2026, from Test, live for every copy): a page that comes back empty is asked for again at a tidier address (a stray second `?` → `&`, then no query) — kitchen-reports #96, Walla's share links (`docs/history/2026-12.md`).
 - On Test, unreleased: v40.86 (the video-file import's sending line — "🎬 Sending the video (18 MB)… then watching it…" — and its too-large message, English in every language before, now in all eleven). Released only on Tony's typed yes.
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run

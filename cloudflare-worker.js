@@ -1,4 +1,11 @@
-// Tony's Recipes — Cloudflare Worker v116
+// Tony's Recipes — Cloudflare Worker v117
+// v117: A PAGE THAT COMES BACK EMPTY IS ASKED FOR AGAIN AT A TIDIER ADDRESS (kitchen-reports #96–#97, Tony, 19 Dec 2026: a
+//   Walla Food recipe shared from Walla's app, "the server fetched the page but found no readable text in it", twice).
+//   Walla's share link has a second '?' in its query ("…/item/<n>?r=1?Source=Generalshare&…") and Walla answers it
+//   with an empty 204; the same page without it reads whole, its schema.org Recipe included (replayed from GitHub's
+//   servers, 19 Dec). fetch-url now tries the address as given, then — only when that came back empty (204, or under 100
+//   characters of text and no recipe data) — with the stray '?' made an '&', then without the query (pageUrlTries);
+//   `readFrom` says which address gave the page. A refusal of the address as given is answered as before.
 // v116: A RECIPE PAGE IS READ IN ITS OWN CHARACTER SET (Tony, 5 Dec 2026, foodsdictionary.co.il: every Hebrew letter "�",
 //   the digits and the English right). The page fetch read every page as UTF-8; it now takes the charset from the
 //   headers, else the page's <meta charset>, else — nothing named, broken as UTF-8, mostly windows-1255 Hebrew letters —
@@ -571,7 +578,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v116';
+const WORKER_VERSION = 'v117';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -1654,8 +1661,17 @@ async function handleRequest(request, env, ctx) {
       }
 
       // Regular URL fetch
+      // v117 (kitchen-reports #96) — a page that comes back EMPTY (204 No Content, or no readable text and no recipe
+      // data) is asked for again: first with a stray second '?' in its query made an '&' (Walla's app shares
+      // "…/item/<n>?r=1?Source=Generalshare&…", and Walla answers that address with an empty 204), then without
+      // its query at all (a share's tracking parameters). The address as given is always tried first, so a site that
+      // means a '?' in its query loses nothing; a refusal (403, 404…) is answered as before, not retried.
+      const tries = pageUrlTries(url);
+      let empty = null;
+      for (let ti = 0; ti < tries.length; ti++) {
+      const tryUrl = tries[ti];
       try {
-        const r = await fetch(url, {
+        const r = await fetch(tryUrl, {
           headers: {
             'User-Agent': 'Mozilla/5.0 (compatible; recipe-importer/1.0)',
             'Accept': 'text/html,application/xhtml+xml',
@@ -1663,8 +1679,11 @@ async function handleRequest(request, env, ctx) {
           },
           redirect: 'follow',
         });
-        if (!r.ok) return jsonResp({ error: 'Page returned ' + r.status, text: '' });
-        const html = await pageText(r);   // v116 — in the page's own character set, not always UTF-8
+        if (!r.ok) {
+          if (ti === 0) return jsonResp({ error: 'Page returned ' + r.status, text: '' });
+          continue;   // a fallback address the site does not know: the first answer (empty) stands
+        }
+        const html = r.status === 204 ? '' : await pageText(r);   // v116 — in the page's own character set, not always UTF-8
         // v36.0 — two changes, both for multi-recipe articles.
         //
         // 1. BLOCK TAGS BECOME NEWLINES, not spaces. Turning every tag into a
@@ -1704,7 +1723,7 @@ async function handleRequest(request, env, ctx) {
         // fetch anywhere on anybody's behalf.
         const links = [];
         try {
-          const base = new URL(url);
+          const base = new URL(tryUrl);
           const seen = new Set([base.href.replace(/#.*$/, '')]);
           const A_RE = /<a\b[^>]*?\bhref\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)[^>]*>([\s\S]*?)<\/a>/gi;
           let m;
@@ -1736,11 +1755,16 @@ async function handleRequest(request, env, ctx) {
         // v106 (audit C2) — and the recipe the page publishes about itself, when it does.
         let recipes = [];
         try { recipes = ldRecipes(html); } catch (e) { recipes = []; }
-        return jsonResp({ text, links, truncated, fullLength: truncated ? undefined : text.length,
-          recipes: recipes.length ? recipes : undefined });
+        const result = { text, links, truncated, fullLength: truncated ? undefined : text.length,
+          recipes: recipes.length ? recipes : undefined, readFrom: ti ? tryUrl : undefined };
+        if (text.length >= 100 || recipes.length) return jsonResp(result);
+        if (!empty) empty = result;   // the first empty answer, kept in case no other address does better
       } catch(err) {
-        return jsonResp({ error: err.message, text: '' });
+        if (ti === 0) return jsonResp({ error: err.message, text: '' });
       }
+      }
+      if (empty) { delete empty.readFrom; return jsonResp(empty); }
+      return jsonResp({ error: 'Page returned nothing readable', text: '' });
     }
 
     // ── photo-search ──────────────────────────────────────────────────────────
@@ -4180,6 +4204,24 @@ function decodeLegacy(bytes, cs) {
   }
   return parts.join('');
 }
+// v117 (kitchen-reports #96) — the addresses fetch-url tries for a page, in order: as given; with a stray second '?'
+// in the query made an '&' ("?r=1?Source=…" → "?r=1&Source=…", how Walla's app shares a recipe); without its query.
+// Only addresses that differ from the ones before; the fragment is never sent.
+function pageUrlTries(url) {
+  const out = [url];
+  let u;
+  try { u = new URL(url); } catch (e) { return out; }
+  if (!u.search) return out;
+  const q = url.indexOf('?');
+  const h = url.indexOf('#', q);
+  const end = h < 0 ? url.length : h;
+  const query = url.slice(q + 1, end);
+  if (query.indexOf('?') > -1) out.push(url.slice(0, q + 1) + query.replace(/\?/g, '&'));
+  u.search = ''; u.hash = '';
+  if (out.indexOf(u.href) < 0) out.push(u.href);
+  return out;
+}
+
 function decodePage(bytes, cs) {
   if (cs && cs !== 'utf-8') {
     try { return new TextDecoder(cs).decode(bytes); } catch (e) {}
@@ -5122,4 +5164,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v116 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v117 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
