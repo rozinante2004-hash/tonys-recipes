@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797724136329,
- "count": 3324,
+ "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2256,7 +2256,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "{1} عبارة (عبارات) لا تزال بالإنجليزية. بعضها أجزاء من التطبيق لم تُفتح بعد عند إنشاء {2} — نص أي مربع حوار لا يظهر إلا عند استدعائه. هذا يترجم فقط تلك العبارات، ويضيفها إلى الملف الحالي. لا يعيد ترجمة الباقي — {3} دفعة (دفعات)، {4}.{5}",
   "{1} phrases to go": "{1} عبارة متبقية",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} عبارة{2} تعود إلى الصياغة السابقة{3}.{4} يراها الجميع. تبقى كل نسخة منشورة في هذه القائمة، لذا يمكن التراجع عن هذا أيضًا.",
-  "{1} recipes": "{1} وصفات",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "حصلت {1} وصفات على أرقام جديدة — جهاز آخر استخدم أرقامها. تم الاحتفاظ بها كلها.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "سيتم كتابة {1} وصفة. النسخة الاحتياطية تحتوي كل صورة بداخلها، لذا استعادتها بعد سنوات لا تعتمد على شيء آخر.",
   "{1} recipe{2} still without a photo": "{1} وصفة{2} بلا صورة حتى الآن",

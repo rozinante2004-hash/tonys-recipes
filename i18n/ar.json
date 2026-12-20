@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1797724136329,
+ "updatedAt": 1797755289768,
  "count": 3324,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -3013,6 +3013,7 @@
   "📤 Transmit report to admin": "📤 إرسال التقرير إلى المسؤول",
   "📤 Via another app": "📤 عبر تطبيق آخر",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + إضافة وصفة: من رابط موقع، أو صورة لصفحة كتاب طبخ، أو لقطة شاشة.",
+  "📥 Save a copy to my recipes": "📥 حفظ نسخة في وصفاتي",
   "📥 Save to my recipes": "📥 حفظ في وصفاتي",
   "📥 Saved to your recipes: “{1}”": "📥 تم الحفظ في وصفاتك: “{1}”",
   "📥 Saving recipes from other apps": "📥 حفظ الوصفات من تطبيقات أخرى",
@@ -3325,7 +3326,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "📥 Save a copy to my recipes": "📥 حفظ نسخة في وصفاتي"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

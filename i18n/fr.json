@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1797724150792,
+ "updatedAt": 1797755289768,
  "count": 3322,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -3011,6 +3011,7 @@
   "📤 Transmit report to admin": "📤 Transmettre le rapport à l'administrateur",
   "📤 Via another app": "📤 Via une autre app",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Ajouter une recette : depuis un lien, une photo d'une page de livre, ou une capture d'écran.",
+  "📥 Save a copy to my recipes": "📥 Enregistrer une copie dans mes recettes",
   "📥 Save to my recipes": "📥 Enregistrer dans mes recettes",
   "📥 Saved to your recipes: “{1}”": "📥 Ajoutée à tes recettes : « {1} »",
   "📥 Saving recipes from other apps": "📥 Enregistrer des recettes depuis d'autres applis",
@@ -3323,7 +3324,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "📥 Save a copy to my recipes": "📥 Enregistrer une copie dans mes recettes"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

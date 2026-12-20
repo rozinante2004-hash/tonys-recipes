@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1797724172374,
+ "updatedAt": 1797755289768,
  "count": 3621,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -3309,6 +3309,7 @@
   "📤 Transmit report to admin": "📤 Отправить отчёт администратору",
   "📤 Via another app": "📤 Через другое приложение",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Добавить рецепт: по ссылке на сайт, фото страницы из кулинарной книги или скриншоту.",
+  "📥 Save a copy to my recipes": "📥 Сохранить копию в мои рецепты",
   "📥 Save to my recipes": "📥 Сохранить в мои рецепты",
   "📥 Saved to your recipes: “{1}”": "📥 Сохранено в ваши рецепты: «{1}»",
   "📥 Saving recipes from other apps": "📥 Сохранение рецептов из других приложений",
@@ -3622,7 +3623,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "📥 Save a copy to my recipes": "📥 Сохранить копию в мои рецепты"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1797724158537,
+ "updatedAt": 1797755289768,
  "count": 3105,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -2807,6 +2807,7 @@
   "📤 Transmit report to admin": "📤 Jelentés küldése az adminnak",
   "📤 Via another app": "📤 Másik appon keresztül",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + Recept hozzáadása: weboldal link, szakácskönyv-oldal fotója vagy képernyőkép alapján.",
+  "📥 Save a copy to my recipes": "📥 Másolat mentése a receptjeim közé",
   "📥 Save to my recipes": "📥 Mentés a receptjeim közé",
   "📥 Saved to your recipes: “{1}”": "📥 Elmentve a receptjeid közé: „{1}”",
   "📥 Saving recipes from other apps": "📥 Receptek mentése más appokból",
@@ -3106,7 +3107,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "📥 Save a copy to my recipes": "📥 Másolat mentése a receptjeim közé"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

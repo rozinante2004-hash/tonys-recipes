@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1797724154701,
+ "updatedAt": 1797755289768,
  "count": 3748,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -3433,6 +3433,7 @@
   "📤 Transmit report to admin": "📤 שלחו דוח למנהל",
   "📤 Via another app": "📤 דרך אפליקציה אחרת",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + הוספת מתכון: מקישור לאתר, מתמונה של עמוד בספר מתכונים, או מצילום מסך.",
+  "📥 Save a copy to my recipes": "📥 שמירת עותק למתכונים שלי",
   "📥 Save to my recipes": "📥 שמרו למתכונים שלי",
   "📥 Saved to your recipes: “{1}”": "📥 נשמר למתכונים שלכם: \"{1}\"",
   "📥 Saving recipes from other apps": "📥 שמירת מתכונים מאפליקציות אחרות",
@@ -3749,7 +3750,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "📥 Save a copy to my recipes": "📥 שמירת עותק למתכונים שלי"
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797643881894,
- "count": 3329,
+ "count": 3328,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2256,7 +2256,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "还有 {1} 个短语仍是英文。其中一些是应用中尚未打开过的部分——对话框的文字只有在被触发时才会存在，是制作 {2} 时还没打开的部分。这里只翻译这些，并将它们添加到现有文件中。不会重新处理其余部分——{3} 批，{4}。{5}",
   "{1} phrases to go": "还剩 {1} 个短语",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} 短语{2}恢复为之前的内容{3}。{4}所有人都能看到。每个已发布的版本都会保留在这个列表中，所以这个操作也可以撤销。",
-  "{1} recipes": "{1} 个食谱",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1}份食谱已换了新编号——另一台设备已用了它们的编号。全部都已保留。",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "将写入 {1} 个食谱。备份中包含所有照片，因此多年后恢复时不依赖任何外部内容。",
   "{1} recipe{2} still without a photo": "还有 {1} 个食谱{2}没有照片",

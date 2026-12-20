@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1797724147291,
- "count": 3321,
+ "count": 3320,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2256,7 +2256,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "{1} frase(s) siguen en inglés. Algunas son partes de la app que aún no se habían abierto cuando se hizo {2} — el texto de un diálogo solo existe una vez que se pide. Esto traduce solo esas, y las añade al archivo existente. No rehace el resto — {3} lote(s), {4}.{5}",
   "{1} phrases to go": "{1} frases restantes",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} frase{2} vuelve a la redacción anterior{3}.{4} Todos lo ven. Cada versión publicada permanece en esta lista, así que esto también se puede deshacer.",
-  "{1} recipes": "{1} recetas",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1} recetas recibieron números nuevos: otro dispositivo había usado los suyos. Se conservan todas.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "Se escribirían {1} recetas. Una copia de seguridad guarda todas las fotos dentro de sí misma, así que restaurarla dentro de años no depende de nada más.",
   "{1} recipe{2} still without a photo": "{1} receta{2} aún sin foto",

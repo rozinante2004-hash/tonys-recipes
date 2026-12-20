@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797724165370,
- "count": 3626,
+ "count": 3625,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2550,7 +2550,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest.": "{1} 個のフレーズがまだ英語のままです。アプリの一部は{2}が作られた時点でまだ開かれておらず、ダイアログの文言は実際に表示されて初めて存在します。今回はその分だけを翻訳し、既存のファイルに追加します。残りはそのままです。",
   "{1} phrases to go": "残り{1}フレーズ",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1}個のフレーズ{2}が、以前の文言に戻ります{3}。{4} 全員に表示されます。公開済みのバージョンはすべてこの一覧に残るので、これも元に戻せます。",
-  "{1} recipes": "{1} 件のレシピ",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1}件のレシピに新しい番号が付きました — 別の端末がその番号を使っていました。すべて保存されています。",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "{1} 件のレシピが書き込まれます。バックアップにはすべての写真が含まれているので、何年後に復元しても何にも依存しません。",
   "{1} recipe{2} still without a photo": "写真のないレシピが{1}{2}件",

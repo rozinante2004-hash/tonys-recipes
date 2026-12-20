@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1797724165370,
+ "updatedAt": 1797755289768,
  "count": 3626,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -3314,6 +3314,7 @@
   "📤 Transmit report to admin": "📤 レポートを管理者に送信",
   "📤 Via another app": "📤 他のアプリで",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 ＋レシピを追加：ウェブサイトのリンク、本のページの写真、スクリーンショットから。",
+  "📥 Save a copy to my recipes": "📥 自分のレシピにコピーを保存",
   "📥 Save to my recipes": "📥 マイレシピに保存",
   "📥 Saved to your recipes: “{1}”": "📥 レシピに保存しました: 「{1}」",
   "📥 Saving recipes from other apps": "📥 他のアプリからレシピを保存",
@@ -3627,7 +3628,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "📥 Save a copy to my recipes": "📥 自分のレシピにコピーを保存"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

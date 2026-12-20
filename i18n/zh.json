@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1797724176384,
+ "updatedAt": 1797755289768,
  "count": 3326,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -3014,6 +3014,7 @@
   "📤 Transmit report to admin": "📤 发送报告给管理员",
   "📤 Via another app": "📤 通过其他应用",
   "📥 + Add Recipe: from a website link, a photo of a cookbook page, or a screenshot.": "📥 + 添加食谱：支持网站链接、食谱书页面照片，或截图。",
+  "📥 Save a copy to my recipes": "📥 保存副本到我的食谱",
   "📥 Save to my recipes": "📥 保存到我的食谱",
   "📥 Saved to your recipes: “{1}”": "📥 已保存到你的食谱：“{1}”",
   "📥 Saving recipes from other apps": "📥 从其他应用保存食谱",
@@ -3327,7 +3328,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "📥 Save a copy to my recipes": "📥 保存副本到我的食谱"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }
