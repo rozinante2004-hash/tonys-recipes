@@ -2088,7 +2088,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "{1} kifejezés még angolul van. Van, amelyik az app olyan részéhez tartozik, amely még nem volt megnyitva, amikor a(z) {2} készült — egy párbeszédablak szövege csak akkor létezik, amikor megjelenik. Ez csak ezeket fordítja le, és hozzáadja őket a meglévő fájlhoz. A többit nem készíti el újra — {3} köteg, {4}.{5}",
   "{1} phrases to go": "{1} kifejezés van hátra",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} kifejezés{2} visszaáll a korábbi szövegezésre{3}.{4} Mindenki látni fogja. Minden közzétett verzió megmarad ebben a listában, így ez is visszavonható.",
-  "{1} recipes": "{1} recept",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1} recept új számot kapott — egy másik eszköz már használta a számukat. Mind megmarad.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "{1} recept kerülne mentésre. A biztonsági mentés tartalmazza az összes fényképet is, így évek múlva is bármitől függetlenül visszaállítható.",
   "{1} recipe{2} still without a photo": "{1} recept{2} még mindig fénykép nélkül",
@@ -3107,6 +3106,7 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "📥 Save a copy to my recipes": "📥 Másolat mentése a receptjeim közé"
  }
 }

@@ -3965,8 +3965,13 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
     `TextEncoder` mangles everything above 0x7F and yields a broken‑image placeholder.
 - **The file import in every language (v40.88):** its "📂 Reading <file> (<kind>)…" toast goes through
   `i18nPhrase('📂 Reading {1} ({2})…')` (the file's name in it made each one a key of its own, never found on the
-  screen), and a collection's count is an element of its own (`<span class="coll-count">4 recipes</span>`, the category
-  in another), so the screen looks up "{1} recipes".
+  screen), and a collection's count is an element of its own, in the collection page's own words (`<span
+  class="coll-count">📚 4 recipes in this collection</span>`, the category in another). v40.93: never list a shape that is
+  a hole and one common word ("{1} recipes"): `i18nTemplatesOf` makes it a template answering every line that ends so,
+  and tools/translate-new.mjs takes a line a template answers out of the shared translations when the app is not listed
+  as asking for it — the linked kitchen's "📥 Save a copy to my recipes" went in every language. A retired key goes on
+  tools/i18n-retired.json (out of the central store at the next release); Self Test `i18n_listed_shapes_stay_narrow`
+  tries every listed shape on every Hebrew key.
 - **PDF/HTML/TXT** import supported by `importFromFile` (accept
   `.xlsx,.xls,.docx,.doc,.pdf,.html,.htm,.txt`), plus a **drag‑and‑drop** zone (`handleFileDrop`, which hands the
   file to `importFromFile`) and the native **File System Access API** picker (`importViaFilePicker`) as an option.

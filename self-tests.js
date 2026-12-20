@@ -6903,14 +6903,44 @@ window.SELF_TESTS = [
       if(_i18nLang!=='en' && i18nPhrase('Parsing recipe 2 of 3\u2026')==='Parsing recipe 2 of 3\u2026') throw new Error('“Parsing recipe 2 of 3…” stays English in '+_i18nLang);
     } },
 
-  { id:'file_import_lines_translated', group:'UI', name:'The file import’s reading toast (“📂 Reading <file> (docx)…”) and a collection’s count (“4 recipes”) are translated in every language (v40.88)',
+  { id:'i18n_listed_shapes_stay_narrow', group:'UI', name:'No phrase shape the app lists answers another phrase of the language file whole — a shape like “{1} recipes” would have the release job sweep those phrases out (v40.93)',
+    test: async()=>{
+      // v40.93 — v40.88's "{1} recipes" was a template that answered any line ending in " recipes" (i18nTemplatesOf), and
+      // tools/translate-new.mjs takes a phrase a template answers out of the shared translations when the app is not
+      // listed as asking for it: the linked kitchen's "📥 Save a copy to my recipes" went, in every language. Every shape
+      // in I18N_EXTRA is made a template here and tried on every key of the Hebrew file; what it may answer is listed below,
+      // each pair checked (both phrases are shown and asked for by the app, so neither is ever swept).
+      var KNOWN={
+        'Reading the video itself did not work: {1}':['Reading the video itself did not work: the server answered {1}.'],
+        '\u{1F3AC} Sending the video ({3} MB)\u2026 then watching it for the recipe. This can take a minute or two.':['\u{1F3AC} Sending the video (<{3} MB)\u2026 then watching it for the recipe. This can take a minute or two.'],
+        '{1} from {2} \u2014 tap to select':['{1} from {2} (round {3}) \u2014 tap to select'],
+        '{1} is ready':['Everything is ready','Your collection is ready'],
+        'Copied: {1}':null   // the backup's long report line ("Copied: {1}. Read back and identical: …") — any line starting so is that report
+      };
+      var he=((await (await fetch('i18n/he.json', { cache:'no-store' })).json())||{}).strings||{};
+      var shapes={}; I18N_EXTRA.forEach(function(k){ if(typeof k==='string' && /\{\d+\}/.test(k)) shapes[k]=he[k]||'x'; });
+      var bad=[];
+      i18nTemplatesOf(shapes).forEach(function(tp){
+        Object.keys(he).forEach(function(k){
+          if(k===tp.pat || !tp.re.test(k)) return;
+          var ok=KNOWN[tp.pat];
+          if(ok===null && /^Copied: /.test(k)) return;
+          if(ok && ok.indexOf(k)>=0) return;
+          bad.push('“'+tp.pat+'” answers “'+k+'”');
+        });
+      });
+      if(bad.length) throw new Error('a listed shape is too broad: '+bad.slice(0,4).join('; ')+(bad.length>4?' (+'+(bad.length-4)+')':''));
+      if(!he['\u{1F4E5} Save a copy to my recipes']) throw new Error('the Hebrew file lost “📥 Save a copy to my recipes” again');
+    } },
+  { id:'file_import_lines_translated', group:'UI', name:'The file import’s reading toast (“📂 Reading <file> (docx)…”) and a collection’s count (“📚 4 recipes in this collection”) are translated in every language (v40.88, v40.93)',
     test: async()=>{
       // Found making the Hebrew clip 10: both stayed English — the toast because the file's name made each one a key of its own.
-      var keys=['\u{1F4C2} Reading {1} ({2})\u2026','{1} recipes'];
+      var keys=['\u{1F4C2} Reading {1} ({2})\u2026','\u{1F4DA} {1} recipes in this collection','\u{1F4E5} Save a copy to my recipes'];   // v40.93: the count in the collection page's own words; the button "{1} recipes" swept
       keys.forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not among the phrases to translate: '+k); });
       if(String(importFromFile).indexOf("i18nPhrase('📂 Reading {1} ({2})…')")<0) throw new Error('the file import no longer looks its reading toast up');
       var col=String(applyParsedCollection);
-      if(col.indexOf('<span class="coll-count">\' + parts.length + \' recipes</span>')<0) throw new Error('a collection’s count is no longer an element of its own');
+      if(col.indexOf('<span class="coll-count">\\u{1F4DA} \' + parts.length + \' recipes in this collection</span>')<0) throw new Error('a collection’s count is no longer an element of its own, in the collection page’s words');
+      if(I18N_EXTRA.indexOf('{1} recipes')>=0) throw new Error('“{1} recipes” is back among the phrases — a shape that answers any line ending in “ recipes”');
       for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
         var d=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
         keys.forEach(function(k){ if(!d[k]) throw new Error(l+' has no “'+k+'”');
@@ -6922,9 +6952,11 @@ window.SELF_TESTS = [
         if(got.indexOf(name)<0 || got.indexOf('docx')<0) throw new Error('the file’s name or kind was lost: '+got);
         var box=document.createElement('div'); document.body.appendChild(box);
         try{
-          box.innerHTML='<div style="font-size:12px;"><span class="coll-count">' + 4 + ' recipes</span> · <span class="coll-cat">Dinner</span></div>'; i18nApply(box);
+          box.innerHTML='<div style="font-size:12px;"><span class="coll-count">\u{1F4DA} ' + 4 + ' recipes in this collection</span> · <span class="coll-cat">Dinner</span></div>'; i18nApply(box);
           var shown=box.textContent.trim();
-          if(/recipes/.test(shown)) throw new Error('“4 recipes” stays English on the screen in '+_i18nLang+': '+shown);
+          if(/recipes/.test(shown)) throw new Error('“📚 4 recipes in this collection” stays English on the screen in '+_i18nLang+': '+shown);
+          box.innerHTML='<button>\u{1F4E5} Save a copy to my recipes</button>'; i18nApply(box);
+          if(/Save a copy|recipes/.test(box.textContent)) throw new Error('the linked kitchen’s “📥 Save a copy to my recipes” is not translated whole in '+_i18nLang+': '+box.textContent);
           if(shown.indexOf('4')<0) throw new Error('the count was lost on the screen: '+shown);
         } finally { box.remove(); }
       }

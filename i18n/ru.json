@@ -2545,7 +2545,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest.": "{1} фраз(ы) ещё на английском. Некоторые — части приложения, которые ещё не были открыты, когда делался {2}, — текст диалога появляется только когда его вызывают. Переводятся только они, и добавляются в существующий файл. Остальное не переделывается.",
   "{1} phrases to go": "{1} фраз осталось",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} фраз{2} возвращаются к прежней формулировке{3}.{4} Увидят все. Каждая опубликованная версия остаётся в этом списке, так что это тоже можно отменить.",
-  "{1} recipes": "Рецептов: {1}",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "Рецептов с новыми номерами: {1} — другое устройство уже использовало их номера. Все сохранены.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "Будет записано {1} рецептов. Резервная копия содержит все фото внутри себя, поэтому восстановление через годы ни от чего не зависит.",
   "{1} recipe{2} still without a photo": "{1} рецепт{2} ещё без фото",
@@ -3623,6 +3622,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "📥 Save a copy to my recipes": "📥 Сохранить копию в мои рецепты"
  }
 }

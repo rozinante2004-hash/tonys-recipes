@@ -2663,7 +2663,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest.": "{1} ביטויים עדיין באנגלית. חלקם שייכים לחלקים באפליקציה שלא נפתחו עדיין כאשר {2} נוצר — הניסוח של תיבת דו-שיח קיים רק לאחר שהיא מוצגת. כאן מתורגמים רק אלה, והם מתווספים לקובץ הקיים. שאר הקובץ נשאר ללא שינוי.",
   "{1} phrases to go": "{1} ביטויים נותרו",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} ביטוי{2} חוזרים לניסוח הקודם{3}.{4} כולם רואים את זה. כל גרסה שפורסמה נשארת ברשימה הזו, כך שגם את זה אפשר לבטל.",
-  "{1} recipes": "{1} מתכונים",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1} מתכונים קיבלו מספרים חדשים — מכשיר אחר כבר השתמש במספרים שלהם. כולם נשמרו.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "מתכוני {1} היו נכתבים. גיבוי מכיל כל תמונה בתוכו, כך ששחזור בעוד שנים לא תלוי בכלום.",
   "{1} recipe{2} still without a photo": "{1} מתכון{2} עדיין בלי תמונה",
@@ -3750,6 +3749,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "📥 Save a copy to my recipes": "📥 שמירת עותק למתכונים שלי"
  }
 }

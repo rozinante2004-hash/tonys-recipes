@@ -11,7 +11,8 @@
   "Français — French",
   "Italiano — Italian",
   "Português — Portuguese",
-  "TEST · {1} · invitation steps {2}"
+  "TEST · {1} · invitation steps {2}",
+  "{1} recipes"
  ],
  "sha256": [
   "18b5fb3cae6f15d91a21496b2b69e24670c6592c378a67100472dff404f49557",

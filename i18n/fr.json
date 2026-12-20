@@ -2256,7 +2256,6 @@
   "{1} phrase(s) are still in English. Some are parts of the app that had not been opened yet when {2} was made — a dialog's wording only exists once it is asked. This translates only those, and adds them to the existing file. It does not redo the rest — {3} batch(es), {4}.{5}": "{1} phrase(s) sont encore en anglais. Certaines font partie de l'app qui n'avait pas encore été ouverte quand {2} a été fait — le texte d'une boîte de dialogue n'existe qu'une fois qu'elle est sollicitée. Ceci ne traduit que celles-là, et les ajoute au fichier existant. Le reste n'est pas refait — {3} lot(s), {4}.{5}",
   "{1} phrases to go": "{1} phrases restantes",
   "{1} phrase{2} go back to the earlier wording{3}.{4} Everyone sees it. Every published version stays in this list, so this can be undone too.": "{1} phrase{2} : retour à la formulation précédente{3}.{4} Tout le monde le voit. Chaque version publiée reste dans cette liste, donc ceci peut aussi être annulé.",
-  "{1} recipes": "{1} recettes",
   "{1} recipes were given new numbers — another device had used theirs. All are kept.": "{1} recettes ont reçu de nouveaux numéros — un autre appareil avait utilisé les leurs. Toutes sont conservées.",
   "{1} recipes would be written. A backup holds every photo inside it, so restoring it years from now depends on nothing.": "{1} recettes seraient écrites. Une sauvegarde contient chaque photo à l'intérieur, donc la restaurer dans des années ne dépend de rien d'autre.",
   "{1} recipe{2} still without a photo": "{1} recette{2} encore sans photo",
@@ -3324,6 +3323,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "📥 Save a copy to my recipes": "📥 Enregistrer une copie dans mes recettes"
  }
 }

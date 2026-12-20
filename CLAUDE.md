@@ -19,7 +19,8 @@ where.
 - Two sessions work on `test` at once (Tony, 19 Dec: "the Beta reports session is running in parallel, fixing a bug"):
   fetch and rebase before every push; choose a version number only when committing (the next free one); before a
   release, list what the other session has on Test and say so — its work reaches Family and Beta only on Tony's yes.
-- On Test, unreleased: v40.91 (a failed link import's error report names the site, its name only — kitchen-reports #99; no new phrase). Released only on Tony's typed yes.
+- On Test, unreleased: v40.93 (my v40.88 "{1} recipes" was a template that swept other lines out of the shared translations — the linked kitchen's "📥 Save a copy to my recipes" among them; the count now in the collection page's own words, the key retired, the button restored in all eleven languages, a guard test). Released only on Tony's typed yes.
+- Released 20 Dec 2026, 01:48 Israel time, on 71a26c3 (Tony's "Clip 10 sounds good. Approved. Please release to prod when all is well and done"): **v40.91–v40.92 + Worker v117** — v40.91 (the reports session's): a failed link import's report names the site; v40.92: the Hebrew clip 10 under Help. Its Pages deploy failed on GitHub's side, the languages publish's deploy right after went through (`docs/history/2026-12.md`).
 - Released 19 Dec 2026, 03:30 Israel time, on 74332f7 (Tony's "Yes please" in the reports session): **v40.88–v40.90 + Worker v117** — v40.89/v40.90: a source address with a second `?` (Walla's share links) is opened and saved with an `&`; every job green (`docs/history/2026-12.md`).
 - The family's copy (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app)
   and the community app (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta) run

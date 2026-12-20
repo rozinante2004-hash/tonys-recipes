@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.92 -->
+<!-- Tony's Recipes Collection v40.93 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.92';
+var APP_VERSION = 'v40.93';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.92</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.93</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.92</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.93</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21108,7 +21108,13 @@ var I18N_EXTRA = [
   // v40.88 — the file import's reading toast (importFromFile, now through i18nPhrase) and a collection's count
   // (applyParsedCollection, "4 recipes" in an element of its own): found making the Hebrew clip 10
   '\u{1F4C2} Reading {1} ({2})\u2026',
-  '{1} recipes',
+  // v40.93 — was '{1} recipes': a hole and one common word make a template that matches any line ending in " recipes"
+  // (i18nTemplatesOf), so tools/translate-new.mjs took every such line the app was not listed as asking for out of the
+  // shared translations — the linked kitchen's "📥 Save a copy to my recipes" button with them. Now the collection page's
+  // own phrase, a narrow shape; the old key is on tools/i18n-retired.json, and the button is listed here so it is asked
+  // for by name.
+  '\u{1F4DA} {1} recipes in this collection',
+  '\u{1F4E5} Save a copy to my recipes',
   // v40.86 — the video-file import (importRecipeVideo): its sending line and its too-large message had no translation in
   // any language — found making the Hebrew clip 9, which shows the sending line. As the screen looks them up: the
   // spinner's two children are {1} and {2}, so the size is {3}; under 1 MB the line reads "(<1 MB)".
@@ -32020,7 +32026,10 @@ function applyParsedCollection(parsed, resultDivId, overlayId, originalPhoto) {
     // v40.88 — the count and the category each an element of their own, so the screen translates each ("4 recipes ·"
     // stayed English in every language — found making the Hebrew clip 10); no " · " when there is no category
     + '<div style="font-size:12px;color:var(--muted);margin-bottom:4px;">'
-    + '<span class="coll-count">' + parts.length + ' recipes</span>'
+    // v40.93 — the collection's own page's words ("📚 4 recipes in this collection", translated everywhere): "{1} recipes"
+    // alone was a template answering any line that ends in " recipes", and the release job swept such lines out of the
+    // shared translations ("📥 Save a copy to my recipes" among them)
+    + '<span class="coll-count">\u{1F4DA} ' + parts.length + ' recipes in this collection</span>'
     + (parsed.category ? ' · <span class="coll-cat">' + escH(parsed.category) + '</span>' : '') + '</div>'
     + (parsed.notes ? '<div dir="auto" style="font-size:12px;color:var(--muted);margin-bottom:8px;'
         + 'line-height:1.5;">' + escH(parsed.notes) + '</div>' : '')
