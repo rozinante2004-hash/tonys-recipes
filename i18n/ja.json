@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797755289768,
- "count": 3664,
+ "count": 3667,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2577,7 +2577,6 @@
   "{1}All Recipes": "{1}すべてのレシピ",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}アプリ経由の連携リクエストを許可しますか？{2}アプリ経由の連携リクエストをブロックしますか？",
   "{1}Allow{2}Block": "{1}許可{2}ブロック",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}取り消せない変更には、オーナーがもう一度Googleでサインインする必要があります（認証アプリが有効な場合はそのコードも）。",
   "{1}Copied, with differences{2}Copied and checked": "{1}コピー済み(差分あり){2}コピー済み・確認済み",
   "{1}Edit Recipe{2}Add a Recipe": "{1}レシピを編集{2}レシピを追加",
   "{1}Editing the shared translations needs full access.": "{1}共有の翻訳を編集するにはフルアクセスが必要です。",
@@ -3666,6 +3665,10 @@
   "On a computer: the Save recipe button on any recipe page.": "パソコンで：どのレシピページでも「レシピを保存」ボタン。",
   "Check that a device can save from other apps — once on each device.": "端末がほかのアプリから保存できるか確認 — 各端末で一度だけ。",
   "🎬 All the clips": "🎬 すべての動画",
-  "What My Kitchen Notes can do for you.": "My Kitchen Notes でできること。"
+  "What My Kitchen Notes can do for you.": "My Kitchen Notes でできること。",
+  "Switching on automatic invitations needs a fresh sign-in.": "自動招待をオンにするには、もう一度サインインする必要があります。",
+  "Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "取り消せない変更には、オーナーがもう一度Googleでサインインする必要があります（認証アプリが有効な場合はそのコードも）。",
+  "Setting up the authenticator needs a fresh sign-in.": "認証アプリを設定するには、もう一度サインインする必要があります。",
+  "Press Sign in with Google, and it goes on by itself.": "「Googleでサインイン」を押すと、自動的に続きます。"
  }
 }

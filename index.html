@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.98 -->
+<!-- Tony's Recipes Collection v40.99 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12590,7 +12590,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.98';
+var APP_VERSION = 'v40.99';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16635,7 +16635,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.98</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.99</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16723,7 +16723,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.98</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.99</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21211,7 +21211,9 @@ var I18N_EXTRA = [
   'Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.',
   'A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.',
   '\u2705 Automatic invitations are on.', '\u2705 Automatic invitations are off \u2014 each request waits for you.',
-  '\uD83D\uDD10 Confirm it is you: sign in again, then switch it on once more.',
+  '\uD83D\uDD10 Confirm it is you: sign in again, then switch it on once more.', 'Switching on automatic invitations needs a fresh sign-in.',
+  'Setting up the authenticator needs a fresh sign-in.', 'Press Sign in with Google, and it goes on by itself.',   // ownerFresh
+  'Changes that cannot be undone need the owner to sign in with Google again (and the authenticator\u2019s code, once that is switched on).',
   'No more invitations today', 'The invitation quota for today is exhausted. Better luck tomorrow!',
   'That does not look like an e-mail address.',
   // v39.61 — ✉️ Ask for an invitation for someone else (drawn by code)
@@ -23093,6 +23095,8 @@ async function mfaResolve(err) {
 }
 window.mfaResolve = mfaResolve;
 // For what cannot be undone: a sign-in with Google in the last few minutes, or one now.
+var OWNER_FRESH_WHY = 'Changes that cannot be undone need the owner to sign in with Google again (and the authenticator\u2019s code, once that is switched on).';
+var OWNER_FRESH_NEXT = 'Press Sign in with Google, and it goes on by itself.';
 async function ownerFresh(why) {
   // (a Self Test run stubs the account: only the test about this asks it for real)
   if (window._selfTestRunning && !window._ownerFreshUnderTest) return true;
@@ -23103,8 +23107,8 @@ async function ownerFresh(why) {
     if (t.signInProvider === 'google.com' && Date.now() - Date.parse(t.authTime) < 13 * 60e3) return true;
   } catch(e) {}
   if (await askConfirm({ icon: '\u{1F510}', title: 'Confirm it\u2019s you',
-      message: (why ? why + '\n\n' : '') + 'Changes that cannot be undone need the owner to sign in with Google again'
-        + ' (and the authenticator\u2019s code, once that is switched on).', okLabel: 'Sign in with Google' }) !== true) return false;
+      // v40.99 — each sentence translated by itself: put together first, the reason stayed English in every language
+      message: why ? i18nPhrase(why) + '\n\n' + i18nPhrase(OWNER_FRESH_NEXT) : i18nPhrase(OWNER_FRESH_WHY), okLabel: 'Sign in with Google' }) !== true) return false;
   try {
     try { await u.reauthenticateWithPopup(window._fbProvider || new firebase.auth.GoogleAuthProvider()); }
     catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }
@@ -39113,8 +39117,7 @@ async function autoInviteSet(on) {
   catch (e) {
     try { await autoInviteAsk({ op: 'auto-invite-set', on: false }); } catch (x) {}
     autoInviteKeep({ on: false });
-    var er = new Error('the database did not take the helper (' + String((e && e.message) || e).slice(0, 120) + ')');
-    er.reauth = /permission|insufficient/i.test(String((e && (e.code || e.message)) || '')); throw er;
+    throw new Error('the database did not take the helper (' + String((e && e.message) || e).slice(0, 120) + ')');   // v40.99 — the sign-in is fresh by now: said as it is
   }
   autoInviteKeep(d);
   syncLog('save', 'Automatic invitations: on');
@@ -39143,6 +39146,10 @@ async function openAutoInvite() {
   var a = await askConfirm({ icon: '🤖', title: 'Automatic invitations', message: parts.join('\n\n'),
     checks: [{ key: 'on', label: 'Invite whoever asks, at once', on: !!d.on }], okLabel: 'Save', cancelLabel: 'Close' });
   if (!a || !a.ok || !a.checks || !!a.checks.on === !!d.on) return false;
+  // v40.99 — on gives the helper its right: the server and the rules ask for a sign-in of the last 15 minutes. Asked for
+  // here, with the owner's own window (🔐 Confirm it’s you → Sign in with Google), and then it goes on by itself. Tony,
+  // 22 Dec, on v40.98's toast "sign in again, then switch it on once more": "Not sure how to proceed".
+  if (a.checks.on && !(await ownerFresh('Switching on automatic invitations needs a fresh sign-in.'))) return false;
   try {
     await autoInviteSet(!!a.checks.on);
     if (a.checks.on) toast('✅ Automatic invitations are on.', 6000);
@@ -40818,7 +40825,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen, 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
   "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94). With 🤖 Automatic invitations on (⚙️ → 👑 App owner; v40.95), each request is invited by itself the moment it lands, and shows here as 🤖 invited automatically, with the time; the line at the top says whether they are on.",
-  "- 🤖 AUTOMATIC INVITATIONS (the owner's; v40.95): ⚙️ → 👑 App owner → 🤖 Automatic invitations — an on/off switch. On: each person who asks for an invitation in this copy (from a sent recipe's link, or a tester asking for someone else) gets it at once, by itself, in the language they asked in and in your wording from ✉️ Invite testers (change it there and the new wording follows); they may start a kitchen straight away, and the page they asked on says the invitation is on its way. A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen, and switching off takes even that away. Switching on needs a sign-in of the last 15 minutes (sign in again if it asks). Up to 40 a day; one that cannot go (the daily 40, the database, the e-mail service) waits for you as before, and the alert says why. Every request still shows in 📊 Households → ✉️ Beta invitation requests, marked 🤖 invited automatically, and the alert about it still comes (saying it was invited automatically). Off: each request waits for you, as before.",
+  "- 🤖 AUTOMATIC INVITATIONS (the owner's; v40.95): ⚙️ → 👑 App owner → 🤖 Automatic invitations — an on/off switch. On: each person who asks for an invitation in this copy (from a sent recipe's link, or a tester asking for someone else) gets it at once, by itself, in the language they asked in and in your wording from ✉️ Invite testers (change it there and the new wording follows); they may start a kitchen straight away, and the page they asked on says the invitation is on its way. A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen, and switching off takes even that away. Switching on needs a sign-in of the last 15 minutes: if yours is older, 🔐 Confirm it’s you opens — press Sign in with Google, and it goes on by itself (v40.99). Up to 40 a day; one that cannot go (the daily 40, the database, the e-mail service) waits for you as before, and the alert says why. Every request still shows in 📊 Households → ✉️ Beta invitation requests, marked 🤖 invited automatically, and the alert about it still comes (saying it was invited automatically). Off: each request waits for you, as before.",
   "- 📊 Households → 💬 Feedback and ⚠️ Errors (the owner's): tick several (or Select all shown), then 👀 Seen (n), ✅ Done (n) or 🗑 Delete selected (n) for all of them at once. 👀 Seen = read, off the ⚙️ red dot, still under 'Not done yet'; ✅ Done = also off that list (still under All). Deleting several asks once and sends one alert",
   "- ✉️ Invite testers: the tester invitation in English or עברית, with this copy's link; the wording can be changed (this device keeps it; 'The original words' brings it back). Paste the addresses; 📨 Send sends each person their own e-mail from the app's address (contact@…), by the app's own e-mail service — no Google window — and their replies come to that address; up to 40 a day; the owner's sign-in as his other tools need it (with Google, and the authenticator's code once that is on). a small 📧 Backup: send with Gmail below the buttons sends them from the owner's Gmail instead (Google asks for permission the first time, and may say it has not verified the app: Advanced, then continue). Also ✉️ Mail app, 💬 WhatsApp and 📋 Copy",
   "- (The app's owner) The invitation also carries a link to the one-minute clip (v39.73), in the invitation's language: the Hebrew invitation's link plays the Hebrew clip, the English one's the English clip. It opens a plain page that plays in any browser — the person needs neither the app nor an account to watch it; under the clip, ▶ צפו בעברית or ▶ Watch in English opens it in the other language (v40.33). Wording saved on a device before v39.73 has no such line until 'The original words' is pressed.",

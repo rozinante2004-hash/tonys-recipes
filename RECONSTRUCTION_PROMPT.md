@@ -431,7 +431,8 @@ hidden / refuses / silent / privacy text.
     automatically" (`autoInviteNote`), the answer `{ ok, invited: true }`. Anything failing: the request waits as before,
     `last.why`, the alert says it did not go. The app: ⚙️ → 👑 App owner → 🤖 Automatic invitations (`openAutoInvite`,
     data-owner-only): an askConfirm with the state (`AUTO_INVITE_TEXT` on/off/how, "Sent by itself today: n of 40.",
-    "The last one did not go: …") and one tick, "Invite whoever asks, at once"; on (`autoInviteSet(true)`): the server
+    "The last one did not go: …") and one tick, "Invite whoever asks, at once"; on: first a fresh
+    sign-in (v40.99, `ownerFresh` — its own window when the last one is over 13 minutes old), then (`autoInviteSet(true)`) the server
     first (key `APP_CONFIG.firebase.apiKey`, `site` `location.origin + '/'`, `autoInviteWords()` from `inviteText`), then
     `config/inviteHelper` with the uid it returns — refused, the server is told off again and it says why; off: the
     helper's document is deleted FIRST, then the server. While on (`mkn_auto_invite`), a change of wording in ✉️ Invite

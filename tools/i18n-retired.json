@@ -12,7 +12,8 @@
   "Italiano — Italian",
   "Português — Portuguese",
   "TEST · {1} · invitation steps {2}",
-  "{1} recipes"
+  "{1} recipes",
+  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on)."
  ],
  "sha256": [
   "18b5fb3cae6f15d91a21496b2b69e24670c6592c378a67100472dff404f49557",

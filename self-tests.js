@@ -3921,13 +3921,34 @@ window.SELF_TESTS = [
       }
     } },
 
+  // v40.99 — the owner's 🔐 Confirm it's you window said its reason in English in every language (put together before it
+  // was translated), seen in Tony's Hebrew app.
+  { id:'owner_fresh_words', group:'Accounts', name:'🔐 Confirm it’s you (the owner’s fresh sign-in): its reason, what to press and its own words in the app’s language, each sentence by itself (v40.99)',
+    test: async()=>{
+      var real={ user:window._fbUser, lang:_i18nLang, dict:_i18nDict, ask:window.askConfirm }, said='';
+      var whys=['Switching on automatic invitations needs a fresh sign-in.','Setting up the authenticator needs a fresh sign-in.'];
+      try{
+        window._ownerFreshUnderTest=true;
+        window._fbUser={ getIdTokenResult:async function(){ return { signInProvider:'google.com', authTime:new Date(Date.now()-36e5).toISOString() }; } };
+        window.askConfirm=async function(o){ said=String(o.message); return false; };
+        _i18nDict=(await (await fetch('i18n/he.json')).json()).strings; _i18nLang='he';
+        for(var w of whys.concat('')){
+          if(await ownerFresh(w||undefined)!==false) throw new Error('not confirmed, yet it went on');
+          var parts=said.split('\n\n'), want=w ? [w, OWNER_FRESH_NEXT] : [OWNER_FRESH_WHY];
+          want.forEach(function(k){ if(!_i18nDict[k]) throw new Error('no Hebrew for: '+k); });
+          if(parts.join('|')!==want.map(function(k){ return _i18nDict[k]; }).join('|')) throw new Error('in a Hebrew app: '+said);
+        }
+        return 'the reason, what to press, and the general words, each in Hebrew';
+      } finally { delete window._ownerFreshUnderTest; window.askConfirm=real.ask; window._fbUser=real.user; _i18nLang=real.lang; _i18nDict=real.dict; }
+    } },
+
   // v40.95 — Tony, 22 Dec 2026: "An automated way to immediately send an invitation to someone who requested it, once it
   // lands in the Beta invitation requests page. It should have an on/off switch in settings. Admin only, of course."
   { id:'auto_invite_switch', group:'Sharing', name:'🤖 Automatic invitations: the owner’s switch (⚙️ → 👑 App owner) sends his wording in both languages and names the server’s helper in the database; off removes the helper first; a refusal is said and leaves it off; his wording follows to the server while on; the asking page says the invitation is on its way; the requests page marks the ones invited by themselves (v40.95)',
     test: async()=>{
       var real={ owner:window.isAppOwner, user:window._fbUser, fetch:window.fetch, hh:window.hhDb, toast:window.toast, inbox:window.feedbackInboxHere, db:window._fbDb, h:_workerHealth, last:_fbLastNew };
       var keptAuto=null, keptNew=null; try{ keptAuto=localStorage.getItem(AUTO_INVITE_KEY); keptNew=localStorage.getItem(FB_NEW_KEY); }catch(e){}
-      var calls=[], ops=[], toasts=[], state={ on:false, today:3, last:null }, refuse='', dbRefuse=false;
+      var fresh=true, realFresh=window.ownerFresh, calls=[], ops=[], toasts=[], state={ on:false, today:3, last:null }, refuse='', dbRefuse=false;
       var item=document.querySelector('#settingsDrop [onclick*="openAutoInvite"]');
       if(!item || !item.hasAttribute('data-owner-only') || !/Automatic invitations/.test(item.textContent)) throw new Error('no owner-only 🤖 Automatic invitations in ⚙️ → 👑 App owner');
       if(!item.closest('.set-group[data-group="owner"]')) throw new Error('the switch is not under 👑 App owner');
@@ -3957,12 +3978,18 @@ window.SELF_TESTS = [
           }
           return new Response('{"error":"not here"}', { status:404 });
         };
+        window.ownerFresh=async function(why){ ops.push('fresh sign-in'); if(!/automatic invitations/i.test(why||'')) throw new Error('what the sign-in is for is not said'); return fresh; };
+        // v40.99 — an old sign-in, not confirmed: nothing sent
+        fresh=false; var p0=openAutoInvite(); await save(true); var r0=await p0;
+        if(r0!==false || ops.join()!=='server auto-invite,fresh sign-in') throw new Error('not confirmed, yet something was sent: '+ops.join(' | '));
+        fresh=true; ops=[]; calls=[];
         // off → on
         var p=openAutoInvite(); var shown=await save(true); var r=await p;
         if(!/Off: each request waits for you/.test(shown) || !/helper account/.test(shown)) throw new Error('the window does not say it is off and what the helper may do: '+shown);
         var on=calls.filter(function(c){ return c.on===true; })[0];
         if(r!=='on' || !on) throw new Error('not switched on: '+r+' '+ops.join(' | '));
         if(on.apiKey!==String(APP_CONFIG.firebase.apiKey||'') || on.site!==location.origin+'/' || !on.texts || on.texts.en.subject!==inviteText('en').subject || on.texts.he.text!==inviteText('he').body) throw new Error('his wording in both languages and the copy’s key were not sent: '+JSON.stringify(on).slice(0,300));
+        if(ops.indexOf('fresh sign-in')<0 || ops.indexOf('fresh sign-in')>ops.indexOf('server auto-invite-set on')) throw new Error('the fresh sign-in is not asked for first: '+ops.join(' | '));
         if(!ops.some(function(o){ return /^set config\/inviteHelper .*"uid":"uHelper9"/.test(o); })) throw new Error('the helper was not named in the database: '+ops.join(' | '));
         if(!/Automatic invitations are on/.test(toasts.join('|'))) throw new Error('not said: '+toasts.join('|'));
         // on: the window says so, with today's count and a failed last try
@@ -3978,7 +4005,7 @@ window.SELF_TESTS = [
         // on → off: the helper goes first
         ops=[]; p=openAutoInvite(); await save(false); r=await p;
         var iDel=ops.indexOf('delete config/inviteHelper'), iOff=ops.indexOf('server auto-invite-set off');
-        if(r!=='off' || iDel<0 || iOff<0 || iDel>iOff) throw new Error('off must remove the helper first, then tell the server: '+ops.join(' | '));
+        if(r!=='off' || iDel<0 || iOff<0 || iDel>iOff || ops.indexOf('fresh sign-in')>=0) throw new Error('off must remove the helper first, then tell the server: '+ops.join(' | '));
         if(autoInviteWordsSoon()) throw new Error('the wording is still sent while off');
         // refusals: a fresh sign-in needed; the database refuses the helper (then the server is told off again)
         refuse='reauth'; toasts=[];
@@ -3987,7 +4014,7 @@ window.SELF_TESTS = [
         refuse=''; dbRefuse=true; ops=[]; toasts=[];
         p=openAutoInvite(); await save(true); r=await p;
         if(r!==false || ops.indexOf('server auto-invite-set off')<0 || state.on || !(autoInviteKnown()||{}).on===false) throw new Error('the database refused the helper, yet it stayed on: '+ops.join(' | '));
-        if(!/Confirm it is you|Not saved/.test(toasts.join('|'))) throw new Error('the refusal is not said: '+toasts.join('|'));
+        if(!/Not saved: the database did not take the helper/.test(toasts.join('|'))) throw new Error('the refusal is not said: '+toasts.join('|'));
         dbRefuse=false;
         // the asking page: invited at once
         inviteDoneScreen('new@example.com', false, false, true);
@@ -4017,6 +4044,7 @@ window.SELF_TESTS = [
         mknManage.close();
         return 'on: wording and key sent, helper named; off: helper removed first; refusals said and left off; wording follows while on; the asking page and the requests page say it';
       } finally {
+        window.ownerFresh=realFresh;
         window.isAppOwner=real.owner; window._fbUser=real.user; window.fetch=real.fetch; window.hhDb=real.hh; window.toast=real.toast; window.feedbackInboxHere=real.inbox; window._fbDb=real.db; _workerHealth=real.h; _fbLastNew=real.last;
         var o=document.getElementById('askOverlay'); if(o) o.remove();
         var d2=document.getElementById('inviteDone'); if(d2) inviteDoneGone(d2);

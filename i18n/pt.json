@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797755289768,
- "count": 3130,
+ "count": 3133,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2100,7 +2100,6 @@
   "{1}All Recipes": "{1}Todas as Receitas",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}Permitir pedidos de link pelo app?{2}Bloquear pedidos de link pelo app?",
   "{1}Allow{2}Block": "{1}Permitir{2}Bloquear",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}Alterações que não podem ser desfeitas exigem que o dono faça login novamente com o Google (e o código do autenticador, quando estiver ativado).",
   "{1}Copied, with differences{2}Copied and checked": "{1}Copiado, com diferenças{2}Copiado e verificado",
   "{1}Edit Recipe{2}Add a Recipe": "{1}Editar Receita{2}Adicionar Receita",
   "{1}Editing the shared translations needs full access.": "{1}Editar as traduções compartilhadas exige acesso total.",
@@ -3132,6 +3131,10 @@
   "On a computer: the Save recipe button on any recipe page.": "Num computador: o botão Guardar receita em qualquer página de receitas.",
   "Check that a device can save from other apps — once on each device.": "Verifique que um dispositivo consegue guardar a partir de outras apps — uma vez em cada dispositivo.",
   "🎬 All the clips": "🎬 Todos os vídeos",
-  "What My Kitchen Notes can do for you.": "O que o My Kitchen Notes pode fazer por si."
+  "What My Kitchen Notes can do for you.": "O que o My Kitchen Notes pode fazer por si.",
+  "Switching on automatic invitations needs a fresh sign-in.": "Para ligar os convites automáticos é preciso iniciar sessão de novo.",
+  "Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "Alterações que não podem ser desfeitas exigem que o dono faça login novamente com o Google (e o código do autenticador, quando estiver ativado).",
+  "Setting up the authenticator needs a fresh sign-in.": "Para configurar a app de autenticação é preciso iniciar sessão de novo.",
+  "Press Sign in with Google, and it goes on by itself.": "Prima «Entrar com o Google» e continua sozinho."
  }
 }

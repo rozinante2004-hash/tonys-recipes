@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1797755289768,
- "count": 3268,
+ "count": 3271,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -2207,7 +2207,6 @@
   "{1}All Recipes": "{1}Tutte le ricette",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}Consentire le richieste di collegamento tramite l'app?{2}Bloccare le richieste di collegamento tramite l'app?",
   "{1}Allow{2}Block": "{1}Consenti{2}Blocca",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}Le modifiche che non si possono annullare richiedono che il proprietario acceda di nuovo con Google (e con il codice dell'authenticator, una volta attivato).",
   "{1}Copied, with differences{2}Copied and checked": "{1}Copiato, con differenze{2}Copiato e verificato",
   "{1}Edit Recipe{2}Add a Recipe": "{1}Modifica ricetta{2}Aggiungi una ricetta",
   "{1}Editing the shared translations needs full access.": "{1}Modificare le traduzioni condivise richiede l'accesso completo.",
@@ -3270,6 +3269,10 @@
   "On a computer: the Save recipe button on any recipe page.": "Su un computer: il pulsante Salva ricetta su qualsiasi pagina di ricette.",
   "Check that a device can save from other apps — once on each device.": "Controlla che un dispositivo possa salvare da altre app — una volta su ciascun dispositivo.",
   "🎬 All the clips": "🎬 Tutti i video",
-  "What My Kitchen Notes can do for you.": "Cosa può fare My Kitchen Notes per te."
+  "What My Kitchen Notes can do for you.": "Cosa può fare My Kitchen Notes per te.",
+  "Switching on automatic invitations needs a fresh sign-in.": "Per attivare gli inviti automatici devi accedere di nuovo.",
+  "Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "Le modifiche che non si possono annullare richiedono che il proprietario acceda di nuovo con Google (e con il codice dell'authenticator, una volta attivato).",
+  "Setting up the authenticator needs a fresh sign-in.": "Per configurare l’app di autenticazione devi accedere di nuovo.",
+  "Press Sign in with Google, and it goes on by itself.": "Premi «Accedi con Google» e prosegue da solo."
  }
 }
