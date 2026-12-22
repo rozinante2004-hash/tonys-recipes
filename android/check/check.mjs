@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/**
+ * The Android app, tried on a running phone or emulator: node android/check/check.mjs <file.apk> <test|beta> <out dir>
+ *
+ * Installs it, opens it as a person would (its icon, another app's Share menu, a link), and asks the page inside through
+ * Chrome's own debugging port what it sees. Every step leaves a picture in <out dir>. Needs adb and Node 22; nothing else.
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const [apk, copyName, out = 'out'] = process.argv.slice(2);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const copy = JSON.parse(fs.readFileSync(path.join(root, 'tools/environments.json'), 'utf8'))[copyName];
+const pkg = copy.android.package, site = copy.siteOrigin, host = new URL(site).host, CHROME = 'com.android.chrome';
+fs.mkdirSync(out, { recursive: true });
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+const sh = cmd => { try { return adb('shell', cmd); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const shot = name => fs.writeFileSync(path.join(out, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+const until = async (what, fn, ms = 45000) => {
+  const end = Date.now() + ms; let last;
+  while (Date.now() < end) { try { last = await fn(); if (last) return last; } catch (e) { last = e; } await sleep(700); }
+  throw new Error('waited ' + ms / 1000 + ' s for ' + what + (last instanceof Error ? ' (' + last.message + ')' : ''));
+};
+// what is on the screen, as Android sees it
+const screen = () => { sh('uiautomator dump /sdcard/ui.xml'); return sh('cat /sdcard/ui.xml'); };
+const tapText = async re => {
+  const m = [...screen().matchAll(/<node [^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(x => re.test(x[1]));
+  if (!m) return false;
+  sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); await sleep(1200); return m[1];
+};
+
+// ── The page inside ──────────────────────────────────────────────────────────
+const targets = async () => (await (await fetch('http://127.0.0.1:9222/json')).json()).filter(t => t.type === 'page');
+async function inPage(target, expression, gesture = false) {
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error('no debugging connection')); });
+  try {
+    return await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('the page did not answer')), 20000);
+      ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id !== 1) return; clearTimeout(t);
+        const r = d.result || {}; r.exceptionDetails ? no(new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text)) : ok((r.result || {}).value); };
+      ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, userGesture: gesture } }));
+    });
+  } finally { ws.close(); }
+}
+const appPage = async () => (await targets()).find(t => t.url.startsWith(site) && !t.url.includes('/__/'));
+const ask = async (js, gesture) => inPage(await until('the app’s page', appPage), js, gesture);
+const ready = () => until('the app to be ready', () => ask('typeof APP_VERSION === "string" && document.readyState === "complete" && APP_VERSION'), 90000);
+const icon = () => sh(`monkey -p ${pkg} -c android.intent.category.LAUNCHER 1`);
+const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*?\s([\w.]+\/[\w.$]+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
+const fresh = async () => { sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); await sleep(1500); };
+
+// ── The steps ────────────────────────────────────────────────────────────────
+const results = [];
+async function step(name, fn) {
+  const t = Date.now();
+  try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
+  catch (e) { results.push({ ok: false, name, r: e.message }); try { shot('failed-' + results.length); } catch (x) {} }
+  const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
+}
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+
+console.log('Android ' + sh('getprop ro.build.version.release').trim() + ', Chrome ' + (/versionName=(\S+)/.exec(sh('dumpsys package ' + CHROME)) || [])[1]);
+// a Chrome never opened before asks its own first questions; here it is one that was
+fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run');
+adb('push', '/tmp/chrome-command-line', '/data/local/tmp/chrome-command-line');
+sh('am set-debug-app --persistent ' + CHROME);
+try { adb('uninstall', pkg); } catch (e) {}
+adb('install', apk);
+adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
+
+await step('opens from its icon, full screen, on ' + host, async () => {
+  icon();
+  const v = await ready(); await sleep(3000); shot('1-open');
+  const s = await ask(`({ origin: location.origin, alone: matchMedia('(display-mode: standalone)').matches, from: document.referrer, h: innerHeight, sh: screen.height })`);
+  must(s.origin === site, 'opened ' + s.origin);
+  must(s.alone, 'not full screen: the page is in a browser tab (does the site name this build’s key?)');
+  must(!/url_bar|location_bar/.test(screen()), 'an address bar shows');
+  must(s.from === 'android-app://' + pkg + '/', 'the page does not know it is in the app: "' + s.from + '"');
+  return v + ', no address bar, page ' + s.h + ' of ' + s.sh + ' px, from ' + s.from;
+});
+
+await step('is in other apps’ Share menu, and a shared link reaches the import window', async () => {
+  must(sh('cmd package query-activities --brief -a android.intent.action.SEND -t text/plain').includes(pkg), 'not listed for shared text');
+  await fresh();
+  sh(`am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.SUBJECT 'Lentil soup' --es android.intent.extra.TEXT 'https://example.com/recipes/lentil-soup' -n ${pkg}/com.google.androidbrowserhelper.trusted.LauncherActivity`);
+  await ready();
+  const got = await until('the shared link', () => ask(`(document.getElementById('urlImportInput') || {}).value`));
+  await sleep(1500); shot('2-shared');
+  must(got === 'https://example.com/recipes/lentil-soup', 'the import window holds "' + got + '"');
+  return got;
+});
+
+await step('a link to the site opens in the app', async () => {
+  // Android asks Google’s servers whether the site names the app: given a minute, then said as it is
+  const state = await until('Android’s own check of the site', () => (/: (verified|1024|[a-z_]+)/.exec(sh('pm get-app-links ' + pkg).split(host)[1] || '') || [])[1], 60000).catch(() => 'no answer');
+  if (state !== 'verified') sh(`pm set-app-links --package ${pkg} 1 ${host}`);
+  await fresh();
+  sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${site}/privacy.html'`);
+  const t = await until('the privacy page', async () => (await targets()).find(x => x.url.startsWith(site + '/privacy')));
+  await sleep(2500); shot('3-link');
+  const from = await inPage(t, 'document.referrer');
+  must(from.startsWith('android-app://' + pkg), 'opened outside the app: "' + from + '"');
+  return 'Android’s check of the site: ' + state;
+});
+
+await step('asks to notify under its own name, and a notification carries it', async () => {
+  await fresh(); icon(); await ready(); await sleep(2500);
+  ask('void Notification.requestPermission().then(r => { window.__asked = r; })', true).catch(() => {});
+  await sleep(2500); shot('4-notify-ask');
+  const pressed = await tapText(/^(allow|אישור)$/i);
+  const p = await until('the answer', () => ask('window.__asked'), 15000).catch(() => null) || await ask('Notification.permission');
+  must(p === 'granted', 'permission: ' + p + (pressed ? '' : ' (no Allow button on the screen)'));
+  await ask(`navigator.serviceWorker.ready.then(r => r.showNotification('My Kitchen Notes', { body: 'A trial notification', tag: 'trial' }))`);
+  const n = await until('the notification', () => { const m = /NotificationRecord\([^\n]*?pkg=(\S+)[^\n]*/g; let x; const d = sh('dumpsys notification --noredact'); while ((x = m.exec(d))) if (x[1] === pkg || (x[1] === CHROME && /trial/.test(x[0]))) return x[1]; }, 15000);
+  sh('cmd statusbar expand-notifications'); await sleep(1500); shot('5-notification'); sh('cmd statusbar collapse');
+  must(n === pkg, 'shown by ' + n);
+  return 'shown by ' + n;
+});
+
+await step('Google sign-in’s window opens over the app and can answer it', async () => {
+  // The app signs in through a window of its own; here one opens the same way, speaks to the page that opened it, and closes.
+  await ask(`(() => { window.__said = null; addEventListener('message', e => { if (e.data && e.data.trial) window.__said = e.data.trial; }); window.__w = window.open('${site}/privacy.html', 'trialSignIn', 'width=500,height=600'); return !!window.__w; })()`, true).then(ok => must(ok, 'the window was refused'));
+  const w = await until('the window', async () => (await targets()).find(x => x.url.startsWith(site + '/privacy')));
+  await sleep(2000); shot('6-window');
+  await inPage(w, `opener ? (opener.postMessage({ trial: 'hello' }, '${site}'), true) : false`).then(ok => must(ok, 'the window does not know what opened it: sign-in could not answer'));
+  await until('its answer', () => ask('window.__said'), 10000);
+  await inPage(w, 'void setTimeout(close, 50)'); await sleep(2000); shot('7-back');
+  must(!(await targets()).some(x => x.id === w.id), 'the window did not close by itself');
+  return 'it answers and closes';
+});
+
+await step('Google’s own sign-in page opens (not refused as an embedded page)', async () => {
+  const r = await ask(`(async () => { if (!window.firebase || !firebase.auth) return 'no firebase'; firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => { window.__si = e.code; }); return 'asked'; })()`, true);
+  must(r === 'asked', r);
+  const g = await until('Google’s page', async () => (await targets()).find(x => /^https:\/\/accounts\.google\.com\//.test(x.url)), 40000);
+  await sleep(3500); shot('8-google');
+  const text = await inPage(g, 'document.body.innerText.slice(0, 400)');
+  must(!/disallowed_useragent|access blocked|error 40\d/i.test(text), 'Google refused it: ' + text);
+  sh('input keyevent KEYCODE_BACK'); await sleep(1500);
+  return text.replace(/\s+/g, ' ').slice(0, 90);
+});
+
+await step('opens with no internet', async () => {
+  await fresh(); sh('cmd connectivity airplane-mode enable'); await sleep(3000);
+  try { icon(); const v = await ready(); await sleep(2500); shot('9-offline');
+    must(await ask('!navigator.onLine'), 'the phone was still online'); return v + ' from the phone’s own copy'; }
+  finally { sh('cmd connectivity airplane-mode disable'); await sleep(4000); }
+});
+
+await step('the Back button leaves it, and it comes back where it was', async () => {
+  await fresh(); icon(); await ready(); await sleep(2000);
+  await ask(`void (window.__mark = 'here')`);
+  sh('input keyevent KEYCODE_HOME'); await sleep(1500); icon(); await sleep(2500);
+  must(await ask('window.__mark') === 'here', 'it started again instead of coming back');
+  shot('10-return'); return 'front: ' + front();
+});
+
+const bad = results.filter(r => !r.ok).length;
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, results.map(r => (r.ok ? '✅ ' : '❌ ') + r.name + ' — ' + r.r.replace(/\n/g, ' ')).join('\n\n') + '\n');
+console.log(results.length - bad + ' passed, ' + bad + ' failed');
+process.exit(bad ? 1 : 0);

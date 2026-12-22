@@ -49,6 +49,11 @@
     },
     "_why_signIn": "v37.03 — the test copy tries the other ways to sign in first: a password and an e-mailed link (Firebase → Authentication → Sign-in method). Microsoft is built but OFF: registering the app in Azure needs a directory (tenant) that a personal Outlook account does not have, and e-mail sign-in covers work addresses — Tony, 28 Sep 2026: skip Microsoft and Apple for now (Apple becomes REQUIRED for an iPhone App Store app that offers Google sign-in). Apple waits for an Apple Developer account.",
     "_why_authDomain": "Sign-in runs on the test copy's own address (v36.75; v36.78 self-hosted). On an iPhone, sign-in on tonys-recipes-test.firebaseapp.com fails with 'missing initial state'. tools/build.js fetches Firebase's sign-in files into dist/__/ because authDomain equals this copy's own host. Google must list https://tonys-recipes-test.pages.dev/__/auth/handler as an allowed redirect.",
+    "android": {
+      "package": "community.mykitchennotes.test",
+      "sha256": []
+    },
+    "_why_android": "22 Dec 2026 — the Android app (android/): its package name, and the fingerprints of the keys its builds are signed with. tools/build.js publishes them at /.well-known/assetlinks.json; only then does Chrome show the app without an address bar. A trial build's key is made by the build and thrown away, so each trial adds its fingerprint here; the older ones stay, for the phones that still have them.",
     "manifest": {
       "name": "Tony's Recipes (test)",
       "short_name": "Recipes TEST"
@@ -110,6 +115,11 @@
       "password": true,
       "emailLink": true
     },
+    "android": {
+      "package": "community.mykitchennotes.app",
+      "sha256": []
+    },
+    "_why_android": "22 Dec 2026 — as the test copy's. Empty until the app goes to Google Play: then the fingerprint of Google's own app-signing key goes here (Play Console → App integrity), and of the upload key. The package name can never change once the first build is uploaded.",
     "manifest": {
       "name": "My Kitchen Notes",
       "short_name": "Kitchen Notes"

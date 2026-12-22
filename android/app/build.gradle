@@ -1,0 +1,67 @@
+// The Android app (22 Dec 2026): a shell around the app's own site — a Trusted Web Activity, Google's way to put a web
+// app in its store. It has no code of its own: what opens is the site, in the phone's Chrome, full screen. So the app
+// updates as the site does; this is built again only when the shell itself changes. android/README.md says how.
+//
+// Which copy of the app each build opens, and its names and colours, come from tools/environments.json — the same file
+// the site is built from — so the two cannot drift apart.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+def copies = new JsonSlurper().parse(new File(rootDir, '../tools/environments.json'))
+// a flavour may not be called "test": `trial` opens the test copy, `community` My Kitchen Notes (mykitchennotes.community)
+def flavours = [trial: copies.test, community: copies.beta]
+
+android {
+    namespace 'community.mykitchennotes.shell'
+    compileSdk 36
+    defaultConfig {
+        minSdk 26        // Android 8: one vector icon for every size; Chrome itself needs newer still
+        targetSdk 36     // Google Play, from 31 Aug 2026: new apps target Android 16
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as int)
+        versionName System.getenv('ANDROID_VERSION_NAME') ?: '1.0'
+    }
+
+    flavorDimensions = ['copy']
+    productFlavors {
+        flavours.each { name, copy ->
+            def site = new URL(copy.siteOrigin)
+            assert copy.sitePath == '/' : "the ${name} copy must live at the root of its address"
+            create(name) {
+                applicationId copy.android.package
+                // \" inside a string resource, or Android drops the quotes
+                def quoted = { value -> JsonOutput.toJson(value).replace('"', '\\"') }
+                resValue 'string', 'appName', copy.manifest.name.replace("'", "\\'")
+                resValue 'string', 'launcherName', copy.manifest.short_name.replace("'", "\\'")
+                resValue 'string', 'siteUrl', copy.siteOrigin + '/'
+                resValue 'string', 'assetStatements', quoted([[relation: ['delegate_permission/common.handle_all_urls'],
+                        target: [namespace: 'web', site: copy.siteOrigin]]])
+                // the same shape as manifest.json's share_target; here the address must be whole
+                resValue 'string', 'shareTarget', quoted([action: copy.siteOrigin + '/', method: 'GET',
+                        enctype: 'application/x-www-form-urlencoded', params: [title: 'title', text: 'text', url: 'url']])
+                resValue 'color', 'iconBackground', copy.brand?.color ?: '#5C3D2E'
+                manifestPlaceholders = [siteHost: site.host]
+            }
+        }
+    }
+
+    // The key is made by the build (a trial: one build's own, thrown away) or, for the store, given by GitHub's secrets.
+    // Never in the repository. Without one the build stays unsigned.
+    def keystore = System.getenv('ANDROID_KEYSTORE')
+    if (keystore) signingConfigs { shell {
+        storeFile file(keystore)
+        storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'shell'
+        keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+    } }
+    buildTypes { release {
+        minifyEnabled true
+        shrinkResources true
+        if (keystore) signingConfig signingConfigs.shell
+    } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    dependenciesInfo { includeInApk = false }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

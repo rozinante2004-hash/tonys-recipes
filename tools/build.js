@@ -69,7 +69,7 @@ const live = vm.runInNewContext('(' + literal + ')', { Object });
 function merge(base, over) {
   const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
   Object.keys(over).forEach(k => {
-    if (k.charAt(0) === '_' || k === 'manifest' || k === 'brand' || k === 'homeScreen') return;   // notes, and what is not app config
+    if (k.charAt(0) === '_' || k === 'manifest' || k === 'brand' || k === 'homeScreen' || k === 'android') return;   // notes, and what is not app config
     const v = over[k];
     out[k] = (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object')
       ? merge(base[k], v) : v;
@@ -153,7 +153,7 @@ if (envName === 'live') {
 // v40.21 — functions/ and share/ are the server side of a sent recipe's page (Cloudflare Pages reads functions/ from the
 // repository itself, not from the copy), so they are not files of the site.
 const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'tests', 'tools', 'docs', 'package.json', 'package-lock.json',
-  'functions', 'share']);
+  'functions', 'share', 'android']);
 function copyTree(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const name of fs.readdirSync(from)) {
@@ -254,6 +254,19 @@ if (overrides.brand && overrides.brand.icons) {
     if (!fs.existsSync(path.join(repo, 'icons', name))) fail(overrides.brand.icons + '/' + name + ' replaces no icon in icons/');
     fs.copyFileSync(path.join(repo, overrides.brand.icons, name), path.join(outDir, 'icons', name));
   }
+}
+// The Android app of this copy (android/): the site names it, and the key it is signed with — with the app naming the site,
+// that is what lets Chrome show it full screen, without an address bar, and open the site's links in it.
+if (overrides.android && (overrides.android.sha256 || []).length) {
+  const { package: pkg, sha256 } = overrides.android;
+  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/.test(pkg)) fail('android.package is not a package name: ' + pkg);
+  sha256.forEach(f => { if (!/^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/.test(f)) fail('android.sha256 holds something that is not a SHA-256 fingerprint: ' + f); });
+  if (cfg.sitePath !== '/') fail('an Android app needs the copy at the root of its address (sitePath "/")');
+  fs.mkdirSync(path.join(outDir, '.well-known'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, '.well-known', 'assetlinks.json'), JSON.stringify([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: sha256 }
+  }], null, 2) + '\n');
 }
 // v38.72 — what a device downloads, without the comments (tools/strip-comments.js): the community and test copies
 // lose a quarter of their weight; the family's copy stays the source, byte for byte. Every stripped inline script must

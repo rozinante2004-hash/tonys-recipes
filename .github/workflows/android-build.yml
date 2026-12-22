@@ -1,0 +1,70 @@
+name: Android app — build the trial
+
+# 22 Dec 2026 — Tony: "I accept your proposal re android. Let's start there." The Android shell (android/) is built here:
+# the session that writes it cannot download Android's own packages. What comes out is a TRIAL: it opens the test copy,
+# and installs from a link (the pre-release "android-trial"), not from a store. Signed with a key made here and thrown
+# away with this machine — nothing to keep, nothing to leak; its fingerprint goes into tools/environments.json, and
+# android-check.yml then tries the app on emulated phones. The store build is bundled too, to know that it builds; it is
+# not published and nothing in the community copy names it yet.
+on:
+  push:
+    branches: ["test"]
+    paths: ["android/**", "!android/check/**", "!android/**/*.md", ".github/workflows/android-build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write     # the pre-release that holds the file to install
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: A key for this build alone
+        run: |
+          pw=$(openssl rand -hex 24); echo "::add-mask::$pw"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/trial.keystore" -storetype PKCS12 -alias shell -keyalg RSA -keysize 2048 \
+            -validity 10950 -dname "CN=My Kitchen Notes trial build" -storepass "$pw" 2>/dev/null
+          { echo "ANDROID_KEYSTORE=$RUNNER_TEMP/trial.keystore"; echo "ANDROID_KEYSTORE_PASSWORD=$pw"
+            echo "ANDROID_VERSION_CODE=$GITHUB_RUN_NUMBER"; echo "ANDROID_VERSION_NAME=1.0 trial $GITHUB_RUN_NUMBER"; } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null || true
+          cd android && ./gradlew --no-daemon --console=plain :app:assembleTrialRelease :app:bundleCommunityRelease
+
+      - name: What came out
+        id: out
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/trial/release/app-trial-release.apk out/my-kitchen-notes-android-trial.apk
+          bash android/check/package.sh out/my-kitchen-notes-android-trial.apk test
+          ls -l out android/app/build/outputs/bundle/communityRelease
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-trial
+          path: out/
+          retention-days: 30
+
+      - name: Put it where a phone can download it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-trial >/dev/null 2>&1 || gh release create android-trial --prerelease --target "$GITHUB_SHA" \
+            --title "Android app — trial build" \
+            --notes "A trial of the Android app. It opens the TEST copy, is not in any store, and installs beside everything else."
+          gh release upload android-trial out/my-kitchen-notes-android-trial.apk --clobber

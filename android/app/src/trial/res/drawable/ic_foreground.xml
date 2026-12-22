@@ -1,0 +1,16 @@
+<!-- logo.svg with the test copy’s orange TEST band, so the two apps cannot be confused -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.88" android:scaleY="0.88" android:translateX="18.8" android:translateY="18.8">
+        <path android:pathData="M6,40 A34,34 0 1 1 74,40 A34,34 0 1 1 6,40 Z" android:strokeColor="#D4A843" android:strokeWidth="1.5" android:strokeLineCap="round" />
+        <path android:pathData="M28,18 L28,58" android:strokeColor="#FAF7F2" android:strokeWidth="2.5" android:strokeLineCap="round" />
+        <path android:pathData="M23,18 L23,30" android:strokeColor="#FAF7F2" android:strokeWidth="2" android:strokeLineCap="round" />
+        <path android:pathData="M28,18 L28,30" android:strokeColor="#FAF7F2" android:strokeWidth="2" android:strokeLineCap="round" />
+        <path android:pathData="M33,18 L33,30" android:strokeColor="#FAF7F2" android:strokeWidth="2" android:strokeLineCap="round" />
+        <path android:pathData="M44,58 C36,46 34,36 42,24 C45,30 43,35 47,31 C51,24 49,14 54,8 C58,18 57,30 52,37 C55,33 57,28 56,36 C59,44 55,54 48,58 Z" android:fillColor="#C1440E" />
+        <path android:pathData="M46,58 C42,50 43,42 47,36 C49,40 47,44 50,41 C53,36 52,28 55,24 C57,31 55,40 58,36 C60,44 57,54 51,58 Z" android:fillColor="#D4A843" />
+    </group>
+    <path android:pathData="M0,66 h108 v15 h-108 Z" android:fillColor="#B54708" />
+    <path android:pathData="M41.6,70 h5 v1.4 h-5 Z M43.4,70 h1.4 v7 h-1.4 Z M48.2,70 h1.4 v7 h-1.4 Z M48.2,70 h5 v1.4 h-5 Z M48.2,72.8 h4.4 v1.4 h-4.4 Z M48.2,75.6 h5 v1.4 h-5 Z M54.8,70 h5 v1.4 h-5 Z M54.8,70 h1.4 v4.2 h-1.4 Z M54.8,72.8 h5 v1.4 h-5 Z M58.4,72.8 h1.4 v4.2 h-1.4 Z M54.8,75.6 h5 v1.4 h-5 Z M61.4,70 h5 v1.4 h-5 Z M63.2,70 h1.4 v7 h-1.4 Z" android:fillColor="#FFFFFF" />
+</vector>

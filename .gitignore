@@ -20,3 +20,11 @@ whatsapp/*.zip
 dist/
 dist-extension/
 .wrangler/
+
+# The Android app's build output, and any signing key: a key is never committed
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
