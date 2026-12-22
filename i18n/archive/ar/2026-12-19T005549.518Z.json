@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797641696289,
- "count": 3326,
+ "count": 3325,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2282,7 +2282,6 @@
   "{1}All Recipes": "{1}كل الوصفات",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}السماح بطلبات الربط عبر التطبيق؟{2}حظر طلبات الربط عبر التطبيق؟",
   "{1}Allow{2}Block": "{1}سماح{2}حظر",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}التغييرات التي لا يمكن التراجع عنها تتطلب من المالك تسجيل الدخول بجوجل مرة أخرى (ورمز تطبيق المصادقة، إذا كان مفعّلاً).",
   "{1}Copied, with differences{2}Copied and checked": "{1}نُسخ، مع اختلافات{2}نُسخ وفُحص",
   "{1}Edit Recipe{2}Add a Recipe": "{1}تعديل الوصفة{2}إضافة وصفة",
   "{1}Editing the shared translations needs full access.": "{1}تعديل الترجمات المشتركة يحتاج إلى صلاحية كاملة.",

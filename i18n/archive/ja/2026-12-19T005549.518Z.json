@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797641696289,
- "count": 3629,
+ "count": 3628,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2578,7 +2578,6 @@
   "{1}All Recipes": "{1}すべてのレシピ",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}アプリ経由の連携リクエストを許可しますか？{2}アプリ経由の連携リクエストをブロックしますか？",
   "{1}Allow{2}Block": "{1}許可{2}ブロック",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}取り消せない変更には、オーナーがもう一度Googleでサインインする必要があります（認証アプリが有効な場合はそのコードも）。",
   "{1}Copied, with differences{2}Copied and checked": "{1}コピー済み(差分あり){2}コピー済み・確認済み",
   "{1}Edit Recipe{2}Add a Recipe": "{1}レシピを編集{2}レシピを追加",
   "{1}Editing the shared translations needs full access.": "{1}共有の翻訳を編集するにはフルアクセスが必要です。",

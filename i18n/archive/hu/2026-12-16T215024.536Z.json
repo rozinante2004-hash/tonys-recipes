@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797457758420,
- "count": 3094,
+ "count": 3093,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2104,7 +2104,6 @@
   "{1}All Recipes": "{1}Összes recept",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}Engedélyezed a kapcsolódási kéréseket az appon keresztül?{2}Letiltod a kapcsolódási kéréseket az appon keresztül?",
   "{1}Allow{2}Block": "{1}Engedélyezés{2}Letiltás",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}A vissza nem vonható módosításokhoz a tulajdonosnak újra be kell jelentkeznie Google-fiókjával (és meg kell adnia a hitelesítő kódját, ha az már be van kapcsolva).",
   "{1}Copied, with differences{2}Copied and checked": "{1}Másolva, eltérésekkel{2}Másolva és ellenőrizve",
   "{1}Edit Recipe{2}Add a Recipe": "{1}Recept szerkesztése{2}Recept hozzáadása",
   "{1}Editing the shared translations needs full access.": "{1}A megosztott fordítások szerkesztéséhez teljes hozzáférés szükséges.",

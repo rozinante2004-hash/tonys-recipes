@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797641696289,
- "count": 3624,
+ "count": 3623,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2573,7 +2573,6 @@
   "{1}All Recipes": "{1}Все рецепты",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}Разрешить запросы на связь через приложение?{2}Блокировать запросы на связь через приложение?",
   "{1}Allow{2}Block": "{1}Разрешить{2}Заблокировать",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}Необратимые изменения требуют от владельца повторного входа через Google (и кода аутентификатора, если он включён).",
   "{1}Copied, with differences{2}Copied and checked": "{1}Скопировано, с отличиями{2}Скопировано и проверено",
   "{1}Edit Recipe{2}Add a Recipe": "{1}Редактировать рецепт{2}Добавить рецепт",
   "{1}Editing the shared translations needs full access.": "{1}Для редактирования общих переводов нужен полный доступ.",

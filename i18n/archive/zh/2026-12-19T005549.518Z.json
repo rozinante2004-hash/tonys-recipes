@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797641696289,
- "count": 3328,
+ "count": 3327,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2282,7 +2282,6 @@
   "{1}All Recipes": "{1}所有菜谱",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}允许通过应用发起连接请求？{2}屏蔽通过应用发起的连接请求？",
   "{1}Allow{2}Block": "{1}允许{2}屏蔽",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}无法撤销的更改需要所有者用 Google 账号重新登录（如果已启用验证码，还需输入验证码）。",
   "{1}Copied, with differences{2}Copied and checked": "{1}已复制，存在差异{2}已复制并检查",
   "{1}Edit Recipe{2}Add a Recipe": "{1}编辑菜谱{2}添加菜谱",
   "{1}Editing the shared translations needs full access.": "{1}编辑共享翻译需要完全访问权限。",
