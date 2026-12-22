@@ -9,7 +9,7 @@ name: Android app — build the trial
 on:
   push:
     branches: ["test"]
-    paths: ["android/**", "!android/check/**", "!android/**/*.md", ".github/workflows/android-build.yml"]
+    paths: ["android/**", "!android/check/**", "!android/store/**", "!android/**/*.md", ".github/workflows/android-build.yml"]
   workflow_dispatch:
 
 permissions:

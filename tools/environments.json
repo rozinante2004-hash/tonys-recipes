@@ -52,7 +52,8 @@
     "android": {
       "package": "community.mykitchennotes.test",
       "sha256": [
-        "8C:3B:AA:2C:07:11:0E:96:17:87:6E:D5:97:CB:94:97:50:97:51:13:B8:B5:3B:82:09:48:D4:F2:9D:19:8D:DB"
+        "8C:3B:AA:2C:07:11:0E:96:17:87:6E:D5:97:CB:94:97:50:97:51:13:B8:B5:3B:82:09:48:D4:F2:9D:19:8D:DB",
+        "BC:FA:1A:B7:20:DD:2C:6A:91:2C:A8:ED:E1:93:D1:7B:55:AE:EF:37:5B:72:C5:90:C9:5D:62:05:D6:F6:03:BE"
       ]
     },
     "_why_android": "22 Dec 2026 — the Android app (android/): its package name, and the fingerprints of the keys its builds are signed with. tools/build.js publishes them at /.well-known/assetlinks.json; only then does Chrome show the app without an address bar. A trial build's key is made by the build and thrown away, so each trial adds its fingerprint here; the older ones stay, for the phones that still have them.",
