@@ -3757,6 +3757,19 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   (`saveRecipe`, `applyParsedOntoRecipe`, `restoreVersion`, the collection edits, a kept conflict) calls `pushHistory`
   whatever the notes. A recipe imported and never changed has none. Self Test `view_versions_without_notes` edits one
   with notes and one without through the editor and looks.
+- **🎬 The clip library (v40.97).** Tony, 17 Nov 2026: "we would create a videos library with a TOC for all the clips"; 22
+  Dec: "please start on the clip library". ⚙️ → 💬 Help and feedback → 🎬 Clip library (`openClipLibrary(lang)`, everyone;
+  Help's place `clip-library`): one window (`#clipLibOverlay`, `.cl-card`, 20px padding — the pinned title row counts on
+  it) listing every `APP_CLIPS` clip once, in the parts of `CLIP_LIBRARY`: "Start here" (tour, addRecipe), "Add a recipe
+  in the app" (importFromUrl, recipeVideo, pasteText, scanPaper, screenshots, videoFile, fromFile, fillIn), "Save from
+  other apps" (shareIphone, shareAndroid, saveButton, verifyShortcuts). A line: the still (72px; `appClip().still` — the
+  poster, or the clip's own `still` base: addRecipe's `…-add-a-recipe-list-en|he.jpg`, 6 s in, its poster being the logo
+  alone), the clip's title (the app's own label), `CLIP_LIBRARY_ABOUT[id]`, and its length (`CLIP_SECONDS[id]` = [English,
+  Hebrew]). "Clips in" English / עברית (`_clipLibLang`; the app's language first) changes the list in place. A tap:
+  `openAppClip(id, lang)` in the player (z-index 900, over the library's 200): closing it comes back to the list. Under
+  the app's own clips the player shows 🎬 All the clips (`#playerLibRow`, `openPlayer({ library: true })`,
+  `playerToLibrary`), never under a recipe's video; the player's first focus stays on ✕, the library's is its title. The
+  words are registered for translation from the lists themselves (`i18nRegisterExtra`). Self Test `clip_library`.
 - **The Hebrew how-to clips in Help (v40.69).** Tony, 12 Dec 2026: "please add these clips to the relevant places in
   Help, replacing the English ones in Hebrew-based systems". `HOW_TO_HE` lists the ways whose Hebrew clip is made
   (`importFromUrl`, `recipeVideo`; v40.75, 15 Dec: `shareIphone`, `verifyShortcuts` — clips 3 and 12, "Clips 3 and 12 look good"; v40.77: `shareAndroid` — clip 4, "The clip is approved"; v40.78: `saveButton` — clip 5, "Approved" (16 Dec); v40.81: `pasteText` — clip 6, "Clip 6 is approved" (17 Dec); v40.83: `scanPaper` — clip 7, "Clip 7 is approved" (18 Dec); v40.85: `screenshots` — clip 8, "Clip 8 is approved" (18 Dec); v40.87: `videoFile` — clip 9, "Clip 9 is approved" (19 Dec); v40.92: `fromFile` — clip 10, "Clip 10 sounds good. Approved." (20 Dec); v40.96: `fillIn` — clip 11, "Clip 11 is approved" (22 Dec), the last: every way has its Hebrew clip (its title's בעל פה is line 2's recording, joined — the voice stresses על at a statement's end); `media/my-kitchen-notes-how-to-<slug>-he.mp4` and `.jpg`, the still at 2.0 s);

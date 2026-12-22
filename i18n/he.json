@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797755289768,
- "count": 3765,
+ "count": 3786,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3756,8 +3756,8 @@
   "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "כל מי שמבקש הזמנה מקבל אותה מיד, מעצמה — הפעלה או כיבוי (למנהל האפליקציה בלבד).",
   "Invite whoever asks, at once": "להזמין מיד את כל מי שמבקש",
   "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "פועל: כל מי שמבקש כאן הזמנה מקבל אותה מיד, מעצמה — בשפה שבה ביקש, בנוסח שלכם מ-✉️ הזמנת בודקים.",
-  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "כבוי: כל בקשה ממתינה לכם ב-📊 משקי בית → ✉️ Beta invitation requests.",
-  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "חשבון עזר שולח אותן, וכל מה שמותר לו הוא להוסיף הזמנה: הוא לא יכול לראות או לשנות אף מטבח. כל בקשה עדיין מופיעה ב-📊 משקי בית → ✉️ Beta invitation requests, וההתראה עדיין מגיעה.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "כבוי: כל בקשה ממתינה לכם ב-📊 משקי בית ← ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "חשבון עזר שולח אותן, וכל מה שמותר לו הוא להוסיף הזמנה: הוא לא יכול לראות או לשנות אף מטבח. כל בקשה עדיין מופיעה ב-📊 משקי בית ← ✉️ Beta invitation requests, וההתראה עדיין מגיעה.",
   "Sent by itself today: {1} of {2}.": "נשלחו מעצמן היום: {1} מתוך {2}.",
   "The last one did not go: {1}": "האחרונה לא נשלחה: {1}",
   "✅ Automatic invitations are on.": "✅ ההזמנות האוטומטיות פועלות.",
@@ -3767,6 +3767,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "תודה! ההזמנה שלכם בדרך אל {1} — בדקו בתיבת הדואר (גם בספאם).",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "תודה! ההזמנה שלכם בדרך אל {1} — בדקו בתיבת הדואר (גם בספאם). שמרו את הקישור הזה: ברגע שתצטרפו, הוא ישמור את המתכון במטבח החדש שלכם (עד {2}).",
   "Open it and follow its link to start your own kitchen.": "פתחו אותה ולחצו על הקישור שבה כדי לפתוח מטבח משלכם.",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 נשלח — {1} הוזמן/ה: ההזמנה בדרך לתיבת הדואר שלו/ה."
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 נשלח — {1} הוזמן/ה: ההזמנה בדרך לתיבת הדואר שלו/ה.",
+  "🎬 Clip library": "🎬 ספריית סרטונים",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "כל הסרטונים של האפליקציה ברשימה אחת — מה כל אחד מראה, וכמה זמן הוא נמשך.",
+  "Clips in": "שפת הסרטונים",
+  "Start here": "התחילו כאן",
+  "Add a recipe in the app": "הוספת מתכון באפליקציה",
+  "Save from other apps": "שמירה מאפליקציות אחרות",
+  "Every way to add a recipe, side by side.": "כל הדרכים להוסיף מתכון, זו לצד זו.",
+  "A recipe from a website.": "מתכון מאתר אינטרנט.",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "קישור לסרטון מתכון — YouTube, Instagram, Facebook, TikTok.",
+  "A recipe you have as text — from a message, a note or an e-mail.": "מתכון שיש לכם כטקסט — מהודעה, מפתק או מאימייל.",
+  "A recipe on paper — a book, a card, a handwritten page.": "מתכון על נייר — ספר, כרטיס, דף בכתב יד.",
+  "Screenshots, when the recipe’s text cannot be copied.": "צילומי מסך, כשאי אפשר להעתיק את הטקסט של המתכון.",
+  "A video, when the recipe is only said or shown.": "סרטון, כשהמתכון רק נאמר או מוצג.",
+  "A Word, PDF, Excel, web page or text file.": "קובץ Word, PDF, Excel, דף אינטרנט או טקסט.",
+  "A recipe you know by heart.": "מתכון שאתם מכירים בעל פה.",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "באייפון: שיתוף ← שמירה ב-My Kitchen Notes, מכל אפליקציה.",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "בטלפון אנדרואיד: שיתוף ← My Kitchen Notes, מכל אפליקציה.",
+  "On a computer: the Save recipe button on any recipe page.": "במחשב: כפתור שמירת המתכון בכל דף מתכון.",
+  "Check that a device can save from other apps — once on each device.": "בדקו שמכשיר יכול לשמור מאפליקציות אחרות — פעם אחת בכל מכשיר.",
+  "🎬 All the clips": "🎬 כל הסרטונים",
+  "What My Kitchen Notes can do for you.": "מה My Kitchen Notes יכולה לעשות בשבילכם."
  }
 }

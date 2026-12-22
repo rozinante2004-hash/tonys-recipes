@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797755289768,
- "count": 3638,
+ "count": 3659,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3640,6 +3640,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Спасибо! Ваше приглашение уже в пути на {1} — проверьте почту (и папку «Спам»).",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Спасибо! Ваше приглашение уже в пути на {1} — проверьте почту (и папку «Спам»). Сохраните эту ссылку: как только вы войдёте, рецепт сохранится в вашей новой кухне (до {2}).",
   "Open it and follow its link to start your own kitchen.": "Откройте его и перейдите по ссылке, чтобы создать свою кухню.",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Отправлено — {1} приглашён(а): приглашение уже идёт на почту."
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Отправлено — {1} приглашён(а): приглашение уже идёт на почту.",
+  "🎬 Clip library": "🎬 Видеотека",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "Все видео приложения в одном списке — что показывает каждое и сколько длится.",
+  "Clips in": "Язык видео",
+  "Start here": "Начните здесь",
+  "Add a recipe in the app": "Добавить рецепт в приложении",
+  "Save from other apps": "Сохранить из других приложений",
+  "Every way to add a recipe, side by side.": "Все способы добавить рецепт, рядом друг с другом.",
+  "A recipe from a website.": "Рецепт с сайта.",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "Ссылка на видео с рецептом — YouTube, Instagram, Facebook, TikTok.",
+  "A recipe you have as text — from a message, a note or an e-mail.": "Рецепт, который у вас есть текстом — из сообщения, заметки или письма.",
+  "A recipe on paper — a book, a card, a handwritten page.": "Рецепт на бумаге — книга, карточка, рукописная страница.",
+  "Screenshots, when the recipe’s text cannot be copied.": "Скриншоты, когда текст рецепта нельзя скопировать.",
+  "A video, when the recipe is only said or shown.": "Видео, когда рецепт только проговаривают или показывают.",
+  "A Word, PDF, Excel, web page or text file.": "Файл Word, PDF, Excel, веб-страница или текст.",
+  "A recipe you know by heart.": "Рецепт, который вы знаете наизусть.",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "На iPhone: Поделиться → Сохранить в My Kitchen Notes, из любого приложения.",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "На телефоне Android: Поделиться → My Kitchen Notes, из любого приложения.",
+  "On a computer: the Save recipe button on any recipe page.": "На компьютере: кнопка «Сохранить рецепт» на любой странице с рецептом.",
+  "Check that a device can save from other apps — once on each device.": "Проверьте, что устройство может сохранять из других приложений, — один раз на каждом устройстве.",
+  "🎬 All the clips": "🎬 Все видео",
+  "What My Kitchen Notes can do for you.": "Чем My Kitchen Notes может вам помочь."
  }
 }

@@ -25643,6 +25643,64 @@ window.SELF_TESTS = [
       }
     } },
 
+  // v40.97 — Tony, 17 Nov 2026: "Once we accumulate enough such manual clips, we would create a videos library with a TOC
+  // for all the clips"; 22 Dec: "please start on the clip library".
+  { id:'clip_library', group:'Features', name:'🎬 Clip library (⚙️ → 💬 Help and feedback): every clip of the app once, each with its picture, what it is for and its length; the app’s language first, English and Hebrew by a tap; a clip plays over the list and closing it comes back; 🎬 All the clips under the app’s own clips only; every line translated (v40.97)',
+    test: async()=>{
+      var real={ lang:_i18nLang, lib:_clipLibLang, ins:window.insightCount };
+      var ov=function(){ return document.getElementById('clipLibOverlay'); }, shown=function(){ return !!ov() && ov().classList.contains('open'); };
+      var pl=document.getElementById('playerOverlay'), v=document.getElementById('playerVideo'), row=document.getElementById('playerLibRow');
+      var items=function(){ return Array.prototype.slice.call(document.querySelectorAll('#clipLibOverlay .cl-item')); };
+      var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      try{
+        window.insightCount=function(){};
+        var menu=document.querySelector('.set-group[data-group="help"] [onclick*="openClipLibrary"]');
+        if(!menu || menu.hasAttribute('data-owner-only')) throw new Error('no 🎬 Clip library for everyone in ⚙️ → 💬 Help and feedback');
+        if(!helpPlace('clip-library')) throw new Error('Help cannot take a person there');
+        // the list is every clip the app has, once — a new clip must be put on it
+        var ids=[]; CLIP_LIBRARY.forEach(function(s){ ids=ids.concat(s.ids); });
+        var all=Object.keys(APP_CLIPS), miss=all.filter(function(k){ return ids.indexOf(k)<0; });
+        if(miss.length || ids.length!==all.length) throw new Error('not every clip of the app is in the library once: missing '+miss.join(',')+'; listed '+ids.length+' of '+all.length);
+        ids.forEach(function(k){ if(!CLIP_LIBRARY_ABOUT[k] || !CLIP_SECONDS[k] || !(CLIP_SECONDS[k][0]>10) || !(CLIP_SECONDS[k][1]>10)) throw new Error(k+' has no line or length'); });
+        i18nRegisterExtra();   // what the harvest for translation does first
+        var cat={}; i18nFullCatalogue().forEach(function(k){ cat[k]=1; });
+        var words=['Clips in'].concat(CLIP_LIBRARY.map(function(s){ return s.head; }), ids.map(function(k){ return CLIP_LIBRARY_ABOUT[k]; })).filter(function(k){ return !cat[k]; });
+        if(words.length) throw new Error('not listed for translation: '+words.join(' | '));
+        // a Hebrew app: the Hebrew clips
+        _clipLibLang=null; _i18nLang='he'; openClipLibrary(); await wait(120);
+        if(!shown() || items().length!==ids.length) throw new Error('the list: '+items().length);
+        if(items().some(function(b){ return !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error('a Hebrew app does not list the Hebrew clips');
+        var on=function(){ return Array.prototype.filter.call(ov().querySelectorAll('.cl-lang'), function(b){ return b.getAttribute('aria-pressed')==='true'; }).map(function(b){ return b.getAttribute('data-lang'); }).join(); };
+        if(on()!=='he') throw new Error('the language chosen: '+on());
+        if(document.activeElement && document.activeElement.classList.contains('cl-lang')) throw new Error('the focus lands on a language, as if it were chosen');
+        var card=ov().firstElementChild; if(card.scrollWidth>card.clientWidth+1) throw new Error('the list scrolls sideways: '+card.scrollWidth+' in '+card.clientWidth);
+        // English by a tap, in place
+        var node=ov(); ov().querySelector('.cl-lang[data-lang="en"]').click();
+        if(ov()!==node || on()!=='en' || items().some(function(b){ return !/-en\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error('English was not switched to in place');
+        var tour=items()[0]; if(tour.querySelector('.cl-time').textContent!==clipLibTime(CLIP_SECONDS.tour[0])) throw new Error('the length is not the English clip’s: '+tour.querySelector('.cl-time').textContent);
+        // a clip plays over the list, in the language chosen; closing it comes back to the list
+        ov().querySelector('.cl-item[data-clip="pasteText"]').click(); await wait(60);
+        if(!pl.classList.contains('open') || v.getAttribute('src')!=='media/my-kitchen-notes-how-to-paste-text-en.mp4') throw new Error('the clip did not play in the language chosen: '+v.getAttribute('src'));
+        if(!(+getComputedStyle(pl).zIndex > +getComputedStyle(ov()).zIndex) || !shown()) throw new Error('the clip is not over the list');
+        if(row.hidden) throw new Error('no 🎬 All the clips under the app’s own clip');
+        closeTopModal(); if(pl.classList.contains('open') || !shown()) throw new Error('closing the clip does not come back to the list');
+        closeTopModal(); if(shown()) throw new Error('the list does not close');
+        // from a clip opened elsewhere: 🎬 All the clips opens the list; never under a recipe's own video
+        openTourClip(); row.querySelector('button').click(); await wait(60);
+        if(pl.classList.contains('open') || !shown()) throw new Error('🎬 All the clips did not open the list');
+        ov().querySelector('#clX').click(); if(shown()) throw new Error('✕ does not close the list');
+        openPlayer({ title:'x', src:'media/my-kitchen-notes-clip-en.mp4', titleIsData:true }); if(!row.hidden) throw new Error('🎬 All the clips under a recipe’s own video');
+        closeM('playerOverlay');
+        // the pictures made for the list are there
+        for(var l of ['en','he']){ var r=await fetch(appClip('addRecipe', l).still, { method:'HEAD' }); if(!r.ok) throw new Error('no picture: '+appClip('addRecipe', l).still); }
+        return ids.length+' clips, each once, with its picture, line and length; Hebrew and English; plays over the list and comes back; every line listed for translation';
+      } finally {
+        _i18nLang=real.lang; _clipLibLang=real.lib; window.insightCount=real.ins;
+        if(pl.classList.contains('open')) closeM('playerOverlay');
+        if(ov()) ov().remove();
+      }
+    } },
+
   { id:'help_way_clips', group:'Features', name:'🎬 Show me how: each way in has its own clip under the Help answer about it, and 🎬 beside the 🔍 Details of a step that names it — English in every language until the Hebrew ones exist (v40.63, v40.64; a step worded the assistant’s own way, by its emoji, with 📍 Take me there too, v40.65; the end never repeats a step’s clip, v40.66)',
     // Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll have the
     // Hebrew clips ready, we'll replace them accordingly."

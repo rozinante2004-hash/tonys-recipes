@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1797755289768,
- "count": 3338,
+ "count": 3359,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3340,6 +3340,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "¡Gracias! Tu invitación está en camino a {1} — revisa tu correo (también el spam).",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "¡Gracias! Tu invitación está en camino a {1} — revisa tu correo (también el spam). Guarda este enlace: en cuanto entres, guardará la receta en tu nueva cocina (hasta el {2}).",
   "Open it and follow its link to start your own kitchen.": "Ábrela y sigue su enlace para empezar tu propia cocina.",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Enviada — {1} está invitado/a: la invitación va camino de su correo."
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Enviada — {1} está invitado/a: la invitación va camino de su correo.",
+  "🎬 Clip library": "🎬 Videoteca",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "Todos los vídeos de la app en una lista — qué muestra cada uno y cuánto dura.",
+  "Clips in": "Idioma de los vídeos",
+  "Start here": "Empieza aquí",
+  "Add a recipe in the app": "Añadir una receta en la app",
+  "Save from other apps": "Guardar desde otras apps",
+  "Every way to add a recipe, side by side.": "Todas las formas de añadir una receta, una al lado de otra.",
+  "A recipe from a website.": "Una receta de una web.",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "El enlace de un vídeo de receta — YouTube, Instagram, Facebook, TikTok.",
+  "A recipe you have as text — from a message, a note or an e-mail.": "Una receta que tienes como texto — de un mensaje, una nota o un correo.",
+  "A recipe on paper — a book, a card, a handwritten page.": "Una receta en papel — un libro, una ficha, una página escrita a mano.",
+  "Screenshots, when the recipe’s text cannot be copied.": "Capturas de pantalla, cuando no se puede copiar el texto de la receta.",
+  "A video, when the recipe is only said or shown.": "Un vídeo, cuando la receta solo se dice o se muestra.",
+  "A Word, PDF, Excel, web page or text file.": "Un archivo de Word, PDF, Excel, una página web o un texto.",
+  "A recipe you know by heart.": "Una receta que te sabes de memoria.",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "En un iPhone: Compartir → Guardar en My Kitchen Notes, desde cualquier app.",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "En un móvil Android: Compartir → My Kitchen Notes, desde cualquier app.",
+  "On a computer: the Save recipe button on any recipe page.": "En un ordenador: el botón Guardar receta en cualquier página de recetas.",
+  "Check that a device can save from other apps — once on each device.": "Comprueba que un dispositivo puede guardar desde otras apps — una vez en cada uno.",
+  "🎬 All the clips": "🎬 Todos los vídeos",
+  "What My Kitchen Notes can do for you.": "Lo que My Kitchen Notes puede hacer por ti."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797755289768,
- "count": 3341,
+ "count": 3362,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3343,6 +3343,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "شكرًا! دعوتك في الطريق إلى {1} — تفقّد بريدك الإلكتروني (والرسائل غير المرغوب فيها أيضًا).",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "شكرًا! دعوتك في الطريق إلى {1} — تفقّد بريدك الإلكتروني (والرسائل غير المرغوب فيها أيضًا). احتفظ بهذا الرابط: بعد انضمامك، سيحفظ الوصفة في مطبخك الجديد (حتى {2}).",
   "Open it and follow its link to start your own kitchen.": "افتحها واتبع رابطها لتبدأ مطبخك الخاص.",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 تم الإرسال — تمت دعوة {1}: الدعوة في الطريق إلى بريده الإلكتروني."
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 تم الإرسال — تمت دعوة {1}: الدعوة في الطريق إلى بريده الإلكتروني.",
+  "🎬 Clip library": "🎬 مكتبة المقاطع",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "كل مقاطع التطبيق في قائمة واحدة — ما يعرضه كل مقطع ومدته.",
+  "Clips in": "لغة المقاطع",
+  "Start here": "ابدأ من هنا",
+  "Add a recipe in the app": "إضافة وصفة في التطبيق",
+  "Save from other apps": "الحفظ من تطبيقات أخرى",
+  "Every way to add a recipe, side by side.": "كل طرق إضافة وصفة، جنبًا إلى جنب.",
+  "A recipe from a website.": "وصفة من موقع إلكتروني.",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "رابط فيديو وصفة — YouTube وInstagram وFacebook وTikTok.",
+  "A recipe you have as text — from a message, a note or an e-mail.": "وصفة لديك كنص — من رسالة أو ملاحظة أو بريد إلكتروني.",
+  "A recipe on paper — a book, a card, a handwritten page.": "وصفة على ورق — كتاب أو بطاقة أو صفحة مكتوبة بخط اليد.",
+  "Screenshots, when the recipe’s text cannot be copied.": "لقطات شاشة، عندما لا يمكن نسخ نص الوصفة.",
+  "A video, when the recipe is only said or shown.": "فيديو، عندما تُقال الوصفة أو تُعرض فقط.",
+  "A Word, PDF, Excel, web page or text file.": "ملف Word أو PDF أو Excel أو صفحة ويب أو ملف نصي.",
+  "A recipe you know by heart.": "وصفة تحفظها عن ظهر قلب.",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "على iPhone: مشاركة ← الحفظ في My Kitchen Notes، من أي تطبيق.",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "على هاتف Android: مشاركة ← My Kitchen Notes، من أي تطبيق.",
+  "On a computer: the Save recipe button on any recipe page.": "على الكمبيوتر: زر حفظ الوصفة في أي صفحة وصفة.",
+  "Check that a device can save from other apps — once on each device.": "تأكّد أن الجهاز يستطيع الحفظ من تطبيقات أخرى — مرة واحدة على كل جهاز.",
+  "🎬 All the clips": "🎬 كل المقاطع",
+  "What My Kitchen Notes can do for you.": "ما يمكن أن يقدمه لك My Kitchen Notes."
  }
 }

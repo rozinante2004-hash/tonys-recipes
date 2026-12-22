@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797755289768,
- "count": 3122,
+ "count": 3143,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3124,6 +3124,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Köszönjük! A meghívód úton van ide: {1} — nézd meg a postafiókodat (a spamet is).",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Köszönjük! A meghívód úton van ide: {1} — nézd meg a postafiókodat (a spamet is). Őrizd meg ezt a linket: ha beléptél, elmenti a receptet az új konyhádba (eddig: {2}).",
   "Open it and follow its link to start your own kitchen.": "Nyisd meg, és kövesd a benne lévő linket, hogy elindítsd a saját konyhádat.",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Elküldve — {1} meghívást kapott: a meghívó úton van az e-mail-címére."
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Elküldve — {1} meghívást kapott: a meghívó úton van az e-mail-címére.",
+  "🎬 Clip library": "🎬 Videótár",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "Az alkalmazás összes videója egy listában — mit mutat mindegyik, és milyen hosszú.",
+  "Clips in": "A videók nyelve",
+  "Start here": "Kezdd itt",
+  "Add a recipe in the app": "Recept hozzáadása az alkalmazásban",
+  "Save from other apps": "Mentés más alkalmazásokból",
+  "Every way to add a recipe, side by side.": "A recept hozzáadásának összes módja, egymás mellett.",
+  "A recipe from a website.": "Recept egy weboldalról.",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "Egy receptvideó linkje — YouTube, Instagram, Facebook, TikTok.",
+  "A recipe you have as text — from a message, a note or an e-mail.": "Szövegként meglévő recept — üzenetből, jegyzetből vagy e-mailből.",
+  "A recipe on paper — a book, a card, a handwritten page.": "Papíron lévő recept — könyv, kártya, kézzel írt lap.",
+  "Screenshots, when the recipe’s text cannot be copied.": "Képernyőképek, amikor a recept szövege nem másolható.",
+  "A video, when the recipe is only said or shown.": "Videó, amikor a receptet csak elmondják vagy megmutatják.",
+  "A Word, PDF, Excel, web page or text file.": "Word-, PDF-, Excel-, weboldal- vagy szövegfájl.",
+  "A recipe you know by heart.": "Recept, amit fejből tudsz.",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "iPhone-on: Megosztás → Mentés a My Kitchen Notesba, bármelyik alkalmazásból.",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "Androidos telefonon: Megosztás → My Kitchen Notes, bármelyik alkalmazásból.",
+  "On a computer: the Save recipe button on any recipe page.": "Számítógépen: a Recept mentése gomb bármelyik receptoldalon.",
+  "Check that a device can save from other apps — once on each device.": "Ellenőrizd, hogy egy eszköz tud-e menteni más alkalmazásokból — minden eszközön egyszer.",
+  "🎬 All the clips": "🎬 Az összes videó",
+  "What My Kitchen Notes can do for you.": "Mit tehet érted a My Kitchen Notes."
  }
 }

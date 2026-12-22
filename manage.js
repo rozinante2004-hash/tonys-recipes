@@ -582,6 +582,7 @@
     'photo-search': 'Searched for a photo', 'farm': 'Visits with a farm visitor tapped', 'farm-off': 'Turned the farm off', 'share-app': 'Shared the app',
     'cvd-on': 'Turned on the red–green colours', 'cvd-off': 'Turned off the red–green colours',   // v38.83
     'toast-go': 'Clicked a notice to go where it points',   // v38.86
+    'clip-library': 'Opened the clip library',   // v40.97
     'link-request': 'Asked to link with a household', 'recipe-sent': 'Sent a recipe to another kitchen',   // v39.10
     'recipe-mailed': 'E-mailed a recipe (sent by the server)',   // v39.15
     'added.typed': 'typed in', 'added.link': 'from a link', 'added.extension': 'from the browser extension', 'added.shared': 'shared to the app (phone)',

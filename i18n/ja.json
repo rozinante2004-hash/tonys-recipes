@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797755289768,
- "count": 3643,
+ "count": 3664,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3645,6 +3645,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "ありがとうございます！招待状を{1}にお送りしています — メール（迷惑メールフォルダも）をご確認ください。",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "ありがとうございます！招待状を{1}にお送りしています — メール（迷惑メールフォルダも）をご確認ください。このリンクは保存しておいてください。参加すると、レシピが新しいキッチンに保存されます（{2}まで有効）。",
   "Open it and follow its link to start your own kitchen.": "メールを開いてリンクをたどり、あなたのキッチンを始めましょう。",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 送信しました — {1}を招待しました：招待状がメールに届きます。"
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 送信しました — {1}を招待しました：招待状がメールに届きます。",
+  "🎬 Clip library": "🎬 動画ライブラリ",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "アプリのすべての動画を一覧で — それぞれの内容と長さ。",
+  "Clips in": "動画の言語",
+  "Start here": "まずはここから",
+  "Add a recipe in the app": "アプリでレシピを追加",
+  "Save from other apps": "ほかのアプリから保存",
+  "Every way to add a recipe, side by side.": "レシピを追加するすべての方法を並べて。",
+  "A recipe from a website.": "ウェブサイトのレシピ。",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "レシピ動画のリンク — YouTube、Instagram、Facebook、TikTok。",
+  "A recipe you have as text — from a message, a note or an e-mail.": "テキストで持っているレシピ — メッセージ、メモ、メールから。",
+  "A recipe on paper — a book, a card, a handwritten page.": "紙のレシピ — 本、カード、手書きのページ。",
+  "Screenshots, when the recipe’s text cannot be copied.": "レシピの文章をコピーできないときのスクリーンショット。",
+  "A video, when the recipe is only said or shown.": "レシピが話したり見せたりするだけの動画。",
+  "A Word, PDF, Excel, web page or text file.": "Word、PDF、Excel、ウェブページ、テキストのファイル。",
+  "A recipe you know by heart.": "そらで覚えているレシピ。",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "iPhoneで：共有 → My Kitchen Notes に保存、どのアプリからでも。",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "Androidスマホで：共有 → My Kitchen Notes、どのアプリからでも。",
+  "On a computer: the Save recipe button on any recipe page.": "パソコンで：どのレシピページでも「レシピを保存」ボタン。",
+  "Check that a device can save from other apps — once on each device.": "端末がほかのアプリから保存できるか確認 — 各端末で一度だけ。",
+  "🎬 All the clips": "🎬 すべての動画",
+  "What My Kitchen Notes can do for you.": "My Kitchen Notes でできること。"
  }
 }

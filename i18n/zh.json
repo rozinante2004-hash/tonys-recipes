@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797755289768,
- "count": 3343,
+ "count": 3364,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3345,6 +3345,27 @@
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "谢谢！你的邀请正在发往 {1} — 请查看你的邮箱（也看看垃圾邮件）。",
   "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "谢谢！你的邀请正在发往 {1} — 请查看你的邮箱（也看看垃圾邮件）。保留好这个链接：进入后，它会把菜谱保存到你的新厨房（有效期至 {2}）。",
   "Open it and follow its link to start your own kitchen.": "打开邮件，点击其中的链接，开始你自己的厨房。",
-  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 已发送 — {1} 已获邀请：邀请正在发往其邮箱。"
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 已发送 — {1} 已获邀请：邀请正在发往其邮箱。",
+  "🎬 Clip library": "🎬 视频库",
+  "Every clip of the app in one list — what each one shows, and how long it is.": "应用的所有视频都在一个列表里 — 每个视频讲什么、有多长。",
+  "Clips in": "视频语言",
+  "Start here": "从这里开始",
+  "Add a recipe in the app": "在应用里添加菜谱",
+  "Save from other apps": "从其他应用保存",
+  "Every way to add a recipe, side by side.": "添加菜谱的所有方式，一一并列。",
+  "A recipe from a website.": "来自网站的菜谱。",
+  "A recipe video’s link — YouTube, Instagram, Facebook, TikTok.": "菜谱视频的链接 — YouTube、Instagram、Facebook、TikTok。",
+  "A recipe you have as text — from a message, a note or an e-mail.": "你手上是文字的菜谱 — 来自消息、便签或电子邮件。",
+  "A recipe on paper — a book, a card, a handwritten page.": "纸上的菜谱 — 书、卡片、手写的一页。",
+  "Screenshots, when the recipe’s text cannot be copied.": "截图，当菜谱的文字无法复制时。",
+  "A video, when the recipe is only said or shown.": "视频，当菜谱只是说出来或展示出来时。",
+  "A Word, PDF, Excel, web page or text file.": "Word、PDF、Excel、网页或文本文件。",
+  "A recipe you know by heart.": "你烂熟于心的菜谱。",
+  "On an iPhone: Share → Save to My Kitchen Notes, from any app.": "在 iPhone 上：分享 → 保存到 My Kitchen Notes，任何应用都可以。",
+  "On an Android phone: Share → My Kitchen Notes, from any app.": "在 Android 手机上：分享 → My Kitchen Notes，任何应用都可以。",
+  "On a computer: the Save recipe button on any recipe page.": "在电脑上：任何菜谱页面上的“保存菜谱”按钮。",
+  "Check that a device can save from other apps — once on each device.": "检查设备能否从其他应用保存 — 每台设备一次。",
+  "🎬 All the clips": "🎬 所有视频",
+  "What My Kitchen Notes can do for you.": "My Kitchen Notes 能为你做什么。"
  }
 }

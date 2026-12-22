@@ -1,5 +1,9 @@
 # The how-to clips — one short clip for each way to add a recipe (started 9 Dec 2026)
 
+**A new clip also goes in the clip library (v40.97):** its id in `CLIP_LIBRARY` (which part), its line in
+`CLIP_LIBRARY_ABOUT` (translated into the 11 languages) and its two lengths in `CLIP_SECONDS` (`ffprobe -show_entries
+format=duration`; again when a clip is rendered anew). Self Test `clip_library` fails while a clip is missing there.
+
 Tony, 9 Dec 2026: "I would like to create a series of short clips, each explaining each of the ways to add a recipe.
 These clips will be integrated in the Help, according to each method. The clips should be composed of screenshots,
 clicks, and, if necessary, narration. Same voice selection as in the 1st clip we've created. Please propose the list of
