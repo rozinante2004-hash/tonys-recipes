@@ -3291,6 +3291,19 @@ console.log('\nChat notifications when the app is closed (v108): devices kept pe
     r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm2' });
     expect('v108: a message to one person reaches only their devices', r.d && r.d.sent === 1 && pushed.length === 1 && pushed[0].url === devB.sub.endpoint
       && decrypt(pushed[0].body, devB).chat === 'f:uA' && decrypt(pushed[0].body, devB).title === '\u{1F46A} Dana', JSON.stringify([r, pushed.map(p => p.url)]));
+    // v119 — B blocked A in the 1-to-1 chat: their device sent whom it does not want to hear alone; what is to everyone still comes
+    pushed = [];
+    await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: devB.sub, lang: 'he', words: { all: '(לכולם)', mute: ['uA', 'bad id!', { x: 1 }] } });
+    talk.m6 = { by: 'uA', name: 'Dana', to: 'uB', text: 'Only for you', at: Date.now() }; talk.m7 = { by: 'uA', name: 'Dana', to: 'all', text: 'For everyone', at: Date.now() };
+    r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm6' });
+    expect('v119: a message to one person who blocked its writer is not announced to them, and the writer is told nothing of it', r.status === 200 && r.d.ok === true && !r.d.sent && !pushed.length && !/block|mute/i.test(JSON.stringify(r.d)), JSON.stringify([r, pushed.map(p => p.url)]));
+    r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm7' });
+    expect('v119: …what the same person writes to everyone still is', r.status === 200 && pushed.some(p => p.url === devB.sub.endpoint), JSON.stringify([r, pushed.map(p => p.url)]));
+    await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: devB.sub, lang: 'he', words: { all: '(לכולם)', mute: [] } });
+    pushed = [];
+    talk.m8 = { by: 'uA', name: 'Dana', to: 'uB', text: 'Friends again', at: Date.now() };
+    r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm8' });
+    expect('v119: …and once unblocked they hear them again', r.d && r.d.sent === 1 && pushed.length === 1 && pushed[0].url === devB.sub.endpoint, JSON.stringify([r, pushed.map(p => p.url)]));
     pushed = [];
     r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm3' });
     expect('v108: nobody can announce someone else\'s message', r.status === 403 && !pushed.length, JSON.stringify(r));

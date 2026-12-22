@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1797979749847,
- "count": 3380,
+ "count": 3387,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3382,6 +3382,13 @@
   "No, only report": "Non, seulement signaler",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Voulez-vous aussi bloquer cette cuisine ? Plus rien de leur part ne vous parviendra. Ils ne sont pas prévenus.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Voulez-vous aussi bloquer cette cuisine ? Le lien prend fin : aucun de vous ne verra plus les recettes de l’autre, et plus rien de leur part ne vous parviendra.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 Signalement envoyé — merci. Nous allons regarder."
+  "🚩 Reported — thank you. We will look at it.": "🚩 Signalement envoyé — merci. Nous allons regarder.",
+  "Block this person?": "Bloquer cette personne ?",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "Vous ne verrez ni n’entendrez plus ce qu’elle écrit à vous seul. Elle n’est pas prévenue, et ce qu’elle écrit à tout le monde reste visible. Vous pouvez la débloquer ici à tout moment.",
+  "🚫 Blocked. They are not told.": "🚫 Personne bloquée. Elle n’est pas prévenue.",
+  "Unblocked. You see what they write to you again.": "Personne débloquée. Vous voyez de nouveau ce qu’elle vous écrit.",
+  "🚫 Blocked": "🚫 Bloquée",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Vous avez bloqué cette personne : ce qu’elle écrit à vous seul est masqué. Elle n’est pas prévenue.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Voulez-vous aussi bloquer cette personne ? Vous ne verrez ni n’entendrez plus ce qu’elle écrit à vous seul. Elle n’est pas prévenue."
  }
 }

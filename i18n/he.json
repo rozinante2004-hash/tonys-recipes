@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797979749847,
- "count": 3806,
+ "count": 3813,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3808,6 +3808,13 @@
   "No, only report": "לא, רק לדווח",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "לחסום גם את המטבח הזה? שום דבר נוסף מהם לא יגיע אליכם. הם לא יקבלו הודעה על כך.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "לחסום גם את המטבח הזה? הקישור ביניכם יסתיים: אף אחד מכם לא יראה את המתכונים של האחר, ושום דבר נוסף מהם לא יגיע אליכם.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 הדיווח נשלח — תודה. נבדוק את זה."
+  "🚩 Reported — thank you. We will look at it.": "🚩 הדיווח נשלח — תודה. נבדוק את זה.",
+  "Block this person?": "לחסום את האדם הזה?",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "לא תראו ולא תשמעו יותר את מה שהוא כותב לכם בפרטי. הוא לא יקבל הודעה על כך, ומה שהוא כותב לכולם ימשיך להופיע. אפשר לבטל את החסימה כאן בכל עת.",
+  "🚫 Blocked. They are not told.": "🚫 נחסם. לא תישלח על כך הודעה.",
+  "Unblocked. You see what they write to you again.": "החסימה בוטלה. שוב תראו את מה שנכתב לכם.",
+  "🚫 Blocked": "🚫 חסום",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 חסמתם את האדם הזה: מה שהוא כותב לכם בפרטי מוסתר. הוא לא יקבל הודעה על כך.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "לחסום גם את האדם הזה? לא תראו ולא תשמעו יותר את מה שהוא כותב לכם בפרטי. הוא לא יקבל הודעה על כך."
  }
 }

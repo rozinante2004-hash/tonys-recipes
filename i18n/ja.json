@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797979749847,
- "count": 3684,
+ "count": 3691,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3686,6 +3686,13 @@
   "No, only report": "いいえ、報告だけにする",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "このキッチンもブロックしますか？相手からは何も届かなくなります。相手には通知されません。",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "このキッチンもブロックしますか？つながりが終わり、お互いのレシピは見えなくなり、相手からは何も届かなくなります。",
-  "🚩 Reported — thank you. We will look at it.": "🚩 報告しました — ありがとうございます。確認します。"
+  "🚩 Reported — thank you. We will look at it.": "🚩 報告しました — ありがとうございます。確認します。",
+  "Block this person?": "この人をブロックしますか？",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "この人があなただけに書いたメッセージは表示も通知もされなくなります。相手には通知されません。全員あてのメッセージは引き続き表示されます。ブロックはここでいつでも解除できます。",
+  "🚫 Blocked. They are not told.": "🚫 ブロックしました。相手には通知されません。",
+  "Unblocked. You see what they write to you again.": "ブロックを解除しました。あなたあてのメッセージが再び表示されます。",
+  "🚫 Blocked": "🚫 ブロック中",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 この人をブロックしています。あなただけに書かれたメッセージは非表示です。相手には通知されません。",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "この人もブロックしますか？この人があなただけに書いたメッセージは表示も通知もされなくなります。相手には通知されません。"
  }
 }

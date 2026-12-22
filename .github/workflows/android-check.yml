@@ -23,7 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ["36", "33"]     # the newest Android the app is made for, and one of 2022
+        include:     # the newest Android the app is made for, and one of 2022 — and how the emulator draws
+          - { api: "36", gpu: swiftshader_indirect }
+          - { api: "36", gpu: lavapipe }
+          - { api: "36", gpu: swangle_indirect }
+          - { api: "33", gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -53,9 +57,8 @@ jobs:
           (yes || true) 2>/dev/null | "$tools/sdkmanager" --install "emulator" "platform-tools" "$image" >/dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force >/dev/null
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          # without Vulkan: the emulator's own took the whole phone down under Chrome on Android 16 (22 Dec 2026, twice)
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -cores 3 \
-            -gpu swiftshader_indirect -feature -Vulkan > emulator.log 2>&1 &
+            -gpu ${{ matrix.gpu }} > emulator.log 2>&1 &
           sleep 8; kill -0 $! || { cat emulator.log; exit 1; }
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
@@ -77,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -d out ] && zip -qr "check-android-${{ matrix.api }}.zip" out && gh release upload android-trial "check-android-${{ matrix.api }}.zip" --clobber || echo "no pictures"
+          [ -d out ] && zip -qr "check-android-${{ matrix.api }}-${{ matrix.gpu }}.zip" out && gh release upload android-trial "check-android-${{ matrix.api }}-${{ matrix.gpu }}.zip" --clobber || echo "no pictures"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

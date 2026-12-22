@@ -1771,7 +1771,12 @@ will see, "They are not told." and "What is wrong with it?" (Insulting or threat
 · Something else); the answer sends a note through `noteToInbox` (Worker `feedback-send`, as 💬 A note about the app)
 whose English text begins "🚩 REPORTED: …" with who wrote it, when, and the words; a failure is said and nothing is lost.
 For a kitchen, when the person may manage (owner, admin): "Would you like to block this kitchen too?" — a linked one loses
-its link first — else a thank-you toast. **`delete-account.html`** (v41.00): the public page about deleting an account, for
+its link first — else a thank-you toast. After reporting a private family message: "Would you like to block this person too?"
+**🚫 Block one person (v41.01):** in a 1-to-1 family chat, a quiet "🚫 Block" beside "Only the two of you read this."
+(`famBlock(uid, on)`, "Block this person?"): their messages to me alone are hidden, uncounted and unannounced; the room
+says "🚫 You blocked this person…" with Unblock and no box; the list says "🚫 Blocked"; messages to everyone are untouched.
+`mkn_fam_block_<me>` = { uid: ±time }, merged with `users/<me>/prefs/ui.famBlock` at sign-in (`famBlocksTake`); the list of
+blocked ids goes with the device's notification sign-up (`words.mute`). **`delete-account.html`** (v41.00): the public page about deleting an account, for
 Google Play's Data deletion question; twelve languages in one page (`?lang=`, else the browser's), English without a
 script. **The Android app** (`android/`): `androidApp()` — the referrer `android-app://community.mykitchennotes.*`, kept in
 sessionStorage — names it in the log, the report and `first.android-app`.

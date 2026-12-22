@@ -24,7 +24,7 @@ Google requires before the app may ever be public (12 people, 14 days in a row, 
 | Google asks for | Where it is |
 |---|---|
 | An app for Android 16 (required since 31 Aug 2026), as a bundle | `android/`, the `community` build |
-| A way to report messages and what people send, inside the app; blocking | 🚩 Report (v41.00); 🚫 Block for kitchens. **Missing: blocking one person inside a household** (see below) |
+| A way to report messages and what people send, inside the app; blocking | 🚩 Report (v41.00); 🚫 Block a kitchen, or one person in a private family chat (v41.01) |
 | A web page where an account's deletion can be asked for, without the app | `https://mykitchennotes.community/delete-account.html` (v41.00 — after the next release) |
 | Deletion inside the app | ⚙️ → 🗑 Delete my account… |
 | Privacy policy | `https://mykitchennotes.community/privacy.html` — its first line should name the Android app when it goes out |
@@ -140,9 +140,6 @@ because the person asked for it.
 
 ## Still to settle
 
-- **Blocking one person inside a household.** Google: where one person can write to another, the app must let them block
-  that person. Kitchens can be blocked; in a 1-to-1 family chat only the owner or an admin can remove a member. Small to
-  build (their private messages hidden and silent, on all of one's devices), and worth doing before the first review.
 - **The upload key.** This session may not write GitHub's secrets, so Tony adds two (Settings → Secrets and variables →
   Actions), with help, on the day. Google keeps the real signing key; a lost upload key can be replaced.
 - **The word "beta"** may stay in a closed test. It goes before a public release.

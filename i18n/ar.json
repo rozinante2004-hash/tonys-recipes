@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797979749847,
- "count": 3382,
+ "count": 3389,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3384,6 +3384,13 @@
   "No, only report": "لا، الإبلاغ فقط",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "هل تريد حظر هذا المطبخ أيضًا؟ لن يصلك منهم أي شيء بعد الآن. لن يُخبَروا بذلك.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "هل تريد حظر هذا المطبخ أيضًا؟ سينتهي الربط بينكما، فلن يرى أي منكما وصفات الآخر، ولن يصلك منهم أي شيء بعد الآن.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 تم الإبلاغ — شكرًا. سننظر في الأمر."
+  "🚩 Reported — thank you. We will look at it.": "🚩 تم الإبلاغ — شكرًا. سننظر في الأمر.",
+  "Block this person?": "حظر هذا الشخص؟",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "لن ترى أو تسمع ما يكتبه لك وحدك بعد الآن. لن يُخبَر بذلك، وما يكتبه للجميع يبقى ظاهرًا. يمكنك إلغاء الحظر هنا في أي وقت.",
+  "🚫 Blocked. They are not told.": "🚫 تم الحظر. لن يُخبَر بذلك.",
+  "Unblocked. You see what they write to you again.": "أُلغي الحظر. سترى ما يكتبه لك من جديد.",
+  "🚫 Blocked": "🚫 محظور",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 لقد حظرت هذا الشخص: ما يكتبه لك وحدك مخفي. لن يُخبَر بذلك.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "هل تريد حظر هذا الشخص أيضًا؟ لن ترى أو تسمع ما يكتبه لك وحدك بعد الآن. لن يُخبَر بذلك."
  }
 }

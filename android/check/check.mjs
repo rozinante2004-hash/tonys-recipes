@@ -19,7 +19,18 @@ fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
 const sh = cmd => { try { return adb('shell', cmd); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
-const shot = name => fs.writeFileSync(path.join(out, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+// A picture, taken by the emulator from outside: the phone's own `screencap` brought the whole emulator down, more than
+// once, on Android 16 and 13. A real phone (no emulator console) uses screencap. A picture that fails fails no step.
+const emulated = /^emulator-/m.test(execFileSync('adb', ['devices'], { encoding: 'utf8' }));
+const shot = name => {
+  const to = path.resolve(out, name + '.png');
+  try {
+    if (!emulated) return fs.writeFileSync(to, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+    const dir = fs.mkdtempSync('/tmp/shot-'); execFileSync('adb', ['emu', 'screenrecord', 'screenshot', dir], { timeout: 20000 });
+    for (let i = 0; i < 20 && !fs.readdirSync(dir).length; i++) execFileSync('sleep', ['0.3']);
+    const f = fs.readdirSync(dir)[0]; if (f) fs.copyFileSync(path.join(dir, f), to); else console.log('note no picture for ' + name);
+  } catch (e) { console.log('note no picture for ' + name + ': ' + String(e.message).slice(0, 100)); }
+};
 const until = async (what, fn, ms = 45000) => {
   const end = Date.now() + ms; let last;
   while (Date.now() < end) { try { last = await fn(); if (last) return last; } catch (e) { last = e; } await sleep(700); }
@@ -71,7 +82,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 
 console.log('Android ' + sh('getprop ro.build.version.release').trim() + ', Chrome ' + (/versionName=(\S+)/.exec(sh('dumpsys package ' + CHROME)) || [])[1]);
 // a Chrome never opened before asks its own first questions; here it is one that was
-fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run --disable-features=Vulkan');
+fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run');
 adb('push', '/tmp/chrome-command-line', '/data/local/tmp/chrome-command-line');
 sh('am set-debug-app --persistent ' + CHROME);
 try { adb('uninstall', pkg); } catch (e) {}

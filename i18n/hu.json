@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797979749847,
- "count": 3163,
+ "count": 3170,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3165,6 +3165,13 @@
   "No, only report": "Nem, csak bejelentem",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Letiltod ezt a konyhát is? Többé semmi nem érkezik tőlük. Nem értesítjük őket.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Letiltod ezt a konyhát is? Az összekapcsolás megszűnik: egyikőtök sem látja többé a másik receptjeit, és semmi nem érkezik tőlük.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 Bejelentve — köszönjük. Megnézzük."
+  "🚩 Reported — thank you. We will look at it.": "🚩 Bejelentve — köszönjük. Megnézzük.",
+  "Block this person?": "Letiltod ezt a személyt?",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "Többé nem látod és nem hallod, amit csak neked ír. Nem értesítjük róla, és amit mindenkinek ír, továbbra is megjelenik. Itt bármikor feloldhatod a letiltást.",
+  "🚫 Blocked. They are not told.": "🚫 Letiltva. Nem értesítjük róla.",
+  "Unblocked. You see what they write to you again.": "Letiltás feloldva. Újra látod, amit neked ír.",
+  "🚫 Blocked": "🚫 Letiltva",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Letiltottad ezt a személyt: amit csak neked ír, rejtve van. Nem értesítjük róla.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Letiltod ezt a személyt is? Többé nem látod és nem hallod, amit csak neked ír. Nem értesítjük róla."
  }
 }

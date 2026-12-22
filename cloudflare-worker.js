@@ -1,4 +1,8 @@
-// Tony's Recipes — Cloudflare Worker v118
+// Tony's Recipes — Cloudflare Worker v119
+// v119: ONE PERSON BLOCKED, IN A 1-TO-1 FAMILY CHAT (23 Dec 2026; app v41.01 — Google Play asks for it wherever one person
+//   can write to another). Blocking is the reader's own: their devices send, with push-subscribe, whom they do not want to
+//   hear alone (`words.mute`, at most 50 account ids, kept beside the device's words); push-notify leaves those devices out
+//   of a message written to that one person. What is written to everyone is announced as before; the writer is told nothing.
 // v118: THE INVITATION SENT BY ITSELF AS A REQUEST LANDS (Tony, 22 Dec 2026: "An automated way to immediately send an
 //   invitation to someone who requested it, once it lands in the Beta invitation requests page. It should have an on/off
 //   switch in settings. Admin only, of course."). What lets an invited address start a kitchen is Firestore
@@ -598,7 +602,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v118';
+const WORKER_VERSION = 'v119';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -2749,8 +2753,10 @@ function fsDocUrl(env, project, path) {
 function pushWords(w) {
   const out = {};
   if (w && typeof w === 'object') ['all'].forEach(k => { if (typeof w[k] === 'string') out[k] = w[k].replace(/[\u0000-\u001f]/g, '').slice(0, 40); });
+  if (w && Array.isArray(w.mute)) { const m = w.mute.filter(x => /^[A-Za-z0-9_-]{1,128}$/.test(String(x))).slice(0, 50); if (m.length) out.mute = m; }   // v119
   return JSON.stringify(out);
 }
+function pushMutes(row, by) { try { const m = (JSON.parse(row.words || '{}') || {}).mute; return Array.isArray(m) && m.indexOf(by) !== -1; } catch (e) { return false; } }
 async function pushAction(request, env, body, ctx) {
   const a = body.action;
   const v = await vapidKey(env);
@@ -2829,7 +2835,7 @@ async function pushAction(request, env, body, ctx) {
       const by = fsValue(msg.f.by), to = String(fsValue(msg.f.to) || ''), at = Number(fsValue(msg.f.at)) || 0;
       if (by !== me) return jsonResp({ error: 'PUSH: only the one who wrote a message announces it.' }, 403);
       if (Math.abs(Date.now() - at) > PUSH_RECENT_MS) return jsonResp({ ok: true, sent: 0, old: true });
-      if (to !== 'all') rows = rows.filter(r => r.uid === to);
+      if (to !== 'all') rows = rows.filter(r => r.uid === to && !pushMutes(r, me));   // v119 — blocked by them: not heard
       // Still in the household — asked of the database now, with the sender's sign-in (the members are theirs to read).
       const lr = await fsFetch(fsDocUrl(env, project, 'households/' + hid + '/members') + '?pageSize=300&mask.fieldPaths=uid', h);
       if (!lr.ok) return jsonResp({ error: 'PUSH: the household could not be checked (' + lr.status + ').' }, 502);
@@ -5334,4 +5340,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v118 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v119 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

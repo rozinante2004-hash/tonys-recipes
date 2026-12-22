@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797979749847,
- "count": 3379,
+ "count": 3386,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3381,6 +3381,13 @@
   "No, only report": "Nein, nur melden",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Möchtest du diese Küche auch blockieren? Nichts mehr von ihnen erreicht dich. Sie werden nicht benachrichtigt.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Möchtest du diese Küche auch blockieren? Die Verknüpfung endet: Keiner von euch sieht mehr die Rezepte des anderen, und nichts mehr von ihnen erreicht dich.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 Gemeldet — danke. Wir sehen es uns an."
+  "🚩 Reported — thank you. We will look at it.": "🚩 Gemeldet — danke. Wir sehen es uns an.",
+  "Block this person?": "Diese Person blockieren?",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "Du siehst und hörst nicht mehr, was sie dir allein schreibt. Sie wird nicht benachrichtigt, und was sie an alle schreibt, erscheint weiterhin. Du kannst die Blockierung hier jederzeit aufheben.",
+  "🚫 Blocked. They are not told.": "🚫 Blockiert. Die Person wird nicht benachrichtigt.",
+  "Unblocked. You see what they write to you again.": "Blockierung aufgehoben. Du siehst wieder, was sie dir schreibt.",
+  "🚫 Blocked": "🚫 Blockiert",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Du hast diese Person blockiert: Was sie dir allein schreibt, ist ausgeblendet. Sie wird nicht benachrichtigt.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Möchtest du diese Person auch blockieren? Du siehst und hörst nicht mehr, was sie dir allein schreibt. Sie wird nicht benachrichtigt."
  }
 }

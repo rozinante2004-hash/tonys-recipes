@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797979749847,
- "count": 3384,
+ "count": 3391,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3386,6 +3386,13 @@
   "No, only report": "不，只举报",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "也要屏蔽这个厨房吗？你将不再收到对方的任何内容。对方不会收到通知。",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "也要屏蔽这个厨房吗？关联将结束：你们都看不到彼此的菜谱，你也不再收到对方的任何内容。",
-  "🚩 Reported — thank you. We will look at it.": "🚩 已举报——谢谢。我们会查看。"
+  "🚩 Reported — thank you. We will look at it.": "🚩 已举报——谢谢。我们会查看。",
+  "Block this person?": "屏蔽这个人？",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "你将不再看到或听到对方单独写给你的消息。对方不会收到通知，写给所有人的消息仍会显示。你可以随时在这里取消屏蔽。",
+  "🚫 Blocked. They are not told.": "🚫 已屏蔽。对方不会收到通知。",
+  "Unblocked. You see what they write to you again.": "已取消屏蔽。你又能看到对方写给你的消息了。",
+  "🚫 Blocked": "🚫 已屏蔽",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 你已屏蔽这个人：对方单独写给你的消息已隐藏。对方不会收到通知。",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "也要屏蔽这个人吗？你将不再看到或听到对方单独写给你的消息。对方不会收到通知。"
  }
 }

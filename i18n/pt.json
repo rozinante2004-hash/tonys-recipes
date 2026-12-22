@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797979749847,
- "count": 3150,
+ "count": 3157,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3152,6 +3152,13 @@
   "No, only report": "Não, só denunciar",
   "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Quer bloquear também esta cozinha? Não lhe chega mais nada deles. Eles não são avisados.",
   "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Quer bloquear também esta cozinha? A ligação termina: nenhum de vocês vê as receitas do outro, e não lhe chega mais nada deles.",
-  "🚩 Reported — thank you. We will look at it.": "🚩 Denúncia enviada — obrigado. Vamos verificar."
+  "🚩 Reported — thank you. We will look at it.": "🚩 Denúncia enviada — obrigado. Vamos verificar.",
+  "Block this person?": "Bloquear esta pessoa?",
+  "You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.": "Deixa de ver e de ouvir o que ela lhe escreve só a si. Ela não é avisada, e o que escreve a todos continua a aparecer. Pode desbloqueá-la aqui quando quiser.",
+  "🚫 Blocked. They are not told.": "🚫 Bloqueada. Ela não é avisada.",
+  "Unblocked. You see what they write to you again.": "Desbloqueada. Volta a ver o que ela lhe escreve.",
+  "🚫 Blocked": "🚫 Bloqueada",
+  "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Bloqueou esta pessoa: o que ela lhe escreve só a si está oculto. Ela não é avisada.",
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Quer bloquear também esta pessoa? Deixa de ver e de ouvir o que ela lhe escreve só a si. Ela não é avisada."
  }
 }

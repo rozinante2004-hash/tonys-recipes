@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.00 -->
+<!-- Tony's Recipes Collection v41.01 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6934,6 +6934,7 @@ function famIn(room) {
 }
 function famSeenMap() { try { return JSON.parse(localStorage.getItem(FAM_SEEN_KEY + (_household && _household.hid)) || '{}') || {}; } catch(e) { return {}; } }
 function famNewIn(room) {
+  if (room !== 'all' && famBlocked(room)) return 0;   // v41.01
   var me = window._fbUser && _fbUser.uid, seen = famSeenMap()[room] || 0;
   return famIn(room).filter(function(m){ return m.by !== me && (m.at || 0) > seen; }).length;
 }
@@ -6946,6 +6947,42 @@ function famMarkSeen(room) {
   try { localStorage.setItem(FAM_SEEN_KEY + _household.hid, JSON.stringify(map)); } catch(e) {}
   famDotRefresh();
 }
+// v41.01 — BLOCK ONE PERSON, in a 1-to-1 family chat (Google Play: where one person can write to another, the app lets them
+// block that person). Personal and silent: what they write to me alone is hidden, not counted and not announced, on all my
+// devices; they are not told; what they write to everyone still shows — the household's owner and admins decide who is in
+// it. { <uid>: when } — above 0 blocked, below 0 unblocked again; kept on the account (users/<me>/prefs/ui `famBlock`), the
+// newer word winning. The server is told with this device's notifications (words.mute, Worker v119).
+var FAM_BLOCK_KEY = 'mkn_fam_block_';
+var FAM_BLOCK_TELLS = 'You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.';
+function famBlocks() { try { return JSON.parse(localStorage.getItem(FAM_BLOCK_KEY + (window._fbUser && _fbUser.uid)) || '{}') || {}; } catch(e) { return {}; } }
+function famBlocked(uid) { return (+famBlocks()[uid] || 0) > 0; }
+function famBlockedList() { var b = famBlocks(); return Object.keys(b).filter(function(k){ return +b[k] > 0; }).slice(0, 50); }
+function famBlocksTake(cloud) {      // what the account says, read at sign-in with the language (uiLangSync)
+  if (!cloud || typeof cloud !== 'object' || !window._fbUser) return false;
+  var mine = famBlocks(), was = famBlockedList().sort().join();
+  Object.keys(cloud).forEach(function(k){ if (Math.abs(+cloud[k] || 0) > Math.abs(+mine[k] || 0)) mine[k] = +cloud[k]; });
+  try { localStorage.setItem(FAM_BLOCK_KEY + _fbUser.uid, JSON.stringify(mine)); } catch(e) {}
+  if (famBlockedList().sort().join() === was) return false;
+  famDotRefresh(); if (document.getElementById('famBody')) renderFamilyChat();
+  return true;
+}
+async function famBlock(uid, on, asked) {
+  if (!uid || uid === 'all' || !window._fbUser) return false;
+  if (on && asked !== true && await askConfirm({ icon: '\u{1F6AB}', title: 'Block this person?',
+      message: [famPersonName(uid), FAM_BLOCK_TELLS].join('\n\n'),
+      okLabel: '\u{1F6AB} Block', danger: true }) !== true) return false;
+  var map = famBlocks(), at = on ? Date.now() : -Date.now(); map[uid] = at;
+  try { localStorage.setItem(FAM_BLOCK_KEY + _fbUser.uid, JSON.stringify(map)); } catch(e) {}
+  var d = uiPrefsDoc(), f = { famBlock: {} }; f.famBlock[uid] = at;
+  if (d) d.set(f, { merge: true }).catch(function(e){ syncLog('error', 'Who is blocked in the family chat could not be kept on the account', String((e && (e.code || e.message)) || e).slice(0, 120)); });
+  if (pushServerOn() && pushState() === 'on') pushSignUp().catch(function(e){ syncLog('error', 'Notifications: the server was not told who is blocked', String((e && e.message) || e).slice(0, 120)); });
+  syncLog('save', on ? 'Blocked a person in the family chat' : 'Unblocked a person in the family chat');
+  if (on) toast('\u{1F6AB} Blocked. They are not told.', 5000);
+  else toast('Unblocked. You see what they write to you again.', 5000);
+  famDotRefresh(); renderFamilyChat();
+  return true;
+}
+window.famBlock = famBlock; window.famBlocked = famBlocked; window.famBlocksTake = famBlocksTake;
 function famDotRefresh() { pathDots({ family: famNewCount() }); }
 function famLiveStop() {
   _fam.unsubs.forEach(function(u){ try { u(); } catch(e) {} });
@@ -6979,7 +7016,7 @@ function famLiveStart(force) {
   return true;
 }
 function famArrived(fresh) {
-  var me = window._fbUser && _fbUser.uid, theirs = (fresh || []).filter(function(m){ return m.by !== me; });
+  var me = window._fbUser && _fbUser.uid, theirs = (fresh || []).filter(function(m){ return m.by !== me && (m.to === 'all' || !famBlocked(m.by)); });
   var win = !!document.getElementById('famBody');
   if (win) renderFamilyChat();
   famDotRefresh();
@@ -7029,8 +7066,8 @@ function renderFamilyChat(focus) {
   if (room && room !== 'all' && !people.some(function(p){ return p.uid === room; }) && !famIn(room).length) room = _fam.with = null;
   if (!room) {
     var rows = [{ r: 'all', title: famRoomTitleHtml('all'), sub: 'Announcements — everyone in your household reads them' }]
-      .concat(people.map(function(p){ return { r: p.uid, title: famRoomTitleHtml(p.uid), sub: 'Only the two of you read this' }; }));
-    rows.forEach(function(x){ var l = famIn(x.r); x.last = l[l.length - 1]; x.at = x.last ? (x.last.at || 0) : 0; x.n = famNewIn(x.r); });
+      .concat(people.map(function(p){ return { r: p.uid, title: famRoomTitleHtml(p.uid), sub: famBlocked(p.uid) ? '\u{1F6AB} Blocked' : 'Only the two of you read this', off: famBlocked(p.uid) }; }));
+    rows.forEach(function(x){ var l = x.off ? [] : famIn(x.r); x.last = l[l.length - 1]; x.at = x.last ? (x.last.at || 0) : 0; x.n = famNewIn(x.r); });
     var head = rows.shift();
     rows.sort(function(a, b){ return b.at - a.at; });
     rows.unshift(head);
@@ -7043,9 +7080,16 @@ function renderFamilyChat(focus) {
             + '<span style="font-size:11px;color:var(--muted);white-space:nowrap;">' + escH(when(x.at)) + (x.n ? ' <b style="color:var(--danger);">• ' + x.n + ' new</b>' : '') + '</span></span>'
             + '<span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">' + escH(x.sub) + '</span>'
             + (txt ? '<span data-no-i18n dir="auto" style="display:block;font-size:13px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (x.last.by === me ? '↪ ' : (x.r === 'all' ? escH(x.last.name || famPersonName(x.last.by)) + ': ' : '')) + escH(txt) + '</span>'
-                   : '<span style="display:block;font-size:12.5px;color:var(--muted);margin-top:4px;">No messages yet — say hello.</span>')
+                   : x.off ? '' : '<span style="display:block;font-size:12.5px;color:var(--muted);margin-top:4px;">No messages yet — say hello.</span>')
             + '</button>';
         }).join('');
+    return;
+  }
+  var allChats = '<button type="button" onclick="_fam.with=null;renderFamilyChat()" style="background:none;border:none;color:var(--terracotta);font-weight:600;font-size:13px;cursor:pointer;padding:6px 0;font-family:inherit;">‹ All chats</button>';
+  if (room !== 'all' && famBlocked(room)) {   // v41.01
+    body.innerHTML = allChats + '<div style="margin:4px 0 8px;"><b style="font-size:15px;color:var(--heading);">' + famRoomTitleHtml(room) + '</b></div>'
+      + '<div style="font-size:13px;line-height:1.6;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">\u{1F6AB} You blocked this person: what they write to you alone is hidden. They are not told.</div>'
+      + '<button type="button" class="ask-btn ghost" id="famUnblock" style="margin-top:10px;" onclick="famBlock(' + jsA(room) + ', false)">Unblock</button>';
     return;
   }
   var msgs = famIn(room);
@@ -7060,9 +7104,10 @@ function renderFamilyChat(focus) {
       + (!mine ? ' <button type="button" class="msg-report" onclick="reportFam(' + jsA(m.id) + ')">\u{1F6A9} Report</button>' : '') + '</div>'
       + '</div></div>';
   }).join('');
-  body.innerHTML = '<button type="button" onclick="_fam.with=null;renderFamilyChat()" style="background:none;border:none;color:var(--terracotta);font-weight:600;font-size:13px;cursor:pointer;padding:6px 0;font-family:inherit;">‹ All chats</button>'
+  body.innerHTML = allChats
     + '<div style="margin:4px 0 8px;"><b style="font-size:15px;color:var(--heading);">' + famRoomTitleHtml(room) + '</b>'
-    + '<div style="font-size:12px;color:var(--muted);">' + (room === 'all' ? 'Everyone in your household reads this.' : 'Only the two of you read this.') + '</div></div>'
+    + '<div style="font-size:12px;color:var(--muted);">' + (room === 'all' ? 'Everyone in your household reads this.' : 'Only the two of you read this.')
+    + (room === 'all' ? '' : ' <button type="button" class="msg-report" id="famBlockBtn" onclick="famBlock(' + jsA(room) + ', true)">\u{1F6AB} Block</button>') + '</div></div>'
     + '<div id="famMsgs" style="max-height:48vh;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px 10px;">'
     + (list || '<div style="font-size:13px;color:var(--muted);padding:10px 0;text-align:center;">No messages yet — say hello. \u{1F44B}</div>') + '</div>'
     + '<div style="display:flex;gap:6px;margin-top:8px;align-items:flex-end;">'
@@ -7076,7 +7121,7 @@ function renderFamilyChat(focus) {
 }
 async function famSend() {
   var box = document.getElementById('famIn'), text = box ? box.value.trim() : '', room = _fam.with;
-  if (!text || !room || !_household || !window._fbUser) return false;
+  if (!text || !room || !_household || !window._fbUser || (room !== 'all' && famBlocked(room))) return false;
   if (room !== 'all' && !famPeople().some(function(p){ return p.uid === room; })) { toast('They are no longer in your household.', 6000); return false; }
   var btn = document.getElementById('famSendBtn'); if (btn) btn.disabled = true;
   var col = hhRef(_household.hid).collection('talk'), ref = col.doc(), b = hhDb().batch();
@@ -7174,7 +7219,7 @@ async function pushSignUp() {
   if (sub && was.key && was.key !== k.d.key) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }   // the server's key is new
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(k.d.key) });
   var lang = _i18nLang || 'en';
-  var r = await pushWorker({ action: 'push-subscribe', hid: _household.hid, sub: sub.toJSON(), lang: lang, words: { all: i18nPhrase('(to everyone)') } });
+  var r = await pushWorker({ action: 'push-subscribe', hid: _household.hid, sub: sub.toJSON(), lang: lang, words: { all: i18nPhrase('(to everyone)'), mute: famBlockedList() } });
   if (!r.ok) {
     syncLog('error', 'This device could not be signed up for chat notifications', { status: r.status, reason: String(r.d.error || '').slice(0, 160) });
     return false;
@@ -11551,6 +11596,7 @@ var REPORT_WHY = [
   { value: 'something else', label: 'Something else' }
 ];
 var REPORT_BLOCK = 'Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.';
+var REPORT_BLOCK_PERSON = 'Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.';   // v41.01
 var REPORT_BLOCK_LINKED = 'Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.';
 // o: { what: 'a message' | …, title, tells (the sentence saying what is sent), from, text, at, hid (a kitchen's: may be blocked) }
 async function reportSend(o) {
@@ -11570,9 +11616,9 @@ async function reportSend(o) {
     return false;
   }
   syncLog('save', 'Reported ' + o.what, { why: why });
-  if (o.hid && householdCanManage() && !talkBlocked(o.hid)) {
-    var linked = hhLinks().some(function(l){ return l.hid === o.hid; });
-    if (await askConfirm({ icon: '\u{1F6A9}', title: 'Reported — thank you', message: ['We will look at it.', linked ? REPORT_BLOCK_LINKED : REPORT_BLOCK].join('\n\n'),
+  if (o.person || (o.hid && householdCanManage() && !talkBlocked(o.hid))) {
+    var linked = !o.person && hhLinks().some(function(l){ return l.hid === o.hid; });
+    if (await askConfirm({ icon: '\u{1F6A9}', title: 'Reported — thank you', message: ['We will look at it.', o.person ? REPORT_BLOCK_PERSON : linked ? REPORT_BLOCK_LINKED : REPORT_BLOCK].join('\n\n'),
       okLabel: '\u{1F6AB} Block', cancelLabel: 'No, only report', danger: true }) === true) return o.block ? ((await o.block()) ? 'blocked' : 'reported') : 'reported';
     return 'reported';
   }
@@ -11599,7 +11645,8 @@ function reportTalk(other, at) {
 function reportFam(id) {
   var m = famAll().filter(function(x){ return x.id === id && x.by !== (window._fbUser && _fbUser.uid); })[0];
   if (!m) return Promise.resolve(false);
-  return reportSend({ what: 'a family message', title: 'Report this message', tells: REPORT_TELLS_MSG, from: famPersonName(m.by) + ' (a member of the same household)', text: m.text, at: m.at });
+  return reportSend({ what: 'a family message', title: 'Report this message', tells: REPORT_TELLS_MSG, from: famPersonName(m.by) + ' (a member of the same household)', text: m.text, at: m.at,
+    person: m.to !== 'all' && !famBlocked(m.by), block: function(){ return famBlock(m.by, true, true); } });
 }
 function reportGift(g) {
   var d = (g && g.d) || {}, inApp = d.to && d.to === (_household && _household.hid);
@@ -12682,7 +12729,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.00';
+var APP_VERSION = 'v41.01';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16730,7 +16777,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.00</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.01</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16818,7 +16865,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.00</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.01</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21312,6 +21359,10 @@ var I18N_EXTRA = [
   'The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.', 'They are not told.', 'What is wrong with it?',
   'Insulting or threatening', 'Sexual or violent', 'Spam or a scam', 'Something else', 'Reported — thank you', 'We will look at it.', 'No, only report',
   'Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.',
+  'Block this person?', 'You no longer see or hear what they write to you alone. They are not told, and what they write to everyone still shows. You can unblock them here at any time.',
+  '\u{1F6AB} Blocked. They are not told.', 'Unblocked. You see what they write to you again.', '\u{1F6AB} Blocked',
+  '\u{1F6AB} You blocked this person: what they write to you alone is hidden. They are not told.',
+  'Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.',
   'Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.',
   '\u{1F6A9} Reported — thank you. We will look at it.',
   'Setting up the authenticator needs a fresh sign-in.', 'Press Sign in with Google, and it goes on by itself.',   // ownerFresh
@@ -22780,7 +22831,7 @@ async function uiLangSync() {
   var d = uiPrefsDoc(); if (!d) return null;
   var k = deviceKind(), local = { lang: '', at: 0 }, cloud = {};
   try { local.lang = localStorage.getItem(I18N_LANG_KEY) || ''; local.at = +localStorage.getItem(I18N_LANG_AT_KEY) || 0; } catch(e) {}
-  try { var snap = await d.get(), c = (snap.exists && snap.data()) || {}; cloud = { lang: c['lang_' + k] || '', langAt: +c['langAt_' + k] || 0 }; }
+  try { var snap = await d.get(), c = (snap.exists && snap.data()) || {}; cloud = { lang: c['lang_' + k] || '', langAt: +c['langAt_' + k] || 0 }; famBlocksTake(c.famBlock); }
   catch(e) { return null; }
   var plan = uiLangPlan(local, cloud);
   if (plan.adopt && plan.adopt !== i18nLang() && (plan.adopt === 'en' || i18nEnsureLang(plan.adopt))) {
@@ -40876,7 +40927,7 @@ var HELP_SYSTEM_PROMPT = [
   "- ✉️ E-MAIL A RECIPE (📤 Share → ✉️ Email): type their address and press 📨 Send — the app e-mails the recipe, laid out with its photo, from your kitchen's name via My Kitchen Notes; their reply comes to your own address. Nothing to paste, and no mail program needed (signed in, your address confirmed; up to 15 e-mails a day). On a phone, 📤 Share menu hands the photo and the recipe to the mail app you pick. 📋 Copy copies it, photo and all, to paste anywhere else. (To send a recipe that another kitchen saves with one tap, use 📨 Send to another kitchen.)",
   "- 🔒 SECRET RECIPES: in the editor, tick 🔒 Secret — the recipe (and its photo) is then kept where only your own kitchen can read it; the kitchens you link with do not see it, nor know it exists. Untick it to share it again. A 🔒 shows on its card.",
   "- 🔄 RELOAD A LINKED KITCHEN: beside a linked kitchen's name in your recipe list, 🔄 Reload reads its recipes and photos again from the start — for when something looks missing or out of date.",
-  "- 🚩 REPORT (v41.00): something insulting, threatening, sexual, violent, spam or a scam — tap 🚩 Report beside the message (💬 Chats with linked kitchens, 👪 Chat with family members, 📬 Link requests), or on a recipe another kitchen sent (··· More → 🏡 Kitchens and people → 📨 Recipes sent to me), and say what is wrong with it. The app's team then sees the message (or the recipe's name and its note) and who sent it, and looks at it. Whoever wrote it is not told. After reporting a kitchen, your kitchen's owner or an admin may block it in the same go: nothing more from it reaches you; if your kitchens were linked, the link ends. Unblock in ⚙️ → 🏠 My household → 📬 Link requests.",
+  "- 🚩 REPORT (v41.00): something insulting, threatening, sexual, violent, spam or a scam — tap 🚩 Report beside the message (💬 Chats with linked kitchens, 👪 Chat with family members, 📬 Link requests), or on a recipe another kitchen sent (··· More → 🏡 Kitchens and people → 📨 Recipes sent to me), and say what is wrong with it. The app's team then sees the message (or the recipe's name and its note) and who sent it, and looks at it. Whoever wrote it is not told. 🚫 BLOCK ONE PERSON (v41.01): in 👪 Chat with family members, open the chat with them alone → 🚫 Block (also offered after 🚩 Report): what they write to you alone is hidden and not notified, on all your devices; they are not told; what they write to everyone still shows; Unblock in the same place. After reporting a kitchen, your kitchen's owner or an admin may block it in the same go: nothing more from it reaches you; if your kitchens were linked, the link ends. Unblock in ⚙️ → 🏠 My household → 📬 Link requests.",
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
   "- 🗓️ WORK PLANNER (v40.05–v40.12): ··· More → 🧰 Tools → 🗓️ Work Planner — for cooking several dishes at once: it shows each dish's work and quiet time on one chart and proposes the order that finishes soonest. THE WINDOW fills the screen; its top bar — 🗓️ Work Planner, ↩︎ Undo and ✕ — stays while you scroll. Under it: + Add recipe, 🍳 Your kitchen, and 👩‍🍳 Cooks: 1 or 2. YOUR KITCHEN'S EQUIPMENT: the first time, the planner asks once how many 🔥 stove burners, ♨️ ovens, 🌡️ sous vide devices, 🍲 pressure or slow cookers, 🍟 air fryers, ⚡ microwaves, 🍖 grills and 🥣 stand mixers the kitchen has, and + Add other equipment for up to six of its own (a name and how many, e.g. Thermomix); Save (Close keeps the usual numbers — 4 burners, 1 oven, 1 microwave). It is kept for the whole household and not asked again. To see it or change it later: the 🍳 Your kitchen button (it opens that window, each piece by name and number). When the AI reads a recipe that needs equipment the kitchen has not listed — a sous vide at 0, or something outside the list such as a food dehydrator — it is added (one of it; equipment outside the list as one of your own, six at most) and a message says what was added: correct it in 🍳 Your kitchen. What you take away yourself there (a number set to 0, one of your own removed) is not added back; a dish that needs it then shows ⚠️ (your kitchen has none — counted as one). ADDING DISHES: + Add recipe → 📖 Add from the recipe list (the recipe list opens in select mode with its search box held at the top: tap several — your own and, if your kitchen is linked with others, the linked kitchens' recipes too; ticks stay while you search — then 🗓️ Add to the Work Planner at the bottom; ✕ Cancel goes back) or ✏️ Fill in manually (a name and the overall time — 45, or 1:30 — planned as one block of work). Or, in the recipe list: ☑ Select, tick recipes, then 🗓️ Add to the Work Planner among the select bar's actions. A COLLECTION is never added as one dish: a window, 📚 Which recipes from the collection?, lists its recipes to tick — one or several (a recipe already in the plan cannot be ticked) — and 🗓️ Add to the Work Planner brings each ticked recipe in as a dish of its own; Cancel adds none of them. Up to 12 dishes. THE AI READS each recipe once (what it found is kept for the household and used again): its steps become WORK (the cook is busy — a solid block) and QUIET time (simmering, baking, resting — a thin line), and which equipment each step occupies (a small 🔥, ♨️… above it; the legend under the chart names each icon shown). A recipe without quiet time, or one filled in by hand, is one block. A MULTI-DAY RECIPE (marinating, brining or curing overnight or for days, an overnight rise…) is planned only up to its first step that waits for another day: its chart, its ⏱ time (with 🌙), the scale every dish is drawn on, 'Until here', ⏱ Everything and 🔀 Propose order count only that part; under its chart '🌙 Then, on another day: …' says what comes after (the waiting step and how long — in days when it is a day or more, '8 days' — + the time of the rest) — not planned here. The AI leaves out the time a finished dish only keeps (a week in the fridge). (A quiet step the AI marks as waiting until another day, or any quiet step of 12 hours or more; a slow cooker on low for 8 hours the same day is not one.) ≈ beside a time: the AI could not read that recipe, so it is one block of its stated time. ↻ reads a recipe again (if it was misread). EACH DISH'S ROW: its full name on a line of its own (two lines at most — tap the name to open that recipe on top of the planner; close it and you are back in the planner, as you left it; a dish filled in by hand has no recipe to open), 🤝 if it comes from a linked kitchen, ✏️ if filled in by hand, ⏱ its own time; then its chart (every dish on the same scale; before 🔀 Propose order the dishes are drawn one after another in the list's order, as one cook would make them); then 📌 ✓ ↻ ✕ and 'Until here' (the time used by then; before proposing, as if cooked one after another). Tap a block or a line in the chart to see that step's name and how long it takes (and its equipment), above it; tap again, or elsewhere, to hide it. THE ORDER of the list is the order the dishes are started in: drag a dish by its ⠿ handle (or ↑ ↓ on the keyboard) to change it — the times show how long that order takes. 🔀 Propose order arranges the dishes for the shortest total time, fitting one dish's work into another's quiet time and never using more of a piece of equipment at once than the kitchen has (two pots and one burner: the second waits; a dotted line is a dish waiting for a free cook or equipment). 📌 pins a dish: 🔀 Propose order keeps it at its place and arranges the others around it (tap 📌 again to unpin). ✓ marks a dish done: it stays greyed in the chart and the others' times do not change; the next 🔀 Propose order leaves it out (it goes last, without a chart, and the rest is planned without it); ✓ again puts it back. 👩‍🍳 Cooks: with two, two blocks of work can run at once (the second cook's are green). ⏱ Everything: the total, and beside it how long one after another would take. ✕ removes one dish; 🗑️ Clear the list removes them all (the kitchen's equipment stays). FOLDED WAITING: a stretch of 20 minutes or more in which nobody has anything to do (everything simmering, baking or resting) is folded into a narrow striped band, with its length written above it ('≈ 1:55') and the time after it on the axis — so a soup that simmers for hours does not shrink the other dishes to slivers; the rest of the chart keeps one true scale, and every dish keeps its place in time. 👩‍🍳 YOU: the row above the dishes holds all the work in one line — it shows you do one thing at a time (with two cooks, after 🔀 Propose order, a row for the second cook too); tap a block to see the dish and the step. 📋 RUN SHEET (the button beside 🔀 Propose order): the plan as a list of steps in the order to do them, at clock times from 'Start at' (now, or a time you choose; 'Now' sets it again) — each step's dish, how long and its equipment, '⏳ Nothing to do until …' where there is a break, '✓ … is ready' when a dish is, a multi-day dish's '— the rest on another day', and '✓ Everything is ready'; tick each step as you go (the ticks are kept on this device); tap a dish's name to open its recipe on top of the run sheet — close it and you are back in the run sheet; it follows the plan when the plan changes. ↩︎ UNDO puts back the plan as it was before your last change — a dish added, removed, moved, pinned or marked done, the order proposed, the list cleared, the cooks or the equipment changed, a recipe read again; tap it again for the change before, up to 20 changes. It is greyed when there is nothing to undo, while a recipe is being read, and after someone else in the household changed the plan (undoing would throw their change away). SHARED: the plan is shared with everyone in the household — anyone can add, remove or clear; signed out, it stays on this device. In Hebrew, a block of work is called 'יחידת עבודה' (never 'גוש'). [GO:work-planner] leads there.",
   "- 🔔 CHAT NOTIFICATIONS WHEN THE APP IS CLOSED (v40.02): at the foot of 👪 Chat with family members, and of 💬 Chats with linked kitchens, tap 🔔 Notify me of new messages when the app is closed; the phone (or computer) asks whether to allow notifications — say Allow. From then on a new message shows as a notification, with who wrote it and the text and the phone's own sound, even when the app is closed; a tap on it opens that conversation. One switch for both chats, on THIS device: turn it on on each phone or computer you use. 🔕 Turn off in the same place (signing out turns it off too). The family chat: messages to everyone and to you alone; linked kitchens: messages from kitchens linked with yours (not from one still asking). Your own messages never notify you. ON AN iPHONE OR iPAD (iOS 16.4 or later) only the app on the Home Screen can: in Safari, Share → Add to Home Screen, open the app from that icon, and turn it on there. 'Notifications are blocked'? Allow them in the phone's Settings → Notifications → the app (or in the browser's settings for the site), then tap 🔔 again. While the app is open on the screen, a message chimes and shows in the app instead. The notification makes the phone's own notification sound (the app's own kitchen sounds — ⚙️ → ♿ Accessibility → 🎵 The sound — play only while the app is open). Linked kitchens' messages stop reaching a device on which the app has not been opened for 45 days — open it once and they come again (the family chat keeps coming). ⚙️ → What leaves this device lists the device's notification service, and the Privacy Statement says what is kept for it. The message travels encrypted through the device's own notification service (Apple, Google, Mozilla or Microsoft), which cannot read it.",

@@ -10390,7 +10390,7 @@ window.SELF_TESTS = [
         fail=true; said=[]; fb[0].click(); await wait(20); await press(/Insulting/);
         if(!/could not be sent: offline/.test(said.join('|')) || notes.length!==3) throw new Error('a failure is not said: '+said.join('|'));
         fail=false; fb[0].click(); await wait(20); await press(/Insulting/);
-        if(notes.length!==4 || !/a family message/.test(notes[3].text) || !/Ben/.test(notes[3].text) || !/Rude words/.test(notes[3].text)) throw new Error('family: '+JSON.stringify(notes[3]));
+        await press(/No, only report/); if(notes.length!==4 || !/a family message/.test(notes[3].text) || !/Ben/.test(notes[3].text) || !/Rude words/.test(notes[3].text)) throw new Error('family: '+JSON.stringify(notes[3]));
         closeFamilyChat();
         // a recipe another kitchen sent
         window._household.role='owner';
@@ -10407,6 +10407,57 @@ window.SELF_TESTS = [
         window._household=real.hh; window._fbUser=real.user; window._fbDb=real.db; window.noteToInbox=real.note; window.hhLog=real.log; window.hhRemoveLink=real.rem; window.giftBlock=real.block; window.showServiceError=real.err; window.toast=real.toast;
         window.talkLoad=real.load; window.hhLoadLinks=real.links; window.hhLoadIncoming=real.inc; _linkState=real.st; _talk=real.talk; _gifts.list=real.gifts; _gifts.links=real.glinks; _fam.local=real.fam; _fam.standIn=real.stand; pathDots(real.dots);
         [[TALK_SEEN_KEY, real.seen],[FAM_SEEN_KEY, real.fseen]].forEach(function(x){ try{ if(x[1]===null) localStorage.removeItem(x[0]+'hR1'); else localStorage.setItem(x[0]+'hR1', x[1]); }catch(e){} });
+      }
+    } },
+
+  { id:'family_block_person', group:'Sharing', name:'🚫 Block one person in a 1-to-1 family chat (v41.01): what they write to me alone is hidden, not counted and not announced, on all my devices; what they write to everyone still shows; the server is told not to notify; unblocked in the same place; offered after 🚩 Report',
+    test: async()=>{
+      var real={ hh:window._household, user:window._fbUser, db:window._fbDb, health:_workerHealth, toast:window.toast, toastA:window.toastAction, note:window.noteToInbox, sign:window.pushSignUp, state:window.pushState, prefs:window.uiPrefsDoc, chime:window.chimePlay,
+        local:_fam.local, stand:_fam.standIn, dots:Object.assign({}, _pathDots) };
+      var kept={}; [FAM_BLOCK_KEY+'uX1', FAM_SEEN_KEY+'hX'].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); localStorage.removeItem(k); }catch(e){} });
+      var said=[], wrote=[], signed=0, now=Date.now(), he=(await (await fetch('i18n/he.json')).json()).strings;
+      var press=async function(re){ await wait(20); var b=[].filter.call(document.querySelectorAll('#askOverlay button'), function(x){ return re.test(x.textContent); })[0]; if(!b) throw new Error('no button '+re+' in: '+(document.getElementById('askOverlay')||{}).textContent); b.click(); await wait(20); };
+      try{
+        window._fbDb={}; window._fbUser={ uid:'uX1', displayName:'Me' }; window._household={ hid:'hX', role:'viewer', name:'Home', links:[], asking:[] };
+        _workerHealth=Object.assign({}, real.health||{}, { push:true }); window.pushState=function(){ return 'on'; }; window.pushSignUp=async function(){ signed++; return true; };
+        window.uiPrefsDoc=function(){ return { set:async function(f, o){ wrote.push([JSON.parse(JSON.stringify(f)), o]); } }; };
+        window.toast=function(m){ said.push(m); }; window.toastAction=function(m){ said.push(m); }; window.chimePlay=function(){ said.push('chime'); };
+        _fam.standIn=[{ uid:'uBen', name:'Ben' },{ uid:'uAnn', name:'Ann' }];
+        _fam.local={ a:{ id:'a', by:'uBen', name:'Ben', text:'Only for you', at:now-3, to:'uX1' }, b:{ id:'b', by:'uBen', name:'Ben', text:'To all of you', at:now-2, to:'all' }, c:{ id:'c', by:'uAnn', name:'Ann', text:'Hi', at:now-1, to:'uX1' } };
+        if(famNewCount()!==3) throw new Error('new before: '+famNewCount());
+        // no Block where everyone writes; in Ben's room, one
+        await openFamilyChat('all'); if(document.getElementById('famBlockBtn')) throw new Error('🚫 Block in the room for everyone');
+        await openFamilyChat('uBen'); var bb=document.getElementById('famBlockBtn'); if(!bb) throw new Error('no 🚫 Block in a 1-to-1 chat');
+        bb.click(); await wait(20); if(!/Ben/.test(document.getElementById('askOverlay').textContent) || !/not told/.test(document.getElementById('askOverlay').textContent)) throw new Error('it does not say whom, and that they are not told');
+        await press(/^Cancel$/); if(famBlocked('uBen')) throw new Error('Cancel blocked');
+        document.getElementById('famBlockBtn').click(); await press(/Block/);
+        if(!famBlocked('uBen') || famBlocked('uAnn')) throw new Error('blocked: '+famBlockedList());
+        if(wrote.length!==1 || !(wrote[0][0].famBlock.uBen>0) || !wrote[0][1].merge) throw new Error('not kept on the account: '+JSON.stringify(wrote));
+        if(signed!==1) throw new Error('the server was not told: '+signed);
+        var body=function(){ return document.getElementById('famBody').textContent; };
+        if(/Only for you/.test(body()) || document.getElementById('famIn') || !/You blocked this person/.test(body())) throw new Error('his room after: '+body());
+        if(famNewIn('uBen')!==0) throw new Error('still counted as new');
+        _fam.with=null; renderFamilyChat(); if(/Only for you/.test(body()) || !/🚫 Blocked/.test(body()) || !/To all of you/.test(body())) throw new Error('the list: '+body());
+        // what arrives from him: alone — nothing; to everyone, and from Ann — said
+        closeFamilyChat(); said=[]; famArrived([{ id:'d', by:'uBen', name:'Ben', text:'psst', at:Date.now(), to:'uX1' }]); if(said.length) throw new Error('announced: '+said.join());
+        famArrived([{ id:'e', by:'uBen', name:'Ben', text:'dinner', at:Date.now(), to:'all' }]); if(!said.some(function(x){ return /dinner/.test(x); })) throw new Error('what he writes to everyone is not said');
+        // another device: the newer word wins, whichever way
+        if(famBlocksTake({ uBen:-(now-9e6) }) || !famBlocked('uBen')) throw new Error('an older word undid it');
+        if(!famBlocksTake({ uAnn:Date.now()+5, uBen:-(Date.now()+5) }) || famBlocked('uBen') || !famBlocked('uAnn')) throw new Error('the account’s newer word was not taken: '+famBlockedList());
+        // unblock, in the same place
+        await openFamilyChat('uAnn'); await wait(6); document.getElementById('famUnblock').click(); await wait(20);
+        if(famBlocked('uAnn') || !document.getElementById('famIn')) throw new Error('not unblocked');
+        // 🚩 Report offers it
+        window.noteToInbox=async function(){ return true; }; reportFam('a'); await press(/Insulting/); if(document.getElementById('askOverlay').textContent.indexOf('block this person too')<0) throw new Error('🚩 Report does not offer it: '+document.getElementById('askOverlay').textContent);
+        await press(/Block/); if(!famBlocked('uBen')) throw new Error('not blocked from 🚩 Report');
+        reportFam('b'); await press(/Insulting/); await wait(20); if(document.getElementById('askOverlay')) throw new Error('a message to everyone: blocking the private chat is no answer to it');
+        ['Block this person?','🚫 Blocked','🚫 Blocked. They are not told.','Unblock','Unblocked. You see what they write to you again.',REPORT_BLOCK_PERSON,'🚫 You blocked this person: what they write to you alone is hidden. They are not told.'].forEach(function(w){ if(!he[w]) throw new Error('no Hebrew for: '+w); });
+        return 'hidden, silent, kept on the account, undone in the same place';
+      } finally {
+        var o=document.getElementById('askOverlay'); if(o) o.remove(); closeFamilyChat();
+        window._household=real.hh; window._fbUser=real.user; window._fbDb=real.db; _workerHealth=real.health; window.toast=real.toast; window.toastAction=real.toastA; window.noteToInbox=real.note; window.pushSignUp=real.sign; window.pushState=real.state; window.uiPrefsDoc=real.prefs; window.chimePlay=real.chime;
+        _fam.local=real.local; _fam.standIn=real.stand; pathDots(real.dots);
+        Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
       }
     } },
 
