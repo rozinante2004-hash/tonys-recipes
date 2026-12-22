@@ -1,8 +1,16 @@
 # The how-to clips — one short clip for each way to add a recipe (started 9 Dec 2026)
 
 **A new clip also goes in the clip library (v40.97):** its id in `CLIP_LIBRARY` (which part), its line in
-`CLIP_LIBRARY_ABOUT` (translated into the 11 languages) and its two lengths in `CLIP_SECONDS` (`ffprobe -show_entries
+`CLIP_LIBRARY_ABOUT` (translated into the 11 languages) and its lengths, by language, in `CLIP_SECONDS` (`ffprobe -show_entries
 format=duration`; again when a clip is rendered anew). Self Test `clip_library` fails while a clip is missing there.
+
+**Clips in another language (v40.98; Tony, 22 Dec: "only app's language and English should be available. If there is no
+clip in the app's language, then only English should be displayed"):** a line for it in `HOW_TO_LANGS` (`fr:
+['importFromUrl', …]` — the ways made so far), `langs` of `tour` and `addRecipe` once those are made (addRecipe's list
+picture too: `media/my-kitchen-notes-add-a-recipe-list-fr.jpg`), the files `media/…-fr.mp4` and `.jpg`, and the lengths.
+The library's switch (that language / English) then shows by itself in an app set to it, and in
+the owner's app in any language; a clip not made in it yet plays
+in English.
 
 Tony, 9 Dec 2026: "I would like to create a series of short clips, each explaining each of the ways to add a recipe.
 These clips will be integrated in the Help, according to each method. The clips should be composed of screenshots,

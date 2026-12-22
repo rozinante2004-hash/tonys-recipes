@@ -25645,15 +25645,16 @@ window.SELF_TESTS = [
 
   // v40.97 — Tony, 17 Nov 2026: "Once we accumulate enough such manual clips, we would create a videos library with a TOC
   // for all the clips"; 22 Dec: "please start on the clip library".
-  { id:'clip_library', group:'Features', name:'🎬 Clip library (⚙️ → 💬 Help and feedback): every clip of the app once, each with its picture, what it is for and its length; the app’s language first, English and Hebrew by a tap; a clip plays over the list and closing it comes back; 🎬 All the clips under the app’s own clips only; every line translated (v40.97)',
+  { id:'clip_library', group:'Features', name:'🎬 Clip library (⚙️ → 💬 Help and feedback): every clip of the app once, each with its picture, what it is for and its length; a Hebrew app has the Hebrew clips and a switch that turns the whole list, names too, to English and back, every other language the English clips and no switch, the owner every language there are clips in; a clip plays over the list and closing it comes back; 🎬 All the clips under the app’s own clips only; every line translated (v40.97, v40.98)',
     test: async()=>{
-      var real={ lang:_i18nLang, lib:_clipLibLang, ins:window.insightCount };
+      var real={ lang:_i18nLang, dict:_i18nDict, lib:_clipLibLang, ins:window.insightCount }, keptLangs=APP_CLIPS.pasteText.langs, realRows=window.clipLibRows, realOwner=window.isAppOwner, realWords=_clipLibWords;
       var ov=function(){ return document.getElementById('clipLibOverlay'); }, shown=function(){ return !!ov() && ov().classList.contains('open'); };
       var pl=document.getElementById('playerOverlay'), v=document.getElementById('playerVideo'), row=document.getElementById('playerLibRow');
       var items=function(){ return Array.prototype.slice.call(document.querySelectorAll('#clipLibOverlay .cl-item')); };
       var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
       try{
-        window.insightCount=function(){};
+        window.insightCount=function(){}; window.isAppOwner=function(){ return false; };
+        var offered=function(){ return Array.prototype.map.call(ov().querySelectorAll('.cl-lang'), function(b){ return b.getAttribute('data-lang')+':'+b.textContent+':'+b.getAttribute('aria-pressed'); }).join(); };
         var menu=document.querySelector('.set-group[data-group="help"] [onclick*="openClipLibrary"]');
         if(!menu || menu.hasAttribute('data-owner-only')) throw new Error('no 🎬 Clip library for everyone in ⚙️ → 💬 Help and feedback');
         if(!helpPlace('clip-library')) throw new Error('Help cannot take a person there');
@@ -25661,29 +25662,60 @@ window.SELF_TESTS = [
         var ids=[]; CLIP_LIBRARY.forEach(function(s){ ids=ids.concat(s.ids); });
         var all=Object.keys(APP_CLIPS), miss=all.filter(function(k){ return ids.indexOf(k)<0; });
         if(miss.length || ids.length!==all.length) throw new Error('not every clip of the app is in the library once: missing '+miss.join(',')+'; listed '+ids.length+' of '+all.length);
-        ids.forEach(function(k){ if(!CLIP_LIBRARY_ABOUT[k] || !CLIP_SECONDS[k] || !(CLIP_SECONDS[k][0]>10) || !(CLIP_SECONDS[k][1]>10)) throw new Error(k+' has no line or length'); });
+        ids.forEach(function(k){ if(!CLIP_LIBRARY_ABOUT[k] || APP_CLIPS[k].langs.some(function(l){ return !((CLIP_SECONDS[k]||{})[l]>10); })) throw new Error(k+' has no line, or no length in one of its languages'); });
         i18nRegisterExtra();   // what the harvest for translation does first
         var cat={}; i18nFullCatalogue().forEach(function(k){ cat[k]=1; });
         var words=['Clips in'].concat(CLIP_LIBRARY.map(function(s){ return s.head; }), ids.map(function(k){ return CLIP_LIBRARY_ABOUT[k]; })).filter(function(k){ return !cat[k]; });
         if(words.length) throw new Error('not listed for translation: '+words.join(' | '));
-        // a Hebrew app: the Hebrew clips
-        _clipLibLang=null; _i18nLang='he'; openClipLibrary(); await wait(120);
+        // v40.98 — an English and a French app: the English clips, nothing to choose
+        for(var lg of ['en','fr']){
+          _i18nLang=lg; openClipLibrary(); await wait(40);
+          if(items().length!==ids.length || items().some(function(b){ return !/-en\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error(lg+': not the English clips');
+          if(ov().querySelector('.cl-lang, .cl-langs')) throw new Error(lg+': a language to choose, in an app that is not in Hebrew');
+          if(document.getElementById('clBody').hasAttribute('data-no-i18n')) throw new Error(lg+': the list is kept from the translator');
+          closeM('clipLibOverlay');
+        }
+        // clips made in one more language later: that language and English, in its apps only; a clip not made in it plays in English
+        APP_CLIPS.pasteText.langs=keptLangs.concat('fr'); window.clipLibRows=function(){ return ''; };   // (no such files to ask for)
+        try {
+          _i18nLang='fr'; openClipLibrary();
+          if(offered()!=='fr:Français:true,en:English:false' || _clipLibLang!=='fr') throw new Error('clips in French, a French app: '+offered()+' '+_clipLibLang);
+          if(!/-fr\.mp4$/.test(appClip('pasteText').src) || !/-en\.mp4$/.test(appClip('tour').src)) throw new Error('the French clip, and English where there is none: '+appClip('pasteText').src+' '+appClip('tour').src);
+          closeM('clipLibOverlay');
+          var want={ de:'en', en:'en', he:'he,en' }, wantOwner={ de:'en,he,fr', en:'en,he,fr', he:'he,en,fr', fr:'fr,en,he' };
+          Object.keys(want).forEach(function(k){ _i18nLang=k; if(clipLibLangs().join()!==want[k]) throw new Error(k+' app, offered '+clipLibLangs().join()); });
+          window.isAppOwner=function(){ return true; };
+          Object.keys(wantOwner).forEach(function(k){ _i18nLang=k; if(clipLibLangs().join()!==wantOwner[k]) throw new Error('the owner, '+k+' app, offered '+clipLibLangs().join()); });
+          window.isAppOwner=function(){ return false; };
+        } finally { APP_CLIPS.pasteText.langs=keptLangs; window.clipLibRows=realRows; }
+        // a Hebrew app: the Hebrew clips, under their Hebrew names
+        _i18nDict=(await (await fetch('i18n/he.json')).json()).strings; _i18nLang='he'; i18nStartObserver();
+        openClipLibrary(); await wait(300);
         if(!shown() || items().length!==ids.length) throw new Error('the list: '+items().length);
         if(items().some(function(b){ return !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error('a Hebrew app does not list the Hebrew clips');
+        var heb=/[\u05D0-\u05EA]/, body=document.getElementById('clBody');
+        var bare=items().filter(function(b){ return !heb.test(b.querySelector('.cl-title').textContent) || !heb.test(b.querySelector('.cl-about').textContent); });
+        if(bare.length) throw new Error('not in Hebrew: '+bare.map(function(b){ return b.textContent; }).join(' | '));
         var on=function(){ return Array.prototype.filter.call(ov().querySelectorAll('.cl-lang'), function(b){ return b.getAttribute('aria-pressed')==='true'; }).map(function(b){ return b.getAttribute('data-lang'); }).join(); };
         if(on()!=='he') throw new Error('the language chosen: '+on());
         if(document.activeElement && document.activeElement.classList.contains('cl-lang')) throw new Error('the focus lands on a language, as if it were chosen');
         var card=ov().firstElementChild; if(card.scrollWidth>card.clientWidth+1) throw new Error('the list scrolls sideways: '+card.scrollWidth+' in '+card.clientWidth);
-        // English by a tap, in place
-        var node=ov(); ov().querySelector('.cl-lang[data-lang="en"]').click();
+        // English by a tap, in place: the clips and everything said about them
+        var node=ov(); ov().querySelector('.cl-lang[data-lang="en"]').click(); await wait(300);
         if(ov()!==node || on()!=='en' || items().some(function(b){ return !/-en\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error('English was not switched to in place');
-        var tour=items()[0]; if(tour.querySelector('.cl-time').textContent!==clipLibTime(CLIP_SECONDS.tour[0])) throw new Error('the length is not the English clip’s: '+tour.querySelector('.cl-time').textContent);
-        // a clip plays over the list, in the language chosen; closing it comes back to the list
-        ov().querySelector('.cl-item[data-clip="pasteText"]').click(); await wait(60);
+        if(heb.test(body.textContent)) throw new Error('Hebrew left in the English list: '+(body.textContent.match(/.{0,20}[\u05D0-\u05EA].{0,30}/)||[''])[0]);
+        if(items()[0].querySelector('.cl-title').textContent!==APP_CLIPS.tour.title || getComputedStyle(body).direction!=='ltr') throw new Error('the English list: '+items()[0].textContent);
+        var tour=items()[0]; if(tour.querySelector('.cl-time').textContent!==clipLibTime(CLIP_SECONDS.tour.en)) throw new Error('the length is not the English clip’s: '+tour.querySelector('.cl-time').textContent);
+        // a clip plays over the list, in the language chosen, its title too; closing it comes back to the list
+        ov().querySelector('.cl-item[data-clip="pasteText"]').click(); await wait(300);
         if(!pl.classList.contains('open') || v.getAttribute('src')!=='media/my-kitchen-notes-how-to-paste-text-en.mp4') throw new Error('the clip did not play in the language chosen: '+v.getAttribute('src'));
+        if(document.getElementById('playerTitle').textContent!==APP_CLIPS.pasteText.title) throw new Error('the English clip’s title in the player: '+document.getElementById('playerTitle').textContent);
         if(!(+getComputedStyle(pl).zIndex > +getComputedStyle(ov()).zIndex) || !shown()) throw new Error('the clip is not over the list');
         if(row.hidden) throw new Error('no 🎬 All the clips under the app’s own clip');
         closeTopModal(); if(pl.classList.contains('open') || !shown()) throw new Error('closing the clip does not come back to the list');
+        // and back to Hebrew
+        ov().querySelector('.cl-lang[data-lang="he"]').click(); await wait(300);
+        if(on()!=='he' || !heb.test(items()[0].querySelector('.cl-title').textContent) || body.hasAttribute('data-no-i18n') || getComputedStyle(body).direction!==getComputedStyle(card).direction) throw new Error('back to Hebrew: '+items()[0].textContent);
         closeTopModal(); if(shown()) throw new Error('the list does not close');
         // from a clip opened elsewhere: 🎬 All the clips opens the list; never under a recipe's own video
         openTourClip(); row.querySelector('button').click(); await wait(60);
@@ -25691,13 +25723,24 @@ window.SELF_TESTS = [
         ov().querySelector('#clX').click(); if(shown()) throw new Error('✕ does not close the list');
         openPlayer({ title:'x', src:'media/my-kitchen-notes-clip-en.mp4', titleIsData:true }); if(!row.hidden) throw new Error('🎬 All the clips under a recipe’s own video');
         closeM('playerOverlay');
+        // the owner, in an English app: the Hebrew clips too, the list and the player in Hebrew words
+        _clipLibWords={ he:_i18nDict };   // (no language file is served while a test runs: i18nStaticGet)
+        window.isAppOwner=function(){ return true; }; _i18nLang='en'; openClipLibrary(); await wait(60);
+        if(offered()!=='en:English:true,he:עברית:false' || !/-en\.jpg$/.test(items()[0].querySelector('img').getAttribute('src'))) throw new Error('the owner’s choice in an English app: '+offered());
+        ov().querySelector('.cl-lang[data-lang="he"]').click();
+        for(var tr=0; tr<40 && !document.getElementById('clBody').hasAttribute('data-no-i18n'); tr++) await wait(50);
+        body=document.getElementById('clBody');
+        if(items().some(function(b){ return !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src')) || !heb.test(b.querySelector('.cl-title').textContent) || !heb.test(b.querySelector('.cl-about').textContent); }) || getComputedStyle(body).direction!=='rtl') throw new Error('the owner’s Hebrew list in an English app: '+body.textContent.slice(0,160));
+        ov().querySelector('.cl-item[data-clip="pasteText"]').click(); await wait(60);
+        if(!/-he\.mp4$/.test(v.getAttribute('src')) || !heb.test(document.getElementById('playerTitle').textContent)) throw new Error('the owner’s Hebrew clip: '+v.getAttribute('src')+' '+document.getElementById('playerTitle').textContent);
+        closeM('playerOverlay'); closeM('clipLibOverlay'); window.isAppOwner=function(){ return false; };
         // the pictures made for the list are there
         for(var l of ['en','he']){ var r=await fetch(appClip('addRecipe', l).still, { method:'HEAD' }); if(!r.ok) throw new Error('no picture: '+appClip('addRecipe', l).still); }
         return ids.length+' clips, each once, with its picture, line and length; Hebrew and English; plays over the list and comes back; every line listed for translation';
       } finally {
-        _i18nLang=real.lang; _clipLibLang=real.lib; window.insightCount=real.ins;
         if(pl.classList.contains('open')) closeM('playerOverlay');
         if(ov()) ov().remove();
+        _i18nLang=real.lang; _i18nDict=real.dict; _clipLibLang=real.lib; window.insightCount=real.ins; window.isAppOwner=realOwner; _clipLibWords=realWords;
       }
     } },
 

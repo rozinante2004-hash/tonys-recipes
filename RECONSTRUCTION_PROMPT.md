@@ -3764,8 +3764,18 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   in the app" (importFromUrl, recipeVideo, pasteText, scanPaper, screenshots, videoFile, fromFile, fillIn), "Save from
   other apps" (shareIphone, shareAndroid, saveButton, verifyShortcuts). A line: the still (72px; `appClip().still` — the
   poster, or the clip's own `still` base: addRecipe's `…-add-a-recipe-list-en|he.jpg`, 6 s in, its poster being the logo
-  alone), the clip's title (the app's own label), `CLIP_LIBRARY_ABOUT[id]`, and its length (`CLIP_SECONDS[id]` = [English,
-  Hebrew]). "Clips in" English / עברית (`_clipLibLang`; the app's language first) changes the list in place. A tap:
+  alone), the clip's title (the app's own label), `CLIP_LIBRARY_ABOUT[id]`, and its length (`CLIP_SECONDS[id]` = { en, he
+  … }). The language (`clipLibBody`, v40.98 — Tony: the switch "should only be available in apps set to Hebrew"; in every
+  other language "only English clips … and no language selection"; for later languages "only app's language and English
+  should be available. If there is no clip in the app's language, then only English"): `clipLibLangs()` = the app's
+  language when any clip of the list is made in it, English, and — for the owner (`isAppOwner`; "In the Admin's account,
+  though, I should be able to select clips in any available language") — every other language with clips; one alone, no
+  switch (`APP_CLIPS[id].langs`; the ways' from `HOW_TO_LANGS` = { he:
+  HOW_TO_HE } — a new language is one line there, its files and its lengths). With one — a Hebrew app — the library opens
+  on its clips (one not made in it yet plays in English) and has "Clips in" עברית / English, which changes the list in place — a language that is not the app's has it whole: names,
+  lines, headings, its direction (`#clBody` data-no-i18n; the words of a language other than English from its shipped
+  file, `clipLibWords`), and the clip's title in the player too; any other app lists the English clips under
+  its own language's names, with no switch. A tap:
   `openAppClip(id, lang)` in the player (z-index 900, over the library's 200): closing it comes back to the list. Under
   the app's own clips the player shows 🎬 All the clips (`#playerLibRow`, `openPlayer({ library: true })`,
   `playerToLibrary`), never under a recipe's video; the player's first focus stays on ✕, the library's is its title. The

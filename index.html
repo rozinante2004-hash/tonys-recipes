@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.97 -->
+<!-- Tony's Recipes Collection v40.98 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12590,7 +12590,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.97';
+var APP_VERSION = 'v40.98';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16635,7 +16635,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.97</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.98</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16723,7 +16723,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.97</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.98</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -40840,7 +40840,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
   "- 📍 TAKE ME THERE (v40.01): in an answer from 💬 Ask About the App, a step that leads to a place in the app has 📍 Take me there beside its 🔍 Details (and beside each such step inside the Details window). One tap closes Help, opens the menu and its section, shows the item for a moment and then opens it — the window you were told about. A setting that switches something (the theme, units, farm guests, a reset or a backup) is only shown, never pressed for you. It appears only for places you have: the app owner’s items for the owner alone, a feature switched off not at all.",
   "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. A step of an answer that names one way also has a small 🎬 beside its 🔍 Details, playing that way's clip (v40.64). The clips are in English in every language, except where the Hebrew clip is made: in a Hebrew app 🔗 Import from URL and 🎬 a recipe video play in Hebrew (v40.69), and so do 📱 Share on an iPhone and ✅ Verify shortcuts & extensions (v40.75) and 📱 Share on an Android phone (v40.77) and 📘 the Save recipe button (v40.78) and ✍️ Paste free-hand text (v40.81) and 📷 Scan recipe, a recipe on paper (v40.83) and 📷 Import screenshots (v40.85) and 🎬 a video file (v40.87) and 📁 From File (v40.92) and ✏️ Fill in manually (v40.96) — so in a Hebrew app every way's clip is in Hebrew.",
-  "- 🎬 CLIP LIBRARY (v40.97): ⚙️ → 💬 Help and feedback → 🎬 Clip library — every clip of the app in one list, a table of contents in three parts: Start here (🎬 The app in one minute, 🎬 How to add a recipe), Add a recipe in the app (a link, a video's link, pasted text, paper, screenshots, a video file, a file, by hand) and Save from other apps (📱 the iPhone's and 📱 the Android phone's Share menu, the Save recipe button on a computer, ✅ Verify shortcuts & extensions). Each line shows the clip's picture, what it is for and how long it is; tap it to play, and closing the clip comes back to the list. The clips play in Hebrew in a Hebrew app and in English in any other; Clips in: English / עברית at the top switches the whole list. 🎬 All the clips, under any of the app's own clips, opens the library too.",
+  "- 🎬 CLIP LIBRARY (v40.97): ⚙️ → 💬 Help and feedback → 🎬 Clip library — every clip of the app in one list, a table of contents in three parts: Start here (🎬 The app in one minute, 🎬 How to add a recipe), Add a recipe in the app (a link, a video's link, pasted text, paper, screenshots, a video file, a file, by hand) and Save from other apps (📱 the iPhone's and 📱 the Android phone's Share menu, the Save recipe button on a computer, ✅ Verify shortcuts & extensions). Each line shows the clip's picture, what it is for and how long it is; tap it to play, and closing the clip comes back to the list. In a Hebrew app the list is the Hebrew clips, and Clips in: עברית / English at the top switches the whole list, names included, to the English ones and back (v40.98); in every other language it is the English clips, with nothing to choose (until clips are made in that language: then that language and English). The app's owner can choose any language there are clips in, whatever language the app is in. 🎬 All the clips, under any of the app's own clips, opens the library too.",
   "- 🎬 HOW TO ADD A RECIPE, THE CLIP (v39.91): + Add Recipe ▾ → 🎬 How to add a recipe (the menu's last item; also on the 'Add your first recipe' screen a new collection starts on, v39.92) plays an 80-second clip of every way to add a recipe — 📷 Scan recipe from a photo of a page, 🔗 Import from URL (a video's link too), ✍️ Paste free-hand text, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, and ✏️ Fill in manually — in a window inside the app (✕ closes it and stops it). The same button appears under an answer here about adding a recipe. Hebrew when the app is in Hebrew, English in every other language; it needs an internet connection.",
   "- ▶ A RECIPE'S VIDEO PLAYS INSIDE THE APP (v39.74): in a recipe (or a recipe inside a collection — your own or a linked kitchen's — or a linked kitchen's recipe, or a recipe sent to you), a Source link with a small ▶ before it is a video the app can play: tap the link and it plays in a window inside the app — a YouTube video (Shorts too), Vimeo, an Instagram post or reel, a Facebook video or reel, a TikTok video, or a link straight to a video or sound file. The window opens through a camera lens — a small lens appears, its blades open, and it widens into the window, in about a second (a device set to reduce motion shows the window at once). ✕ closes the window and stops the video. Under the video, ↗ Open outside the app opens it in its own app or site — use it if the video does not play here (a private video, or one whose owner does not allow playing it elsewhere). A source that is an ordinary web page (a recipe site) has no ▶ and opens in the browser as before; so do short links that hide where they lead (fb.watch, vm.tiktok.com). TO ALWAYS OPEN VIDEOS OUTSIDE THE APP: ⚙️ Settings → 🎨 How it looks → tick 🎬 Use external players only (on this device; untick to play inside the app again). When a video plays inside the app, the device loads it from the site that hosts it, as when opening it there; the app sends that site nothing about you or your recipes (🔒 What leaves this device lists it).",
   "",
@@ -40927,8 +40927,8 @@ function openHelp() {
 // before it plays), Hebrew for a Hebrew app and English for every other language. Tony, 17 Nov 2026: "Once we
 // accumulate enough such manual clips, we would create a videos library with a TOC for all the clips" — this list is it.
 var APP_CLIPS = {
-  tour:      { base: 'media/my-kitchen-notes-clip-',         title: '\u{1F3AC} The app in one minute' },       // v39.72
-  addRecipe: { base: 'media/my-kitchen-notes-add-a-recipe-', title: '\u{1F3AC} How to add a recipe',            // v39.91
+  tour:      { base: 'media/my-kitchen-notes-clip-',         title: '\u{1F3AC} The app in one minute', langs: ['en', 'he'] },       // v39.72
+  addRecipe: { base: 'media/my-kitchen-notes-add-a-recipe-', title: '\u{1F3AC} How to add a recipe', langs: ['en', 'he'],            // v39.91
                still: 'media/my-kitchen-notes-add-a-recipe-list-' }   // v40.97 — its poster is the logo alone: the library's list shows the kitchen (6 s in)
 };
 // v40.63 — Tony, 11 Dec 2026: "please attach the English clips to the correct Help entries in all languages. Once we'll
@@ -40963,12 +40963,20 @@ var HOW_TO_CLIPS = [
 // v40.92 — "Clip 10 sounds good. Approved." (20 Dec) — 📁 From File: Word, PDF, Excel, a web page.
 // v40.96 — "Clip 11 is approved" (22 Dec) — ✏️ Fill in manually, the last: every way in now has its Hebrew clip.
 var HOW_TO_HE = ['importFromUrl', 'recipeVideo', 'shareIphone', 'verifyShortcuts', 'shareAndroid', 'saveButton', 'pasteText', 'scanPaper', 'screenshots', 'videoFile', 'fromFile', 'fillIn'];
-HOW_TO_CLIPS.forEach(function (w) { APP_CLIPS[w[1]] = { base: 'media/my-kitchen-notes-how-to-' + w[2] + '-', title: w[3], way: true, langs: HOW_TO_HE.indexOf(w[1]) >= 0 ? ['en', 'he'] : ['en'] }; });
+// v40.98 — the ways each language has its own clip of. Tony, 22 Dec: "In the future, when I create clips in other
+// languages, the same rule should hold - only app's language and English should be available. If there is no clip in the
+// app's language, then only English should be displayed." A new language is one line here (fr: ['importFromUrl', …]), its
+// files in media/ (…-fr.mp4, …-fr.jpg) and its lengths in CLIP_SECONDS; the clip library's switch then shows by itself.
+var HOW_TO_LANGS = { he: HOW_TO_HE };
+HOW_TO_CLIPS.forEach(function (w) {
+  APP_CLIPS[w[1]] = { base: 'media/my-kitchen-notes-how-to-' + w[2] + '-', title: w[3], way: true,
+    langs: ['en'].concat(Object.keys(HOW_TO_LANGS).filter(function (l) { return HOW_TO_LANGS[l].indexOf(w[1]) >= 0; })) };
+});
 var PLAYER_TOUR = APP_CLIPS.tour.base;
-function appClip(id, lang) {
+function appClip(id, lang) {   // in that language (the app's, unless said) where the clip is made in it; else in English
   var c = APP_CLIPS[id]; if (!c) return null;
-  var l = (lang == null ? _i18nLang : lang) === 'he' ? 'he' : 'en';
-  if (c.langs && c.langs.indexOf(l) < 0) l = c.langs[0];   // v40.63 — a clip made in English only, for every language
+  var l = lang == null ? _i18nLang : lang;
+  if (c.langs.indexOf(l) < 0) l = 'en';
   return { id: id, lang: l, src: c.base + l + '.mp4', poster: c.base + l + '.jpg', still: (c.still || c.base) + l + '.jpg', title: c.title };
 }
 function tourClip(lang) { return appClip('tour', lang); }
@@ -41161,9 +41169,9 @@ function playerOpenAnim() {
   return true;
 }
 // The app's clips are square (1080 × 1080).
-function openAppClip(id, lang) {   // v40.97 — `lang`: the library's choice of language; else the app's
+function openAppClip(id, lang, title) {   // v40.97 — `lang`: the library's choice of language, else the app's; v40.98 — `title`: as the list in that language says it
   var c = appClip(id, lang); if (!c) return false;
-  return openPlayer({ title: c.title, src: c.src, poster: c.poster, aspect: '1 / 1', library: true });   // v40.97 — 🎬 All the clips under it
+  return openPlayer({ title: title || c.title, titleIsData: !!title, src: c.src, poster: c.poster, aspect: '1 / 1', library: true });   // v40.97 — 🎬 All the clips under it
 }
 function openTourClip() { return openAppClip('tour'); }
 function openAddRecipeClip() { return openAppClip('addRecipe'); }   // v39.91 — + Add Recipe ▾, and Help's answers about adding
@@ -41174,8 +41182,9 @@ function openAddRecipeClip() { return openAppClip('addRecipe'); }   // v39.91 �
 // a table of contents in three parts: start here, the ways to add a recipe inside the app, and saving from other apps.
 // Each line: its still, its name (the app's own label, so its translations exist), what it is for, and how long it is;
 // a tap plays it in the app's player, which opens over the library — closing the player comes back to the list. The
-// clips play in the app's language where they are made (Hebrew for a Hebrew app, English for every other); "Clips in"
-// switches the whole list between English and Hebrew. Reached from ⚙️ → 💬 Help and feedback → 🎬 Clip library, and
+// clips play in the app's language where they are made in it, else in English; an app whose language has clips (today
+// Hebrew) can switch the whole list to English and back, "Clips in", and the app's owner to any language there are clips
+// in (v40.98). Reached from ⚙️ → 💬 Help and feedback → 🎬 Clip library, and
 // from under any of the app's clips in the player (🎬 All the clips).
 var CLIP_LIBRARY = [
   { head: 'Start here', ids: ['tour', 'addRecipe'] },
@@ -41198,47 +41207,80 @@ var CLIP_LIBRARY_ABOUT = {
   saveButton: 'On a computer: the Save recipe button on any recipe page.',
   verifyShortcuts: 'Check that a device can save from other apps — once on each device.'
 };
-// how long each clip is, in seconds (English, Hebrew) — measured from media/ (ffprobe), for the list
-var CLIP_SECONDS = { tour: [70, 68], addRecipe: [81, 83], importFromUrl: [39, 41], recipeVideo: [38, 42], shareIphone: [48, 54],
-  shareAndroid: [43, 49], saveButton: [41, 45], pasteText: [36, 39], scanPaper: [36, 35], screenshots: [40, 40], videoFile: [35, 36],
-  fromFile: [39, 40], fillIn: [38, 40], verifyShortcuts: [41, 43] };
+// how long each clip is, in seconds, in each language it is made in — measured from media/ (ffprobe), for the list
+var CLIP_SECONDS = {
+  tour: { en: 70, he: 68 }, addRecipe: { en: 81, he: 83 }, importFromUrl: { en: 39, he: 41 }, recipeVideo: { en: 38, he: 42 },
+  shareIphone: { en: 48, he: 54 }, shareAndroid: { en: 43, he: 49 }, saveButton: { en: 41, he: 45 }, pasteText: { en: 36, he: 39 },
+  scanPaper: { en: 36, he: 35 }, screenshots: { en: 40, he: 40 }, videoFile: { en: 35, he: 36 }, fromFile: { en: 39, he: 40 },
+  fillIn: { en: 38, he: 40 }, verifyShortcuts: { en: 41, he: 43 }
+};
 var _clipLibLang = null;
 function clipLibTime(s) { s = Math.round(+s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-function clipLibRows(lang) {
+function clipLibRows(lang, say) {
   return CLIP_LIBRARY.map(function (sec) {
-    return '<h3 class="cl-head">' + escH(sec.head) + '</h3><ul class="cl-list">' + sec.ids.map(function (id) {
+    return '<h3 class="cl-head">' + escH(say(sec.head)) + '</h3><ul class="cl-list">' + sec.ids.map(function (id) {
       var c = appClip(id, lang); if (!c) return '';
-      var secs = (CLIP_SECONDS[id] || [])[c.lang === 'he' ? 1 : 0];
+      var secs = (CLIP_SECONDS[id] || {})[c.lang];
       return '<li><button type="button" class="cl-item" data-clip="' + escA(id) + '">'
         + '<img\u0020class="cl-still" src="' + escA(c.still) + '" alt="" loading="lazy" width="72" height="72">'
-        + '<span class="cl-text"><span class="cl-title">' + escH(c.title) + '</span>'
-        + '<span class="cl-about">' + escH(CLIP_LIBRARY_ABOUT[id] || '') + '</span></span>'
+        + '<span class="cl-text"><span class="cl-title">' + escH(say(c.title)) + '</span>'
+        + '<span class="cl-about">' + escH(say(CLIP_LIBRARY_ABOUT[id] || '')) + '</span></span>'
         + (secs ? '<span class="cl-time" data-no-i18n dir="ltr">' + clipLibTime(secs) + '</span>' : '')
         + '</button></li>';
     }).join('') + '</ul>';
   }).join('');
 }
-function openClipLibrary(lang) {
+// v40.98 — Tony, 22 Dec: "the option to switch between Hebrew and English should only be available in apps set to Hebrew.
+// For English speaking apps or any other language, only English clips should appear, and no language selection"; and for
+// clips made later in other languages: "only app's language and English should be available. If there is no clip in the
+// app's language, then only English"; and "In the Admin's account, though, I should be able to select clips in any
+// available language". So, in the order offered: the app's language if any clip of the library is made in it, English,
+// and for the app's owner every other language there are clips in. One alone: no switch.
+function clipLibLangs() {
+  var all = {}, mine = [];
+  CLIP_LIBRARY.forEach(function (s) { s.ids.forEach(function (id) { APP_CLIPS[id].langs.forEach(function (l) { all[l] = 1; }); }); });
+  if (_i18nLang !== 'en' && all[_i18nLang]) mine.push(_i18nLang);
+  mine.push('en');
+  return typeof isAppOwner === 'function' && isAppOwner() ? mine.concat(Object.keys(all).filter(function (l) { return mine.indexOf(l) < 0; })) : mine;
+}
+// Another language's words, for the owner's list in it (the file shipped with the app; the app's own language stays)
+var _clipLibWords = {};
+async function clipLibWords(l) {
+  if (!_clipLibWords[l]) { try { _clipLibWords[l] = ((await i18nReadStatic(l)) || {}).strings || null; } catch (e) {} }
+  return _clipLibWords[l] || null;
+}
+// v40.98 — "When switching from Hebrew to English, the titles of the clips should also change to English": a language
+// chosen that is not the app's has the whole list in it — names, lines, headings, its direction — kept from the app's
+// translator. Where there is nothing to choose, the English clips are under the app's language's names, as ever.
+async function clipLibBody(lang) {
+  var langs = clipLibLangs(), body = document.getElementById('clBody'); if (!body) return;
+  var l = _clipLibLang = langs.indexOf(lang) >= 0 ? lang : langs[0], asIs = langs.length > 1 && l !== _i18nLang, words = null;
+  if (asIs && l !== 'en') { words = await clipLibWords(l); if (_clipLibLang !== l || !body.isConnected) return; }   // (another was chosen meanwhile)
+  if (asIs) { body.setAttribute('data-no-i18n', ''); body.setAttribute('dir', words && (I18N_LANGS[l] || {}).rtl ? 'rtl' : 'ltr'); body.setAttribute('lang', words ? l : 'en'); }
+  else ['data-no-i18n', 'dir', 'lang'].forEach(function (k) { body.removeAttribute(k); });
+  body.innerHTML = clipLibRows(l, function (k) { return (words && words[k]) || k; });
+}
+function openClipLibrary() {
   var prev = document.getElementById('clipLibOverlay'); if (prev) prev.remove();
-  _clipLibLang = lang === 'he' || lang === 'en' ? lang : (_clipLibLang || (_i18nLang === 'he' ? 'he' : 'en'));
-  var ov = document.createElement('div');
+  var ov = document.createElement('div'), langs = clipLibLangs();
   ov.id = 'clipLibOverlay'; ov.className = 'modal-overlay open';
-  var langBtn = function (l, name) { return '<button type="button" class="cl-lang" data-lang="' + l + '" aria-pressed="' + (l === _clipLibLang) + '"><span data-no-i18n lang="' + l + '">' + name + '</span></button>'; };
+  var langBtn = function (l) { return '<button type="button" class="cl-lang" data-lang="' + l + '" aria-pressed="' + (l === langs[0]) + '"><span data-no-i18n lang="' + l + '">' + escH(l === 'en' ? 'English' : (I18N_LANGS[l] || {}).label || l) + '</span></button>'; };
   ov.innerHTML = '<div class="cl-card" role="dialog" aria-modal="true" aria-labelledby="clTitle">'
     + '<div class="cl-top"><div class="cl-title-main" id="clTitle" tabindex="-1">🎬 Clip library</div>'
     + '<button type="button" class="modal-close" id="clX" aria-label="Close" style="position:relative;top:auto;right:auto;flex:none;">✕</button></div>'
-    + '<div class="cl-langs" role="group" aria-labelledby="clLangs"><span class="cl-langs-label" id="clLangs">Clips in</span>' + langBtn('en', 'English') + langBtn('he', 'עברית') + '</div>'
-    + '<div id="clBody">' + clipLibRows(_clipLibLang) + '</div></div>';
+    + (langs.length > 1 ? '<div class="cl-langs" role="group" aria-labelledby="clLangs"><span class="cl-langs-label" id="clLangs">Clips in</span>' + langs.map(langBtn).join('') + '</div>' : '')
+    + '<div id="clBody"></div></div>';
   ov.onclick = function (e) {
     if (e.target === ov || e.target.id === 'clX') { closeM('clipLibOverlay'); return; }   // Escape and the phone's Back: closeTopModal, as every window
     var lb = e.target.closest('.cl-lang'), it = e.target.closest('.cl-item');
     if (lb) {   // the other language's clips, in place
-      _clipLibLang = lb.getAttribute('data-lang');
       ov.querySelectorAll('.cl-lang').forEach(function (x) { x.setAttribute('aria-pressed', String(x === lb)); });
-      document.getElementById('clBody').innerHTML = clipLibRows(_clipLibLang);
-    } else if (it) openAppClip(it.getAttribute('data-clip'), _clipLibLang);
+      clipLibBody(lb.getAttribute('data-lang'));
+    } else if (it) openAppClip(it.getAttribute('data-clip'), _clipLibLang,
+      document.getElementById('clBody').hasAttribute('data-no-i18n') ? it.querySelector('.cl-title').textContent : '');
   };
   document.body.appendChild(ov);
+  clipLibBody();
   focusQuietly(document.getElementById('clTitle'));   // the title, not the first button (it looked chosen)
   if (typeof insightCount === 'function') insightCount('clip-library');
   return true;
