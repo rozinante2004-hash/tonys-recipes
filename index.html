@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.01 -->
+<!-- Tony's Recipes Collection v41.02 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6964,6 +6964,7 @@ function famBlocksTake(cloud) {      // what the account says, read at sign-in w
   try { localStorage.setItem(FAM_BLOCK_KEY + _fbUser.uid, JSON.stringify(mine)); } catch(e) {}
   if (famBlockedList().sort().join() === was) return false;
   famDotRefresh(); if (document.getElementById('famBody')) renderFamilyChat();
+  pushRefresh();   // v41.02 — blocked on another device: this one's notifications hear of it now, not at tomorrow's renewal
   return true;
 }
 async function famBlock(uid, on, asked) {
@@ -7224,7 +7225,7 @@ async function pushSignUp() {
     syncLog('error', 'This device could not be signed up for chat notifications', { status: r.status, reason: String(r.d.error || '').slice(0, 160) });
     return false;
   }
-  pushLs(PUSH_SENT_KEY, JSON.stringify({ at: Date.now(), hid: _household.hid, uid: _fbUser.uid, lang: lang, key: k.d.key }));
+  pushLs(PUSH_SENT_KEY, JSON.stringify({ at: Date.now(), hid: _household.hid, uid: _fbUser.uid, lang: lang, key: k.d.key, mute: famBlockedList().sort().join() }));
   return true;
 }
 async function pushTurnOn() {
@@ -7281,7 +7282,8 @@ async function pushRefresh() {
   if (!pushServerOn()) return false;
   var was = pushSent(), reg = null, sub = null;
   try { reg = await navigator.serviceWorker.getRegistration(); sub = reg && await reg.pushManager.getSubscription(); } catch(e) {}
-  if (sub && was.hid === _household.hid && was.uid === _fbUser.uid && was.lang === (_i18nLang || 'en') && Date.now() - (was.at || 0) < 864e5) return true;
+  if (sub && was.hid === _household.hid && was.uid === _fbUser.uid && was.lang === (_i18nLang || 'en')
+      && (was.mute || '') === famBlockedList().sort().join() && Date.now() - (was.at || 0) < 864e5) return true;
   if (Date.now() - _pushRefreshAt < 60e3) return false;
   _pushRefreshAt = Date.now();
   try { return await pushSignUp(); }
@@ -12729,7 +12731,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.01';
+var APP_VERSION = 'v41.02';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16777,7 +16779,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.01</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.02</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16865,7 +16867,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.01</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.02</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">

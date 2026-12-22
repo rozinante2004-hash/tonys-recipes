@@ -1,7 +1,8 @@
 # My Kitchen Notes in Google Play
 
-What Google asks for, what is ready, and Tony's own steps. Written 23 Dec 2026; Google's rules checked the same night (links
-below). The app itself: `android/README.md`.
+What Google asks for, what is ready, and Tony's own steps. Written 23 Dec 2026. Google's rules come from
+searches of its help pages the same night (links below; the pages themselves cannot be opened from a Claude session), so
+where a form in Play Console says otherwise, the form is right. The app itself: `android/README.md`.
 
 **The plan fits the closed beta.** Google Play has a *closed test*: only the addresses Tony lists can find and install the
 app, and nobody else sees it in the store. So "invitation only for now" stays true, and the closed test is also what
@@ -11,10 +12,12 @@ Google requires before the app may ever be public (12 people, 14 days in a row, 
 
 1. **Open a Play developer account** — [play.google.com/console/signup](https://play.google.com/console/signup), "Myself"
    (a personal account), US$25 once, by card. Google checks an official ID (about three working days) and asks to confirm
-   an Android phone with its Play Console app. The store page shows a developer name and an e-mail address; use the app's own (contact@…), and look at what else the form says it will show before accepting.
-2. **Tell Claude it is open.** Then, together: the upload key into GitHub's secrets, the store build, its upload.
-3. **Internal test first** — up to 100 people by e-mail, available within minutes, no waiting for a review: Tony and the
-   family. It does not count towards the 14 days.
+   an Android phone with its Play Console app. The store page shows a developer name and an e-mail address: use the app's
+   own (contact@…), and look at what else the form says it will show before accepting.
+2. **Tell Claude it is open.** Then, together: the upload key into GitHub's secrets, the store build, its upload — and a
+   release to My Kitchen Notes (on Tony's yes), because its site has to name the app's key.
+3. **Internal test first** — up to 100 people by e-mail, normally available soon after the upload: Tony and the family. It
+   does not count towards the 14 days.
 4. **Closed test** — the testers with Android phones, at least 12, by the e-mail of the Google account on their phone. They
    open one link, accept, and install from the store. They must stay for 14 days in a row, so invite more than 12.
 5. **Only when the app stops being invitation-only:** ask Google for "production access" (it asks how the test went).

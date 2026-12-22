@@ -9018,7 +9018,10 @@ window.SELF_TESTS = [
         logged=[]; var calls=0, sent=[];
         user=null;
         window.fetch=async function(u, o){
-          calls++; try{ sent.push(JSON.parse(o.body).idToken || ''); }catch(e1){ sent.push('?'); }
+          // (23 Dec 2026 — the page's own requests are not counted: the app looking for a newer version in the middle of
+          // this failed the test now and then, "4 call(s), ["","?","?","tok-late"]")
+          if(!(o && typeof o.body==='string' && /"action":"fetch-url"/.test(o.body))) return new Response('{}', { status:404 });
+          calls++; sent.push(JSON.parse(o.body).idToken || '');
           if(calls===1){ setTimeout(function(){ user={ getIdToken:async function(){ return 'tok-late'; } }; }, 300);
             return new Response(JSON.stringify({ error:'SIGN_IN: sign in first', signIn:true }), { status:401, headers:{ 'Content-Type':'application/json' } }); }
           return new Response(JSON.stringify({ error:'Page returned 404' }), { status:200, headers:{ 'Content-Type':'application/json' } });
@@ -10415,11 +10418,11 @@ window.SELF_TESTS = [
       var real={ hh:window._household, user:window._fbUser, db:window._fbDb, health:_workerHealth, toast:window.toast, toastA:window.toastAction, note:window.noteToInbox, sign:window.pushSignUp, state:window.pushState, prefs:window.uiPrefsDoc, chime:window.chimePlay,
         local:_fam.local, stand:_fam.standIn, dots:Object.assign({}, _pathDots) };
       var kept={}; [FAM_BLOCK_KEY+'uX1', FAM_SEEN_KEY+'hX'].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); localStorage.removeItem(k); }catch(e){} });
-      var said=[], wrote=[], signed=0, now=Date.now(), he=(await (await fetch('i18n/he.json')).json()).strings;
+      var said=[], wrote=[], signed=0, refreshed=0, realRefresh=window.pushRefresh, now=Date.now(), he=(await (await fetch('i18n/he.json')).json()).strings;
       var press=async function(re){ await wait(20); var b=[].filter.call(document.querySelectorAll('#askOverlay button'), function(x){ return re.test(x.textContent); })[0]; if(!b) throw new Error('no button '+re+' in: '+(document.getElementById('askOverlay')||{}).textContent); b.click(); await wait(20); };
       try{
         window._fbDb={}; window._fbUser={ uid:'uX1', displayName:'Me' }; window._household={ hid:'hX', role:'viewer', name:'Home', links:[], asking:[] };
-        _workerHealth=Object.assign({}, real.health||{}, { push:true }); window.pushState=function(){ return 'on'; }; window.pushSignUp=async function(){ signed++; return true; };
+        _workerHealth=Object.assign({}, real.health||{}, { push:true }); window.pushState=function(){ return 'on'; }; window.pushSignUp=async function(){ signed++; return true; }; window.pushRefresh=async function(){ refreshed++; return true; };
         window.uiPrefsDoc=function(){ return { set:async function(f, o){ wrote.push([JSON.parse(JSON.stringify(f)), o]); } }; };
         window.toast=function(m){ said.push(m); }; window.toastAction=function(m){ said.push(m); }; window.chimePlay=function(){ said.push('chime'); };
         _fam.standIn=[{ uid:'uBen', name:'Ben' },{ uid:'uAnn', name:'Ann' }];
@@ -10444,6 +10447,8 @@ window.SELF_TESTS = [
         // another device: the newer word wins, whichever way
         if(famBlocksTake({ uBen:-(now-9e6) }) || !famBlocked('uBen')) throw new Error('an older word undid it');
         if(!famBlocksTake({ uAnn:Date.now()+5, uBen:-(Date.now()+5) }) || famBlocked('uBen') || !famBlocked('uAnn')) throw new Error('the account’s newer word was not taken: '+famBlockedList());
+        // v41.02 — …and this device's notifications are signed up again, with the new list
+        if(refreshed!==1) throw new Error('blocked on another device, yet this one’s notifications were not told: '+refreshed);
         // unblock, in the same place
         await openFamilyChat('uAnn'); await wait(6); document.getElementById('famUnblock').click(); await wait(20);
         if(famBlocked('uAnn') || !document.getElementById('famIn')) throw new Error('not unblocked');
@@ -10455,7 +10460,7 @@ window.SELF_TESTS = [
         return 'hidden, silent, kept on the account, undone in the same place';
       } finally {
         var o=document.getElementById('askOverlay'); if(o) o.remove(); closeFamilyChat();
-        window._household=real.hh; window._fbUser=real.user; window._fbDb=real.db; _workerHealth=real.health; window.toast=real.toast; window.toastAction=real.toastA; window.noteToInbox=real.note; window.pushSignUp=real.sign; window.pushState=real.state; window.uiPrefsDoc=real.prefs; window.chimePlay=real.chime;
+        window._household=real.hh; window._fbUser=real.user; window._fbDb=real.db; _workerHealth=real.health; window.toast=real.toast; window.toastAction=real.toastA; window.noteToInbox=real.note; window.pushSignUp=real.sign; window.pushRefresh=realRefresh; window.pushState=real.state; window.uiPrefsDoc=real.prefs; window.chimePlay=real.chime;
         _fam.local=real.local; _fam.standIn=real.stand; pathDots(real.dots);
         Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
       }
