@@ -1,0 +1,72 @@
+name: Android app — try the trial
+
+# The trial build (android-build.yml), installed on an emulated phone and used as a person would: android/check/check.mjs.
+# It runs after the site has published the build's key (tools/environments.json → /.well-known/assetlinks.json), because
+# only then does Chrome show the app without its address bar — so it waits for that first.
+on:
+  push:
+    branches: ["test"]
+    paths: ["android/check/**", ".github/workflows/android-check.yml", "tools/environments.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-check
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["36", "33"]     # the newest Android the app is made for, and one of 2022
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: The trial, and is its key on the site yet?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download android-trial -p '*.apk' -D . && bash android/check/package.sh my-kitchen-notes-android-trial.apk test | tee package.txt
+          print=$(sed -n 's/^FINGERPRINT //p' package.txt)
+          site=$(node -p "require('./tools/environments.json').test.siteOrigin")
+          for i in $(seq 1 40); do
+            curl -fsS "$site/.well-known/assetlinks.json?t=$i" 2>/dev/null | grep -qF "$print" && { echo "the site names it"; exit 0; }
+            sleep 15
+          done
+          echo "::warning::$site does not name this build's key ($print): the app will show an address bar"
+
+      - name: A phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"; image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | "$tools/sdkmanager" --install "emulator" "platform-tools" "$image" >/dev/null
+          echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force >/dev/null
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 \
+            -gpu swiftshader_indirect > emulator.log 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+          adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+          adb shell input keyevent 82; sleep 10
+
+      - name: Use the app
+        run: node android/check/check.mjs my-kitchen-notes-android-trial.apk test out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: android-check-${{ matrix.api }}
+          path: |
+            out/
+            emulator.log
+          retention-days: 14

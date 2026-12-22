@@ -51,7 +51,9 @@
     "_why_authDomain": "Sign-in runs on the test copy's own address (v36.75; v36.78 self-hosted). On an iPhone, sign-in on tonys-recipes-test.firebaseapp.com fails with 'missing initial state'. tools/build.js fetches Firebase's sign-in files into dist/__/ because authDomain equals this copy's own host. Google must list https://tonys-recipes-test.pages.dev/__/auth/handler as an allowed redirect.",
     "android": {
       "package": "community.mykitchennotes.test",
-      "sha256": []
+      "sha256": [
+        "8C:3B:AA:2C:07:11:0E:96:17:87:6E:D5:97:CB:94:97:50:97:51:13:B8:B5:3B:82:09:48:D4:F2:9D:19:8D:DB"
+      ]
     },
     "_why_android": "22 Dec 2026 — the Android app (android/): its package name, and the fingerprints of the keys its builds are signed with. tools/build.js publishes them at /.well-known/assetlinks.json; only then does Chrome show the app without an address bar. A trial build's key is made by the build and thrown away, so each trial adds its fingerprint here; the older ones stay, for the phones that still have them.",
     "manifest": {
