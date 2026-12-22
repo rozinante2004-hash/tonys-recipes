@@ -2,14 +2,15 @@ name: Android app — build the trial
 
 # 22 Dec 2026 — Tony: "I accept your proposal re android. Let's start there." The Android shell (android/) is built here:
 # the session that writes it cannot download Android's own packages. What comes out is a TRIAL: it opens the test copy,
-# and installs from a link (the pre-release "android-trial"), not from a store. Signed with a key made here and thrown
+# and installs from the file this job keeps (Artifacts: android-trial), not from a store. It publishes nothing: the first
+# two builds of 22 Dec also went to a pre-release, "android-trial", which is Tony's to keep or delete. Signed with a key made here and thrown
 # away with this machine — nothing to keep, nothing to leak; its fingerprint goes into tools/environments.json, and
 # android-check.yml then tries the app on emulated phones. The store build is bundled too, to know that it builds; it is
 # not published and nothing in the community copy names it yet.
 on:
   push:
     branches: ["test"]
-    paths: ["android/**", "!android/check/**", "!android/store/**", "!android/**/*.md", ".github/workflows/android-build.yml"]
+    paths: ["android/**", "!android/check/**", "!android/store/**", "!android/**/*.md"]     # not this file: a build is a new key
   workflow_dispatch:
 
 permissions:
@@ -23,8 +24,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    permissions:
-      contents: write     # the pre-release that holds the file to install
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -59,12 +58,3 @@ jobs:
           name: android-trial
           path: out/
           retention-days: 30
-
-      - name: Put it where a phone can download it
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view android-trial >/dev/null 2>&1 || gh release create android-trial --prerelease --target "$GITHUB_SHA" \
-            --title "Android app — trial build" \
-            --notes "A trial of the Android app. It opens the TEST copy, is not in any store, and installs beside everything else."
-          gh release upload android-trial out/my-kitchen-notes-android-trial.apk --clobber

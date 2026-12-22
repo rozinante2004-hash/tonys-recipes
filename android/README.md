@@ -6,7 +6,7 @@ built again when the site changes. Tony, 22 Dec 2026: "I accept your proposal re
 
 | Build | Opens | Package | State |
 |---|---|---|---|
-| `trial` | the test copy | `community.mykitchennotes.test` | installs from a link (the pre-release `android-trial`) |
+| `trial` | the test copy | `community.mykitchennotes.test` | installs from a file (the build job's own, `android-trial`) |
 | `community` | My Kitchen Notes | `community.mykitchennotes.app` | builds; not published; its site does not name it yet |
 
 **What it adds to the site:** an icon like any app's; every app's Share menu; notifications under its own name and icon; the
@@ -19,12 +19,12 @@ here.
 This is built on GitHub, not in a Claude session (Android's packages cannot be fetched there).
 
 1. A push to `test` that changes `android/` runs **android-build.yml**: a key made for that build alone and thrown away,
-   the trial, the store bundle (to know that it builds), `check/package.sh` (what the file says about itself), and the
-   file in the pre-release `android-trial`. The log ends with `FINGERPRINT …`.
+   the trial, the store bundle (to know that it builds) and `check/package.sh` (what the file says about itself). The file stays
+   with the job (Artifacts, 30 days); nothing is published. The log ends with `FINGERPRINT …`.
 2. That fingerprint goes into `tools/environments.json` → `test.android.sha256` (add it; keep the older ones). The site then
    says it at `/.well-known/assetlinks.json` (`tools/build.js`). **Without it Chrome shows an address bar over the app.**
-3. That push runs **android-check.yml**: the app, used on emulated phones (`check/check.mjs`). Its pictures are beside the
-   trial, `check-android-<version>.zip`.
+3. That push runs **android-check.yml**: the app, used on emulated phones (`check/check.mjs`). Its pictures stay with
+   the job.
 
 A new trial has a new key, so a phone refuses to install it over the old one: remove the old one first (nothing is lost —
 the recipes are on the account).

@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write     # the pictures go beside the trial, in its pre-release
+  contents: read
+  actions: read     # the newest trial, from android-build.yml's own files
 
 concurrency:
   group: android-check
@@ -38,7 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download android-trial -p '*.apk' -D . && bash android/check/package.sh my-kitchen-notes-android-trial.apk test | tee package.txt
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android-build.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n android-trial -D . && bash android/check/package.sh my-kitchen-notes-android-trial.apk test | tee package.txt
           print=$(sed -n 's/^FINGERPRINT //p' package.txt)
           site=$(node -p "require('./tools/environments.json').test.siteOrigin")
           for i in $(seq 1 40); do
@@ -73,13 +75,6 @@ jobs:
           adb devices; free -m | sed -n 1,3p; pgrep -af qemu-system | cut -c1-80 || echo "the emulator is gone"
           grep -vE "^(INFO|DEBUG)" emulator.log | tail -25; echo ----; tail -15 emulator.log
           timeout 20 adb logcat -d -b crash -t 60 | tail -40 || true
-
-      - name: The pictures, beside the trial
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -d out ] && zip -qr "check-android-${{ matrix.api }}-${{ matrix.gpu }}.zip" out && gh release upload android-trial "check-android-${{ matrix.api }}-${{ matrix.gpu }}.zip" --clobber || echo "no pictures"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
