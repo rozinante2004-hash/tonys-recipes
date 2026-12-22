@@ -53,7 +53,7 @@ jobs:
           (yes || true) 2>/dev/null | "$tools/sdkmanager" --install "emulator" "platform-tools" "$image" >/dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force >/dev/null
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 \
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -cores 3 \
             -gpu swiftshader_indirect > emulator.log 2>&1 &
           sleep 8; kill -0 $! || { cat emulator.log; exit 1; }
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -63,6 +63,13 @@ jobs:
 
       - name: Use the app
         run: node android/check/check.mjs my-kitchen-notes-android-trial.apk test out
+
+      - name: Is the phone still there?     # an emulator that died takes every later step with it, and says why only here
+        if: failure()
+        run: |
+          adb devices; free -m | sed -n 1,3p; pgrep -af qemu-system | cut -c1-80 || echo "the emulator is gone"
+          grep -vE "^(INFO|DEBUG)" emulator.log | tail -25; echo ----; tail -15 emulator.log
+          timeout 20 adb logcat -d -b crash -t 60 | tail -40 || true
 
       - name: The pictures, beside the trial
         if: always()

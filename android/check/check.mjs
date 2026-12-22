@@ -50,14 +50,19 @@ async function inPage(target, expression, gesture = false) {
 const appPage = async () => (await targets()).find(t => t.url.startsWith(site) && !t.url.includes('/__/'));
 const ask = async (js, gesture) => inPage(await until('the app’s page', appPage), js, gesture);
 const ready = () => until('the app to be ready', () => ask('typeof APP_VERSION === "string" && document.readyState === "complete" && APP_VERSION'), 90000);
+// …and drawn: words on the screen itself, not only in the page (an emulator paints seconds after the page is ready)
+const drawn = async (ms = 60000) => { const t = Date.now(); await until('the page to be drawn', () => { const u = screen(); return /class="android.webkit.WebView"/.test(u) ? (u.match(/text="[^"]{3,}"/g) || []).length > 3 : false; }, ms).catch(() => {}); return Math.round((Date.now() - t) / 100) / 10; };
 const icon = () => sh(`monkey -p ${pkg} -c android.intent.category.LAUNCHER 1`);
 const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*?\s([\w.]+\/[\w.$]+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
 const fresh = async () => { sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); await sleep(1500); };
 
 // ── The steps ────────────────────────────────────────────────────────────────
 const results = [];
+let gone = false;      // the phone itself went away: said once, instead of every later step waiting for it
 async function step(name, fn) {
   const t = Date.now();
+  if (!gone && !/ok/.test(sh('echo ok'))) { gone = true; console.log('note the phone no longer answers — the steps below were not tried'); }
+  if (gone) { results.push({ ok: false, name, r: 'not tried: the phone went away' }); console.log('FAIL ' + name + ' — not tried'); return; }
   try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
   catch (e) { results.push({ ok: false, name, r: e.message }); try { shot('failed-' + results.length); } catch (x) {} }
   const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
@@ -75,13 +80,13 @@ adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
 
 await step('opens from its icon, full screen, on ' + host, async () => {
   icon();
-  const v = await ready(); await sleep(3000); shot('1-open');
+  const t0 = Date.now(), v = await ready(); await drawn(); const took = Math.round((Date.now() - t0) / 100) / 10; shot('1-open');
   const s = await ask(`({ origin: location.origin, alone: matchMedia('(display-mode: standalone)').matches, from: document.referrer, h: innerHeight, sh: screen.height })`);
   must(s.origin === site, 'opened ' + s.origin);
   must(s.alone, 'not full screen: the page is in a browser tab (does the site name this build’s key?)');
   must(!/url_bar|location_bar/.test(screen()), 'an address bar shows');
   must(s.from === 'android-app://' + pkg + '/', 'the page does not know it is in the app: "' + s.from + '"');
-  return v + ', no address bar, page ' + s.h + ' of ' + s.sh + ' px, from ' + s.from;
+  return v + ', no address bar, page ' + s.h + ' of ' + s.sh + ' px, drawn after ' + took + ' s, from ' + s.from;
 });
 
 await step('is in other apps’ Share menu, and a shared link reaches the import window', async () => {
@@ -90,7 +95,7 @@ await step('is in other apps’ Share menu, and a shared link reaches the import
   sh(`am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.SUBJECT 'Lentil soup' --es android.intent.extra.TEXT 'https://example.com/recipes/lentil-soup' -n ${pkg}/com.google.androidbrowserhelper.trusted.LauncherActivity`);
   await ready();
   const got = await until('the shared link', () => ask(`(document.getElementById('urlImportInput') || {}).value`));
-  await sleep(1500); shot('2-shared');
+  await drawn(); await sleep(1500); shot('2-shared');
   must(got === 'https://example.com/recipes/lentil-soup', 'the import window holds "' + got + '"');
   return got;
 });
@@ -147,8 +152,8 @@ await step('Google’s own sign-in page opens (not refused as an embedded page)'
 
 await step('opens with no internet', async () => {
   await fresh(); sh('cmd connectivity airplane-mode enable'); await sleep(3000);
-  try { icon(); const v = await ready(); await sleep(2500); shot('9-offline');
-    must(await ask('!navigator.onLine'), 'the phone was still online'); return v + ' from the phone’s own copy'; }
+  try { icon(); const v = await ready();
+    await drawn(); shot('9-offline'); must(await ask('!navigator.onLine'), 'the phone was still online'); return v + ' from the phone’s own copy'; }
   finally { sh('cmd connectivity airplane-mode disable'); await sleep(4000); }
 });
 
