@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797643881894,
- "count": 3323,
+ "count": 3322,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2282,7 +2282,6 @@
   "{1}All Recipes": "{1}Alle Rezepte",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}Verknüpfungsanfragen über die App zulassen?{2}Verknüpfungsanfragen über die App blockieren?",
   "{1}Allow{2}Block": "{1}Zulassen{2}Blockieren",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}Änderungen, die sich nicht rückgängig machen lassen, erfordern eine erneute Google-Anmeldung des Besitzers (und, sobald aktiviert, den Authenticator-Code).",
   "{1}Copied, with differences{2}Copied and checked": "{1}Kopiert, mit Unterschieden{2}Kopiert und geprüft",
   "{1}Edit Recipe{2}Add a Recipe": "{1}Rezept bearbeiten{2}Rezept hinzufügen",
   "{1}Editing the shared translations needs full access.": "{1}Zum Bearbeiten der gemeinsamen Übersetzungen ist voller Zugriff nötig.",

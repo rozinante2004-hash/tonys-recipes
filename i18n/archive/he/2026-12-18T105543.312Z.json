@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797591296039,
- "count": 3749,
+ "count": 3748,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2691,7 +2691,6 @@
   "{1}All Recipes": "{1}כל המתכונים",
   "{1}Allow link requests through the app?{2}Block link requests through the app?": "{1}לאפשר בקשות חיבור דרך האפליקציה?{2}לחסום בקשות חיבור דרך האפליקציה?",
   "{1}Allow{2}Block": "{1}אפשר{2}חסום",
-  "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).": "{1}שינויים שלא ניתן לבטל דורשים ממנהל האפליקציה להתחבר שוב עם Google (ועם קוד האימות, ברגע שהוא יופעל).",
   "{1}Copied, with differences{2}Copied and checked": "{1}הועתק, עם הבדלים{2}הועתק ונבדק",
   "{1}Edit Recipe{2}Add a Recipe": "{1}עריכת מתכון{2}הוספת מתכון",
   "{1}Editing the shared translations needs full access.": "{1}עריכת התרגומים המשותפים דורשת גישה מלאה.",
