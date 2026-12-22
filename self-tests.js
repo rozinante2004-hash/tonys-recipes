@@ -3281,7 +3281,7 @@ window.SELF_TESTS = [
           ['?url=https%3A%2F%2Fa.example','','','shared'],['?url=x','', '', 'shortcut', iph],['','','','direct'],['','','https://mykitchennotes.community/x','direct'],
           ['','','https://www.google.co.il/','search'],['','','https://chromewebstore.google.com/detail/x','store-chrome'],['','','https://addons.mozilla.org/he/firefox/addon/x/','store-firefox'],
           ['','','https://m.facebook.com/groups/1','social'],['','','https://mail.google.com/mail/u/0','e-mail'],['','','https://rozinante2004-hash.github.io/tonys-recipes/','old-address'],
-          ['','','https://cooking.example.com/soup','other-site']];
+          ['','','https://cooking.example.com/soup','other-site'],['','','android-app://community.mykitchennotes.app/','android-app'],['?text=soup','','android-app://community.mykitchennotes.app/','android-app'],['','','android-app://com.google.android.gm/','e-mail'],['','','android-app://com.whatsapp/','social'],['','','android-app://com.google.android.googlequicksearchbox/','search'],['','','android-app://com.example.notes/','other-site'],['?text=soup','','android-app://com.whatsapp/','shared']];
         cases.forEach(function(c){ var got=insFirstVia(c[0], c[1], c[2], here, c[4]||ua); if(got!==c[3]) throw new Error('first came from '+JSON.stringify(c)+' → '+got); });
         localStorage.setItem(INS_FIRST_KEY, JSON.stringify({ via:'share-link', at:Date.now() }));
         if(!insightFirstContact() || counts()['first.share-link']!==1 || insightFirstContact()) throw new Error('first contact counted once: '+JSON.stringify(counts()));
@@ -3923,7 +3923,7 @@ window.SELF_TESTS = [
 
   // v40.99 — the owner's 🔐 Confirm it's you window said its reason in English in every language (put together before it
   // was translated), seen in Tony's Hebrew app.
-  { id:'owner_fresh_words', group:'Accounts', name:'🔐 Confirm it’s you (the owner’s fresh sign-in): its reason, what to press and its own words in the app’s language, each sentence by itself (v40.99)',
+  { id:'owner_fresh_words', group:'Security', name:'🔐 Confirm it’s you (the owner’s fresh sign-in): its reason, what to press and its own words in the app’s language, each sentence by itself (v40.99)',
     test: async()=>{
       var real={ user:window._fbUser, lang:_i18nLang, dict:_i18nDict, ask:window.askConfirm }, said='';
       var whys=['Switching on automatic invitations needs a fresh sign-in.','Setting up the authenticator needs a fresh sign-in.'];
@@ -10302,6 +10302,111 @@ window.SELF_TESTS = [
         window._household=real.hh; window._fbUser=real.user; window.talkSend=real.send; window.talkLoad=real.load; window.hhLoadLinks=real.links; window.hhLoadIncoming=real.inc;
         _linkState=real.st; _talk=real.talk; pathDots(real.dots);
         try{ if(real.seen===null) localStorage.removeItem(TALK_SEEN_KEY+'hK1'); else localStorage.setItem(TALK_SEEN_KEY+'hK1', real.seen); }catch(e){}
+      }
+    } },
+
+  // v41.00 — Google Play (User Generated Content) and Apple (1.2): an app where people write to each other must let them
+  // report what they receive, inside the app, apart from blocking.
+  { id:'android_app_known', group:'Network', name:'📱 The Android app (v41.00): the page knows it was opened by it — from its referrer, and still after a reload — and says so in the log and the report; another app’s link, or a site, is not it',
+    test: async()=>{
+      var kept=null, was=Object.getOwnPropertyDescriptor(document,'referrer'); try{ kept=sessionStorage.getItem('mkn_android_app'); }catch(e){}
+      var from=function(r){ Object.defineProperty(document,'referrer',{ configurable:true, get:function(){ return r; } }); };
+      try{
+        sessionStorage.removeItem('mkn_android_app');
+        [['',false],['https://community.mykitchennotes.app/',false],['android-app://com.google.android.gm/',false],['android-app://community.mykitchennotes.app/',true],['https://mykitchennotes.community/',true]].forEach(function(c){
+          from(c[0]); if(androidApp()!==c[1]) throw new Error('opened from "'+c[0]+'" → '+androidApp()); });   // the last: reloaded inside it
+        sessionStorage.removeItem('mkn_android_app'); from('android-app://community.mykitchennotes.test');
+        if(!androidApp()) throw new Error('the trial app is not known');
+        return 'known by its referrer, remembered while it stays open';
+      } finally { if(was) Object.defineProperty(document,'referrer',was); else delete document.referrer; if(kept===null) sessionStorage.removeItem('mkn_android_app'); else sessionStorage.setItem('mkn_android_app',kept); }
+    } },
+
+  { id:'delete_account_page', group:'UI', name:'🗑 The page about deleting an account (delete-account.html, v41.00 — Google Play asks for one outside the app): in every language of the app, English without a script, with the menu’s own words, the address to write to and the privacy statement',
+    test: async()=>{
+      var res=await fetch('delete-account.html',{ cache:'no-store' }); if(!res.ok) throw new Error('delete-account.html answered '+res.status);
+      var d=new DOMParser().parseFromString(await res.text(),'text/html'), langs=['en','he','ar','de','es','fr','hu','it','ja','pt','ru','zh'];
+      if(d.querySelector('section[lang="en"]').hidden) throw new Error('without a script nothing would show');
+      for(var l of langs){
+        var s=d.querySelector('section[lang="'+l+'"]'); if(!s) throw new Error('no '+l);
+        if((/^(he|ar)$/.test(l)?'rtl':'ltr')!==s.getAttribute('dir')) throw new Error(l+' runs the wrong way');
+        if(!s.querySelector('a[href^="mailto:contact@mykitchennotes.community"]') || !s.querySelector('a[href="privacy'+(l==='en'?'':'.'+l)+'.html"]') || s.querySelectorAll('li').length!==9 || s.textContent.indexOf('My Kitchen Notes')<0) throw new Error(l+' is not whole');
+        if(!d.querySelector('nav a[href="?lang='+l+'"]')) throw new Error('no way to '+l);
+        if(l!=='en'){ var w=(await (await fetch('i18n/'+l+'.json')).json()).strings['🗑 Delete my account…']; if(s.textContent.indexOf(w)<0) throw new Error(l+': the menu says "'+w+'", the page does not'); }
+      }
+      if(!document.querySelector('#settingsDrop #deleteAccountItem')) throw new Error('the menu has no 🗑 Delete my account…');
+      return langs.length+' languages';
+    } },
+
+  { id:'report_content', group:'Sharing', name:'🚩 Report (v41.00): on every message someone else wrote — linked kitchens, family — and on a recipe another kitchen sent, never on mine; it says what the team will see, asks what is wrong, and reaches 💬 Feedback with the words and their writer; the kitchen may then be blocked (a linked one: the link ends), by who may block; a failure is said',
+    test: async()=>{
+      var real={ hh:window._household, user:window._fbUser, db:window._fbDb, note:window.noteToInbox, log:window.hhLog, rem:window.hhRemoveLink, block:window.giftBlock, err:window.showServiceError, toast:window.toast,
+        load:window.talkLoad, links:window.hhLoadLinks, inc:window.hhLoadIncoming, st:_linkState, talk:_talk, gifts:_gifts.list, glinks:_gifts.links, fam:_fam.local, stand:_fam.standIn, dots:Object.assign({}, _pathDots), seen:null, fseen:null };
+      try{ real.seen=localStorage.getItem(TALK_SEEN_KEY+'hR1'); real.fseen=localStorage.getItem(FAM_SEEN_KEY+'hR1'); }catch(e){}
+      var notes=[], did=[], said=[], fail=false, now=Date.now(), he=(await (await fetch('i18n/he.json')).json()).strings;
+      var words=function(){ var o=document.getElementById('askOverlay'); return o ? o.textContent : ''; };
+      var press=async function(re){ await wait(20); var b=[].filter.call(document.querySelectorAll('#askOverlay button'), function(x){ return re.test(x.textContent); })[0]; if(!b) throw new Error('no button '+re+' in: '+words()); b.click(); await wait(20); };
+      try{
+        window._fbDb={}; window._fbUser={ uid:'uR1', displayName:'Me' };
+        window._household={ hid:'hR1', role:'owner', name:'My Kitchen', links:[{ hid:'hR2', name:'Rude Kitchen', code:'C2', at:1 }], asking:[] };
+        _linkState={ pending:[{ id:'hR3_hR1', d:{ from:'hR3', fromName:'Asking Kitchen', to:'hR1', at:now } }], declined:[], log:{}, loadedFor:'hR1' };
+        _talk={ 'hR1_hR2':[ { from:'hR1', name:'My Kitchen', text:'Hello', at:now-9e4 }, { from:'hR2', name:'Rude Kitchen', text:'You cook like a boot', at:now-1e4 } ],
+                'hR1_hR3':[ { from:'hR3', name:'Asking Kitchen', text:'Buy my pills', at:now-5e4 } ] };
+        window.talkLoad=async function(){ return _talk; }; window.hhLoadLinks=async function(){ return _household.links; }; window.hhLoadIncoming=async function(){ return _linkState; };
+        window.noteToInbox=async function(n){ if(fail) throw new Error('offline'); notes.push(n); return true; };
+        window.hhLog=async function(o, n, c, s){ did.push('log '+o+' '+s); _linkState.log[o]={ status:s }; };
+        window.hhRemoveLink=async function(i, asked){ did.push('unlink '+_household.links[i].hid+' '+asked); _household.links.splice(i,1); return true; };
+        window.giftBlock=async function(g){ did.push('gift block '+g.d.from); return 'blocked'; };
+        window.showServiceError=function(m){ said.push(m); }; window.toast=function(m){ said.push(m); };
+        // a linked kitchen: on theirs, not on mine
+        await openKitchenChats('hR2');
+        var btns=document.querySelectorAll('#kcMsgs .msg-report');
+        if(btns.length!==1 || !/boot/.test(btns[0].closest('#kcMsgs > div').textContent)) throw new Error('🚩 must be on their message only: '+btns.length);
+        if(btns[0].getBoundingClientRect().height<24) throw new Error('🚩 Report is too small to tap: '+btns[0].getBoundingClientRect().height);
+        btns[0].click(); await wait(20);
+        if(words().indexOf(REPORT_TELLS_MSG)<0 || !/They are not told/.test(words())) throw new Error('it does not say what is sent, and that they are not told: '+words());
+        await press(/Insulting or threatening/);
+        if(notes.length!==1 || !/^🚩 REPORTED: a message between kitchens — insulting or threatening/.test(notes[0].text) || notes[0].text.indexOf('Rude Kitchen')<0 || notes[0].text.indexOf('You cook like a boot')<0 || notes[0].hid!=='hR1' || notes[0].log) throw new Error('what reached 💬 Feedback: '+JSON.stringify(notes[0]));
+        if(!/The link ends/.test(words())) throw new Error('a linked kitchen: blocking must say the link ends: '+words());
+        await press(/Block/);
+        if(did.join('|')!=='unlink hR2 true|log hR2 blocked') throw new Error('blocking a linked kitchen: '+did.join('|'));
+        if(document.getElementById('kcMsgs') && /boot/.test(document.getElementById('kcMsgs').textContent)) throw new Error('the blocked kitchen’s conversation is still open');
+        // one that only asked to link: reported, not blocked
+        did=[]; await openKitchenChats('hR3'); document.querySelector('#kcMsgs .msg-report').click(); await wait(20); await press(/Spam or a scam/);
+        if(/The link ends/.test(words())) throw new Error('nothing is linked, yet: '+words());
+        await press(/No, only report/);
+        if(did.length || notes.length!==2) throw new Error('only reported, yet: '+did.join('|'));
+        // Cancel sends nothing; someone who may not block is not asked to
+        document.querySelector('#kcMsgs .msg-report').click(); await wait(20); await press(/^Cancel$/);
+        window._household.role='viewer'; document.querySelector('#kcMsgs .msg-report').click(); await wait(20); await press(/Something else/);
+        if(notes.length!==3 || words()) throw new Error('Cancel sent it, or a viewer is asked to block: '+notes.length+' '+words());
+        if(!/Reported/.test(said.join('|'))) throw new Error('not thanked: '+said.join('|'));
+        closeKitchenChats();
+        // 📬 Link requests: the conversation shown there
+        if(talkHtml('hR3').split('msg-report').length!==2) throw new Error('no 🚩 on the last message in 📬 Link requests');
+        // the family
+        _fam.standIn=[{ uid:'uR9', name:'Ben' }]; _fam.local={ a:{ id:'a', by:'uR9', name:'Ben', text:'Rude words', at:now, to:'uR1' }, b:{ id:'b', by:'uR1', name:'Me', text:'Mine', at:now+1, to:'uR9' } };
+        await openFamilyChat('uR9');
+        var fb=document.querySelectorAll('#famMsgs .msg-report'); if(fb.length!==1) throw new Error('family: 🚩 on '+fb.length+' of the two messages');
+        fail=true; said=[]; fb[0].click(); await wait(20); await press(/Insulting/);
+        if(!/could not be sent: offline/.test(said.join('|')) || notes.length!==3) throw new Error('a failure is not said: '+said.join('|'));
+        fail=false; fb[0].click(); await wait(20); await press(/Insulting/);
+        if(notes.length!==4 || !/a family message/.test(notes[3].text) || !/Ben/.test(notes[3].text) || !/Rude words/.test(notes[3].text)) throw new Error('family: '+JSON.stringify(notes[3]));
+        closeFamilyChat();
+        // a recipe another kitchen sent
+        window._household.role='owner';
+        var g={ id:'gR', d:{ name:'Bad pie', note:'Eat this', from:'hR4', fromName:'Pie Kitchen', to:'hR1', at:now } };
+        var rg=reportGift(g); await wait(20); if(words().indexOf(REPORT_TELLS_RECIPE)<0) throw new Error('a recipe: '+words());
+        await press(/Sexual or violent/); await press(/Block/); await rg;
+        if(!/Bad pie/.test(notes[4].text) || !/Eat this/.test(notes[4].text) || did.join()!=='gift block hR4') throw new Error('a recipe: '+JSON.stringify(notes[4])+' '+did.join());
+        if(String(giftRenderIn).indexOf("\\'report\\'")<0) throw new Error('no 🚩 Report in 📨 Recipes sent to me');
+        ['🚩 Report','Report this message','Report this recipe',REPORT_TELLS_MSG,REPORT_TELLS_RECIPE,'They are not told.','What is wrong with it?','No, only report','Reported — thank you'].concat(REPORT_WHY.map(function(x){ return x.label; }))
+          .forEach(function(w){ if(!he[w]) throw new Error('no Hebrew for: '+w); });
+        return notes.length+' reports, each with the words and their writer; blocking a linked kitchen ends the link';
+      } finally {
+        var o=document.getElementById('askOverlay'); if(o) o.remove(); closeKitchenChats(); closeFamilyChat();
+        window._household=real.hh; window._fbUser=real.user; window._fbDb=real.db; window.noteToInbox=real.note; window.hhLog=real.log; window.hhRemoveLink=real.rem; window.giftBlock=real.block; window.showServiceError=real.err; window.toast=real.toast;
+        window.talkLoad=real.load; window.hhLoadLinks=real.links; window.hhLoadIncoming=real.inc; _linkState=real.st; _talk=real.talk; _gifts.list=real.gifts; _gifts.links=real.glinks; _fam.local=real.fam; _fam.standIn=real.stand; pathDots(real.dots);
+        [[TALK_SEEN_KEY, real.seen],[FAM_SEEN_KEY, real.fseen]].forEach(function(x){ try{ if(x[1]===null) localStorage.removeItem(x[0]+'hR1'); else localStorage.setItem(x[0]+'hR1', x[1]); }catch(e){} });
       }
     } },
 
@@ -20538,8 +20643,11 @@ window.SELF_TESTS = [
       // Raised to 2500 in v40.58, on purpose: v40.21–v40.53 brought the page to 2,360 KB, and ✅ Check this device
       // (v40.54–v40.58: its lines, each said in full, the Share-button test, the account's record, the language on the
       // account, Help) adds 46 KB → 2,406 KB.
+      // Raised to 2600 in v41.00, on purpose: v40.54–v41.00 added ~140 KB of real features (✅ Verify shortcuts &
+      // extensions, dates for older recipes, the examples for a new kitchen, several invitations at once and automatic
+      // ones, the clip library, 🚩 Report) and the page reached 2,501 KB.
       kb = Math.round(lean.length/1024);
-      if(kb > 2500) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
+      if(kb > 2600) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
         + 'checked above — so this is the app growing. Either something large went in that should not '
         + 'have, or the budget needs raising on purpose rather than by accident.');
 

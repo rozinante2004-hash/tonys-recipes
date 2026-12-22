@@ -600,7 +600,7 @@
     'account.google': 'Google', 'account.password': 'Password', 'account.email-link': 'E-mail link', 'account.microsoft': 'Microsoft', 'account.apple': 'Apple', 'account.other': 'Other',
     'first.invitation': 'An invitation link', 'first.share-link': 'Someone’s “share the app” link', 'first.extension': 'The browser extension',
     'first.shortcut': 'The iPhone shortcut', 'first.shared': 'Shared to the app (phone)', 'first.direct': 'Typed in, a bookmark or an app link',
-    'first.store-chrome': 'Chrome Web Store', 'first.store-firefox': 'Firefox Add-ons', 'first.store-edge': 'Edge Add-ons',
+    'first.store-chrome': 'Chrome Web Store', 'first.store-firefox': 'Firefox Add-ons', 'first.store-edge': 'Edge Add-ons', 'first.android-app': 'The Android app',
     'first.search': 'A search engine', 'first.social': 'A social site', 'first.e-mail': 'Webmail', 'first.old-address': 'The app’s old address',
     'first.other-site': 'Another website',
     'joined.founded': 'Started their own', 'joined.founded-referred': 'Started their own, through a share link', 'joined.invitation': 'Joined by invitation',

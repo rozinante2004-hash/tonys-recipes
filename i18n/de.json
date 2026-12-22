@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797979749847,
- "count": 3362,
+ "count": 3379,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3364,6 +3364,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "🚩 Report": "🚩 Melden",
+  "Report this message": "Diese Nachricht melden",
+  "Report this recipe": "Dieses Rezept melden",
+  "The app’s team will read this message and see who wrote it.": "Das Team der App liest diese Nachricht und sieht, wer sie geschrieben hat.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "Das Team der App sieht den Namen dieses Rezepts, die beigefügte Notiz und welche Küche es geschickt hat.",
+  "They are not told.": "Sie werden nicht benachrichtigt.",
+  "What is wrong with it?": "Was stimmt damit nicht?",
+  "Insulting or threatening": "Beleidigend oder bedrohlich",
+  "Sexual or violent": "Sexuell oder gewalttätig",
+  "Spam or a scam": "Spam oder Betrug",
+  "Something else": "Etwas anderes",
+  "Reported — thank you": "Gemeldet — danke",
+  "We will look at it.": "Wir sehen es uns an.",
+  "No, only report": "Nein, nur melden",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Möchtest du diese Küche auch blockieren? Nichts mehr von ihnen erreicht dich. Sie werden nicht benachrichtigt.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Möchtest du diese Küche auch blockieren? Die Verknüpfung endet: Keiner von euch sieht mehr die Rezepte des anderen, und nichts mehr von ihnen erreicht dich.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 Gemeldet — danke. Wir sehen es uns an."
  }
 }

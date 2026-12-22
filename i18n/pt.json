@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797979749847,
- "count": 3133,
+ "count": 3150,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3135,6 +3135,23 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "🚩 Report": "🚩 Denunciar",
+  "Report this message": "Denunciar esta mensagem",
+  "Report this recipe": "Denunciar esta receita",
+  "The app’s team will read this message and see who wrote it.": "A equipa da app vai ler esta mensagem e ver quem a escreveu.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "A equipa da app vai ver o nome desta receita, a nota que a acompanhava e que cozinha a enviou.",
+  "They are not told.": "Eles não são avisados.",
+  "What is wrong with it?": "O que está mal?",
+  "Insulting or threatening": "Insultuoso ou ameaçador",
+  "Sexual or violent": "Sexual ou violento",
+  "Spam or a scam": "Spam ou burla",
+  "Something else": "Outra coisa",
+  "Reported — thank you": "Denúncia enviada — obrigado",
+  "We will look at it.": "Vamos verificar.",
+  "No, only report": "Não, só denunciar",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Quer bloquear também esta cozinha? Não lhe chega mais nada deles. Eles não são avisados.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Quer bloquear também esta cozinha? A ligação termina: nenhum de vocês vê as receitas do outro, e não lhe chega mais nada deles.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 Denúncia enviada — obrigado. Vamos verificar."
  }
 }

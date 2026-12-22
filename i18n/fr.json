@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1797979749847,
- "count": 3363,
+ "count": 3380,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3365,6 +3365,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "🚩 Report": "🚩 Signaler",
+  "Report this message": "Signaler ce message",
+  "Report this recipe": "Signaler cette recette",
+  "The app’s team will read this message and see who wrote it.": "L’équipe de l’app lira ce message et verra qui l’a écrit.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "L’équipe de l’app verra le nom de cette recette, le mot qui l’accompagnait et la cuisine qui l’a envoyée.",
+  "They are not told.": "Ils ne sont pas prévenus.",
+  "What is wrong with it?": "Quel est le problème ?",
+  "Insulting or threatening": "Insultant ou menaçant",
+  "Sexual or violent": "Sexuel ou violent",
+  "Spam or a scam": "Spam ou arnaque",
+  "Something else": "Autre chose",
+  "Reported — thank you": "Signalement envoyé — merci",
+  "We will look at it.": "Nous allons regarder.",
+  "No, only report": "Non, seulement signaler",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Voulez-vous aussi bloquer cette cuisine ? Plus rien de leur part ne vous parviendra. Ils ne sont pas prévenus.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Voulez-vous aussi bloquer cette cuisine ? Le lien prend fin : aucun de vous ne verra plus les recettes de l’autre, et plus rien de leur part ne vous parviendra.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 Signalement envoyé — merci. Nous allons regarder."
  }
 }

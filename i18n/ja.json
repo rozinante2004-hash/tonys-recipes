@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797979749847,
- "count": 3667,
+ "count": 3684,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3669,6 +3669,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "🚩 Report": "🚩 報告",
+  "Report this message": "このメッセージを報告",
+  "Report this recipe": "このレシピを報告",
+  "The app’s team will read this message and see who wrote it.": "アプリのチームがこのメッセージを読み、誰が書いたかを確認します。",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "アプリのチームは、このレシピの名前、添えられたメモ、送ったキッチンを確認します。",
+  "They are not told.": "相手には通知されません。",
+  "What is wrong with it?": "何が問題ですか？",
+  "Insulting or threatening": "侮辱的または脅迫的",
+  "Sexual or violent": "性的または暴力的",
+  "Spam or a scam": "スパムまたは詐欺",
+  "Something else": "その他",
+  "Reported — thank you": "報告しました — ありがとうございます",
+  "We will look at it.": "確認します。",
+  "No, only report": "いいえ、報告だけにする",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "このキッチンもブロックしますか？相手からは何も届かなくなります。相手には通知されません。",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "このキッチンもブロックしますか？つながりが終わり、お互いのレシピは見えなくなり、相手からは何も届かなくなります。",
+  "🚩 Reported — thank you. We will look at it.": "🚩 報告しました — ありがとうございます。確認します。"
  }
 }

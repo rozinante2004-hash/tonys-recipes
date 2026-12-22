@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797979749847,
- "count": 3662,
+ "count": 3679,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3664,6 +3664,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "🚩 Report": "🚩 Пожаловаться",
+  "Report this message": "Пожаловаться на это сообщение",
+  "Report this recipe": "Пожаловаться на этот рецепт",
+  "The app’s team will read this message and see who wrote it.": "Команда приложения прочитает это сообщение и увидит, кто его написал.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "Команда приложения увидит название рецепта, приложенную к нему заметку и какая кухня его прислала.",
+  "They are not told.": "Они об этом не узнают.",
+  "What is wrong with it?": "Что с ним не так?",
+  "Insulting or threatening": "Оскорбления или угрозы",
+  "Sexual or violent": "Секс или насилие",
+  "Spam or a scam": "Спам или мошенничество",
+  "Something else": "Другое",
+  "Reported — thank you": "Жалоба отправлена — спасибо",
+  "We will look at it.": "Мы разберёмся.",
+  "No, only report": "Нет, только пожаловаться",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Заблокировать и эту кухню? От них вам больше ничего не придёт. Они об этом не узнают.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Заблокировать и эту кухню? Связь прекратится: никто из вас не будет видеть рецепты другого, и от них вам больше ничего не придёт.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 Жалоба отправлена — спасибо. Мы разберёмся."
  }
 }

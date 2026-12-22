@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797979749847,
- "count": 3146,
+ "count": 3163,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3148,6 +3148,23 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "🚩 Report": "🚩 Bejelentés",
+  "Report this message": "Üzenet bejelentése",
+  "Report this recipe": "Recept bejelentése",
+  "The app’s team will read this message and see who wrote it.": "Az alkalmazás csapata elolvassa ezt az üzenetet, és látja, ki írta.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "Az alkalmazás csapata látja a recept nevét, a hozzá írt megjegyzést és azt, melyik konyha küldte.",
+  "They are not told.": "Nem értesítjük őket.",
+  "What is wrong with it?": "Mi a baj vele?",
+  "Insulting or threatening": "Sértő vagy fenyegető",
+  "Sexual or violent": "Szexuális vagy erőszakos",
+  "Spam or a scam": "Spam vagy átverés",
+  "Something else": "Valami más",
+  "Reported — thank you": "Bejelentve — köszönjük",
+  "We will look at it.": "Megnézzük.",
+  "No, only report": "Nem, csak bejelentem",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "Letiltod ezt a konyhát is? Többé semmi nem érkezik tőlük. Nem értesítjük őket.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "Letiltod ezt a konyhát is? Az összekapcsolás megszűnik: egyikőtök sem látja többé a másik receptjeit, és semmi nem érkezik tőlük.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 Bejelentve — köszönjük. Megnézzük."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797979749847,
- "count": 3367,
+ "count": 3384,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3369,6 +3369,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "🚩 Report": "🚩 举报",
+  "Report this message": "举报这条消息",
+  "Report this recipe": "举报这道菜谱",
+  "The app’s team will read this message and see who wrote it.": "应用团队会阅读这条消息，并看到是谁写的。",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "应用团队会看到这道菜谱的名称、随附的留言以及是哪个厨房发送的。",
+  "They are not told.": "对方不会收到通知。",
+  "What is wrong with it?": "有什么问题？",
+  "Insulting or threatening": "侮辱或威胁",
+  "Sexual or violent": "色情或暴力",
+  "Spam or a scam": "垃圾信息或诈骗",
+  "Something else": "其他",
+  "Reported — thank you": "已举报——谢谢",
+  "We will look at it.": "我们会查看。",
+  "No, only report": "不，只举报",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "也要屏蔽这个厨房吗？你将不再收到对方的任何内容。对方不会收到通知。",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "也要屏蔽这个厨房吗？关联将结束：你们都看不到彼此的菜谱，你也不再收到对方的任何内容。",
+  "🚩 Reported — thank you. We will look at it.": "🚩 已举报——谢谢。我们会查看。"
  }
 }

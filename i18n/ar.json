@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797979749847,
- "count": 3365,
+ "count": 3382,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3367,6 +3367,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "🚩 Report": "🚩 إبلاغ",
+  "Report this message": "الإبلاغ عن هذه الرسالة",
+  "Report this recipe": "الإبلاغ عن هذه الوصفة",
+  "The app’s team will read this message and see who wrote it.": "سيقرأ فريق التطبيق هذه الرسالة ويرى من كتبها.",
+  "The app’s team will see this recipe’s name, the note that came with it and which kitchen sent it.": "سيرى فريق التطبيق اسم هذه الوصفة والملاحظة المرفقة بها والمطبخ الذي أرسلها.",
+  "They are not told.": "لن يُخبَروا بذلك.",
+  "What is wrong with it?": "ما المشكلة؟",
+  "Insulting or threatening": "مسيء أو فيه تهديد",
+  "Sexual or violent": "محتوى جنسي أو عنيف",
+  "Spam or a scam": "رسائل مزعجة أو احتيال",
+  "Something else": "شيء آخر",
+  "Reported — thank you": "تم الإبلاغ — شكرًا",
+  "We will look at it.": "سننظر في الأمر.",
+  "No, only report": "لا، الإبلاغ فقط",
+  "Would you like to block this kitchen too? Nothing more from them reaches you. They are not told.": "هل تريد حظر هذا المطبخ أيضًا؟ لن يصلك منهم أي شيء بعد الآن. لن يُخبَروا بذلك.",
+  "Would you like to block this kitchen too? The link ends, so neither of you sees the other’s recipes, and nothing more from them reaches you.": "هل تريد حظر هذا المطبخ أيضًا؟ سينتهي الربط بينكما، فلن يرى أي منكما وصفات الآخر، ولن يصلك منهم أي شيء بعد الآن.",
+  "🚩 Reported — thank you. We will look at it.": "🚩 تم الإبلاغ — شكرًا. سننظر في الأمر."
  }
 }

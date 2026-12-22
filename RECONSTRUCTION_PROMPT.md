@@ -1764,6 +1764,18 @@ NOT confirmed yet — requests sent to it by e-mail cannot reach you until it is
 meanwhile (fresh token, requests by e-mail passed on, the live listener started). Beside 📬 Link requests in ⚙️:
 "(n)" — the requests waiting for an answer (`#linkReqCount`, a span outside the label's translation key).
 
+**🚩 Report (v41.00):** a quiet underlined "🚩 Report" (`.msg-report`) beside the time of every message someone else wrote
+— the kitchens' chat window, the family chat, the conversations on 📬 Link requests — and a button on each recipe in 📨
+Recipes sent to me. `reportSend(o)`: an askChoice titled Report this message / Report this recipe, saying what the team
+will see, "They are not told." and "What is wrong with it?" (Insulting or threatening · Sexual or violent · Spam or a scam
+· Something else); the answer sends a note through `noteToInbox` (Worker `feedback-send`, as 💬 A note about the app)
+whose English text begins "🚩 REPORTED: …" with who wrote it, when, and the words; a failure is said and nothing is lost.
+For a kitchen, when the person may manage (owner, admin): "Would you like to block this kitchen too?" — a linked one loses
+its link first — else a thank-you toast. **`delete-account.html`** (v41.00): the public page about deleting an account, for
+Google Play's Data deletion question; twelve languages in one page (`?lang=`, else the browser's), English without a
+script. **The Android app** (`android/`): `androidApp()` — the referrer `android-app://community.mykitchennotes.*`, kept in
+sessionStorage — names it in the log, the report and `first.android-app`.
+
 **Chats with linked kitchens (v38.49 – v38.76):** `linkTalk/<a>_<b>/messages` (a < b), signed with the kitchen's
 name, read live (onSnapshot per conversation). What is NEW is told by message ids the listener has already
 delivered — never by the list's length: Firestore hands a write to the listener BEFORE add() resolves (with or
