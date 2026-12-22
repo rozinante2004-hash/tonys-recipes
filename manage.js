@@ -21,6 +21,7 @@
             errPicked: {},   // v38.88 — the error reports ticked for 🗑 Delete selected
             survey: null, surveyError: '',   // v38.18 — 📝 the end-of-beta question
             invFilter: 'open', invited: {},   // v39.61 — ✉️ Beta invitation requests: which shown; the addresses invited before
+            invPicked: {}, invSay: '', invSending: false,   // v40.94 — the requests ticked for ✉️ Invite the chosen; how it went
             lines: {}, allLines: false,    // v39.88 — the households' lines opened (one at a time), or all of them
             closed: {},                    // v39.98 — with all of them open, the ones folded again by their ▾
             copied: null };                // v39.98 — the address or identifier just copied (it says so a moment)
@@ -376,6 +377,30 @@
     var g = /they opened a recipe sent by (.*?)\.$/.exec(t);
     return { tester: false, from: g ? g[1] : '', note: '' };
   }
+  // v40.94 — Tony, 22 Dec 2026: "send invitations to all of them in one click". The ones that can be chosen: waiting, and
+  // this copy's (another copy's invitation belongs in that copy's database — its own page sends it).
+  function invPickable(n) { return n.status !== 'done' && (!n.project || n.project === thisProject()); }
+  function invPickedList() { return invAsks().filter(function (n) { return S.invPicked[n.key] && invPickable(n); }); }
+  // v40.94 — Tony: "I would also like to know which accounts were added": the kitchen the address is in now, if any —
+  // from the households this page reads (their members' addresses), in any copy it lists.
+  function invJoined(email) {
+    var e = String(email || '').toLowerCase(), hit = null;
+    (S.rows || []).forEach(function (r) {
+      (r.members || []).forEach(function (m) {
+        if (!hit && String(m.email || '').toLowerCase() === e) hit = { name: r.name || '', copy: r.copy || '', role: m.role || '', at: m.joinedAt || r.createdAt || 0, deleted: !!r.deleted };
+      });
+    });
+    return hit;
+  }
+  function invPickBar(pickable) {
+    var n = invPickedList().length, all = pickable.length && pickable.every(function (x) { return S.invPicked[x.key]; });
+    return '<div class="mg-tools mg-inv-bar" style="margin:0 0 10px;align-items:center;flex-wrap:wrap;">'
+      + '<label class="mg-muted" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mgInvAll"' + (all ? ' checked' : '')
+      + (S.invSending ? ' disabled' : '') + ' onchange="mknManage.invPickAll(this.checked)"> Choose all (' + pickable.length + ')</label>'
+      + '<button type="button" class="mg-btn mg-primary" id="mgInvSend" onclick="mknManage.invSendChosen()"' + (n && !S.invSending ? '' : ' disabled')
+      + ' title="Sends each chosen request its own invitation, in the language it asked for — no window, no question">✉️ Invite the chosen' + (n ? ' (' + n + ')' : '') + '</button>'
+      + '<span id="mgInvSay" class="mg-muted" role="status" style="flex-basis:100%;">' + (S.invSay || '') + '</span></div>';
+  }
   // Who of them was invited before (this copy's testerInvites: the address's fingerprint, never the address).
   async function loadInvited() {
     var db = (typeof hhDb === 'function' && hhDb()) || window._fbDb, mine = invAsks().filter(function (n) { return n.project === thisProject(); });
@@ -393,20 +418,31 @@
       + '<button type="button" class="mg-btn' + (S.invFilter === 'open' ? ' mg-primary' : '') + '" onclick="mknManage.invFilter(\'open\')">Waiting</button>'
       + '<button type="button" class="mg-btn' + (S.invFilter === 'all' ? ' mg-primary' : '') + '" onclick="mknManage.invFilter(\'all\')">All (' + all.length + ')</button></div>';
     var intro = '<div class="mg-muted" style="margin:0 0 10px;line-height:1.5;">Testers ask here for an invitation for someone else (the share button, while the beta is by invitation only), and people who opened a sent recipe ask for themselves. '
-      + '✉️ Invite opens the invitation with the address and the language filled in: you see it and press Send, and the request is marked done.</div>';
+      + '✉️ Invite opens the invitation with the address and the language filled in: you see it and press Send, and the request is marked done. '
+      + 'Or tick several and press ✉️ Invite the chosen: each gets its invitation in its own language at once.</div>';
+    // v40.94 — who of them has a kitchen now
+    var invitedN = all.filter(function (n) { return S.invited[n.email]; }).length, joinedN = all.filter(function (n) { return invJoined(n.email); }).length;
+    if (all.length && S.rows) intro += '<div class="mg-muted" style="margin:0 0 10px;">✅ Invited: ' + invitedN + ' of ' + all.length + ' · 🏠 With a kitchen now: ' + joinedN + '</div>';
     if (!list.length) return filt + intro + '<div class="mg-empty">' + (all.length ? 'No request is waiting. 🎉' : 'No requests yet.') + '</div>';
+    var pickable = list.filter(invPickable);
     var tag = { new: '🆕 new', seen: '👀 seen', done: '✅ done' };
-    return filt + intro + list.map(function (n) {
-      var w = invWho(n), k = escA(n.key), kj = jsA(n.key), lang = invLang(n);
+    return filt + intro + (pickable.length ? invPickBar(pickable) : '') + list.map(function (n) {
+      var w = invWho(n), k = escA(n.key), kj = jsA(n.key), lang = invLang(n), joined = invJoined(n.email);
       var asked = w.tester ? 'Asked by ' + esc(w.by) : 'Asked for themselves' + (w.from ? ', after opening a recipe sent by ' + esc(w.from) : '');
       return '<div class="mg-card mg-inv' + (n.status === 'new' ? ' mg-new' : '') + '" id="mgInv-' + k + '">'
-        + '<div class="mg-ptop"><div><b class="mg-email" dir="ltr">' + esc(n.email) + '</b>' + (n.name ? ' <span dir="auto">' + esc(n.name) + '</span>' : '')
+        + '<div class="mg-ptop"><div>' + (invPickable(n) ? '<input type="checkbox" class="mg-inv-pick" style="margin-inline-end:8px;vertical-align:middle;"' + (S.invPicked[n.key] ? ' checked' : '')
+          + (S.invSending ? ' disabled' : '') + ' onchange="mknManage.invPick(' + kj + ', this.checked)" aria-label="Choose this request">' : '')
+        + '<b class="mg-email" dir="ltr">' + esc(n.email) + '</b>' + (n.name ? ' <span dir="auto">' + esc(n.name) + '</span>' : '')
         + (n.copy ? ' <span class="mg-copy">' + esc(n.copy) + '</span>' : '')
         + '<div class="mg-muted">' + new Date(n.at || 0).toLocaleString() + ' · ' + (lang === 'he' ? 'the invitation in Hebrew' : 'the invitation in English') + '</div></div>'
         + '<span class="mg-muted">' + (S.invited[n.email] ? '✅ invited' : (tag[n.status] || esc(n.status))) + '</span></div>'
         + '<div class="mg-text" dir="auto">' + asked + '</div>'
         + (w.note ? '<div class="mg-text" dir="auto">\u201c' + esc(w.note) + '\u201d</div>' : '')
         + (S.invited[n.email] ? '<div class="mg-muted" style="margin-top:4px;">This address was invited before (from this copy).</div>' : '')
+        + (joined ? '<div class="mg-muted" style="margin-top:4px;">🏠 With a kitchen now: <span dir="auto">' + esc(joined.name || '(no name)') + '</span>'
+          + (joined.copy ? ' (' + esc(joined.copy) + ')' : '') + (joined.role === 'owner' ? ', its owner' : joined.role ? ', a member' : '')
+          + (joined.at ? ' · since ' + new Date(joined.at).toLocaleDateString() : '') + (joined.deleted ? ' · deleted since' : '') + '</div>'
+          : (S.invited[n.email] && S.rows ? '<div class="mg-muted" style="margin-top:4px;">No kitchen yet.</div>' : ''))
         + '<div class="mg-tools" style="margin-top:8px;">'
         + '<button type="button" class="mg-btn mg-primary" onclick="mknManage.inviteFor(' + kj + ')" title="Opens ✉️ Invite testers with this address and language filled in — in the copy the request came from">✉️ Invite</button>'
         + (n.status !== 'done' ? '<button type="button" class="mg-btn" onclick="mknManage.mark(' + kj + ',\'done\')" title="No invitation for now: the request moves to All">🙅 Not now</button>'
@@ -1481,6 +1517,34 @@
     _errors: loadErrors,
     noteFilter: function (f) { S.noteFilter = f; render(); },
     invFilter: function (f) { S.invFilter = f === 'all' ? 'all' : 'open'; render(); },   // v39.61
+    // v40.94 — ✉️ Invite the chosen: the ticks change the bar in place (no redraw under the finger)
+    invPick: function (key, on) {
+      if (on) S.invPicked[key] = true; else delete S.invPicked[key];
+      var shown = invAsks().filter(function (n) { return (S.invFilter === 'all' || n.status !== 'done') && invPickable(n); });
+      var n = invPickedList().length, b = document.getElementById('mgInvSend'), a = document.getElementById('mgInvAll');
+      if (b) { b.disabled = !n || S.invSending; b.textContent = '✉️ Invite the chosen' + (n ? ' (' + n + ')' : ''); }
+      if (a) a.checked = shown.length > 0 && shown.every(function (x) { return S.invPicked[x.key]; });
+      return n;
+    },
+    invPickAll: function (on) {
+      invAsks().forEach(function (n) { if ((S.invFilter === 'all' || n.status !== 'done') && invPickable(n)) { if (on) S.invPicked[n.key] = true; else delete S.invPicked[n.key]; } });
+      render(); return invPickedList().length;
+    },
+    invSendChosen: async function () {
+      var list = invPickedList();
+      if (!list.length || S.invSending || typeof window.inviteSendChosen !== 'function') return null;
+      S.invSending = true; S.invSay = ''; render();
+      var say = function (html) { S.invSay = html; var el = document.getElementById('mgInvSay'); if (el) el.innerHTML = html; };
+      var r = null;
+      try { r = await window.inviteSendChosen(list.map(function (n) { return { email: n.email, lang: invLang(n) }; }), say); }
+      finally {
+        S.invSending = false;
+        // the ones sent are done (inviteAsksSent) — their ticks go; the ones not sent stay ticked, to try again
+        list.forEach(function (n) { if (!r || (r.left || []).indexOf(n.email) === -1) delete S.invPicked[n.key]; });
+        render();
+      }
+      return r;
+    },
     // v38.16 — tick notes, then 📋 Copy reports: everything about each, as one text.
     pick: function (key, on) { if (on) S.picked[key] = true; else delete S.picked[key]; render(); return pickedNotes().length; },
     pickAll: function (on) { S.picked = {}; if (on) shownNotes().forEach(function (n) { S.picked[n.key] = true; }); render(); return pickedNotes().length; },

@@ -3837,6 +3837,90 @@ window.SELF_TESTS = [
       }
     } },
 
+  // v40.94 — Tony, 22 Dec 2026: "The ability to select several invite requests in the Beta invitation requests page and
+  // send invitations to all of them in one click" — and "I would also like to know which accounts were added".
+  { id:'invite_requests_chosen', group:'Sharing', name:'✉️ Beta invitation requests: tick several (or Choose all) and ✉️ Invite the chosen sends each its own invitation in the language it asked for, with no window; the sent ones are recorded and done, a refused one stays ticked and says why; another copy’s has no tick; each says whether the address has a kitchen now (v40.94)',
+    test: async()=>{
+      var here=APP_CONFIG.firebase.projectId, there=here==='tonys-recipes-test' ? 'my-kitchen-notes-beta' : 'tonys-recipes-test';
+      var real={ db:window._fbDb, user:window._fbUser, toast:window.toast, err:window.showServiceError, owner:window.isAppOwner, fetch:window.fetch, h:_workerHealth,
+                 last:_fbLastNew, inbox:window.feedbackInboxHere, hh:window.hhDb };
+      var keptNew=null, keptSent=null; try{ keptNew=localStorage.getItem(FB_NEW_KEY); keptSent=localStorage.getItem(INVITE_SENT_KEY); }catch(e){}
+      var mails=[], marks=[], recorded=[], refuse='';
+      try{
+        window.toast=function(){}; window.showServiceError=function(){};
+        window.isAppOwner=function(){ return true; }; _workerHealth=null;
+        window.feedbackInboxHere=function(){ return true; };
+        window._fbUser={ uid:'uOwner', email:'owner@example.com', getIdToken:async function(){ return 'tok'; } };
+        window.hhDb=function(){ return { collection:function(){ return { doc:function(id){ return { set:async function(){ recorded.push(id); } }; },
+          get:async function(){ return { size:0, forEach:function(){} }; } }; } }; };
+        var none={ get:async function(){ return { size:0, forEach:function(){} }; } };
+        window._fbDb={ collection:function(c){
+            if(c==='feedback') return { orderBy:function(){ return { limit:function(){ return none; } }; } };
+            if(c==='households') return { get:async function(){ return { size:1, forEach:function(f){ f({ id:'hJoined', data:function(){ return { name:'Ruth’s kitchen', createdAt:Date.now()-864e5 }; } }); } }; } };
+            return none; },
+          collectionGroup:function(g){
+            if(g==='members') return { get:async function(){ return { size:1, forEach:function(f){ f({ ref:{ parent:{ parent:{ id:'hJoined' } } },
+              data:function(){ return { uid:'uR', email:'Ruth@Example.com', name:'Ruth', role:'owner', joinedAt:Date.now()-864e5 }; } }); } }; } };
+            return none; } };
+        var at=Date.now()-3600e3, self='✉️ Asks for an invitation — they opened a recipe sent by K (“Soup”).';
+        window.fetch=async function(u, init){
+          var b={}; try{ b=JSON.parse(init.body); }catch(e){}
+          if(b.op==='notes') return new Response(JSON.stringify({ notes:[
+              { id:81, project:here, uid:'', email:'ruth@example.com', text:self, lang:'en', at:at, status:'new' },
+              { id:82, project:here, uid:'', email:'dana@example.com', text:self, lang:'he', at:at-1, status:'seen' },
+              { id:83, project:here, uid:'', email:'avi@example.com', text:self, lang:'he', at:at-2, status:'new' },
+              { id:84, project:there, uid:'', email:'there@example.com', text:self, lang:'en', at:at-3, status:'new' } ], replies:[] }), { status:200 });
+          if(b.op==='note-status'){ marks.push(b.id+':'+b.status); return new Response('{"ok":true}', { status:200 }); }
+          if(b.action==='mail-recipe' && b.invite){
+            mails.push({ to:b.to, rtl:!!b.invite.rtl, subject:b.invite.subject });
+            if(refuse) return new Response(JSON.stringify({ error:'MAIL: '+refuse, rateLimited:true }), { status:429 });
+            return new Response('{"ok":true}', { status:200 });
+          }
+          return new Response('{"error":"METER: not set up"}', { status:503 });
+        };
+        await openManagement(); await mknManage._notes();
+        mknManage.tabTo('invites'); await new Promise(function(r){ setTimeout(r, 120); });
+        var card=function(id){ return document.getElementById('mgInv-'+id); };
+        var tick=function(id){ var c=card(id); return c && c.querySelector('input.mg-inv-pick'); };
+        var sendBtn=function(){ return document.getElementById('mgInvSend'); };
+        if(!tick('s81') || !tick('s82') || !tick('s83')) throw new Error('a waiting request of this copy has no tick box');
+        if(!card('s84') || tick('s84')) throw new Error('another copy’s request can be ticked (its invitation belongs in that copy)');
+        if(!sendBtn() || !sendBtn().disabled) throw new Error('✉️ Invite the chosen is there and usable before anything is ticked');
+        if(!/With a kitchen now: Ruth’s kitchen/.test(card('s81').textContent) || !/its owner/.test(card('s81').textContent)) throw new Error('the address’s kitchen is not said: '+card('s81').textContent);
+        if(/With a kitchen now/.test(card('s82').textContent)) throw new Error('a kitchen is said for an address without one');
+        // two ticked: the English one and a Hebrew one
+        tick('s81').click(); tick('s82').click();
+        if(sendBtn().disabled || !/\(2\)/.test(sendBtn().textContent)) throw new Error('the button does not count the ticked ones: '+sendBtn().textContent);
+        var r=await mknManage.invSendChosen(); await new Promise(function(res){ setTimeout(res, 60); });
+        if(!r || r.sent!==2) throw new Error('not sent to both: '+JSON.stringify(r)+' '+JSON.stringify(mails));
+        var byTo={}; mails.forEach(function(m){ byTo[m.to]=m; });
+        if(!byTo['ruth@example.com'] || byTo['ruth@example.com'].rtl || byTo['ruth@example.com'].subject!==inviteText('en').subject) throw new Error('the English request did not get the English invitation: '+JSON.stringify(mails));
+        if(!byTo['dana@example.com'] || !byTo['dana@example.com'].rtl || byTo['dana@example.com'].subject!==inviteText('he').subject) throw new Error('the Hebrew request did not get the Hebrew invitation: '+JSON.stringify(mails));
+        if(byTo['avi@example.com']) throw new Error('an unticked request was sent');
+        if(recorded.length!==2) throw new Error('the sent ones are not recorded as invited: '+recorded.length);
+        if(marks.indexOf('81:done')<0 || marks.indexOf('82:done')<0 || card('s81') || card('s82')) throw new Error('the sent requests are not done: '+marks.join());
+        if(!/Sent to 2 people/.test(document.getElementById('mgInvSay').textContent)) throw new Error('how it went is not said: '+document.getElementById('mgInvSay').textContent);
+        // Choose all, and the server refuses: kept ticked, said, not done
+        mails=[]; refuse='that is today’s 40 invitations — tomorrow there are more.';
+        mknManage.invPickAll(true);
+        if(!tick('s83') || !tick('s83').checked || !document.getElementById('mgInvAll').checked) throw new Error('Choose all did not tick the waiting ones');
+        r=await mknManage.invSendChosen(); await new Promise(function(res){ setTimeout(res, 60); });
+        if(!r || r.sent!==0 || mails.length!==1) throw new Error('a refusal: '+JSON.stringify(r)+' '+JSON.stringify(mails));
+        if(!card('s83') || !tick('s83').checked || marks.indexOf('83:done')>=0) throw new Error('a refused request is not kept, ticked and waiting');
+        if(!/Not sent: avi@example\.com/.test(document.getElementById('mgInvSay').textContent) || !/40 invitations/.test(document.getElementById('mgInvSay').textContent)) throw new Error('the refusal is not said: '+document.getElementById('mgInvSay').textContent);
+        mknManage.close();
+        return 'two ticked: each its own e-mail in its language, recorded and done; a refused one kept ticked and said; another copy’s untickable; the kitchen an address has now';
+      } finally {
+        window._fbDb=real.db; window._fbUser=real.user; window.toast=real.toast; window.showServiceError=real.err; window.isAppOwner=real.owner; window.fetch=real.fetch; _workerHealth=real.h;
+        window.feedbackInboxHere=real.inbox; window.hhDb=real.hh;
+        if(window.mknManage) mknManage.close();
+        _fbLastNew=real.last;
+        try{ if(keptNew===null) localStorage.removeItem(FB_NEW_KEY); else localStorage.setItem(FB_NEW_KEY, keptNew); }catch(e){}
+        try{ if(keptSent===null) localStorage.removeItem(INVITE_SENT_KEY); else localStorage.setItem(INVITE_SENT_KEY, keptSent); }catch(e){}
+        feedbackKnown(null);
+      }
+    } },
+
   // v39.62 — Tony, 10 Nov 2026: "Please add a red dot indicator when a new request is awaiting, as for reports."
   { id:'invite_requests_dot', group:'Sharing', name:'🔴 A new invitation request puts a red dot on the way to it — ⚙️ → 👑 App owner → 📊 Households — as the reports do, in every copy (this copy’s own where the inbox is not read); the owner’s only; kept on the device; gone once none waits (v39.62)',
     test: async()=>{

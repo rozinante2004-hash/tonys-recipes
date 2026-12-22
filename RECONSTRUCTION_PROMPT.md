@@ -396,6 +396,19 @@ hidden / refuses / silent / privacy text.
     `invitesBy`). The notes' dot counts the notes only. In the copies where the inbox is not read (the test copy) the tab is there too, with that
     copy's own requests only, so it can be tried there. The owner's start-up notice says them apart: "✉️ {n} new
     invitation request(s) — … → ✉️ Beta invitation requests" (Worker `notes-new` → `invites`, `notes`).
+    **v40.94 — several at once** (Tony: "select several invite requests … and send invitations to all of them in one
+    click"): each waiting request of this copy (`invPickable`: not done, this copy's — another copy's invitation belongs
+    in that copy's database) has a tick box; a bar above them: "Choose all (n)" and **✉️ Invite the chosen (n)**
+    (`S.invPicked`; a tick changes the bar in place). It calls `window.inviteSendChosen([{ email, lang }], say)`
+    (index.html): no window, no question; the addresses grouped by the request's language, each language's wording from
+    `inviteText(lang)` (his edits on this device included), sent by `inviteMailOut` — the window's own sending, shared
+    with Send: one `mail-recipe` with `invite` per address, `inviteSentNote`, then `testerInvitesAdd` (so the requests
+    are done through `inviteAsksSent`). A refusal that would refuse the rest (sign-in, not set up, today's limit) stops
+    there; the ones not sent stay ticked, and the bar's line says "✅ Sent to n … ❌ Not sent: … <why>". The log has
+    counts only. And (Tony: "I would also like to know which accounts were added") each card says "🏠 With a kitchen
+    now: <kitchen> (<copy>), its owner/a member · since <date>" — `invJoined(email)` over the kitchens this page reads
+    (`S.rows`' members' addresses, every copy it lists) — or "No kitchen yet." once invited; a line at the top: "✅
+    Invited: n of m · 🏠 With a kitchen now: k". Self Test `invite_requests_chosen`.
   - **⚠️ Errors** (testers' copies report their own errors) and **📈 Use** (v38.30: the trends — every
     count per copy, month by month, in sections, with shares and collection sizes), each with 📋 Copy.
   - **📝 Beta question** — the end-of-beta survey (`end-of-beta-1`): Preview, Send to testers, Stop,

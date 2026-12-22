@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.93 -->
+<!-- Tony's Recipes Collection v40.94 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12586,7 +12586,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.93';
+var APP_VERSION = 'v40.94';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16610,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.93</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.94</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.93</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.94</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -39011,6 +39011,68 @@ function inviteMailApp() {
 // go through 5 screens each time" — "Can we use Resend instead of gmail?" Each invitation goes to the server (mail-recipe
 // with `invite`), which sends it through Resend from the app's address, replies to it: no Google window, on any device.
 // The owner's tools' sign-in applies (with Google; with the authenticator's code once that is on) — said when it refuses.
+// v40.94 — the sending itself, for the window's Send and for 📊 Households → ✉️ Beta invitation requests → ✉️ Invite the
+// chosen: each address its own e-mail through the server (mail-recipe with `invite`), noted on this device, and the ones
+// sent recorded as invited (testerInvitesAdd — they may start a kitchen; their requests are done). `n0`/`total`: where
+// this language's addresses stand in a longer list, for "Sending 3 of 5". A refusal that would refuse the rest too
+// (sign-in, not set up, today's limit) stops there: `hard`.
+async function inviteMailOut(to, lang, subject, body, say, n0, total) {
+  var ok = [], stop = '', why = '', hard = false;
+  for (var i = 0; i < to.length; i++) {
+    say('⏳ Sending ' + ((n0 || 0) + i + 1) + ' of ' + (total || to.length) + '…');
+    try {
+      var resp = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), signal: AbortSignal.timeout(40000),
+        body: workerBody({ action: 'mail-recipe', idToken: await _fbUser.getIdToken(), to: to[i],
+          invite: { subject: subject, text: body, rtl: lang === 'he' } }) });
+      var d = {}; try { d = await resp.json(); } catch (e) {}
+      if (!resp.ok) {
+        var m = String(d.error || ('The server answered ' + resp.status)).replace(/^MAIL:\s*/, '');
+        if (d.needGoogle || d.needTwoStep) { why = 'sign-in'; hard = true; try { stop = (await ownerSignInWhy()) || m; } catch (e) { stop = m; } break; }
+        if (d.needsConfig) { why = 'config'; hard = true; stop = 'E-mailing from the app is not switched on on its server yet.'; break; }
+        if (d.rateLimited || resp.status === 401 || resp.status === 403) { why = 'refused'; hard = true; stop = m; break; }
+        why = why || 'refused'; stop = stop || m; continue;
+      }
+      ok.push(to[i]); inviteSentNote(to[i]);
+    } catch (e) { why = why || 'network'; stop = stop || ('It could not be sent just now (' + ((e && e.message) || e) + ') — try again in a moment.'); }
+  }
+  var mayN = ok.length ? await testerInvitesAdd(ok) : 0;
+  return { ok: ok, stop: stop, why: why, hard: hard, mayN: mayN };
+}
+// v40.94 — Tony, 22 Dec 2026: "The ability to select several invite requests in the Beta invitation requests page and send
+// invitations to all of them in one click." Each in the language its request asked for, in his wording for that language
+// (inviteText: as the window would fill it, his own edits on this device included), through the same sending. No
+// question first: choosing them was the decision. `list`: [{ email, lang }]; `say(html)` shows how it goes.
+async function inviteSendChosen(list, say) {
+  say = say || function () {};
+  if (!(typeof isAppOwner === 'function' && isAppOwner())) { say('Only the app’s owner can send invitations.'); return null; }
+  if (!window._fbUser || typeof _fbUser.getIdToken !== 'function') { say('Sign in first — the app sends the invitations for its owner.'); return null; }
+  var by = { en: [], he: [] };
+  (list || []).forEach(function (x) {
+    var a = String((x && x.email) || '').trim().toLowerCase(), l = x && x.lang === 'he' ? 'he' : 'en';
+    if (INVITE_ADDR_RE.test(a) && by.en.indexOf(a) < 0 && by.he.indexOf(a) < 0) by[l].push(a);
+  });
+  var total = by.en.length + by.he.length, ok = [], left = [], stop = '', why = '', mayN = 0, hard = false, n0 = 0;
+  if (!total) { say('Choose at least one request.'); return null; }
+  for (var li = 0; li < 2; li++) {
+    var lang = li ? 'he' : 'en', to = by[lang];
+    if (!to.length) continue;
+    if (hard) { left = left.concat(to); continue; }
+    var t = inviteText(lang), r = await inviteMailOut(to, lang, t.subject, t.body, say, n0, total);
+    n0 += to.length; ok = ok.concat(r.ok); mayN += r.mayN; hard = r.hard;
+    left = left.concat(to.filter(function (a) { return r.ok.indexOf(a) === -1; }));
+    if (r.stop && !stop) { stop = r.stop; why = r.why; }
+  }
+  var out = ok.length ? '✅ Sent to ' + ok.length + (ok.length === 1 ? ' person' : ' people') + '.' : '';
+  if (left.length) out += (out ? '<br>' : '') + '❌ Not sent: ' + escH(left.join(', ')) + (stop ? '<br>' + escH(stop) : '');
+  if (ok.length && mayN < ok.length) out += '<br>⚠️ ' + (ok.length - mayN) + ' could not be recorded as invited (they cannot start a kitchen yet): sign in again with Google and send to them once more.';
+  say(out);
+  // counts only — never an address
+  syncLog(left.length ? 'error' : 'save', 'Tester invitations by the app’s e-mail (chosen requests)', { sent: ok.length, notSent: left.length,
+    reason: left.length ? (why === 'sign-in' ? 'this device’s sign-in is not one the owner’s tools take' : String(stop || 'unknown').slice(0, 300)) : '' });
+  if (ok.length && typeof insightCount === 'function') insightCount('invite-testers');
+  return { sent: ok.length, notSent: left.length, left: left };
+}
+window.inviteSendChosen = inviteSendChosen;
 async function inviteSend() {
   inviteKeep();
   var to = inviteAddresses(inviteEl('invTo').value), subject = String(inviteEl('invSubject').value || '').trim(), body = inviteEl('invBody').value, lang = _inviteLang;
@@ -39027,25 +39089,8 @@ async function inviteSend() {
     if (!to.length) return null;
   } else if (await askConfirm({ icon: '✉️', title: 'Send the invitation?',
       message: to.length === 1 ? 'To ' + to[0] + '.' : 'To ' + to.length + ' people, each their own e-mail.', okLabel: 'Send' }) !== true) return null;
-  var ok = [], stop = '', why = '';
   var btn = inviteEl('invSend'); if (btn) btn.disabled = true;
-  for (var i = 0; i < to.length; i++) {
-    inviteSay('⏳ Sending ' + (i + 1) + ' of ' + to.length + '…');
-    try {
-      var resp = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), signal: AbortSignal.timeout(40000),
-        body: workerBody({ action: 'mail-recipe', idToken: await _fbUser.getIdToken(), to: to[i],
-          invite: { subject: subject, text: body, rtl: lang === 'he' } }) });
-      var d = {}; try { d = await resp.json(); } catch (e) {}
-      if (!resp.ok) {
-        var m = String(d.error || ('The server answered ' + resp.status)).replace(/^MAIL:\s*/, '');
-        if (d.needGoogle || d.needTwoStep) { why = 'sign-in'; try { stop = (await ownerSignInWhy()) || m; } catch (e) { stop = m; } break; }
-        if (d.needsConfig) { why = 'config'; stop = 'E-mailing from the app is not switched on on its server yet.'; break; }
-        if (d.rateLimited || resp.status === 401 || resp.status === 403) { why = 'refused'; stop = m; break; }
-        why = why || 'refused'; stop = stop || m; continue;
-      }
-      ok.push(to[i]); inviteSentNote(to[i]);
-    } catch (e) { why = why || 'network'; stop = stop || ('It could not be sent just now (' + ((e && e.message) || e) + ') — try again in a moment.'); }
-  }
+  var r = await inviteMailOut(to, lang, subject, body, inviteSay, 0, to.length), ok = r.ok, stop = r.stop, why = r.why;
   if (btn) btn.disabled = false;
   var left = to.filter(function (a) { return ok.indexOf(a) === -1; });
   var out = ok.length ? '✅ Sent to ' + ok.length + (ok.length === 1 ? ' person' : ' people') + '.' : '';
@@ -39053,8 +39098,8 @@ async function inviteSend() {
     out += (out ? '<br>' : '') + '❌ Not sent: ' + escH(left.join(', ')) + '<br>' + escH(stop);
     inviteEl('invTo').value = left.join(', '); inviteCountShow();
   } else { inviteEl('invTo').value = ''; inviteCountShow(); }
-  // v38.69 — the ones sent to may start a kitchen
-  var mayN = ok.length ? await testerInvitesAdd(ok) : 0;
+  // v38.69 — the ones sent to may start a kitchen (recorded in inviteMailOut, v40.94)
+  var mayN = r.mayN;
   if (ok.length && mayN < ok.length) out += '<br>⚠️ ' + (ok.length - mayN) + ' could not be recorded as invited (they cannot start a kitchen yet): sign in again with Google and send to them once more.';
   inviteSay(out);
   inviteSentShow();
@@ -40628,7 +40673,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🍝 THE EXAMPLES IN A NEW KITCHEN (v40.73; the three since v40.74): the owner of a new kitchen finds 3 example recipes in it — 🥬 keto stuffed cabbage (malfuf), 🥩 beef jerky and 🥩 vacío, with their photos and the photographers' credit; in Hebrew in a Hebrew app, in English otherwise — to look around with and cook from — and the owner of a kitchen left empty finds them there on their next visit. Once per kitchen, ever: deleted, they never come back (🍝 Or look around with 3 example recipes, on the empty kitchen's screen, adds them again on purpose). A kitchen that already has recipes, and anyone in it who is not its owner, gets nothing",
   "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen, 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
-  "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests.",
+  "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94).",
   "- 📊 Households → 💬 Feedback and ⚠️ Errors (the owner's): tick several (or Select all shown), then 👀 Seen (n), ✅ Done (n) or 🗑 Delete selected (n) for all of them at once. 👀 Seen = read, off the ⚙️ red dot, still under 'Not done yet'; ✅ Done = also off that list (still under All). Deleting several asks once and sends one alert",
   "- ✉️ Invite testers: the tester invitation in English or עברית, with this copy's link; the wording can be changed (this device keeps it; 'The original words' brings it back). Paste the addresses; 📨 Send sends each person their own e-mail from the app's address (contact@…), by the app's own e-mail service — no Google window — and their replies come to that address; up to 40 a day; the owner's sign-in as his other tools need it (with Google, and the authenticator's code once that is on). a small 📧 Backup: send with Gmail below the buttons sends them from the owner's Gmail instead (Google asks for permission the first time, and may say it has not verified the app: Advanced, then continue). Also ✉️ Mail app, 💬 WhatsApp and 📋 Copy",
   "- (The app's owner) The invitation also carries a link to the one-minute clip (v39.73), in the invitation's language: the Hebrew invitation's link plays the Hebrew clip, the English one's the English clip. It opens a plain page that plays in any browser — the person needs neither the app nor an account to watch it; under the clip, ▶ צפו בעברית or ▶ Watch in English opens it in the other language (v40.33). Wording saved on a device before v39.73 has no such line until 'The original words' is pressed.",
