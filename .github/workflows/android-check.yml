@@ -23,10 +23,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:     # the newest Android the app is made for, and one of 2022 — and how the emulator draws
-          - { api: "36", gpu: swiftshader_indirect }
+        include:     # the newest Android the app is made for, and one of 2022. How the emulator draws matters: under
+                     # swiftshader_indirect Android 16 took the whole emulator down, five runs out of five (22 Dec 2026)
           - { api: "36", gpu: lavapipe }
-          - { api: "36", gpu: swangle_indirect }
           - { api: "33", gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

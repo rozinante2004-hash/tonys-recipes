@@ -67,6 +67,9 @@ const icon = () => sh(`monkey -p ${pkg} -c android.intent.category.LAUNCHER 1`);
 const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*?\s([\w.]+\/[\w.$]+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
 const fresh = async () => { sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); await sleep(1500); };
 
+// Chrome shows its address bar until it has checked the site against the app: a moment on a phone, longer here. It must go.
+const noBar = async () => { const t = Date.now(); await until('the address bar to go', () => { const u = screen(); return /class="android.webkit.WebView"/.test(u) && !/url_bar|location_bar/.test(u); }, 40000); return Math.round((Date.now() - t) / 1000); };
+
 // ── The steps ────────────────────────────────────────────────────────────────
 const results = [];
 let gone = false;      // the phone itself went away: said once, instead of every later step waiting for it
@@ -95,7 +98,7 @@ await step('opens from its icon, full screen, on ' + host, async () => {
   const s = await ask(`({ origin: location.origin, alone: matchMedia('(display-mode: standalone)').matches, from: document.referrer, h: innerHeight, sh: screen.height })`);
   must(s.origin === site, 'opened ' + s.origin);
   must(s.alone, 'not full screen: the page is in a browser tab (does the site name this build’s key?)');
-  must(!/url_bar|location_bar/.test(screen()), 'an address bar shows');
+  await noBar();
   must(s.from === 'android-app://' + pkg + '/', 'the page does not know it is in the app: "' + s.from + '"');
   return v + ', no address bar, page ' + s.h + ' of ' + s.sh + ' px, drawn after ' + took + ' s, from ' + s.from;
 });
@@ -114,14 +117,16 @@ await step('is in other apps’ Share menu, and a shared link reaches the import
 await step('a link to the site opens in the app', async () => {
   // Android asks Google’s servers whether the site names the app: given a minute, then said as it is
   const state = await until('Android’s own check of the site', () => (/: (verified|1024|[a-z_]+)/.exec(sh('pm get-app-links ' + pkg).split(host)[1] || '') || [])[1], 60000).catch(() => 'no answer');
+  // (Google keeps the site's answer for a while: a build whose key was only just named there is "legacy_failure" at first)
+  if (state !== 'verified') console.log('note Android has not verified the site yet (' + state + '): the link is allowed by hand, as a person can in the phone’s settings');
   if (state !== 'verified') sh(`pm set-app-links --package ${pkg} 1 ${host}`);
   await fresh();
   sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${site}/privacy.html'`);
   const t = await until('the privacy page', async () => (await targets()).find(x => x.url.startsWith(site + '/privacy')));
-  await sleep(2500); shot('3-link');
+  await drawn(); const wait = await noBar(); shot('3-link');
   const from = await inPage(t, 'document.referrer');
   must(from.startsWith('android-app://' + pkg), 'opened outside the app: "' + from + '"');
-  return 'Android’s check of the site: ' + state;
+  return 'Android’s check of the site: ' + state + '; no address bar (after ' + wait + ' s)';
 });
 
 await step('asks to notify under its own name, and a notification carries it', async () => {
@@ -173,7 +178,7 @@ await step('the Back button leaves it, and it comes back where it was', async ()
   await ask(`void (window.__mark = 'here')`);
   sh('input keyevent KEYCODE_HOME'); await sleep(1500); icon(); await sleep(2500);
   must(await ask('window.__mark') === 'here', 'it started again instead of coming back');
-  shot('10-return'); return 'front: ' + front();
+  await drawn(); await noBar(); shot('10-return'); return 'front: ' + front();
 });
 
 const bad = results.filter(r => !r.ok).length;
