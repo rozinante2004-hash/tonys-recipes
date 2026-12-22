@@ -1,4 +1,24 @@
-// Tony's Recipes — Cloudflare Worker v117
+// Tony's Recipes — Cloudflare Worker v118
+// v118: THE INVITATION SENT BY ITSELF AS A REQUEST LANDS (Tony, 22 Dec 2026: "An automated way to immediately send an
+//   invitation to someone who requested it, once it lands in the Beta invitation requests page. It should have an on/off
+//   switch in settings. Admin only, of course."). What lets an invited address start a kitchen is Firestore
+//   testerInvites/<SHA-256 of the address>, which only the owner could write — and this server has no database key of
+//   its own (it reads with each caller's sign-in). Giving it the full key was offered and turned down (Tony: "Isn't the
+//   1st option a security and privacy risk?" — yes: it opens every kitchen in all three copies). His choice instead: a
+//   HELPER ACCOUNT per copy — an ordinary account (e-mail and password, made here through Firebase's sign-up with that
+//   copy's public web key) that the rules let do ONE thing: create testerInvites/<h> { at, by: 'auto' }, and only while
+//   config/inviteHelper { uid } names it, which only the owner writes (the app, with a recent sign-in) and removes when
+//   he switches it off. It reads no kitchen and changes nothing else; were this server broken into, the worst is extra
+//   people allowed to start a kitchen (the asking stays capped at 30 a day). meter-admin `auto-invite` (what is set:
+//   on, since, the helper's uid, today's count, the last try) and `auto-invite-set` { on, apiKey, texts: { en, he: {
+//   subject, text } } }: switched on (a sign-in of the last 15 minutes), the helper is made the first time (its sign-in
+//   kept in D1 owner_prefs `auto_invite:<project>`, never returned) and its uid returned for the app to write
+//   config/inviteHelper; the wording each time (the app sends his, this copy's links in it). Then each request that lands
+//   in that copy (invite-ask, invite-for), while on: the helper records the invitation, the invitation e-mail goes in the
+//   request's language (the same layout and from-address as his, a count of its own, 40 a day), the request is marked
+//   done with "🤖 Invited automatically <when> (<language>)" in its log, the owner's alert says so, and the answer
+//   carries `invited` (the asking page then says it is on its way). Anything failing leaves the request waiting, as
+//   before, and the alert says why (autoInviteMaybe).
 // v117: A PAGE THAT COMES BACK EMPTY IS ASKED FOR AGAIN AT A TIDIER ADDRESS (kitchen-reports #96–#97, Tony, 19 Dec 2026: a
 //   Walla Food recipe shared from Walla's app, "the server fetched the page but found no readable text in it", twice).
 //   Walla's share link has a second '?' in its query ("…/item/<n>?r=1?Source=Generalshare&…") and Walla answers it
@@ -578,7 +598,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v117';
+const WORKER_VERSION = 'v118';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -3081,6 +3101,7 @@ async function meterAction(request, env, body) {
   if (OWNER_DESTRUCTIVE.has(String(body.op || '')) && !(Number(claims.auth_time) > Date.now() / 1000 - 900))
     return jsonResp({ error: 'REAUTH: confirm it is you — sign in again, then do it once more.', reauth: true }, 401);
   try { await ownerWatch(env, db, claims, body, request); } catch (e) {}
+  if (body.op === 'auto-invite' || body.op === 'auto-invite-set') return await autoInviteAdmin(env, db, body, claims);   // v118 — this copy's own
   // v62 — the owner's page in one copy manages another copy's households.
   const projects = csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT);
   const proj = body.project == null || body.project === '' ? claims.aud : String(body.project);
@@ -3375,16 +3396,18 @@ async function inviteAsk(request, env, body) {
   const from = str(body.from, 120), recipe = str(body.recipe, 200);
   const text = '\u2709\uFE0F Asks for an invitation' + (from || recipe ? ' \u2014 they opened a recipe sent by ' + (from || 'a kitchen')
     + (recipe ? ' (\u201c' + recipe + '\u201d)' : '') : '') + '.';
-  await db.prepare("INSERT INTO feedback (project, uid, email, name, hid, household, text, shot, log, version, env, device, lang, at, status) "
+  const ins = await db.prepare("INSERT INTO feedback (project, uid, email, name, hid, household, text, shot, log, version, env, device, lang, at, status) "
     + "VALUES (?1, '', ?2, '', '', '', ?3, '', '', ?4, ?5, ?6, ?7, ?8, 'new')")
     .bind(project, email, text, str(body.version, 20), str(body.env, 20), str(body.device, 300), str(body.lang, 10), Date.now()).run();
   await perIp.credit(); await all.credit();
+  // v118 — sent at once while the owner's switch is on (the request's language: the asking page's)
+  const auto = await autoInviteMaybe(env, db, project, email, /^he/i.test(str(body.lang, 10)) ? 'he' : 'en', ins && ins.meta && ins.meta.last_row_id);
   try {
-    await ownerAlert(env, 'My Kitchen Notes: someone asks for an invitation', [text, 'Address: ' + email, 'Copy: ' + project,
-      'When: ' + ilTime(Date.now()) + ' (Israel time)', '',
-      INVITE_ASKS_WHERE].join('\n'), { kind: 'invite-ask' });
+    await ownerAlert(env, auto && auto.invited ? 'My Kitchen Notes: someone asked for an invitation \u2014 invited automatically' : 'My Kitchen Notes: someone asks for an invitation',
+      [text, 'Address: ' + email, 'Copy: ' + project, 'When: ' + ilTime(Date.now()) + ' (Israel time)', autoInviteNote(auto), '',
+      INVITE_ASKS_WHERE].filter(x => x !== null).join('\n'), { kind: 'invite-ask' });
   } catch (e) {}
-  return jsonResp({ ok: true });
+  return jsonResp(auto && auto.invited ? { ok: true, invited: true } : { ok: true });
 }
 // v103 — where the owner finds them (the app's 📊 Households tab, from v39.61)
 const INVITE_ASKS_WHERE = 'In the app: ⚙️ → \u{1F451} App owner → \u{1F4CA} Households → ✉️ Beta invitation requests — '
@@ -3422,16 +3445,163 @@ async function inviteFor(request, env, body) {
   const by = str(body.byName, 80) || str(claims.name, 80) || 'A tester';
   const text = '✉️ Asks for an invitation for someone else — asked by ' + by + (hh.name ? ' (' + hh.name + ')' : '') + '.'
     + (note ? '\n“' + note + '”' : '');
-  await db.prepare("INSERT INTO feedback (project, uid, email, name, hid, household, text, shot, log, version, env, device, lang, at, status) "
+  const ins = await db.prepare("INSERT INTO feedback (project, uid, email, name, hid, household, text, shot, log, version, env, device, lang, at, status) "
     + "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, '', '', ?8, ?9, ?10, ?11, ?12, 'new')")
     .bind(project, claims.sub, email, name, hid, hh.name || '', text, str(body.version, 20), str(body.env, 20), str(body.device, 300), lang, Date.now()).run();
   await mine.credit(); await all.credit();
+  const auto = await autoInviteMaybe(env, db, project, email, lang, ins && ins.meta && ins.meta.last_row_id);   // v118
   try {
-    await ownerAlert(env, 'My Kitchen Notes: a tester asks for an invitation for someone else', [text,
+    await ownerAlert(env, auto && auto.invited ? 'My Kitchen Notes: a tester asked for an invitation for someone else \u2014 invited automatically' : 'My Kitchen Notes: a tester asks for an invitation for someone else', [text,
       'For: ' + (name ? name + ' <' + email + '>' : email), 'The invitation in: ' + (lang === 'he' ? 'Hebrew' : 'English'), 'Copy: ' + project,
-      'When: ' + ilTime(Date.now()) + ' (Israel time)', '', INVITE_ASKS_WHERE].join('\n'), { kind: 'invite-ask' });
+      'When: ' + ilTime(Date.now()) + ' (Israel time)', autoInviteNote(auto), '', INVITE_ASKS_WHERE].filter(x => x !== null).join('\n'), { kind: 'invite-ask' });
   } catch (e) {}
-  return jsonResp({ ok: true });
+  return jsonResp(auto && auto.invited ? { ok: true, invited: true } : { ok: true });
+}
+// v118 — the invitation sent by itself as a request lands: see the heading. The settings of one copy, in D1
+// owner_prefs `auto_invite:<project>`: { on, since, apiKey, helper: { uid, email, refresh, at }, texts: { en, he },
+// last: { at, ok, why } }. The helper's sign-in (`refresh`) never leaves this server.
+function autoInviteKey(project) { return 'auto_invite:' + project; }
+async function autoInviteGet(db, project) {
+  await tableOnce(db, 'owner_prefs', 'CREATE TABLE IF NOT EXISTS owner_prefs (k TEXT PRIMARY KEY, v TEXT)');
+  try { const row = await db.prepare('SELECT v FROM owner_prefs WHERE k = ?1').bind(autoInviteKey(project)).first(); return (row && JSON.parse(row.v)) || {}; }
+  catch (e) { return {}; }
+}
+async function autoInvitePut(db, project, cfg) {
+  await tableOnce(db, 'owner_prefs', 'CREATE TABLE IF NOT EXISTS owner_prefs (k TEXT PRIMARY KEY, v TEXT)');
+  await db.prepare('INSERT INTO owner_prefs (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v').bind(autoInviteKey(project), JSON.stringify(cfg)).run();
+}
+// What the owner's app is told: never the helper's sign-in, never its address.
+async function autoInviteShow(env, db, project, cfg) {
+  const day = new Date().toISOString().slice(0, 10);
+  let today = 0;
+  try { const r = await db.prepare('SELECT n FROM counters WHERE k = ?1').bind('mail:' + day + ':' + AUTO_INVITE_SUB + ':invite').first(); today = (r && r.n) || 0; } catch (e) {}
+  return { project, on: !!cfg.on, since: cfg.since || 0, helperUid: (cfg.helper && cfg.helper.uid) || '', texts: { en: !!(cfg.texts && cfg.texts.en), he: !!(cfg.texts && cfg.texts.he) },
+    today, perDay: MAIL_INVITES_DAY, last: cfg.last || null };
+}
+// The invitations' own daily count (40, as the owner's), under a name of their own.
+const AUTO_INVITE_SUB = 'auto-invite';
+// The helper: an ordinary account in that copy, made with its public web key (Firebase's sign-up, e-mail and password).
+// Its address is on the app's own domain, under a name nobody reads; nothing is ever sent to it.
+// The copy's own address goes with these calls (as the app's page sends it): a web key restricted to the app's sites in
+// Google Cloud refuses a call that names none.
+function autoInviteHeaders(cfg, type) { const h = { 'Content-Type': type }; if (cfg && cfg.site) h.Referer = cfg.site; return h; }
+async function autoInviteHelperMake(env, project, apiKey, site) {
+  const rnd = hexOf(crypto.getRandomValues(new Uint8Array(6)));
+  const email = 'invite-helper-' + rnd + '@' + ['helpers', 'mykitchennotes', 'community'].join('.');
+  const password = hexOf(crypto.getRandomValues(new Uint8Array(24)));
+  const r = await (env.__fetch || fetch)((env.__identityBase || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:signUp?key=' + encodeURIComponent(apiKey), {
+    method: 'POST', headers: autoInviteHeaders({ site }, 'application/json'), signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ email, password, returnSecureToken: true }) });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.idToken || !d.refreshToken) {
+    const code = String((d.error && d.error.message) || r.status);
+    if (/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(code)) throw new Error('this copy\u2019s Firebase does not let new accounts be made with an e-mail and a password (Authentication \u2192 Sign-in method \u2192 Email/Password, and Settings \u2192 User actions \u2192 Enable create)');
+    if (/REFERER|REFERRER/i.test(code)) throw new Error('the copy\u2019s web key does not allow this site (' + code + ')');
+    if (/API_KEY|key/i.test(code)) throw new Error('the copy\u2019s web key was not accepted (' + code + ')');
+    throw new Error('the helper account could not be made (' + code + ')');
+  }
+  const claims = await verifyIdToken(d.idToken, env);   // the same checks as any sign-in: and it must be this copy's
+  if (claims.aud !== project) throw new Error('that web key belongs to another copy');
+  return { uid: claims.sub, email, refresh: d.refreshToken, at: Date.now() };
+}
+const _autoInviteTok = new Map();
+async function autoInviteHelperToken(env, project, cfg) {
+  const c = _autoInviteTok.get(project), uid = cfg.helper && cfg.helper.uid;
+  if (c && c.uid === uid && c.until > Date.now() + 60e3) return c.tok;
+  const r = await (env.__fetch || fetch)((env.__secureTokenBase || 'https://securetoken.googleapis.com') + '/v1/token?key=' + encodeURIComponent(cfg.apiKey || ''), {
+    method: 'POST', headers: autoInviteHeaders(cfg, 'application/x-www-form-urlencoded'), signal: AbortSignal.timeout(10000),
+    body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent((cfg.helper && cfg.helper.refresh) || '') });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.id_token) throw new Error('the helper could not sign in (' + String((d.error && d.error.message) || r.status) + ') \u2014 switch automatic invitations off and on again');
+  if (uid && d.user_id && d.user_id !== uid) throw new Error('the helper signed in as someone else');
+  _autoInviteTok.set(project, { tok: d.id_token, uid, until: Date.now() + (Number(d.expires_in) || 3600) * 1000 });
+  return d.id_token;
+}
+// The one thing the helper may do (the rules: config/inviteHelper names it): record that this address is invited.
+// Already there (invited before): it stays as it is.
+async function autoInviteRecord(env, project, tok, email) {
+  const h = await reportsHash(String(email).trim().toLowerCase());
+  const url = (env.__firestoreBase || 'https://firestore.googleapis.com') + '/v1/projects/' + encodeURIComponent(project)
+    + '/databases/(default)/documents/testerInvites?documentId=' + h;
+  const r = await (env.__fetch || fetch)(url, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ fields: { at: { integerValue: String(Date.now()) }, by: { stringValue: 'auto' } } }) });
+  if (r.ok || r.status === 409) return true;
+  if (r.status === 403) throw new Error('the database did not let the helper record the invitation \u2014 switch automatic invitations off and on again (the app names the helper then)');
+  throw new Error('the database answered ' + r.status);
+}
+// v118 — a request has just landed (invite-ask, invite-for): when that copy's automatic invitations are on, the helper
+// records the invitation, the invitation goes, and the request is done. null when off; { invited, why } otherwise.
+async function autoInviteMaybe(env, db, project, email, lang, rowId) {
+  let cfg;
+  try { cfg = await autoInviteGet(db, project); } catch (e) { return null; }
+  if (!cfg.on) return null;
+  lang = lang === 'he' ? 'he' : 'en';
+  const t = cfg.texts && (cfg.texts[lang] || cfg.texts.en);
+  let why = '';
+  try {
+    if (!t || !t.subject || !t.text) throw new Error('no wording for the invitation was sent from the app \u2014 switch automatic invitations off and on again');
+    if (!cfg.helper || !cfg.helper.uid) throw new Error('there is no helper \u2014 switch automatic invitations off and on again');
+    const tok = await autoInviteHelperToken(env, project, cfg);
+    await autoInviteRecord(env, project, tok, email);
+    const addr = env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT;
+    const sent = await mailOut(env, { sub: AUTO_INVITE_SUB, aud: project }, '', email, t.subject, () => mailInviteHtml(t.text, lang === 'he'), t.text, null,
+      { kind: 'invite', perDay: MAIL_INVITES_DAY, from: '"My Kitchen Notes" <' + addr + '>', replyTo: addr });
+    if (sent.status !== 200) { let d = {}; try { d = await sent.json(); } catch (e) {} throw new Error(String(d.error || ('the e-mail service answered ' + sent.status)).replace(/^MAIL:\s*/, '')); }
+  } catch (e) { why = String((e && e.message) || e).slice(0, 300); }
+  if (!why && rowId) {
+    try { await db.prepare("UPDATE feedback SET status = 'done', log = ?1 WHERE id = ?2").bind(AUTO_INVITE_LOG + ' ' + new Date().toISOString() + (lang === 'he' ? ' (Hebrew)' : ' (English)'), rowId).run(); } catch (e) {}
+  }
+  cfg.last = { at: Date.now(), ok: !why, why };
+  try { await autoInvitePut(db, project, cfg); } catch (e) {}
+  if (why) console.log('[auto-invite] not sent (' + project + '): ' + why);
+  return { invited: !why, why };
+}
+// What marks a request the server invited by itself (the owner's page reads it from the request's log).
+const AUTO_INVITE_LOG = '\u{1F916} Invited automatically';
+// v118 — meter-admin `auto-invite` / `auto-invite-set`: the owner's switch (⚙️ → 👑 App owner).
+async function autoInviteAdmin(env, db, body, claims) {
+  const project = String(claims.aud || '');
+  const cfg = await autoInviteGet(db, project);
+  if (body.op === 'auto-invite') return jsonResp(await autoInviteShow(env, db, project, cfg));
+  const clean = (t) => {
+    t = t && typeof t === 'object' ? t : {};
+    const subject = String(t.subject == null ? '' : t.subject).replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+    const text = String(t.text == null ? '' : t.text).replace(/\r\n?/g, '\n').trim().slice(0, 6000);
+    return subject && text ? { subject, text } : null;
+  };
+  if (body.texts && typeof body.texts === 'object') {
+    const en = clean(body.texts.en), he = clean(body.texts.he);
+    if (!en || !he) return jsonResp({ error: 'AUTO_INVITE: the invitation needs a subject and a message in English and in Hebrew.' }, 400);
+    cfg.texts = { en, he };
+  }
+  if (body.on === true) {
+    if (!(Number(claims.auth_time) > Date.now() / 1000 - 900))
+      return jsonResp({ error: 'REAUTH: confirm it is you \u2014 sign in again, then switch it on once more.', reauth: true }, 401);
+    if (!cfg.texts || !cfg.texts.en || !cfg.texts.he) return jsonResp({ error: 'AUTO_INVITE: send the invitation\u2019s wording with it.' }, 400);
+    const apiKey = String(body.apiKey || '');
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(apiKey)) return jsonResp({ error: 'AUTO_INVITE: which copy\u2019s web key?' }, 400);
+    let site = '';   // the copy's own address, one this server serves (sent with the helper's calls)
+    try { const u = new URL(String(body.site || '')); if (u.protocol === 'https:' && allowedOrigins(env).includes(u.origin)) site = u.origin + '/'; } catch (e) { site = ''; }
+    cfg.site = site;
+    let ok = false;
+    if (cfg.helper && cfg.helper.uid && cfg.apiKey === apiKey) {
+      try { await autoInviteHelperToken(env, project, cfg); ok = true; } catch (e) { ok = false; }
+    }
+    if (!ok) {
+      try { cfg.helper = await autoInviteHelperMake(env, project, apiKey, site); cfg.apiKey = apiKey; _autoInviteTok.delete(project); }
+      catch (e) { return jsonResp({ error: 'AUTO_INVITE: ' + ((e && e.message) || e) }, 502); }
+    }
+    if (!cfg.on) cfg.since = Date.now();
+    cfg.on = true;
+  } else if (body.on === false) { cfg.on = false; }
+  await autoInvitePut(db, project, cfg);
+  return jsonResp(Object.assign({ ok: true }, await autoInviteShow(env, db, project, cfg)));
+}
+// v118 — the line the owner's alert gets about it
+function autoInviteNote(auto) {
+  if (!auto) return null;
+  return auto.invited ? '\u{1F916} Invited automatically: the invitation went to this address, and it may start a kitchen.'
+    : '\u{1F916} The automatic invitation did not go (' + auto.why + ') \u2014 the request waits for you.';
 }
 // v98 — 📤 Share → ✉️ Email, sent by this server (Tony, 29 Oct 2026: "Copy/pasting the recipe is unacceptable. The users
 // could not be expected to need to remember to paste the recipe … We need to find a better way where no pasting is
@@ -5164,4 +5334,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v117 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v118 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

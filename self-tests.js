@@ -3921,6 +3921,113 @@ window.SELF_TESTS = [
       }
     } },
 
+  // v40.95 — Tony, 22 Dec 2026: "An automated way to immediately send an invitation to someone who requested it, once it
+  // lands in the Beta invitation requests page. It should have an on/off switch in settings. Admin only, of course."
+  { id:'auto_invite_switch', group:'Sharing', name:'🤖 Automatic invitations: the owner’s switch (⚙️ → 👑 App owner) sends his wording in both languages and names the server’s helper in the database; off removes the helper first; a refusal is said and leaves it off; his wording follows to the server while on; the asking page says the invitation is on its way; the requests page marks the ones invited by themselves (v40.95)',
+    test: async()=>{
+      var real={ owner:window.isAppOwner, user:window._fbUser, fetch:window.fetch, hh:window.hhDb, toast:window.toast, inbox:window.feedbackInboxHere, db:window._fbDb, h:_workerHealth, last:_fbLastNew };
+      var keptAuto=null, keptNew=null; try{ keptAuto=localStorage.getItem(AUTO_INVITE_KEY); keptNew=localStorage.getItem(FB_NEW_KEY); }catch(e){}
+      var calls=[], ops=[], toasts=[], state={ on:false, today:3, last:null }, refuse='', dbRefuse=false;
+      var item=document.querySelector('#settingsDrop [onclick*="openAutoInvite"]');
+      if(!item || !item.hasAttribute('data-owner-only') || !/Automatic invitations/.test(item.textContent)) throw new Error('no owner-only 🤖 Automatic invitations in ⚙️ → 👑 App owner');
+      if(!item.closest('.set-group[data-group="owner"]')) throw new Error('the switch is not under 👑 App owner');
+      var save=async function(on){
+        for(var i=0;i<40 && !document.getElementById('askOverlay');i++) await new Promise(function(r){ setTimeout(r, 25); });
+        var ov=document.getElementById('askOverlay'); if(!ov) throw new Error('the window did not open');
+        var text=ov.textContent, box=ov.querySelector('.ask-checks input[data-key="on"]');
+        if(!box) throw new Error('the window has no on/off switch');
+        if(on!==null) box.checked=on;
+        ov.querySelector('#askOk').click();
+        return text;
+      };
+      try{
+        window.toast=function(m){ toasts.push(String(m)); };
+        window.isAppOwner=function(){ return true; };
+        window._fbUser={ uid:'uOwner', email:'owner@example.com', getIdToken:async function(){ return 'tok'; } };
+        window.hhDb=function(){ return { collection:function(c){ return { doc:function(id){ return {
+          set:async function(v){ if(dbRefuse){ var e=new Error('Missing or insufficient permissions.'); e.code='permission-denied'; throw e; } ops.push('set '+c+'/'+id+' '+JSON.stringify(v)); },
+          delete:async function(){ ops.push('delete '+c+'/'+id); } }; } }; } }; };
+        window.fetch=async function(u, init){
+          var b={}; try{ b=JSON.parse(init.body); }catch(e){}
+          if(b.action==='meter-admin' && /^auto-invite/.test(b.op||'')){
+            calls.push(b); ops.push('server '+b.op+(b.on===true?' on':b.on===false?' off':''));
+            if(refuse && b.on===true) return new Response(JSON.stringify(refuse==='reauth' ? { error:'REAUTH: confirm it is you', reauth:true } : { error:'AUTO_INVITE: '+refuse }), { status: refuse==='reauth' ? 401 : 502 });
+            if(b.on===true) state.on=true; if(b.on===false) state.on=false;
+            return new Response(JSON.stringify(Object.assign({ ok:true, project:'p', since:1, helperUid:'uHelper9', perDay:40 }, state)), { status:200 });
+          }
+          return new Response('{"error":"not here"}', { status:404 });
+        };
+        // off → on
+        var p=openAutoInvite(); var shown=await save(true); var r=await p;
+        if(!/Off: each request waits for you/.test(shown) || !/helper account/.test(shown)) throw new Error('the window does not say it is off and what the helper may do: '+shown);
+        var on=calls.filter(function(c){ return c.on===true; })[0];
+        if(r!=='on' || !on) throw new Error('not switched on: '+r+' '+ops.join(' | '));
+        if(on.apiKey!==String(APP_CONFIG.firebase.apiKey||'') || on.site!==location.origin+'/' || !on.texts || on.texts.en.subject!==inviteText('en').subject || on.texts.he.text!==inviteText('he').body) throw new Error('his wording in both languages and the copy’s key were not sent: '+JSON.stringify(on).slice(0,300));
+        if(!ops.some(function(o){ return /^set config\/inviteHelper .*"uid":"uHelper9"/.test(o); })) throw new Error('the helper was not named in the database: '+ops.join(' | '));
+        if(!/Automatic invitations are on/.test(toasts.join('|'))) throw new Error('not said: '+toasts.join('|'));
+        // on: the window says so, with today's count and a failed last try
+        state.last={ at:1, ok:false, why:'the database did not let the helper record the invitation' };
+        ops=[]; p=openAutoInvite(); shown=await save(null); await p;
+        if(!/On: each person who asks/.test(shown) || !/Sent by itself today: 3 of 40\./.test(shown) || !/The last one did not go: the database did not let/.test(shown)) throw new Error('the window when on: '+shown);
+        if(ops.some(function(o){ return /set|delete|on$|off$/.test(o); })) throw new Error('nothing changed, yet something was sent: '+ops.join(' | '));
+        // his wording changed while on: it follows to the server
+        calls=[];
+        if(!autoInviteWordsSoon()) throw new Error('the wording is not sent while on');
+        await new Promise(function(res){ setTimeout(res, 1700); });
+        if(!calls.some(function(c){ return c.op==='auto-invite-set' && c.texts && c.on===undefined; })) throw new Error('the changed wording did not reach the server');
+        // on → off: the helper goes first
+        ops=[]; p=openAutoInvite(); await save(false); r=await p;
+        var iDel=ops.indexOf('delete config/inviteHelper'), iOff=ops.indexOf('server auto-invite-set off');
+        if(r!=='off' || iDel<0 || iOff<0 || iDel>iOff) throw new Error('off must remove the helper first, then tell the server: '+ops.join(' | '));
+        if(autoInviteWordsSoon()) throw new Error('the wording is still sent while off');
+        // refusals: a fresh sign-in needed; the database refuses the helper (then the server is told off again)
+        refuse='reauth'; toasts=[];
+        p=openAutoInvite(); await save(true); r=await p;
+        if(r!==false || !/Confirm it is you/.test(toasts.join('|')) || state.on) throw new Error('an old sign-in: '+r+' '+toasts.join('|'));
+        refuse=''; dbRefuse=true; ops=[]; toasts=[];
+        p=openAutoInvite(); await save(true); r=await p;
+        if(r!==false || ops.indexOf('server auto-invite-set off')<0 || state.on || !(autoInviteKnown()||{}).on===false) throw new Error('the database refused the helper, yet it stayed on: '+ops.join(' | '));
+        if(!/Confirm it is you|Not saved/.test(toasts.join('|'))) throw new Error('the refusal is not said: '+toasts.join('|'));
+        dbRefuse=false;
+        // the asking page: invited at once
+        inviteDoneScreen('new@example.com', false, false, true);
+        var done=document.getElementById('inviteDone');
+        if(!done || !/Your invitation is on its way/.test(done.textContent) || !/on its way to new@example\.com/.test(done.textContent) || !/follow its link/.test(done.textContent)) throw new Error('the asking page: '+(done && done.textContent));
+        inviteDoneGone(done);
+        // the requests page: one invited by itself
+        var here=APP_CONFIG.firebase.projectId, at=Date.now()-60e3;
+        window.feedbackInboxHere=function(){ return false; }; _workerHealth=null;
+        var none={ get:async function(){ return { size:0, forEach:function(){} }; } };
+        window._fbDb={ collection:function(c){ if(c==='feedback') return { orderBy:function(){ return { limit:function(){ return none; } }; } }; return none; }, collectionGroup:function(){ return none; } };
+        var fetch2=window.fetch;
+        window.fetch=async function(u, init){
+          var b={}; try{ b=JSON.parse(init.body); }catch(e){}
+          if(b.op==='notes') return new Response(JSON.stringify({ notes:[
+            { id:91, project:here, uid:'', email:'auto@example.com', text:'✉️ Asks for an invitation.', lang:'en', at:at, status:'done', log:'🤖 Invited automatically '+new Date(at).toISOString()+' (English)' },
+            { id:92, project:here, uid:'', email:'wait@example.com', text:'✉️ Asks for an invitation.', lang:'en', at:at-1, status:'new', log:'' } ], replies:[] }), { status:200 });
+          return fetch2(u, init);
+        };
+        state.on=true;
+        await openManagement(); await mknManage._notes(); mknManage.tabTo('invites'); mknManage.invFilter('all');
+        await new Promise(function(res){ setTimeout(res, 150); });
+        var c91=document.getElementById('mgInv-s91'), c92=document.getElementById('mgInv-s92'), page=document.getElementById('manageOverlay').textContent;
+        if(!c91 || !/invited automatically/i.test(c91.textContent) || c91.querySelector('input.mg-inv-pick')) throw new Error('a request invited by itself is not marked (or can still be ticked): '+(c91 && c91.textContent));
+        if(!c92 || /invited automatically/i.test(c92.textContent)) throw new Error('a waiting request is marked as invited');
+        if(!/Automatic invitations are on/.test(page)) throw new Error('the page does not say the switch is on');
+        mknManage.close();
+        return 'on: wording and key sent, helper named; off: helper removed first; refusals said and left off; wording follows while on; the asking page and the requests page say it';
+      } finally {
+        window.isAppOwner=real.owner; window._fbUser=real.user; window.fetch=real.fetch; window.hhDb=real.hh; window.toast=real.toast; window.feedbackInboxHere=real.inbox; window._fbDb=real.db; _workerHealth=real.h; _fbLastNew=real.last;
+        var o=document.getElementById('askOverlay'); if(o) o.remove();
+        var d2=document.getElementById('inviteDone'); if(d2) inviteDoneGone(d2);
+        if(window.mknManage) mknManage.close();
+        clearTimeout(_autoInviteWordsT);
+        try{ if(keptAuto===null) localStorage.removeItem(AUTO_INVITE_KEY); else localStorage.setItem(AUTO_INVITE_KEY, keptAuto); }catch(e){}
+        try{ if(keptNew===null) localStorage.removeItem(FB_NEW_KEY); else localStorage.setItem(FB_NEW_KEY, keptNew); }catch(e){}
+        feedbackKnown(null);
+      }
+    } },
+
   // v39.62 — Tony, 10 Nov 2026: "Please add a red dot indicator when a new request is awaiting, as for reports."
   { id:'invite_requests_dot', group:'Sharing', name:'🔴 A new invitation request puts a red dot on the way to it — ⚙️ → 👑 App owner → 📊 Households — as the reports do, in every copy (this copy’s own where the inbox is not read); the owner’s only; kept on the device; gone once none waits (v39.62)',
     test: async()=>{

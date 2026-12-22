@@ -128,6 +128,12 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/testerInvites/$(myInviteHash()));
     }
     function isMember(hid) { return signedIn() && exists(memberPath(hid, request.auth.uid)); }
+    // v40.95 — the server's helper for automatic invitations: named by the owner in config/inviteHelper while his
+    // switch is on (gone when it is off, and then the helper may do nothing).
+    function inviteHelper() {
+      return signedIn() && exists(/databases/$(database)/documents/config/inviteHelper)
+        && get(/databases/$(database)/documents/config/inviteHelper).data.uid == request.auth.uid;
+    }
     function myRole(hid) { return get(memberPath(hid, request.auth.uid)).data.role; }
     function rank(r) {
       return r == 'owner' ? 4 : (r == 'admin' ? 3 : (r == 'editor' ? 2 : (r == 'viewer' ? 1 : 0)));
@@ -798,6 +804,12 @@ service cloud.firestore {
       allow create, update: if appAdmin() && h.matches('^[0-9a-f]{64}$')
         && request.resource.data.keys().hasOnly(['at', 'by'])
         && request.resource.data.at is int && request.resource.data.by is string;
+      // v40.95 — Tony, 22 Dec 2026: an invitation sent by itself as a request lands. The server's helper account —
+      // the one config/inviteHelper names, which only the owner writes — may record a NEW invitation, marked 'auto',
+      // and nothing else anywhere: not read one, not change one, not delete one.
+      allow create: if inviteHelper() && h.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.at is int && request.resource.data.by == 'auto';
       allow delete: if appAdmin();
     }
 
@@ -816,6 +828,13 @@ service cloud.firestore {
         && request.resource.data.ownerTwoStep is bool
         && (request.resource.data.ownerTwoStep == false
             || request.auth.token.firebase.get('sign_in_second_factor', '') == 'totp');
+      // v40.95 — the automatic invitations' helper: named only by the owner, from a recent sign-in; taken away by him
+      // at any time (the switch off).
+      allow create, update: if appAdmin() && recentSignIn() && doc == 'inviteHelper'
+        && request.resource.data.keys().hasOnly(['uid', 'by', 'at'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.at is int;
+      allow delete: if appAdmin() && doc == 'inviteHelper';
     }
 
     // Interface translations: one copy for everyone, so no household pays to

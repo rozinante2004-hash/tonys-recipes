@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1797755289768,
- "count": 3230,
+ "count": 3247,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3232,6 +3232,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "🤖 Automatic invitations": "🤖 Inviti automatici",
+  "Automatic invitations": "Inviti automatici",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "Chi chiede un invito lo riceve subito, da solo — da attivare o disattivare (solo per il proprietario dell’app).",
+  "Invite whoever asks, at once": "Invita subito chiunque lo chieda",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "Attivo: chi chiede qui un invito lo riceve subito, da solo — nella lingua in cui l’ha chiesto, con il tuo testo di ✉️ Invita i tester.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "Disattivo: ogni richiesta ti aspetta in 📊 Famiglie → ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "Li invia un account di servizio, che può fare una cosa sola: aggiungere un invito. Non può vedere né modificare nessuna cucina. Ogni richiesta compare comunque in 📊 Famiglie → ✉️ Beta invitation requests, e l’avviso arriva comunque.",
+  "Sent by itself today: {1} of {2}.": "Inviati da soli oggi: {1} su {2}.",
+  "The last one did not go: {1}": "L’ultimo non è partito: {1}",
+  "✅ Automatic invitations are on.": "✅ Gli inviti automatici sono attivi.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ Gli inviti automatici sono disattivati — ogni richiesta ti aspetta.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 Conferma che sei tu: accedi di nuovo, poi riattivali.",
+  "Your invitation is on its way": "Il tuo invito è in arrivo",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Grazie! Il tuo invito è in arrivo a {1} — controlla la tua e-mail (anche lo spam).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Grazie! Il tuo invito è in arrivo a {1} — controlla la tua e-mail (anche lo spam). Conserva questo link: una volta entrato/a, salverà la ricetta nella tua nuova cucina (fino al {2}).",
+  "Open it and follow its link to start your own kitchen.": "Aprilo e segui il suo link per iniziare la tua cucina.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Inviata — {1} è invitato/a: l’invito sta arrivando alla sua e-mail."
  }
 }

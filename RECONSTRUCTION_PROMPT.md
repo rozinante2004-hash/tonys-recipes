@@ -409,6 +409,39 @@ hidden / refuses / silent / privacy text.
     now: <kitchen> (<copy>), its owner/a member · since <date>" — `invJoined(email)` over the kitchens this page reads
     (`S.rows`' members' addresses, every copy it lists) — or "No kitchen yet." once invited; a line at the top: "✅
     Invited: n of m · 🏠 With a kitchen now: k". Self Test `invite_requests_chosen`.
+    **v40.95 + Worker v118 — 🤖 Automatic invitations** (Tony: "An automated way to immediately send an invitation to
+    someone who requested it, once it lands … an on/off switch in settings. Admin only"). What lets an invited address
+    start a kitchen is `testerInvites/<sha256>`, which only the owner wrote, and the Worker has no database key (it acts
+    with each caller's sign-in); the full key was offered and turned down ("a security and privacy risk": it opens every
+    kitchen in all three copies). Instead a HELPER ACCOUNT per copy: the Worker makes it (Identity Toolkit
+    `accounts:signUp` with the copy's public web key, e-mail `invite-helper-<hex>@helpers.mykitchennotes.community`, a
+    random password; the sign-in token is checked like any and must be this copy's) and keeps its refresh token in D1
+    `owner_prefs` `auto_invite:<project>` `{ on, since, apiKey, site, helper: { uid, email, refresh }, texts: { en, he },
+    last }` — never returned. The rules: `config/inviteHelper { uid, by, at }` written only by the owner (`appAdmin()`
+    and `recentSignIn()`), deleted by him from any sign-in; `inviteHelper()` = that uid; and `testerInvites/{h}` gets
+    `allow create: if inviteHelper()` with `{ at: int, by: 'auto' }` only — no read, update or delete, nothing else
+    anywhere. meter-admin `auto-invite` → `{ on, since, helperUid, today, perDay: 40, last }`; `auto-invite-set` `{ on,
+    apiKey, site, texts }`: on needs a sign-in of the last 15 minutes (`reauth`), both languages' wording and the key;
+    the helper is made once (kept while the key is the same and it can still sign in); `site` (one of
+    `allowedOrigins`) goes as Referer with the helper's calls (a web key limited to the app's sites); the wording alone
+    may change from any sign-in. On a request (`inviteAsk`, `inviteFor`) while on (`autoInviteMaybe`): the helper's ID
+    token (securetoken refresh, cached), `POST …/testerInvites?documentId=<sha256>` (409 = invited before: fine), the
+    invitation through `mailOut` as the owner's (`mailInviteHtml`, the app's from-address, sub `auto-invite`, 40 a day),
+    then `status 'done'`, `log '🤖 Invited automatically <ISO> (<language>)'`; the owner's alert says "invited
+    automatically" (`autoInviteNote`), the answer `{ ok, invited: true }`. Anything failing: the request waits as before,
+    `last.why`, the alert says it did not go. The app: ⚙️ → 👑 App owner → 🤖 Automatic invitations (`openAutoInvite`,
+    data-owner-only): an askConfirm with the state (`AUTO_INVITE_TEXT` on/off/how, "Sent by itself today: n of 40.",
+    "The last one did not go: …") and one tick, "Invite whoever asks, at once"; on (`autoInviteSet(true)`): the server
+    first (key `APP_CONFIG.firebase.apiKey`, `site` `location.origin + '/'`, `autoInviteWords()` from `inviteText`), then
+    `config/inviteHelper` with the uid it returns — refused, the server is told off again and it says why; off: the
+    helper's document is deleted FIRST, then the server. While on (`mkn_auto_invite`), a change of wording in ✉️ Invite
+    testers (`inviteDraftSave`) goes to the server 1.5 s later (`autoInviteWordsSoon`). The asking page (`invited`):
+    "Your invitation is on its way" / "Thank you! Your invitation is on its way to <address> — look in your e-mail (in
+    spam too)." / "Open it and follow its link to start your own kitchen." (a recipe's window: the same with "Keep this
+    link…"); the tester's request: "📨 Sent — <address> is invited: …". 📊 Households → ✉️ Beta invitation requests:
+    `invAuto(n)` reads the log — "🤖 invited automatically", "🤖 Invited automatically as the request landed · <when>",
+    counted as invited, no tick; a line says whether the switch is on (`autoInviteRead`). Self Test
+    `auto_invite_switch`; worker-cors "v118" (26 checks); rules tests "v40.95".
   - **⚠️ Errors** (testers' copies report their own errors) and **📈 Use** (v38.30: the trends — every
     count per copy, month by month, in sections, with shares and collection sizes), each with 📋 Copy.
   - **📝 Beta question** — the end-of-beta survey (`end-of-beta-1`): Preview, Send to testers, Stop,

@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797755289768,
- "count": 3626,
+ "count": 3643,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3628,6 +3628,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "🤖 Automatic invitations": "🤖 自動招待",
+  "Automatic invitations": "自動招待",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "招待をリクエストした人に、すぐに自動で招待を送ります — オン／オフを切り替え（アプリのオーナーのみ）。",
+  "Invite whoever asks, at once": "リクエストした人をすぐに招待する",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "オン：ここで招待をリクエストした人には、すぐに自動で招待が届きます — リクエストした言語で、✉️ テスターを招待 のあなたの文面で。",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "オフ：リクエストはすべて 📊 世帯 → ✉️ Beta invitation requests であなたを待ちます。",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "送信はヘルパーアカウントが行い、できるのは招待の追加だけです。どのキッチンも見ることも変更することもできません。リクエストはこれまで通り 📊 世帯 → ✉️ Beta invitation requests に表示され、通知も届きます。",
+  "Sent by itself today: {1} of {2}.": "今日自動で送信：{2}件中{1}件。",
+  "The last one did not go: {1}": "最後の招待は送信されませんでした：{1}",
+  "✅ Automatic invitations are on.": "✅ 自動招待はオンです。",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ 自動招待はオフです — リクエストはあなたを待ちます。",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 ご本人であることを確認してください：もう一度サインインしてから、再度オンにしてください。",
+  "Your invitation is on its way": "招待状をお送りしています",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "ありがとうございます！招待状を{1}にお送りしています — メール（迷惑メールフォルダも）をご確認ください。",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "ありがとうございます！招待状を{1}にお送りしています — メール（迷惑メールフォルダも）をご確認ください。このリンクは保存しておいてください。参加すると、レシピが新しいキッチンに保存されます（{2}まで有効）。",
+  "Open it and follow its link to start your own kitchen.": "メールを開いてリンクをたどり、あなたのキッチンを始めましょう。",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 送信しました — {1}を招待しました：招待状がメールに届きます。"
  }
 }

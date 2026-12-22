@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797755289768,
- "count": 3326,
+ "count": 3343,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3328,6 +3328,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "🤖 Automatic invitations": "🤖 自动邀请",
+  "Automatic invitations": "自动邀请",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "申请邀请的人会立即自动收到邀请 — 可开启或关闭（仅限应用所有者）。",
+  "Invite whoever asks, at once": "立即邀请所有申请的人",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "开启：在这里申请邀请的人会立即自动收到邀请 — 用他们申请时的语言，使用你在 ✉️ 邀请测试人员 中的文字。",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "关闭：每个申请都会在 📊 家庭 → ✉️ Beta invitation requests 中等你处理。",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "邀请由一个辅助账户发送，它唯一能做的就是添加邀请：它无法查看或修改任何厨房。每个申请仍会显示在 📊 家庭 → ✉️ Beta invitation requests 中，提醒也照常发送。",
+  "Sent by itself today: {1} of {2}.": "今天自动发送：{1} / {2}。",
+  "The last one did not go: {1}": "最后一封没有发出：{1}",
+  "✅ Automatic invitations are on.": "✅ 自动邀请已开启。",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ 自动邀请已关闭 — 每个申请都等你处理。",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 请确认是你本人：重新登录，然后再开启一次。",
+  "Your invitation is on its way": "你的邀请正在路上",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "谢谢！你的邀请正在发往 {1} — 请查看你的邮箱（也看看垃圾邮件）。",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "谢谢！你的邀请正在发往 {1} — 请查看你的邮箱（也看看垃圾邮件）。保留好这个链接：进入后，它会把菜谱保存到你的新厨房（有效期至 {2}）。",
+  "Open it and follow its link to start your own kitchen.": "打开邮件，点击其中的链接，开始你自己的厨房。",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 已发送 — {1} 已获邀请：邀请正在发往其邮箱。"
  }
 }

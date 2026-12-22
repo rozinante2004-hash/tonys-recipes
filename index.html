@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v40.94 -->
+<!-- Tony's Recipes Collection v40.95 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9244,9 +9244,11 @@ async function giftAskInvitation() {
     return false;
   }
   if (d.name && sending) inviteDoneGone(sending);   // a recipe's own window is behind it: "Sent", and back to the recipe
-  if (d.name) await askConfirm({ icon: '✉️', title: 'Sent', z: 10200, okOnly: true,
-    message: 'Thank you! The app’s owner will write to ' + em + ' with an invitation. Keep this link: once you are in, it saves the recipe to your new kitchen (until ' + giftDay(d.expireAt) + ').', okLabel: 'OK' });
-  else inviteDoneScreen(em, false, !!j.already);      // v40.21 — from …/?invite-me, no recipe; v40.23 — a closing screen
+  // v40.95 — the owner's automatic invitations on (Worker v118 `invited`): the invitation itself is on its way
+  var thanks = 'Thank you! The app’s owner will write to ' + em + ' with an invitation. Keep this link: once you are in, it saves the recipe to your new kitchen (until ' + giftDay(d.expireAt) + ').';
+  if (j.invited) thanks = 'Thank you! Your invitation is on its way to ' + em + ' — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until ' + giftDay(d.expireAt) + ').';
+  if (d.name) await askConfirm({ icon: '✉️', title: 'Sent', z: 10200, okOnly: true, message: thanks, okLabel: 'OK' });
+  else inviteDoneScreen(em, false, !!j.already, !!j.invited);      // v40.21 — from …/?invite-me, no recipe; v40.23 — a closing screen
   return true;
 }
 // v40.28 — an address as typed on a phone: spaces (the iPhone's word suggestions add one), invisible direction marks and
@@ -9257,7 +9259,7 @@ window.inviteEmailClean = inviteEmailClean; window.inviteEmailOk = inviteEmailOk
 // v40.23 — after the request from …/?invite-me: a closing screen over the page, not the sign-in screen it fell back to
 // (Tony, 28 Nov: "it allowed me to send the request and then gave me the sign in screen. Is that the expected flow?").
 // Someone who asked cannot sign in yet; someone who has an account after all signs in from the link under it.
-function inviteDoneScreen(em, have, already) {
+function inviteDoneScreen(em, have, already, invited) {
   var sendingNow = have === 'sending'; if (sendingNow) have = false;   // v40.25 — while the request is on its way
   var prev = document.getElementById('inviteDone'); if (prev) inviteDoneGone(prev);
   // v40.26 — on the sign-in screen itself, in place of its own card: a layer over it never showed on Tony's iPhone in
@@ -9288,21 +9290,23 @@ function inviteDoneScreen(em, have, already) {
         + '<div class="ask-title" id="idTitle">You already have My Kitchen Notes 🙂</div>'
         + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk('Open it the way you always do — you are not signed in on this page.')) + '</div>'
       : '<div class="ask-icon">✉️</div>'
-        + '<div class="ask-title" id="idTitle">Request sent</div>'
-        + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk(already   // v40.27 — asked again within a day
+        + '<div class="ask-title" id="idTitle">' + (invited ? 'Your invitation is on its way' : 'Request sent') + '</div>'
+        + '<div class="ask-body" dir="auto" data-no-i18n>' + escH(i18nAsk(invited   // v40.95 — invited at once (the owner's automatic invitations)
+            ? 'Thank you! Your invitation is on its way to ' + em + ' — look in your e-mail (in spam too).'
+            : already   // v40.27 — asked again within a day
             ? 'Thank you! Your request is already with the app’s owner, who will write to ' + em + ' with an invitation.'
             : 'Thank you! The app’s owner will write to ' + em + ' with an invitation.')) + '</div>')
     // v40.34 — not "You can close this page now.": a phone's browser opened from WhatsApp has nothing to close it with
     // (Tony, 28 Nov, with a screenshot: "the line is problematic, as there is no "close" option"). It still says the
-    // person is done, without asking for what the browser cannot do.
-    + '<div class="ask-body" dir="auto" style="margin-top:8px;" data-no-i18n>' + escH(i18nAsk('That’s all — there is nothing more to do here.')) + '</div>'
+    // person is done, without asking for what the browser cannot do. v40.95 — invited at once: what to do next.
+    + '<div class="ask-body" dir="auto" style="margin-top:8px;" data-no-i18n>' + escH(i18nAsk(invited && !sendingNow ? 'Open it and follow its link to start your own kitchen.' : 'That’s all — there is nothing more to do here.')) + '</div>'
     + '<div class="ask-actions">'
     + '<button type="button" class="ask-btn ghost" id="idSignIn">' + (have ? 'Sign in on this page' : 'I already have an account — sign in') + '</button>'
     + (have ? '<button type="button" class="ask-btn ghost" id="idAsk">✉️ Ask for an invitation</button>' : '')
     + '</div></div>');
   if (onSignIn) { signCard.parentNode.insertBefore(ov, signCard); try { ov.scrollIntoView({ block: 'center' }); } catch(e) {} }
   else document.body.appendChild(ov);
-  var kind = sendingNow ? 'sending' : have ? 'already-have-it' : already ? 'sent (asked before)' : 'sent';
+  var kind = sendingNow ? 'sending' : have ? 'already-have-it' : invited ? 'sent (invited at once)' : already ? 'sent (asked before)' : 'sent';
   inviteTrace(kind + ' card: ' + (onSignIn ? 'on the sign-in screen' : 'as a layer') + ', ' + ov.offsetWidth + '×' + ov.offsetHeight);
   setTimeout(function(){ inviteTrace('1 s later the ' + kind + ' card is ' + (ov.isConnected ? (ov.offsetHeight ? 'there' : 'there but has no height')
     : (document.getElementById('inviteDone') ? 'replaced' : 'GONE')) + '; the sign-in card ' + (signCard && getComputedStyle(signCard).display === 'none' ? 'hidden' : 'showing')); }, 1000);
@@ -12586,7 +12590,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v40.94';
+var APP_VERSION = 'v40.95';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16610,7 +16614,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.94</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.95</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16698,7 +16702,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.94</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v40.95</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -16826,6 +16830,8 @@ body.banner-shown .header {
               <button class="drop-item" data-owner-only title="Walk through the setup a new person sees on a first visit — every page, nothing created or sent (the app's owner only)." onclick="closeDrop('settingsDrop');setupPreview()">🧑‍🍳 Preview the first-visit setup</button>
               <!-- v38.42 — Tony: "Let's make the invitations sendable from the app, from the Admin account." -->
               <button class="drop-item" data-owner-only title="The tester invitation, in English or Hebrew, with this copy's link — sent by the app's own e-mail, one to each person (Gmail as a backup), or by WhatsApp or the mail app (the app's owner only)." onclick="closeDrop('settingsDrop');openInviteTesters()">✉️ Invite testers</button>
+              <!-- v40.95 — Tony: "An automated way to immediately send an invitation to someone who requested it … an on/off switch in settings. Admin only, of course." -->
+              <button class="drop-item" data-owner-only title="Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only)." onclick="closeDrop('settingsDrop');openAutoInvite()">🤖 Automatic invitations</button>
               <button class="drop-item" title="The app's running costs and billing (the app's owner only)." data-owner-only onclick="closeDrop('settingsDrop');openPayments()">💳 Payments</button>
               <button class="drop-item" title="Where each copy of the app runs, with links (the app's owner only)." data-owner-only onclick="closeDrop('settingsDrop');openDeployments()">🚀 Deployments</button>
               <button class="drop-item" data-owner-only title="Checks that the key in this copy's page still works for every Firebase service the app uses — before and after you restrict it in Google Cloud (the app's owner only)." onclick="closeDrop('settingsDrop');openKeyCheck()">🔑 Check the app's key</button>
@@ -21168,6 +21174,19 @@ var I18N_EXTRA = [
   'Sign in on this page', 'I already have an account — sign in',
   'Thank you! The app’s owner will write to {1} with an invitation.',
   'Thank you! Your request is already with the app’s owner, who will write to {1} with an invitation.',
+  // v40.95 — invited at once (the owner's automatic invitations, Worker v118 `invited`)
+  'Your invitation is on its way', 'Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).',
+  'Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).',
+  'Open it and follow its link to start your own kitchen.',
+  '\uD83D\uDCE8 Sent \u2014 {1} is invited: the invitation is on its way to their e-mail.',
+  // v40.95 — the owner's 🤖 Automatic invitations window (drawn by code)
+  'Automatic invitations', 'Invite whoever asks, at once', 'Sent by itself today: {1} of {2}.', 'The last one did not go: {1}',
+  // (AUTO_INVITE_TEXT, defined further down: its three paragraphs, the same words)
+  'On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.',
+  'Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.',
+  'A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.',
+  '\u2705 Automatic invitations are on.', '\u2705 Automatic invitations are off \u2014 each request waits for you.',
+  '\uD83D\uDD10 Confirm it is you: sign in again, then switch it on once more.',
   'No more invitations today', 'The invitation quota for today is exhausted. Better luck tomorrow!',
   'That does not look like an e-mail address.',
   // v39.61 — ✉️ Ask for an invitation for someone else (drawn by code)
@@ -38702,6 +38721,7 @@ async function inviteForOtherSend() {
   var ov = el('inviteOtherOverlay'); if (ov) ov.remove();
   syncLog('save', 'Asked for an invitation for someone else', { language: lang, already: !!d.already });   // never the address
   if (d.already) toast('You (or someone) already asked for ' + em + ' — the request waits for the app’s owner.', 7000);
+  else if (d.invited) toast('📨 Sent — ' + em + ' is invited: the invitation is on its way to their e-mail.', 7000);   // v40.95 — the owner's automatic invitations
   else toast('📨 Sent — the app’s owner decides, and if yes, the invitation goes to ' + em + '.', 7000);
   if (typeof insightCount === 'function') insightCount('invite-for-other');
   return d.already ? 'already' : 'sent';
@@ -38815,6 +38835,7 @@ function inviteDraftSave(lang, subject, body) {
   var all = inviteJson(INVITE_DRAFTS_KEY), b = String(body || '').split(inviteClipLink(lang)).join('{clip}').split(inviteLink()).join('{link}');
   if (subject === o.subject && b === o.body) delete all[lang]; else all[lang] = { subject: String(subject || ''), body: b, rev: INVITE_TEXTS_REV };
   try { if (Object.keys(all).length) localStorage.setItem(INVITE_DRAFTS_KEY, JSON.stringify(all)); else localStorage.removeItem(INVITE_DRAFTS_KEY); } catch (e) {}
+  if (typeof autoInviteWordsSoon === 'function') autoInviteWordsSoon();   // v40.95 — while automatic invitations are on
 }
 // v38.69 — the beta by invitation only (Tony, 20 Oct: "The Beta testing should only be possible by invitation-only
 // (unless adding to the tester's household)"). Each address the owner invites is kept as a fingerprint —
@@ -39011,6 +39032,101 @@ function inviteMailApp() {
 // go through 5 screens each time" — "Can we use Resend instead of gmail?" Each invitation goes to the server (mail-recipe
 // with `invite`), which sends it through Resend from the app's address, replies to it: no Google window, on any device.
 // The owner's tools' sign-in applies (with Google; with the authenticator's code once that is on) — said when it refuses.
+// ─── AUTOMATIC INVITATIONS (v40.95) ──────────────────────────────────────────
+// Tony, 22 Dec 2026: "An automated way to immediately send an invitation to someone who requested it, once it lands in
+// the Beta invitation requests page. It should have an on/off switch in settings. Admin only, of course." The server
+// sends it (Worker v118) the moment a request lands, through a helper account the database lets do one thing only: add
+// an invitation (testerInvites, marked 'auto'), while config/inviteHelper names it — which only the owner writes: here,
+// as he switches it on (from a sign-in of the last 15 minutes, as the rules and the server ask), and removed as he
+// switches it off. His wording from ✉️ Invite testers goes to the server with it (inviteText — this copy's links in it),
+// and again whenever he changes it there (autoInviteWordsSoon). Tony chose this over giving the server the full
+// database key ("Isn't the 1st option a security and privacy risk?" — it would open every kitchen in all three copies).
+var AUTO_INVITE_KEY = 'mkn_auto_invite';
+var AUTO_INVITE_TEXT = {
+  on: 'On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.',
+  off: 'Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.',
+  how: 'A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.'
+};
+function autoInviteKnown() { try { return JSON.parse(localStorage.getItem(AUTO_INVITE_KEY) || 'null'); } catch (e) { return null; } }
+function autoInviteKeep(d) { try { localStorage.setItem(AUTO_INVITE_KEY, JSON.stringify({ on: !!(d && d.on), at: Date.now() })); } catch (e) {} }
+async function autoInviteAsk(body) {
+  var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), signal: AbortSignal.timeout(30000),
+    body: workerBody(Object.assign({ action: 'meter-admin', idToken: await _fbUser.getIdToken() }, body)) });
+  var d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d || d.error) {
+    var er = new Error(String((d && d.error) || ('the server answered ' + r.status)).replace(/^(AUTO_INVITE|METER|REAUTH):\s*/, ''));
+    er.reauth = !!(d && d.reauth); throw er;
+  }
+  return d;
+}
+// His wording, as ✉️ Invite testers would send it now (his own edits on this device, this copy's links)
+function autoInviteWords() {
+  var en = inviteText('en'), he = inviteText('he');
+  return { en: { subject: en.subject, text: en.body }, he: { subject: he.subject, text: he.body } };
+}
+async function autoInviteRead() {
+  if (!(typeof isAppOwner === 'function' && isAppOwner()) || !window._fbUser) return null;
+  var d = await autoInviteAsk({ op: 'auto-invite' }); autoInviteKeep(d); return d;
+}
+async function autoInviteSet(on) {
+  if (!(typeof isAppOwner === 'function' && isAppOwner()) || !window._fbUser || typeof hhDb !== 'function' || !hhDb()) throw new Error('only the app’s owner can switch it');
+  var ref = hhDb().collection('config').doc('inviteHelper');
+  if (!on) {
+    // the helper's one right goes first: whatever the server then says, it can add nothing more
+    var gone = '';
+    try { await ref.delete(); } catch (e) { gone = String((e && e.message) || e).slice(0, 160); }
+    var d0 = await autoInviteAsk({ op: 'auto-invite-set', on: false }); autoInviteKeep(d0);
+    syncLog(gone ? 'error' : 'save', 'Automatic invitations: off', gone ? { helperNotRemoved: gone } : {});
+    return d0;
+  }
+  // this copy's web key (the helper is made with it) and its address (sent with the helper's calls, for a key limited to the app's sites)
+  var d = await autoInviteAsk({ op: 'auto-invite-set', on: true, apiKey: String((APP_CONFIG.firebase || {}).apiKey || ''), site: location.origin + '/', texts: autoInviteWords() });
+  try { await ref.set({ uid: String(d.helperUid || ''), by: String(_fbUser.uid || ''), at: Date.now() }); }
+  catch (e) {
+    try { await autoInviteAsk({ op: 'auto-invite-set', on: false }); } catch (x) {}
+    autoInviteKeep({ on: false });
+    var er = new Error('the database did not take the helper (' + String((e && e.message) || e).slice(0, 120) + ')');
+    er.reauth = /permission|insufficient/i.test(String((e && (e.code || e.message)) || '')); throw er;
+  }
+  autoInviteKeep(d);
+  syncLog('save', 'Automatic invitations: on');
+  return d;
+}
+// His wording changed in ✉️ Invite testers while they are on: the server gets it too (once he stops typing)
+var _autoInviteWordsT = null;
+function autoInviteWordsSoon() {
+  var k = autoInviteKnown(); if (!k || !k.on || !window._fbUser) return false;
+  clearTimeout(_autoInviteWordsT);
+  _autoInviteWordsT = setTimeout(function () {
+    autoInviteAsk({ op: 'auto-invite-set', texts: autoInviteWords() }).catch(function (e) {
+      syncLog('error', 'The automatic invitations’ wording did not reach the server', String((e && e.message) || e).slice(0, 160)); });
+  }, 1500);
+  return true;
+}
+async function openAutoInvite() {
+  if (!(typeof isAppOwner === 'function' && isAppOwner()) || !window._fbUser) { toast('This is for the app’s owner.'); return false; }
+  var d;
+  try { d = await autoInviteRead(); } catch (e) { toast('❌ Could not ask the server: ' + String((e && e.message) || e).slice(0, 140), 8000); return false; }
+  if (!d) return false;
+  var parts = [d.on ? AUTO_INVITE_TEXT.on : AUTO_INVITE_TEXT.off];
+  if (d.on) parts.push('Sent by itself today: ' + (d.today || 0) + ' of ' + (d.perDay || 40) + '.');
+  if (d.last && d.last.ok === false && d.last.why) parts.push('The last one did not go: ' + d.last.why);
+  parts.push(AUTO_INVITE_TEXT.how);
+  var a = await askConfirm({ icon: '🤖', title: 'Automatic invitations', message: parts.join('\n\n'),
+    checks: [{ key: 'on', label: 'Invite whoever asks, at once', on: !!d.on }], okLabel: 'Save', cancelLabel: 'Close' });
+  if (!a || !a.ok || !a.checks || !!a.checks.on === !!d.on) return false;
+  try {
+    await autoInviteSet(!!a.checks.on);
+    if (a.checks.on) toast('✅ Automatic invitations are on.', 6000);
+    else toast('✅ Automatic invitations are off — each request waits for you.', 6000);
+    return a.checks.on ? 'on' : 'off';
+  } catch (e) {
+    if (e.reauth) toast('🔐 Confirm it is you: sign in again, then switch it on once more.', 9000);
+    else toast('❌ Not saved: ' + String((e && e.message) || e).slice(0, 160), 9000);
+    return false;
+  }
+}
+window.openAutoInvite = openAutoInvite; window.autoInviteRead = autoInviteRead; window.autoInviteSet = autoInviteSet; window.autoInviteWordsSoon = autoInviteWordsSoon;
 // v40.94 — the sending itself, for the window's Send and for 📊 Households → ✉️ Beta invitation requests → ✉️ Invite the
 // chosen: each address its own e-mail through the server (mail-recipe with `invite`), noted on this device, and the ones
 // sent recorded as invited (testerInvitesAdd — they may start a kitchen; their requests are done). `n0`/`total`: where
@@ -40673,7 +40789,8 @@ var HELP_SYSTEM_PROMPT = [
   "- 🍝 THE EXAMPLES IN A NEW KITCHEN (v40.73; the three since v40.74): the owner of a new kitchen finds 3 example recipes in it — 🥬 keto stuffed cabbage (malfuf), 🥩 beef jerky and 🥩 vacío, with their photos and the photographers' credit; in Hebrew in a Hebrew app, in English otherwise — to look around with and cook from — and the owner of a kitchen left empty finds them there on their next visit. Once per kitchen, ever: deleted, they never come back (🍝 Or look around with 3 example recipes, on the empty kitchen's screen, adds them again on purpose). A kitchen that already has recipes, and anyone in it who is not its owner, gets nothing",
   "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen, 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
-  "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94).",
+  "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94). With 🤖 Automatic invitations on (⚙️ → 👑 App owner; v40.95), each request is invited by itself the moment it lands, and shows here as 🤖 invited automatically, with the time; the line at the top says whether they are on.",
+  "- 🤖 AUTOMATIC INVITATIONS (the owner's; v40.95): ⚙️ → 👑 App owner → 🤖 Automatic invitations — an on/off switch. On: each person who asks for an invitation in this copy (from a sent recipe's link, or a tester asking for someone else) gets it at once, by itself, in the language they asked in and in your wording from ✉️ Invite testers (change it there and the new wording follows); they may start a kitchen straight away, and the page they asked on says the invitation is on its way. A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen, and switching off takes even that away. Switching on needs a sign-in of the last 15 minutes (sign in again if it asks). Up to 40 a day; one that cannot go (the daily 40, the database, the e-mail service) waits for you as before, and the alert says why. Every request still shows in 📊 Households → ✉️ Beta invitation requests, marked 🤖 invited automatically, and the alert about it still comes (saying it was invited automatically). Off: each request waits for you, as before.",
   "- 📊 Households → 💬 Feedback and ⚠️ Errors (the owner's): tick several (or Select all shown), then 👀 Seen (n), ✅ Done (n) or 🗑 Delete selected (n) for all of them at once. 👀 Seen = read, off the ⚙️ red dot, still under 'Not done yet'; ✅ Done = also off that list (still under All). Deleting several asks once and sends one alert",
   "- ✉️ Invite testers: the tester invitation in English or עברית, with this copy's link; the wording can be changed (this device keeps it; 'The original words' brings it back). Paste the addresses; 📨 Send sends each person their own e-mail from the app's address (contact@…), by the app's own e-mail service — no Google window — and their replies come to that address; up to 40 a day; the owner's sign-in as his other tools need it (with Google, and the authenticator's code once that is on). a small 📧 Backup: send with Gmail below the buttons sends them from the owner's Gmail instead (Google asks for permission the first time, and may say it has not verified the app: Advanced, then continue). Also ✉️ Mail app, 💬 WhatsApp and 📋 Copy",
   "- (The app's owner) The invitation also carries a link to the one-minute clip (v39.73), in the invitation's language: the Hebrew invitation's link plays the Hebrew clip, the English one's the English clip. It opens a plain page that plays in any browser — the person needs neither the app nor an account to watch it; under the clip, ▶ צפו בעברית or ▶ Watch in English opens it in the other language (v40.33). Wording saved on a device before v39.73 has no such line until 'The original words' is pressed.",

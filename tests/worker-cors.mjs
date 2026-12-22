@@ -2881,6 +2881,120 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     db.raw.prepare('UPDATE counters SET n = 40 WHERE k = ?').run('mail:' + today + ':uOwn:invite');
     a = await invite({ idToken: await ownTok() });
     expect('v101: 40 invitations a day, then refused kindly', a.status === 429 && a.d.rateLimited === true && /40 invitations/.test(a.d.error), JSON.stringify(a));
+
+    // v118 — Tony, 22 Dec 2026: "An automated way to immediately send an invitation to someone who requested it, once it
+    // lands in the Beta invitation requests page. It should have an on/off switch in settings. Admin only, of course."
+    // A helper account the rules let only add an invitation (his choice over the full database key).
+    {
+    db.raw.exec('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT, uid TEXT, email TEXT, name TEXT, hid TEXT, household TEXT, text TEXT, shot TEXT, log TEXT, version TEXT, env TEXT, device TEXT, lang TEXT, at INTEGER, status TEXT)');
+    db.raw.exec('CREATE TABLE IF NOT EXISTS owner_prefs (k TEXT PRIMARY KEY, v TEXT)');
+    const made = [], recorded = [], refreshReferers = []; let signUpRefuse = '', recordStatus = 200, helperSeq = 0, ipN = 0;
+    const KEY = 'AIzaTestKeyForTheBetaCopy0123456789';
+    const envA = Object.assign({}, envO, { __identityBase: 'https://idt.test', __secureTokenBase: 'https://sts.test', __fetch: async (url, init) => {
+      url = String(url);
+      if (url.startsWith('https://idt.test/v1/accounts:signUp?key=')) {
+        const b = JSON.parse(init.body); made.push({ key: decodeURIComponent(url.split('key=')[1]), email: b.email, password: b.password, referer: init.headers.Referer || '' });
+        if (signUpRefuse) return new Response(JSON.stringify({ error: { message: signUpRefuse } }), { status: 400 });
+        helperSeq++;
+        return new Response(JSON.stringify({ idToken: await tok({ sub: 'uHelper' + helperSeq, email: b.email, email_verified: false, firebase: { sign_in_provider: 'password' } }),
+          refreshToken: 'rt' + helperSeq, localId: 'uHelper' + helperSeq }), { status: 200 });
+      }
+      if (url.startsWith('https://sts.test/v1/token?key=')) {
+        const rt = (/refresh_token=([^&]+)/.exec(init.body) || [])[1] || ''; refreshReferers.push(init.headers.Referer || '');
+        if (!/^rt\d+$/.test(rt)) return new Response('{"error":{"message":"INVALID_REFRESH_TOKEN"}}', { status: 400 });
+        return new Response(JSON.stringify({ id_token: 'helper-' + rt, user_id: 'uHelper' + rt.slice(2), expires_in: '3600' }), { status: 200 });
+      }
+      if (url.startsWith('https://fs.mail/v1/projects/my-kitchen-notes-beta/databases/(default)/documents/testerInvites?documentId=')) {
+        recorded.push({ id: url.split('documentId=')[1], auth: init.headers.Authorization, body: JSON.parse(init.body) });
+        return new Response(recordStatus === 200 ? '{}' : '{"error":{"status":"x"}}', { status: recordStatus });
+      }
+      return fakeFetch(url, init);
+    } });
+    const nowS = () => Math.floor(Date.now() / 1000);
+    const ownFresh = () => tok({ sub: 'uOwn', email: OWN, firebase: { sign_in_provider: 'google.com', sign_in_second_factor: 'totp' }, auth_time: nowS() });
+    const ownOld = () => tok({ sub: 'uOwn', email: OWN, firebase: { sign_in_provider: 'google.com', sign_in_second_factor: 'totp' }, auth_time: nowS() - 3600 });
+    const admin = async (body, t) => { const r = await worker.fetch(post(Object.assign({ action: 'meter-admin' }, body, { idToken: t || await ownFresh() }), 'https://mykitchennotes.community'), envA);
+      let d = null; try { d = await r.json(); } catch (x) {} return { status: r.status, d, raw: JSON.stringify(d) }; };
+    const askA = async (body) => { const r = await worker.fetch(post(Object.assign({ action: 'invite-ask', project: 'my-kitchen-notes-beta' }, body), 'https://mykitchennotes.community', { 'CF-Connecting-IP': '198.51.100.' + (++ipN) }), envA);
+      let d = null; try { d = await r.json(); } catch (x) {} return { status: r.status, d }; };
+    const forA = async (body) => { const r = await worker.fetch(post(Object.assign({ action: 'invite-for', hid: 'hM', idToken: await tok({}) }, body), 'https://mykitchennotes.community'), envA);
+      let d = null; try { d = await r.json(); } catch (x) {} return { status: r.status, d }; };
+    const rowOf = (email) => db.raw.prepare('SELECT * FROM feedback WHERE email = ? ORDER BY id DESC').get(email);
+    const sha = async (s) => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).toString('hex');
+    const texts = { en: { subject: 'Join the beta', text: 'Hi! Come in: https://mykitchennotes.community/' }, he: { subject: 'הצטרפו לבטא', text: 'שלום! היכנסו: https://mykitchennotes.community/' } };
+
+    let g = await admin({ op: 'auto-invite' });
+    expect('v118: at first automatic invitations are off, with no helper', g.status === 200 && g.d.on === false && g.d.helperUid === '' && g.d.perDay === 40, g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts }, await tok({}));
+    expect('v118: someone who is not the owner may not switch it on', g.status === 403 && made.length === 0, g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts }, await ownOld());
+    expect('v118: the owner from a sign-in over 15 minutes old: asked to sign in again', g.status === 401 && g.d.reauth === true && made.length === 0, g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY });
+    expect('v118: switched on with no wording: refused', g.status === 400 && /wording/.test(g.d.error), g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts: { en: texts.en } });
+    expect('v118: …the wording in both languages', g.status === 400, g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: 'not a key!', texts });
+    expect('v118: …and the copy\'s web key', g.status === 400 && /web key/.test(g.d.error) && made.length === 0, g.raw);
+    signUpRefuse = 'OPERATION_NOT_ALLOWED';
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts });
+    expect('v118: the copy does not allow e-mail-and-password accounts: said where to switch it on, and it stays off', g.status === 502 && /Email\/Password/.test(g.d.error)
+      && (await admin({ op: 'auto-invite' })).d.on === false, g.raw);
+    signUpRefuse = '';
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts, site: 'https://phish.example/' });
+    expect('v118: a site this server does not serve is not sent as the copy\'s address', g.status === 200 && made[made.length - 1].referer === '', JSON.stringify(made[made.length - 1]));
+    await admin({ op: 'auto-invite-set', on: false });
+    db.raw.prepare('DELETE FROM owner_prefs WHERE k = ?').run('auto_invite:my-kitchen-notes-beta'); helperSeq = 0;
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts, site: 'https://mykitchennotes.community/' });
+    const mk = made[made.length - 1];
+    expect('v118: …the copy\'s own address goes with the helper\'s calls (a web key limited to the app\'s sites)', mk.referer === 'https://mykitchennotes.community/', JSON.stringify(mk));
+    expect('v118: switched on: the helper made with this copy\'s web key, on the app\'s own domain, its uid returned', g.status === 200 && g.d.ok === true && g.d.on === true
+      && g.d.helperUid === 'uHelper1' && mk.key === KEY && /^invite-helper-[0-9a-f]{12}@helpers\.mykitchennotes\.community$/.test(mk.email) && mk.password.length >= 40, g.raw + ' ' + JSON.stringify(mk));
+    expect('v118: …its sign-in and its address are never returned', !/rt1|helpers\.mykitchennotes|password/.test(g.raw), g.raw);
+    const kept = JSON.parse(db.raw.prepare('SELECT v FROM owner_prefs WHERE k = ?').get('auto_invite:my-kitchen-notes-beta').v);
+    expect('v118: …kept on the server: on, the key, the helper, the wording', kept.on === true && kept.apiKey === KEY && kept.helper.refresh === 'rt1' && kept.texts.he.subject === 'הצטרפו לבטא', JSON.stringify(kept));
+
+    let s0 = sentMail.length, al0 = alerts.length;
+    let a2 = await askA({ email: 'Auto.One@Example.com', lang: 'he-IL', from: 'K', recipe: 'Soup' });
+    let rec = recorded[recorded.length - 1], sm = sentMail[sentMail.length - 1] && sentMail[sentMail.length - 1].b, row = rowOf('auto.one@example.com');
+    expect('v118: a request lands while on: the answer says the invitation went', a2.status === 200 && a2.d.ok === true && a2.d.invited === true, JSON.stringify(a2));
+    expect('v118: …its sign-in renewed with the copy\'s address too', refreshReferers.length > 0 && refreshReferers.every(r => r === 'https://mykitchennotes.community/'), JSON.stringify(refreshReferers));
+    expect('v118: …the helper recorded it: the address\'s fingerprint, marked auto, with the helper\'s own sign-in', rec && rec.id === await sha('auto.one@example.com') && rec.auth === 'Bearer helper-rt1'
+      && rec.body.fields.by.stringValue === 'auto' && /^\d+$/.test(rec.body.fields.at.integerValue), JSON.stringify(rec));
+    expect('v118: …the invitation e-mail went in the request\'s language, from the app\'s address', sentMail.length === s0 + 1 && sm.to[0] === 'auto.one@example.com' && sm.subject === 'הצטרפו לבטא'
+      && /dir="rtl"/.test(sm.html) && sm.from === '"My Kitchen Notes" <' + contact + '>' && sm.text === texts.he.text, JSON.stringify(sm && [sm.to, sm.subject, sm.from]));
+    expect('v118: …the request is done, its log saying so', row && row.status === 'done' && /^🤖 Invited automatically \d{4}-/.test(row.log) && /\(Hebrew\)/.test(row.log), JSON.stringify(row));
+    expect('v118: …and the owner\'s alert says it was invited automatically', alerts.length > al0 && /invited automatically/i.test(alertSubj().slice(al0).join('|')), alertSubj().slice(al0).join('|'));
+    a2 = await forA({ email: 'friend.of.dana@example.com', name: 'Ruth', lang: 'en' });
+    sm = sentMail[sentMail.length - 1].b; row = rowOf('friend.of.dana@example.com');
+    expect('v118: a tester\'s request for someone else: invited too, in English', a2.status === 200 && a2.d.invited === true && sm.to[0] === 'friend.of.dana@example.com' && sm.subject === 'Join the beta'
+      && !/dir="rtl"/.test(sm.html) && row.status === 'done' && /\(English\)/.test(row.log), JSON.stringify(a2));
+    recordStatus = 409;
+    a2 = await askA({ email: 'again@example.com' });
+    expect('v118: an address invited before: it stays, and the invitation goes again', a2.d.invited === true && sentMail[sentMail.length - 1].b.to[0] === 'again@example.com', JSON.stringify(a2));
+    recordStatus = 403; s0 = sentMail.length; al0 = alerts.length;
+    a2 = await askA({ email: 'refused@example.com' });
+    row = rowOf('refused@example.com'); g = await admin({ op: 'auto-invite' });
+    expect('v118: the database refuses the helper: no e-mail, the request waits, said in the alert and kept as the last try', a2.status === 200 && a2.d.ok === true && !a2.d.invited
+      && sentMail.length === s0 && row.status === 'new' && row.log === '' && /did not go/.test(alerts.slice(al0).map(m => m.raw).join('|')) && g.d.last && g.d.last.ok === false && /did not let the helper/.test(g.d.last.why), JSON.stringify([a2, row, g.d.last]));
+    recordStatus = 200;
+    db.raw.prepare('INSERT INTO counters (k, n) VALUES (?, 40) ON CONFLICT (k) DO UPDATE SET n = 40').run('mail:' + today + ':auto-invite:invite');
+    a2 = await askA({ email: 'forty-one@example.com' });
+    expect('v118: 40 automatic invitations a day, then the request waits (its own count)', !a2.d.invited && rowOf('forty-one@example.com').status === 'new'
+      && (await admin({ op: 'auto-invite' })).d.today === 40, JSON.stringify(a2));
+    db.raw.prepare('UPDATE counters SET n = 3 WHERE k = ?').run('mail:' + today + ':auto-invite:invite');
+    g = await admin({ op: 'auto-invite-set', texts: { en: { subject: 'New words', text: 'Hello https://mykitchennotes.community/' }, he: texts.he } }, await ownOld());
+    expect('v118: new wording alone needs no fresh sign-in', g.status === 200 && JSON.parse(db.raw.prepare('SELECT v FROM owner_prefs WHERE k = ?').get('auto_invite:my-kitchen-notes-beta').v).texts.en.subject === 'New words', g.raw);
+    g = await admin({ op: 'auto-invite-set', on: false }, await ownOld());
+    s0 = sentMail.length; const r0 = recorded.length;
+    a2 = await askA({ email: 'after-off@example.com' });
+    expect('v118: switched off (any sign-in of the owner\'s): a request waits for him again, nothing recorded or sent', g.status === 200 && g.d.on === false && !a2.d.invited
+      && recorded.length === r0 && sentMail.length === s0 && rowOf('after-off@example.com').status === 'new', JSON.stringify([g.d, a2]));
+    const m0 = made.length;
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts });
+    expect('v118: on again with the same key: the same helper, none made', g.status === 200 && g.d.helperUid === 'uHelper1' && made.length === m0, g.raw);
+    g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY + 'X', texts });
+    expect('v118: another key (another copy\'s setup): a new helper', g.status === 200 && g.d.helperUid === 'uHelper2' && made.length === m0 + 1, g.raw);
+    }
   } finally { globalThis.fetch = realFetch; }
 }
 

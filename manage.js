@@ -22,6 +22,7 @@
             survey: null, surveyError: '',   // v38.18 — 📝 the end-of-beta question
             invFilter: 'open', invited: {},   // v39.61 — ✉️ Beta invitation requests: which shown; the addresses invited before
             invPicked: {}, invSay: '', invSending: false,   // v40.94 — the requests ticked for ✉️ Invite the chosen; how it went
+            autoInv: null,                 // v40.95 — 🤖 Automatic invitations: on or off (as the server says)
             lines: {}, allLines: false,    // v39.88 — the households' lines opened (one at a time), or all of them
             closed: {},                    // v39.98 — with all of them open, the ones folded again by their ▾
             copied: null };                // v39.98 — the address or identifier just copied (it says so a moment)
@@ -380,6 +381,9 @@
   // v40.94 — Tony, 22 Dec 2026: "send invitations to all of them in one click". The ones that can be chosen: waiting, and
   // this copy's (another copy's invitation belongs in that copy's database — its own page sends it).
   function invPickable(n) { return n.status !== 'done' && (!n.project || n.project === thisProject()); }
+  // v40.95 — a request the server invited by itself (Worker v118: its log says "🤖 Invited automatically <when> (<language>)")
+  function invAuto(n) { var m = /^\u{1F916} Invited automatically (\S+)/u.exec(String(n.log || '')); return m ? (Date.parse(m[1]) || n.at || 1) : 0; }
+  function invIsInvited(n) { return !!(S.invited[n.email] || invAuto(n)); }
   function invPickedList() { return invAsks().filter(function (n) { return S.invPicked[n.key] && invPickable(n); }); }
   // v40.94 — Tony: "I would also like to know which accounts were added": the kitchen the address is in now, if any —
   // from the households this page reads (their members' addresses), in any copy it lists.
@@ -421,7 +425,11 @@
       + '✉️ Invite opens the invitation with the address and the language filled in: you see it and press Send, and the request is marked done. '
       + 'Or tick several and press ✉️ Invite the chosen: each gets its invitation in its own language at once.</div>';
     // v40.94 — who of them has a kitchen now
-    var invitedN = all.filter(function (n) { return S.invited[n.email]; }).length, joinedN = all.filter(function (n) { return invJoined(n.email); }).length;
+    var invitedN = all.filter(invIsInvited).length, joinedN = all.filter(function (n) { return invJoined(n.email); }).length;
+    // v40.95 — whether the server invites them by itself
+    if (S.autoInv) intro += '<div class="mg-muted" style="margin:0 0 10px;">' + (S.autoInv.on
+      ? '🤖 Automatic invitations are on: each request is invited as it lands, and marked so here'
+      : '🤖 Automatic invitations are off: each request waits for you here') + ' (⚙️ → 👑 App owner → 🤖 Automatic invitations).</div>';
     if (all.length && S.rows) intro += '<div class="mg-muted" style="margin:0 0 10px;">✅ Invited: ' + invitedN + ' of ' + all.length + ' · 🏠 With a kitchen now: ' + joinedN + '</div>';
     if (!list.length) return filt + intro + '<div class="mg-empty">' + (all.length ? 'No request is waiting. 🎉' : 'No requests yet.') + '</div>';
     var pickable = list.filter(invPickable);
@@ -435,14 +443,15 @@
         + '<b class="mg-email" dir="ltr">' + esc(n.email) + '</b>' + (n.name ? ' <span dir="auto">' + esc(n.name) + '</span>' : '')
         + (n.copy ? ' <span class="mg-copy">' + esc(n.copy) + '</span>' : '')
         + '<div class="mg-muted">' + new Date(n.at || 0).toLocaleString() + ' · ' + (lang === 'he' ? 'the invitation in Hebrew' : 'the invitation in English') + '</div></div>'
-        + '<span class="mg-muted">' + (S.invited[n.email] ? '✅ invited' : (tag[n.status] || esc(n.status))) + '</span></div>'
+        + '<span class="mg-muted">' + (invAuto(n) ? '🤖 invited automatically' : S.invited[n.email] ? '✅ invited' : (tag[n.status] || esc(n.status))) + '</span></div>'
         + '<div class="mg-text" dir="auto">' + asked + '</div>'
         + (w.note ? '<div class="mg-text" dir="auto">\u201c' + esc(w.note) + '\u201d</div>' : '')
-        + (S.invited[n.email] ? '<div class="mg-muted" style="margin-top:4px;">This address was invited before (from this copy).</div>' : '')
+        + (invAuto(n) ? '<div class="mg-muted" style="margin-top:4px;">🤖 Invited automatically as the request landed · ' + new Date(invAuto(n)).toLocaleString() + '</div>'
+          : S.invited[n.email] ? '<div class="mg-muted" style="margin-top:4px;">This address was invited before (from this copy).</div>' : '')
         + (joined ? '<div class="mg-muted" style="margin-top:4px;">🏠 With a kitchen now: <span dir="auto">' + esc(joined.name || '(no name)') + '</span>'
           + (joined.copy ? ' (' + esc(joined.copy) + ')' : '') + (joined.role === 'owner' ? ', its owner' : joined.role ? ', a member' : '')
           + (joined.at ? ' · since ' + new Date(joined.at).toLocaleDateString() : '') + (joined.deleted ? ' · deleted since' : '') + '</div>'
-          : (S.invited[n.email] && S.rows ? '<div class="mg-muted" style="margin-top:4px;">No kitchen yet.</div>' : ''))
+          : (invIsInvited(n) && S.rows ? '<div class="mg-muted" style="margin-top:4px;">No kitchen yet.</div>' : ''))
         + '<div class="mg-tools" style="margin-top:8px;">'
         + '<button type="button" class="mg-btn mg-primary" onclick="mknManage.inviteFor(' + kj + ')" title="Opens ✉️ Invite testers with this address and language filled in — in the copy the request came from">✉️ Invite</button>'
         + (n.status !== 'done' ? '<button type="button" class="mg-btn" onclick="mknManage.mark(' + kj + ',\'done\')" title="No invitation for now: the request moves to All">🙅 Not now</button>'
@@ -1419,6 +1428,8 @@
     },
     tabTo: function (t) { S.tab = t; render(); if (t === 'feedback' && !S.notes) loadNotes().then(function (fresh) { if (fresh !== false) render(); });
       if (t === 'invites') (S.notes ? Promise.resolve(true) : loadNotes()).then(function (fresh) { if (fresh === false) return; render(); return loadInvited().then(function (ok) { if (ok) render(); }); });   // v39.61
+      if (t === 'invites' && typeof window.autoInviteRead === 'function')   // v40.95 — on or off, for the line at the top
+        window.autoInviteRead().then(function (d) { if (d) { S.autoInv = d; if (S.tab === 'invites') render(); } }, function () {});
       if (t === 'errors' && !S.errors) loadErrors().then(function (fresh) { if (fresh !== false) render(); });
       if (t === 'survey') loadSurvey().then(render);
       if (t === 'use' && !S.trends && !S.trendsLoading) { S.trendsLoading = true; render(); loadTrends().then(function () { S.trendsLoading = false; render(); }); } },   // v38.30

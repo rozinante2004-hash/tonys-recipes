@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797755289768,
- "count": 3105,
+ "count": 3122,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3107,6 +3107,23 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "🤖 Automatic invitations": "🤖 Automatikus meghívók",
+  "Automatic invitations": "Automatikus meghívók",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "Aki meghívót kér, azonnal megkapja, magától — be- vagy kikapcsolható (csak az alkalmazás tulajdonosának).",
+  "Invite whoever asks, at once": "Azonnal meghívni mindenkit, aki kér",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "Bekapcsolva: aki itt meghívót kér, azonnal megkapja, magától — azon a nyelven, amelyen kérte, a te szövegeddel a ✉️ Tesztelők meghívása részből.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "Kikapcsolva: minden kérés rád vár itt: 📊 Háztartások → ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "Egy segédfiók küldi őket, és csak egyet tehet: meghívót adhat hozzá. Egyetlen konyhát sem láthat és nem módosíthat. Minden kérés továbbra is megjelenik itt: 📊 Háztartások → ✉️ Beta invitation requests, és az értesítés is továbbra is megérkezik.",
+  "Sent by itself today: {1} of {2}.": "Ma magától elküldve: {1} / {2}.",
+  "The last one did not go: {1}": "Az utolsó nem ment el: {1}",
+  "✅ Automatic invitations are on.": "✅ Az automatikus meghívók be vannak kapcsolva.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ Az automatikus meghívók ki vannak kapcsolva — minden kérés rád vár.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 Erősítsd meg, hogy te vagy az: jelentkezz be újra, majd kapcsold be még egyszer.",
+  "Your invitation is on its way": "A meghívód úton van",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Köszönjük! A meghívód úton van ide: {1} — nézd meg a postafiókodat (a spamet is).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Köszönjük! A meghívód úton van ide: {1} — nézd meg a postafiókodat (a spamet is). Őrizd meg ezt a linket: ha beléptél, elmenti a receptet az új konyhádba (eddig: {2}).",
+  "Open it and follow its link to start your own kitchen.": "Nyisd meg, és kövesd a benne lévő linket, hogy elindítsd a saját konyhádat.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Elküldve — {1} meghívást kapott: a meghívó úton van az e-mail-címére."
  }
 }

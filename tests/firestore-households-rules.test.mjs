@@ -662,6 +662,31 @@ await check('v38.69: …nor the list',                              getDocs(coll
 await check('v38.69: the owner reads the list',                   getDocs(collection(alice, 'testerInvites')), true);
 await check('v38.69: …and takes one back',                        deleteDoc(doc(alice, 'testerInvites/' + sha('tina@example.com'))), true);
 await check('v38.69: taken back: no new household',               found(tina, 'hTester4', 'tina'), false);
+// v40.95 — automatic invitations (Tony, 22 Dec 2026): the server's helper account may record a NEW invitation, marked
+// 'auto', while config/inviteHelper names it — which only the owner writes — and nothing else at all.
+const helper = person('helperX', { email: 'invite-helper-x@helpers.example', email_verified: false, firebase: { sign_in_provider: 'password' } });
+const hank2 = person('hank2', { email: 'hank2@example.com' });
+await check('v40.95: no helper named: the helper records nothing',  setDoc(doc(helper, 'testerInvites/' + sha('hank2@example.com')), { at: 1, by: 'auto' }), false);
+await check('v40.95: only the owner names the helper',              setDoc(doc(carol, 'config/inviteHelper'), { uid: 'helperX', by: 'carol', at: 1 }), false);
+await check('v40.95: …the helper cannot name itself',               setDoc(doc(helper, 'config/inviteHelper'), { uid: 'helperX', by: 'x', at: 1 }), false);
+await check('v40.95: …nor the owner from an old sign-in',           setDoc(doc(aliceOld, 'config/inviteHelper'), { uid: 'helperX', by: 'alice', at: 1 }), false);
+await check('v40.95: the owner names it',                           setDoc(doc(alice, 'config/inviteHelper'), { uid: 'helperX', by: 'alice', at: 1 }), true);
+await check('v40.95: …nothing else goes in it',                     setDoc(doc(alice, 'config/inviteHelper'), { uid: 'helperX', by: 'alice', at: 1, extra: true }), false);
+await check('v40.95: the helper records a new invitation, marked auto', setDoc(doc(helper, 'testerInvites/' + sha('hank2@example.com')), { at: 2, by: 'auto' }), true);
+await check('v40.95: closed: the person it invited founds a household', found(hank2, 'hAuto1', 'hank2'), true);
+await check('v40.95: …marked anything but auto: refused',           setDoc(doc(helper, 'testerInvites/' + sha('ivy@example.com')), { at: 2, by: 'owner' }), false);
+await check('v40.95: …nothing else in it',                          setDoc(doc(helper, 'testerInvites/' + sha('ivy@example.com')), { at: 2, by: 'auto', email: 'ivy@example.com' }), false);
+await check('v40.95: …not a key that is not a fingerprint',         setDoc(doc(helper, 'testerInvites/ivy@example.com'), { at: 2, by: 'auto' }), false);
+await check('v40.95: …it cannot change one that is there',          setDoc(doc(helper, 'testerInvites/' + sha('hank2@example.com')), { at: 3, by: 'auto' }), false);
+await check('v40.95: …nor take one back',                           deleteDoc(doc(helper, 'testerInvites/' + sha('hank2@example.com'))), false);
+await check('v40.95: …nor read one',                                getDoc(doc(helper, 'testerInvites/' + sha('hank2@example.com'))), false);
+await check('v40.95: …nor the list',                                getDocs(collection(helper, 'testerInvites')), false);
+await check('v40.95: …nor read a kitchen',                          getDoc(doc(helper, 'households/hAuto1')), false);
+await check('v40.95: …nor start one',                               found(helper, 'hAuto2', 'helperX'), false);
+await check('v40.95: …nor change the copy\'s settings',             setDoc(doc(helper, 'config/founding'), { open: true, by: 'x', at: 3 }), false);
+await check('v40.95: someone else is not the helper',               setDoc(doc(carol, 'testerInvites/' + sha('ivy@example.com')), { at: 2, by: 'auto' }), false);
+await check('v40.95: the owner takes the helper away (the switch off), from any sign-in', deleteDoc(doc(aliceOld, 'config/inviteHelper')), true);
+await check('v40.95: …then it records nothing',                     setDoc(doc(helper, 'testerInvites/' + sha('ivy@example.com')), { at: 4, by: 'auto' }), false);
 await check('the owner opens it again',                        setDoc(doc(alice, 'config/founding'), { open: true, by: 'alice@example.com', at: 2 }), true);
 await check('open: a newcomer starts one',                     found(carol, 'hOpen1', 'carol'), true);
 

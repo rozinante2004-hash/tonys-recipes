@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797755289768,
- "count": 3324,
+ "count": 3341,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3326,6 +3326,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "🤖 Automatic invitations": "🤖 الدعوات التلقائية",
+  "Automatic invitations": "الدعوات التلقائية",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "كل من يطلب دعوة يحصل عليها فورًا وتلقائيًا — شغّلها أو أوقفها (لمالك التطبيق فقط).",
+  "Invite whoever asks, at once": "ادعُ كل من يطلب، فورًا",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "مُشغّلة: كل من يطلب دعوة هنا يحصل عليها فورًا وتلقائيًا — باللغة التي طلب بها، وبصياغتك من ✉️ دعوة المختبرين.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "متوقفة: كل طلب ينتظرك في 📊 العائلات ← ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "يرسلها حساب مساعد، وكل ما يُسمح له به هو إضافة دعوة: لا يستطيع رؤية أي مطبخ أو تغييره. يظهر كل طلب كالمعتاد في 📊 العائلات ← ✉️ Beta invitation requests، ويصلك التنبيه كالمعتاد.",
+  "Sent by itself today: {1} of {2}.": "أُرسلت تلقائيًا اليوم: {1} من {2}.",
+  "The last one did not go: {1}": "الأخيرة لم تُرسل: {1}",
+  "✅ Automatic invitations are on.": "✅ الدعوات التلقائية مُشغّلة.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ الدعوات التلقائية متوقفة — كل طلب ينتظرك.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 أكّد أنك أنت: سجّل الدخول من جديد، ثم شغّلها مرة أخرى.",
+  "Your invitation is on its way": "دعوتك في الطريق",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "شكرًا! دعوتك في الطريق إلى {1} — تفقّد بريدك الإلكتروني (والرسائل غير المرغوب فيها أيضًا).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "شكرًا! دعوتك في الطريق إلى {1} — تفقّد بريدك الإلكتروني (والرسائل غير المرغوب فيها أيضًا). احتفظ بهذا الرابط: بعد انضمامك، سيحفظ الوصفة في مطبخك الجديد (حتى {2}).",
+  "Open it and follow its link to start your own kitchen.": "افتحها واتبع رابطها لتبدأ مطبخك الخاص.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 تم الإرسال — تمت دعوة {1}: الدعوة في الطريق إلى بريده الإلكتروني."
  }
 }

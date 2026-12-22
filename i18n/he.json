@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797755289768,
- "count": 3748,
+ "count": 3765,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3750,6 +3750,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "🤖 Automatic invitations": "🤖 הזמנות אוטומטיות",
+  "Automatic invitations": "הזמנות אוטומטיות",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "כל מי שמבקש הזמנה מקבל אותה מיד, מעצמה — הפעלה או כיבוי (למנהל האפליקציה בלבד).",
+  "Invite whoever asks, at once": "להזמין מיד את כל מי שמבקש",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "פועל: כל מי שמבקש כאן הזמנה מקבל אותה מיד, מעצמה — בשפה שבה ביקש, בנוסח שלכם מ-✉️ הזמנת בודקים.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "כבוי: כל בקשה ממתינה לכם ב-📊 משקי בית → ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "חשבון עזר שולח אותן, וכל מה שמותר לו הוא להוסיף הזמנה: הוא לא יכול לראות או לשנות אף מטבח. כל בקשה עדיין מופיעה ב-📊 משקי בית → ✉️ Beta invitation requests, וההתראה עדיין מגיעה.",
+  "Sent by itself today: {1} of {2}.": "נשלחו מעצמן היום: {1} מתוך {2}.",
+  "The last one did not go: {1}": "האחרונה לא נשלחה: {1}",
+  "✅ Automatic invitations are on.": "✅ ההזמנות האוטומטיות פועלות.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ ההזמנות האוטומטיות כבויות — כל בקשה ממתינה לכם.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 אשרו שזה אתם: היכנסו שוב, ואז הפעילו שוב.",
+  "Your invitation is on its way": "ההזמנה שלכם בדרך",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "תודה! ההזמנה שלכם בדרך אל {1} — בדקו בתיבת הדואר (גם בספאם).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "תודה! ההזמנה שלכם בדרך אל {1} — בדקו בתיבת הדואר (גם בספאם). שמרו את הקישור הזה: ברגע שתצטרפו, הוא ישמור את המתכון במטבח החדש שלכם (עד {2}).",
+  "Open it and follow its link to start your own kitchen.": "פתחו אותה ולחצו על הקישור שבה כדי לפתוח מטבח משלכם.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 נשלח — {1} הוזמן/ה: ההזמנה בדרך לתיבת הדואר שלו/ה."
  }
 }

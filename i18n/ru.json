@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797755289768,
- "count": 3621,
+ "count": 3638,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3623,6 +3623,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "🤖 Automatic invitations": "🤖 Автоматические приглашения",
+  "Automatic invitations": "Автоматические приглашения",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "Каждый, кто просит приглашение, получает его сразу, само собой — включить или выключить (только для владельца приложения).",
+  "Invite whoever asks, at once": "Сразу приглашать всех, кто просит",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "Включено: каждый, кто просит здесь приглашение, получает его сразу, само собой — на языке запроса и с вашим текстом из ✉️ Пригласить тестировщиков.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "Выключено: каждый запрос ждёт вас в 📊 Семьи → ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "Их отправляет вспомогательная учётная запись, и всё, что ей разрешено, — добавить приглашение: она не может видеть или менять ни одну кухню. Каждый запрос по-прежнему виден в 📊 Семьи → ✉️ Beta invitation requests, и уведомление по-прежнему приходит.",
+  "Sent by itself today: {1} of {2}.": "Отправлено автоматически сегодня: {1} из {2}.",
+  "The last one did not go: {1}": "Последнее не ушло: {1}",
+  "✅ Automatic invitations are on.": "✅ Автоматические приглашения включены.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ Автоматические приглашения выключены — каждый запрос ждёт вас.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 Подтвердите, что это вы: войдите снова, затем включите ещё раз.",
+  "Your invitation is on its way": "Ваше приглашение уже в пути",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Спасибо! Ваше приглашение уже в пути на {1} — проверьте почту (и папку «Спам»).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Спасибо! Ваше приглашение уже в пути на {1} — проверьте почту (и папку «Спам»). Сохраните эту ссылку: как только вы войдёте, рецепт сохранится в вашей новой кухне (до {2}).",
+  "Open it and follow its link to start your own kitchen.": "Откройте его и перейдите по ссылке, чтобы создать свою кухню.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Отправлено — {1} приглашён(а): приглашение уже идёт на почту."
  }
 }

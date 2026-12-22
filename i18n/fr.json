@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1797755289768,
- "count": 3322,
+ "count": 3339,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3324,6 +3324,23 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "🤖 Automatic invitations": "🤖 Invitations automatiques",
+  "Automatic invitations": "Invitations automatiques",
+  "Each person who asks for an invitation gets it at once, by itself — switch it on or off (the app's owner only).": "Chaque personne qui demande une invitation la reçoit tout de suite, d’elle-même — à activer ou désactiver (réservé au propriétaire de l’app).",
+  "Invite whoever asks, at once": "Inviter tout de suite qui le demande",
+  "On: each person who asks for an invitation here gets it at once, by itself — in the language they asked in, in your wording from ✉️ Invite testers.": "Activé : chaque personne qui demande ici une invitation la reçoit tout de suite, d’elle-même — dans la langue de sa demande, avec votre texte de ✉️ Inviter des testeurs.",
+  "Off: each request waits for you in 📊 Households → ✉️ Beta invitation requests.": "Désactivé : chaque demande vous attend dans 📊 Foyers → ✉️ Beta invitation requests.",
+  "A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen. Every request still shows in 📊 Households → ✉️ Beta invitation requests, and the alert still comes.": "Un compte auxiliaire les envoie, et il ne peut faire qu’une chose : ajouter une invitation. Il ne peut voir ni modifier aucune cuisine. Chaque demande apparaît toujours dans 📊 Foyers → ✉️ Beta invitation requests, et l’alerte arrive toujours.",
+  "Sent by itself today: {1} of {2}.": "Envoyées d’elles-mêmes aujourd’hui : {1} sur {2}.",
+  "The last one did not go: {1}": "La dernière n’est pas partie : {1}",
+  "✅ Automatic invitations are on.": "✅ Les invitations automatiques sont activées.",
+  "✅ Automatic invitations are off — each request waits for you.": "✅ Les invitations automatiques sont désactivées — chaque demande vous attend.",
+  "🔐 Confirm it is you: sign in again, then switch it on once more.": "🔐 Confirmez que c’est bien vous : reconnectez-vous, puis réactivez-les.",
+  "Your invitation is on its way": "Votre invitation est en route",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too).": "Merci ! Votre invitation est en route vers {1} — regardez dans votre boîte mail (et dans les spams).",
+  "Thank you! Your invitation is on its way to {1} — look in your e-mail (in spam too). Keep this link: once you are in, it saves the recipe to your new kitchen (until {2}).": "Merci ! Votre invitation est en route vers {1} — regardez dans votre boîte mail (et dans les spams). Gardez ce lien : une fois inscrit, il enregistrera la recette dans votre nouvelle cuisine (jusqu’au {2}).",
+  "Open it and follow its link to start your own kitchen.": "Ouvrez-la et suivez son lien pour créer votre propre cuisine.",
+  "📨 Sent — {1} is invited: the invitation is on its way to their e-mail.": "📨 Envoyée — {1} est invité(e) : l’invitation est en route vers sa boîte mail."
  }
 }
