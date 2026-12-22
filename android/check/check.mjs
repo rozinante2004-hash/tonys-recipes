@@ -47,7 +47,7 @@ async function inPage(target, expression, gesture = false) {
     });
   } finally { ws.close(); }
 }
-const appPage = async () => (await targets()).find(t => t.url.startsWith(site) && !t.url.includes('/__/'));
+const appPage = async () => (await targets()).find(t => t.url.startsWith(site) && !/\/__\/|\/privacy/.test(t.url));   // the app itself, not a window it opened
 const ask = async (js, gesture) => inPage(await until('the app’s page', appPage), js, gesture);
 const ready = () => until('the app to be ready', () => ask('typeof APP_VERSION === "string" && document.readyState === "complete" && APP_VERSION'), 90000);
 // …and drawn: words on the screen itself, not only in the page (an emulator paints seconds after the page is ready)
@@ -71,7 +71,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 
 console.log('Android ' + sh('getprop ro.build.version.release').trim() + ', Chrome ' + (/versionName=(\S+)/.exec(sh('dumpsys package ' + CHROME)) || [])[1]);
 // a Chrome never opened before asks its own first questions; here it is one that was
-fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run');
+fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run --disable-features=Vulkan');
 adb('push', '/tmp/chrome-command-line', '/data/local/tmp/chrome-command-line');
 sh('am set-debug-app --persistent ' + CHROME);
 try { adb('uninstall', pkg); } catch (e) {}
@@ -131,7 +131,7 @@ await step('Google sign-in’s window opens over the app and can answer it', asy
   // The app signs in through a window of its own; here one opens the same way, speaks to the page that opened it, and closes.
   await ask(`(() => { window.__said = null; addEventListener('message', e => { if (e.data && e.data.trial) window.__said = e.data.trial; }); window.__w = window.open('${site}/privacy.html', 'trialSignIn', 'width=500,height=600'); return !!window.__w; })()`, true).then(ok => must(ok, 'the window was refused'));
   const w = await until('the window', async () => (await targets()).find(x => x.url.startsWith(site + '/privacy')));
-  await sleep(2000); shot('6-window');
+  await sleep(2500); await drawn(20000); shot('6-window');
   await inPage(w, `opener ? (opener.postMessage({ trial: 'hello' }, '${site}'), true) : false`).then(ok => must(ok, 'the window does not know what opened it: sign-in could not answer'));
   await until('its answer', () => ask('window.__said'), 10000);
   await inPage(w, 'void setTimeout(close, 50)'); await sleep(2000); shot('7-back');
