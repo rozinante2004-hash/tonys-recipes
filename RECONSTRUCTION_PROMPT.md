@@ -1782,6 +1782,7 @@ script. **The Android app** (`android/`): `androidApp()` — the referrer `andro
 sessionStorage — names it in the log, the report and `first.android-app`.
 **Closed is closed (v41.06):** `.drop-menu`, `.calc-overlay` and `#bringOverlay` are `visibility: hidden` as well as see-through
 while closed (the change delayed by the fade, at once on opening).
+**Hover (v41.07):** every `:hover` rule is inside `@media (hover: hover)`; `:focus-visible` and chosen states outside it.
 **The iPhone app (v41.03, `ios/`, a Swift shell of its own; `ios/README.md`):** it puts `window.mknApp` = { os: 'ios', name,
 version, build, can: [...], notify, waiting, call(name, data) → Promise } in the page before its code runs, sets
 `navigator.standalone`, and sends the event `mkn-app` when it comes back to the screen. `iosApp()` (null in a browser, and

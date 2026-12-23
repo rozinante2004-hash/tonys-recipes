@@ -10325,6 +10325,17 @@ window.SELF_TESTS = [
     } },
 
   // v41.06 — found by the iPhone app's own tests (23 Dec 2026), which see a page as VoiceOver does
+  // v41.07 — a finger cannot hover, and an iPhone may spend the first tap on the hover look
+  { id:'hover_needs_a_pointer', group:'UI', name:'🖱️ A hover look only where something can hover (v41.07): every :hover rule of the app is inside @media (hover: hover), so a phone’s first tap is the tap',
+    test: async()=>{
+      var loose=[], inside=0, walk=function(rules, ok){ [].forEach.call(rules,function(r){
+        if(r.selectorText!==undefined){ if(/:hover/.test(r.selectorText)){ if(ok) inside++; else loose.push(r.selectorText.slice(0,60)); } if(r.cssRules && r.cssRules.length) walk(r.cssRules, ok); }
+        else if(r.cssRules) walk(r.cssRules, ok || (r.media && /\(hover: ?hover\)/.test(r.media.mediaText))); }); };
+      [].forEach.call(document.styleSheets,function(s){ var rules=null; try{ rules=s.cssRules; }catch(e){ return; } if(s.ownerNode && s.ownerNode.tagName==='STYLE' && !s.ownerNode.id) walk(rules,false); });
+      if(loose.length) throw new Error(loose.length+' for a finger too: '+loose.slice(0,5).join(' | '));
+      if(inside<80) throw new Error('only '+inside+' hover rules found — is the test looking at the right styles?');
+      return inside+' hover looks, all for a pointer';
+    } },
   { id:'closed_is_closed', group:'UI', name:'🙈 What is closed cannot be reached (v41.06): no button of a closed menu or window is left for a screen reader to read out or the Tab key to stop at — ⚙️, ··· More, the timer, the calculator, the number pad, Bring!…; open, a menu’s and a window’s buttons can be',
     test: async()=>{
       var seen=function(){ var out={}; document.querySelectorAll('button, a[href], input, select, textarea, [tabindex]').forEach(function(e){
