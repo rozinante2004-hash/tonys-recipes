@@ -18,11 +18,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  iphone:
+  use:
+    name: ${{ matrix.device }}
     runs-on: macos-26
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { device: [iphone, ipad] }
     env:
       IOS_BUILD: ${{ github.run_number }}
+      DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -38,6 +43,7 @@ jobs:
           brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen; xcodegen --version
 
       - name: The store build, for a real iPhone (unsigned)
+        if: matrix.device == 'iphone'
         run: |
           node ios/configure.mjs community && cd ios && xcodegen -q
           xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -configuration Release -destination "generic/platform=iOS" \
@@ -47,8 +53,8 @@ jobs:
       - name: The trial, for the simulator
         run: |
           node ios/configure.mjs trial && cd ios && xcodegen -q
-          phone=$(xcrun simctl list devices available | grep -oE "iPhone 1[67] Pro Max \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          [ -n "$phone" ] || phone=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          case $DEVICE in ipad) like="iPad Pro 13|iPad Air 13|iPad Pro";; *) like="iPhone 1[678] Pro Max";; esac
+          phone=$(xcrun simctl list devices available | grep -E "$like" | tail -1 | grep -oE "[0-9A-F-]{36}")
           echo "PHONE=$phone" >> "$GITHUB_ENV"; xcrun simctl list devices | grep "$phone"
           xcrun simctl boot "$phone" || true
           xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/trial" \
@@ -66,29 +72,20 @@ jobs:
         if: always() && env.PHONE != ''
         run: |
           cd ios; mkdir -p "$GITHUB_WORKSPACE/out"
-          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
-            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:UseTheApp test-without-building > ui.log 2>&1 && code=0 || code=$?
-          grep -E "^(ON THE|BUTTONS)|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log || true
+          [ $DEVICE = ipad ] && what=UseTheApp/UseTheApp/test1_itOpens || what=UseTheApp
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=$DEVICE- xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
+            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:$what test-without-building > ui.log 2>&1 && code=0 || code=$?
+          grep -E "^(ON THE|BUTTONS)|^ *(Button|Cell),|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log || true
           exit $code
 
       - name: A chat message arrives, the app closed     # as the server sends it, but handed over by the simulator, not Apple
-        if: always() && env.PHONE != ''
+        if: always() && env.PHONE != '' && matrix.device == 'iphone'
         run: |
           app=community.mykitchennotes.test; keys=$(sed -n 's/^SIMULATOR KEYS //p' ios/inside.log | tail -1); [ -n "$keys" ] || { echo "no keys from the simulator"; exit 1; }
           node ios/Tests/message.mjs "$keys" > message.apns
           xcrun simctl terminate "$PHONE" $app || true; xcrun simctl push "$PHONE" $app message.apns; sleep 3
           xcrun simctl io "$PHONE" screenshot out/30-a-message.png
           xcrun simctl spawn "$PHONE" log show --last 1m --style compact --predicate 'process == "OpenMessage"' | tail -5 | cut -c1-300
-
-      - name: And on an iPad
-        if: always() && env.PHONE != ''
-        run: |
-          cd ios; pad=$(xcrun simctl list devices available | grep -E "iPad Pro 13|iPad Air 13|iPad Pro" | head -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices | grep "$pad"
-          xcrun simctl shutdown "$PHONE"; xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b >/dev/null
-          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=ipad- xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$pad" \
-            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:AppTests -only-testing:UseTheApp/UseTheApp/test1_itOpens test-without-building 2>&1 \
-            | grep -E "^SEEN|error:|Test Case.*(passed|failed)|Executed|\*\* "
-          exit "${PIPESTATUS[0]}"
 
       - name: The pictures, small, in this log
         if: always()
@@ -99,6 +96,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: ios-pictures
+          name: ios-pictures-${{ matrix.device }}
           path: out/*.png
           retention-days: 14

@@ -54,7 +54,7 @@ final class UseTheApp: XCTestCase {
     @discardableResult
     private func goOffline() -> Bool {
         let end = Date(timeIntervalSinceNow: 30)
-        while button("Continue offline") == nil, Date() < end { if let go = button("Ready? Let's go!") { go.tap() }; usleep(700_000) }
+        while button("Continue offline") == nil, Date() < end { if let go = button("Ready?") { go.tap() }; usleep(700_000) }
         guard tap("Continue offline") else { return false }
         sleep(2)
         if button("Continue offline") != nil {
@@ -103,15 +103,14 @@ final class UseTheApp: XCTestCase {
         picture("20-safari")
         let name = ProcessInfo.processInfo.environment["APP_NAME"] ?? "Recipes TEST"
         // iOS 26 keeps Share behind ⋯, and says so in a bubble the first time
-        for close in ["Close", "xmark", "Dismiss"] where safari.buttons[close].firstMatch.exists { safari.buttons[close].firstMatch.tap(); break }
         let share = safari.buttons.matching(NSPredicate(format: "identifier == 'ShareButton' OR label == 'Share' OR label BEGINSWITH 'Share'")).firstMatch
-        if !share.exists {
+        for _ in 0..<4 where !(share.exists && share.isHittable) {
             let more = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'more' OR label IN {'More', 'Page Menu', 'More Actions'}")).firstMatch
             if more.exists { more.tap() } else { print("BUTTONS IN SAFARI: " + safari.buttons.allElementsBoundByIndex.map { "\($0.identifier)/\($0.label)" }.joined(separator: " | ")) }
             sleep(2)
             picture("21-more")
         }
-        guard share.waitForExistence(timeout: 5) else { print(safari.debugDescription); return XCTFail("no Share button in Safari") }
+        guard share.waitForExistence(timeout: 5) else { print(safari.debugDescription.prefix(12000)); return XCTFail("no Share button in Safari") }
         share.tap()
         let ours = safari.cells[name].firstMatch
         for _ in 0..<5 where !ours.exists { sleep(1) }
@@ -122,7 +121,7 @@ final class UseTheApp: XCTestCase {
             }
             picture("23-share-menu")
         }
-        guard ours.exists else { print(safari.debugDescription); return XCTFail("\(name) is not in the Share menu") }
+        guard ours.exists else { print(safari.debugDescription.prefix(12000)); return XCTFail("\(name) is not in the Share menu") }
         ours.tap()
         sleep(3)
         picture("24-shared")
