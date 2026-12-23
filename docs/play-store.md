@@ -8,6 +8,9 @@ where a form in Play Console says otherwise, the form is right. The app itself: 
 app, and nobody else sees it in the store. So "invitation only for now" stays true, and the closed test is also what
 Google requires before the app may ever be public (12 people, 14 days in a row, for a new personal account).
 
+**The app's ID is decided:** `community.mykitchennotes.app`, in both stores (Tony, 23 Dec 2026: "Yes. I accept your
+suggestion"). It is permanent from the first upload; the name people see can change.
+
 ## Tony's steps, in order
 
 1. **Open a Play developer account** — [play.google.com/console/signup](https://play.google.com/console/signup), "Myself"

@@ -8,10 +8,13 @@ Tony invites get the app, by e-mail or by a link; they install Apple's TestFligh
 build lasts 90 days, so a new one goes up at least that often. Nobody else sees anything. The App Store itself comes when
 the app stops being invitation-only.
 
+**The app's ID is decided:** `community.mykitchennotes.app`, the same as in Google Play (Tony, 23 Dec 2026). It is permanent
+from the first upload.
+
 ## Tony's steps, in order
 
 1. **Join the Apple Developer Program** — [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/),
-   as an individual: US$99 **a year**, his Apple Account with two-factor sign-in, his legal name (it is the seller's name
+   as an individual: US$99 **a year**, their Apple Account with two-factor sign-in, their legal name (it is the seller's name
    shown in the store), sometimes an ID check. It can be done on the iPhone, in Apple's Developer app. **Without it the app
    cannot be tried on a real iPhone** from a Linux computer: the free way needs a Mac, and lasts seven days at a time.
 2. **Firebase → the iPhone app's sign-in with Google** (free, no Apple account needed; ten minutes, together): in each of
@@ -19,7 +22,7 @@ the app stops being invitation-only.
    (test copy) or `community.mykitchennotes.app` (My Kitchen Notes). Claude needs the *client ID* it shows; it is not a secret.
 3. **Tell Claude the account is open.** Then, together: the app's record in App Store Connect; one key for uploading and one
    for notifications, both typed by Tony into GitHub's secrets, never into a chat; Sign in with Apple switched on in Firebase.
-4. **Internal test** — Tony, straight after the upload, without a review. (Internal testers are people in his own developer
+4. **Internal test** — Tony, straight after the upload, without a review. (Internal testers are people in their own developer
    account, up to 100.)
 5. **External test** — the family and the testers with iPhones, up to 10,000, by e-mail or a link. Apple reviews the first
    build; it wants a description, an address for feedback, and a user name and password that work.
