@@ -59,15 +59,25 @@ final class UseTheApp: XCTestCase {
         if app.buttons["Continue"].exists { app.buttons["Continue"].tap(); sleep(1) }
         let hint = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'brand-new one'")).firstMatch
         if app.keyboards.firstMatch.exists, hint.exists { hint.tap(); sleep(1) }
-        guard tap("Continue offline") else { return false }
-        sleep(2)
-        if button("Continue offline") != nil {
-            picture("09-still-there")
-            XCTFail("“Continue offline” took more than one tap")
+        for _ in 0..<3 where button("Continue offline") != nil { tap("Continue offline"); sleep(2) }     // one is enough? test4
+        return button("Continue offline") == nil
+    }
+
+    /// An iPhone may spend the first tap on a button's hover effect and only the second on what the button does.
+    func test4_oneTapIsEnough() {
+        var missed: [Int] = []
+        app.launch()
+        goOffline()
+        for start in 1...8 {
+            app.launch()
+            XCTAssertTrue(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue offline'")).firstMatch.waitForExistence(timeout: 30))
+            usleep(UInt32(start) * 600_000)
             tap("Continue offline")
             sleep(2)
+            if button("Continue offline") != nil { missed.append(start) }
         }
-        return button("Continue offline") == nil
+        print("ONE TAP: enough in \(8 - missed.count) of 8 starts; not in \(missed)")
+        XCTAssertEqual(missed, [])
     }
 
     /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
@@ -75,7 +85,7 @@ final class UseTheApp: XCTestCase {
         app.launch()
         guard goOffline() else { return picture("10-setup") }
         picture("10-the-kitchen")
-        guard tap("More"), tap("Timer") else { return picture("11-more") }
+        guard tap("More"), tap("🧰 Tools"), tap("Timer") else { return picture("11-more") }
         sleep(1)
         picture("11-hourglass")
         guard tap("Flip"), tap("Allow") else { return picture("12-flip") }
