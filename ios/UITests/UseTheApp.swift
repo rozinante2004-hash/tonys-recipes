@@ -54,7 +54,11 @@ final class UseTheApp: XCTestCase {
     @discardableResult
     private func goOffline() -> Bool {
         let end = Date(timeIntervalSinceNow: 30)
-        while button("Continue offline") == nil, Date() < end { if let go = button("Ready?") { go.tap() }; usleep(700_000) }
+        while button("Continue offline") == nil, Date() < end { if let go = button("Ready?") { go.tap(); sleep(2) }; usleep(700_000) }
+        // The account page opens with the keyboard up, over the button; on a new phone with Apple's introduction to it first
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap(); sleep(1) }
+        let hint = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'brand-new one'")).firstMatch
+        if app.keyboards.firstMatch.exists, hint.exists { hint.tap(); sleep(1) }
         guard tap("Continue offline") else { return false }
         sleep(2)
         if button("Continue offline") != nil {

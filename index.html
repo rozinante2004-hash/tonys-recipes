@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.05 -->
+<!-- Tony's Recipes Collection v41.06 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12912,7 +12912,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.05';
+var APP_VERSION = 'v41.06';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14232,8 +14232,10 @@ body.banner-shown #envRibbon.env-beta { padding-top: 2px; }
 
 /* Dropdown menus */
 .drop-group { position: static; }
-.drop-menu { opacity: 0; pointer-events: none; position: fixed; top: -999px; left: -999px; background: white; border: 1px solid var(--border); border-radius: 8px; min-width: 180px; max-width: calc(100vw - 24px); box-shadow: 0 6px 20px rgba(0,0,0,0.13); z-index: 9999; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; transition: opacity 0.12s ease; }   /* v36.67 — scrolls when capped to the screen (dropPlacement) */
-.drop-menu.open { opacity: 1; pointer-events: auto; }
+/* v41.06 — closed, a menu or a window is `visibility: hidden` too: only see-through, a screen reader read its buttons out and
+   the Tab key stopped at each (82 of them; found by the iPhone app's own tests, which see what VoiceOver sees) */
+.drop-menu { opacity: 0; visibility: hidden; pointer-events: none; position: fixed; top: -999px; left: -999px; background: white; border: 1px solid var(--border); border-radius: 8px; min-width: 180px; max-width: calc(100vw - 24px); box-shadow: 0 6px 20px rgba(0,0,0,0.13); z-index: 9999; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; transition: opacity 0.12s ease, visibility 0s linear 0.12s; }   /* v36.67 — scrolls when capped to the screen (dropPlacement) */
+.drop-menu.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.12s ease, visibility 0s; }
 /* v39.26 — ··· More in five sections, one with nothing to show hidden as the menu opens; v39.30: they open as ⚙️'s do */
 .drop-hint { font-size: 10px; color: var(--muted); }
 /* v39.27 — a file cannot be dragged into a phone's browser: Drop File Here is for a computer (and a tablet with a mouse) */
@@ -15900,10 +15902,10 @@ button.share-busy { cursor: progress; opacity: 0.95; }
   z-index: 600;
   display: flex; align-items: center; justify-content: center;
   padding: 1rem;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.2s ease;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
-.calc-overlay.open { opacity: 1; pointer-events: all; }
+.calc-overlay.open { opacity: 1; visibility: visible; pointer-events: all; transition: opacity 0.2s ease, visibility 0s; }
 .calc-modal {
   background: var(--card-bg);
   border-radius: 16px;
@@ -16145,10 +16147,10 @@ body.banner-shown .header {
   background: rgba(28,26,24,0.55);
   z-index: 700;
   display: flex; align-items: flex-end; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.2s ease;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
-#bringOverlay.open { opacity: 1; pointer-events: all; }
+#bringOverlay.open { opacity: 1; visibility: visible; pointer-events: all; transition: opacity 0.2s ease, visibility 0s; }
 #bringModal {
   background: var(--card-bg);
   border-radius: 16px 16px 0 0;
@@ -16960,7 +16962,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.05</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.06</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17048,7 +17050,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.05</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.06</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">

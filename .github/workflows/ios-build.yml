@@ -72,6 +72,7 @@ jobs:
         if: always() && env.PHONE != ''
         run: |
           cd ios; mkdir -p "$GITHUB_WORKSPACE/out"
+          xcrun simctl spawn "$PHONE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           [ $DEVICE = ipad ] && what=UseTheApp/UseTheApp/test1_itOpens || what=UseTheApp
           TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=$DEVICE- xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
             -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:$what test-without-building > ui.log 2>&1 && code=0 || code=$?

@@ -10324,6 +10324,24 @@ window.SELF_TESTS = [
       } finally { if(was) Object.defineProperty(document,'referrer',was); else delete document.referrer; if(kept===null) sessionStorage.removeItem('mkn_android_app'); else sessionStorage.setItem('mkn_android_app',kept); }
     } },
 
+  // v41.06 — found by the iPhone app's own tests (23 Dec 2026), which see a page as VoiceOver does
+  { id:'closed_is_closed', group:'UI', name:'🙈 What is closed cannot be reached (v41.06): no button of a closed menu or window is left for a screen reader to read out or the Tab key to stop at — ⚙️, ··· More, the timer, the calculator, the number pad, Bring!…; open, a menu’s and a window’s buttons can be',
+    test: async()=>{
+      var seen=function(){ var out={}; document.querySelectorAll('button, a[href], input, select, textarea, [tabindex]').forEach(function(e){
+        if(!e.getClientRects().length || getComputedStyle(e).visibility==='hidden') return;
+        for(var x=e, box=''; x && x!==document.documentElement; x=x.parentElement){ if(x.getAttribute('aria-hidden')==='true' || x.inert) return; if(+getComputedStyle(x).opacity<0.05) box=x.id||x.className; }
+        if(box) out[box]=(out[box]||0)+1; }); return out; };
+      var wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
+      document.querySelectorAll('.drop-menu.open').forEach(function(d){ d.classList.remove('open'); }); await wait(300);
+      var left=seen(); if(Object.keys(left).length) throw new Error('nobody sees them, a screen reader does: '+JSON.stringify(left));
+      var m=document.getElementById('moreDrop'), w=document.getElementById('calcOverlay');
+      try{ m.classList.add('open'); w.classList.add('open');
+        if(getComputedStyle(m).visibility!=='visible' || getComputedStyle(w).visibility!=='visible') throw new Error('open, it cannot be reached at once');
+        var b=w.querySelector('button'); b.focus(); if(document.activeElement!==b) throw new Error('open, its button takes no focus'); b.blur();
+      } finally { m.classList.remove('open'); w.classList.remove('open'); }
+      await wait(300); if(getComputedStyle(m).visibility!=='hidden' || getComputedStyle(w).visibility!=='hidden') throw new Error('closed again, it is still there');
+      return 'closed menus and windows are out of reach, open ones are not';
+    } },
   // v41.03 — Tony, 23 Dec 2026: "Please start working on the apple app store version." The page inside the iPhone app (ios/)
   { id:'iphone_app', group:'Features', name:'📱 The iPhone app (v41.03): the page asks the app for what a web page on an iPhone cannot do — Google’s sign-in in the phone’s own window (its token goes to Firebase; closed = cancelled), a timer the phone rings by itself (no server, no account), what other apps’ Share menus sent (a link, a text, pictures; one at once, several to choose from, removed as they are taken) — offers no shortcut to install, and is an ordinary page everywhere else',
     test: async()=>{
