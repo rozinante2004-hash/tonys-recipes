@@ -62,11 +62,17 @@ final class InsideTheApp: XCTestCase {
 
     func testTheScreenStaysOn() async throws {
         try await loaded()
-        print("SEEN wakeLock: \(try await js("try { const l = await navigator.wakeLock.request('screen'); await l.release(); return 'granted' } catch (e) { return e.name + ': ' + e.message }") ?? "")")
-        try await js("return mknApp.call('awake', { on: true })")
+        try await js("window.locks = [await navigator.wakeLock.request('screen'), await navigator.wakeLock.request('screen')]; window.let = 0; locks[0].addEventListener('release', () => window.let++); return true")
         XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
-        try await js("return mknApp.call('awake', { on: false })")
+        try await js("await locks[0].release(); await locks[0].release(); return true")
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled, "one is still held")
+        let told = try await js("return window.let") as? Int
+        XCTAssertEqual(told, 1)
+        try await js("await locks[1].release(); return true")
         XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+        try await js("await navigator.wakeLock.request('screen'); location.reload(); return true")
+        try await waitFor("the new page to start with nothing held") { !UIApplication.shared.isIdleTimerDisabled }
+        try await waitFor("the page to be back") { !self.page.webView.isLoading }
     }
 
     func testAnotherSiteOpensOverTheAppNotInItsPlace() async throws {

@@ -163,6 +163,11 @@ extension SiteViewController: WKNavigationDelegate {
         decide(response.canShowMIMEType && !attached ? .allow : .download)
     }
 
+    /// A new page starts with nothing held: what the last one asked for (the screen kept on) went with it.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if webView === self.webView { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
         loaded = true

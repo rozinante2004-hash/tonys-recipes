@@ -44,8 +44,10 @@ struct PushKeys {
         let place: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: "chat-notifications", kSecAttrAccount: "keys",
                                       kSecAttrAccessGroup: Bundle.main.object(forInfoDictionaryKey: "MKNAppGroup") as? String ?? ""]
         var kept: CFTypeRef?
-        if SecItemCopyMatching(place.merging([kSecReturnData: true]) { $1 } as CFDictionary, &kept) == errSecSuccess,
-           let data = kept as? Data, data.count == 48, let key = try? P256.KeyAgreement.PrivateKey(rawRepresentation: data.prefix(32)) {
+        let found = SecItemCopyMatching(place.merging([kSecReturnData: true]) { $1 } as CFDictionary, &kept)
+        // Restarted and not unlocked yet, the phone keeps them to itself: they are there, and must not be made anew.
+        guard found == errSecSuccess || found == errSecItemNotFound else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(found)) }
+        if let data = kept as? Data, data.count == 48, let key = try? P256.KeyAgreement.PrivateKey(rawRepresentation: data.prefix(32)) {
             return PushKeys(key: key, auth: Data(data.suffix(16)))
         }
         let new = PushKeys(key: P256.KeyAgreement.PrivateKey(), auth: SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) })

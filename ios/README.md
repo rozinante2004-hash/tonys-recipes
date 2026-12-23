@@ -19,7 +19,8 @@ inside an app can do less than one in Safari. So the app does what the page cann
 | `google`, `apple` | sign-in in the phone's own window (`SignIn.swift`): Google refuses its sign-in inside an app's web page |
 | `open` | another site opens over the app, or in its own app, never in place of it |
 | `push.sub` | chat messages with the app closed: this phone's address at Apple's push service and its own keys (`Push.swift`). `Notify/` opens each message on the phone; Apple carries what it cannot read |
-| `awake`, `print` | the screen stays on; the phone's print window |
+| `awake` | the page's own `navigator.wakeLock`, done by the phone (`bridge.js`): the web's needs a tap first, and a shared link's import begins by itself |
+| `print` | the phone's print window |
 
 It also hands files the site saves to the phone's share window, opens again where the phone took the page's memory, and
 says so when the very first start has no connection. Everything after that works offline through the site's service worker

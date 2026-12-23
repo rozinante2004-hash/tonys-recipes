@@ -12,6 +12,28 @@
   // The launch picture goes once there is a page to see.
   document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(function () { app.call('shown'); }); });
 
+  // "Keep the screen on" (an open recipe, a long import) is the phone's own here: the web's refuses until the person has
+  // tapped something, and an import of a shared link begins by itself. The same in every other way, so the page's own code
+  // needs no other: let go when the app is left, and the lock says so.
+  var held = [];
+  var wake = { request: function () {
+    if (document.visibilityState !== 'visible') return Promise.reject(new DOMException('The app is not on the screen', 'NotAllowedError'));
+    var lock = new EventTarget();
+    lock.type = 'screen'; lock.released = false;
+    lock.release = function () {
+      if (lock.released) return Promise.resolve();
+      lock.released = true; held.splice(held.indexOf(lock), 1);
+      lock.dispatchEvent(new Event('release'));
+      return app.call('awake', { on: held.length > 0 }).then(function () {});
+    };
+    held.push(lock);
+    return app.call('awake', { on: true }).then(function () { return lock; });
+  } };
+  try { Object.defineProperty(navigator, 'wakeLock', { value: wake, configurable: true }); } catch (e) {}
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') held.slice().forEach(function (lock) { lock.release(); });
+  });
+
   // Another site opens over the app (or in its own app, if the phone has it), not in place of it. The page gets
   // something to hold, or it would think a pop-up was blocked and ask again.
   var openHere = window.open;
