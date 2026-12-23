@@ -18162,6 +18162,10 @@ window.SELF_TESTS = [
         ensureSignInReachable();
         await wait(SIGNIN_REACH_MS+80);
         if(btn.style.display!=='none') throw new Error('a signed-in user was offered a Sign in button');
+        // v41.08 — the sign-in screen as it starts, with no style of its own: it is on the screen, so nothing comes up behind it
+        btn.style.display='none'; window._fbUser=null;
+        if(login) { login.style.display=''; ensureSignInReachable(); await wait(SIGNIN_REACH_MS+80);
+          if(btn.style.display!=='none') throw new Error('a Sign in button came up behind the sign-in screen'); }
       } finally {
         SIGNIN_REACH_MS=reachWas;
         window._fbUser=prevUser; btn.style.display=prevBtn;

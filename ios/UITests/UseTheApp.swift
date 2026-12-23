@@ -37,6 +37,8 @@ final class UseTheApp: XCTestCase {
         return app.webViews.firstMatch.descendants(matching: .any)
             .matching(NSPredicate(format: "elementType IN %@ AND (label ENDSWITH %@ OR label BEGINSWITH %@)", kinds, words, words))
             .allElementsBoundByIndex.first { $0.isHittable }
+            ?? app.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND label CONTAINS[c] %@", kinds, words))
+            .allElementsBoundByIndex.first { $0.isHittable }
     }
 
     @discardableResult
@@ -46,6 +48,7 @@ final class UseTheApp: XCTestCase {
             if let one = button(words) { one.tap(); return true }
             usleep(500_000)
         } while Date() < end
+        if needed { print("BUTTONS: " + app.webViews.buttons.allElementsBoundByIndex.filter(\.isHittable).map(\.label).joined(separator: " | ")) }
         if needed { XCTFail("nothing on the page says “\(words)”") }
         return false
     }
@@ -69,15 +72,15 @@ final class UseTheApp: XCTestCase {
         var missed: [Int] = []
         app.launch()
         goOffline()
-        for start in 1...8 {
+        for start in 1...12 {
             app.launch()
             XCTAssertTrue(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue offline'")).firstMatch.waitForExistence(timeout: 30))
-            usleep(UInt32(start) * 600_000)
+            usleep(UInt32(start) * 400_000)
             tap("Continue offline")
             sleep(2)
             if button("Continue offline") != nil { missed.append(start) }
         }
-        print("ONE TAP: enough in \(8 - missed.count) of 8 starts; not in \(missed)")
+        print("ONE TAP: enough in \(12 - missed.count) of 12 starts; not in \(missed)")
         XCTAssertEqual(missed, [])
     }
 
@@ -86,7 +89,7 @@ final class UseTheApp: XCTestCase {
         app.launch()
         guard goOffline() else { return picture("10-setup") }
         picture("10-the-kitchen")
-        guard tap("More"), tap("🧰 Tools"), tap("Timer") else { return picture("11-more") }
+        guard tap("More"), tap("Tools"), tap("Timer") else { return picture("11-more") }
         sleep(1)
         picture("11-hourglass")
         guard tap("Flip"), tap("Allow") else { return picture("12-flip") }
