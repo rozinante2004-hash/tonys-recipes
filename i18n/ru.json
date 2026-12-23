@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797979749847,
- "count": 3705,
+ "count": 3706,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -1763,6 +1763,7 @@
   "That does not look like an e-mail address.": "Это не похоже на адрес электронной почты.",
   "That file has no recipes in it, so there are no photos to take from it.": "В этом файле нет рецептов, так что брать фото не из чего.",
   "That file is not a readable backup: {1}": "Этот файл не читается как резервная копия: {1}",
+  "That is a different account from the one signed in here. Choose the same account again:": "Это другой аккаунт, а не тот, с которым здесь выполнен вход. Выберите тот же аккаунт ещё раз:",
   "That is enough requests for today — try again tomorrow.": "На сегодня запросов достаточно — попробуйте завтра.",
   "That is neither an identifier (MKN-…) nor an e-mail address.": "Это не идентификатор (MKN-…) и не e-mail адрес.",
   "That is not an invitation": "Это не приглашение",

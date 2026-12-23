@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797979749847,
- "count": 3405,
+ "count": 3406,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -1544,6 +1544,7 @@
   "That does not look like an e-mail address.": "Das sieht nicht wie eine E-Mail-Adresse aus.",
   "That file has no recipes in it, so there are no photos to take from it.": "Diese Datei enthält keine Rezepte, es gibt also keine Fotos daraus zu übernehmen.",
   "That file is not a readable backup: {1}": "Diese Datei ist kein lesbares Backup: {1}",
+  "That is a different account from the one signed in here. Choose the same account again:": "Das ist ein anderes Konto als das, mit dem Sie hier angemeldet sind. Wählen Sie noch einmal dasselbe Konto:",
   "That is enough requests for today — try again tomorrow.": "Das sind genug Anfragen für heute — versuch es morgen noch mal.",
   "That is neither an identifier (MKN-…) nor an e-mail address.": "Das ist weder eine Kennung (MKN-…) noch eine E-Mail-Adresse.",
   "That is not an invitation": "Das ist keine Einladung",

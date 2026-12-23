@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797979749847,
- "count": 3189,
+ "count": 3190,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1437,6 +1437,7 @@
   "That does not look like an e-mail address.": "Ez nem tűnik érvényes e-mail címnek.",
   "That file has no recipes in it, so there are no photos to take from it.": "Ebben a fájlban nincsenek receptek, így nincs miből fotót kinyerni.",
   "That file is not a readable backup: {1}": "Ez a fájl nem olvasható biztonsági mentés: {1}",
+  "That is a different account from the one signed in here. Choose the same account again:": "Ez egy másik fiók, mint amelyikkel itt be van jelentkezve. Válassza újra ugyanazt a fiókot:",
   "That is enough requests for today — try again tomorrow.": "Mára elég volt a kérésekből — próbáld újra holnap.",
   "That is neither an identifier (MKN-…) nor an e-mail address.": "Ez se nem azonosító (MKN-…), se nem e-mail cím.",
   "That is not available here.": "Ez itt nem érhető el.",
