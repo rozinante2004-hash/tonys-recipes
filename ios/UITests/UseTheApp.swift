@@ -85,6 +85,32 @@ final class UseTheApp: XCTestCase {
         XCTAssertEqual(missed, [])
     }
 
+    /// What becomes of a tap on the hourglass's button, three ways of tapping, twelve times.
+    func test5_theHourglassTurns() {
+        app.launchArguments = ["-watch-taps"]
+        app.launch()
+        goOffline()
+        guard tap("More"), tap("Tools"), tap("Timer") else { return }
+        sleep(2)
+        let wheel = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Minutes'")).firstMatch
+        if wheel.exists { wheel.swipeUp(velocity: .slow); sleep(2) }
+        picture("40-set")
+        for turn in 0..<12 {
+            guard let flip = button("Flip") else { print("TURN \(turn): no Flip"); picture("41-turn-\(turn)"); continue }
+            switch turn % 3 {
+            case 0: flip.tap()
+            case 1: flip.press(forDuration: 0.12)
+            default: flip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            sleep(3)
+            let seen = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TAPS'")).firstMatch
+            let turned = button("Reset") != nil
+            print("TURN \(turn) (\(["tap", "press", "point"][turn % 3])): \(turned ? "turned" : "NOTHING") at \(flip.frame) \(seen.exists ? seen.label : "-")")
+            if turn < 2 || !turned { picture("41-turn-\(turn)") }
+            if turned { tap("Not now", wait: 1, needed: false); tap("Reset"); sleep(2) }
+        }
+    }
+
     /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
     func test2_aTimerRingsWithTheAppClosed() {
         app.launch()

@@ -28,6 +28,9 @@ final class SiteViewController: UIViewController {
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true   // the site's own windows only (see below)
         configuration.applicationNameForUserAgent = "Mobile/15E148 MyKitchenNotes/\(Copy.version) (iPhone app)"
         bridge.install(in: configuration.userContentController)
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-watch-taps") { configuration.userContentController.addUserScript(TapWatch.script) }
+        #endif
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init(nibName: nil, bundle: nil)
         bridge.page = self
