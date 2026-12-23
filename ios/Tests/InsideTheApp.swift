@@ -159,6 +159,13 @@ final class InsideTheApp: XCTestCase {
             """) as? String
         XCTAssertEqual(seen, #"[2,"https://example.com/soup",["1.jpg"],"/9gBAgM=",1]"#)
         Inbox.drop("../../Library")
+        var said = Inbox.Item(); said.text = " https://www.instagram.com/reel/abc/ \n"
+        try Inbox.add(said)
+        XCTAssertEqual(Inbox.list().last?.url, "https://www.instagram.com/reel/abc/", "an address shared as text is a link")
+        XCTAssertNil(Inbox.list().last?.text)
+        said = Inbox.Item(); said.text = "Lentil soup: see https://example.com"
+        said.tidy()
+        XCTAssertNil(said.url)
         Inbox.list().forEach { Inbox.drop($0.id) }
         XCTAssertEqual(Inbox.count, 0)
     }

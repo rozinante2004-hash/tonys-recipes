@@ -14,6 +14,15 @@ enum Inbox {
         var forPage: [String: Any] {
             ["id": id, "at": Int(at.timeIntervalSince1970 * 1000), "url": url ?? "", "text": text ?? "", "files": files]
         }
+        /// Some apps share a link as text: an address and nothing else is a link.
+        mutating func tidy() {
+            text = text?.trimmingCharacters(in: .whitespacesAndNewlines)
+            if text?.isEmpty == true { text = nil }
+            guard let words = text, !words.contains(where: \.isWhitespace), let link = URL(string: words),
+                  ["http", "https"].contains(link.scheme?.lowercased() ?? ""), link.host != nil else { return }
+            if url == nil { url = words }
+            text = nil
+        }
         var isEmpty: Bool { url == nil && text == nil && files.isEmpty }
     }
 
@@ -39,6 +48,7 @@ enum Inbox {
     static func add(_ item: Item, files: [URL] = []) throws {
         guard let folder else { throw CocoaError(.fileNoSuchFile) }
         var item = item
+        item.tidy()
         let place = folder.appendingPathComponent(item.id, isDirectory: true)
         try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
         for (n, file) in files.enumerated() {
