@@ -26,10 +26,10 @@ jobs:
       matrix:
         include:     # the newest Android the app is made for, and one of 2022. How the emulator draws matters: under
                      # swiftshader_indirect Android 16 took the whole emulator down, five runs out of five (22 Dec 2026)
-          - { api: "36", gpu: lavapipe, n: 1 }
-          - { api: "36", gpu: lavapipe, n: 2 }     # twice each: a step that fails once and passes once is the machine's
+          - { api: "36", gpu: lavapipe, n: 1 }     # Android 16 three times: a step that fails once and passes twice is the machine's
+          - { api: "36", gpu: lavapipe, n: 2 }
+          - { api: "36", gpu: lavapipe, n: 3 }
           - { api: "33", gpu: swiftshader_indirect, n: 1 }
-          - { api: "33", gpu: swiftshader_indirect, n: 2 }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 

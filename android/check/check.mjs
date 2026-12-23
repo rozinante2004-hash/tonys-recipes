@@ -72,7 +72,12 @@ const ready = () => until('the app to be ready', () => ask('typeof APP_VERSION =
 const drawn = async (ms = 60000) => { const t = Date.now(); await until('the page to be drawn', () => { const u = screen(); return /class="android.webkit.WebView"/.test(u) ? (u.match(/text="[^"]{3,}"/g) || []).length > 3 : false; }, ms).catch(() => {}); return Math.round((Date.now() - t) / 100) / 10; };
 const icon = () => sh(`monkey -p ${pkg} -c android.intent.category.LAUNCHER 1`);
 const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*?\s([\w.]+\/[\w.$]+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
-const fresh = async () => { sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); await sleep(1500); };
+// Both closed, and really gone before anything is opened: a close still under way took the next window with it (Android 16,
+// 23 Dec 2026: the link opened, and the phone fell back to its home screen, with no crash anywhere)
+const fresh = async () => {
+  sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); sh('input keyevent KEYCODE_HOME');
+  await until('the app and Chrome to close', () => !sh(`pidof ${pkg} ${CHROME}`).trim(), 20000).catch(() => {}); await sleep(3000);
+};
 
 // Chrome shows its address bar until it has checked the site against the app: a moment on a phone, longer here. It must go.
 const noBar = async () => {
@@ -90,7 +95,9 @@ async function step(name, fn) {
   if (!gone && !/ok/.test(sh('echo ok'))) { gone = true; console.log('note the phone no longer answers — the steps below were not tried'); }
   if (gone) { results.push({ ok: false, name, r: 'not tried: the phone went away' }); console.log('FAIL ' + name + ' — not tried'); return; }
   try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
-  catch (e) { let what = ''; try { what = ' — ' + seen(); } catch (x) {} results.push({ ok: false, name, r: e.message + what }); shot('failed-' + results.length); }
+  catch (e) { let what = ''; try { what = ' — ' + seen(); } catch (x) {} results.push({ ok: false, name, r: e.message + what });
+    const log = sh('logcat -d -t 3000').split('\n').filter(l => /(am_kill|am_crash|am_proc_died|Force stopping|has died|Killing|FATAL|ANR in|Force removing|START u0)/.test(l) && /mykitchennotes|chrome/i.test(l));
+    console.log(log.slice(-14).map(l => 'log  ' + l.slice(0, 230)).join('\n')); shot('failed-' + results.length); }
   const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
 }
 const must = (ok, why) => { if (!ok) throw new Error(why); };
