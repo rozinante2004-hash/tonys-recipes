@@ -48,4 +48,4 @@ Nothing here needs Apple's account. A build for a real iPhone does (`docs/app-st
   by `tools/build.js`), chat notifications (with the Worker's secrets `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`) and, with
   `signIn.apple`, Sign in with Apple.
 - `googleClientId`: the iPhone app's own sign-in client at Google. Free, no Apple account needed: Firebase → Project
-  settings → Your apps → Add app → iOS, with the identifier above. Without it the app offers e-mail and password only.
+  settings → Your apps → Add app → iOS, with the identifier above (step by step in `docs/app-store.md`). Without it the app offers e-mail and password only.

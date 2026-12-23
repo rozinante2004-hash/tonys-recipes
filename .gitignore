@@ -28,3 +28,6 @@ android/app/build/
 android/local.properties
 *.keystore
 *.jks
+
+# Firebase's file for the iPhone app: only its client ID is needed, in tools/environments.json
+GoogleService-Info*.plist

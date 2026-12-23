@@ -14,12 +14,19 @@ from the first upload.
 ## Tony's steps, in order
 
 1. **Join the Apple Developer Program** — [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/),
-   as an individual: US$99 **a year**, their Apple Account with two-factor sign-in, their legal name (it is the seller's name
+   as an individual (Tony, 23 Dec: "Not yet"): US$99 **a year**, their Apple Account with two-factor sign-in, their legal name (it is the seller's name
    shown in the store), sometimes an ID check. It can be done on the iPhone, in Apple's Developer app. **Without it the app
    cannot be tried on a real iPhone** from a Linux computer: the free way needs a Mac, and lasts seven days at a time.
 2. **Firebase → the iPhone app's sign-in with Google** (free, no Apple account needed; ten minutes, together): in each of
    the two projects, Project settings → Your apps → Add app → iOS, with the identifier `community.mykitchennotes.test`
-   (test copy) or `community.mykitchennotes.app` (My Kitchen Notes). Claude needs the *client ID* it shows; it is not a secret.
+   (test copy) or `community.mykitchennotes.app` (My Kitchen Notes). Claude needs one line of the file it then offers.
+   In [console.firebase.google.com](https://console.firebase.google.com), once per project (tonys-recipes-test,
+   my-kitchen-notes-beta): ⚙ → Project settings → *Your apps* → Add app → the Apple icon → the identifier as the *bundle ID*
+   → Register app → Download **GoogleService-Info.plist** → Next to the end (the code it shows is not needed). Open the file
+   as text: the line after `CLIENT_ID` is the one, `….apps.googleusercontent.com`, for `ios.googleClientId` in
+   `tools/environments.json`. It is not a secret; the file itself is not committed. With no such line, Google was not switched
+   on in Authentication → Sign-in method when the file was made. Planned for Friday 25 December (Tony: "Probably on Friday").
+   It can be tried for real only on an iPhone, so after step 1.
 3. **Tell Claude the account is open.** Then, together: the app's record in App Store Connect; one key for uploading and one
    for notifications, both typed by Tony into GitHub's secrets, never into a chat; Sign in with Apple switched on in Firebase.
 4. **Internal test** — Tony, straight after the upload, without a review. (Internal testers are people in their own developer
