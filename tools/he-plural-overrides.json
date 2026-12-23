@@ -759,10 +759,6 @@
   "from": "{1}אפשר{2}חסום",
   "to": "{1}אפשרו{2}חסמו"
  },
- "🏡 Kitchens and people": {
-  "from": "🏡 על מטבחים ואנשים",
-  "to": "🏡 מטבחים ואנשים"
- },
  "🔭 Explore meal ideas": {
   "from": "🔭 גלה רעיונות לארוחות",
   "to": "🔭 גלו רעיונות לארוחות"
@@ -793,7 +789,7 @@
  },
  "Chat with the people in your household: one person at a time, or everyone at once for announcements.": {
   "from": "שוחח עם בני המשק שלכם: עם אדם אחד בכל פעם, או עם כולם יחד להודעות כלליות.",
-  "to": "שוחחו עם בני המשק שלכם: עם אדם אחד בכל פעם, או עם כולם יחד להודעות כלליות."
+  "to": "שוחחו עם בני הבית: עם אדם אחד בכל פעם, או עם כולם יחד להודעות כלליות."
  },
  "Find a photo for a recipe in free photo libraries.": {
   "from": "מצא תמונה למתכון בספריות תמונות חינמיות.",
@@ -805,10 +801,14 @@
  },
  "Keep it": {
   "from": "להשאיר",
-  "to": "השאירו"
+  "to": "שמרו"
  },
  "Which one do you want to add now? The others wait under + Add Recipe ▾.": {
   "from": "מה להוסיף עכשיו? השאר ממתינים תחת + הוספת מתכון ▾.",
   "to": "מה להוסיף עכשיו? האחרים ממתינים תחת + הוספת מתכון ▾."
+ },
+ "Only the people in your household. Write to everyone at once, or to one person.": {
+  "from": "רק בני המשק שלכם. כתבו לכולם יחד, או לאדם אחד.",
+  "to": "רק בני הבית. כתבו לכולם יחד, או לאדם אחד."
  }
 }

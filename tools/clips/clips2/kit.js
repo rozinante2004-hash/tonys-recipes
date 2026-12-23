@@ -44,6 +44,11 @@ async function start({ lang, out, computer }) {
   if (!computer) await c.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true }); } catch (e) {} });
   const p = await c.newPage(); p.on('pageerror', e => console.log(lang, 'page error:', e.message.slice(0, 160)));
   await p.route(/firebasejs|gstatic|googleapis|workers\.dev|accounts\.google/, r => r.fulfill({ status: 503, body: '' }));
+  if (lang === 'he') {   // the reviewed wording (tools/he-plural-overrides.json), before the live Hebrew has it: the app reads the file, past a device's copy
+    const at = f => fetch(`http://127.0.0.1:${PORT}/${f}`).then(r => r.json()), d = await at('i18n/he.json'), o = await at('tools/he-plural-overrides.json');
+    for (const t in o) if (d.strings[t] === o[t].from) d.strings[t] = o[t].to;
+    d.updatedAt = Date.now(); await p.route(/\/i18n\/he\.json/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }));
+  }
   const go = () => p.waitForFunction(() => typeof openView === 'function' && typeof normalizeRecipe === 'function', null, { timeout: 30000 });
   await p.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' }); await go();
   if (lang === 'he') {

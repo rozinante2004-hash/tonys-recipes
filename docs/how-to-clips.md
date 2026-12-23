@@ -357,7 +357,7 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
 
 **22. 🗑️ Requests to delete / 🗑️ בקשות למחיקה** (42 s / 38 s)
 - Requests to delete: nothing disappears by mistake. In a shared kitchen, only the owner and the admins delete recipes. Everyone else taps Ask an admin to delete, and Send the request. Are you the owner, or an admin? When someone asks, tap More, Kitchens and people, and Requests to delete. You see which recipe, and who asked. Tap Delete it, or Keep it. Deleted it by mistake? Tap Undo.
-- בקשות למחיקה. שום דבר לא נעלם בטעות. במטבח משותף, רק הבעלים והמנהלים מוחקים מתכונים. כל השאר מקישים על בקשו ממנהל למחוק, ועל שליחת הבקשה. אתם הבעלים, או מנהלים? כשמישהו מבקש, הקישו על עוד, על מטבחים ואנשים, ועל בקשות למחיקה. רואים איזה מתכון, ומי ביקש. הקישו על מחקו, או על השאירו. מחקתם בטעות? הקישו על בטלו.
+- בקשות למחיקה. שום דבר לא נעלם בטעות. במטבח משותף, רק הבעלים והמנהלים מוחקים מתכונים. כל השאר מקישים על בקשו ממנהל למחוק, ועל שליחת הבקשה. אתם הבעלים, או מנהלים? כשמישהו מבקש, הקישו על עוד, על מטבחים ואנשים, ועל בקשות למחיקה. רואים איזה מתכון, ומי ביקש. הקישו על מחקו, או על שמרו. מחקתם בטעות? הקישו על בטלו.
 
 **23. ✉️ Ask for an invitation for someone else / ✉️ בקשת הזמנה למישהו אחר** (38 s / 38 s)
 - Ask for an invitation for someone else. Know someone who would enjoy My Kitchen Notes? For now, joining is by invitation only. Tap More, Kitchens and people, and Ask for an invitation for someone else. Type their e-mail address. Add their name, and a word about them, if you like. Choose the invitation’s language, and tap Send the request. Your request goes only to the app’s owner. The invitation arrives in their e-mail.
