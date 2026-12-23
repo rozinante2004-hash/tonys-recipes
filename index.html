@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.08 -->
+<!-- Tony's Recipes Collection v41.09 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10465,12 +10465,13 @@ async function accountDelete(opts) {
       setTimeout(function(){ location.reload(); }, 1200);       // and on as usual
       return null;
     }
-  } else if (opts.forceReauth || (!opts.yes && Date.now() - signedAt > 4 * 60 * 1000)) {
+  } else if (opts.forceReauth || (!opts.yes && (Date.now() - signedAt > 4 * 60 * 1000 || (accountHasApple(user) && signInOn('apple'))))) {   // v41.09: Apple's always (appleTakeBack)
     try { if (!await accountReauthenticate(user, true)) { if (!opts.quiet) toast('Nothing was deleted.'); return null; } }
     catch(e) { showServiceError('Could not confirm it is you:\n\n' + authErrorText(e) + '\n\nNothing was deleted.'); return null; }
   }
   try {
     progressOpen({ icon: '\u{1F5D1}', title: 'Deleting your account', total: 3, step: 'Your households…' });
+    var appleLeft = accountHasApple(user) && !await appleTakeBack(user);   // first: Apple's code lasts five minutes
     // v37.72 — the owner's Households page keeps who deleted their account.
     for (var a = 0; a < alone.length; a++) {
       try { await hhReport({ hid: alone[a].hid, gone: true, how: 'account' }); } catch(e) {}
@@ -10523,6 +10524,7 @@ async function accountDelete(opts) {
   if (!opts.noReload) {
     await askConfirm({ icon: '\u2705', title: 'Your account is deleted',
       message: user.email + ' and everything that was only yours are gone, and this device has been cleared.', okLabel: 'OK' });
+    if (appleLeft) await askConfirm({ icon: '\uD83D\uDCF1', title: 'Sign in with Apple', message: APPLE_LEFT, okLabel: 'OK' });
     location.reload();
   }
   return true;
@@ -10530,8 +10532,10 @@ async function accountDelete(opts) {
 // Proving it is you once more, the same way you signed in (v37.06 — it always
 // opened Google's window, which a password account cannot use).
 var DELETE_AFTER_LINK_KEY = 'tonys_delete_after_link';
+var APPLE_LEFT = 'Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.';
 async function accountReauthenticate(user, before) {
   var how = ((user.providerData || [])[0] || {}).providerId || 'google.com';
+  if (accountHasApple(user) && signInOn('apple')) how = 'apple.com';   // v41.09: its answer also takes Apple's sign-in back
   var intro = before ? 'For your safety, please confirm it is you. Nothing has been deleted yet.'
                      : 'Your households are done. For your safety, please confirm it is you before the account itself is removed.';
   if (how === 'password') {
@@ -11465,7 +11469,11 @@ function iosAppName() { var a = iosApp(); return a ? 'the iPhone app ' + (a.vers
 // Google's or Apple's sign-in window, or (`user`) the same to prove who it is once more. In the iPhone app the phone's own
 // window opens; its token goes to Firebase as the browser's window would have sent it.
 async function authWindow(p, user) {
-  if (!iosApp()) return user ? user.reauthenticateWithPopup(p) : _fbAuth.signInWithPopup(p);
+  if (!iosApp()) {
+    var w = user ? await user.reauthenticateWithPopup(p) : await _fbAuth.signInWithPopup(p);
+    if (user && p && p.providerId === 'apple.com' && w && w.credential) _appleProof = { token: w.credential.accessToken, type: 'ACCESS_TOKEN' };
+    return w;
+  }
   var kind = { 'google.com': 'google', 'apple.com': 'apple' }[p && p.providerId] || '';
   if (!iosCan(kind)) throw Object.assign(new Error('This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.'), { code: 'auth/not-in-the-iphone-app' });
   var r;
@@ -11477,9 +11485,27 @@ async function authWindow(p, user) {
   var c = kind === 'google' ? firebase.auth.GoogleAuthProvider.credential(r.idToken)
         : new firebase.auth.OAuthProvider('apple.com').credential({ idToken: r.idToken, rawNonce: r.nonce });
   var res = user ? await user.reauthenticateWithCredential(c) : await _fbAuth.signInWithCredential(c);
+  if (user && kind === 'apple') _appleProof = { token: r.code, type: 'CODE' };
   // Apple says the name once, at the very first sign-in, and only to the app
   if (r.name && res && res.user && !res.user.displayName) { try { await res.user.updateProfile({ displayName: r.name }); } catch(e) {} }
   return res;
+}
+// Apple (guideline 5.1.1): deleting an account also takes back its "Sign in with Apple", or the iPhone goes on listing the
+// app under the person's name. It takes what Apple's window gave a moment ago (good once, for five minutes); Firebase does
+// the rest. True = taken back. A refusal never stops a deletion: the person is told where to remove it by hand.
+var _appleProof = null;
+function accountHasApple(user) { return ((user && user.providerData) || []).some(function(x){ return x && x.providerId === 'apple.com'; }); }
+async function appleTakeBack(user) {
+  var proof = _appleProof; _appleProof = null;
+  if (!proof || !proof.token) return false;
+  try {
+    var res = await fetch('https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key=' + encodeURIComponent(APP_CONFIG.firebase.apiKey), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+      body: JSON.stringify({ idToken: await user.getIdToken(), providerId: 'apple.com', tokenType: proof.type, token: proof.token }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + String(((await res.json().catch(function(){ return {}; })).error || {}).message || '').slice(0, 120));
+    syncLog('auth', 'Took back Sign in with Apple');
+    return true;
+  } catch(e) { syncLog('error', 'Could not take back Sign in with Apple', String((e && e.message) || e).slice(0, 160)); return false; }
 }
 // ── 📥 Shared from another app ── The Share menu's part of the app keeps what is shared (a link, a text, pictures) until the
 // app is opened, on this phone only; here it is imported, as a link shared any other way is. One: at once. Several: the
@@ -12912,7 +12938,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.08';
+var APP_VERSION = 'v41.09';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16965,7 +16991,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.08</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.09</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17053,7 +17079,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.08</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.09</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21687,6 +21713,7 @@ var I18N_EXTRA = [
   'May the AI read it?', 'The AI was not asked', 'You chose not to use the AI, so nothing was sent. Try again to be asked again.',
   '\u{1F916} You allowed the app to use the AI on this device.', 'Do not use it',
   'This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.',
+  'Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.',
   'Shared from other apps', '\u{1F4E5} Shared from other apps', 'Which one do you want to add now? The others wait under + Add Recipe \u25BE.', '\u{1F5D1}\uFE0F Remove them all',
   'The app', 'This is the iPhone app', 'It opens from its own icon, works without a connection, and timers ring when the phone is locked.',
   'The Share button', 'The app is in the Share menu',
@@ -41180,7 +41207,7 @@ var HELP_SYSTEM_PROMPT = [
   "- FORGOT YOUR PASSWORD? On the sign-in screen, type your e-mail address and press 'Forgot password?' (under Sign in and Create an account): an e-mail comes with a link to choose a new one (look in spam too). The app says the same whether or not the address has an account. Or use 'Or e-mail me a one-time sign-in link' to sign in without a password. With Google, your password is Google's.",
   "- CHANGE YOUR PASSWORD: ⚙️ → 🔑 Change my password (also in the account menu) — your current password, then the new one twice (at least 8 characters). Shown for accounts with a password; with Google, change it in your Google account (myaccount.google.com → Security).",
   "- An address used with a password must be CONFIRMED from the e-mail sent to it; until then, places kept for that address do not open (invitation links still work). ⚙️ → ✉️ Confirm my e-mail address sends it again. Firebase allows only a few of these in a short time: after too many it pauses sending from that device for a while (\"We have blocked all requests from this device\"), and the app then does not ask again for 15 minutes — it says until when, and tries again by itself after a minute, 3 and 10 (v40.79).",
-  "- ⚙️ → 💾 Backups and photos → 💾 Backups saves a file with everything (every recipe and photo). ⚙️ → 🗑 Delete my account… (the last item) deletes the account and the households you own alone. The app's owner has no such item: the owner's account is never deleted from the app.",
+  "- ⚙️ → 💾 Backups and photos → 💾 Backups saves a file with everything (every recipe and photo). ⚙️ → 🗑 Delete my account… (the last item) deletes the account and the households you own alone. An account made with Sign in with Apple is confirmed in Apple's own window, and Apple's permission is taken back with it (v41.09); if that did not work, the app says where to remove it on the iPhone: Settings → your name → Sign in with Apple. The app's owner has no such item: the owner's account is never deleted from the app.",
   "- ⚙️ → 🔧 Troubleshooting → 🧽 Reset this device… erases only this device's copy; nothing in the cloud is deleted.",
   "- ⚙️ Settings is in sections — 🎨 How it looks, ♿ Accessibility, 🏠 My household, 📥 Saving recipes from other apps, 💾 Backups and photos, 💬 Help and feedback, 🔧 Troubleshooting (and 👑 App owner, for the app's owner). Tap a section to open it. 🗑 Delete my account… is the last item, on its own. 🔒 What leaves this device (who receives what) is at the bottom of the ? window.",
   "- Every item in ⚙️ explains itself when you point at it.",

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797979749847,
- "count": 3704,
+ "count": 3705,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3706,6 +3706,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "Оно открывается со своего значка, работает без подключения, а таймеры звонят и на заблокированном телефоне.",
   "The Share button": "Кнопка «Поделиться»",
   "The app is in the Share menu": "Приложение есть в меню «Поделиться»",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Открыв рецепт в другом приложении, нажмите «Поделиться» и выберите «{1}» в ряду приложений. Нет его? Пролистайте ряд до конца, нажмите «Ещё» и включите его. Рецепт подождёт здесь, пока вы не откроете приложение."
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Открыв рецепт в другом приложении, нажмите «Поделиться» и выберите «{1}» в ряду приложений. Нет его? Пролистайте ряд до конца, нажмите «Ещё» и включите его. Рецепт подождёт здесь, пока вы не откроете приложение.",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "На вашем iPhone это приложение может по-прежнему значиться в разделе «Вход с Apple». Чтобы убрать его: Настройки → ваше имя → Вход с Apple → это приложение → Прекратить использование."
  }
 }

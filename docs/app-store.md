@@ -36,7 +36,7 @@ the app stops being invitation-only.
 | Permission before anything goes to an AI service, naming it (5.1.2) | "May the AI read it?" (v41.03) |
 | Deletion inside the app (5.1.1) | ⚙️ → 🗑 Delete my account… |
 | Sign in with Apple beside Google (4.8) | written in the app and in the page; needs the paid account to switch on and try |
-| Taking back Apple's permission when an account is deleted | to write with it, once it can be tried |
+| Taking back Apple's permission when an account is deleted | written (v41.09): the deletion is confirmed in Apple's own window and its answer goes to Firebase, which takes the permission back. Needs Apple's key (the .p8, its ID and the team) in Firebase → Authentication → Apple; to try with the paid account |
 | Privacy policy and support pages | `https://mykitchennotes.community/privacy.html` — its first line should name the iPhone app when it goes out |
 | The app's own privacy file | `ios/App/PrivacyInfo.xcprivacy` |
 | Encryption question | answered in the app: only the phone's own HTTPS |

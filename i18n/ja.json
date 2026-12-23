@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797979749847,
- "count": 3709,
+ "count": 3710,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3711,6 +3711,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "専用のアイコンから開き、オフラインでも使え、ロック中でもタイマーが鳴ります。",
   "The Share button": "共有ボタン",
   "The app is in the Share menu": "アプリは共有メニューにあります",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "ほかのアプリでレシピを開き、共有をタップして、アプリの列から「{1}」を選びます。見当たらないときは、列を最後までスワイプして「その他」をタップし、オンにしてください。レシピはアプリを開くまでここで待っています。"
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "ほかのアプリでレシピを開き、共有をタップして、アプリの列から「{1}」を選びます。見当たらないときは、列を最後までスワイプして「その他」をタップし、オンにしてください。レシピはアプリを開くまでここで待っています。",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "iPhoneの「Appleでサインイン」に、このアプリがまだ表示されている場合があります。削除するには:設定 → 自分の名前 → Appleでサインイン → このアプリ → 使用を停止。"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797979749847,
- "count": 3188,
+ "count": 3189,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3190,6 +3190,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "A saját ikonjáról nyílik, kapcsolat nélkül is működik, és az időzítők zárolt telefonnál is csörögnek.",
   "The Share button": "A Megosztás gomb",
   "The app is in the Share menu": "Az app ott van a Megosztás menüben",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Egy másik app receptjénél koppints a Megosztásra, és válaszd a(z) „{1}” lehetőséget az appok sorában. Nincs ott? Húzd a sort a végéig, koppints a Továbbiak gombra, és kapcsold be. A recept itt vár, amíg megnyitod az appot."
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Egy másik app receptjénél koppints a Megosztásra, és válaszd a(z) „{1}” lehetőséget az appok sorában. Nincs ott? Húzd a sort a végéig, koppints a Továbbiak gombra, és kapcsold be. A recept itt vár, amíg megnyitod az appot.",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "Az iPhone-odon ez az alkalmazás még szerepelhet a „Bejelentkezés az Apple-lel” alatt. Így távolíthatod el: Beállítások → a neved → Bejelentkezés az Apple-lel → ez az alkalmazás → Használat leállítása."
  }
 }

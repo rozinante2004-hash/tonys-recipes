@@ -285,7 +285,11 @@ Each household is its own space; nothing is guarded by e-mails typed into the ru
 - **Account deletion** (⚙️ → 🗑 Delete my account…): ONE process through to Firebase's own user
   list — fresh sign-in first (pop-up, password, or an e-mailed link that resumes the delete), refuses
   while others are in a household you own (or deletes it with everyone's access if you choose and type
-  DELETE), removes places and requests, then `user.delete()`. The device's log survives.
+  DELETE), removes places and requests, then `user.delete()`. The device's log survives. An account with
+  `apple.com` among its providers (v41.09) is always confirmed in Apple's window, and its answer (the
+  app's authorization code, or a browser's access token; good once, five minutes) goes to Identity
+  Toolkit's `v2/accounts:revokeToken` before the wipe (`appleTakeBack`); a refusal never stops the
+  deletion, the person is told where to remove it by hand. Needs Apple's key in Firebase.
 - **Unconfirmed addresses:** never treated as theirs (`email_verified` in the rules); told once
   (`pendingNotice`, says nothing about who); confirmation e-mails retried by themselves; the ID token
   is refreshed when its claim lags.

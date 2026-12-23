@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797979749847,
- "count": 3831,
+ "count": 3832,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3833,6 +3833,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "היא נפתחת מהסמל שלה, עובדת בלי חיבור, והטיימרים מצלצלים גם כשהטלפון נעול.",
   "The Share button": "כפתור השיתוף",
   "The app is in the Share menu": "האפליקציה נמצאת בתפריט השיתוף",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "במתכון באפליקציה אחרת, הקישו על שיתוף ובחרו ב„{1}” בשורת האפליקציות. לא שם? גללו את השורה עד סופה, הקישו על ״עוד״ והפעילו אותה. המתכון ממתין כאן עד שתפתחו את האפליקציה."
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "במתכון באפליקציה אחרת, הקישו על שיתוף ובחרו ב„{1}” בשורת האפליקציות. לא שם? גללו את השורה עד סופה, הקישו על ״עוד״ והפעילו אותה. המתכון ממתין כאן עד שתפתחו את האפליקציה.",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "ייתכן שהאפליקציה הזו עדיין מופיעה ב־iPhone שלכם תחת ״התחברות עם Apple״. כדי להסיר אותה: הגדרות ← השם שלכם ← התחברות עם Apple ← האפליקציה הזו ← הפסקת השימוש."
  }
 }

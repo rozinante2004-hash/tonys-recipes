@@ -10406,6 +10406,31 @@ window.SELF_TESTS = [
         try{ history.replaceState({},'',real.href); }catch(e){} iosInboxItemShow(0); bellRefreshSettings();
       }
     } },
+  // v41.09 — Apple (5.1.1): an app with Sign in with Apple takes it back when the account goes
+  { id:'apple_taken_back', group:'Security', name:'🗑 Deleting an account made with Apple (v41.09): it is confirmed with Apple’s own window, whose one-time answer goes to Firebase to take the sign-in back — once; a plain sign-in keeps nothing; a refusal or a missing answer does not stop the deletion, and says where to remove it by hand',
+    test: async()=>{
+      var real={ app:window._iosAppForTest, fb:window.firebase, fetch:window.fetch, ask:window.askConfirm, auth:window._fbAuth, on:window._signInOverride }, sent=[], ok=true, gave=[];
+      var user={ email:'p@example.com', providerData:[{ providerId:'google.com' },{ providerId:'apple.com' }], getIdToken:async function(){ return 'id-tok'; },
+                 reauthenticateWithCredential:async function(c){ gave.push(c); return { user:user }; } };
+      try{
+        window._iosAppForTest={ os:'ios', can:['google','apple'], call:async function(n){ if(n!=='apple') throw new Error('asked for '+n); return { idToken:'a-tok', nonce:'n1', code:'one-time', name:'' }; } };
+        var OAP=function(id){ this.providerId=id; }; OAP.prototype.credential=function(o){ return this.providerId+':'+o.idToken+':'+o.rawNonce; };
+        window.firebase={ auth:{ OAuthProvider:OAP, GoogleAuthProvider:OAP } };
+        window._signInOverride={ apple:true };
+        window._fbAuth={ signInWithCredential:async function(){ return { user:{ displayName:'Ann' } }; } };
+        window.askConfirm=async function(){ return true; };
+        window.fetch=async function(u,o){ if(String(u).indexOf('identitytoolkit.googleapis.com/v2/accounts:revokeToken')===-1) return real.fetch.apply(window,arguments); sent.push(JSON.parse(o.body)); return { ok:ok, status:ok?200:400, json:async function(){ return ok?{}:{ error:{ message:'INVALID' } }; } }; };
+        if(accountHasApple({ providerData:[{ providerId:'password' }] }) || accountHasApple(null) || !accountHasApple(user)) throw new Error('who signed in with Apple');
+        await authWindow(new OAP('apple.com')); if(await appleTakeBack(user) || sent.length) throw new Error('a plain sign-in was kept for later');
+        if(await accountReauthenticate(user, true)!==true || gave[0]!=='apple.com:a-tok:n1') throw new Error('confirmed with '+gave[0]);
+        if(await appleTakeBack(user)!==true || JSON.stringify(sent[0])!==JSON.stringify({ idToken:'id-tok', providerId:'apple.com', tokenType:'CODE', token:'one-time' })) throw new Error('sent '+JSON.stringify(sent[0]));
+        if(await appleTakeBack(user)!==false || sent.length!==1) throw new Error('the one-time answer was sent twice');
+        ok=false; await accountReauthenticate(user, true); if(await appleTakeBack(user)!==false || sent.length!==2) throw new Error('a refusal was taken for a yes');
+      } finally { window._iosAppForTest=real.app; window.firebase=real.fb; window.fetch=real.fetch; window.askConfirm=real.ask; window._fbAuth=real.auth; window._signInOverride=real.on; }
+      var ad=String(accountDelete); if(ad.indexOf('appleTakeBack(user)')===-1 || ad.indexOf('appleTakeBack(user)')>ad.indexOf('householdWipe(alone')) throw new Error('taken back too late: the code lasts five minutes');
+      if(ad.indexOf('APPLE_LEFT')===-1 || I18N_EXTRA.indexOf(APPLE_LEFT)===-1) throw new Error('nothing says where to remove it by hand');
+      return 'taken back once, by its own code; a refusal is told';
+    } },
   { id:'iphone_app_chat_notifications', group:'Sharing', name:'🔔 Chat notifications in the iPhone app (v41.04, Worker v120): offered only by a build that has them and a server with Apple’s key; the phone’s own question; its address handed to the server as a browser’s is, and again when it changes; a tapped one opens its chat',
     test: async()=>{
       var real={ user:window._fbUser, hh:window._household, health:_workerHealth, pw:window.pushWorker, toast:window.toast, on:pushLs(PUSH_ON_KEY), sent:pushLs(PUSH_SENT_KEY), open:window.pushOpenChat, bell:pushLs(BELL_KEY), at:_pushRefreshAt, fetch:window.fetch, k:window.openKitchenTimer };

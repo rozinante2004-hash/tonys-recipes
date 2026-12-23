@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1797979749847,
- "count": 3404,
+ "count": 3405,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3406,6 +3406,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "Se abre desde su propio icono, funciona sin conexión y los temporizadores suenan con el teléfono bloqueado.",
   "The Share button": "El botón Compartir",
   "The app is in the Share menu": "La app está en el menú Compartir",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "En una receta de otra app, toca Compartir y elige «{1}» en la fila de apps. ¿No está? Desliza la fila hasta el final, toca Más y actívala. La receta espera aquí hasta que abras la app."
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "En una receta de otra app, toca Compartir y elige «{1}» en la fila de apps. ¿No está? Desliza la fila hasta el final, toca Más y actívala. La receta espera aquí hasta que abras la app.",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "Puede que tu iPhone siga mostrando esta app en «Iniciar sesión con Apple». Para quitarla: Ajustes → tu nombre → Iniciar sesión con Apple → esta app → Dejar de usar."
  }
 }

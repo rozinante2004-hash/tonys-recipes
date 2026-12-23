@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797979749847,
- "count": 3409,
+ "count": 3410,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3411,6 +3411,7 @@
   "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "从自己的图标打开，离线也能使用，手机锁定时计时器也会响。",
   "The Share button": "分享按钮",
   "The app is in the Share menu": "应用已在分享菜单中",
-  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "在其他应用的食谱中，轻点“分享”，然后在应用行中选择“{1}”。没有看到？将该行滑到末尾，轻点“更多”并将其打开。食谱会在这里等您打开应用。"
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "在其他应用的食谱中，轻点“分享”，然后在应用行中选择“{1}”。没有看到？将该行滑到末尾，轻点“更多”并将其打开。食谱会在这里等您打开应用。",
+  "Your iPhone may still list this app under Sign in with Apple. To remove it there: Settings → your name → Sign in with Apple → this app → Stop using.": "您的 iPhone 可能仍在“通过 Apple 登录”中列出此应用。要将其移除：设置 → 您的姓名 → 通过 Apple 登录 → 此应用 → 停止使用。"
  }
 }
