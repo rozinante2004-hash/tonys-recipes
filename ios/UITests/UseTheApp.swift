@@ -85,7 +85,7 @@ final class UseTheApp: XCTestCase {
         XCTAssertEqual(missed, [])
     }
 
-    /// What becomes of a tap on the hourglass's button, three ways of tapping, twelve times.
+    /// What becomes of a tap on the hourglass's button: three ways of tapping, then the first tap in a window just opened.
     func test5_theHourglassTurns() {
         app.launchArguments = ["-watch-taps"]
         app.launch()
@@ -95,7 +95,7 @@ final class UseTheApp: XCTestCase {
         let wheel = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Minutes'")).firstMatch
         if wheel.exists { wheel.swipeUp(velocity: .slow); sleep(2) }
         picture("40-set")
-        for turn in 0..<12 {
+        for turn in 0..<3 {
             guard let flip = button("Flip") else { print("TURN \(turn): no Flip"); picture("41-turn-\(turn)"); continue }
             switch turn % 3 {
             case 0: flip.tap()
@@ -109,6 +109,20 @@ final class UseTheApp: XCTestCase {
             if turn < 2 || !turned { picture("41-turn-\(turn)") }
             if turned { tap("Not now", wait: 1, needed: false); tap("Reset"); sleep(2) }
         }
+        var lost: [Int] = []
+        for turn in 1...8 {
+            tap("Close")
+            sleep(1)
+            guard tap("More"), tap("Tools"), tap("Timer") else { continue }
+            usleep(UInt32(turn % 4) * 500_000)
+            tap("Flip")
+            sleep(3)
+            let seen = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TAPS'")).firstMatch
+            let turned = button("Reset") != nil
+            print("TURN \(turn), just opened: \(turned ? "turned" : "NOTHING") \(seen.exists ? seen.label : "-")")
+            if turned { tap("Reset"); sleep(1) } else { lost.append(turn); picture("42-lost-\(turn)") }
+        }
+        XCTAssertEqual(lost, [], "the first tap in the window did nothing")
     }
 
     /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
@@ -119,7 +133,10 @@ final class UseTheApp: XCTestCase {
         guard tap("More"), tap("Tools"), tap("Timer") else { return picture("11-more") }
         sleep(1)
         picture("11-hourglass")
-        guard tap("Flip"), tap("Allow") else { return picture("12-flip") }
+        tap("Flip")
+        sleep(2)
+        if button("Reset") == nil { XCTFail("the first tap on the hourglass's button did nothing"); picture("11-lost"); tap("Flip") }
+        guard tap("Allow") else { return picture("12-flip") }
         let yes = springboard.alerts.buttons["Allow"].firstMatch
         XCTAssertTrue(yes.waitForExistence(timeout: 10), "iOS did not ask about notifications")
         picture("12-may-it-ring")
