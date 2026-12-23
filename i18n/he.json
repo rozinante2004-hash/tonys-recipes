@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797979749847,
- "count": 3832,
+ "count": 3833,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -1818,6 +1818,7 @@
   "That does not look like an e-mail address.": "זה לא נראה ככתובת אימייל.",
   "That file has no recipes in it, so there are no photos to take from it.": "בקובץ הזה אין מתכונים, אז אין ממנו תמונות לקחת.",
   "That file is not a readable backup: {1}": "הקובץ הזה אינו גיבוי קריא: {1}",
+  "That is a different account from the one signed in here. Choose the same account again:": "זה חשבון אחר מזה שמחובר כאן. בחרו שוב באותו החשבון:",
   "That is enough requests for today — try again tomorrow.": "זה מספיק בקשות להיום — נסו שוב מחר.",
   "That is neither an identifier (MKN-…) nor an e-mail address.": "זה לא מזהה (MKN-…) ולא כתובת אימייל.",
   "That is not an invitation": "זאת לא הזמנה",

@@ -3942,6 +3942,46 @@ window.SELF_TESTS = [
       } finally { delete window._ownerFreshUnderTest; window.askConfirm=real.ask; window._fbUser=real.user; _i18nLang=real.lang; _i18nDict=real.dict; }
     } },
 
+  // v41.11 — kitchen-reports #100 and #101, Tony's iPhone on the test copy: two Google windows at once (Firebase cancelled
+  // the first, reported as an error), and another account chosen (Firebase's own English in an error window).
+  { id:'owner_fresh_one_window', group:'Security', name:'🔐 Confirm it’s you: one sign-in window at a time, a closed or replaced window is no error, another account is said plainly and asked again (v41.11)',
+    test: async()=>{
+      var real={ user:window._fbUser, ask:window.askConfirm, win:window.authWindow, err:window.showServiceError, log:window.syncLog };
+      var asks=[], wins=0, errs=[], next=null;
+      try{
+        window._ownerFreshUnderTest=true;
+        window._fbUser={ email:'owner@example.com', getIdToken:async function(){ return 't'; },
+          getIdTokenResult:async function(){ return { signInProvider:'google.com', authTime:new Date(Date.now()-36e5).toISOString() }; } };
+        window.showServiceError=function(m){ errs.push(String(m)); };
+        window.askConfirm=async function(o){ asks.push(o); return asks.length<=answers.length ? answers[asks.length-1] : false; };
+        window.authWindow=async function(){ wins++; await new Promise(function(r){ setTimeout(r, 30); }); var e=next.shift(); if(e) throw Object.assign(new Error(e), { code:e }); return {}; };
+        // 1) two calls at once: one window, both answered by it
+        var answers=[true]; next=[null];
+        var both=await Promise.all([ownerFresh(), ownerFresh()]);
+        if(both[0]!==true || both[1]!==true) throw new Error('two calls at once: '+both);
+        if(asks.length!==1 || wins!==1) throw new Error('two calls at once asked '+asks.length+' times and opened '+wins+' windows');
+        // 2) a window replaced or closed: false, no error window
+        for(var code of ['auth/cancelled-popup-request','auth/popup-closed-by-user']){
+          asks=[]; answers=[true]; next=[code];
+          if(await ownerFresh()!==false) throw new Error(code+' went on');
+          if(errs.length) throw new Error(code+' showed an error: '+errs[0]);
+        }
+        // 3) another account: said plainly with the signed-in address, asked again; the second try goes on
+        asks=[]; answers=[true, true]; next=['auth/user-mismatch', null];
+        if(await ownerFresh()!==true) throw new Error('the second try with the right account did not go on');
+        if(errs.length) throw new Error('another account showed an error: '+errs[0]);
+        var m=String(asks[1] && asks[1].message);
+        if(asks.length!==2 || m.indexOf(authErrorText({ code:'auth/user-mismatch' }))!==0 || m.indexOf('owner@example.com')<0) throw new Error('not asked again plainly: '+m);
+        if(asks[1].okLabel!=='Try again') throw new Error('the second ask says '+asks[1].okLabel);
+        if(/user-mismatch|supplied credentials/i.test(m)) throw new Error('Firebase’s own words shown: '+m);
+        // Cancel on the second ask leaves quietly
+        asks=[]; answers=[true, false]; next=['auth/user-mismatch'];
+        if(await ownerFresh()!==false || errs.length) throw new Error('Cancel after another account: '+errs[0]);
+        if(I18N_EXTRA.indexOf(authErrorText({ code:'auth/user-mismatch' }))<0) throw new Error('its words are not listed to translate');
+        return 'one window for two calls; closed or replaced → no error; another account → asked again with the address';
+      } finally { delete window._ownerFreshUnderTest; window._fbUser=real.user; window.askConfirm=real.ask; window.authWindow=real.win; window.showServiceError=real.err; }
+    } },
+
   // v40.95 — Tony, 22 Dec 2026: "An automated way to immediately send an invitation to someone who requested it, once it
   // lands in the Beta invitation requests page. It should have an on/off switch in settings. Admin only, of course."
   { id:'auto_invite_switch', group:'Sharing', name:'🤖 Automatic invitations: the owner’s switch (⚙️ → 👑 App owner) sends his wording in both languages and names the server’s helper in the database; off removes the helper first; a refusal is said and leaves it off; his wording follows to the server while on; the asking page says the invitation is on its way; the requests page marks the ones invited by themselves (v40.95)',

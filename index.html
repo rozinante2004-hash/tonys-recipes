@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.10 -->
+<!-- Tony's Recipes Collection v41.11 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10467,7 +10467,16 @@ async function accountDelete(opts) {
     }
   } else if (opts.forceReauth || (!opts.yes && (Date.now() - signedAt > 4 * 60 * 1000 || (accountHasApple(user) && signInOn('apple'))))) {   // v41.09: Apple's always (appleTakeBack)
     try { if (!await accountReauthenticate(user, true)) { if (!opts.quiet) toast('Nothing was deleted.'); return null; } }
-    catch(e) { showServiceError('Could not confirm it is you:\n\n' + authErrorText(e) + '\n\nNothing was deleted.'); return null; }
+    catch(e) {
+      // v41.11 — a closed or replaced sign-in window is a choice (kitchen-reports #100); another account is said plainly (#101)
+      if (authWindowCancelled(e)) { if (!opts.quiet) toast('Nothing was deleted.'); return null; }
+      if (e && e.code === 'auth/user-mismatch') {
+        await askConfirm({ icon: '\u{1F510}', title: 'Confirm it is you', okOnly: true, okLabel: 'OK',
+          message: i18nPhrase(authErrorText(e)) + '\n' + user.email + '\n\n' + i18nPhrase('Nothing was deleted.') });
+        return null;
+      }
+      showServiceError('Could not confirm it is you:\n\n' + authErrorText(e) + '\n\nNothing was deleted.'); return null;
+    }
   }
   try {
     progressOpen({ icon: '\u{1F5D1}', title: 'Deleting your account', total: 3, step: 'Your households…' });
@@ -12938,7 +12947,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.10';
+var APP_VERSION = 'v41.11';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16996,7 +17005,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.10</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.11</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17084,7 +17093,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.10</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.11</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21336,6 +21345,8 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v41.11 — another Google account chosen in 🔐 Confirm it's you (kitchen-reports #101). Hebrew by hand; the other ten before the release.
+  'That is a different account from the one signed in here. Choose the same account again:',
   // v40.58 — ✅ Check this device's new design: each line's heading and what it means, the person's own test, Safari's
   // extra tab closing itself (drawn only then). Hebrew by hand; the other ten languages before the release.
   'Home Screen',
@@ -23482,26 +23493,49 @@ window.mfaResolve = mfaResolve;
 // For what cannot be undone: a sign-in with Google in the last few minutes, or one now.
 var OWNER_FRESH_WHY = 'Changes that cannot be undone need the owner to sign in with Google again (and the authenticator\u2019s code, once that is switched on).';
 var OWNER_FRESH_NEXT = 'Press Sign in with Google, and it goes on by itself.';
+// v41.11 — kitchen-reports #100: two calls at once opened two Google windows, and Firebase cancelled the first
+// ("auth/cancelled-popup-request", reported as an error). A second call while one is open waits for that one.
+var _ownerFreshNow = null;
 async function ownerFresh(why) {
   // (a Self Test run stubs the account: only the test about this asks it for real)
   if (window._selfTestRunning && !window._ownerFreshUnderTest) return true;
+  if (_ownerFreshNow) return _ownerFreshNow;
+  _ownerFreshNow = ownerFreshAsk(why);
+  try { return await _ownerFreshNow; } finally { _ownerFreshNow = null; }
+}
+// A sign-in window that was closed, or replaced by another one, is a choice, not a fault: logged, never an error window.
+function authWindowCancelled(e) { return !!e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request'); }
+async function ownerFreshAsk(why) {
   var u = window._fbUser;
   if (!u) return false;
   try {
     var t = await u.getIdTokenResult();
     if (t.signInProvider === 'google.com' && Date.now() - Date.parse(t.authTime) < 13 * 60e3) return true;
   } catch(e) {}
-  if (await askConfirm({ icon: '\u{1F510}', title: 'Confirm it\u2019s you',
-      // v40.99 — each sentence translated by itself: put together first, the reason stayed English in every language
-      message: why ? i18nPhrase(why) + '\n\n' + i18nPhrase(OWNER_FRESH_NEXT) : i18nPhrase(OWNER_FRESH_WHY), okLabel: 'Sign in with Google' }) !== true) return false;
-  try {
-    try { await authWindow(window._fbProvider || new firebase.auth.GoogleAuthProvider(), u); }
-    catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }
-    await u.getIdToken(true);
-    return true;
-  } catch (e) {
-    if (e && e.code !== 'auth/popup-closed-by-user') showServiceError('Could not confirm it is you: ' + ((e && e.message) || e));
-    return false;
+  // v41.11 — kitchen-reports #101: another Google account chosen in the window ("auth/user-mismatch") came up as
+  // Firebase's own English in an error window. Now said plainly, in the app's language, with the signed-in address,
+  // and asked again (Cancel leaves).
+  var again = '';
+  for (;;) {
+    if (await askConfirm({ icon: '\u{1F510}', title: 'Confirm it\u2019s you',
+        // v40.99 — each sentence translated by itself: put together first, the reason stayed English in every language
+        message: again + (why ? i18nPhrase(why) + '\n\n' + i18nPhrase(OWNER_FRESH_NEXT) : i18nPhrase(OWNER_FRESH_WHY)),
+        okLabel: again ? 'Try again' : 'Sign in with Google' }) !== true) return false;
+    try {
+      try { await authWindow(window._fbProvider || new firebase.auth.GoogleAuthProvider(), u); }
+      catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }
+      await u.getIdToken(true);
+      return true;
+    } catch (e) {
+      if (authWindowCancelled(e)) { syncLog('auth', 'Confirm it\u2019s you: the sign-in window was closed', e.code); return false; }
+      if (e && e.code === 'auth/user-mismatch') {
+        syncLog('auth', 'Confirm it\u2019s you: another account was chosen \u2014 asked again');
+        again = i18nPhrase(authErrorText(e)) + (u.email ? '\n' + u.email : '') + '\n\n';
+        continue;
+      }
+      showServiceError('Could not confirm it is you: ' + authErrorText(e));
+      return false;
+    }
   }
 }
 window.ownerFresh = ownerFresh;
@@ -36469,6 +36503,7 @@ function authErrorText(err) {
   return ({
     'auth/popup-closed-by-user': 'Sign-in was cancelled.',
     'auth/cancelled-popup-request': 'Sign-in was cancelled.',
+    'auth/user-mismatch': 'That is a different account from the one signed in here. Choose the same account again:',   // v41.11, kitchen-reports #101
     'auth/popup-blocked': 'The sign-in window was blocked. Please allow pop-ups for this site.',
     'auth/unauthorized-domain': 'This address is not allowed to sign in (Firebase → Authentication → Settings → Authorised domains).',
     'auth/operation-not-allowed': 'This way of signing in is not switched on for this copy yet (Firebase → Authentication → Sign-in method).',
