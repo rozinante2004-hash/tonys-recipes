@@ -152,7 +152,7 @@ await step('a link to the site opens in the app', async () => {
 await step('asks to notify under its own name, and a notification carries it', async () => {
   await fresh(); icon(); await ready(); await sleep(2500);
   ask('void Notification.requestPermission().then(r => { window.__asked = r; })', true).catch(() => {});
-  await sleep(2500); shot('4-notify-ask');
+  await until('Android’s question', () => /text="(Allow|אישור)"/.test(screen()), 40000).catch(() => {}); shot('4-notify-ask');
   const pressed = await tapText(/^(allow|אישור)$/i);
   const p = await until('the answer', () => ask('window.__asked'), 15000).catch(() => null) || await ask('Notification.permission');
   must(p === 'granted', 'permission: ' + p + (pressed ? '' : ' (no Allow button on the screen)'));
