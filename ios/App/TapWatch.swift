@@ -25,9 +25,16 @@ enum TapWatch {
             document.addEventListener(name, function (e) {
               var t = e.target;
               if (name === 'touchstart') { down = performance.now(); known = {}; }
-              got.push(name + '>' + String(t.id || t.className || t.tagName).slice(0, 20));
+              got.push(name + (/^touch/.test(name) ? '@' + Math.round(performance.now()) : '') + '>' + String(t.id || t.className || t.tagName).slice(0, 20));
             }, true);
           });
+          var beat = performance.now();
+          setInterval(function () {      // the page was busy with something else: a gap between two of these
+            var now = performance.now();
+            if (now - beat > 300) got.push('{busy ' + Math.round(now - beat - 100) + '@' + Math.round(now) + '}');
+            beat = now;
+          }, 100);
+          addEventListener('load', function () { got.push('{loaded@' + Math.round(performance.now()) + '}'); });
           setInterval(function () {      // longer than what an iPhone watches for after a tap
             if (!got.length || !document.body) return;
             if (!box) {
@@ -39,5 +46,10 @@ enum TapWatch {
           }, 1500);
         })();
         """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+
+    /// To compare: every button told that a tap on it is a tap, not the first half of a double tap.
+    static let plainTaps = WKUserScript(source: """
+        document.head.appendChild(document.createElement('style')).textContent = 'button { touch-action: manipulation }';
+        """, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
 }
 #endif

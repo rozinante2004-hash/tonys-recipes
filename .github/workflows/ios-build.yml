@@ -80,7 +80,7 @@ jobs:
           xcrun simctl spawn "$PHONE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           [ $DEVICE = ipad ] && what=UseTheApp/UseTheApp/test1_itOpens || what=UseTheApp
           one=$(printf '%s' "$ONLY" | sed -n 's/.*\[only \([A-Za-z0-9_]*\)\].*/\1/p'); [ -z "$one" ] || what=UseTheApp/UseTheApp/$one
-          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=$DEVICE- xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=$DEVICE- TEST_RUNNER_ONLY=$one xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
             -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:$what test-without-building > ui.log 2>&1 && code=0 || code=$?
           grep -E "^(ON THE|BUTTONS|ONE TAP|TURN)|^ *(Button|Cell),|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log || true
           exit $code

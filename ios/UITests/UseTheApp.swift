@@ -91,6 +91,30 @@ final class UseTheApp: XCTestCase {
         XCTAssertEqual(missed, [])
     }
 
+    /// How often the first tap on the sign-in screen is lost: as the page is, and with "a tap is a tap" on its buttons.
+    /// Fifteen minutes, so only when asked for by name.
+    func test6_lostTaps() throws {
+        try XCTSkipIf((ProcessInfo.processInfo.environment["ONLY"] ?? "").isEmpty)
+        var lost = ["as it is": [Int](), "plain": [Int]()]
+        app.launch()
+        goOffline()
+        for start in 0..<44 {
+            let way = start % 2 == 0 ? "as it is" : "plain"
+            app.launchArguments = ["-watch-taps"] + (way == "plain" ? ["-plain-taps"] : [])
+            app.launch()
+            let go = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue offline'")).firstMatch
+            guard go.waitForExistence(timeout: 30) else { print("TURN \(start): no button"); continue }
+            usleep(UInt32(600_000 + (start / 2 % 11) * 250_000))
+            go.tap()
+            sleep(2)
+            let gone = !go.exists || !go.isHittable
+            if !gone { lost[way]!.append(start) }
+            let seen = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TAPS'")).firstMatch
+            print("TURN \(start) \(way): \(gone ? "ok" : "LOST") \((seen.exists ? seen.label : "-").prefix(gone ? 170 : 900))")
+        }
+        print("ONE TAP: lost as it is \(lost["as it is"]!), plain \(lost["plain"]!), of 22 each")
+    }
+
     /// What becomes of a tap on the hourglass's button: three ways of tapping, then the first tap in a window just opened.
     func test5_theHourglassTurns() {
         app.launchArguments = ["-watch-taps"]
