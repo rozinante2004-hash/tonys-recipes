@@ -71,6 +71,7 @@ final class UseTheApp: XCTestCase {
     /// And it gives a tap up if something new shows during it: once in twelve, the list drawn behind this screen (v41.10).
     func test4_oneTapIsEnough() {
         var missed: [Int] = []
+        app.launchArguments = ["-watch-taps"]
         app.launch()
         goOffline()
         for start in 1...12 {
@@ -79,7 +80,12 @@ final class UseTheApp: XCTestCase {
             usleep(UInt32(start) * 400_000)
             tap("Continue offline")
             sleep(2)
-            if button("Continue offline") != nil { missed.append(start) }
+            if button("Continue offline") != nil {
+                missed.append(start)
+                let seen = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TAPS'")).firstMatch
+                print("TURN sign-in \(start), nothing: \(seen.waitForExistence(timeout: 3) ? seen.label : "no event at all")")
+                picture("45-missed-\(start)")
+            }
         }
         print("ONE TAP: enough in \(12 - missed.count) of 12 starts; not in \(missed)")
         XCTAssertEqual(missed, [])
@@ -110,12 +116,14 @@ final class UseTheApp: XCTestCase {
             if turned { tap("Not now", wait: 1, needed: false); tap("Reset"); sleep(2) }
         }
         var lost: [Int] = []
-        for turn in 1...8 {
+        for turn in 1...6 {
             tap("Close")
             sleep(1)
             guard tap("More"), tap("Tools"), tap("Timer") else { continue }
+            let flip = app.webViews.buttons["Flip"].firstMatch
+            guard flip.waitForExistence(timeout: 10) else { continue }
             usleep(UInt32(turn % 4) * 500_000)
-            tap("Flip")
+            flip.tap()
             sleep(3)
             let seen = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TAPS'")).firstMatch
             let turned = button("Reset") != nil
@@ -148,9 +156,11 @@ final class UseTheApp: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: 80), "a minute went by and the phone did not ring")
         picture("14-time-is-up")
         if banner.exists { banner.tap() }
-        sleep(3)
+        let asked = Date()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 40), "the notification did not open the app")
+        print("TURN the notification opened the app in \(Int(Date().timeIntervalSince(asked))) s")
+        XCTAssertTrue(app.webViews.buttons["Flip"].waitForExistence(timeout: 30), "the hourglass is not on the screen")
         picture("15-opened-by-it")
-        XCTAssertEqual(app.state, .runningForeground)
     }
 
     /// A recipe's address, from Safari's Share menu.

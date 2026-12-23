@@ -210,6 +210,18 @@ final class InsideTheApp: XCTestCase {
         XCTAssertNil(ChatMessage(sealed: nil, keys: keys))
     }
 
+    /// Sealed by the server's own code for the standard's keys (message.mjs, before the build): its words come out.
+    func testTheServersOwnMessageIsOpened() throws {
+        struct Sent: Decodable { let e: String }
+        let file = try XCTUnwrap(Bundle(for: InsideTheApp.self).url(forResource: "sealed", withExtension: "json"))
+        let keys = PushKeys(key: try .init(rawRepresentation: Data(base64url: "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94")!),
+                            auth: Data(base64url: "BTBZMqHH6r4Tts7J_aSIgg")!)
+        let message = try XCTUnwrap(ChatMessage(sealed: JSONDecoder().decode(Sent.self, from: Data(contentsOf: file)).e, keys: keys))
+        XCTAssertEqual(message.title, "👪 Dana (to everyone)")
+        XCTAssertEqual(message.body, "Dinner at 8 🍝 bring the bread")
+        XCTAssertEqual(message.chat, "f:all")
+    }
+
     func testThePhoneKeepsItsKeys() throws {
         let one = try PushKeys.here(), two = try PushKeys.here()
         XCTAssertEqual(one.forServer, two.forServer, "new keys each time: every message sent to the old ones would be lost")

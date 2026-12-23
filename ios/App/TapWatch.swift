@@ -7,10 +7,24 @@ import WebKit
 enum TapWatch {
     static let script = WKUserScript(source: """
         (function () {
-          var got = [], box = null;
+          var got = [], box = null, down = 0, known = {};
+          // what changed on the page within half a second of the finger
+          new MutationObserver(function (all) {
+            if (!down || performance.now() - down > 500) return;
+            all.forEach(function (m) {
+              var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+              if (!t || t === box) return;
+              var what = (m.attributeName || m.type) + '>' + String(t.id || t.className || t.tagName).slice(0, 20);
+              if (known[what]) return;
+              known[what] = 1;
+              var s = getComputedStyle(t), seen = t.getClientRects().length && s.visibility !== 'hidden';
+              got.push('[' + Math.round(performance.now() - down) + (seen ? ' SEEN ' : ' hidden ') + what + ']');
+            });
+          }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
           ['touchstart', 'touchend', 'touchcancel', 'pointercancel', 'mousemove', 'mousedown', 'mouseup', 'click'].forEach(function (name) {
             document.addEventListener(name, function (e) {
               var t = e.target;
+              if (name === 'touchstart') { down = performance.now(); known = {}; }
               got.push(name + '>' + String(t.id || t.className || t.tagName).slice(0, 20));
             }, true);
           });
@@ -21,7 +35,7 @@ enum TapWatch {
               box.style.cssText = 'position:fixed;left:0;right:0;top:54px;z-index:99999;font:9px monospace;color:#000;background:#ff0;pointer-events:none';
               document.body.appendChild(box);
             }
-            box.textContent = 'TAPS ' + got.splice(0).join(' ');
+            box.textContent = 'TAPS ' + got.splice(0).slice(0, 40).join(' ');
           }, 1500);
         })();
         """, injectionTime: .atDocumentStart, forMainFrameOnly: true)

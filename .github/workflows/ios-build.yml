@@ -54,6 +54,8 @@ jobs:
 
       - name: The trial, for the simulator
         run: |
+          # a message sealed by the server's own code for RFC 8291's example keys (InsideTheApp opens it)
+          node ios/Tests/message.mjs '{"p256dh":"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4","auth":"BTBZMqHH6r4Tts7J_aSIgg"}' > ios/Tests/sealed.json
           node ios/configure.mjs trial && cd ios && xcodegen -q
           case $DEVICE in ipad) like="iPad Pro 13|iPad Air 13|iPad Pro";; *) like="iPhone 1[678] Pro Max";; esac
           phone=$(xcrun simctl list devices available | grep -E "$like" | tail -1 | grep -oE "[0-9A-F-]{36}")
@@ -90,7 +92,13 @@ jobs:
           node ios/Tests/message.mjs "$keys" > message.apns
           xcrun simctl terminate "$PHONE" $app || true; xcrun simctl push "$PHONE" $app message.apns; sleep 3
           xcrun simctl io "$PHONE" screenshot out/30-a-message.png
-          xcrun simctl spawn "$PHONE" log show --last 1m --style compact --predicate 'process == "OpenMessage"' | tail -5 | cut -c1-300
+          xcrun simctl spawn "$PHONE" log show --last 1m --info --style compact --predicate 'process == "OpenMessage" OR eventMessage CONTAINS "mykitchennotes.test.notify"' | tail -12 | cut -c1-400
+
+      - name: Did anything crash?
+        if: always()
+        run: |
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | grep -iE "MyKitchen|Kitchen|ShareRecipe|OpenMessage|WebContent" | head -4); do echo "CRASH $(basename "$f")"; head -c 1500 "$f"; echo; done
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -10
 
       - name: The pictures, small, in this log
         if: always()
