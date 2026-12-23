@@ -51,6 +51,18 @@ const tapText = async re => {
   sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); await sleep(1200); return m[1];
 };
 
+// Why the app and Chrome last closed: Android's own record (since Android 11), and what its activity manager noted
+const whyClosed = () => {
+  const out = [];
+  for (const p of [pkg, CHROME]) {
+    const recs = sh('dumpsys activity exit-info ' + p).split(/ApplicationExitInfo #/).slice(1, 5);
+    for (const x of recs) { const f = k => (new RegExp(k + '=([^\\n]*?)(?= \\w+=|\\n|$)').exec(x) || [])[1] || '';
+      out.push('log  closed: ' + [f('timestamp'), f('process'), 'reason ' + f('reason'), 'sub ' + f('subreason'), 'importance ' + f('importance'), 'pss ' + f('pss'), f('description')].join(' · ').slice(0, 260)); }
+  }
+  const ev = sh("logcat -d -b events | grep -E 'am_(kill|crash|proc_died|anr|low_memory)|wm_(finish_activity|task_removed)' | grep -E 'chrome|mykitchennotes|low_memory' | tail -12");
+  return out.concat(ev.split('\n').filter(Boolean).map(l => 'log  ' + l.slice(0, 230))).join('\n');
+};
+
 // ── The page inside ──────────────────────────────────────────────────────────
 const targets = async () => (await (await fetch('http://127.0.0.1:9222/json')).json()).filter(t => t.type === 'page');
 async function inPage(target, expression, gesture = false) {
@@ -90,14 +102,21 @@ const noBar = async () => {
 // ── The steps ────────────────────────────────────────────────────────────────
 const results = [];
 let gone = false;      // the phone itself went away: said once, instead of every later step waiting for it
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null, TIMES = +process.env.TIMES || 1;   // ONLY=notify TIMES=8: one step, again and again
 async function step(name, fn) {
+  if (ONLY && !ONLY.test(name)) return;
+  for (let k = 1; k <= TIMES; k++) {
+    if (TIMES > 1 && k > 1) { try { adb('uninstall', pkg); } catch (e) {} adb('install', apk); }      // asked afresh: a new install has no answer yet
+    await once(TIMES > 1 ? name + ' [' + k + ' of ' + TIMES + ']' : name, fn);
+  }
+}
+async function once(name, fn) {
   const t = Date.now();
   if (!gone && !/ok/.test(sh('echo ok'))) { gone = true; console.log('note the phone no longer answers — the steps below were not tried'); }
   if (gone) { results.push({ ok: false, name, r: 'not tried: the phone went away' }); console.log('FAIL ' + name + ' — not tried'); return; }
   try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
   catch (e) { let what = ''; try { what = ' — ' + seen(); } catch (x) {} results.push({ ok: false, name, r: e.message + what });
-    const log = sh('logcat -d -t 3000').split('\n').filter(l => /(am_kill|am_crash|am_proc_died|Force stopping|has died|Killing|FATAL|ANR in|Force removing|START u0)/.test(l) && /mykitchennotes|chrome/i.test(l));
-    console.log(log.slice(-14).map(l => 'log  ' + l.slice(0, 230)).join('\n')); shot('failed-' + results.length); }
+    console.log(whyClosed()); shot('failed-' + results.length); }
   const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
 }
 const must = (ok, why) => { if (!ok) throw new Error(why); };
