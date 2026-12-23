@@ -37,7 +37,14 @@ const until = async (what, fn, ms = 45000) => {
   throw new Error('waited ' + ms / 1000 + ' s for ' + what + (last instanceof Error ? ' (' + last.message + ')' : ''));
 };
 // what is on the screen, as Android sees it
-const screen = () => { sh('uiautomator dump /sdcard/ui.xml'); return sh('cat /sdcard/ui.xml'); };
+// (the old answer goes first: a dump that fails would otherwise be read as the screen of a minute ago)
+const screen = () => { sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml'); const u = sh('cat /sdcard/ui.xml'); return /<hierarchy/.test(u) ? u : ''; };
+// What a person would see, in a line: for a step that failed
+const seen = () => {
+  const focus = (/mCurrentFocus=.*?\s(\S+)\}/.exec(sh('dumpsys window')) || [])[1] || '?', u = screen();
+  const words = [...u.matchAll(/text="([^"]{2,60})"/g)].map(m => m[1]).slice(0, 8).join(' | ');
+  return 'in front: ' + focus + '; on the screen: ' + (u ? words || '(no words)' : '(could not be read)') + (/url_bar|location_bar/.test(u) ? '; WITH an address bar' : '');
+};
 const tapText = async re => {
   const m = [...screen().matchAll(/<node [^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(x => re.test(x[1]));
   if (!m) return false;
@@ -68,7 +75,12 @@ const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\
 const fresh = async () => { sh(`am force-stop ${pkg}`); sh(`am force-stop ${CHROME}`); await sleep(1500); };
 
 // Chrome shows its address bar until it has checked the site against the app: a moment on a phone, longer here. It must go.
-const noBar = async () => { const t = Date.now(); await until('the address bar to go', () => { const u = screen(); return /class="android.webkit.WebView"/.test(u) && !/url_bar|location_bar/.test(u); }, 40000); return Math.round((Date.now() - t) / 1000); };
+const noBar = async () => {
+  const t = Date.now(); let last = '';
+  await until('Chrome to show the app without its address bar', () => { const u = screen(); last = !u ? 'the screen could not be read' : /url_bar|location_bar/.test(u) ? 'the address bar is there' : /class="android.webkit.WebView"/.test(u) ? '' : 'something else is in front'; return !last; }, 60000)
+    .catch(e => { throw new Error(last + ' after 60 s'); });
+  return Math.round((Date.now() - t) / 1000);
+};
 
 // ── The steps ────────────────────────────────────────────────────────────────
 const results = [];
@@ -78,7 +90,7 @@ async function step(name, fn) {
   if (!gone && !/ok/.test(sh('echo ok'))) { gone = true; console.log('note the phone no longer answers — the steps below were not tried'); }
   if (gone) { results.push({ ok: false, name, r: 'not tried: the phone went away' }); console.log('FAIL ' + name + ' — not tried'); return; }
   try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
-  catch (e) { results.push({ ok: false, name, r: e.message }); try { shot('failed-' + results.length); } catch (x) {} }
+  catch (e) { let what = ''; try { what = ' — ' + seen(); } catch (x) {} results.push({ ok: false, name, r: e.message + what }); shot('failed-' + results.length); }
   const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
 }
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -88,6 +100,7 @@ console.log('Android ' + sh('getprop ro.build.version.release').trim() + ', Chro
 fs.writeFileSync('/tmp/chrome-command-line', '_ --disable-fre --no-default-browser-check --no-first-run');
 adb('push', '/tmp/chrome-command-line', '/data/local/tmp/chrome-command-line');
 sh('am set-debug-app --persistent ' + CHROME);
+sh('settings put global hide_error_dialogs 1');      // "… isn't responding", on a machine this slow, would cover the app
 try { adb('uninstall', pkg); } catch (e) {}
 adb('install', apk);
 adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
