@@ -24,6 +24,7 @@ final class SiteViewController: UIViewController {
         let configuration = WKWebViewConfiguration()
         configuration.limitsNavigationsToAppBoundDomains = true
         configuration.allowsInlineMediaPlayback = true
+        configuration.defaultWebpagePreferences.preferredContentMode = .mobile      // an iPad says it is an iPad, not a Mac
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true   // the site's own windows only (see below)
         configuration.applicationNameForUserAgent = "Mobile/15E148 MyKitchenNotes/\(Copy.version) (iPhone app)"
         bridge.install(in: configuration.userContentController)
@@ -33,7 +34,9 @@ final class SiteViewController: UIViewController {
     }
     required init?(coder: NSCoder) { fatalError("not from a storyboard") }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }   // the site's header is dark in every theme
+    /// The time and the battery: white over the site's header, dark on its light sign-in screen. The page says which.
+    var barText: UIStatusBarStyle = .lightContent { didSet { setNeedsStatusBarAppearanceUpdate() } }
+    override var preferredStatusBarStyle: UIStatusBarStyle { barText }
 
     override func viewDidLoad() {
         super.viewDidLoad()

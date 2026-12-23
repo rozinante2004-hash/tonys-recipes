@@ -67,6 +67,9 @@ final class Bridge: NSObject {
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = data["on"] as? Bool == true
             return true
+        case "bar":
+            page?.barText = data["dark"] as? Bool == true ? .darkContent : .lightContent
+            return true
         case "open":
             guard let url = URL(string: data["url"] as? String ?? "") else { throw Trouble("open: url") }
             page?.openOutside(url)

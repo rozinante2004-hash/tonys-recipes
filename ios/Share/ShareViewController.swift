@@ -27,6 +27,8 @@ final class ShareViewController: UIViewController {
         button.isHidden = true
         let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
         logo.contentMode = .scaleAspectFit
+        logo.backgroundColor = UIColor(named: "Launch")          // its fork is white
+        logo.layer.cornerRadius = 36
         let stack = UIStackView(arrangedSubviews: [logo, wheel, words, detail, button])
         stack.axis = .vertical
         stack.alignment = .center

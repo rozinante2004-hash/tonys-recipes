@@ -7,9 +7,16 @@
  *
  * A made-up kitchen (the clips' own), with Tony's photos; no account, no network. Writes beside itself:
  *   icon-512.png · feature-<en|he>.png (1024×500) · phone-1…5-<en|he>.png (1080×1920)
+ * With `apple` at the end, the App Store's instead, in ios/store/: iphone-1…5-<en|he>.jpg (1320×2868), ipad-… (2064×2752)
  */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const [site, photos] = process.argv.slice(2), here = __dirname, root = path.resolve(here, '../..');
+const [site, photos, store] = process.argv.slice(2), root = path.resolve(__dirname, '../..'), here = store === 'apple' ? path.join(root, 'ios/store') : __dirname;
+// each device: its picture, the app's screen in it, the strip above for the words, and their size
+const SETS = store === 'apple'
+  ? [{ name: 'iphone', w: 1320, h: 2868, shot: 1160, screen: [440, 950], top: 340, font: 84, agent: 'iPhone; CPU iPhone OS 18_7 like Mac OS X' },
+     { name: 'ipad', w: 2064, h: 2752, shot: 1840, screen: [834, 1104], top: 320, font: 100, agent: 'iPad; CPU OS 18_7 like Mac OS X' }]
+  : [{ name: 'phone', w: 1080, h: 1920, shot: 940, screen: [390, 676], top: 250, font: 64 }];
+fs.mkdirSync(here, { recursive: true });
 const jpg = n => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(photos, 'p' + n + '.jpg')).toString('base64');
 const logo = fs.readFileSync(path.join(root, 'logo.svg'), 'utf8');
 const T = {
@@ -43,11 +50,12 @@ const stage = ({ t, pics }) => {
 const shut = () => { document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); document.querySelectorAll('.drop-menu.open, .drop-menu.show').forEach(m => m.classList.remove('open', 'show')); window.scrollTo(0, 0); };
 (async () => {
   const b = await chromium.launch(), fonts = '"DM Sans","Heebo","Noto Sans Hebrew",system-ui,sans-serif';
-  const page = async (w, h, html, file) => { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.setContent('<body style="margin:0;font-family:' + fonts.replace(/"/g, "'") + '">' + html + '</body>'); await p.waitForTimeout(400); await p.screenshot({ path: path.join(here, file) }); await p.close(); console.log(file); };
-  await page(512, 512, '<div style="width:512px;height:512px;background:#5C3D2E;display:flex"><div style="width:470px;height:470px;margin:auto">' + logo.replace('<svg ', '<svg width="470" height="470" ') + '</div></div>', 'icon-512.png');
-  await Promise.all(Object.keys(T).map(async lang => {
+  const page = async (w, h, html, file) => { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.setContent('<body style="margin:0;font-family:' + fonts.replace(/"/g, "'") + '">' + html + '</body>'); await p.waitForTimeout(400); await p.screenshot({ path: path.join(here, file), ...(/jpg$/.test(file) ? { type: 'jpeg', quality: 90 } : {}) }); await p.close(); console.log(file); };
+  if (store !== 'apple') await page(512, 512, '<div style="width:512px;height:512px;background:#5C3D2E;display:flex"><div style="width:470px;height:470px;margin:auto">' + logo.replace('<svg ', '<svg width="470" height="470" ') + '</div></div>', 'icon-512.png');
+  await Promise.all(Object.keys(T).flatMap(lang => SETS.map(async set => {
     const t = T[lang], pics = t.recs.map(r => jpg(r[1]));
-    const c = await b.newContext({ viewport: { width: 390, height: 676 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.4, colorScheme: 'light', locale: lang === 'he' ? 'he-IL' : 'en-US', userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+    const c = await b.newContext({ viewport: { width: set.screen[0], height: set.screen[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: Math.ceil(set.shot / set.screen[0] * 10) / 10, colorScheme: 'light', locale: lang === 'he' ? 'he-IL' : 'en-US', userAgent: set.agent ? 'Mozilla/5.0 (' + set.agent + ') AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' : 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+    if (set.agent) await c.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));     // the app, not a browser: no offer to install it
     const p = await c.newPage(); p.on('pageerror', e => console.log('page error:', e.message.slice(0, 160)));
     await p.route(/firebasejs|gstatic|googleapis|workers\.dev|accounts\.google/, r => r.fulfill({ status: 503, body: '' }));
     const go = async () => { await p.goto(site + '/index.html', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof openView === 'function' && typeof normalizeRecipe === 'function', null, { timeout: 30000 }); await p.waitForTimeout(2200); };
@@ -64,8 +72,8 @@ const shut = () => { document.querySelectorAll('.modal-overlay.open').forEach(o 
     await p.evaluate(shut); await p.evaluate(({ t }) => { document.querySelectorAll('#cookOverlay').forEach(o => o.classList.remove('open')); const now = Date.now();
       _fam.standIn = [{ uid: 'uR', name: t.chat[0][1] }, { uid: 'uD', name: t.chat[3][1] }]; _fam.local = {}; t.chat.forEach((m, i) => { _fam.local['m' + i] = { id: 'm' + i, by: m[0], name: m[1], text: m[2], at: now - (9 - i) * 6e4, to: 'all' }; }); window.famLiveStart = () => false; openFamilyChat('all'); }, { t }); await snap();
     await c.close();
-    for (let i = 0; i < shots.length; i++) await page(1080, 1920, `<div dir="${t.dir}" style="width:1080px;height:1920px;background:#5C3D2E;overflow:hidden;text-align:center"><div style="height:250px;display:flex;align-items:center;justify-content:center;color:#FAF7F2;font-size:64px;font-weight:700;padding:0 60px">${t.heads[i]}</div><div style="width:940px;margin:0 auto;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #3E281D"><img src="${shots[i]}" style="width:940px;display:block"></div></div>`, `phone-${i + 1}-${lang}.png`);
-    await page(1024, 500, `<div dir="${t.dir}" style="width:1024px;height:500px;background:#5C3D2E;display:flex;overflow:hidden"><div style="width:560px;display:flex;flex-direction:column;justify-content:center;padding:0 48px;box-sizing:border-box;color:#FAF7F2"><div style="width:120px;height:120px;margin-bottom:20px">${logo.replace('<svg ', '<svg width="120" height="120" ')}</div><div dir="ltr" style="font-size:50px;font-weight:700;line-height:1.1;text-align:${t.dir === 'rtl' ? 'right' : 'left'}">${t.name}</div><div style="font-size:27px;margin-top:14px;color:#E9D9BE;line-height:1.3">${t.line}</div></div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px">${[5, 1, 3, 7].map(n => `<div style="background:url(${jpg(n)}) center/cover"></div>`).join('')}</div></div>`, `feature-${lang}.png`);
-  }));
+    for (let i = 0; i < shots.length; i++) await page(set.w, set.h, `<div dir="${t.dir}" style="width:${set.w}px;height:${set.h}px;background:#5C3D2E;overflow:hidden;text-align:center"><div style="height:${set.top}px;display:flex;align-items:center;justify-content:center;color:#FAF7F2;font-size:${set.font}px;font-weight:700;padding:0 60px">${t.heads[i]}</div><div style="width:${set.shot}px;margin:0 auto;border-radius:${set.shot / 21}px;overflow:hidden;box-shadow:0 0 0 ${set.w / 108}px #3E281D"><img src="${shots[i]}" style="width:${set.shot}px;display:block"></div></div>`, `${set.name}-${i + 1}-${lang}.${set.agent ? 'jpg' : 'png'}`);
+    if (store !== 'apple') await page(1024, 500, `<div dir="${t.dir}" style="width:1024px;height:500px;background:#5C3D2E;display:flex;overflow:hidden"><div style="width:560px;display:flex;flex-direction:column;justify-content:center;padding:0 48px;box-sizing:border-box;color:#FAF7F2"><div style="width:120px;height:120px;margin-bottom:20px">${logo.replace('<svg ', '<svg width="120" height="120" ')}</div><div dir="ltr" style="font-size:50px;font-weight:700;line-height:1.1;text-align:${t.dir === 'rtl' ? 'right' : 'left'}">${t.name}</div><div style="font-size:27px;margin-top:14px;color:#E9D9BE;line-height:1.3">${t.line}</div></div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px">${[5, 1, 3, 7].map(n => `<div style="background:url(${jpg(n)}) center/cover"></div>`).join('')}</div></div>`, `feature-${lang}.png`);
+  })));
   await b.close();
 })();

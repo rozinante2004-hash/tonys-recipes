@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.04 -->
+<!-- Tony's Recipes Collection v41.05 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7353,6 +7353,7 @@ function pushAfterLive() {
   pushRowsRefresh();
   if (_pushChatAsked && pushOpenChat(_pushChatAsked)) _pushChatAsked = '';
   pushRefresh().then(pushRowsRefresh).catch(function(){});
+  iosAppNews();                                     // v41.05 — signed in: what other apps shared meanwhile
 }
 window.pushTurnOn = pushTurnOn; window.pushTurnOff = pushTurnOff; window.pushState = pushState; window.pushRowHtml = pushRowHtml;
 window.pushRowsRefresh = pushRowsRefresh; window.pushRefresh = pushRefresh; window.pushForgetDevice = pushForgetDevice;
@@ -11506,7 +11507,10 @@ async function iosInboxOpen(asked) {
     iosInboxItemShow(list.length);
     if (!list.length) return false;
     var ls = document.getElementById('loginScreen');
-    if (!asked && ((ls && ls.style.display !== 'none') || document.querySelector('.modal-overlay.open, #askOverlay, #setupWiz'))) return false;
+    if (!asked && ((ls && ls.style.display !== 'none') || document.querySelector('.modal-overlay.open, #askOverlay, #setupWiz'))) {
+      if (!ls || ls.style.display === 'none') toast('\u{1F4E5} Shared from other apps', 7000, function(){ iosInboxOpen(true); });   // busy with something else: said, not thrust over it
+      return false;
+    }
     if (list.length === 1) return await iosInboxTake(list[0]);
     var id = await askChoice('Which one do you want to add now? The others wait under + Add Recipe \u25BE.',
       list.map(function(it){ return { value: it.id, label: iosInboxTitle(it) }; }).concat([{ value: 'none', label: '\u{1F5D1}\uFE0F Remove them all' }]),
@@ -11557,11 +11561,20 @@ function iosAppNews() {
   if (iosApp().waiting) iosInboxOpen(false);
   return true;
 }
+// The time and the battery at the top of the phone's screen: dark on the light sign-in screen, white over the dark header.
+function iosBar() {
+  var ls = document.getElementById('loginScreen');
+  var light = !!ls && getComputedStyle(ls).display !== 'none' && document.documentElement.getAttribute('data-theme') !== 'dark';
+  iosApp().call('bar', { dark: light }).catch(function(){});
+}
 async function iosAppStart() {
-  var a = iosApp();
+  var a = iosApp(), look = new MutationObserver(function(){ if (iosApp()) iosBar(); });
   if (!a) return false;
+  look.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (document.getElementById('loginScreen')) look.observe(document.getElementById('loginScreen'), { attributes: true, attributeFilter: ['style', 'class'] });
+  iosBar();
   window.addEventListener('mkn-app', iosAppNews);
-  try { a.notify = await a.call('notify.state'); } catch(e) {}
+  try { a.notify = await a.call('notify.state'); if (iosCan('inbox')) a.waiting = (await a.call('inbox.list')).length; } catch(e) {}
   return iosAppNews();
 }
 // ── 🤖 The AI, only once allowed ── Apple asks an app to say who receives what a person writes, and to have their yes,
@@ -12899,7 +12912,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.04';
+var APP_VERSION = 'v41.05';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16947,7 +16960,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.04</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.05</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17035,7 +17048,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.04</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.05</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -38532,6 +38545,7 @@ function useOfflineMode() {
   loadLocal();
   setDriveStatus('offline', '📶 Offline — tap Sign in when connected to sync');
   renderFilters(); renderGrid();
+  iosAppNews();                  // v41.05 — what other apps shared while the sign-in screen was up
 }
 
 // v31.5 — Tony's son's phone showed "Offline mode" and the words "Sign in to

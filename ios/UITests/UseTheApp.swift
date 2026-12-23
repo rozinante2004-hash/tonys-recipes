@@ -9,8 +9,9 @@ final class UseTheApp: XCTestCase {
 
     private func picture(_ name: String) {
         let shot = XCUIScreen.main.screenshot()
-        if let folder = ProcessInfo.processInfo.environment["SHOTS"] {
-            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+        let place = ProcessInfo.processInfo.environment
+        if let folder = place["SHOTS"] {
+            try? shot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent((place["DEVICE"] ?? "") + name + ".png"))
         }
         let kept = XCTAttachment(screenshot: shot)
         kept.name = name
@@ -30,12 +31,13 @@ final class UseTheApp: XCTestCase {
         print("BUTTONS: " + app.webViews.buttons.allElementsBoundByIndex.prefix(20).map(\.label).joined(separator: " | "))
     }
 
-    private func tap(_ words: String, in place: XCUIElement? = nil, wait: TimeInterval = 10) -> Bool {
+    @discardableResult
+    private func tap(_ words: String, in place: XCUIElement? = nil, wait: TimeInterval = 10, needed: Bool = true) -> Bool {
         let kinds = [XCUIElement.ElementType.button, .popUpButton, .menuButton, .menuItem, .link, .staticText].map(\.rawValue)
         let one = (place ?? app.webViews.firstMatch).descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", words, kinds)).firstMatch
         guard one.waitForExistence(timeout: wait) else {
-            XCTFail("nothing on the page says “\(words)”")
+            if needed { XCTFail("nothing on the page says “\(words)”") }
             return false
         }
         one.tap()
@@ -45,9 +47,11 @@ final class UseTheApp: XCTestCase {
     /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
     func test2_aTimerRingsWithTheAppClosed() {
         app.launch()
-        if app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'go!'")).firstMatch.waitForExistence(timeout: 30) {
-            guard tap("go!"), tap("Continue offline") else { return picture("10-setup") }
-        }
+        // the welcome of a first visit, or the sign-in screen
+        let offline = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Continue offline'")).firstMatch
+        let welcome = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'go!'")).firstMatch
+        if !offline.waitForExistence(timeout: 20), welcome.exists { welcome.tap() }
+        guard tap("Continue offline") else { return picture("10-setup") }
         sleep(2)
         picture("10-the-kitchen")
         guard tap("More"), tap("Timer") else { return picture("11-more") }
@@ -111,6 +115,7 @@ final class UseTheApp: XCTestCase {
         app.activate()
         sleep(8)
         picture("25-the-recipe-in-the-app")
+        if tap("Continue offline", wait: 3, needed: false) { sleep(4); picture("26-and-offline") }
         XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Import'")).firstMatch.waitForExistence(timeout: 20), "the shared address did not reach the page")
     }
 }

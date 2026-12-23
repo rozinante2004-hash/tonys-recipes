@@ -80,6 +80,16 @@ jobs:
           xcrun simctl io "$PHONE" screenshot out/30-a-message.png
           xcrun simctl spawn "$PHONE" log show --last 1m --style compact --predicate 'process == "OpenMessage"' | tail -5 | cut -c1-300
 
+      - name: And on an iPad
+        if: always() && env.PHONE != ''
+        run: |
+          cd ios; pad=$(xcrun simctl list devices available | grep -E "iPad Pro 13|iPad Air 13|iPad Pro" | head -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices | grep "$pad"
+          xcrun simctl shutdown "$PHONE"; xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b >/dev/null
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" TEST_RUNNER_DEVICE=ipad- xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$pad" \
+            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:AppTests -only-testing:UseTheApp/UseTheApp/test1_itOpens test-without-building 2>&1 \
+            | grep -E "^SEEN|error:|Test Case.*(passed|failed)|Executed|\*\* "
+          exit "${PIPESTATUS[0]}"
+
       - name: The pictures, small, in this log
         if: always()
         run: |

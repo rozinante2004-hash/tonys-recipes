@@ -41,6 +41,7 @@ the app stops being invitation-only.
 | The app's own privacy file | `ios/App/PrivacyInfo.xcprivacy` |
 | Encryption question | answered in the app: only the phone's own HTTPS |
 | Name, texts | below |
+| Pictures (English and Hebrew) | `ios/store/`: five for the iPhone, five for the iPad |
 
 ## Store page — English
 
@@ -68,8 +69,8 @@ the app stops being invitation-only.
 
 **Category:** Food & Drink. **Support:** contact@mykitchennotes.community. **Price:** free, nothing sold in it.
 
-**Pictures:** at least one for an iPhone (1320 × 2868 for the largest) and one for a 13-inch iPad (2064 × 2752), up to ten of
-each, no transparency.
+**Pictures:** `ios/store/` (`iphone-1…5-en.jpg` / `-he.jpg`, 1320 × 2868; `ipad-1…5-…`, 2064 × 2752), made from the app by
+`android/store/make-pictures.cjs … apple`. Apple wants at least one of each, takes up to ten, without transparency.
 
 ## For TestFlight
 
@@ -114,6 +115,8 @@ names the source.
   secrets (`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`), with help. Until then the iPhone app says nothing about them.
 - **Links that open in the app** (a sent recipe, an invitation, the e-mailed sign-in link): written, needs the Team ID. Until
   then they open in Safari.
+- **The upload job** (GitHub's Mac signs the store build and sends it to App Store Connect) is written on the day, with Tony: it
+  uses his upload key, which does not exist yet.
 - **The word "beta"** may stay in TestFlight. It goes before the App Store.
 
 ## Where the rules are
