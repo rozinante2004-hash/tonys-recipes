@@ -31,28 +31,45 @@ final class UseTheApp: XCTestCase {
         print("BUTTONS: " + app.webViews.buttons.allElementsBoundByIndex.prefix(20).map(\.label).joined(separator: " | "))
     }
 
+    /// The button a person would see: its words, or their end when the whole of them is a picture and a word ("⏳ Timer").
+    private func button(_ words: String) -> XCUIElement? {
+        let kinds = [XCUIElement.ElementType.button, .popUpButton, .menuButton, .menuItem, .link].map(\.rawValue)
+        return app.webViews.firstMatch.descendants(matching: .any)
+            .matching(NSPredicate(format: "elementType IN %@ AND (label ENDSWITH %@ OR label BEGINSWITH %@)", kinds, words, words))
+            .allElementsBoundByIndex.first { $0.isHittable }
+    }
+
     @discardableResult
-    private func tap(_ words: String, in place: XCUIElement? = nil, wait: TimeInterval = 10, needed: Bool = true) -> Bool {
-        let kinds = [XCUIElement.ElementType.button, .popUpButton, .menuButton, .menuItem, .link, .staticText].map(\.rawValue)
-        let one = (place ?? app.webViews.firstMatch).descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", words, kinds)).firstMatch
-        guard one.waitForExistence(timeout: wait) else {
-            if needed { XCTFail("nothing on the page says “\(words)”") }
-            return false
+    private func tap(_ words: String, wait: TimeInterval = 10, needed: Bool = true) -> Bool {
+        let end = Date(timeIntervalSinceNow: wait)
+        repeat {
+            if let one = button(words) { one.tap(); return true }
+            usleep(500_000)
+        } while Date() < end
+        if needed { XCTFail("nothing on the page says “\(words)”") }
+        return false
+    }
+
+    /// Past the welcome of a first visit, or the sign-in screen, without an account. One tap has to do.
+    @discardableResult
+    private func goOffline() -> Bool {
+        let end = Date(timeIntervalSinceNow: 30)
+        while button("Continue offline") == nil, Date() < end { if let go = button("Ready? Let's go!") { go.tap() }; usleep(700_000) }
+        guard tap("Continue offline") else { return false }
+        sleep(2)
+        if button("Continue offline") != nil {
+            picture("09-still-there")
+            XCTFail("“Continue offline” took more than one tap")
+            tap("Continue offline")
+            sleep(2)
         }
-        one.tap()
-        return true
+        return button("Continue offline") == nil
     }
 
     /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
     func test2_aTimerRingsWithTheAppClosed() {
         app.launch()
-        // the welcome of a first visit, or the sign-in screen
-        let offline = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Continue offline'")).firstMatch
-        let welcome = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'go!'")).firstMatch
-        if !offline.waitForExistence(timeout: 20), welcome.exists { welcome.tap() }
-        guard tap("Continue offline") else { return picture("10-setup") }
-        sleep(2)
+        guard goOffline() else { return picture("10-setup") }
         picture("10-the-kitchen")
         guard tap("More"), tap("Timer") else { return picture("11-more") }
         sleep(1)
@@ -115,7 +132,7 @@ final class UseTheApp: XCTestCase {
         app.activate()
         sleep(8)
         picture("25-the-recipe-in-the-app")
-        if tap("Continue offline", wait: 3, needed: false) { sleep(4); picture("26-and-offline") }
+        if button("Continue offline") != nil { goOffline(); sleep(3); picture("26-and-offline") }
         XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Import'")).firstMatch.waitForExistence(timeout: 20), "the shared address did not reach the page")
     }
 }
