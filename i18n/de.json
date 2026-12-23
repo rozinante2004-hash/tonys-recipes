@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798061328786,
- "count": 3434,
+ "count": 3438,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3436,6 +3436,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Von {1} Küchen gespeichert — der Link gilt bis {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Nichts Gesendetes wird noch aufbewahrt. So sendest du eins: Rezept öffnen → 📤 Teilen → 📨 An eine andere Küche senden.",
   "Nothing is within three items": "Kein Rezept mit höchstens drei fehlenden Zutaten",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Jedes Rezept braucht vier oder mehr Dinge, die du nicht aufgelistet hast. Füge deinem Vorrat mehr Grundzutaten hinzu, dann kommen Rezepte in Reichweite."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Jedes Rezept braucht vier oder mehr Dinge, die du nicht aufgelistet hast. Füge deinem Vorrat mehr Grundzutaten hinzu, dann kommen Rezepte in Reichweite.",
+  "One last step: confirm your e-mail": "Ein letzter Schritt: Bestätige deine E-Mail-Adresse",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "{1} ist noch nicht bestätigt. Öffne den Link in der E-Mail, die wir dir geschickt haben, und komm dann hierher zurück.",
+  "✅ I opened the link — let me in": "✅ Ich habe den Link geöffnet – lass mich rein",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "Neue Küchen öffnen vorerst nur auf Einladung, und eine Einladung gehört zu einer E-Mail-Adresse – deshalb prüfen wir, ob diese dir gehört.\n\nÖffne den Link, den wir an {1} geschickt haben (schau auch im Spam nach), und komm zurück: Diese Seite macht von selbst weiter."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798061328786,
- "count": 3439,
+ "count": 3443,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3441,6 +3441,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ 共有 {1} 个厨房已保存——链接有效期至 {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "没有仍在保留的已发送食谱。要发送：打开食谱 → 📤 分享 → 📨 发送到另一个厨房。",
   "Nothing is within three items": "没有只缺三样以内的食谱",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "每个食谱都需要四样或更多你没有列出的东西。在储藏室里多加一些常备食材，就会有能做的食谱。"
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "每个食谱都需要四样或更多你没有列出的东西。在储藏室里多加一些常备食材，就会有能做的食谱。",
+  "One last step: confirm your e-mail": "最后一步：确认你的电子邮件",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "{1} 尚未确认。请打开我们发送的邮件中的链接，然后回到这里。",
+  "✅ I opened the link — let me in": "✅ 我已打开链接——让我进去",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "目前新厨房仅凭邀请开放，而邀请与电子邮件地址绑定，所以我们要确认这个地址是你的。\n\n打开我们发送到 {1} 的链接（也请查看垃圾邮件），然后回到这里：本页会自动继续。"
  }
 }

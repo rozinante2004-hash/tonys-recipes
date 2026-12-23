@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798061328786,
- "count": 3218,
+ "count": 3222,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3220,6 +3220,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ {1} konyha is elmentette — a link eddig él: {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Nincs olyan elküldött recept, ami még megvan. Küldéshez: nyiss meg egy receptet → 📤 Megosztás → 📨 Küldés másik konyhának.",
   "Nothing is within three items": "Nincs recept, amihez legfeljebb három dolog hiányzik",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Minden recepthez négy vagy több olyan dolog kell, ami nincs a listádon. Írj még alapanyagokat a kamrádba, és lesznek elérhető receptek."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Minden recepthez négy vagy több olyan dolog kell, ami nincs a listádon. Írj még alapanyagokat a kamrádba, és lesznek elérhető receptek.",
+  "One last step: confirm your e-mail": "Egy utolsó lépés: erősítsd meg az e-mail-címedet",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "Ez a cím még nincs megerősítve: {1}. Nyisd meg a linket az e-mailben, amelyet küldtünk, majd gyere vissza ide.",
+  "✅ I opened the link — let me in": "✅ Megnyitottam a linket – engedj be",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "Új konyhát egyelőre csak meghívóval lehet nyitni, és a meghívó egy e-mail-címhez tartozik, ezért ellenőrizzük, hogy ez a cím a tiéd-e.\n\nNyisd meg a linket, amelyet ide küldtünk: {1} (nézd meg a spam mappát is), majd gyere vissza: ez az oldal magától továbblép."
  }
 }

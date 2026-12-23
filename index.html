@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.12 -->
+<!-- Tony's Recipes Collection v41.13 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3895,6 +3895,8 @@ var SELF_TEST_FIXES = {
   main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
   video_window_in_every_language: { fix:'The video window and the reading of a video must be in the interface’s language (Tony, 3 Dec 2026): every phrase in I18N_EXTRA and translated in all 11 languages; the reasons and waiting lines through i18nPhrase; no sentence loose beside other elements (wrap it in a span).', autofix: null },
   i18n_harvest_one_at_a_time: { fix:'i18nHarvest must wait for the one before it (_i18nHarvestNow), and put window.toast and _fbUser back only while they are still its own stand-ins.', autofix: null },
+  invited_confirms_first: { fix:'While new kitchens open by invitation, an invitation counts only for a confirmed address (testerInvited, and firestore.rules), and an account made with an e-mail address and a password is not confirmed yet: householdWelcome must ask for the confirmation first (hhConfirmFirst), go on by itself once it is there (user.reload, then a fresh token), and only then say whether the address is invited.', autofix: null },
+  setup_in_the_language: { fix:'The first-visit setup (setupWelcome, setupAccount, setupDeviceStep) must take its words from setupTextNow(): its lines are dir="auto", which the page\'s translator leaves alone, so an untranslated one stays in English in every language.', autofix: null },
   i18n_kept_is_shown: { fix:'A translation that is in i18n/<lang>.json must reach the screen: i18nAsk looks a question up with its line breaks as single spaces (i18nParasBack gives them back); an either/or key "{1}A{2}B" answers for A and for B (i18nEitherOf); a title and a notice go through i18nAsk; what a window draws inside dir="auto" or data-no-i18n goes through i18nPhrase, as a whole sentence listed in I18N_EXTRA.', autofix: null },
   selftest_time_limit_and_stop: { fix:'No test may hold the Self Test for ever (Tony’s computer, 3 Dec 2026, test 251): runSelfTests and the CI runner run each test through selfTestWithin (SELF_TEST_LIMIT_MS); Cancel calls selfTestCancelOrStop (⏹ Stop) while a run goes on; i18nReadCloud reads nothing through the run’s guarded connection (__selfTestGuard).', autofix: null },
   selftest_sets_linked_kitchens_aside: { fix:'A Self Test run must set the kitchens this one is linked to aside (Tony’s iPhone, 3 Dec 2026): _selfTestPark empties _household.links and _linkCache and calls linkLiveStop; _selfTestUnpark puts them back before _selfTestSignInBack.', autofix: null },
@@ -10909,8 +10911,52 @@ var HH_WELCOME = {
   // v39.86 — Tony's words: "you were invited to the closed Beta app - welcome! Your details are already in the system,
   // so all that is left is to start your own recipe collection."
   invited: 'You were invited to the closed Beta app \u2014 welcome!\nYour details are already in the system, so all that is left is to start your own recipe collection.',
-  confirm: 'Joining someone\u2019s collection by your e-mail? Confirm it first \u2014 we sent a link to {1} (peek in spam if it\u2019s shy).'
+  confirm: 'Joining someone\u2019s collection by your e-mail? Confirm it first \u2014 we sent a link to {1} (peek in spam if it\u2019s shy).',
+  // v41.13 — by invitation only, and the address not confirmed yet (hhConfirmFirst)
+  proof: 'New kitchens open by invitation for now, and an invitation belongs to an e-mail address \u2014 so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.',
+  notYet: '{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.'
 };
+// v41.13 — found by the audit of a newcomer's first visit (23 Dec 2026), walked in the emulator: someone the owner invited
+// who took the first-visit setup's own way, an e-mail address and a new password, was met by "New kitchens open by
+// invitation for now … ask whoever told you about the app to send you one". An invitation counts only for a confirmed
+// address (testerInvited, and the rules), a password account is not confirmed when it is made, and nothing on that screen
+// said so. Now the address comes first: the link was sent as the account was made, this window waits for it, looks every
+// few seconds (and as the page comes back to the front), and goes on by itself. 'confirmed' | 'join' | null (sign me out).
+var HH_CONFIRM_LOOK_MS = 4000;
+async function hhConfirmFirst(user) {
+  setupStepCount('confirm');
+  var ov = null, busy = false, over = false, since = Date.now(), lastAt = 0;
+  var look = async function(now) {
+    if (over || busy || (!now && (document.hidden || Date.now() - lastAt < (Date.now() - since > 600e3 ? 30e3 : HH_CONFIRM_LOOK_MS)))) return;
+    busy = true; lastAt = Date.now();
+    try { await user.reload(); } catch(e) {}
+    busy = false;
+    if (user.emailVerified && !over && ov && ov.isConnected) { var b = ov.querySelector('#askChoices button[data-i="0"]'); if (b) b.click(); }
+  };
+  var timer = setInterval(look, Math.min(1000, HH_CONFIRM_LOOK_MS)), back = function(){ if (!document.hidden) look(true); };
+  document.addEventListener('visibilitychange', back); window.addEventListener('focus', back);
+  try {
+    for (;;) {
+      var asked = askChoice(HH_WELCOME.proof.replace('{1}', function(){ return user.email; }), [
+        { value: 'done',  label: '\u2705 I opened the link \u2014 let me in', primary: true },
+        { value: 'again', label: '\u{1F4E8} Send it again' },
+        { value: 'join',  label: '\u{1F517} I have an invitation link' }
+      ], { icon: '\u{1F4EC}', title: 'One last step: confirm your e-mail', cancelLabel: '\u{1F44B} Not now \u2014 sign me out', noBackdrop: true, notebook: true });
+      ov = document.getElementById('askOverlay');
+      var v = await asked; ov = null;
+      if (v === 'again') { await resendConfirmation(); continue; }
+      if (v !== 'done') return v;
+      if (!user.emailVerified) { try { await user.reload(); } catch(e) {} }
+      if (user.emailVerified) {
+        try { await user.getIdToken(true); } catch(e) {}         // the rules read the token, which still says "not confirmed"
+        setupStepCount('confirmed');
+        return 'confirmed';
+      }
+      toast('\u2709\uFE0F ' + i18nAsk(HH_WELCOME.notYet.replace('{1}', function(){ return user.email; })), 7000);
+    }
+  } finally { over = true; clearInterval(timer); document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); }
+}
+window.hhConfirmFirst = hhConfirmFirst;
 async function householdWelcome(user) {
   // One question at a time: an open dialog (the language offer) is answered first.
   for (var w = 0; w < 600 && document.getElementById('askOverlay'); w++) await wait(200);
@@ -10927,7 +10973,15 @@ async function householdWelcome(user) {
     // what it does; Cancel is "Not now — sign me out" and does exactly that (it used to start a collection with the
     // default name in an open copy); a tap beside the box does nothing. A confirmation done meanwhile is noticed.
     try { if (user && user.emailVerified === false && typeof user.reload === 'function') await user.reload(); } catch (e) {}
-    var unconfirmed = user && user.emailVerified === false;
+    var unconfirmed = user && user.emailVerified === false, v = null, proved = false;
+    if (unconfirmed && !mayFound && !elsewhere) {                  // v41.13 — first the address, then whether it is invited
+      proved = true; v = await hhConfirmFirst(user);
+      if (v === 'confirmed') {
+        if (await householdClaimKept(user)) return _hhClaimedHid;  // someone added this address to their kitchen
+        mayFound = await householdMayFound();
+        continue;
+      }
+    }
     // v39.85 — Tony, 15 Nov 2026: "new testers that are getting the invitation to start my kitchen notes in their mail
     // [find that] "I have an invitation link" is confusing to them. They click it although they do not need to." Their
     // e-mail says "invited", so "an invitation link" read as theirs — but it is for joining a kitchen someone else
@@ -10947,8 +11001,8 @@ async function householdWelcome(user) {
       { value: 'join', label: '\u{1F517} I have an invitation link' }
     ].concat(elsewhere ? [{ value: 'elsewhere', label: '\u{1F373} Take me to My Kitchen Notes (my own recipes)' }] : []);
     if (unconfirmed) choices.push({ value: 'confirm', label: '\u{1F4EC} Someone added my e-mail \u2014 let me confirm it' });
-    setupStepCount('choose');   // v40.73 — the question: their own collection, or an invitation
-    var v = await askChoice((invitedTester ? HH_WELCOME.invited : mayFound ? HH_WELCOME.open : elsewhere ? HH_WELCOME.elsewhere
+    if (!proved) setupStepCount('choose');   // v40.73 — the question: their own collection, or an invitation
+    if (!proved) v = await askChoice((invitedTester ? HH_WELCOME.invited : mayFound ? HH_WELCOME.open : elsewhere ? HH_WELCOME.elsewhere
         : HH_WELCOME.closed
           // v38.69 — a tester invited at another address
           + (user && user.email ? '\n\n' + HH_WELCOME.tester.replace('{1}', function(){ return user.email; }) : ''))
@@ -11224,7 +11278,7 @@ async function firstRunLanguageOffer() {
   try { localStorage.setItem(LANG_OFFERED_KEY, code); } catch(e) {}
   // v38.90 — z: above the sign-in screen (9999) and the kitchen rules (10050). Under them it waited unseen until after
   // both — so a Hebrew phone read the sign-in and the rules in English, and was asked about Hebrew only afterwards.
-  var yes = await askConfirm({ icon: '\u{1F310}', title: I18N_LANGS[code].label + '?', z: 10100,
+  var yes = await askConfirm({ icon: '\u{1F310}', title: I18N_LANGS[code].label + (I18N_LANGS[code].rtl ? '?\u200F' : '?'), z: 10100,
     message: 'Show the app in ' + I18N_LANGS[code].label + '? You can change it any time with 🌐.',
     okLabel: I18N_LANGS[code].label, cancelLabel: 'English' });
   if (yes === true) {
@@ -11304,6 +11358,15 @@ var SETUP_TEXT = {
   extSteps: ['Click Get the extension.', 'In the store, click Add, then Add extension.', 'Come back to this tab.'],
   extBtn: 'Get the extension'
 };
+// v41.13 — in the app's language. Each line is dir="auto" (v38.97), and such a line is a recipe's own words to the page's
+// translator, which leaves it alone: so the whole setup was in English in every language, right after the person had chosen
+// theirs — its translations in i18n/ all along (the audit of a first visit, 23 Dec 2026). Translated as it is drawn.
+function setupTextNow() {
+  var o = {};
+  Object.keys(SETUP_TEXT).forEach(function(k){ o[k] = Array.isArray(SETUP_TEXT[k]) ? SETUP_TEXT[k].map(i18nAsk) : i18nAsk(SETUP_TEXT[k]); });
+  return o;
+}
+window.setupTextNow = setupTextNow;
 function setupPhrases() { return [].concat.apply([], Object.keys(SETUP_TEXT).map(function(k){ return SETUP_TEXT[k]; })); }
 function setupWizAllowed() { return window.APP_CONFIG.dataLayout === 'households' && !window._selfTestRunning; }
 function setupWizRan() { try { return localStorage.getItem(SETUP_SEEN_KEY) === 'wizard'; } catch(e) { return false; } }
@@ -11399,7 +11462,7 @@ async function setupWizMaybeNow() {
   return true;
 }
 function setupWelcome() {
-  var T = SETUP_TEXT;
+  var T = setupTextNow();
   if (!_setupPreview) setupStepCount('welcome');   // v40.73
   var ov = setupWizPage(0, '<div class="tg-hand tg-title" id="swTitle">' + escH(T.hello) + '</div>'
     + '<div class="tg-hand tg-sub">' + escH(T.helloSub) + '</div>'
@@ -11409,7 +11472,7 @@ function setupWelcome() {
   return ov;
 }
 function setupAccount(preview) {
-  var T = SETUP_TEXT;
+  var T = setupTextNow();
   if (preview !== true) try { localStorage.setItem(SETUP_SEEN_KEY, 'wizard'); } catch(e) {}
   if (preview !== true && !_setupPreview) setupStepCount('account');   // v40.73
   var remember = '<label class="tg-check tg-hand"><input type="checkbox" id="swRemember"' + (rememberChoice() ? ' checked' : '')
@@ -11442,7 +11505,7 @@ async function setupCreate() {
   fe.value = e.value.trim(); fp.value = p.value;
   if (err) err.textContent = '';
   var was = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = SETUP_TEXT.creating; }
+  if (btn) { btn.disabled = true; btn.textContent = i18nAsk(SETUP_TEXT.creating); }
   var cred = null;
   try { cred = await emailSignIn('up'); } catch(x) {}
   // signed in: this device's page comes next (setupDeviceStep). v39.02 — only the account page is closed here: the
@@ -11451,7 +11514,7 @@ async function setupCreate() {
   if (cred) { var cur = document.getElementById('setupWiz'); if (cur && cur.querySelector('#swForm')) setupWizClose(); return cred; }
   if (btn) { btn.disabled = false; btn.textContent = was; }
   var le = document.getElementById('loginError');
-  if (err) err.textContent = (le && le.style.display !== 'none' && le.textContent) || SETUP_TEXT.failed;
+  if (err) err.textContent = (le && le.style.display !== 'none' && le.textContent) || i18nAsk(SETUP_TEXT.failed);
   return null;
 }
 function setupHaveAccount() {
@@ -11666,7 +11729,7 @@ function setupDeviceStep(user, opts) {
       if (!setupWizRan() && setupDeviceUsedBefore()) { try { localStorage.setItem(SETUP_DEVICE_KEY, 'before'); } catch(e) {} return Promise.resolve(); }
     }
   }
-  var kind = setupDeviceKind(), T = SETUP_TEXT;
+  var kind = setupDeviceKind(), T = setupTextNow();
   if ((preview || forced) && !kind) kind = isIOS() ? 'ios' : /Android/i.test(navigator.userAgent || '') ? 'android' : 'ext';
   if (!preview) try { localStorage.setItem(SETUP_DEVICE_KEY, kind || 'nothing'); } catch(e) {}
   if (!kind) return Promise.resolve();
@@ -12953,7 +13016,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.12';
+var APP_VERSION = 'v41.13';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14540,7 +14603,9 @@ html.setup-first #loginScreen > * { visibility: hidden; }   /* v39.02 — a firs
   repeating-linear-gradient(#fdf8ec 0 27px, rgba(70,110,170,.18) 27px 28px) !important; box-shadow: 0 10px 30px rgba(0,0,0,.3) !important; }
 .ask-card.nb-page { padding: 28px 18px 18px 54px !important; }
 #tourCard.nb-page { padding: 16px 14px 14px 52px !important; }
-.ask-card.nb-page::before { content: ''; position: absolute; top: -6px; left: 50%; width: 110px; height: 24px; margin-left: -55px; background: rgba(240,200,120,.55); transform: rotate(-3deg); }
+.ask-card.nb-page { background-attachment: local !important; }
+#testerWelcomeOverlay .ask-actions { position: sticky; bottom: -18px; margin: 0 -18px -18px -54px; padding: 16px 18px 18px 54px; background: linear-gradient(rgba(253,248,236,0), #fdf8ec 14px); }
+.ask-card.nb-page::before { content: ''; position: absolute; top: -2px; left: 50%; width: 110px; height: 24px; margin-left: -55px; background: rgba(240,200,120,.55); transform: rotate(-3deg); }
 .nb-page .ask-title { font-family: 'Caveat', 'Playpen Sans Hebrew', 'Playpen Sans Arabic', cursive; font-size: 30px; font-weight: 700; color: #8a2e0a; line-height: 1.15; }
 .nb-page .ask-body, .nb-page .tw-h, .nb-page .tw-list, .nb-page .ask-opt-hint, .nb-page .ask-input, .nb-page, #tourCard.nb-page div {
   font-family: 'Patrick Hand', 'Varela Round', 'Playpen Sans Arabic', 'Comic Sans MS', cursive; }
@@ -14555,7 +14620,8 @@ html.setup-first #loginScreen > * { visibility: hidden; }   /* v39.02 — a firs
 @media (max-width: 520px) {
   .ask-card.nb-page, #tourCard.nb-page { background-image: linear-gradient(90deg, transparent 28px, rgba(193,68,14,.35) 28px, rgba(193,68,14,.35) 30px, transparent 30px),
     repeating-linear-gradient(#fdf8ec 0 27px, rgba(70,110,170,.18) 27px 28px) !important; }
-  .ask-card.nb-page { padding-left: 40px !important; } #tourCard.nb-page { padding-left: 38px !important; }
+  .ask-card.nb-page { padding-left: 40px !important; background-attachment: local !important; }
+  #testerWelcomeOverlay .ask-actions { margin-left: -40px; padding-left: 40px; } #tourCard.nb-page { padding-left: 38px !important; }
 }
 #setupWiz .sw-dots { display: flex; gap: 8px; justify-content: center; margin: 0 0 10px; }
 #setupWiz .sw-dots i, #termsGate .sw-dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #c1440e; background: transparent; }
@@ -14770,9 +14836,11 @@ html.setup-first #loginScreen > * { visibility: hidden; }   /* v39.02 — a firs
 .ask-card { background: var(--card-bg); border-radius: 16px; width: 92%; max-width: 420px; padding: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.28); }
 /* v40.62 — Tony (11 Dec 2026, iPhone): "When adding to a collection, the list of collections is not scrolling, so I can't
    see all of them." A window taller than the screen ran off its bottom, and the page behind is held still while a window
-   is open, so nothing could scroll. Now the card is never taller than the screen and scrolls inside itself. (Not the
-   first-visit notebook pages: their tape sits above the card's edge, and overflow would cut it.) */
-.ask-card:not(.nb-page) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+   is open, so nothing could scroll. Now the card is never taller than the screen and scrolls inside itself. v41.13 — the
+   first-visit notebook pages too: left out then for their tape's sake, and the beta's welcome, longer than any phone, had
+   its two buttons below the screen's edge with no way to them (the audit of a newcomer's first visit, 23 Dec 2026). Their
+   tape is inside the card now, their lines move with the words, and the welcome's buttons stay in view. */
+.ask-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 /* v40.62 — "please add a search box for this list": it stays at the top while the list scrolls under it */
 .ask-search { position: sticky; top: -22px; z-index: 1; background: var(--card-bg); margin: -22px -22px 8px; padding: 22px 22px 8px; }
 .ask-card > .ask-search:not(:first-child) { margin-top: 0; padding-top: 8px; }
@@ -15779,6 +15847,9 @@ body:has(> #loginScreen:not([style*="display: none"]):not([style*="display:none"
   font-size: 11px; color: rgba(255,255,255,0.78);
   display: flex; align-items: center; gap: 5px;
 }
+/* v41.13 — a person with no name set (an account made with an e-mail address) is shown by the address: one long word, it
+   made the header, and the page with it, wider than a phone's screen */
+#driveStatus, #dsText, #saveStatusBar { min-width: 0; overflow-wrap: anywhere; }
 #driveStatus .ds-dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
 #driveStatus.synced .ds-dot { background: var(--sig-ok); }
 #driveStatus.syncing .ds-dot { background: var(--gold); animation: pulse 1s infinite; }
@@ -17011,7 +17082,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.12</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.13</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17099,7 +17170,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.12</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.13</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -36889,6 +36960,9 @@ function emailVerifyNudge(user) {
   var quiet = 0, tries = 0;
   (function whenQuiet() {
     if (++tries > 120) return;
+    // v41.13 — confirmed meanwhile (hhConfirmFirst), or signed out: nothing to ask
+    var now = window._fbAuth && _fbAuth.currentUser;
+    if (user.emailVerified !== false || (window._fbAuth && (!now || now.uid !== user.uid))) return;
     // v39.04 — nor over the first-visit pages: the wizard, the rules, the beta's welcome
     quiet = document.querySelector('#askOverlay, #tourOverlay, #setupWiz, #termsGate, #testerWelcomeOverlay') ? 0 : quiet + 1;
     if (quiet < 3) { setTimeout(whenQuiet, 1000); return; }
@@ -41274,7 +41348,7 @@ var HELP_SYSTEM_PROMPT = [
   "- ROLES: Read only (sees), Read + Write (adds and changes), Full access (also deletes and manages people). The owner can also 👑 hand the household over, or 🗑 delete it.",
   "- 👁 READ ONLY: you read your household's recipes and cook from them. A change you make (a ❤️, a 🍳, an edit) stays on your device only and is not sent — the app says so once and offers ✋ Ask the owner (also in 👥 Family Access). Once the owner gives you Read + Write, your changes go to everyone.",
   "- A new person is asked whether to start their own collection or join one they were invited to (paste the link).",
-  "- DURING THE BETA, MY KITCHEN NOTES IS BY INVITATION ONLY: a new kitchen can be started only by someone the app's owner invited, signed in with the very address the invitation was sent to (forwarding the invitation lets nobody else in). Invited at another address? Sign out and sign in with that one.",
+  "- DURING THE BETA, MY KITCHEN NOTES IS BY INVITATION ONLY: a new kitchen can be started only by someone the app's owner invited, signed in with the very address the invitation was sent to (forwarding the invitation lets nobody else in). Invited at another address? Sign out and sign in with that one. Signed in with an e-mail address and a password, a new person confirms that address first (v41.13): the app e-mails a link as the account is made, and the page 'One last step: confirm your e-mail' waits for it and goes on by itself once the link is opened (✅ I opened the link — let me in looks at once; 📨 Send it again; look in spam too). With Google there is nothing to confirm.",
   "- To cook together with family or friends, invite them to YOUR kitchen: ⚙️ → 🏠 My household → 👥 Family Access — add them by e-mail, or 🔗 Invitation link… makes a link that works for 14 days and lets them in with 👁 Read only; give them more once they have joined. Only the kitchen's owner and its managers can invite. They can also ask to join with your kitchen's identifier.",
   "- ✉️ ASK FOR AN INVITATION FOR SOMEONE ELSE (while the app takes new members by invitation only; v39.61): the 📲 share icon next to the language picker (or ··· More → 🏡 Kitchens and people → Ask for an invitation for someone else) opens a window: their e-mail address, their name and a word about them (both if you like), and the invitation's language (English or עברית). 📨 Send the request: it goes only to the app's owner, who decides and sends the invitation. The same address asked for again within 30 days is kept once; up to 10 requests a day. Bringing someone into YOUR kitchen is 👥 Family Access, not this. (The app's owner, and a copy open to everyone, still share the app's link from it.)",
   "- LINK WITH ANOTHER HOUSEHOLD: ··· More → 🏡 Kitchens and people → 🤝 Connect with another household (the owner, or someone with full access). Type that household's identifier (MKN-…; yours is at the top of the main screen — 🪪 MKN-…, a click copies it — and in ⚙️ → 🏠 My household → 🪪 Display my personal identifier) or the e-mail address of anyone in it. Its owner or an admin is asked at once if the app is open (otherwise the next time they open it): Accept, Reject or Remind me later — with the note that came with it. By e-mail address the request also goes through the app — it pops up for that person if they use My Kitchen Notes, or waits until they join with that address (the app never says whether an address has an account); you may also tell them yourself: Via Email (your default mail app, Gmail or Outlook — if no mail app opens, choose your e-mail on the web), Via WhatsApp, or Copy message to Clipboard. The message has a link that opens the request in their app, to accept it. Every step has ‹ Back, with what you typed kept. A refusal is never shown to the sender.",
@@ -41282,7 +41356,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Once linked, each household sees the other's recipes, read-only — and live: a change in their kitchen shows in yours within seconds, the changed card glowing for a moment: after its own in the main list, under that household's name, on a faint blue (hover one: 'A recipe from …'). 🏠 Kitchens ▾ in the filter bar chooses whose recipes show — tick one, several or all. 📥 Save a copy to my recipes makes one your own. Links do not chain: a third household linked to theirs is not seen. Links are listed, and removed, in ⚙️ → 🏠 My household → 👥 Family Access. ⚙️ → 🏠 My household → 🤝 Link requests through the app: blocked stops requests by identifier; requests by e-mail always arrive.",
   "- 📬 LINK REQUESTS: ⚙️ → 🏠 My household → 📬 Link requests — the number in brackets beside it is how many wait for an answer. Every request in one place: Waiting (Accept / Reject / 🚫 Block), Sent by your household (Withdraw), Linked now (Revoke access), and earlier answers. A request may carry a note, and the two households can write to each other there — the latest message shows, highlighted, with ↩ Reply; earlier ones are under 💬 Conversation. Only the household's name is shown, never a person's. Reject is for now: if they ask again — by identifier or by e-mail — their request is back under Waiting. 🚫 Block is for good, until you Unblock it under the earlier answers; they are never told, and on their side it reads “waiting”. A new message or request arrives while the app is open: a red dot (and a short notice with Open) within seconds, no reload needed. A red dot on ⚙️ leads to anything new. The switch there decides whether other households may ask through the app at all.",
   "- 👪 CHAT WITH FAMILY MEMBERS (the people in YOUR household only): ··· More → 🏡 Kitchens and people → 👪 Chat with family members — or 💬 Chat beside a person in 👥 Family Access (someone added by address who has not signed in yet says ⏳ hasn’t signed in yet: their 💬 Chat comes once they do). 📣 Everyone in <your kitchen> is the room for announcements: everyone in the household reads it. Or choose one person: only the two of you read that conversation. Everyone in the household can write, readers too. Messages arrive live: a short notice with Open, and a red dot on ⋯ More until you have read them. Nothing is changed or deleted afterwards; deleting the household deletes them. 🔔 At the foot of the window: Notify me of new messages when the app is closed (see 🔔 CHAT NOTIFICATIONS).",
-  "- 🧑‍🍳 FIRST VISIT: a one-time setup on a notebook page — your account (your e-mail and a password you make up; or 'I already have an account', or Continue offline), this device's Save button (the iPhone shortcut, the Android app in the Share menu, or the computer's browser extension — each new device asks this once; later from ⚙️ Settings), the kitchen rules, then a quick tour.",
+  "- 🧑‍🍳 FIRST VISIT: a one-time setup on a notebook page — your account (your e-mail and a password you make up; or 'I already have an account', or Continue offline), this device's Save button (the iPhone shortcut, the Android app in the Share menu, or the computer's browser extension — each new device asks this once; later from ⚙️ Settings), the kitchen rules, then a quick tour. All of it in the language chosen first (v41.13).",
   "- 📨 SEND A RECIPE TO ANOTHER KITCHEN: open the recipe → 📤 Share → 📨 Send to another kitchen. Via My Kitchen Notes: type their kitchen's identifier (MKN-…) — it pops up in their app, with a sound, and waits in ··· More → 🏡 Kitchens and people → 📨 Recipes sent to me. Or ✉️ Via Email (type their address: the app e-mails them its photo, your note and a button to save it — no mail program needed; your own mail is offered only if the app cannot send it), Via WhatsApp, 📤 Via another app (on a phone or a tablet: its share menu, with the link — if the phone asks for one more tap, press 📤 Open the share menu), or Copy the link: anyone with the link can open it, even without an account. It is a copy of the recipe as it is now — photo, bold words, notes and all; not your cooking log, ratings or the heart — with a note from you if you like. They tap 📥 Save to my recipes and it is theirs, no AI involved. Sent through the app it waits 4 weeks; a link keeps 6 months (v40.21). ··· More → 🏡 Kitchens and people → 📤 Recipes I sent shows whether it was saved, copies a link again, sends it again, and takes one back — tick several (or Select all) to do it for all of them at once: ↩️ Take back, 📨 Send again (to a kitchen: it pops up in their app again for 4 more weeks, the earlier one taken back; a link: new links, good for 6 more months, in one message — the earlier ones keep working until they expire), 🔗 Copy the links. A kitchen that gets unwanted recipes can 🚫 Block the sender (the owner or an admin). During the closed beta, someone without an account who opens the link sees the recipe and can ask for an invitation — with their address already filled in when it came by e-mail.",
   "- 💬 SHARE ON WHATSAPP (📤 Share → 💬 Share on WhatsApp; v40.21): WhatsApp opens with the recipe's name and a link to its own page on the app's address (…/r/…), which WhatsApp shows as a card with the recipe's photo and name; tapped, it opens as the whole recipe — photo, ingredients, method, notes — in any browser, no app or account needed, with 📥 Save to my recipes for anyone who has the app, and What is My Kitchen Notes? under it, which plays the app's one-minute clip — in Hebrew when the reader's phone is in Hebrew, in English otherwise, whatever the sender's language, with a link under it to the other language (v40.31–v40.33). The link keeps 6 months; the same recipe shared again within a week, unchanged, sends the same link. The message ends with a line for the app (This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good; v40.35) and its link: while new members come by invitation only, that link opens the request for an invitation, which goes to the app's owner. Under it, What is My Kitchen Notes? and a link to the one-minute clip, which plays in Hebrew on a phone set to Hebrew and in English on any other (v40.35). Signed out, offline, or when the link cannot be made, the recipe goes as text, as before, with the same line. A 🔒 secret recipe asks first. On a phone the WhatsApp app itself opens, with nothing left behind (v40.22); if WhatsApp does not open by itself, press 💬 Open WhatsApp. The invitation link asks first — ✉️ Ask for an invitation, or I already have it: WhatsApp opens links in its own browser, where nobody is signed in, so someone who already has the app opens it the way they always do. From the tap on Send the sign-in screen itself shows Sending your request… with a turning wheel in place of its sign-in card (v40.25, v40.26); when the server answers it says it was sent and that the page can be closed (with I already have an account — sign in under it); I already have it ends on a closing screen too (open the app as always; Sign in on this page, or ✉️ Ask for an invitation after all). No welcome pages and no sign-in screen follow either (v40.24). The address is checked in its window — spaces and capitals taken out, and what is wrong shows under the box (v40.28). One request per address a day reaches the owner (asked again, the closing words say it is already with the owner). Each day the app gives a quota of invitation requests — 5 from one connection, 30 in all; once it is given, 🍀 No more invitations today says that today's invitation quota is exhausted, better luck tomorrow (v40.30).",
   "- 🖼️ SEND AS A PICTURE (📤 Share → 🖼️ Send as a picture; v40.21): the recipe card drawn as a picture 1080 pixels wide — its photo (or its emoji), name, what it is, ingredients, method, notes — right to left for a Hebrew or Arabic recipe. A long recipe makes several pictures, numbered 1 / 3, 2 / 3…, each no taller than a phone screen, so a chat shows it readably. On a phone or tablet the share menu opens with the picture and, as its caption, the recipe's link and the line for the app (if the phone asks for one more tap, press 📤 Open the share menu). Several pictures go in one send with a cover first — the photo, the name, what it is and how many pictures follow — and the link and the line under the cover, so the recipe's own pictures read on undisturbed (a share menu gives the words to the first picture; v40.23). The button shows a turning wheel and the step it is on (Drawing the card…, Making the link…, Opening the share menu…); the photo starts loading as the share window opens, and the card is drawn while the link is made (v40.24). On a computer the pictures are saved as files to send from anywhere.",

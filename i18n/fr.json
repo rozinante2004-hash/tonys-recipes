@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798061328786,
- "count": 3435,
+ "count": 3439,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3437,6 +3437,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Enregistrée par {1} cuisines — le lien est valable jusqu’au {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Rien d’envoyé n’est encore gardé. Pour en envoyer une : ouvrez une recette → 📤 Partager → 📨 Envoyer à une autre cuisine.",
   "Nothing is within three items": "Aucune recette à trois articles près",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Chaque recette demande au moins quatre choses que vous n’avez pas notées. Ajoutez des produits de base à votre garde-manger, et des recettes seront à portée."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Chaque recette demande au moins quatre choses que vous n’avez pas notées. Ajoutez des produits de base à votre garde-manger, et des recettes seront à portée.",
+  "One last step: confirm your e-mail": "Une dernière étape : confirmez votre e-mail",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "{1} n’est pas encore confirmée. Ouvrez le lien dans l’e-mail que nous avons envoyé, puis revenez ici.",
+  "✅ I opened the link — let me in": "✅ J’ai ouvert le lien — laissez-moi entrer",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "Pour l’instant, les nouvelles cuisines s’ouvrent uniquement sur invitation, et chaque invitation est liée à une adresse e-mail : nous vérifions donc que celle-ci est bien la vôtre.\n\nOuvrez le lien envoyé à {1} (regardez aussi dans les indésirables), puis revenez : cette page continue toute seule."
  }
 }

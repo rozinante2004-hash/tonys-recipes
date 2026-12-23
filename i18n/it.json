@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798061328786,
- "count": 3343,
+ "count": 3347,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3345,6 +3345,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Salvata da {1} cucine — il link vale fino al {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Niente di inviato è ancora conservato. Per inviarne una: apri una ricetta → 📤 Condividi → 📨 Invia a un’altra cucina.",
   "Nothing is within three items": "Nessuna ricetta entro tre ingredienti",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "A ogni ricetta servono quattro o più cose che non hai elencato. Aggiungi altri prodotti base alla dispensa e troverai ricette a portata di mano."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "A ogni ricetta servono quattro o più cose che non hai elencato. Aggiungi altri prodotti base alla dispensa e troverai ricette a portata di mano.",
+  "One last step: confirm your e-mail": "Un ultimo passo: conferma la tua e-mail",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "{1} non è ancora confermato. Apri il link nell’e-mail che ti abbiamo inviato, poi torna qui.",
+  "✅ I opened the link — let me in": "✅ Ho aperto il link: fammi entrare",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "Per ora le nuove cucine si aprono solo su invito, e ogni invito appartiene a un indirizzo e-mail: per questo verifichiamo che questo sia il tuo.\n\nApri il link che abbiamo inviato a {1} (guarda anche nello spam), poi torna qui: questa pagina va avanti da sola."
  }
 }

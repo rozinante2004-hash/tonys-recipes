@@ -1,0 +1,31 @@
+import { chromium, seed, open, stop, codes, env } from './lib.mjs'; import { createRequire } from 'node:module'; const fs = createRequire(import.meta.url)('firebase/firestore');
+const b = await chromium.launch({ args: ['--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] }); const S = new URL('./out2/', import.meta.url).pathname; const only = process.argv.slice(2);
+const google = (w, em) => w.page.evaluate(em => { _fbAuth.signInWithPopup = async () => _fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify({ sub: 'g-' + em.replace(/\W/g, ''), email: em, email_verified: true, name: 'Dana Levi' }))); }, em);
+const has = sel => w => w.page.waitForSelector(sel, { timeout: 30000 });
+// from the kitchen's own question to a quiet app: every window that comes up by itself is noted and answered as a person would
+const settle = async (w, ms = 45000) => { const t = Date.now(); let quiet = 0, seen = '', i = 0; while (Date.now() - t < ms && quiet < 9) { const l = await w.look(); const key = l.name + '|' + l.text.slice(0, 60); if (l.name === 'app' && !l.toast) { quiet++; await w.page.waitForTimeout(1000); continue; } quiet = 0;
+    if (key !== seen) { seen = key; await w.shot('then-' + (++i) + '-' + l.name, 300); } if (l.name === 'app') { await w.page.waitForTimeout(1000); continue; }
+    if (l.name === 'testerWelcomeOverlay') await w.tap('#twOk'); else if (l.name === 'tourOverlay') await w.tap('#tourNext'); else if (l.name === 'askOverlay') { const c = await w.page.$('#askCancel'); if (c && await c.isVisible()) await w.tap('#askCancel'); else await w.tap('#askOk'); } else break; await w.page.waitForTimeout(400); }
+  await w.shot('the-kitchen'); };
+const rest = async w => { await has('#termsGate')(w); await w.shot('rules', 1200); await w.tap('#tgAgree'); await w.tap('#tgGo'); };
+const own = async w => { await has('#askOverlay #askChoices button')(w); await w.shot('question', 1000); await w.tap('#askOverlay #askChoices button'); await has('#askOverlay #askInput')(w); await w.shot('name'); await w.tap('#askOverlay #askOk'); };
+const dev = async w => { await w.until(() => { const s = document.getElementById('setupWiz'); return s && s.querySelector('#swNext'); }, null, 15000); await w.shot('device', 900); await w.tap('#swNext'); };
+const viaGoogle = em => async w => { if (w.he) { await has('#askOverlay')(w); await w.shot('language'); await w.tap('#askOk'); await w.page.waitForTimeout(1500); }
+  await has('#setupWiz')(w); await w.shot('welcome'); await w.tap('#swGo'); await w.shot('account'); await google(w, em); await w.tap('#swHave'); await w.shot('sign-in-screen'); await w.tap('#googleSignInBtn'); if (w.dev !== false) await dev(w); await rest(w); await own(w); await settle(w); };
+const R = {
+  confirm: ['Invited, e-mail and password, then the confirmation', { kind: 'iphone' }, async w => { await has('#setupWiz')(w); await w.tap('#swGo'); await w.type('#swEmail', 'dana@example.com'); await w.type('#swPass', 'cook-and-eat-9'); await w.tap('#swCreate'); await dev(w); await w.tap('#tgAgree'); await w.tap('#tgGo'); await has('#askOverlay #askChoices button')(w); await w.shot('closed-door', 1000);
+      const c = (await codes()).filter(x => x.email === 'dana@example.com' && x.requestType === 'VERIFY_EMAIL'); console.log('  confirmation e-mails sent:', c.length); await fetch(c[c.length - 1].oobLink.replace(/&continueUrl=[^&]*/, '')); await w.until(() => /Start my own/.test((document.getElementById('askOverlay') || {}).textContent || ''), null, 15000); await w.shot('after-confirming', 500);
+      await own(w); await settle(w); }],
+  google: ['Invited, iPhone, Google (through "I already have an account")', { kind: 'iphone' }, viaGoogle('google@example.com')],
+  computer: ['Invited, computer, Google', { kind: 'computer' }, viaGoogle('noam@example.com')],
+  hebrew: ['Invited, iPhone in Hebrew, Google', { kind: 'iphone', lang: 'he' }, viaGoogle('maya@example.com')],
+  android: ['Invited, Android phone, Google', { kind: 'android' }, viaGoogle('avi@example.com')],
+  stranger: ['Not invited, the site\'s address', { kind: 'iphone' }, async w => { await has('#setupWiz')(w); await w.shot('welcome'); await w.tap('#swGo'); await w.type('#swEmail', 'stranger@example.com'); await w.type('#swPass', 'cook-and-eat-9'); await w.tap('#swCreate'); await dev(w); await rest(w); await has('#askOverlay')(w); await w.shot('closed-door', 1000); await w.tap('#askOverlay button', 'sign me out'); await w.shot('after-signing-out', 2500); }],
+  ask: ['Asks for an invitation (the link in a shared recipe)', { kind: 'iphone', query: '?invite-me', worker: r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"invited":true}' }) }, async w => { await has('#askOverlay')(w); await w.shot('asked'); await w.tap('#askOk'); await w.type('#askInput', 'new@example.com'); await w.shot('address'); await w.tap('#askOk'); await w.shot('sent', 2500); }],
+  offline: ['Continue offline', { kind: 'iphone' }, async w => { await has('#setupWiz')(w); await w.tap('#swGo'); await w.tap('.tg-out'); await w.shot('offline', 2500); await settle(w, 20000); }],
+  join: ['Joins a family by its link', { kind: 'iphone' }, null] };
+await seed(['dana@example.com', 'noam@example.com', 'google@example.com', 'maya@example.com', 'avi@example.com']);
+const log = {}; const orig = console.log;
+await Promise.all((only.length ? only : ['confirm', 'google', 'computer', 'hebrew', 'android', 'stranger', 'ask', 'offline']).map(async k => { const [t, o, go] = R[k]; const w = await open(b, { ...o, out: S + k }); w.he = o.lang === 'he'; const L = []; w.say = L; try { await go(w); } catch (e) { L.push('STOPPED: ' + e.message.split('\n')[0]); try { await w.shot('stopped'); } catch (x) {} } log[k] = [t, L, w.errors, w.steps]; await w.done(); }));
+orig('\n\n=========='); for (const k in log) { const [t, L, e, st] = log[k]; orig(`\n══ ${k}: ${t} ${L.join(' ')} ${e.length ? 'ERRORS ' + e.slice(0, 2) : ''}`); st.forEach(s => orig(`  ${s.n}. ${s.label} [${s.name}] ${s.taps} taps, ${s.words} words, ${s.sec}s${s.toast ? ' · ' + s.toast.slice(0, 90) : ''}`)); }
+await b.close(); stop(); process.exit(0);

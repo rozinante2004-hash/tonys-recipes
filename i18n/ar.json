@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798061328786,
- "count": 3437,
+ "count": 3441,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3439,6 +3439,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ حفظتها {1} مطابخ — الرابط صالح حتى {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "لا شيء مُرسل ما زال محفوظًا. لإرسال وصفة: افتح وصفة ← 📤 مشاركة ← 📨 إرسال إلى مطبخ آخر.",
   "Nothing is within three items": "لا وصفة ينقصها ثلاثة أشياء أو أقل",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "كل وصفة تحتاج إلى أربعة أشياء أو أكثر لم تُدرجها. أضف مزيدًا من الأساسيات إلى مؤونتك لتصبح الوصفات في متناولك."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "كل وصفة تحتاج إلى أربعة أشياء أو أكثر لم تُدرجها. أضف مزيدًا من الأساسيات إلى مؤونتك لتصبح الوصفات في متناولك.",
+  "One last step: confirm your e-mail": "خطوة أخيرة: تأكيد بريدك الإلكتروني",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "لم يُؤكَّد العنوان {1} بعد. افتح الرابط في الرسالة التي أرسلناها، ثم عُد إلى هنا.",
+  "✅ I opened the link — let me in": "✅ فتحت الرابط — أدخلني",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "تُفتح المطابخ الجديدة حاليًا بالدعوة فقط، والدعوة تخص عنوان بريد إلكتروني — لذلك نتأكد من أن هذا العنوان لك.\n\nافتح الرابط الذي أرسلناه إلى {1} (وابحث في البريد المزعج أيضًا)، ثم عُد إلى هنا: ستكمل هذه الصفحة وحدها."
  }
 }

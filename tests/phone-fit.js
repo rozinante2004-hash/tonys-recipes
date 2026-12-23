@@ -242,6 +242,45 @@ async function windowsFit(page) {
     expect(`the Self Test window, ${label} (${w}×${h}): ▶ Execute on the screen`, !r.problem, r.problem);
     await ctx.close();
   }
+  // v41.13 — a newcomer's own windows: every button can be reached. The beta's welcome is longer than any phone; its card
+  // did not scroll, so its two buttons lay below the screen's edge, out of reach (23 Dec 2026, the audit of a first visit).
+  await Promise.all([[390, 664, 'en'], [375, 553, 'en'], [390, 664, 'he'], [360, 640, 'de'], [390, 844, 'en'], [844, 390, 'en'], [1280, 720, 'en']].map(async ([w, h, lang]) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    if (lang !== 'en') {
+      await page.evaluate(async (l) => { const d = await (await fetch('i18n/' + l + '.json')).json();
+        localStorage.setItem('tonys_i18n_' + l, JSON.stringify({ strings: d.strings, updatedAt: Date.now() })); localStorage.setItem('tonys_ui_lang', l); }, lang);
+      await page.reload({ waitUntil: 'networkidle' });
+    }
+    const out = await page.evaluate(async () => {
+      const l = document.getElementById('loginScreen'), sleep = ms => new Promise(r => setTimeout(r, ms)), res = {};
+      document.querySelectorAll('#askOverlay, #setupWiz').forEach(e => e.remove());
+      const look = async (name, ov) => {
+        await sleep(700); const bad = [];
+        for (const b of ov.querySelectorAll('button')) {
+          if (!b.getClientRects().length) continue;
+          b.scrollIntoView({ block: 'nearest' }); await sleep(30);
+          const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (r.bottom > innerHeight || r.top < 0 || !(hit === b || b.contains(hit))) bad.push(`“${b.textContent.trim()}” at ${Math.round(r.top)}–${Math.round(r.bottom)} of ${innerHeight}`);
+        }
+        res[name] = bad; ov.remove();
+      };
+      await look('the first-visit welcome', setupWelcome()); await look('the account page', setupAccount(true)); if (l) l.style.display = 'none';
+      await look('the beta’s welcome', testerWelcome());
+      const so = document.getElementById('signOutBtn'); if (so) so.style.display = 'inline';
+      setDriveStatus('synced', '☁️ Shared · ', 'somebody.with.a.long.name@example.com'); await sleep(200);   // no name set: the address
+      const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      res['signed in by an e-mail address'] = wide > 0 ? [`the page is ${wide}px wider than the screen`] : [];
+      const ask = (m, c, o) => { askChoice(m, c.map((x, i) => ({ value: i, label: x, primary: !i })), Object.assign({ notebook: true, noBackdrop: true }, o)); return document.getElementById('askOverlay'); };
+      await look('confirm your e-mail', ask(HH_WELCOME.proof.replace('{1}', 'somebody.with.a.long.name@example.com'), ['✅ I opened the link — let me in', '📨 Send it again', '🔗 I have an invitation link'],
+        { icon: '📬', title: 'One last step: confirm your e-mail', cancelLabel: '👋 Not now — sign me out' }));
+      await look('start your own collection', ask(HH_WELCOME.open, ['🏠 Start my own recipe collection', '🔗 I have an invitation link'], { icon: '👋', title: 'Welcome to My Kitchen Notes', cancelLabel: '👋 Not now — sign me out' }));
+      return res;
+    });
+    Object.keys(out).forEach(k => expect(`a first visit, ${w}×${h} ${lang}: ${k}: every button in reach`, !out[k].length, out[k].join('; ')));
+    await ctx.close();
+  }));
   for (const [w, h, label] of [[390, 844, 'iPhone'], [360, 740, 'a small phone'], [1280, 900, 'a computer']]) {
     for (const scheme of ['dark', 'light']) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, isMobile: w < 600, hasTouch: w < 600 });

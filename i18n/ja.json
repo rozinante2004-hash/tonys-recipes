@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798061328786,
- "count": 3739,
+ "count": 3743,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3741,6 +3741,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ {1}件のキッチンが保存 — リンクの期限 {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "送ったレシピで、まだ保存されているものはありません。送るには：レシピを開く → 📤 共有 → 📨 ほかのキッチンに送る。",
   "Nothing is within three items": "足りないものが3つ以内のレシピはありません",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "どのレシピにも、登録していないものが4つ以上必要です。パントリーに常備品を追加すると、作れるレシピが増えます。"
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "どのレシピにも、登録していないものが4つ以上必要です。パントリーに常備品を追加すると、作れるレシピが増えます。",
+  "One last step: confirm your e-mail": "最後のステップ：メールアドレスの確認",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "{1} はまだ確認されていません。お送りしたメールのリンクを開いてから、ここに戻ってください。",
+  "✅ I opened the link — let me in": "✅ リンクを開きました — 中に入る",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "今のところ、新しいキッチンは招待制です。招待はメールアドレスにひも付いているため、このアドレスがご本人のものか確認しています。\n\n{1} に送ったリンクを開き（迷惑メールもご確認ください）、ここに戻ってください。このページは自動で先に進みます。"
  }
 }

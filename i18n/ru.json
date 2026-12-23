@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798061328786,
- "count": 3734,
+ "count": 3738,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3736,6 +3736,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Сохранили кухни: {1} — ссылка действует до {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Нет отправленного, что ещё хранится. Чтобы отправить: откройте рецепт → 📤 Поделиться → 📨 Отправить на другую кухню.",
   "Nothing is within three items": "Нет рецептов, где не хватает не больше трёх продуктов",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Каждому рецепту нужно четыре или больше продуктов, которых нет в вашем списке. Добавьте в кладовую ещё основных продуктов, и рецепты появятся."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Каждому рецепту нужно четыре или больше продуктов, которых нет в вашем списке. Добавьте в кладовую ещё основных продуктов, и рецепты появятся.",
+  "One last step: confirm your e-mail": "Последний шаг: подтвердите адрес почты",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "Адрес {1} ещё не подтверждён. Откройте ссылку в письме, которое мы отправили, и вернитесь сюда.",
+  "✅ I opened the link — let me in": "✅ Ссылка открыта — впустите меня",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "Пока новые кухни открываются только по приглашению, а приглашение привязано к адресу электронной почты, поэтому мы проверяем, что этот адрес ваш.\n\nОткройте ссылку, которую мы отправили на {1} (загляните и в спам), и вернитесь: эта страница продолжит сама."
  }
 }

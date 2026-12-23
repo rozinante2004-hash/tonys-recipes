@@ -1984,6 +1984,16 @@ With the secrets PUSHOVER_TOKEN and PUSHOVER_USER each owner alert's title and f
 https://api.pushover.net/1/messages.json; "📲 Send me a test alert" says sent / not delivered — why. Privacy Statement
 1.10 names Pushover.
 
+**A first visit, walked for real (v41.13).** The setup's words come from `setupTextNow()` (each line is `dir="auto"`, which the page's
+translator leaves alone). While founding is closed (`config/founding.open === false`), an account whose address is not confirmed
+(any made with a password) meets `hhConfirmFirst(user)` before the kitchen question: "One last step: confirm your e-mail", `user.reload()`
+every 4 s (30 s after ten minutes; at once when the page comes back to the front), and it goes on by itself; then `getIdToken(true)`
+(the rules read the token), `householdClaimKept`, and only then whether the address is invited. Counted: `setup.confirm`,
+`setup.confirmed`. `emailVerifyNudge` says nothing once confirmed or signed out. Notebook windows (`.ask-card.nb-page`) scroll inside
+themselves like every ask window, their lines with them (`background-attachment: local`), and the beta welcome's buttons stay at its
+bottom (sticky). A name that is an address breaks (`#dsText`, `#saveStatusBar`: `overflow-wrap: anywhere`).
+`tests/phone-fit.js` checks that every button of these windows can be reached on seven screens.
+
 **The first-contact wizard, finished (v38.97 – v39.04).** `?setup=1` shows it on a browser already used (a browser
 keeps one private session for all its private windows, and a browser holding recipes opens on them offline).
 ⚙️ → 👑 → 🧑‍🍳 Preview the first-visit setup walks every page and records nothing. `html.setup-first` (an inline

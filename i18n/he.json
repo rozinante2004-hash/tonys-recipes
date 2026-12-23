@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798061328786,
- "count": 3861,
+ "count": 3865,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3863,6 +3863,10 @@
   "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ נשמר על ידי {1} מטבחים — הקישור נשמר עד {2}",
   "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "לא נשלח שום דבר שעדיין נשמר. כדי לשלוח: פתחו מתכון ← 📤 שתפו ← 📨 שלחו למטבח אחר.",
   "Nothing is within three items": "אין מתכון שחסרים לו עד שלושה פריטים",
-  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "לכל מתכון חסרים ארבעה דברים או יותר שלא רשמתם. הוסיפו למזווה עוד מוצרי יסוד, ומתכונים ייכנסו לטווח."
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "לכל מתכון חסרים ארבעה דברים או יותר שלא רשמתם. הוסיפו למזווה עוד מוצרי יסוד, ומתכונים ייכנסו לטווח.",
+  "One last step: confirm your e-mail": "צעד אחרון: אישור כתובת המייל",
+  "{1} is not confirmed yet. Open the link in the e-mail we sent, then come back here.": "הכתובת {1} עוד לא אושרה. פתחו את הקישור במייל ששלחנו, וחזרו לכאן.",
+  "✅ I opened the link — let me in": "✅ פתחתי את הקישור — אפשר להיכנס",
+  "New kitchens open by invitation for now, and an invitation belongs to an e-mail address — so we check that this one is yours.\n\nOpen the link we sent to {1} (look in spam too), then come back: this page goes on by itself.": "מטבחים חדשים נפתחים כרגע בהזמנה בלבד, וההזמנה שייכת לכתובת מייל — לכן אנחנו בודקים שהכתובת הזו שלכם.\n\nפתחו את הקישור ששלחנו ל־{1} (חפשו גם בספאם), וחזרו לכאן: הדף ימשיך מעצמו."
  }
 }
