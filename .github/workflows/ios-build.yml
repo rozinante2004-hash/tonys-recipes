@@ -1,0 +1,79 @@
+name: iPhone app — build and try
+
+# 23 Dec 2026 — Tony: "Please start working on the apple app store version." The iPhone app (ios/) is built here, on
+# GitHub's Mac (free for a public repository), and used in Apple's simulator: ios/Tests from inside, ios/UITests by taps.
+# No Apple account is involved and nothing is published: a build for a real iPhone needs Apple's Developer Program
+# (docs/app-store.md). The store build is compiled for a real iPhone too, unsigned, to know that it builds.
+on:
+  push:
+    branches: ["test"]
+    paths: ["ios/**", ".github/workflows/ios-build.yml", "!ios/**/*.md", "!ios/store/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      IOS_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: The tools
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes | tail -n +2; xcrun simctl list devicetypes | grep -E "iPhone (1[67]|SE)|iPad" | tail -20
+          brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen; xcodegen --version
+
+      - name: The store build, for a real iPhone (unsigned)
+        run: |
+          node ios/configure.mjs community && cd ios && xcodegen -q
+          xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -configuration Release -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/store" CODE_SIGNING_ALLOWED=NO -quiet build 2>&1 | grep -vE "^\s*$|note: " | tail -60
+          exit "${PIPESTATUS[0]}"
+
+      - name: The trial, for the simulator
+        run: |
+          node ios/configure.mjs trial && cd ios && xcodegen -q
+          phone=$(xcrun simctl list devices available | grep -oE "iPhone 1[67] Pro Max \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          [ -n "$phone" ] || phone=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "PHONE=$phone" >> "$GITHUB_ENV"; xcrun simctl list devices | grep "$phone"
+          xcrun simctl boot "$phone" || true
+          xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/trial" \
+            -quiet build-for-testing 2>&1 | grep -vE "^\s*$|note: " | tail -60
+          exit "${PIPESTATUS[0]}"
+
+      - name: From inside
+        run: |
+          cd ios; xcrun simctl bootstatus "$PHONE" -b >/dev/null
+          xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/trial" \
+            -only-testing:AppTests test-without-building 2>&1 | grep -E "^SEEN|error:|Test Case.*(passed|failed)|Executed|\*\* " 
+          exit "${PIPESTATUS[0]}"
+
+      - name: By taps
+        if: always() && env.PHONE != ''
+        run: |
+          cd ios; mkdir -p "$GITHUB_WORKSPACE/out"
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
+            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:UseTheApp test-without-building > ui.log 2>&1; code=$?
+          grep -E "^(ON THE|BUTTONS)|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log; [ $code = 0 ] || tail -c 15000 ui.log
+          exit $code
+
+      - name: The pictures, small, in this log
+        if: always()
+        run: |
+          cd out 2>/dev/null || exit 0
+          for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out "${f%.png}.jpg" >/dev/null; echo "PICTURE ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "END"; done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ios-pictures
+          path: out/*.png
+          retention-days: 14

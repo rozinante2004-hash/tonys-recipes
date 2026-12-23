@@ -69,7 +69,7 @@ const live = vm.runInNewContext('(' + literal + ')', { Object });
 function merge(base, over) {
   const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
   Object.keys(over).forEach(k => {
-    if (k.charAt(0) === '_' || k === 'manifest' || k === 'brand' || k === 'homeScreen' || k === 'android') return;   // notes, and what is not app config
+    if (k.charAt(0) === '_' || k === 'manifest' || k === 'brand' || k === 'homeScreen' || k === 'android' || k === 'ios') return;   // notes, and what is not app config
     const v = over[k];
     out[k] = (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object')
       ? merge(base[k], v) : v;
@@ -153,7 +153,7 @@ if (envName === 'live') {
 // v40.21 — functions/ and share/ are the server side of a sent recipe's page (Cloudflare Pages reads functions/ from the
 // repository itself, not from the copy), so they are not files of the site.
 const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'tests', 'tools', 'docs', 'package.json', 'package-lock.json',
-  'functions', 'share', 'android']);
+  'functions', 'share', 'android', 'ios']);
 function copyTree(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const name of fs.readdirSync(from)) {
@@ -267,6 +267,19 @@ if (overrides.android && (overrides.android.sha256 || []).length) {
     relation: ['delegate_permission/common.handle_all_urls'],
     target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: sha256 }
   }], null, 2) + '\n');
+}
+// The iPhone app of this copy (ios/): with Apple's Team ID, the site says that its links (a sent recipe, an invitation, a
+// sign-in link) open in the app, and that the app may fill in the passwords kept for the site.
+if (overrides.ios && overrides.ios.team) {
+  const { bundle, team } = overrides.ios;
+  if (!/^[A-Z0-9]{10}$/.test(team)) fail('ios.team is not a Team ID: ' + team);
+  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/.test(bundle)) fail('ios.bundle is not a bundle identifier: ' + bundle);
+  if (cfg.sitePath !== '/') fail('an iPhone app needs the copy at the root of its address (sitePath "/")');
+  fs.mkdirSync(path.join(outDir, '.well-known'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, '.well-known', 'apple-app-site-association'), JSON.stringify({
+    applinks: { details: [{ appIDs: [team + '.' + bundle], components: [{ '/': '/__/*', exclude: true, comment: 'the sign-in service\'s own pages' }, { '/': '/*' }] }] },
+    webcredentials: { apps: [team + '.' + bundle] }
+  }, null, 2) + '\n');
 }
 // v38.72 — what a device downloads, without the comments (tools/strip-comments.js): the community and test copies
 // lose a quarter of their weight; the family's copy stays the source, byte for byte. Every stripped inline script must

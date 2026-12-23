@@ -1,0 +1,88 @@
+# The Xcode project, made from this file by XcodeGen on the Mac that builds it (ios/README.md); the project itself is not
+# kept. Names, addresses and colours come from tools/environments.json through configure.mjs (Generated/).
+name: MyKitchenNotes
+options:
+  deploymentTarget: { iOS: "16.4" }
+  developmentLanguage: en
+configFiles:
+  Debug: Generated/Copy.xcconfig
+  Release: Generated/Copy.xcconfig
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  ENABLE_USER_SCRIPT_SANDBOXING: YES
+  DEAD_CODE_STRIPPING: YES
+targets:
+  MyKitchenNotes:
+    type: application
+    platform: iOS
+    sources: [App, Shared, Generated/Assets.xcassets, Generated/Localizable.xcstrings, Generated/InfoPlist.xcstrings]
+    dependencies: [{ target: ShareRecipe }]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+      CODE_SIGN_ENTITLEMENTS: Generated/App.entitlements
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_SHORT_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.food-and-drink
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false          # only the system's own HTTPS
+        UILaunchScreen: { UIColorName: Launch, UIImageName: LaunchLogo }
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # The one site this app opens. WebKit lets a service worker (offline) run in an app only for the sites named here.
+        WKAppBoundDomains: [$(SITE_HOST)]
+        # Said again, translated, in Generated/InfoPlist.xcstrings
+        NSCameraUsageDescription: To photograph a recipe or a dish.
+        NSMicrophoneUsageDescription: To record the sound of a video you take of a recipe.
+        NSPhotoLibraryAddUsageDescription: To save a recipe card or a photo to your photos.
+        MKNFlavour: $(FLAVOUR)
+        MKNSiteHost: $(SITE_HOST)
+        MKNAppGroup: $(APP_GROUP)
+        MKNGoogleClientId: $(GOOGLE_CLIENT_ID)
+        MKNAppleSignIn: $(APPLE_SIGN_IN)
+  ShareRecipe:
+    type: app-extension
+    platform: iOS
+    sources: [Share, Shared, Generated/Assets.xcassets, Generated/Localizable.xcstrings]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).share
+      CODE_SIGN_ENTITLEMENTS: Generated/Share.entitlements
+      ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: Generated/Share-Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_SHORT_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        MKNAppGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 10
+  AppTests:                 # inside the running app: what the site finds there
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: MyKitchenNotes }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests }
+  UseTheApp:                # from outside: taps, as a person's
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: MyKitchenNotes }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests }
+schemes:
+  MyKitchenNotes:
+    build: { targets: { MyKitchenNotes: all } }
+    test: { config: Debug, targets: [AppTests, UseTheApp] }
+    archive: { config: Release }

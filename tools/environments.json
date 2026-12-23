@@ -57,6 +57,8 @@
       ]
     },
     "_why_android": "22 Dec 2026 — the Android app (android/): its package name, and the fingerprints of the keys its builds are signed with. tools/build.js publishes them at /.well-known/assetlinks.json; only then does Chrome show the app without an address bar. A trial build's key is made by the build and thrown away, so each trial adds its fingerprint here; the older ones stay, for the phones that still have them.",
+    "ios": { "bundle": "community.mykitchennotes.test", "team": "", "googleClientId": "" },
+    "_why_ios": "23 Dec 2026 — the iPhone app (ios/): its identifier; Apple's Team ID, once there is an Apple Developer account (the site then says at /.well-known/apple-app-site-association that its links open in the app); and the iPhone app's own sign-in client at Google (Firebase → Project settings → Add app → iOS, with this identifier). None of them is secret. Empty: the app is built without that part.",
     "manifest": {
       "name": "Tony's Recipes (test)",
       "short_name": "Recipes TEST"
@@ -123,6 +125,8 @@
       "sha256": []
     },
     "_why_android": "22 Dec 2026 — as the test copy's. Empty until the app goes to Google Play: then the fingerprint of Google's own app-signing key goes here (Play Console → App integrity), and of the upload key. The package name can never change once the first build is uploaded.",
+    "ios": { "bundle": "community.mykitchennotes.app", "team": "", "googleClientId": "" },
+    "_why_ios": "23 Dec 2026 — as the test copy's.",
     "manifest": {
       "name": "My Kitchen Notes",
       "short_name": "Kitchen Notes"
