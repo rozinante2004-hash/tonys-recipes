@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.11 -->
+<!-- Tony's Recipes Collection v41.12 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3894,6 +3894,8 @@ var SELF_TEST_FIXES = {
   app_parts_present: { fix:'A part of the app is missing: the message names each one. Several at once usually means the page did not load all of its script (a syntax error, or a file that did not arrive) — reload, and look at the browser console.', autofix: null },
   main_windows_open: { fix:'A window did not open from its own function, or did not close: the message names it. Look at that open… function and at closeM.', autofix: null },
   video_window_in_every_language: { fix:'The video window and the reading of a video must be in the interface’s language (Tony, 3 Dec 2026): every phrase in I18N_EXTRA and translated in all 11 languages; the reasons and waiting lines through i18nPhrase; no sentence loose beside other elements (wrap it in a span).', autofix: null },
+  i18n_harvest_one_at_a_time: { fix:'i18nHarvest must wait for the one before it (_i18nHarvestNow), and put window.toast and _fbUser back only while they are still its own stand-ins.', autofix: null },
+  i18n_kept_is_shown: { fix:'A translation that is in i18n/<lang>.json must reach the screen: i18nAsk looks a question up with its line breaks as single spaces (i18nParasBack gives them back); an either/or key "{1}A{2}B" answers for A and for B (i18nEitherOf); a title and a notice go through i18nAsk; what a window draws inside dir="auto" or data-no-i18n goes through i18nPhrase, as a whole sentence listed in I18N_EXTRA.', autofix: null },
   selftest_time_limit_and_stop: { fix:'No test may hold the Self Test for ever (Tony’s computer, 3 Dec 2026, test 251): runSelfTests and the CI runner run each test through selfTestWithin (SELF_TEST_LIMIT_MS); Cancel calls selfTestCancelOrStop (⏹ Stop) while a run goes on; i18nReadCloud reads nothing through the run’s guarded connection (__selfTestGuard).', autofix: null },
   selftest_sets_linked_kitchens_aside: { fix:'A Self Test run must set the kitchens this one is linked to aside (Tony’s iPhone, 3 Dec 2026): _selfTestPark empties _household.links and _linkCache and calls linkLiveStop; _selfTestUnpark puts them back before _selfTestSignInBack.', autofix: null },
   selftest_never_leaves_the_app: { fix:'A Self Test run must never leave the app or wait for a tap (Tony’s iPhone, 3 Dec 2026): see selfTestFenceUp, leaveApp and waIsPhone/shareMenuHere.', autofix: null },
@@ -9456,7 +9458,7 @@ function giftRenderIn() {
       var d = g.d, inApp = d.to && d.to === _household.hid;
       return '<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
         + '<b dir="auto" data-no-i18n>' + escH(d.name) + '</b>'
-        + '<div style="font-size:12px;color:var(--muted);margin-top:2px;"><span>from</span> <span data-no-i18n dir="auto">' + escH(d.fromName || '') + '</span> · <span>sent</span> <span data-no-i18n>' + escH(giftDay(d.at)) + '</span> · <span>keeps until</span> <span data-no-i18n>' + escH(giftDay(d.expireAt)) + '</span></div>'
+        + '<div style="font-size:12px;color:var(--muted);margin-top:2px;" data-no-i18n>' + giftSay('from {1} · sent {2} · keeps until {3}', [d.fromName || '', giftDay(d.at), giftDay(d.expireAt)]) + '</div>'
         + (d.note ? '<div dir="auto" data-no-i18n style="font-size:12.5px;margin-top:6px;">\u{1F4AC} “' + escH(d.note) + '”</div>' : '')
         + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'
         +   '<button type="button" style="' + btn + 'background:var(--terracotta-fill);color:#fff;border:none;" onclick="giftAct(' + i + ',\'save\')">\u{1F4E5} Save to my recipes</button>'
@@ -9505,10 +9507,15 @@ async function openGiftsOut() {
   return ov;
 }
 function giftStatus(d) {
-  if (d.to) return d.savedAt ? '✅ Saved, ' + giftDay(d.savedAt) : d.declinedAt ? '\u{1F645} Not saved' : '⏳ Waiting — keeps until ' + giftDay(d.expireAt);
+  var say = function(t, a, b){ return i18nPhrase(t).replace('{1}', a).replace('{2}', b); }, until = giftDay(d.expireAt);   // v41.12 — said whole, in the reader's language
+  if (d.to) return d.savedAt ? say('✅ Saved, {1}', giftDay(d.savedAt)) : d.declinedAt ? i18nPhrase('\u{1F645} Not saved') : say('⏳ Waiting — keeps until {1}', until);
   var n = Object.keys(d.saved || {}).length;
-  return n ? '✅ Saved by ' + n + (n === 1 ? ' kitchen' : ' kitchens') + ' — the link keeps until ' + giftDay(d.expireAt)
-           : '⏳ Not saved yet — the link keeps until ' + giftDay(d.expireAt);
+  if (!n) return say('⏳ Not saved yet — the link keeps until {1}', until);
+  return n === 1 ? say('✅ Saved by {1} kitchen — the link keeps until {2}', n, until) : say('✅ Saved by {1} kitchens — the link keeps until {2}', n, until);
+}
+// v41.12 — a line with a name in it: one sentence to translate, the name keeping its own direction
+function giftSay(t, parts) {
+  return escH(i18nPhrase(t)).replace(/\{(\d)\}/g, function(_, n){ return '<bdi>' + escH(parts[n - 1]) + '</bdi>'; });
 }
 // v39.13 — Tony: "select several items, like we have in the Feedback page, and add the relevant options to be applied on
 // all the selected items (Take it back, Resend, Copy the link)". A tick on each, Select all, and the three for all ticked.
@@ -9532,9 +9539,8 @@ function giftRenderOut() {
         + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><b dir="auto" data-no-i18n>' + escH(d.name) + '</b>'
         + '<label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;"><input type="checkbox" class="go-pick"' + (picked[g.id] ? ' checked' : '')
         + ' onchange="giftPick(' + i + ', this.checked)" aria-label="Select this one (for Take back, Send again or Copy the links, for all selected)"> <span>Select</span></label></div>'
-        + '<div style="font-size:12px;color:var(--muted);margin-top:2px;"><span>to</span> ' + (d.to ? '<span data-no-i18n style="font-family:ui-monospace,Menlo,monospace;">' + escH(d.toCode || '') + '</span>' : '<span>' + escH(how[d.via] || 'a link') + '</span>')
-        + ' · <span>sent</span> <span data-no-i18n>' + escH(giftDay(d.at)) + '</span></div>'
-        + '<div style="font-size:12.5px;margin-top:4px;">' + escH(giftStatus(d)) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);margin-top:2px;" data-no-i18n>' + giftSay('to {1} · sent {2}', [d.to ? d.toCode || '' : i18nPhrase(how[d.via] || 'a link'), giftDay(d.at)]) + '</div>'
+        + '<div style="font-size:12.5px;margin-top:4px;" data-no-i18n>' + escH(giftStatus(d)) + '</div>'
         + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'
         +   (d.to ? '' : '<button type="button" style="' + ghost + '" onclick="giftOutAct(' + i + ',\'copy\')">\u{1F517} Copy the link</button>')
         +   '<button type="button" style="' + ghost + '" onclick="giftOutAct(' + i + ',\'resend\')">\u{1F4E8} Send again</button>'
@@ -12947,7 +12953,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.11';
+var APP_VERSION = 'v41.12';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17005,7 +17011,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.11</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.12</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17093,7 +17099,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.11</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.12</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -17685,14 +17691,14 @@ body.banner-shown .header {
           <input class="tag-bare" id="tagInput" placeholder="e.g. chicken, garlic, lemon…" onkeydown="tagKey(event)">
         </div>
         <div style="margin-top:6px;font-size:12px;color:var(--muted);">Quick add:
-          <span class="chip" onclick="addIngTag('chicken')">chicken</span>
-          <span class="chip" onclick="addIngTag('pasta')">pasta</span>
-          <span class="chip" onclick="addIngTag('eggs')">eggs</span>
-          <span class="chip" onclick="addIngTag('tomato')">tomato</span>
-          <span class="chip" onclick="addIngTag('onion')">onion</span>
-          <span class="chip" onclick="addIngTag('garlic')">garlic</span>
-          <span class="chip" onclick="addIngTag('cheese')">cheese</span>
-          <span class="chip" onclick="addIngTag('rice')">rice</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">chicken</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">pasta</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">eggs</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">tomato</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">onion</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">garlic</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">cheese</span>
+          <span class="chip" onclick="addIngTag(this.textContent)">rice</span>
         </div>
       </div>
       <button class="btn-submit" onclick="runExplore()">🍳 Find Meal Ideas</button>
@@ -19894,7 +19900,9 @@ window.missingFromPantry = missingFromPantry; window.oneAwayCount = oneAwayCount
 window.invalidateFilterCounts = invalidateFilterCounts; window.filterCountKey = filterCountKey;
 
 // ─── PANTRY UI (3.2) ──────────────────────────────────────────────────────────
-function openPantry() {
+var _pantryBack = false;   // v41.12 — opened from 🥫 What can I make: saved, it goes back there
+function openPantry(back) {
+  _pantryBack = back === true;
   if (typeof insightCount === 'function') insightCount('pantry');
   document.getElementById('pantryInput').value = getPantry().join('\n');
   pantryHintPaint();        // v39.97 — the example, in the reader's language
@@ -19909,6 +19917,7 @@ function savePantry() {
   setPantry(out.slice(0, 200));
   closeM('pantryOverlay');
   toast('🥫 Pantry saved — ' + out.length + ' staple' + (out.length===1?'':'s'));
+  if (_pantryBack) { _pantryBack = false; if (out.length) openWhatCanIMake(); }
 }
 function openWhatCanIMake() {
   var pantry = getPantry();
@@ -19918,7 +19927,7 @@ function openWhatCanIMake() {
     body.innerHTML = '<div class="ai-fail"><div class="ai-fail-icon">🥫</div>'
       + '<div class="ai-fail-title">Your pantry is empty</div>'
       + '<div class="ai-fail-body">List the things you always have in — oil, flour, eggs, salt — and this ranks your recipes by how little you\'d need to buy.</div>'
-      + '<div class="ai-fail-actions"><button class="ai-fail-btn" onclick="closeM(\'wcimOverlay\');openPantry()">Set up my pantry</button></div></div>';
+      + '<div class="ai-fail-actions"><button class="ai-fail-btn" onclick="closeM(\'wcimOverlay\');openPantry(true)">Set up my pantry</button></div></div>';
     return;
   }
   var scored = recipes.map(function(r){
@@ -19931,16 +19940,16 @@ function openWhatCanIMake() {
     body.innerHTML = '<div class="ai-fail"><div class="ai-fail-icon">🤔</div>'
       + '<div class="ai-fail-title">Nothing is within three items</div>'
       + '<div class="ai-fail-body">Every recipe needs four or more things you haven\'t listed. Adding more staples to your pantry will bring recipes into range.</div>'
-      + '<div class="ai-fail-actions"><button class="ai-fail-btn" onclick="closeM(\'wcimOverlay\');openPantry()">Edit my pantry</button></div></div>';
+      + '<div class="ai-fail-actions"><button class="ai-fail-btn" onclick="closeM(\'wcimOverlay\');openPantry(true)">Edit my pantry</button></div></div>';
     return;
   }
-  body.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">'
-    + 'Ranked by how few things you\'d need to buy, against ' + pantry.length + ' staple' + (pantry.length===1?'':'s') + '.</div>'
+  body.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;" data-no-i18n>'   // v41.12 — whole sentences
+    + escH(i18nPhrase('Ranked by how few things you’d need to buy. In your pantry: {1}.').replace('{1}', pantry.length)) + '</div>'
     + top.map(function(x){
       var n = x.miss.length;
       var tag = n === 0
-        ? '<span class="wcim-tag have">✓ you have everything</span>'
-        : '<span class="wcim-tag">need ' + n + ': ' + escH(x.miss.slice(0,3).join(', ')) + '</span>';
+        ? '<span class="wcim-tag have" data-no-i18n>' + escH(i18nPhrase('✓ you have everything')) + '</span>'
+        : '<span class="wcim-tag" data-no-i18n>' + escH(i18nPhrase('missing {1}: {2}').replace('{1}', n).replace('{2}', x.miss.slice(0,3).join(', '))) + '</span>';
       return '<div class="wcim-row" onclick="closeM(\'wcimOverlay\');openView(' + x.r.id + ')">'
         + '<span class="wcim-emoji">' + escH(x.r.emoji) + '</span>'
         + '<span class="wcim-name" dir="auto">' + escH(x.r.name) + '</span>' + tag + '</div>';
@@ -20822,9 +20831,17 @@ function i18nCollect() {
 // not, so half the privacy panel could not have been found however many times
 // it was drawn. The pretend user is only ever READ — every entry in the list
 // draws, none of them act — and it is put back whatever happens.
+// v41.12 — ONE AT A TIME, and each puts back only what it took. Two that overlapped took each other's stand-ins for the
+// real thing: the second put the first one's silence back as "the notices", and none was shown again until a reload.
+var _i18nHarvestNow = null;
 async function i18nHarvest(onScreen) {
-  var realToast = window.toast, realUser = window._fbUser, drawn = [];
-  window.toast = function(){};
+  while (_i18nHarvestNow) { try { await _i18nHarvestNow; } catch(e) {} }
+  var run = _i18nHarvestNow = i18nHarvestRun(onScreen);
+  try { return await run; } finally { if (_i18nHarvestNow === run) _i18nHarvestNow = null; }
+}
+async function i18nHarvestRun(onScreen) {
+  var realToast = window.toast, realUser = window._fbUser, drawn = [], quiet = function(){};
+  window.toast = quiet;
   window._i18nHarvesting = true;   // v39.06 — the windows it opens are not reported as errors (insQuiet)
   try {
     await i18nHarvestPass(drawn, onScreen);
@@ -20832,11 +20849,12 @@ async function i18nHarvest(onScreen) {
     // the signed-out wording is what is missing, and signed out it is the
     // signed-in wording. Doing only one of the two just moves which half of the
     // panel stays English.
-    window._fbUser = realUser
+    var pretend = realUser
       ? null
       : { email: 'someone@example.invalid', displayName: '\u00b7' };
+    window._fbUser = pretend;
     try { await i18nHarvestPass(null, null); }
-    finally { window._fbUser = realUser; }
+    finally { if (window._fbUser === pretend) window._fbUser = realUser; }   // someone who signed in meanwhile stays
     // …and the messages that never have a screen at all.
     try {
       var n = await i18nScrapeSource();
@@ -20844,7 +20862,7 @@ async function i18nHarvest(onScreen) {
     } catch(e) { dlog('[i18n] scrape failed', e && e.message); }
     i18nRegisterExtra();
     if (_i18nDict) i18nPatternsFromDict(_i18nDict);   // v38.90 — i18nBuildPatterns started the list afresh
-  } finally { window.toast = realToast; window._fbUser = realUser; window._i18nHarvesting = false; }
+  } finally { if (window.toast === quiet) window.toast = realToast; window._i18nHarvesting = false; }
   return drawn;
 }
 async function i18nHarvestPass(drawn, onScreen) {
@@ -21248,6 +21266,7 @@ function i18nBuildPatterns(src, lex, spans) {
 }
 // Does this runtime string fit a shape we have a translation for?
 function i18nMatchPattern(text) {
+  if (_i18nDict && _i18nEither[text]) return _i18nEither[text];   // v41.12
   if (!_i18nDict || !_i18nPatterns.length) return null;
   for (var i = 0; i < _i18nPatterns.length; i++) {
     var p = _i18nPatterns[i];
@@ -21268,8 +21287,31 @@ window.i18nBuildPatterns = i18nBuildPatterns; window.i18nMatchPattern = i18nMatc
 // runs where a language is made, never on a tester's phone: there the list stayed empty, and not one message with a
 // name or a number in it was translated ("Welcome to {1}", "Invite someone to {1}", "☁️ Shared · {1}"), though the
 // file had every one. Each key holding a {n} is a shape, kept to the scrape's own bar (i18nPartsToPattern).
+// v41.12 — AN EITHER/OR IS TWO SENTENCES. A choice written into a call (again ? '⏳ Already asked…' : '🤝 Sent…') is read
+// from the source as one phrase, "{1}⏳ Already asked…{2}🤝 Sent…", and kept so; the screen shows one of the two, which was
+// then found nowhere: some forty notices and buttons stayed English although their words are in the file. Each half
+// answers for itself — only where every piece is a phrase of its own (it begins with a capital or a sign; a lower-case
+// word is the code that was compared), never where a hole stands inside a sentence ("Stopped — {2} still selected").
+var _i18nEither = Object.create(null);
+function i18nEitherOf(k, to) {
+  var en = String(k).split(/\{\d+\}/), he = String(to || '').split(/\{\d+\}/), out = [];
+  if (en.length < 3 || en[0] !== '' || he[0] !== '' || en.length !== he.length) return out;
+  if (String(k).match(/\{\d+\}/g).join() !== String(to).match(/\{\d+\}/g).join()) return out;
+  for (var i = 1; i < en.length; i++) {
+    if (/^[a-z][a-z-]*$/.test(en[i])) continue;                                    // the code compared with
+    if (!en[i] || !he[i].trim() || /^[\sa-z0-9.,;:!?()\[\]\u00B7\u2014\u2013\u201C\u201D"'\u2019\u2022\/%+-]/.test(en[i])) return [];
+    out.push([en[i], he[i].trim()]);
+  }
+  return out;
+}
+window.i18nEitherOf = i18nEitherOf;
 function i18nPatternsFromDict(dict) {
   var have = Object.create(null), added = 0;
+  _i18nEither = Object.create(null);
+  Object.keys(dict || {}).forEach(function(k) {
+    if (k.slice(0, 3) !== '{1}' || !dict[k]) return;
+    i18nEitherOf(k, dict[k]).forEach(function(x) { if (!dict[x[0]] && !_i18nEither[x[0]]) _i18nEither[x[0]] = x[1]; });
+  });
   _i18nPatterns.forEach(function(p){ have[p.pat] = 1; });
   Object.keys(dict || {}).forEach(function(k) {
     if (have[k] || !/\{\d+\}/.test(k) || k.length > I18N_MAX_LEN) return;
@@ -21294,15 +21336,36 @@ function i18nAsk(s) {
   function one(t) {
     var k = t.trim();
     if (!k || /^\S+@\S+$/.test(k)) return t;
-    var to = _i18nDict[k];
+    // v41.12 — a sentence is KEPT with its line breaks as single spaces: a two-paragraph question, looked up with its
+    // breaks, was never found (Connect with another household stayed English in every language, its translation in the file)
+    var to = _i18nDict[k] || _i18nDict[k.replace(/\s+/g, ' ')];
     if (!to && k.length <= I18N_MAX_LEN) to = i18nMatchPattern(k);
-    return (to && String(to).trim()) ? String(to) : t;
+    return (to && String(to).trim()) ? i18nParasBack(k, String(to)) : t;
   }
   var whole = one(s);
   if (whole !== s || !/\n\s*\n/.test(s)) return whole;
   return s.split(/(\n\s*\n)/).map(function(part, i){ return (i % 2) ? part : one(part); }).join('');
 }
-window.i18nPatternsFromDict = i18nPatternsFromDict; window.i18nAsk = i18nAsk;
+// v41.12 — the paragraphs of the English, given back to its translation: a break goes after the same sentence, when both
+// have as many sentences (otherwise the translation stays in one piece).
+function i18nParasBack(from, to) {
+  if (!/\n/.test(from) || /\n/.test(to)) return to;
+  var END = /[.!?\u2026\u061F][\u201D"\u00BB)]*(?=\s|$)|[\u3002\uFF01\uFF1F][\u300D\uFF09]*/g, at = [], m;
+  function count(t) { return (t.match(END) || []).length; }
+  while ((m = END.exec(to))) at.push(m.index + m[0].length);
+  var parts = from.split(/(\s*\n\s*)/), seen = 0, pos = 0, out = '';
+  if (at.length !== count(from)) return to;
+  for (var i = 0; i + 1 < parts.length; i += 2) {
+    var n = count(parts[i]);
+    if (!n || !/[.!?\u2026][\u201D"\u00BB)]*$/.test(parts[i])) return to;
+    seen += n;
+    out += to.slice(pos, at[seen - 1]) + parts[i + 1];
+    pos = at[seen - 1];
+    while (/\s/.test(to.charAt(pos))) pos++;
+  }
+  return out + to.slice(pos);
+}
+window.i18nPatternsFromDict = i18nPatternsFromDict; window.i18nAsk = i18nAsk; window.i18nParasBack = i18nParasBack;
 
 // v39.54 — A LINE A STORED TEMPLATE ALREADY ANSWERS IS NOT A MISSING PHRASE. The app's publish of 7 Nov 2026 (c3f4d88)
 // brought "🖼️ “Mushrooms” now uses Seasoned Mushrooms’s photo" into Hebrew, beside "🖼️ “{1}” now uses {2}’s photo" — in
@@ -21345,6 +21408,18 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v41.12 — found while filming the clips of 💡 Ideas and 🏡 Kitchens and people: these windows still said it in English
+  'Finding meal ideas…', 'Analysing your collection…', 'Key ingredients:', '& more', 'AI generated',
+  'Ranked by how few things you’d need to buy. In your pantry: {1}.', '✓ you have everything', 'missing {1}: {2}',
+  '\u{1F4AC} Their note', 'Select', '⏳ Reading…',
+  'Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.',
+  'from {1} · sent {2} · keeps until {3}',
+  'What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.',
+  'to {1} · sent {2}', 'a link, by e-mail', 'a link, on WhatsApp', 'a link',
+  '✅ Saved, {1}', '\u{1F645} Not saved', '⏳ Waiting — keeps until {1}', '⏳ Not saved yet — the link keeps until {1}',
+  '✅ Saved by {1} kitchen — the link keeps until {2}', '✅ Saved by {1} kitchens — the link keeps until {2}',
+  'Nothing sent that is still kept. To send one: open a recipe → \u{1F4E4} Share → \u{1F4E8} Send to another kitchen.',
+  'Nothing is within three items', 'Every recipe needs four or more things you haven\'t listed. Adding more staples to your pantry will bring recipes into range.',
   // v41.11 — another Google account chosen in 🔐 Confirm it's you (kitchen-reports #101). Hebrew by hand; the other ten before the release.
   'That is a different account from the one signed in here. Choose the same account again:',
   // v40.58 — ✅ Check this device's new design: each line's heading and what it means, the person's own test, Safari's
@@ -27420,7 +27495,7 @@ function askChoice(message, options, opts) {
     ov.innerHTML = '<div class="ask-card' + (opts.notebook ? ' nb-page' : '') + '">'
       + (opts.backLabel ? '<button type="button" class="ask-back" id="askBack">' + escH(opts.backLabel) + '</button>' : '')   // v38.53
       + (opts.icon ? '<div class="ask-icon">' + escH(opts.icon) + '</div>' : '')
-      + (opts.title ? '<div class="ask-title">' + escH(opts.title) + '</div>' : '')
+      + (opts.title ? '<div class="ask-title">' + escH(i18nAsk(opts.title)) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
       + '<div class="ask-body" dir="auto">' + escH(i18nAsk(message || '')) + '</div>'   // v38.90 — i18nAsk: dir="auto" is never translated
       // v40.62 — opts.search: its placeholder; a box that keeps only the choices whose words match (Enter takes the first)
       + (opts.search ? '<div class="ask-search"><input type="search" class="ask-input" id="askSearch" dir="auto" autocomplete="off" enterkeyhint="go" placeholder="'
@@ -29595,7 +29670,7 @@ async function runExplore() {
     + " My existing recipes: " + recipes.map(r => r.name).join(", ") + "."
     + " Suggest exactly 5 meal ideas using my ingredients."
     + " Return ONLY a valid JSON array like this: " + jsonShape
-    + (selDiets.length ? " All must comply with: " + selDiets.join(", ") + "." : "");
+    + (selDiets.length ? " All must comply with: " + selDiets.join(", ") + "." : "") + ideasInLang();
   try {
     const raw = await aiCall(prompt, 3000, null, AI_MODEL_SMALL);   // v39.64 (audit C3, Tony: yes) — five ideas are a small job
     renderSuggestions(extractJSON(raw), "exploreResult");
@@ -29612,6 +29687,12 @@ async function runExplore() {
   }
 }
 
+// v41.12 — ideas asked for in a Hebrew (or any) app come in its language; the two fields the app reads stay as they are
+function ideasInLang() {
+  var L = _i18nLang !== 'en' && typeof I18N_LANGS === 'object' && I18N_LANGS[_i18nLang];
+  return L ? ' Write "name", "cuisine", "prep", "why", the ingredients and the steps in ' + L.en + '; keep "category" and "difficulty" in English, as in the example.' : '';
+}
+window.ideasInLang = ideasInLang;
 // Render suggestion cards with "Add to collection" buttons
 function renderSuggestions(suggestions, containerId) {
   const res = document.getElementById(containerId);
@@ -29626,12 +29707,12 @@ function renderSuggestions(suggestions, containerId) {
   }
   res.innerHTML = suggestions.map((s, i) => `
     <div class="sug-card" id="sugcard-${containerId}-${i}">
-      <div class="sug-card-meta">${escH(s.cuisine||s.category||'')} &bull; ${escH(s.difficulty||'')} &bull; &#9200; ${escH(s.prep||'')}</div>
+      <div class="sug-card-meta">${escH(s.cuisine || (CATS.includes(s.category) ? i18nPhrase(s.category) : s.category) || '')} &bull; ${escH(/^(Easy|Medium|Hard)$/.test(s.difficulty) ? i18nPhrase(s.difficulty) : s.difficulty || '')} &bull; &#9200; ${escH(s.prep||'')}</div>
       <div class="sug-card-title" dir="auto">${escH(s.name||'Untitled')}</div>
       <div class="sug-card-body" dir="auto">
         <em>${escH(s.why||'')}</em><br><br>
-        <strong>Key ingredients:</strong> ${(s.ingredients||[]).slice(0,5).map(i=>escH(i.n)).join(', ')}${(s.ingredients||[]).length>5?' &amp; more':''}
-        <br><br><span style="font-size:11px;color:var(--muted);font-weight:500;">Source: </span>${s.source ? `<span style="font-size:11px;" data-no-i18n>${sourceHtml(s.source, 'font-size:11px;color:var(--terracotta);')}</span>` : `<span style="font-size:11px;color:var(--muted);font-style:italic;">AI generated</span>`}
+        <strong>${escH(i18nPhrase('Key ingredients:'))}</strong> ${(s.ingredients||[]).slice(0,5).map(i=>escH(i.n)).join(', ')}${(s.ingredients||[]).length>5?' '+escH(i18nPhrase('& more')):''}
+        <br><br><span style="font-size:11px;color:var(--muted);font-weight:500;">${escH(i18nPhrase('Source:'))} </span>${s.source ? `<span style="font-size:11px;" data-no-i18n>${sourceHtml(s.source, 'font-size:11px;color:var(--terracotta);')}</span>` : `<span style="font-size:11px;color:var(--muted);font-style:italic;">${escH(i18nPhrase('AI generated'))}</span>`}
       </div>
       <div class="sug-card-footer">
         <button class="sug-add-btn" id="sugadd-${containerId}-${i}" onclick="addSuggestion(${i},'${containerId}')">+ Add to My Recipes</button>
@@ -29711,7 +29792,7 @@ async function runSuggest() {
   var prompt = "My recipe collection: "+summary+"."+filterLine
     +" Suggest exactly "+sugCount+" new recipes NOT in my collection."
     +(filters.length ? " All must match the filters." : " Be diverse and exciting.")
-    +" Return ONLY a valid JSON array like this: "+jsonShape;
+    +" Return ONLY a valid JSON array like this: "+jsonShape+ideasInLang();
   try {
     var raw = await aiCall(prompt, 3000, null, AI_MODEL_SMALL);   // v39.64 (audit C3) — as runExplore
     renderSuggestions(extractJSON(raw), "suggestResult");
@@ -30795,9 +30876,9 @@ function askConfirm(opts) {
       '<div class="ask-card' + (opts.wide ? ' ask-wide' : '') + (opts.notebook ? ' nb-page' : '') + '">'
       + (opts.backLabel ? '<button type="button" class="ask-back" id="askBack">' + escH(opts.backLabel) + '</button>' : '')   // v38.53
       + (opts.icon ? '<div class="ask-icon">' + escH(opts.icon) + '</div>' : '')
-      + (opts.title ? '<div class="ask-title">' + escH(opts.title) + '</div>' : '')
+      + (opts.title ? '<div class="ask-title">' + escH(i18nAsk(opts.title)) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
       // v38.03 — someone's own words (an answer to a note), framed, never translated.
-      + (opts.quote && opts.quoteLabel ? '<div class="ask-quote-label">' + escH(opts.quoteLabel) + '</div>' : '')   // v38.49
+      + (opts.quote && opts.quoteLabel ? '<div class="ask-quote-label">' + escH(i18nAsk(opts.quoteLabel)) + '</div>' : '')   // v38.49
       + (opts.quote ? '<div class="ask-quote" dir="auto" data-no-i18n>' + escH(opts.quote) + '</div>' : '')
       + (opts.message || !opts.html ? '<div class="ask-body" dir="auto">' + escH(i18nAsk(opts.message || '')) + '</div>' : '')   // v38.90 — i18nAsk
       // v38.69 — the caller's own markup (built with escH), e.g. the owner's 🩺 table
@@ -30974,7 +31055,7 @@ function toastAction(msg, actionLabel, onAction, duration, go){
   t.style.cursor = ''; t.style.maxWidth = '90vw'; t.style.whiteSpace = 'normal';
   t.textContent = '';
   var span = document.createElement('span');
-  span.textContent = msg;
+  span.textContent = i18nAsk(msg);   // v41.12, as toast()
   var btn = document.createElement('button');
   btn.textContent = actionLabel;
   btn.style.cssText = 'margin-left:4px;padding:5px 12px;border-radius:8px;border:none;background:var(--terracotta-fill);color:#fff;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;';
@@ -31002,7 +31083,7 @@ function toast(msg, duration, go){
   t.style.cursor = duration > 3000 ? 'pointer' : '';
   t.style.maxWidth = duration > 3000 ? '90vw' : '';
   t.style.whiteSpace = duration > 3000 ? 'normal' : 'nowrap';
-  t.textContent = msg;
+  t.textContent = i18nAsk(msg);      // v41.12 — "Deleted “<a Hebrew name>”" was left in English
   toastGoSet(t, go);                 // a tap dismisses it early; with somewhere to go, goes there
   t.classList.add('show');
   clearTimeout(t._tid);
@@ -41058,8 +41139,8 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== AI FEATURES ===",
   "- 🔭 Explore meal ideas (··· More → 💡 Ideas): type the ingredients you have (Enter or a comma after each) and, if you like, dietary preferences — 🍳 Find Meal Ideas gives meal ideas from the AI",
-  "- ✨ Suggest recipes (··· More → 💡 Ideas): choose a diet type, a meal type and a cuisine (each optional, several allowed), must-include ingredients and how many — ✨ Suggest Recipes gives full recipes from the AI, each with + Add to My Recipes",
-  "- 🥫 What can I make with what I have? (··· More → 💡 Ideas): recipes from your collection you can cook with what is in the house",
+  "- ✨ Suggest recipes (··· More → 💡 Ideas): choose a diet type, a meal type and a cuisine (each optional, several allowed), must-include ingredients and how many — ✨ Suggest Recipes gives full recipes from the AI, each with + Add to My Recipes. Both give their ideas in the language the app is in (v41.12)",
+  "- 🥫 What can I make with what I have? (··· More → 💡 Ideas): recipes from your collection you can cook with what is in the house: the ones that need the least shopping first, each saying what is missing. The first time it asks you to set up your pantry; Save pantry brings you back to the list (v41.12)",
   "- 🥫 MY PANTRY: ⚙️ → 🏠 My household → 🥫 My Pantry — the things you always have in, one per line (or separated by commas); matching is loose, so 'olive oil' also covers 'good olive oil'. 🥫 What can I make with what I have? counts them as in the house. Kept on this device only; Save pantry (v39.43).",
   "- 🌐 Translate (in an open recipe): into any of about twenty languages — English, Hebrew, Russian, Arabic, Chinese, Dutch, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Romanian, Spanish, Swedish, Turkish, Ukrainian, Yiddish; the language it is written in is found by itself (🔍 Auto-detect) or chosen under From. 🌐 Translate Now shows the translation; 💾 Save as new recipe in collection keeps it as a new recipe — the original stays as it was (v39.43)",
   "- 🏷️ Auto-tag diet types (··· More → 🧹 Tidy up): AI analyses all untagged recipes and assigns diet tags",

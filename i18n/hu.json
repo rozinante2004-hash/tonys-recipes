@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798061328786,
- "count": 3191,
+ "count": 3218,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3193,6 +3193,33 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Finding meal ideas…": "Ételötletek keresése…",
+  "Analysing your collection…": "A gyűjteményed átnézése…",
+  "Key ingredients:": "Fő hozzávalók:",
+  "& more": "és még más",
+  "AI generated": "MI által készített",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "Aszerint rendezve, milyen keveset kellene venned. A kamrádban: {1}.",
+  "✓ you have everything": "✓ mindened megvan",
+  "missing {1}: {2}": "hiányzik {1}: {2}",
+  "💬 Their note": "💬 Az üzenetük",
+  "Select": "Kijelölés",
+  "⏳ Reading…": "⏳ Olvasás…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "Receptek, amelyeket más konyhák az alkalmazáson át küldtek a tiédnek, és az ezen az eszközön megnyitott linkek. Az alkalmazáson át mindegyik {1} hétig marad meg a küldéstől; egy link {2} hónapig.",
+  "from {1} · sent {2} · keeps until {3}": "tőle: {1} · elküldve: {2} · megmarad eddig: {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "Amit a konyhád küldött és még megvan, és ami lett belőle. Visszavonva, vagy a határideje után ({1} hét az alkalmazáson át, {2} hónap linkként) a recept eltűnik innen és az ő listájukról is — amit elmentettek, az övék marad.",
+  "to {1} · sent {2}": "neki: {1} · elküldve: {2}",
+  "a link, by e-mail": "link, e-mailben",
+  "a link, on WhatsApp": "link, WhatsAppon",
+  "a link": "link",
+  "✅ Saved, {1}": "✅ Elmentve, {1}",
+  "🙅 Not saved": "🙅 Nem mentették el",
+  "⏳ Waiting — keeps until {1}": "⏳ Vár — megmarad eddig: {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ Még nem mentették el — a link eddig él: {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ {1} konyha mentette el — a link eddig él: {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ {1} konyha is elmentette — a link eddig él: {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Nincs olyan elküldött recept, ami még megvan. Küldéshez: nyiss meg egy receptet → 📤 Megosztás → 📨 Küldés másik konyhának.",
+  "Nothing is within three items": "Nincs recept, amihez legfeljebb három dolog hiányzik",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Minden recepthez négy vagy több olyan dolog kell, ami nincs a listádon. Írj még alapanyagokat a kamrádba, és lesznek elérhető receptek."
  }
 }

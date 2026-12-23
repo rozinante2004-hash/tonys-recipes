@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798061328786,
- "count": 3410,
+ "count": 3437,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3412,6 +3412,33 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Finding meal ideas…": "نبحث عن أفكار للوجبات…",
+  "Analysing your collection…": "نراجع مجموعتك…",
+  "Key ingredients:": "المكوّنات الأساسية:",
+  "& more": "وغيرها",
+  "AI generated": "من إنشاء الذكاء الاصطناعي",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "مرتّبة بحسب قلّة ما ستحتاج إلى شرائه. في مؤونتك: {1}.",
+  "✓ you have everything": "✓ لديك كل شيء",
+  "missing {1}: {2}": "ينقصك {1}: {2}",
+  "💬 Their note": "💬 ملاحظتهم",
+  "Select": "تحديد",
+  "⏳ Reading…": "⏳ جارٍ القراءة…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "وصفات أرسلتها مطابخ أخرى إلى مطبخك عبر التطبيق، والروابط التي فتحتها على هذا الجهاز. عبر التطبيق تُحفظ كل وصفة {1} أسابيع من يوم إرسالها؛ والرابط {2} أشهر.",
+  "from {1} · sent {2} · keeps until {3}": "من {1} · أُرسلت {2} · تُحفظ حتى {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "ما أرسله مطبخك وما زال محفوظًا، وما آل إليه. الوصفة التي سُحبت أو انتهت مدّتها ({1} أسابيع عبر التطبيق، {2} أشهر كرابط) تختفي من هنا ومن قائمتهم — وما حفظوه يبقى لهم.",
+  "to {1} · sent {2}": "إلى {1} · أُرسلت {2}",
+  "a link, by e-mail": "رابط بالبريد الإلكتروني",
+  "a link, on WhatsApp": "رابط على WhatsApp",
+  "a link": "رابط",
+  "✅ Saved, {1}": "✅ حُفظت، {1}",
+  "🙅 Not saved": "🙅 لم تُحفظ",
+  "⏳ Waiting — keeps until {1}": "⏳ بالانتظار — تُحفظ حتى {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ لم تُحفظ بعد — الرابط صالح حتى {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ حفظها {1} مطبخ — الرابط صالح حتى {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ حفظتها {1} مطابخ — الرابط صالح حتى {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "لا شيء مُرسل ما زال محفوظًا. لإرسال وصفة: افتح وصفة ← 📤 مشاركة ← 📨 إرسال إلى مطبخ آخر.",
+  "Nothing is within three items": "لا وصفة ينقصها ثلاثة أشياء أو أقل",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "كل وصفة تحتاج إلى أربعة أشياء أو أكثر لم تُدرجها. أضف مزيدًا من الأساسيات إلى مؤونتك لتصبح الوصفات في متناولك."
  }
 }

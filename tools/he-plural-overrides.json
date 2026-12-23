@@ -758,5 +758,53 @@
  "{1}Allow{2}Block": {
   "from": "{1}אפשר{2}חסום",
   "to": "{1}אפשרו{2}חסמו"
+ },
+ "🏡 Kitchens and people": {
+  "from": "🏡 על מטבחים ואנשים",
+  "to": "🏡 מטבחים ואנשים"
+ },
+ "🔭 Explore meal ideas": {
+  "from": "🔭 גלה רעיונות לארוחות",
+  "to": "🔭 גלו רעיונות לארוחות"
+ },
+ "🔭 Explore — What can I cook?": {
+  "from": "🔭 גלה — מה אפשר לבשל?",
+  "to": "🔭 גלו — מה אפשר לבשל?"
+ },
+ "🍳 Find Meal Ideas": {
+  "from": "🍳 מצא רעיונות לארוחות",
+  "to": "🍳 מצאו רעיונות לארוחות"
+ },
+ "✨ Suggest Recipes": {
+  "from": "✨ הצע מתכונים",
+  "to": "✨ הציעו מתכונים"
+ },
+ "👪 Chat with family members": {
+  "from": "👪 שוחח עם בני המשפחה",
+  "to": "👪 שוחחו עם בני המשפחה"
+ },
+ "📷 Upload from device": {
+  "from": "📷 העלה מהמכשיר",
+  "to": "📷 העלו מהמכשיר"
+ },
+ "Decline": {
+  "from": "דחה",
+  "to": "דחייה"
+ },
+ "Chat with the people in your household: one person at a time, or everyone at once for announcements.": {
+  "from": "שוחח עם בני המשק שלכם: עם אדם אחד בכל פעם, או עם כולם יחד להודעות כלליות.",
+  "to": "שוחחו עם בני המשק שלכם: עם אדם אחד בכל פעם, או עם כולם יחד להודעות כלליות."
+ },
+ "Find a photo for a recipe in free photo libraries.": {
+  "from": "מצא תמונה למתכון בספריות תמונות חינמיות.",
+  "to": "מצאו תמונה למתכון בספריות תמונות חינמיות."
+ },
+ "Accept": {
+  "from": "קבלו",
+  "to": "אישור"
+ },
+ "Keep it": {
+  "from": "להשאיר",
+  "to": "השאירו"
  }
 }

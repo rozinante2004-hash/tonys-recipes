@@ -1247,7 +1247,9 @@ under its plain path only (a `?url=` request goes network-first).
   are built from the dictionary's own keys when a language is activated (`i18nPatternsFromDict` in `i18nActivate`),
   not only by a harvest — a tester's phone never harvests; (2) an ask's message, its choices, hints and Cancel, and a
   tour step sit in dir="auto" (which `i18nSkip` treats as a recipe) and are translated as they are drawn by
-  `i18nAsk` — whole, then paragraph by paragraph; never recorded as missing; (3) a TEXTAREA's placeholder is
+  `i18nAsk` — whole (its line breaks taken as single spaces, as phrases are kept, and given back by `i18nParasBack`, v41.12), then
+  paragraph by paragraph; never recorded as missing; an ask's title and every notice go through it too; a key "{1}A{2}B", read from
+  an either/or in the source, answers for A and for B (`i18nEitherOf`); (3) a TEXTAREA's placeholder is
   translated, never its contents (multi-line examples carry `data-i18n-skip-attrs="placeholder"`: a key makes every run of
   white space one space, so the translator would put them on one line; the Method box's three-line example is
   translated line by line in code instead — `stepsHintPhrases()` in I18N_EXTRA, `stepsHintPaint()` when the form opens

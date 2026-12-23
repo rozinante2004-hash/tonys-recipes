@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798061328786,
- "count": 3707,
+ "count": 3734,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3709,6 +3709,33 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "Finding meal ideas…": "Ищем идеи блюд…",
+  "Analysing your collection…": "Просматриваем вашу коллекцию…",
+  "Key ingredients:": "Основные ингредиенты:",
+  "& more": "и другое",
+  "AI generated": "Создано ИИ",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "По порядку: чем меньше нужно докупить, тем выше. В вашей кладовой: {1}.",
+  "✓ you have everything": "✓ у вас есть всё",
+  "missing {1}: {2}": "не хватает {1}: {2}",
+  "💬 Their note": "💬 Их записка",
+  "Select": "Выбрать",
+  "⏳ Reading…": "⏳ Читаем…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "Рецепты, которые другие кухни прислали вашей через приложение, и ссылки, открытые на этом устройстве. Через приложение каждый хранится {1} недели со дня отправки, ссылка — {2} месяцев.",
+  "from {1} · sent {2} · keeps until {3}": "от {1} · отправлено {2} · хранится до {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "Что отправила ваша кухня и что ещё хранится, и что с этим стало. Отозванный рецепт или рецепт с истёкшим сроком ({1} недели через приложение, {2} месяцев по ссылке) исчезает отсюда и из их списка — то, что они сохранили, остаётся у них.",
+  "to {1} · sent {2}": "кому: {1} · отправлено {2}",
+  "a link, by e-mail": "ссылка по электронной почте",
+  "a link, on WhatsApp": "ссылка в WhatsApp",
+  "a link": "ссылка",
+  "✅ Saved, {1}": "✅ Сохранено, {1}",
+  "🙅 Not saved": "🙅 Не сохранено",
+  "⏳ Waiting — keeps until {1}": "⏳ Ждёт — хранится до {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ Ещё не сохранено — ссылка действует до {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ Сохранила {1} кухня — ссылка действует до {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Сохранили кухни: {1} — ссылка действует до {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Нет отправленного, что ещё хранится. Чтобы отправить: откройте рецепт → 📤 Поделиться → 📨 Отправить на другую кухню.",
+  "Nothing is within three items": "Нет рецептов, где не хватает не больше трёх продуктов",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Каждому рецепту нужно четыре или больше продуктов, которых нет в вашем списке. Добавьте в кладовую ещё основных продуктов, и рецепты появятся."
  }
 }

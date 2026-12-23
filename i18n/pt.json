@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798061328786,
- "count": 3178,
+ "count": 3205,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3180,6 +3180,33 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Finding meal ideas…": "A procurar ideias de refeições…",
+  "Analysing your collection…": "A analisar a sua coleção…",
+  "Key ingredients:": "Ingredientes principais:",
+  "& more": "e mais",
+  "AI generated": "Gerado por IA",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "Por ordem do pouco que teria de comprar. Na sua despensa: {1}.",
+  "✓ you have everything": "✓ tem tudo",
+  "missing {1}: {2}": "faltam {1}: {2}",
+  "💬 Their note": "💬 A nota deles",
+  "Select": "Selecionar",
+  "⏳ Reading…": "⏳ A ler…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "Receitas que outras cozinhas enviaram à sua pela aplicação, e as ligações que abriu neste dispositivo. Pela aplicação, cada uma fica guardada {1} semanas a partir do envio; uma ligação, {2} meses.",
+  "from {1} · sent {2} · keeps until {3}": "de {1} · enviada {2} · guardada até {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "O que a sua cozinha enviou e ainda está guardado, e o que foi feito disso. Retirada, ou passado o prazo ({1} semanas pela aplicação, {2} meses como ligação), uma receita desaparece daqui e da lista deles — o que guardaram continua a ser deles.",
+  "to {1} · sent {2}": "para {1} · enviada {2}",
+  "a link, by e-mail": "uma ligação, por e-mail",
+  "a link, on WhatsApp": "uma ligação, no WhatsApp",
+  "a link": "uma ligação",
+  "✅ Saved, {1}": "✅ Guardada, {1}",
+  "🙅 Not saved": "🙅 Não guardada",
+  "⏳ Waiting — keeps until {1}": "⏳ À espera — guardada até {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ Ainda não guardada — a ligação é válida até {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ Guardada por {1} cozinha — a ligação é válida até {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ Guardada por {1} cozinhas — a ligação é válida até {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "Nada do que enviou ainda está guardado. Para enviar uma: abra uma receita → 📤 Partilhar → 📨 Enviar para outra cozinha.",
+  "Nothing is within three items": "Nenhuma receita a três artigos ou menos",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "Todas as receitas precisam de quatro ou mais coisas que não anotou. Acrescente mais básicos à despensa e haverá receitas ao seu alcance."
  }
 }

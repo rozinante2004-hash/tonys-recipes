@@ -28499,6 +28499,84 @@ window.SELF_TESTS = [
         recipes=recipes.filter(function(x){return x.id!==testId;}); saveData(); renderGrid();
       }
     } },
+  { id:'i18n_harvest_one_at_a_time', group:'UI', name:'Collecting the app’s phrases never leaves the notices switched off, nor someone else signed in (v41.12): two that overlap run one after the other, and each puts back only what it took',
+    test: async()=>{
+      var real={ pass:window.i18nHarvestPass, scrape:window.i18nScrapeSource, toast:window.toast, user:window._fbUser }, busy=0, most=0, mine=function(){};
+      try{
+        window.i18nHarvestPass=async function(){ busy++; most=Math.max(most, busy); await wait(15); busy--; };
+        window.i18nScrapeSource=async function(){ return 0; };
+        window.toast=mine; window._fbUser={ uid:'u1' }; var who=window._fbUser;
+        await Promise.all([i18nHarvest(), i18nHarvest()]);
+        if(most!==1) throw new Error(most+' ran at once');
+        if(window.toast!==mine) throw new Error('the notices were left switched off');
+        if(window._fbUser!==who) throw new Error('another person was left signed in');
+        // signed in while it runs: that person stays; the notices given back meanwhile are left alone
+        window._fbUser=null; var p=i18nHarvest(); await wait(20);
+        var now={ uid:'u2' }, other=function(){}; window._fbUser=now; window.toast=other; await p;
+        if(window._fbUser!==now) throw new Error('someone who signed in meanwhile was signed out');
+        if(window.toast!==other) throw new Error('the notices of the moment were replaced');
+      } finally { window.i18nHarvestPass=real.pass; window.i18nScrapeSource=real.scrape; window.toast=real.toast; window._fbUser=real.user; }
+    } },
+  { id:'i18n_kept_is_shown', group:'UI', name:'A translation in the file reaches the screen (v41.12): a two-paragraph question is found with its line breaks and keeps them; an either/or phrase ("{1}A{2}B") answers for each half; a question’s title and a notice with a Hebrew name in it are translated; 💡 Ideas, 🥫 What can I make, 📨 Recipes sent to me and 📤 Recipes I sent say nothing in English; saving the pantry goes back to the list it was opened from',
+    test: async()=>{
+      // 23 Dec 2026, filming the clips of these windows in Hebrew: "Connect with another household" and forty notices were
+      // in English although every word was in i18n/he.json.
+      var prevDict=_i18nDict, prevLang=_i18nLang, prevPats=_i18nPatterns.slice(), prevMiss=Object.assign(Object.create(null), _i18nMissing);
+      var real={ gifts:_gifts, hh:window._household, pantry:null, recipes:recipes, toast:window.toast };
+      try{ real.pantry=localStorage.getItem('tonys_pantry'); }catch(e){}
+      try{
+        // the paragraphs, given back after the same sentence; another number of sentences: in one piece
+        if(i18nParasBack('One. Two.\n\nThree.', 'א. ב. ג.')!=='א. ב.\n\nג.') throw new Error('the paragraphs were not given back: '+JSON.stringify(i18nParasBack('One. Two.\n\nThree.', 'א. ב. ג.')));
+        if(i18nParasBack('One.\n\nTwo.', 'א ב')!=='א ב') throw new Error('a break put where no sentence ends');
+        // either/or: only whole phrases
+        if(JSON.stringify(i18nEitherOf('{1}⏳ Already asked.{2}Sent.', '{1}⏳ כבר.{2}נשלח.'))!=='[["⏳ Already asked.","⏳ כבר."],["Sent.","נשלח."]]') throw new Error('either/or');
+        if(JSON.stringify(i18nEitherOf('{1}imperial{2}Shown in imperial{3}Shown in metric', '{1}א{2}ב{3}ג'))!=='[["Shown in imperial","ב"],["Shown in metric","ג"]]') throw new Error('the code compared with is not a phrase');
+        ['{1}Stopped — {2} still selected{3}Stopped', '{1} a day, {2} a month', '{1}Send “{2}” again?{3}Send {4} recipes again?'].forEach(function(k){
+          if(i18nEitherOf(k, k).length) throw new Error('a hole inside a sentence was taken for either/or: '+k); });
+        var dict={ 'Once linked. Nothing is copied. Type it here.':'אחרי הקישור. שום דבר לא מועתק. הקלידו כאן.', '{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up there.':'{1}⏳ כבר נשלחה בקשה.{2}🤝 נשלח. זה קופץ שם.',
+          'Ask an admin to delete “{1}”?':'לבקש ממנהל למחוק את "{1}"?', '🗑️ Deleted “{1}”':'🗑️ "{1}" נמחק', 'OK':'אישור', 'Cancel':'ביטול' };
+        (window.I18N_EXTRA||[]).slice(0, 27).forEach(function(k){ dict[k]='«'+k.replace(/[A-Za-z]+/g, 'א')+'»'; });
+        ['Easy','Medium','Dinner','Source:','🚩 Report','🚫 Block','👀 Look','Remove','📥 Save to my recipes','↩️ Take it back','📨 Send again','🔗 Copy the link','Select all','Take back','Send again','Copy the links','+ Add to My Recipes'].forEach(function(k){ dict[k]='א'; });
+        _i18nPatterns=[]; i18nActivate('he', dict);
+        var p=askConfirm({ title:'Ask an admin to delete “כרוב”?', message:'Once linked. Nothing is copied.\n\nType it here.' }), ov=document.getElementById('askOverlay');
+        var title=ov.querySelector('.ask-title').textContent, body=ov.querySelector('.ask-body').innerHTML; ov.querySelector('#askCancel').click(); await p;
+        if(title!=='לבקש ממנהל למחוק את "כרוב"?') throw new Error('the title: '+title);
+        if(body!=='אחרי הקישור. שום דבר לא מועתק.<br><br>הקלידו כאן.') throw new Error('the message: '+body);
+        if(String(real.toast).indexOf('toastGoSet')===-1) throw new Error('an earlier test left the notices replaced: '+String(real.toast).slice(0, 200));
+        real.toast('🤝 Sent. It pops up there.'); if(document.getElementById('toast').textContent.indexOf('🤝 נשלח. זה קופץ שם.')!==0) throw new Error('the notice: '+document.getElementById('toast').textContent);
+        real.toast('🗑️ Deleted “כרוב”'); if(document.getElementById('toast').textContent.indexOf('🗑️ "כרוב" נמחק')!==0) throw new Error('the notice with a name: '+document.getElementById('toast').textContent);
+        if(ideasInLang().indexOf('Hebrew')===-1) throw new Error('the ideas are not asked for in Hebrew');
+        // the windows themselves
+        var english=function(html, where){ var h=document.createElement('div'); h.innerHTML=html; h.querySelectorAll('bdi').forEach(function(b){ b.remove(); }); i18nApply(h);
+          var left=h.textContent.replace(/https?:\S+|MKN-\S+|WhatsApp|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b/g, '').match(/[A-Za-z]{3,}[A-Za-z ,’']*/g); if(left) throw new Error(where+' says in English: '+left.join(' | ')); };
+        var box=document.getElementById('exploreResult'), was=box.innerHTML;
+        renderSuggestions([{ name:'מרק', cuisine:'', category:'Dinner', difficulty:'Easy', prep:'20', why:'טעים', ingredients:[1,2,3,4,5,6].map(function(i){ return { a:'', n:'א'+i }; }) }], 'exploreResult');
+        var h1=box.innerHTML; box.innerHTML=was; english(h1, '💡 Ideas');
+        var day=864e5, now=Date.now();
+        window._household={ hid:'hT', role:'owner', name:'בית', links:[] };
+        _gifts={ list:[{ id:'g', d:{ to:'hT', from:'x', fromName:'דנה', name:'מרק', at:now, expireAt:now+day*20 } }], links:[], sent:[{ id:'a', d:{ to:'x', toCode:'MKN-1', name:'א', at:now, expireAt:now+day, savedAt:now } }, { id:'b', d:{ to:'', via:'email', name:'ב', at:now, expireAt:now+day } },
+          { id:'c', d:{ to:'', via:'whatsapp', name:'ג', at:now, expireAt:now+day, saved:{ q:now, w:now } } }, { id:'d', d:{ to:'x', toCode:'MKN-2', name:'ד', at:now, expireAt:now+day } }] };
+        var hold=document.createElement('div'); hold.style.display='none'; hold.innerHTML='<div id="giBody"></div><div id="goBody"></div>'; document.body.appendChild(hold);
+        try{ giftRenderIn(); giftRenderOut(); var gi=document.getElementById('giBody').innerHTML, go=document.getElementById('goBody').innerHTML; } finally { hold.remove(); }
+        english(gi, '📨 Recipes sent to me'); english(go, '📤 Recipes I sent');
+        // 🥫 the pantry opened from the list, saved: back at the list
+        recipes=[normalizeRecipe({ id:888918, name:'בדיקה', ingredients:[{ a:'1', n:'ביצים' },{ a:'1', n:'זעפרן' }], steps:['s'], updatedAt:now })];
+        window.toast=function(){};
+        setPantry([]); openWhatCanIMake(); document.querySelector('#wcimBody .ai-fail-btn').click();
+        document.getElementById('pantryInput').value='ביצים'; savePantry();
+        if(!document.getElementById('wcimOverlay').classList.contains('open')) throw new Error('saving the pantry did not go back to the list');
+        english(document.getElementById('wcimBody').innerHTML, '🥫 What can I make');
+        closeM('wcimOverlay'); openPantry(); savePantry();
+        if(document.getElementById('wcimOverlay').classList.contains('open')) throw new Error('the pantry opened from ⚙️ led to the list');
+      } finally {
+        window.toast=real.toast; _gifts=real.gifts; window._household=real.hh; recipes=real.recipes;
+        closeM('wcimOverlay'); closeM('pantryOverlay'); var a=document.getElementById('askOverlay'); if(a) a.remove();
+        try{ if(real.pantry===null) localStorage.removeItem('tonys_pantry'); else localStorage.setItem('tonys_pantry',real.pantry); }catch(e){}
+        i18nActivate(prevLang, prevDict); _i18nPatterns=prevPats; _i18nMissing=prevMiss;
+        var tt=document.getElementById('toast'); if(tt) toastHide(tt);
+        renderGrid();
+      }
+    } },
   { id:'feat_pantry', group:'Features', name:'Pantry ranks recipes by what you would need to buy',
     test: async()=>{
       ['getPantry','setPantry','haveIngredient','missingFor','openWhatCanIMake'].forEach(function(f){

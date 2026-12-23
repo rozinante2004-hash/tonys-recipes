@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798061328786,
- "count": 3712,
+ "count": 3739,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3714,6 +3714,33 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "Finding meal ideas…": "献立のアイデアを探しています…",
+  "Analysing your collection…": "コレクションを確認しています…",
+  "Key ingredients:": "主な材料：",
+  "& more": "ほか",
+  "AI generated": "AIが作成",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "買い足すものが少ない順です。パントリーの登録数：{1}。",
+  "✓ you have everything": "✓ 全部そろっています",
+  "missing {1}: {2}": "足りないもの{1}つ：{2}",
+  "💬 Their note": "💬 相手からのメッセージ",
+  "Select": "選択",
+  "⏳ Reading…": "⏳ 読み込み中…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "ほかのキッチンがアプリで送ってくれたレシピと、この端末で開いたリンクです。アプリ経由は送信日から{1}週間、リンクは{2}か月間保存されます。",
+  "from {1} · sent {2} · keeps until {3}": "{1} から · 送信日 {2} · 保存期限 {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "あなたのキッチンが送り、まだ保存されているレシピと、その後の状況です。取り消したもの、期限（アプリ経由は{1}週間、リンクは{2}か月）を過ぎたものは、ここからも相手の一覧からも消えます。相手が保存したものは相手のものとして残ります。",
+  "to {1} · sent {2}": "{1} へ · 送信日 {2}",
+  "a link, by e-mail": "メールで送ったリンク",
+  "a link, on WhatsApp": "WhatsAppで送ったリンク",
+  "a link": "リンク",
+  "✅ Saved, {1}": "✅ 保存されました（{1}）",
+  "🙅 Not saved": "🙅 保存されませんでした",
+  "⏳ Waiting — keeps until {1}": "⏳ 待機中 — 保存期限 {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ まだ保存されていません — リンクの期限 {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ {1}つのキッチンが保存 — リンクの期限 {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ {1}件のキッチンが保存 — リンクの期限 {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "送ったレシピで、まだ保存されているものはありません。送るには：レシピを開く → 📤 共有 → 📨 ほかのキッチンに送る。",
+  "Nothing is within three items": "足りないものが3つ以内のレシピはありません",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "どのレシピにも、登録していないものが4つ以上必要です。パントリーに常備品を追加すると、作れるレシピが増えます。"
  }
 }

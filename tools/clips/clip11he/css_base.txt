@@ -1,0 +1,35 @@
+:root {
+  --bg: #F3EEE6; --fg: #1C1A18; --muted: #6F6A60; --line: #E0D6C8; --accent: #C1440E; --panel: #FFFFFF; --on-accent: #FFFFFF;
+  /* the film frame keeps the app's light look in both themes */
+  --cream: #FAF7F2; --ink: #1C1A18; --terra: #C1440E; --brown: #5C3D2E; --gold: #DDB354; --card: #FFFFFF;
+  --green: #2E7D32; --st-muted: #6F6A60; --st-line: #E8E0D5; --tint: #FBEADF; --bezel: #2A211C;
+  --shade: rgba(60, 35, 20, .22); --wash: rgba(193, 68, 14, .2);
+  --display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hand: 'Caveat', 'Comic Sans MS', cursive;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1B1714; --fg: #F1EAE0; --muted: #B5AA9C; --line: #3A322B; --accent: #E8703A; --panel: #26201B; --on-accent: #1B1714; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #1B1714; --fg: #F1EAE0; --muted: #B5AA9C; --line: #3A322B; --accent: #E8703A; --panel: #26201B; --on-accent: #1B1714; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5 }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 20px 36px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px }
+h1 { font-family: var(--display); font-size: 1.5rem; margin: 0; text-wrap: balance }
+.lede { margin: 0; color: var(--muted); max-width: 62ch }
+
+.stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1 / 1; container-type: size; overflow: hidden; border-radius: 14px; color: var(--ink); border: 1px solid var(--line); font-family: var(--body);
+  background: radial-gradient(120% 90% at 50% 0%, var(--card) 0%, var(--cream) 55%, var(--tint) 130%) }
+.scene { position: absolute; inset: 0 0 13cqw 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; overflow: hidden }
+.scene.on { opacity: 1; visibility: visible }
+.art { position: absolute; inset: 0; width: 100%; height: 100% }
+.scene .in, .scene .pop, .scene .fade, .scene .swapin, .scene .turn { opacity: 0 }
+.scene.on .in { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0s) }
+.scene.on .pop { animation: pop .5s var(--ease) both; animation-delay: var(--d, 0s) }
+.scene.on .fade { animation: show .7s ease both; animation-delay: var(--d, 0s) }
+.scene.on .swapin { animation: show .5s ease both; animation-delay: var(--d, 0s) }
+.scene.on .out { animation: gone .45s ease both; animation-delay: var(--d, 0s) }
+svg .pop, svg .in, svg .out, svg .swapin { transform-box: fill-box; transform-origin: 50% 60% }
+@keyframes rise { from { opacity: 0; transform: translateY(3.4cqw) } to { opacity: 1; transform: none } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6) } 70% { opacity: 1; transform: scale(1.07) } 100% { opacity: 1; transform: scale(1) } }
+@keyframes show { from { opacity: 0 } to { opacity: 1 } }
+@keyframes gone { from { opacity: 1 } to { opacity: 0 } }

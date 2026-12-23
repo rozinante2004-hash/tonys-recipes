@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798061328786,
- "count": 3412,
+ "count": 3439,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3414,6 +3414,33 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Finding meal ideas…": "正在寻找餐点灵感…",
+  "Analysing your collection…": "正在分析你的收藏…",
+  "Key ingredients:": "主要食材：",
+  "& more": "等",
+  "AI generated": "由 AI 生成",
+  "Ranked by how few things you’d need to buy. In your pantry: {1}.": "按需要购买的东西从少到多排列。你的储藏室里有：{1}。",
+  "✓ you have everything": "✓ 你什么都有了",
+  "missing {1}: {2}": "还缺 {1} 样：{2}",
+  "💬 Their note": "💬 对方的留言",
+  "Select": "选择",
+  "⏳ Reading…": "⏳ 正在读取…",
+  "Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.": "其他厨房通过应用发给你厨房的食谱，以及你在这台设备上打开的链接。通过应用发送的，自发送之日起保留 {1} 周；链接保留 {2} 个月。",
+  "from {1} · sent {2} · keeps until {3}": "来自 {1} · 发送于 {2} · 保留至 {3}",
+  "What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.": "你的厨房发出且仍在保留的食谱，以及它们的结果。撤回或过期后（通过应用 {1} 周，链接 {2} 个月），食谱会从这里和对方的列表中消失——对方已保存的仍归对方。",
+  "to {1} · sent {2}": "发给 {1} · 发送于 {2}",
+  "a link, by e-mail": "链接（电子邮件）",
+  "a link, on WhatsApp": "链接（WhatsApp）",
+  "a link": "链接",
+  "✅ Saved, {1}": "✅ 已保存，{1}",
+  "🙅 Not saved": "🙅 未保存",
+  "⏳ Waiting — keeps until {1}": "⏳ 等待中——保留至 {1}",
+  "⏳ Not saved yet — the link keeps until {1}": "⏳ 尚未保存——链接有效期至 {1}",
+  "✅ Saved by {1} kitchen — the link keeps until {2}": "✅ 已被 {1} 个厨房保存——链接有效期至 {2}",
+  "✅ Saved by {1} kitchens — the link keeps until {2}": "✅ 共有 {1} 个厨房已保存——链接有效期至 {2}",
+  "Nothing sent that is still kept. To send one: open a recipe → 📤 Share → 📨 Send to another kitchen.": "没有仍在保留的已发送食谱。要发送：打开食谱 → 📤 分享 → 📨 发送到另一个厨房。",
+  "Nothing is within three items": "没有只缺三样以内的食谱",
+  "Every recipe needs four or more things you haven't listed. Adding more staples to your pantry will bring recipes into range.": "每个食谱都需要四样或更多你没有列出的东西。在储藏室里多加一些常备食材，就会有能做的食谱。"
  }
 }

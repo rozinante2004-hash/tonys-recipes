@@ -1,0 +1,102 @@
+/* clip 3 (the same frame as clip 1) — the phone in the middle at a phone's proportions (390 × 844); the zoomed button beside it */
+.phone { position: absolute; left: 31.6cqw; top: 4cqw; width: 36.8cqw; height: 77.54cqw; border: .9cqw solid var(--bezel); border-radius: 5.2cqw; background: var(--bezel); box-shadow: 0 1.6cqw 4cqw rgba(60, 35, 20, .35); overflow: hidden }
+.screen { position: absolute; inset: 0; border-radius: 4.3cqw; overflow: hidden; background: var(--cream) }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block }
+.scene.on .shot.swapin { animation-duration: .28s }
+.slide { opacity: 0 } .scene.on .slide { animation: slideup .45s var(--ease) both; animation-delay: var(--d, 0s) }
+@keyframes slideup { from { opacity: 0; transform: translateY(9%) } to { opacity: 1; transform: none } }
+.tap { position: absolute; width: 7cqw; height: 7cqw; margin: -3.5cqw 0 0 -3.5cqw; border-radius: 50%; border: .7cqw solid var(--terra); background: var(--wash); opacity: 0; pointer-events: none }
+.scene.on .tap { animation: ripple .8s 2; animation-delay: var(--d, 0s) }
+@keyframes ripple { 0% { opacity: 1; transform: scale(.35) } 100% { opacity: 0; transform: scale(1.8) } }
+.ring { position: absolute; border: .55cqw solid var(--terra); border-radius: 1.4cqw; box-shadow: 0 0 0 .55cqw var(--wash); pointer-events: none }
+.zoom { position: absolute; width: 28cqw; height: 13cqw; border-radius: 2.4cqw; border: .7cqw solid var(--terra); background-color: var(--card); background-repeat: no-repeat; box-shadow: 0 1.2cqw 3cqw rgba(60, 35, 20, .35); opacity: 0 }
+.scene.on .zoom { animation: zoom 1.9s var(--ease) both; animation-delay: var(--d, 0s) }
+@keyframes zoom { 0% { opacity: 0; transform: scale(.4) } 14% { opacity: 1; transform: scale(1.04) } 22% { transform: scale(1) } 84% { opacity: 1; transform: scale(1) } 100% { opacity: 0; transform: scale(.92) } }
+.zoom::after { content: ''; position: absolute; inset: 0; border-radius: 1.8cqw; box-shadow: inset 0 0 0 .3cqw rgba(255,255,255,.6) }
+/* 1 — the logo alone, the title, then a recipe page on the phone (drawn: no real site) */
+.logo.open { position: absolute; left: 32cqw; top: 22cqw; width: 36cqw; height: 36cqw; border-radius: 8cqw; box-shadow: 0 1.4cqw 3.4cqw var(--shade); z-index: 3 }
+.scene.on .logo.open { animation: gone .35s 1s both }
+.title { position: absolute; left: 6cqw; right: 6cqw; top: 22cqw; text-align: center; opacity: 0 }
+.scene.on .title.tpop { animation: pop .5s var(--ease) both, gone .3s 2.05s forwards; animation-delay: var(--d, 0s), 2.05s }
+.title .t1 { font-size: 4.2cqw; color: var(--st-muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase }
+.title .t2 { font-family: var(--display); font-weight: 700; font-size: 10.5cqw; color: var(--brown); line-height: 1.1; margin: 1.6cqw 0 }
+.title .t3 { font-size: 4.6cqw; color: var(--terra); font-weight: 700 }
+.phone.pin { opacity: 0 } .scene.on .phone.pin { animation: rise .6s var(--ease) both; animation-delay: var(--d, 0s) }
+.web { background: #fff; font-family: Georgia, 'Times New Roman', serif; color: #222 }
+.wbar { margin: 3.4cqw 2cqw 1.4cqw; padding: 1.1cqw 1.6cqw; border-radius: 2cqw; background: #eceef1; font: 600 2.05cqw/1.2 var(--body); color: #444; text-align: center }
+.wpage { padding: 0 2.4cqw }
+.wsite { font: 700 1.7cqw/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #2f7a4f; margin: 1.2cqw 0 }
+.wh { font-size: 4.2cqw; font-weight: 700; line-height: 1.1; margin-bottom: 1.4cqw }
+.wimg { width: 100%; height: 22cqw; object-fit: cover; border-radius: 1.2cqw; display: block }
+.wmeta { font: 1.8cqw/1.4 var(--body); color: #666; margin: 1.2cqw 0 }
+.wsec { font-weight: 700; font-size: 2.4cqw; margin: 1.6cqw 0 .6cqw }
+.web ul { margin: 0; padding-left: 3cqw; font-size: 2.1cqw; line-height: 1.6 }
+.wtool { position: absolute; left: 0; right: 0; bottom: 0; height: 7.4cqw; display: flex; justify-content: space-around; align-items: center; background: #f6f6f8; border-top: 1px solid #ddd; font: 3cqw/1 var(--body); color: #1d6fe0 }
+.wtool svg { width: 3.6cqw; height: 3.6cqw; display: block }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #f2f2f6; border-radius: 3cqw 3cqw 0 0; padding: 2cqw 2cqw 4cqw; box-shadow: 0 -.8cqw 2.4cqw rgba(0,0,0,.25); transform: translateY(105%); font-family: var(--body) }
+.scene.on .sheetup { animation: sheet .45s var(--ease) both; animation-delay: var(--d, 0s) }
+@keyframes sheet { to { transform: none } }
+.shh { font-weight: 700; font-size: 2.1cqw; color: #333; text-align: center; margin-bottom: 1.6cqw }
+.shr2 { background: #fff; padding: 1.6cqw 2cqw; font-size: 2.3cqw; color: #222; border-bottom: 1px solid #e4e4ea }
+.shr2:first-of-type { border-radius: 1.6cqw 1.6cqw 0 0 } .shr2:last-of-type { border-radius: 0 0 1.6cqw 1.6cqw; border-bottom: 0 }
+.scene.on .hit { animation: hit .35s ease both; animation-delay: var(--d, 0s) }
+@keyframes hit { to { background: #dfe7f5 } }
+.copied { position: absolute; left: 50%; top: 42%; width: 26cqw; margin-left: -13cqw; text-align: center; background: rgba(30,30,30,.86); color: #fff; font: 700 2.4cqw/1.2 var(--body); padding: 1.8cqw; border-radius: 2cqw }
+/* 7 — the end: the logo and the tagline (no address, no "by invitation" — Tony, 9 Dec 2026) */
+#s7 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2.6cqw; padding: 4cqw }
+#s7 .logo { width: 22cqw; height: 22cqw; border-radius: 5cqw; box-shadow: 0 1cqw 2.4cqw var(--shade) }
+#s7 .name { font-family: var(--display); font-weight: 700; font-size: 8.6cqw; color: var(--brown); margin: 0; line-height: 1.05 }
+#s7 .tag { font-size: 4.6cqw; margin: 0 }
+/* clip 3 — the phone's own Share menu, drawn plainly: a row of apps (plain circles), then a list of actions */
+.ssheet { position: absolute; left: 0; right: 0; bottom: 0; background: #f2f2f6; border-radius: 3.4cqw 3.4cqw 0 0; padding: 2.4cqw 2.2cqw 4.4cqw; box-shadow: 0 -.8cqw 2.6cqw rgba(0,0,0,.3); transform: translateY(105%); font-family: var(--body); z-index: 4 }
+.ssheet .shh { margin-bottom: 1.8cqw }
+.sapps { display: flex; justify-content: space-between; margin: 0 .6cqw 2.2cqw }
+.sapps span { display: flex; flex-direction: column; align-items: center; gap: .8cqw; font: 1.5cqw/1 var(--body); color: #555 }
+.sapps i { width: 6.2cqw; height: 6.2cqw; border-radius: 1.6cqw; display: block }
+.sact { background: #fff; padding: 1.5cqw 2cqw; font-size: 2.2cqw; color: #222; border-bottom: 1px solid #e4e4ea; display: flex; align-items: center; gap: 1.4cqw }
+.sact:first-of-type { border-radius: 1.6cqw 1.6cqw 0 0 } .sact:last-of-type { border-radius: 0 0 1.6cqw 1.6cqw; border-bottom: 0 }
+.sact img { width: 3.6cqw; height: 3.6cqw; border-radius: .9cqw; display: block }
+.sact b { font-weight: 700 }
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.28); opacity: 0; z-index: 3 }
+.scene.on .dim.fade { animation: fadein .3s ease both; animation-delay: var(--d, 0s) }
+/* the shortcut's own screen (the phone's, drawn plainly): its name and Add */
+.addsc { position: absolute; inset: 0; background: #f2f2f6; font-family: var(--body); color: #1c1c1e; display: flex; flex-direction: column; align-items: center; padding-top: 12cqw; z-index: 4; opacity: 0 }
+.scene.on .addsc.slide { animation: slideup .45s var(--ease) both; animation-delay: var(--d, 0s) }
+.addsc .scic { width: 15cqw; height: 15cqw; border-radius: 3.6cqw; background: linear-gradient(135deg, #e8703a, #c1440e); display: flex; align-items: center; justify-content: center; box-shadow: 0 .8cqw 2cqw rgba(0,0,0,.2) }
+.addsc .scic img { width: 10cqw; height: 10cqw; border-radius: 2.4cqw }
+.addsc .scn { font: 700 3.2cqw/1.2 var(--body); margin: 3cqw 3cqw .8cqw; text-align: center }
+.addsc .scd { font: 2cqw/1.45 var(--body); color: #6b6b70; margin: 0 4cqw 4cqw; text-align: center }
+.addsc .scb { width: 80%; padding: 1.8cqw 0; border-radius: 2cqw; background: #1d6fe0; color: #fff; font: 700 2.4cqw/1 var(--body); text-align: center }
+.added { position: absolute; left: 50%; top: 62%; width: 24cqw; margin-left: -12cqw; text-align: center; background: rgba(30,30,30,.86); color: #fff; font: 700 2.3cqw/1.2 var(--body); padding: 1.8cqw; border-radius: 2cqw; z-index: 5 }
+/* 5 — a recipe post in a plain social app (drawn: no real site's look or name) */
+.post { background: #fff; font-family: var(--body); color: #1c1c1e }
+.ptop { height: 7cqw; display: flex; align-items: center; gap: 1.6cqw; padding: 3cqw 2.4cqw 0; font: 700 2.2cqw/1 var(--body) }
+.ptop i { width: 4.6cqw; height: 4.6cqw; border-radius: 50%; background: linear-gradient(135deg, #7fb069, #2e7d32); display: block }
+.ptop small { display: block; font: 1.6cqw/1.3 var(--body); color: #6b6b70; margin-top: .3cqw }
+.pimg { width: 100%; height: 30cqw; object-fit: cover; display: block; margin-top: 1.6cqw }
+.prow { display: flex; gap: 2.6cqw; padding: 1.6cqw 2.4cqw; font: 600 2cqw/1 var(--body); color: #333 }
+.pcap { padding: 0 2.4cqw; font: 2cqw/1.5 var(--body); color: #222 }
+.pcap b { font-weight: 700 }
+@keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+/* the opening: the title card stays while Jon says it (Tony, 10 Dec 2026: "narrate the subject of the clip at the beginning") */
+#s0.scene.on .title.tpop { animation: pop .5s var(--ease) both; animation-delay: var(--d, 0s) }
+#s0.scene.on .logo.open { animation: gone .35s .7s both }
+/* step 1 (Tony, 10 Dec 2026): the Share menu line the check looks for, shown while Jon says why */
+.why { position: absolute; inset: 0; z-index: 5; pointer-events: none }
+
+/* clip 12: the three devices — once on each (Tony, 10 Dec 2026) */
+.dev { position: absolute; opacity: 0 }
+.scene.on .dev.pop { animation: pop .5s var(--ease) both; animation-delay: var(--d, 0s) }
+.mini { width: 20cqw }
+.mini .mscr { height: 43.3cqw; border: .6cqw solid var(--bezel); border-radius: 3.4cqw; background: var(--bezel); overflow: hidden; box-shadow: 0 1.2cqw 3cqw rgba(60, 35, 20, .3) }
+.mini .mscr img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; border-radius: 2.8cqw }
+.lap { width: 41cqw }
+.lap .lid { aspect-ratio: 16 / 10; border: .9cqw solid var(--bezel); border-bottom-width: 1.4cqw; border-radius: 1.6cqw 1.6cqw 0 0; background: var(--bezel); overflow: hidden; box-shadow: 0 1.2cqw 3cqw rgba(60, 35, 20, .3) }
+.lap .lid img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block }
+.lap .base { height: 1.7cqw; margin: 0 -2.6cqw; background: linear-gradient(#e4dfd7, #b9b1a6); border-radius: 0 0 2.2cqw 2.2cqw; box-shadow: 0 .8cqw 1.6cqw rgba(60, 35, 20, .25) }
+.dev .lbl { text-align: center; font: 700 2.9cqw/1.2 var(--body); color: var(--brown); margin-top: 1.8cqw }
+.dev .ok { position: absolute; right: -2cqw; top: -2cqw; width: 7.4cqw; height: 7.4cqw; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 4.4cqw; box-shadow: 0 .8cqw 2cqw rgba(60, 35, 20, .3) }
+.lap .ok { right: -3.2cqw }
+
+/* the longer name (v40.60) on the title card */
+#s0 .title .t2 { font-size: 10cqw }
