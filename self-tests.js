@@ -10377,6 +10377,35 @@ window.SELF_TESTS = [
         try{ history.replaceState({},'',real.href); }catch(e){} iosInboxItemShow(0); bellRefreshSettings();
       }
     } },
+  { id:'iphone_app_chat_notifications', group:'Sharing', name:'🔔 Chat notifications in the iPhone app (v41.04, Worker v120): offered only by a build that has them and a server with Apple’s key; the phone’s own question; its address handed to the server as a browser’s is, and again when it changes; a tapped one opens its chat',
+    test: async()=>{
+      var real={ user:window._fbUser, hh:window._household, health:_workerHealth, pw:window.pushWorker, toast:window.toast, on:pushLs(PUSH_ON_KEY), sent:pushLs(PUSH_SENT_KEY), open:window.pushOpenChat, bell:pushLs(BELL_KEY), at:_pushRefreshAt, fetch:window.fetch, k:window.openKitchenTimer };
+      var sent=[], opened=[], ep='https://api.push.apple.com/3/device/abc?topic=community.mykitchennotes.test', forgot=null;
+      var app={ os:'ios', name:'x', notify:'default', waiting:0, can:['timers'], call:async function(n){ if(n==='notify.ask') return 'granted'; if(n==='push.sub') return { endpoint:ep, keys:{ p256dh:'P', auth:'A' } }; } };
+      var slot=document.createElement('div'); slot.className='push-slot'; slot.hidden=true; document.body.appendChild(slot);
+      try{
+        window._iosAppForTest=app; window._fbUser={ uid:'u1' }; window._household={ hid:'h1' }; window.toast=function(){}; pushLs(PUSH_ON_KEY,null); pushLs(PUSH_SENT_KEY,null);
+        window.pushWorker=async function(b){ sent.push(b); return b.action==='push-key' ? { ok:true, status:200, d:{ key:'K' } } : { ok:true, status:200, d:{} }; };
+        window.fetch=async function(u,o){ forgot=JSON.parse(o.body); return { ok:true, json:async function(){ return {}; } }; };
+        _workerHealth={ push:true, apns:true }; pushRowsRefresh(); if(!slot.hidden) throw new Error('offered by a build that cannot: '+slot.textContent);
+        app.can.push('push'); _workerHealth={ push:true }; pushRowsRefresh(); if(!slot.hidden) throw new Error('offered though the server has no key for Apple');
+        _workerHealth={ push:true, apns:true }; pushRowsRefresh(); if(slot.hidden || !slot.querySelector('.push-on')) throw new Error('not offered: '+slot.textContent);
+        if(await pushTurnOn()!==true || app.notify!=='granted' || pushState()!=='on') throw new Error('turning on: '+pushState());
+        var s=sent.filter(function(b){ return b.action==='push-subscribe'; })[0]; if(!s || s.sub.endpoint!==ep || s.sub.keys.auth!=='A' || s.hid!=='h1') throw new Error('the server was told '+JSON.stringify(s));
+        var again=function(){ return sent.filter(function(b){ return b.action==='push-subscribe'; }).length; }, was=window._selfTestRunning;
+        try{ window._selfTestRunning=false; window.mknApp || (window.mknApp=app); _pushRefreshAt=0; await pushRefresh(); if(again()!==1) throw new Error('told again though nothing changed');
+          ep=ep.replace('abc','def'); _pushRefreshAt=0; await pushRefresh(); if(again()!==2) throw new Error('a new address was not handed over'); }
+        finally { window._selfTestRunning=was; if(window.mknApp===app) delete window.mknApp; }
+        window.pushOpenChat=function(c){ opened.push(c); return true; }; window.openKitchenTimer=function(){ opened.push('timer'); };
+        app.chat='f:all'; iosAppNews(); iosAppNews(); app.timer='hourglass'; iosAppNews(); if(opened.join()!=='f:all,timer') throw new Error('tapped: '+opened);
+        await pushForgetDevice(); if(!forgot || forgot.action!=='push-forget' || forgot.endpoint!==ep || pushState()==='on') throw new Error('turned off: '+JSON.stringify(forgot));
+        app.notify='denied'; if(pushState()!=='blocked') throw new Error('refused in the phone’s settings: '+pushState());
+        return 'offered where it can work, signed up at Apple’s address, renewed, tapped, turned off';
+      } finally {
+        window._iosAppForTest=null; slot.remove(); window._fbUser=real.user; window._household=real.hh; _workerHealth=real.health; window.pushWorker=real.pw; window.toast=real.toast; window.fetch=real.fetch;
+        window.pushOpenChat=real.open; window.openKitchenTimer=real.k; pushLs(PUSH_ON_KEY,real.on); pushLs(PUSH_SENT_KEY,real.sent); pushLs(BELL_KEY,real.bell); _pushRefreshAt=real.at; bellRefreshSettings(); pushRowsRefresh();
+      }
+    } },
   // v41.03 — Apple 5.1.2: a yes before an AI service gets what a person writes
   { id:'ai_asked_first', group:'Security', name:'🤖 The iPhone app asks once before anything goes to an AI service (v41.03, Apple’s rule): it says who gets it; Not now sends nothing and says so; Allow is kept, and taken back in 🔒 Privacy; a browser is not asked',
     test: async()=>{

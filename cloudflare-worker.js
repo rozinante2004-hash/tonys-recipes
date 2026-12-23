@@ -1,4 +1,11 @@
-// Tony's Recipes — Cloudflare Worker v119
+// Tony's Recipes — Cloudflare Worker v120
+// v120: THE CHATS' NOTIFICATIONS IN THE IPHONE APP (23 Dec 2026; ios/, app v41.04). An app from the App Store is not
+//   reached by Web Push but by Apple's own service (APNs), with a key only a paid developer account gives. A device of the
+//   iPhone app signs up as any other (push-subscribe), its address `https://api.push.apple.com/3/device/<token>?topic=<app>`
+//   and a key pair of its own; push-notify sends it the same message, encrypted the same way (RFC 8291) inside Apple's
+//   envelope — Apple carries what it cannot read, and the app opens it on the phone (ios/Notify). The secrets APNS_KEY (the
+//   .p8 file), APNS_KEY_ID and APNS_TEAM_ID, health `apns`; without them such a device is refused and nothing else changes.
+//   Its timers it rings by itself: push-timer refuses it.
 // v119: ONE PERSON BLOCKED, IN A 1-TO-1 FAMILY CHAT (23 Dec 2026; app v41.01 — Google Play asks for it wherever one person
 //   can write to another). Blocking is the reader's own: their devices send, with push-subscribe, whom they do not want to
 //   hear alone (`words.mute`, at most 50 account ids, kept beside the device's words); push-notify leaves those devices out
@@ -602,7 +609,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v119';
+const WORKER_VERSION = 'v120';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -1487,6 +1494,7 @@ async function handleRequest(request, env, ctx) {
         signals: !!env.METER_DB,      // v69 — the testers' apps report errors and feature counts
         survey: !!env.METER_DB,       // v71 — the end-of-beta question
         push: !!(env.VAPID_JWK && env.METER_DB),   // v108 — chat notifications when the app is closed (Web Push)
+        apns: apnsSet(env) && !!(env.VAPID_JWK && env.METER_DB),   // v120 — …in the iPhone app
         timers: !!(env.VAPID_JWK && env.METER_DB),   // v109 — a timer rings on a locked phone (push-timer)
         configured: {
           anthropic: !!env.ANTHROPIC_API_KEY,
@@ -2712,9 +2720,49 @@ async function pushDb(env) {
   await tableOnce(db, 'counters', 'CREATE TABLE IF NOT EXISTS counters (k TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, until INTEGER)');
   return db;
 }
-function pushEndpointOk(u) {
+// ── v120 — THE IPHONE APP'S DEVICES (Apple's push service, APNs) ──
+const APNS_RE = /^https:\/\/api\.push\.apple\.com\/3\/device\/([0-9a-f]{32,200})\?topic=(community\.mykitchennotes\.[a-z]+)$/;
+const APNS_JWT_SEC = 45 * 60;          // Apple: a new one no oftener than every 20 minutes, none older than an hour
+function apnsSet(env) { return !!(env.APNS_KEY && env.APNS_KEY_ID && env.APNS_TEAM_ID); }
+let _apns = null;
+// Signed with the account's key, and shared by every copy of this server that runs (KV): each making its own would be "too
+// many updates" to Apple.
+async function apnsJwt(env) {
+  const now = Math.floor(Date.now() / 1000), kid = String(env.APNS_KEY_ID).trim(), iss = String(env.APNS_TEAM_ID).trim(), kv = env.BRING_KV;
+  if (_apns && _apns.kid === kid && now - _apns.iat < APNS_JWT_SEC) return _apns.jwt;
+  if (kv) try {
+    const kept = JSON.parse((await kv.get('apns:jwt')) || 'null');
+    if (kept && kept.kid === kid && now - kept.iat < APNS_JWT_SEC) { _apns = kept; return kept.jwt; }
+  } catch (e) {}
+  const der = Uint8Array.from(atob(String(env.APNS_KEY).replace(/-----[A-Z ]+-----|\s/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const enc = (o) => bytesB64u(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({ alg: 'ES256', kid }) + '.' + enc({ iss, iat: now });
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
+  _apns = { kid, iat: now, jwt: unsigned + '.' + bytesB64u(sig) };
+  if (kv) try { await kv.put('apns:jwt', JSON.stringify(_apns), { expirationTtl: APNS_JWT_SEC }); } catch (e) {}
+  return _apns.jwt;
+}
+// The words are for the app alone (`e`, opened on the phone); what Apple sees, and what shows if the app cannot open it, is
+// "You have a new message." in the phone's language.
+async function apnsSend(env, row, payload) {
+  const [, token, topic] = APNS_RE.exec(row.endpoint);
+  const sealed = bytesB64u(await pushEncrypt(JSON.stringify(payload), row.p256dh, row.auth));
+  const r = await (env.__fetch || fetch)('https://api.push.apple.com/3/device/' + token, { method: 'POST', signal: AbortSignal.timeout(8000),
+    headers: { authorization: 'bearer ' + await apnsJwt(env), 'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10',
+      'apns-expiration': String(Math.floor(Date.now() / 1000) + PUSH_TTL_SEC), 'apns-collapse-id': String(payload.tag || 'mkn-chat').slice(0, 64), 'content-type': 'application/json' },
+    body: JSON.stringify({ aps: { alert: { 'loc-key': 'You have a new message.' }, sound: 'default', 'mutable-content': 1, 'thread-id': String(payload.tag || 'mkn-chat') }, e: sealed }) });
+  if (r.status === 200) return 200;
+  let why = '';
+  try { why = String((await r.json()).reason || ''); } catch (e) {}
+  if (r.status === 403) { _apns = null; if (env.BRING_KV) try { await env.BRING_KV.delete('apns:jwt'); } catch (e) {} }   // the key was changed: signed anew next time
+  console.log('[apns] ' + r.status + ' ' + why.slice(0, 60));
+  return /^(BadDeviceToken|DeviceTokenNotForTopic|Unregistered|ExpiredToken)$/.test(why) ? 410 : r.status;   // the address is no good any more
+}
+function pushEndpointOk(u, env) {
   try {
     const x = new URL(String(u || ''));
+    if (x.hostname === 'api.push.apple.com') return APNS_RE.test(String(u)) && !!env && apnsSet(env);
     return x.protocol === 'https:' && !x.port && PUSH_HOSTS.test(x.hostname) && String(u).length <= 1000;
   } catch (e) { return false; }
 }
@@ -2723,11 +2771,14 @@ function pushEndpointOk(u) {
 async function pushOne(env, v, row, payload) {
   let status = 0;
   try {
-    const body = await pushEncrypt(JSON.stringify(payload), row.p256dh, row.auth);
-    const r = await (env.__fetch || fetch)(row.endpoint, { method: 'POST', body, signal: AbortSignal.timeout(8000),
-      headers: { Authorization: await vapidAuth(v, row.endpoint), 'Content-Encoding': 'aes128gcm',
-        'Content-Type': 'application/octet-stream', TTL: String(PUSH_TTL_SEC), Urgency: 'high' } });
-    status = r.status;
+    if (APNS_RE.test(row.endpoint)) status = await apnsSend(env, row, payload);   // v120 — the iPhone app
+    else {
+      const body = await pushEncrypt(JSON.stringify(payload), row.p256dh, row.auth);
+      const r = await (env.__fetch || fetch)(row.endpoint, { method: 'POST', body, signal: AbortSignal.timeout(8000),
+        headers: { Authorization: await vapidAuth(v, row.endpoint), 'Content-Encoding': 'aes128gcm',
+          'Content-Type': 'application/octet-stream', TTL: String(PUSH_TTL_SEC), Urgency: 'high' } });
+      status = r.status;
+    }
   } catch (e) { status = -1; }
   const db = env.METER_DB;
   try {
@@ -2764,9 +2815,9 @@ async function pushAction(request, env, body, ctx) {
   if (a === 'push-key') return jsonResp({ key: v.pub });
   const db = await pushDb(env);
   // Turning it off on this device — the address is what the device holds; knowing it is enough.
-  if (a === 'push-forget') {
+  if (a === 'push-forget') {   // (an iPhone app's address too, whether or not Apple's key is here)
     const ep = String((body.sub && body.sub.endpoint) || body.endpoint || '');
-    if (!pushEndpointOk(ep)) return jsonResp({ error: 'PUSH: which device?' }, 400);
+    if (!pushEndpointOk(ep) && !APNS_RE.test(ep)) return jsonResp({ error: 'PUSH: which device?' }, 400);
     await db.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(ep).run();
     return jsonResp({ ok: true });
   }
@@ -2787,7 +2838,7 @@ async function pushAction(request, env, body, ctx) {
   const claims = s.claims, project = claims.aud, me = claims.sub, token = body.idToken;
   if (a === 'push-subscribe') {
     const hid = String(body.hid || '').slice(0, 80), sub = body.sub || {}, keys = sub.keys || {};
-    if (!hid || !pushEndpointOk(sub.endpoint)) return jsonResp({ error: 'PUSH: this device\'s notification address is not one this server sends to.' }, 400);
+    if (!hid || !pushEndpointOk(sub.endpoint, env)) return jsonResp({ error: 'PUSH: this device\'s notification address is not one this server sends to.' }, 400);
     try { if (b64uBytes(keys.p256dh).length !== 65 || b64uBytes(keys.auth).length !== 16) throw 0; }
     catch (e) { return jsonResp({ error: 'PUSH: this device\'s notification keys are not valid.' }, 400); }
     let m;
@@ -5340,4 +5391,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v119 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v120 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

@@ -15,6 +15,7 @@ final class Bridge: NSObject {
         var can = ["timers", "inbox", "awake", "print"]
         if !Copy.googleClientId.isEmpty { can.append("google") }
         if Copy.appleSignIn { can.append("apple") }
+        if Copy.push { can.append("push") }
         return can
     }
 
@@ -34,9 +35,11 @@ final class Bridge: NSObject {
 
     /// The page hears what may have changed while the app was away: the notifications' switch in the phone's Settings,
     /// links shared from other apps. It listens for `mkn-app`.
-    func tellPage() {
+    /// `tapped`: a notification that was tapped — the chat it came from, or the timer that rang.
+    func tellPage(_ tapped: [String: String] = [:]) {
         Task {
-            let news: [String: Any] = ["notify": await Timers.permission(), "waiting": Inbox.count]
+            var news: [String: Any] = ["notify": await Timers.permission(), "waiting": Inbox.count]
+            news.merge(tapped) { $1 }
             guard let page, page.loaded, let json = try? JSONSerialization.data(withJSONObject: news),
                   let text = String(data: json, encoding: .utf8) else { return }
             _ = try? await page.webView.evaluateJavaScript(
@@ -60,6 +63,7 @@ final class Bridge: NSObject {
         case "timer.cancel":
             await Timers.cancel(keys: data["all"] as? Bool == true ? nil : data["keys"] as? [String] ?? [])
             return true
+        case "push.sub": return try await Push.subscription()
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = data["on"] as? Bool == true
             return true

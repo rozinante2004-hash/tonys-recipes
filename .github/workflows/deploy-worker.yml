@@ -141,8 +141,11 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           RESEND_DAILY_QUOTA: ${{ secrets.RESEND_DAILY_QUOTA }}
           RESEND_MONTHLY_QUOTA: ${{ secrets.RESEND_MONTHLY_QUOTA }}
+          APNS_KEY: ${{ secrets.APNS_KEY }}          # v120 — the iPhone app's chat notifications (docs/app-store.md)
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          APNS_TEAM_ID: ${{ secrets.APNS_TEAM_ID }}
         run: |
-          for name in WHATSAPP_PHONE WHATSAPP_KEY CF_ANALYTICS_TOKEN PEXELS_API_KEY UNSPLASH_ACCESS_KEY REPORTS_GITHUB_TOKEN NTFY_TOPIC NTFY_TOKEN PUSHOVER_TOKEN PUSHOVER_USER RESEND_API_KEY MAIL_FROM RESEND_DAILY_QUOTA RESEND_MONTHLY_QUOTA; do
+          for name in WHATSAPP_PHONE WHATSAPP_KEY CF_ANALYTICS_TOKEN PEXELS_API_KEY UNSPLASH_ACCESS_KEY REPORTS_GITHUB_TOKEN NTFY_TOPIC NTFY_TOKEN PUSHOVER_TOKEN PUSHOVER_USER RESEND_API_KEY MAIL_FROM RESEND_DAILY_QUOTA RESEND_MONTHLY_QUOTA APNS_KEY APNS_KEY_ID APNS_TEAM_ID; do
             value="${!name}"
             if [ -n "$value" ]; then printf '%s' "$value" | npx --yes wrangler@4 secret put "$name" --config worker/wrangler.jsonc >/dev/null; echo "$name is set"
             else echo "::notice::$name is not set (Settings → Secrets and variables → Actions) — left as it is"; fi

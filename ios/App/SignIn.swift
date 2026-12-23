@@ -54,7 +54,7 @@ final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
         /// The token is for this app and this question. (Firebase checks Google's signature itself.)
         func check(_ token: String) throws {
             let parts = token.split(separator: ".")
-            guard parts.count == 3, let body = Proof.decode(String(parts[1])),
+            guard parts.count == 3, let body = Data(base64url: String(parts[1])),
                   let claims = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
                   claims["aud"] as? String == client, claims["nonce"] as? String == nonce else { throw Trouble("Google's token is not for this app.") }
         }
@@ -128,16 +128,8 @@ final class AppleSignIn: NSObject, ASAuthorizationControllerDelegate, ASAuthoriz
 
 enum Proof {
     static func random() -> String {
-        encode(Data((0..<32).map { _ in UInt8.random(in: .min ... .max) }))     // the system's own generator: cryptographic
+        Data((0..<32).map { _ in UInt8.random(in: .min ... .max) }).base64url     // the system's own generator: cryptographic
     }
-    static func challenge(_ verifier: String) -> String { encode(Data(SHA256.hash(data: Data(verifier.utf8)))) }
+    static func challenge(_ verifier: String) -> String { Data(SHA256.hash(data: Data(verifier.utf8))).base64url }
     static func hex(_ text: String) -> String { SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined() }
-    static func encode(_ data: Data) -> String {
-        data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
-    }
-    static func decode(_ text: String) -> Data? {
-        var t = text.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        while t.count % 4 != 0 { t += "=" }
-        return Data(base64Encoded: t)
-    }
 }

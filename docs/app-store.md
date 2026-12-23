@@ -109,8 +109,9 @@ names the source.
 
 ## Still to settle
 
-- **Notifications of chat messages** when the app is closed: Apple's own service, a key only the paid account gives, and a new
-  part in the server. Being prepared; until then the iPhone app says nothing about them.
+- **Notifications of chat messages** when the app is closed: written and tried with a stand-in for Apple (v41.04, Worker v120).
+  They start working with the paid account's key: App Store Connect gives it once, as a file; Tony adds three GitHub
+  secrets (`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`), with help. Until then the iPhone app says nothing about them.
 - **Links that open in the app** (a sent recipe, an invitation, the e-mailed sign-in link): written, needs the Team ID. Until
   then they open in Safari.
 - **The word "beta"** may stay in TestFlight. It goes before the App Store.

@@ -3304,6 +3304,44 @@ console.log('\nChat notifications when the app is closed (v108): devices kept pe
     talk.m8 = { by: 'uA', name: 'Dana', to: 'uB', text: 'Friends again', at: Date.now() };
     r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm8' });
     expect('v119: …and once unblocked they hear them again', r.d && r.d.sent === 1 && pushed.length === 1 && pushed[0].url === devB.sub.endpoint, JSON.stringify([r, pushed.map(p => p.url)]));
+    // v120 — the iPhone app's device: Apple's own push service, with the account's key
+    {
+      const appleKey = nodeCrypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }), kvKept = new Map();
+      const appleEnv = Object.assign({}, env, { APNS_KEY: appleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }), APNS_KEY_ID: 'KEY1234567', APNS_TEAM_ID: 'TEAM123456',
+        BRING_KV: { get: async k => kvKept.get(k) || null, put: async (k, v) => { kvKept.set(k, v); }, delete: async k => { kvKept.delete(k); } } });
+      const addr = 'https://api.push.apple.com/3/device/' + 'ab12'.repeat(16), devP = device(addr + '?topic=community.mykitchennotes.app');
+      let said = [], answer = () => new Response('', { status: 200 });
+      appleEnv.__fetch = async (url, init) => { if (!String(url).startsWith('https://api.push.apple.com/')) return fakeFetch(url, init); said.push({ url: String(url), h: init.headers, b: JSON.parse(init.body) }); return answer(); };
+      r = await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: devP.sub, lang: 'en' });
+      expect('v120: without Apple\'s key the server takes no iPhone app\'s device', r.status === 400, JSON.stringify(r));
+      r = await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: device(addr + '?topic=com.example.other').sub }, appleEnv);
+      expect('v120: …nor, with it, another app\'s', r.status === 400, JSON.stringify(r));
+      r = await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: devP.sub, lang: 'en', words: { all: '(to everyone)' } }, appleEnv);
+      expect('v120: with it, the iPhone app\'s device is signed up', r.status === 200 && rows().some(x => x.endpoint === devP.sub.endpoint), JSON.stringify(r));
+      talk.p1 = { by: 'uA', name: 'Dana', to: 'uB', text: 'Buy lentils', at: Date.now() };
+      r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'p1' }, appleEnv);
+      const s = said[0] || { h: {}, b: { aps: {} } }, m = /^bearer ([^.]+)\.([^.]+)\.([^.]+)$/.exec(s.h.authorization || '') || [];
+      const claims = m[2] ? JSON.parse(Buffer.from(m[2], 'base64url').toString()) : {}, head = m[1] ? JSON.parse(Buffer.from(m[1], 'base64url').toString()) : {};
+      expect('v120: a message goes to Apple at the device\'s address, for this app, signed with the account\'s key', r.d && r.d.sent === 2 && said.length === 1 && s.url === addr && s.h['apns-topic'] === 'community.mykitchennotes.app'
+        && s.h['apns-push-type'] === 'alert' && head.alg === 'ES256' && head.kid === 'KEY1234567' && claims.iss === 'TEAM123456' && Math.abs(claims.iat - Date.now() / 1000) < 60
+        && nodeCrypto.verify('sha256', Buffer.from(m[1] + '.' + m[2]), { key: appleKey.publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(m[3], 'base64url')), JSON.stringify([r, s.url, s.h, claims]));
+      const opened = s.b.e ? decrypt(Buffer.from(s.b.e, 'base64url'), devP) : {};
+      expect('v120: …its words only for the app to open: Apple sees that there is a message, not who wrote what', opened.title === '\u{1F46A} Dana' && opened.body === 'Buy lentils' && opened.chat === 'f:uA'
+        && s.b.aps['mutable-content'] === 1 && s.b.aps.alert['loc-key'] === 'You have a new message.' && !/Dana|lentils/.test(JSON.stringify(s.b)), JSON.stringify([opened, s.b.aps]));
+      expect('v120: …and fits in what Apple takes, the longest message too', JSON.stringify({ e: Buffer.alloc(300 * 4 * 1.4 + 500).toString('base64url') }).length < 3500 && JSON.stringify(s.b).length < 4096);
+      talk.p2 = { by: 'uA', name: 'Dana', to: 'uB', text: 'And bread', at: Date.now() };
+      await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'p2' }, appleEnv);
+      expect('v120: the same signature serves the next message (Apple refuses a new one each time), and is kept for the server\'s other copies', said.length === 2 && said[1].h.authorization === s.h.authorization && JSON.parse(kvKept.get('apns:jwt') || '{}').kid === 'KEY1234567');
+      r = await call({ action: 'push-timer', idToken: tB, sub: devP.sub, key: 't1', inMs: 60000, title: 'x', body: 'y' }, appleEnv);
+      expect('v120: the iPhone app rings its timers itself: none are taken for it', r.status === 400, JSON.stringify(r));
+      answer = () => new Response('{"reason":"BadDeviceToken"}', { status: 400 });
+      talk.p3 = { by: 'uA', name: 'Dana', to: 'uB', text: 'Milk', at: Date.now() };
+      await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'p3' }, appleEnv);
+      expect('v120: an address Apple no longer knows is forgotten', !rows().some(x => x.endpoint === devP.sub.endpoint), JSON.stringify(rows()));
+      await call({ action: 'push-subscribe', idToken: tB, hid: 'hP', sub: devP.sub, lang: 'en' }, appleEnv);
+      r = await call({ action: 'push-forget', sub: { endpoint: devP.sub.endpoint } });
+      expect('v120: turned off on the phone, it is forgotten — even by a server without Apple\'s key', r.status === 200 && !rows().some(x => x.endpoint === devP.sub.endpoint), JSON.stringify(r));
+    }
     pushed = [];
     r = await call({ action: 'push-notify', idToken: tA, kind: 'family', hid: 'hP', id: 'm3' });
     expect('v108: nobody can announce someone else\'s message', r.status === 403 && !pushed.length, JSON.stringify(r));

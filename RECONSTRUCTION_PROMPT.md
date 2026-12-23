@@ -1787,8 +1787,11 @@ while a Self Test runs unless the test gives `_iosAppForTest`), `iosCan(what)`. 
 if the app `can`; every sign-in window goes through `authWindow(provider, user?)` (the app's token → `signInWithCredential` /
 `reauthenticateWithCredential`; its 'cancelled' → auth/popup-closed-by-user); timers are the phone's (`timer.set` /
 `timer.cancel`, no server, no account; permission `notify.ask`); no iPhone shortcut is offered and the setup's "This
-device" step is skipped; ✅ Verify shortcuts & extensions shows "This is the iPhone app" and "The app is in the Share menu";
-no chat-notification line yet. **📥 Shared from other apps:** what the Share menu left in the app (`inbox.list/file/drop`) —
+device" step is skipped; ✅ Verify shortcuts & extensions shows "This is the iPhone app" and "The app is in the Share menu".
+Chat notifications (v41.04, Worker v120) only in a build that `can` 'push' and with health `apns`: `push.sub` gives
+{ endpoint: https://api.push.apple.com/3/device/<token>?topic=<app>, keys } and the rest is as in a browser (`pushSubKept`,
+`pushPerm`, `pushAsk`, `pushHereOn`); the Worker sends the RFC 8291 message inside Apple's (`e`, mutable-content; secrets
+APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID; its JWT shared through KV for 45 minutes); a tapped one comes as `mknApp.chat` / `.timer`. **📥 Shared from other apps:** what the Share menu left in the app (`inbox.list/file/drop`) —
 one: imported at once (a link or text through `handleShareTarget`, pictures through `processCameraImage`); several:
 "Which one do you want to add now?", the rest under + Add Recipe ▾ (`#iosInboxItem`, only while something waits).
 **The AI asks first** (`aiAllowed`, in `aiPrepare` and the two video imports; the iPhone app only, Apple 5.1.2): "May the AI

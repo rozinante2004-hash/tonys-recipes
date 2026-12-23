@@ -18,6 +18,7 @@ inside an app can do less than one in Safari. So the app does what the page cann
 | `inbox.*` | the app is in every app's Share menu (`Share/`): a link, a text or up to ten pictures wait in it until the app is opened. This replaces the iPhone shortcut |
 | `google`, `apple` | sign-in in the phone's own window (`SignIn.swift`): Google refuses its sign-in inside an app's web page |
 | `open` | another site opens over the app, or in its own app, never in place of it |
+| `push.sub` | chat messages with the app closed: this phone's address at Apple's push service and its own keys (`Push.swift`). `Notify/` opens each message on the phone; Apple carries what it cannot read |
 | `awake`, `print` | the screen stays on; the phone's print window |
 
 It also hands files the site saves to the phone's share window, opens again where the phone took the page's memory, and
@@ -33,7 +34,8 @@ On GitHub's Mac, not in a Claude session (`.github/workflows/ios-build.yml`; fre
    (`icon/draw.cjs` draws them from `logo.svg`).
 2. `xcodegen` makes the Xcode project from `project.yml`. Neither is kept in the repository.
 3. The store build is compiled for a real iPhone; the trial for the simulator, and used there: `Tests/` from inside the
-   running app (what the page finds, offline, files, printing, the inbox, Google's question), `UITests/` by taps.
+   running app (what the page finds, offline, files, printing, the inbox, Google's question, a sealed message), `UITests/` by
+   taps (a timer that rings with the app closed, a recipe from Safari's Share menu), then a chat message handed to it.
 4. The pictures go into the job's log, small, and stay with the job for 14 days. Nothing is published.
 
 ## What waits for an account
@@ -42,9 +44,7 @@ Nothing here needs Apple's account. A build for a real iPhone does (`docs/app-st
 `tools/environments.json` → `ios`:
 
 - `team`, the Team ID: turns on the site's links and saved passwords (`/.well-known/apple-app-site-association`, written
-  by `tools/build.js`) and, with `signIn.apple`, Sign in with Apple.
+  by `tools/build.js`), chat notifications (with the Worker's secrets `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`) and, with
+  `signIn.apple`, Sign in with Apple.
 - `googleClientId`: the iPhone app's own sign-in client at Google. Free, no Apple account needed: Firebase → Project
   settings → Your apps → Add app → iOS, with the identifier above. Without it the app offers e-mail and password only.
-
-**Not here yet:** notifications of chat messages when the app is closed. They go through Apple's own service, with a key
-only the paid account gives, and a new part in the Worker.

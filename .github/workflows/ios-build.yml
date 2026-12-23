@@ -59,7 +59,7 @@ jobs:
         run: |
           cd ios; xcrun simctl bootstatus "$PHONE" -b >/dev/null
           xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/trial" \
-            -only-testing:AppTests test-without-building 2>&1 | grep -E "^SEEN|error:|Test Case.*(passed|failed)|Executed|\*\* " 
+            -only-testing:AppTests test-without-building 2>&1 | tee inside.log | grep -E "^SEEN|error:|Test Case.*(passed|failed)|Executed|\*\* "
           exit "${PIPESTATUS[0]}"
 
       - name: By taps
@@ -70,6 +70,15 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:UseTheApp test-without-building > ui.log 2>&1 && code=0 || code=$?
           grep -E "^(ON THE|BUTTONS)|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log || true
           exit $code
+
+      - name: A chat message arrives, the app closed     # as the server sends it, but handed over by the simulator, not Apple
+        if: always() && env.PHONE != ''
+        run: |
+          app=community.mykitchennotes.test; keys=$(sed -n 's/^SIMULATOR KEYS //p' ios/inside.log | tail -1); [ -n "$keys" ] || { echo "no keys from the simulator"; exit 1; }
+          node ios/Tests/message.mjs "$keys" > message.apns
+          xcrun simctl terminate "$PHONE" $app || true; xcrun simctl push "$PHONE" $app message.apns; sleep 3
+          xcrun simctl io "$PHONE" screenshot out/30-a-message.png
+          xcrun simctl spawn "$PHONE" log show --last 1m --style compact --predicate 'process == "OpenMessage"' | tail -5 | cut -c1-300
 
       - name: The pictures, small, in this log
         if: always()

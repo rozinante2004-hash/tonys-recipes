@@ -17,7 +17,7 @@ targets:
     type: application
     platform: iOS
     sources: [App, Shared, Generated/Assets.xcassets, Generated/Localizable.xcstrings, Generated/InfoPlist.xcstrings]
-    dependencies: [{ target: ShareRecipe }]
+    dependencies: [{ target: ShareRecipe }, { target: OpenMessage }]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
       CODE_SIGN_ENTITLEMENTS: Generated/App.entitlements
@@ -46,6 +46,7 @@ targets:
         MKNAppGroup: $(APP_GROUP)
         MKNGoogleClientId: $(GOOGLE_CLIENT_ID)
         MKNAppleSignIn: $(APPLE_SIGN_IN)
+        MKNPush: $(PUSH)
   ShareRecipe:
     type: app-extension
     platform: iOS
@@ -69,6 +70,24 @@ targets:
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsText: true
               NSExtensionActivationSupportsImageWithMaxCount: 10
+  OpenMessage:              # opens a chat message as it arrives (App/Push.swift)
+    type: app-extension
+    platform: iOS
+    sources: [Notify, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).notify
+      CODE_SIGN_ENTITLEMENTS: Generated/Share.entitlements
+      ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: Generated/Notify-Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_SHORT_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        MKNAppGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
   AppTests:                 # inside the running app: what the site finds there
     type: bundle.unit-test
     platform: iOS

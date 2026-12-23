@@ -27,16 +27,16 @@ const apple = !!(team && copy.signIn && copy.signIn.apple);
 
 write('Copy.xcconfig', Object.entries({
   FLAVOUR: flavour, APP_BUNDLE_ID: bundle, APP_GROUP: group, SITE_HOST: host, APP_SHORT_NAME: copy.manifest.short_name,
-  GOOGLE_CLIENT_ID: googleClientId, APPLE_SIGN_IN: apple ? 'YES' : 'NO', DEVELOPMENT_TEAM: team,
+  GOOGLE_CLIENT_ID: googleClientId, APPLE_SIGN_IN: apple ? 'YES' : 'NO', PUSH: team ? 'YES' : 'NO', DEVELOPMENT_TEAM: team,
   MARKETING_VERSION: process.env.IOS_VERSION || '1.0', CURRENT_PROJECT_VERSION: process.env.IOS_BUILD || '1'
 }).map(([k, v]) => k + ' = ' + v).join('\n') + '\n');
 
 const plist = entries => '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
-  + '<plist version="1.0">\n<dict>\n' + entries.map(([k, v]) => `\t<key>${k}</key>\n\t<array>${v.map(x => `<string>${x}</string>`).join('')}</array>\n`).join('') + '</dict>\n</plist>\n';
+  + '<plist version="1.0">\n<dict>\n' + entries.map(([k, v]) => `\t<key>${k}</key>\n\t` + (Array.isArray(v) ? `<array>${v.map(x => `<string>${x}</string>`).join('')}</array>` : `<string>${v}</string>`) + '\n').join('') + '</dict>\n</plist>\n';
 const groups = ['com.apple.security.application-groups', [group]];
 write('Share.entitlements', plist([groups]));
 write('App.entitlements', plist([groups,
-  ...(team ? [['com.apple.developer.associated-domains', ['applinks:' + host, 'webcredentials:' + host]]] : []),
+  ...(team ? [['com.apple.developer.associated-domains', ['applinks:' + host, 'webcredentials:' + host]], ['aps-environment', 'development']] : []),   // a store build is signed for "production" by Xcode
   ...(apple ? [['com.apple.developer.applesignin', ['Default']]] : [])]));
 
 // The app's own words (the site brings its own), in the site's languages, as the phone's language asks
@@ -59,4 +59,4 @@ for (const f of ['icon.png', 'icon-dark.png', 'icon-tinted.png']) write(assets +
 write(assets + 'LaunchLogo.imageset/Contents.json', json({ images: [1, 2, 3].map(x => ({ filename: `logo@${x}x.png`, idiom: 'universal', scale: x + 'x' })), info }));
 for (const x of [1, 2, 3]) write(assets + `LaunchLogo.imageset/logo@${x}x.png`, pic(`logo@${x}x.png`));
 
-console.log(`${flavour}: ${bundle} opens ${host}` + (team ? '' : ' · no team: no links, no Sign in with Apple') + (googleClientId ? '' : ' · no Google client ID: no Google sign-in'));
+console.log(`${flavour}: ${bundle} opens ${host}` + (team ? '' : ' · no team: no links, no chat notifications, no Sign in with Apple') + (googleClientId ? '' : ' · no Google client ID: no Google sign-in'));

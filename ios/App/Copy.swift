@@ -9,6 +9,7 @@ enum Copy {
     /// The iPhone app's own sign-in client at Google (Firebase → Add app → iOS). Empty: not made yet.
     static let googleClientId = value("MKNGoogleClientId")
     static let appleSignIn = value("MKNAppleSignIn") == "YES"
+    static let push = value("MKNPush") == "YES"
     static let name = value("CFBundleDisplayName")
     static let version = value("CFBundleShortVersionString")
     static let build = value("CFBundleVersion")

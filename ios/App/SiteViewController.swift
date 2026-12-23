@@ -81,6 +81,15 @@ final class SiteViewController: UIViewController {
     func open(_ link: URL) { webView.load(URLRequest(url: link)) }
     func becameActive() { bridge.tellPage() }
 
+    /// Open: the page is told. Still opening (the tap started the app): it opens with it in its address, as from the web's
+    /// own notifications.
+    func tapped(_ what: String, _ which: String) {
+        if loaded { return bridge.tellPage([what: which]) }
+        var address = URLComponents(url: Copy.site, resolvingAgainstBaseURL: false)!
+        address.queryItems = [URLQueryItem(name: what, value: which)]
+        if let link = address.url { open(link) }
+    }
+
     @objc func tryAgain() {
         noConnection?.removeFromSuperview()
         noConnection = nil

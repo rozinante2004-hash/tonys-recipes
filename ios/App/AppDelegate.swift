@@ -22,11 +22,18 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         done([])
     }
 
-    /// A tapped notification opens the app; the page looks after the rest (the timer that rang, the shared link waiting).
+    /// A tapped notification: the page opens its chat, or its timer. (What was shared it finds by itself.)
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
+        let request = response.notification.request, parts = request.identifier.split(separator: ".")
+        let page = UIApplication.shared.connectedScenes.compactMap { ($0.delegate as? SceneDelegate)?.page }.first
+        if let chat = request.content.userInfo["chat"] as? String { page?.tapped("chat", chat) }
+        if parts.first == "timer", parts.count > 2 { page?.tapped("timer", parts[1..<(parts.count - 1)].joined(separator: ".")) }
         done()
     }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) { Push.answer(.success(token)) }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) { Push.answer(.failure(error)) }
 }
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {

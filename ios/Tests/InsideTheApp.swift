@@ -44,7 +44,8 @@ final class InsideTheApp: XCTestCase {
         XCTAssertTrue((d["agent"] as? String ?? "").contains("MyKitchenNotes/"))
         XCTAssertEqual(d["share"] as? String, "function")
         XCTAssertEqual(d["shareFiles"] as? Bool, true)
-        XCTAssertEqual(try await js("return iosApp() === mknApp && iosCan('timers') && !iosShortcutUrl() && !signInOn('google')") as? Bool, true, "the page does not know the app")
+        let known = try await js("return iosApp() === mknApp && iosCan('timers') && !iosShortcutUrl() && !signInOn('google')") as? Bool
+        XCTAssertEqual(known, true, "the page does not know the app")
         XCTAssertEqual(d["worker"] as? Bool, true, "no service worker, so no offline use: is the site an app-bound domain?")
     }
 
@@ -173,11 +174,34 @@ final class InsideTheApp: XCTestCase {
         XCTAssertEqual(try ask.code(in: URL(string: "com.googleusercontent.apps.123-abc:/oauth2redirect?state=s&code=4%2Fabc")!), "4/abc")
         XCTAssertThrowsError(try ask.code(in: URL(string: "com.googleusercontent.apps.123-abc:/oauth2redirect?state=other&code=4")!))
         XCTAssertEqual(String(data: ask.exchange(code: "4/a+b").httpBody!, encoding: .utf8)?.contains("code=4/a%2Bb"), true)
-        let token = { (claims: String) in "e30." + Proof.encode(Data(claims.utf8)) + ".x" }
+        let token = { (claims: String) in "e30." + Data(claims.utf8).base64url + ".x" }
         XCTAssertNoThrow(try ask.check(token(#"{"aud":"123-abc.apps.googleusercontent.com","nonce":"n"}"#)))
         XCTAssertThrowsError(try ask.check(token(#"{"aud":"someone-else","nonce":"n"}"#)))
         XCTAssertThrowsError(try ask.check(token(#"{"aud":"123-abc.apps.googleusercontent.com","nonce":"old"}"#)))
         XCTAssertNotEqual(Proof.random(), Proof.random())
+    }
+
+    // MARK: chat messages
+
+    /// RFC 8291, appendix A: the standard's own keys and message.
+    func testAMessageIsOpenedOnThePhone() throws {
+        let keys = PushKeys(key: try .init(rawRepresentation: Data(base64url: "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94")!),
+                            auth: Data(base64url: "BTBZMqHH6r4Tts7J_aSIgg")!)
+        XCTAssertEqual(keys.forServer["p256dh"], "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4")
+        let sealed = Data(base64url: "DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN")!
+        XCTAssertEqual(String(data: try keys.open(sealed), encoding: .utf8), "When I grow up, I want to be a watermelon")
+        var broken = sealed
+        broken[100] ^= 1
+        XCTAssertThrowsError(try keys.open(broken))
+        XCTAssertNil(ChatMessage(sealed: sealed.base64url, keys: keys), "not one of ours")
+        XCTAssertNil(ChatMessage(sealed: nil, keys: keys))
+    }
+
+    func testThePhoneKeepsItsKeys() throws {
+        let one = try PushKeys.here(), two = try PushKeys.here()
+        XCTAssertEqual(one.forServer, two.forServer, "new keys each time: every message sent to the old ones would be lost")
+        let shown = try JSONSerialization.data(withJSONObject: one.forServer, options: [.sortedKeys])
+        print("SIMULATOR KEYS \(String(data: shown, encoding: .utf8)!)")        // ios-build.yml sends it a message
     }
 
     private func waitFor(_ what: String, _ ready: () -> Bool) async throws {

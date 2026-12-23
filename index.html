@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.03 -->
+<!-- Tony's Recipes Collection v41.04 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6980,7 +6980,7 @@ async function famBlock(uid, on, asked) {
   try { localStorage.setItem(FAM_BLOCK_KEY + _fbUser.uid, JSON.stringify(map)); } catch(e) {}
   var d = uiPrefsDoc(), f = { famBlock: {} }; f.famBlock[uid] = at;
   if (d) d.set(f, { merge: true }).catch(function(e){ syncLog('error', 'Who is blocked in the family chat could not be kept on the account', String((e && (e.code || e.message)) || e).slice(0, 120)); });
-  if (pushServerOn() && pushState() === 'on') pushSignUp().catch(function(e){ syncLog('error', 'Notifications: the server was not told who is blocked', String((e && e.message) || e).slice(0, 120)); });
+  if (pushHereOn() && pushState() === 'on') pushSignUp().catch(function(e){ syncLog('error', 'Notifications: the server was not told who is blocked', String((e && e.message) || e).slice(0, 120)); });
   syncLog('save', on ? 'Blocked a person in the family chat' : 'Unblocked a person in the family chat');
   if (on) toast('\u{1F6AB} Blocked. They are not told.', 5000);
   else toast('Unblocked. You see what they write to you again.', 5000);
@@ -7166,14 +7166,27 @@ var PUSH_ON_KEY = 'mkn_push_on', PUSH_SENT_KEY = 'mkn_push_sent';
 var _pushBusy = false, _pushRefreshAt = 0, _pushChatAsked = '';
 var PUSH_BLOCKED = '\u{1F515} Notifications are blocked for this app — allow them in the phone’s (or this browser’s) settings, then come back here.';
 function pushServerOn() { return !!(_workerHealth && _workerHealth.push === true); }
-function pushCan() { return 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined'; }
+// v41.04 — in the iPhone app they come through Apple's own service (Worker v120): the app gives this phone's address in the
+// shape a browser does, and opens each message itself. pushHereOn: can the server reach THIS device?
+function pushHereOn() { return iosApp() ? !!(_workerHealth && _workerHealth.apns === true) : pushServerOn(); }
+function pushCan() { return iosApp() ? iosCan('push') : 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined'; }
+function pushPerm() { return iosApp() ? (iosApp().notify || 'default') : typeof Notification !== 'undefined' ? Notification.permission : ''; }
+function pushAsk() {
+  if (iosApp()) return iosApp().call('notify.ask').then(function(p){ return iosApp().notify = p; });
+  return Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+}
+async function pushSubKept() {
+  if (iosApp()) { var j = await iosApp().call('push.sub'); return { endpoint: j.endpoint, toJSON: function(){ return j; }, unsubscribe: async function(){} }; }
+  var reg = await navigator.serviceWorker.getRegistration();
+  return reg ? await reg.pushManager.getSubscription() : null;
+}
 function pushLs(k, v) {
   try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) {}
   return null;
 }
 // 'on' · 'off' · 'blocked' (refused in the settings) · 'install' (an iPhone's browser: only the Home Screen app can) · 'unable'
 function pushState(dev) {
-  dev = dev || { can: pushCan(), perm: typeof Notification !== 'undefined' ? Notification.permission : '', ios: deviceKind() === 'ios',
+  dev = dev || { can: pushCan(), perm: pushPerm(), ios: deviceKind() === 'ios',
                  installed: appInstalled(), on: pushLs(PUSH_ON_KEY) === '1' };
   if (!dev.can) return dev.ios && !dev.installed ? 'install' : 'unable';
   if (dev.perm === 'denied') return 'blocked';
@@ -7191,7 +7204,7 @@ function pushRowHtml(state) {
 }
 // The foot of each chat window (outside the part the conversation redraws).
 function pushRowsRefresh() {
-  var show = pushServerOn() && !!window._fbUser && !!_household && !(iosApp() && !pushCan());   // v41.03 — the iPhone app: not yet
+  var show = pushHereOn() && !!window._fbUser && !!_household && !(iosApp() && !pushCan());   // v41.03 — an iPhone app built without them says nothing
   document.querySelectorAll('.push-slot').forEach(function(el){
     el.hidden = !show;
     el.innerHTML = show ? pushRowHtml() : '';
@@ -7219,22 +7232,26 @@ async function pushSignUp() {
   if (!_household || !window._fbUser) return false;
   var k = await pushWorker({ action: 'push-key' });
   if (!k.ok || !k.d.key) { syncLog('error', 'Chat notifications: the server has no key', { status: k.status }); return false; }
-  var reg = await navigator.serviceWorker.ready;
-  var sub = await reg.pushManager.getSubscription(), was = pushSent();
-  if (sub && was.key && was.key !== k.d.key) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }   // the server's key is new
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(k.d.key) });
+  var sub, was = pushSent();
+  if (iosApp()) sub = await pushSubKept();
+  else {
+    var reg = await navigator.serviceWorker.ready;
+    sub = await reg.pushManager.getSubscription();
+    if (sub && was.key && was.key !== k.d.key) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }   // the server's key is new
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(k.d.key) });
+  }
   var lang = _i18nLang || 'en';
   var r = await pushWorker({ action: 'push-subscribe', hid: _household.hid, sub: sub.toJSON(), lang: lang, words: { all: i18nPhrase('(to everyone)'), mute: famBlockedList() } });
   if (!r.ok) {
     syncLog('error', 'This device could not be signed up for chat notifications', { status: r.status, reason: String(r.d.error || '').slice(0, 160) });
     return false;
   }
-  pushLs(PUSH_SENT_KEY, JSON.stringify({ at: Date.now(), hid: _household.hid, uid: _fbUser.uid, lang: lang, key: k.d.key, mute: famBlockedList().sort().join() }));
+  pushLs(PUSH_SENT_KEY, JSON.stringify({ at: Date.now(), hid: _household.hid, uid: _fbUser.uid, lang: lang, key: k.d.key, ep: iosApp() ? sub.endpoint : undefined, mute: famBlockedList().sort().join() }));
   return true;
 }
 async function pushTurnOn() {
   if (_pushBusy || !pushCan()) return false;
-  var ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();   // on the tap itself
+  var ask = pushAsk();   // on the tap itself
   _pushBusy = true; pushRowsRefresh();
   try {
     var perm = await ask;
@@ -7260,7 +7277,7 @@ async function pushForgetDevice() {
   pushLs(PUSH_ON_KEY, null); pushLs(PUSH_SENT_KEY, null);
   if (!pushCan()) return false;
   try {
-    var reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    var sub = await pushSubKept();
     if (!sub) return false;
     var ep = sub.endpoint;
     // v40.15 — the timers ring through the same address: it is kept while they may (the server forgets it for the chats)
@@ -7280,13 +7297,13 @@ async function pushTurnOff() {
 // day, or at once when the household, the person or the language is not the one it was told.
 async function pushRefresh() {
   if (window._selfTestRunning || !pushCan() || pushLs(PUSH_ON_KEY) !== '1') return false;
-  if (Notification.permission !== 'granted') { await pushForgetDevice(); return false; }
+  if (pushPerm() !== 'granted') { await pushForgetDevice(); return false; }
   if (!_household || !window._fbUser) return false;
   if (_workerHealth === null && typeof checkWorkerHealth === 'function') await checkWorkerHealth();
-  if (!pushServerOn()) return false;
-  var was = pushSent(), reg = null, sub = null;
-  try { reg = await navigator.serviceWorker.getRegistration(); sub = reg && await reg.pushManager.getSubscription(); } catch(e) {}
-  if (sub && was.hid === _household.hid && was.uid === _fbUser.uid && was.lang === (_i18nLang || 'en')
+  if (!pushHereOn()) return false;
+  var was = pushSent(), sub = null;
+  try { sub = await pushSubKept(); } catch(e) {}
+  if (sub && (!was.ep || was.ep === sub.endpoint) && was.hid === _household.hid && was.uid === _fbUser.uid && was.lang === (_i18nLang || 'en')
       && (was.mute || '') === famBlockedList().sort().join() && Date.now() - (was.at || 0) < 864e5) return true;
   if (Date.now() - _pushRefreshAt < 60e3) return false;
   _pushRefreshAt = Date.now();
@@ -7467,9 +7484,9 @@ function bellOffer() {
 function bellHideOffer() { var bar = document.getElementById('bellOffer'); if (bar) bar.hidden = true; }
 // Allow — on the tap itself (an iPhone asks only on a tap): the permission, the address, and the timers already running.
 function bellAllow() {
-  var own = iosCan('timers');
+  var own = iosCan('timers');     // v41.03
   if (!own && !pushCan()) { bellHideOffer(); return Promise.resolve(false); }
-  var ask = own ? iosApp().call('notify.ask').then(function(p){ return iosApp().notify = p; }) : Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  var ask = pushAsk();
   bellHideOffer();
   return Promise.resolve(ask).then(async function(perm){
     if (perm !== 'granted') {
@@ -11471,7 +11488,8 @@ function iosInboxTitle(it) {
   var host = (/^https?:\/\/(?:www\.)?([^\/?#\s]+)/i.exec(it.url || '') || [])[1];
   if (host) return '\u{1F517} ' + host;
   if (it.files && it.files.length) return '\u{1F4F7} ' + it.files.length;
-  return '\u270D\uFE0F ' + String(it.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var t = String(it.text || '').replace(/\s+/g, ' ').trim();
+  return '\u270D\uFE0F ' + (t.length > 60 ? t.slice(0, 60).replace(/\s\S*$/, '') + '\u2026' : t);
 }
 function iosInboxItemShow(n) {
   var b = document.getElementById('iosInboxItem'), c = document.getElementById('iosInboxCount');
@@ -11530,7 +11548,11 @@ async function iosInboxTake(it) {
 // The page opens in the app, or the app comes back to the screen (`mkn-app`): the notifications' permission as it is now.
 function iosAppNews() {
   if (!iosApp()) return false;
-  bellQuietDone(); bellRefreshSettings();
+  var a = iosApp(), chat = a.chat, timer = a.timer;      // v41.04 — a notification that was tapped
+  a.chat = a.timer = '';
+  if (chat && !pushOpenChat(chat)) _pushChatAsked = chat;
+  bellQuietDone(); bellRefreshSettings(); pushRowsRefresh();
+  if (timer === KTM_BELL) openKitchenTimer();
   iosInboxItemShow(iosApp().waiting || 0);
   if (iosApp().waiting) iosInboxOpen(false);
   return true;
@@ -12877,7 +12899,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.03';
+var APP_VERSION = 'v41.04';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16925,7 +16947,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.03</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.04</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17013,7 +17035,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.03</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.04</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -41107,7 +41129,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
-  "- 📱 THE IPHONE APP (v41.03; asked as 'is there an iPhone app', 'App Store', 'the app on my iPhone'): My Kitchen Notes is being made into an iPhone and iPad app. It is not in the App Store yet; until then, on an iPhone: Safari → Share → Add to Home Screen. Inside the iPhone app everything is as described here, except: it is in the Share menu by itself, so there is no shortcut to add — share a link, a text or pictures of a recipe to it from any app, then open it and the recipe is read; several wait under + Add Recipe ▾ → 📥 Shared from other apps (that item shows only in the iPhone app, while something waits); timers ring when the phone is locked without a connection or an account; before the first use of the AI it asks 'May the AI read it?' — Allow or Not now; to take it back: ? → ℹ️ About → 🔒 What leaves this device → Do not use it; notifications of chat messages when the app is closed are not in the iPhone app yet.",
+  "- 📱 THE IPHONE APP (v41.03; asked as 'is there an iPhone app', 'App Store', 'the app on my iPhone'): My Kitchen Notes is being made into an iPhone and iPad app. It is not in the App Store yet; until then, on an iPhone: Safari → Share → Add to Home Screen. Inside the iPhone app everything is as described here, except: it is in the Share menu by itself, so there is no shortcut to add — share a link, a text or pictures of a recipe to it from any app, then open it and the recipe is read; several wait under + Add Recipe ▾ → 📥 Shared from other apps (that item shows only in the iPhone app, while something waits); timers ring when the phone is locked, without a connection or an account; notifications of chat messages when the app is closed come through Apple's own service, each message locked so that only this phone can open it (they need a build of the app that has them); before the first use of the AI it asks 'May the AI read it?' — Allow or Not now; to take it back: ? → ℹ️ About → 🔒 What leaves this device → Do not use it.",
   "- ✅ VERIFY SHORTCUTS & EXTENSIONS (v40.54; called Check this device until v40.60, renamed because that name did not say what is checked; asked as 'check this device', 'verify shortcuts', 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Verify shortcuts & extensions — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each (v40.58: each in turn, with a turning ring while it is checked, about a second a line; each line says WHAT it checks — Home Screen, Your account, App version, Working offline, Chat notifications, the Save recipe button — what it found, and what that means; the lines the app checks by itself come first, the ✅ ones at the top, and your own test of the Share button last; coming back to the app, or after a button, the lines show at once) — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — scroll down to its list of actions, find Save to My Kitchen Notes and tap it (the line says so before you tap; on the test copy the line names Save to My Kitchen Notes (TEST)). NOT IN YOUR SHARE MENU? (v40.58) Tap 🚫 It’s not in my Share menu on the test's line: it opens the shortcut's installation (Android: the app's install). THE EXTRA SAFARI TAB (v40.58): the shortcut can only open Safari, so the test opens a second copy of the app there; once the result is saved to your account (Safari signed in), that tab closes itself after a few seconds (or tap Close this tab) — go back to My Kitchen Notes on your Home Screen, where the check shows ✅ and says 'Your Share button works'. If Safari will not let the tab close, it says so: close it yourself. Nothing on an iPhone can switch back to a Home Screen app by itself. closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. (v40.57) On an iPhone the shortcut opens the app in SAFARI, which keeps its own storage: the test carries the app's language, so Safari shows the same language; if nobody is signed in there, the ✅ window says so — sign in there with the same account, because recipes you share this way open in Safari. Safari's result is told to your account as soon as it is signed in, and the check on the Home Screen looks again by itself every few seconds while a test is under way. If the Share menu closes and you were NOT taken anywhere, it counts as closed without a choice and offers ➕ Add it ('Was Save to My Kitchen Notes not in the list?'). If the test did not reach your account, the line says why it may not have (Safari not signed in). EVERY MISSING THING HAS ITS BUTTON (v40.57): 📲 How to add it (the app on the iPhone's Home Screen, also for chat notifications), ↻ Reload the app (not ready to work offline yet), ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on; the test page's 'Not in the list?' has ➕ Add “Save to My Kitchen Notes” (iPhone) or 📲 Install the app (Android) right there. THE LANGUAGE GOES WITH YOUR ACCOUNT (v40.57): the language you choose with 🌐 is kept on your account for that kind of device (iPhone, Android, computer); a copy of the app where no language was ever chosen — like Safari opened by the iPhone's shortcut — takes it when you sign in. A language chosen on a device stays that device's own. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. ON A COMPUTER (v40.61): ↻ Check again reloads the page first, and the check opens again by itself — a browser shows a Save recipe button that was just added, updated or removed only to pages opened after it (before v40.61 the check kept saying 'needs an update' after the new one was in); coming back to the app after its ➕ Add it or ⬆️ Update does the same. If two copies are installed at once (an old one loaded from a folder and the store's), the line says 'Two copies of the Save recipe button are installed' with both numbers: remove the older one on chrome://extensions (edge://extensions; about:addons in Firefox), then ↻ Check again. THE LOG (v40.55): each check is written to the sync log with every line's result ('Verified shortcuts & extensions'), and so is every button pressed in it ('Verify shortcuts & extensions: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
   "- ⚠️ THIS DEVICE CANNOT REACH THE SITE (v40.76; asked as 'the app does not update', 'stuck on an old version', 'cannot check for a newer version', 'no connection just now', 'VPN'): when the app's own site (the address it is opened from) has not answered this device for a while although the device is online and the recipes sync, the app says so once a day — ⚠️ This device cannot reach <the site> — and ✅ Verify shortcuts & extensions says it on its App version line. The app then keeps opening from the copy it stored, but cannot get its updates. Almost always a VPN (e.g. Surfshark's CleanWeb or its Web content blocker), an ad blocker or a network filter (an antivirus's web protection, the router's or the provider's filter) blocks the site: let the site's address through in its settings (Surfshark: Settings → VPN settings → Bypasser → Websites / IP addresses → Bypass VPN → add the address), or turn it off for a moment and reopen the app. To avoid false alarms it is said only after at least three failed checks over at least 15 minutes, with the recipes syncing meanwhile, and only if, asked once more right then, the site still does not answer while Google's servers do.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
@@ -48532,7 +48554,7 @@ async function deviceCheckEnv() {
   }
   return { kind: kind, signedIn: !!u, emailOk: !(u && u.emailVerified === false), running: APP_VERSION, latest: latest, siteBlocked: siteBlocked,
     offline: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
-    push: (pushServerOn() && u && window._household) ? pushState() : '',
+    push: (pushHereOn() && u && window._household && !(iosApp() && !pushCan())) ? pushState() : '',
     standalone: appInstalled(), iosApp: iosApp() ? (iosApp().name || 'My Kitchen Notes') : '',   // v41.03 — its name in the Share menu
     shortcut: kind === 'ios' && !!iosShortcutUrl(), shortcutSeen: kind === 'ios' && (iosShortcutUsed() || shareTestedAt('ios') > 0),
     shortcutAt: kind === 'ios' ? iosShortcutUsedAt() : 0, tested: kind === 'android' ? shareTestedAt('android') : 0, ext: ext,
