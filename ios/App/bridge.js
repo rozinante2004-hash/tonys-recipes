@@ -9,6 +9,9 @@
   // The page behaves as it does when opened from the Home Screen: no address bar, no offer to install it.
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
 
+  // The launch picture goes once there is a page to see.
+  document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(function () { app.call('shown'); }); });
+
   // Another site opens over the app (or in its own app, if the phone has it), not in place of it. The page gets
   // something to hold, or it would think a pop-up was blocked and ask again.
   var openHere = window.open;

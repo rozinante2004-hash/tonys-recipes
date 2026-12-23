@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1797979749847,
- "count": 3386,
+ "count": 3404,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3388,6 +3388,24 @@
   "Unblocked. You see what they write to you again.": "Blockierung aufgehoben. Du siehst wieder, was sie dir schreibt.",
   "🚫 Blocked": "🚫 Blockiert",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Du hast diese Person blockiert: Was sie dir allein schreibt, ist ausgeblendet. Sie wird nicht benachrichtigt.",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Möchtest du diese Person auch blockieren? Du siehst und hörst nicht mehr, was sie dir allein schreibt. Sie wird nicht benachrichtigt."
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Möchtest du diese Person auch blockieren? Du siehst und hörst nicht mehr, was sie dir allein schreibt. Sie wird nicht benachrichtigt.",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "Rezepte liest, übersetzt und schlägt ein KI-Dienst vor. Wonach du fragst – ein Rezept, eine Seite, ein Bild, das du auswählst, eine Frage – geht an Anthropic (Claude), ein Video an Google (Gemini), um dir zu antworten.",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "Nichts wird gesendet, bevor du es erlaubst, und der Rest der App funktioniert auch ohne. Ändern kannst du das unter ? → ℹ️ Über → 🔒 Was dieses Gerät verlässt.",
+  "May the AI read it?": "Darf die KI das lesen?",
+  "The AI was not asked": "Die KI wurde nicht gefragt",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "Du wolltest die KI nicht nutzen, also wurde nichts gesendet. Versuch es noch einmal, um wieder gefragt zu werden.",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 Du hast der App erlaubt, auf diesem Gerät die KI zu nutzen.",
+  "Do not use it": "Nicht nutzen",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "Diese Art der Anmeldung geht in der iPhone-App noch nicht. Nimm deine E-Mail-Adresse oder öffne die App in Safari.",
+  "Shared from other apps": "Aus anderen Apps geteilt",
+  "📥 Shared from other apps": "📥 Aus anderen Apps geteilt",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "Was möchtest du jetzt hinzufügen? Der Rest wartet unter + Rezept hinzufügen ▾.",
+  "🗑️ Remove them all": "🗑️ Alle entfernen",
+  "The app": "Die App",
+  "This is the iPhone app": "Das ist die iPhone-App",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "Sie öffnet sich über ihr eigenes Symbol, funktioniert ohne Verbindung, und Timer klingeln auch bei gesperrtem Telefon.",
+  "The Share button": "Die Teilen-Taste",
+  "The app is in the Share menu": "Die App steht im Teilen-Menü",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Tippe bei einem Rezept in einer anderen App auf Teilen und wähle „{1}“ in der App-Reihe. Nicht da? Wisch die Reihe bis zum Ende, tippe auf Mehr und schalte sie ein. Das Rezept wartet hier, bis du die App öffnest."
  }
 }

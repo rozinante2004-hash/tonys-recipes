@@ -1,3 +1,4 @@
+import SafariServices
 import UserNotifications
 import WebKit
 import XCTest
@@ -12,6 +13,10 @@ final class InsideTheApp: XCTestCase {
     }
 
     private func loaded() async throws {
+        if page.presentedViewController != nil {        // the last test's window
+            page.dismiss(animated: false)
+            try await waitFor("the last window to go") { self.page.presentedViewController == nil }
+        }
         for _ in 0..<120 where !page.loaded { try await Task.sleep(nanoseconds: 500_000_000) }
         XCTAssertTrue(page.loaded, "the site did not open in a minute")
     }
@@ -68,8 +73,9 @@ final class InsideTheApp: XCTestCase {
         let held = try await js("const w = window.open('https://example.com/', '_blank'); return !!w && w.closed === false") as? Bool
         XCTAssertEqual(held, true, "the page would think a pop-up was blocked")
         try await waitFor("Safari's window") { self.page.presentedViewController != nil }
-        XCTAssertTrue(String(describing: type(of: page.presentedViewController!)).contains("Safari"))
+        XCTAssertTrue(page.presentedViewController is SFSafariViewController, "\(page.presentedViewController!)")
         page.dismiss(animated: false)
+        try await waitFor("it to close") { self.page.presentedViewController == nil }
         try await js("location.href = 'https://example.org/'")
         try await waitFor("Safari's window, for a plain link") { self.page.presentedViewController != nil }
         XCTAssertEqual(page.webView.url?.host, before?.host)

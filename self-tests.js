@@ -10324,6 +10324,82 @@ window.SELF_TESTS = [
       } finally { if(was) Object.defineProperty(document,'referrer',was); else delete document.referrer; if(kept===null) sessionStorage.removeItem('mkn_android_app'); else sessionStorage.setItem('mkn_android_app',kept); }
     } },
 
+  // v41.03 — Tony, 23 Dec 2026: "Please start working on the apple app store version." The page inside the iPhone app (ios/)
+  { id:'iphone_app', group:'Features', name:'📱 The iPhone app (v41.03): the page asks the app for what a web page on an iPhone cannot do — Google’s sign-in in the phone’s own window (its token goes to Firebase; closed = cancelled), a timer the phone rings by itself (no server, no account), what other apps’ Share menus sent (a link, a text, pictures; one at once, several to choose from, removed as they are taken) — offers no shortcut to install, and is an ordinary page everywhere else',
+    test: async()=>{
+      var real={ auth:window._fbAuth, fb:window.firebase, user:window._fbUser, share:window.handleShareTarget, cam:window.processCameraImage, choice:window.askChoice, health:_workerHealth,
+                 bell:pushLs(BELL_KEY), keys:pushLs(BELL_KEYS_KEY), href:location.pathname+location.search+location.hash, sc:window._iosShortcutOverride, toast:window.toast, login:null };
+      var asked=[], answers={}, app={ os:'ios', name:'Kitchen Notes', version:'1.0', build:'7', notify:'granted', waiting:0, can:['timers','inbox','awake','print'],
+        call:async function(name,data){ asked.push([name,data]); if(answers[name] instanceof Error) throw answers[name]; return typeof answers[name]==='function' ? answers[name](data) : answers[name]; } };
+      var ls=document.getElementById('loginScreen'); real.login=ls && ls.style.display; if(ls) ls.style.display='none';
+      try{
+        if(iosApp()) throw new Error('an ordinary page thinks it is in the app');
+        window._iosShortcutOverride='https://www.icloud.com/shortcuts/abc'; if(!iosShortcutUrl()) throw new Error('a browser is offered no shortcut');
+        window._iosAppForTest=app;
+        if(iosShortcutUrl()) throw new Error('the app is offered the shortcut it replaces');
+        // signing in
+        if(signInOn('google')) throw new Error('Google’s button, though this build has no window for it');
+        var no=''; try{ await authWindow({ providerId:'google.com' }); }catch(e){ no=e.code; } if(no!=='auth/not-in-the-iphone-app') throw new Error('without a window of its own: '+no);
+        app.can.push('google'); if(!signInOn('google')) throw new Error('no Google button, though the app can');
+        var given=null; window._fbAuth={ signInWithCredential:async function(c){ given=c; return { user:{ displayName:'Ann' } }; }, signInWithPopup:async function(){ throw new Error('a pop-up inside the app'); } };
+        window.firebase={ auth:{ GoogleAuthProvider:{ credential:function(t){ return 'google:'+t; } } } };
+        answers.google={ idToken:'tok' }; await authWindow({ providerId:'google.com' }); if(given!=='google:tok') throw new Error('Firebase was given '+given);
+        await authWindow({ providerId:'google.com' }, { reauthenticateWithCredential:async function(c){ given='again '+c; return {}; } }); if(given!=='again google:tok') throw new Error('proving who it is: '+given);
+        answers.google=new Error('cancelled'); no=''; try{ await authWindow({ providerId:'google.com' }); }catch(e){ no=e.code; } if(no!=='auth/popup-closed-by-user') throw new Error('its window closed: '+no);
+        // timers: the phone's own, signed in or not, whatever the server can
+        window._bellUnderTest=true; window.toast=function(){}; window._fbUser=null; _workerHealth=null; pushLs(BELL_KEY,'1'); pushLs(BELL_KEYS_KEY,null); asked=[]; answers['timer.set']=true; answers['timer.cancel']=true;
+        if(bellState()!=='on' || !bellServerOn()) throw new Error('timers: '+bellState());
+        if(await bellSet('soup',60000,'⏰ Time is up','Soup')!==true) throw new Error('the timer was not taken');
+        if(JSON.stringify(asked)!=='[["timer.set",{"key":"soup","ms":60000,"title":"⏰ Time is up","body":"Soup"}]]') throw new Error('asked '+JSON.stringify(asked));
+        asked=[]; bellCancel('soup'); await new Promise(function(r){ setTimeout(r,20); }); if(JSON.stringify(asked)!=='[["timer.cancel",{"keys":["soup"]}]]') throw new Error('letting go: '+JSON.stringify(asked));
+        app.notify='denied'; if(bellState()!=='blocked') throw new Error('refused in the settings: '+bellState());
+        app.notify='default'; pushLs(BELL_KEY,null); if(bellState()!=='ask') throw new Error('not asked yet: '+bellState());
+        answers['notify.ask']='granted'; if(await bellAllow()!==true || bellState()!=='on') throw new Error('allowed: '+bellState());
+        // what other apps shared
+        var box=[{ id:'1', url:'https://www.example.com/soup', text:'', files:[] }], came=[], pics=null, offered=null;
+        answers['inbox.list']=function(){ return box.slice(); }; answers['inbox.drop']=function(d){ box=box.filter(function(x){ return x.id!==d.id; }); return box.length; }; answers['inbox.file']=function(){ return btoa('\xff\xd8pic'); };
+        window.handleShareTarget=function(){ came.push(location.search); }; window.processCameraImage=function(e){ pics=e.target.files; };
+        if(await iosInboxOpen(true)!==true || came[0]!=='?url=https%3A%2F%2Fwww.example.com%2Fsoup' || box.length) throw new Error('a shared link: '+JSON.stringify(came)+', left '+box.length);
+        box=[{ id:'2', url:'', text:'Lentil soup: 2 cups of lentils', files:[] },{ id:'3', url:'', text:'', files:['1.jpg','2.jpg'] }];
+        window.askChoice=async function(m,o){ offered=o.map(function(x){ return x.label; }); return '3'; };
+        if(await iosInboxOpen(true)!==true || !pics || pics.length!==2 || pics[0].type!=='image/jpeg' || pics[0].size!==5) throw new Error('shared pictures: '+(pics&&pics.length));
+        if(offered[0].indexOf('Lentil soup')===-1 || offered[1].indexOf('2')===-1 || offered.length!==3) throw new Error('offered '+JSON.stringify(offered));
+        if(box.length!==1 || document.getElementById('iosInboxItem').hidden) throw new Error('the one left is not under + Add Recipe');
+        await iosInboxOpen(true); if(came[1]!=='?text=Lentil+soup%3A+2+cups+of+lentils' || !document.getElementById('iosInboxItem').hidden) throw new Error('a shared text: '+came[1]);
+        // the device check
+        var rows=deviceCheckRows({ kind:'ios', iosApp:'Kitchen Notes', standalone:true, signedIn:true, emailOk:true, running:'v1', latest:'v1' }), sr=rows.filter(function(r){ return r.id==='share'; })[0];
+        if(!sr || sr.st!=='ok' || sr.manual || sr.detail.indexOf('Kitchen Notes')===-1) throw new Error('the check: '+JSON.stringify(sr));
+        if(insFirstVia('','','','x','', true)!=='ios-app' || insFirstVia('?join=a','','','x','',true)!=='invitation') throw new Error('where a person first came from');
+        return 'sign-in, timers and shared recipes through the app; a browser unchanged';
+      } finally {
+        window._iosAppForTest=null; window._bellUnderTest=false; window._fbAuth=real.auth; window.firebase=real.fb; window._fbUser=real.user; window.handleShareTarget=real.share; window.processCameraImage=real.cam;
+        window.askChoice=real.choice; window.toast=real.toast; _workerHealth=real.health; pushLs(BELL_KEY,real.bell); pushLs(BELL_KEYS_KEY,real.keys); window._iosShortcutOverride=real.sc; if(ls) ls.style.display=real.login;
+        try{ history.replaceState({},'',real.href); }catch(e){} iosInboxItemShow(0); bellRefreshSettings();
+      }
+    } },
+  // v41.03 — Apple 5.1.2: a yes before an AI service gets what a person writes
+  { id:'ai_asked_first', group:'Security', name:'🤖 The iPhone app asks once before anything goes to an AI service (v41.03, Apple’s rule): it says who gets it; Not now sends nothing and says so; Allow is kept, and taken back in 🔒 Privacy; a browser is not asked',
+    test: async()=>{
+      var real={ fetch:window.fetch, confirm:window.askConfirm, ok:pushLs(AI_OK_KEY), health:_workerHealth }, sent=0, windows=[], say=false, kept=_aiCacheParkForTest();
+      try{
+        pushLs(AI_OK_KEY,null); _workerHealth={}; _aiNoAt=0;
+        window.fetch=async function(u,o){ sent++; return { ok:true, status:200, headers:{ get:function(){ return null; } }, json:async function(){ return { content:[{ type:'text', text:'yes' }], usage:{} }; }, text:async function(){ return ''; } }; };
+        window.askConfirm=async function(o){ windows.push(o.message); return say; };
+        if(await aiAllowed()!==true || windows.length) throw new Error('a browser is asked');
+        window._aiAskUnderTest=true; window._iosAppForTest={ os:'ios', can:[], call:async function(){} };
+        var err=null; try{ await aiCall('Is this a soup? '+Date.now(), 50); }catch(e){ err=e; }
+        if(!err || err.code!=='AI_NOT_ALLOWED' || sent) throw new Error('Not now: '+(err && err.message)+', sent '+sent);
+        if(!/Anthropic/.test(windows[0]) || !/Google \(Gemini\)/.test(windows[0])) throw new Error('it does not say who gets it');
+        if(!/The AI was not asked/.test(aiFailPane(err,'runExplore')) || /AI_NOT_ALLOWED/.test(aiFailPane(err,'runExplore'))) throw new Error('said to the person: '+aiFailPane(err,'runExplore').replace(/<[^>]+>/g,' '));
+        try{ await aiMustBeAllowed(); }catch(e){} if(windows.length!==1) throw new Error('asked again for the same job');
+        _aiNoAt=0; say=true; var r=await Promise.all([aiAllowed(),aiAllowed()]); if(!r[0] || !r[1] || windows.length!==2) throw new Error('two questions at once: '+windows.length+' windows');
+        await aiCall('Is that a soup? '+Date.now(), 50); if(!sent || windows.length!==2) throw new Error('allowed, but '+sent+' sent, '+windows.length+' windows');
+        renderPrivacyPanel(); var b=document.getElementById('aiTakeBack'); if(!b) throw new Error('no way to take it back in Privacy'); b.click();
+        if(pushLs(AI_OK_KEY) || document.getElementById('aiTakeBack')) throw new Error('not taken back');
+        return 'asked once, kept, taken back; nothing sent before a yes';
+      } finally { window._iosAppForTest=null; window._aiAskUnderTest=false; window.fetch=real.fetch; window.askConfirm=real.confirm; _workerHealth=real.health; pushLs(AI_OK_KEY,real.ok); _aiNoAt=0; _aiCacheRestoreForTest(kept); renderPrivacyPanel(); }
+    } },
+
   { id:'delete_account_page', group:'UI', name:'🗑 The page about deleting an account (delete-account.html, v41.00 — Google Play asks for one outside the app): in every language of the app, English without a script, with the menu’s own words, the address to write to and the privacy statement',
     test: async()=>{
       var res=await fetch('delete-account.html',{ cache:'no-store' }); if(!res.ok) throw new Error('delete-account.html answered '+res.status);

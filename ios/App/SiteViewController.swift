@@ -25,7 +25,7 @@ final class SiteViewController: UIViewController {
         configuration.limitsNavigationsToAppBoundDomains = true
         configuration.allowsInlineMediaPlayback = true
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true   // the site's own windows only (see below)
-        configuration.applicationNameForUserAgent = "MyKitchenNotes/\(Copy.version) (iPhone app)"
+        configuration.applicationNameForUserAgent = "Mobile/15E148 MyKitchenNotes/\(Copy.version) (iPhone app)"
         bridge.install(in: configuration.userContentController)
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init(nibName: nil, bundle: nil)
@@ -71,6 +71,11 @@ final class SiteViewController: UIViewController {
                                      child.bottomAnchor.constraint(equalTo: view.bottomAnchor),
                                      child.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                                      child.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
+    }
+
+    func uncover() {
+        guard cover.superview != nil, cover.alpha == 1 else { return }
+        UIView.animate(withDuration: 0.25, animations: { self.cover.alpha = 0 }, completion: { _ in self.cover.removeFromSuperview() })
     }
 
     func open(_ link: URL) { webView.load(URLRequest(url: link)) }
@@ -146,15 +151,10 @@ extension SiteViewController: WKNavigationDelegate {
         decide(response.canShowMIMEType && !attached ? .allow : .download)
     }
 
-    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        guard webView === self.webView, cover.superview != nil else { return }
-        UIView.animate(withDuration: 0.25, delay: 0.15, options: [], animations: { self.cover.alpha = 0 },
-                       completion: { _ in self.cover.removeFromSuperview() })
-    }
-
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
         loaded = true
+        uncover()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -164,6 +164,7 @@ extension SiteViewController: WKNavigationDelegate {
         let message = NoConnectionView(retry: { [weak self] in self?.tryAgain() })
         noConnection = message
         fill(message)
+        uncover()
     }
 
     /// The phone took the page's memory while the app was in the background: it is opened afresh, not left blank.

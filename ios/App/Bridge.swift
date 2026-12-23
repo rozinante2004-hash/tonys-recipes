@@ -19,7 +19,7 @@ final class Bridge: NSObject {
     }
 
     func install(in content: WKUserContentController) {
-        let about: [String: Any] = ["os": "ios", "version": Copy.version, "build": Copy.build, "can": Bridge.can, "notify": "", "waiting": Inbox.count]
+        let about: [String: Any] = ["os": "ios", "name": Copy.name, "version": Copy.version, "build": Copy.build, "can": Bridge.can, "notify": "", "waiting": Inbox.count]
         let json = String(data: try! JSONSerialization.data(withJSONObject: about, options: [.sortedKeys]), encoding: .utf8)!
         content.addUserScript(WKUserScript(source: Bridge.script("bridge").replacingOccurrences(of: "__MKN_APP__", with: json),
                                            injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -46,6 +46,9 @@ final class Bridge: NSObject {
 
     func answer(_ name: String, _ data: [String: Any]) async throws -> Any? {
         switch name {
+        case "shown":
+            page?.uncover()
+            return true
         case "notify.state": return await Timers.permission()
         case "notify.ask": return await Timers.ask()
         case "settings":

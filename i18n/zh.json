@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797979749847,
- "count": 3391,
+ "count": 3409,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3393,6 +3393,24 @@
   "Unblocked. You see what they write to you again.": "已取消屏蔽。你又能看到对方写给你的消息了。",
   "🚫 Blocked": "🚫 已屏蔽",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 你已屏蔽这个人：对方单独写给你的消息已隐藏。对方不会收到通知。",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "也要屏蔽这个人吗？你将不再看到或听到对方单独写给你的消息。对方不会收到通知。"
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "也要屏蔽这个人吗？你将不再看到或听到对方单独写给你的消息。对方不会收到通知。",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "读取、翻译和推荐食谱由 AI 服务完成。您询问的内容（食谱、网页、您选择的图片、问题）会发送给 Anthropic（Claude），视频会发送给 Google（Gemini），以便回答您。",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "在您允许之前不会发送任何内容，不使用 AI 时应用的其他功能照常可用。您可以在 ? → ℹ️ 关于 → 🔒 会离开此设备的内容 中更改。",
+  "May the AI read it?": "允许 AI 读取吗？",
+  "The AI was not asked": "没有询问 AI",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "您选择不使用 AI，因此没有发送任何内容。再试一次，我们会重新询问。",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 您已允许应用在此设备上使用 AI。",
+  "Do not use it": "不使用",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "这种登录方式在 iPhone 应用中暂时无法使用。请使用您的电子邮件地址，或在 Safari 中打开应用。",
+  "Shared from other apps": "从其他应用分享",
+  "📥 Shared from other apps": "📥 从其他应用分享",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "现在要添加哪一个？其余的在“+ 添加食谱 ▾”中等待。",
+  "🗑️ Remove them all": "🗑️ 全部移除",
+  "The app": "应用",
+  "This is the iPhone app": "这是 iPhone 应用",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "从自己的图标打开，离线也能使用，手机锁定时计时器也会响。",
+  "The Share button": "分享按钮",
+  "The app is in the Share menu": "应用已在分享菜单中",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "在其他应用的食谱中，轻点“分享”，然后在应用行中选择“{1}”。没有看到？将该行滑到末尾，轻点“更多”并将其打开。食谱会在这里等您打开应用。"
  }
 }

@@ -1780,6 +1780,19 @@ blocked ids goes with the device's notification sign-up (`words.mute`). **`delet
 Google Play's Data deletion question; twelve languages in one page (`?lang=`, else the browser's), English without a
 script. **The Android app** (`android/`): `androidApp()` — the referrer `android-app://community.mykitchennotes.*`, kept in
 sessionStorage — names it in the log, the report and `first.android-app`.
+**The iPhone app (v41.03, `ios/`, a Swift shell of its own; `ios/README.md`):** it puts `window.mknApp` = { os: 'ios', name,
+version, build, can: [...], notify, waiting, call(name, data) → Promise } in the page before its code runs, sets
+`navigator.standalone`, and sends the event `mkn-app` when it comes back to the screen. `iosApp()` (null in a browser, and
+while a Self Test runs unless the test gives `_iosAppForTest`), `iosCan(what)`. In it: `signInOn` offers Google / Apple only
+if the app `can`; every sign-in window goes through `authWindow(provider, user?)` (the app's token → `signInWithCredential` /
+`reauthenticateWithCredential`; its 'cancelled' → auth/popup-closed-by-user); timers are the phone's (`timer.set` /
+`timer.cancel`, no server, no account; permission `notify.ask`); no iPhone shortcut is offered and the setup's "This
+device" step is skipped; ✅ Verify shortcuts & extensions shows "This is the iPhone app" and "The app is in the Share menu";
+no chat-notification line yet. **📥 Shared from other apps:** what the Share menu left in the app (`inbox.list/file/drop`) —
+one: imported at once (a link or text through `handleShareTarget`, pictures through `processCameraImage`); several:
+"Which one do you want to add now?", the rest under + Add Recipe ▾ (`#iosInboxItem`, only while something waits).
+**The AI asks first** (`aiAllowed`, in `aiPrepare` and the two video imports; the iPhone app only, Apple 5.1.2): "May the AI
+read it?" names Anthropic and Google, Allow / Not now; kept in `mkn_ai_ok`; "Do not use it" in 🔒 What leaves this device.
 
 **Chats with linked kitchens (v38.49 – v38.76):** `linkTalk/<a>_<b>/messages` (a < b), signed with the kitchen's
 name, read live (onSnapshot per conversation). What is NEW is told by message ids the listener has already

@@ -41,10 +41,13 @@ final class UseTheApp: XCTestCase {
         sleep(5)
         picture("03-safari")
         let name = ProcessInfo.processInfo.environment["APP_NAME"] ?? "Recipes TEST"
-        let share = safari.buttons["ShareButton"].exists ? safari.buttons["ShareButton"] : safari.buttons["Share"]
-        if !share.exists {      // iOS 26 keeps it behind ⋯
-            safari.buttons["MoreMenuButton"].firstMatch.tap()
-            sleep(1)
+        // iOS 26 keeps Share behind ⋯, and says so in a bubble the first time
+        for close in ["Close", "xmark", "Dismiss"] where safari.buttons[close].firstMatch.exists { safari.buttons[close].firstMatch.tap(); break }
+        let share = safari.buttons.matching(NSPredicate(format: "identifier == 'ShareButton' OR label == 'Share' OR label BEGINSWITH 'Share'")).firstMatch
+        if !share.exists {
+            let more = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'more' OR label IN {'More', 'Page Menu', 'More Actions'}")).firstMatch
+            if more.exists { more.tap() } else { print("BUTTONS IN SAFARI: " + safari.buttons.allElementsBoundByIndex.map { "\($0.identifier)/\($0.label)" }.joined(separator: " | ")) }
+            sleep(2)
             picture("03b-more")
         }
         guard share.waitForExistence(timeout: 5) else { print(safari.debugDescription); return XCTFail("no Share button in Safari") }

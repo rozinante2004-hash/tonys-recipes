@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797979749847,
- "count": 3686,
+ "count": 3704,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3688,6 +3688,24 @@
   "Unblocked. You see what they write to you again.": "Разблокирован. Вы снова видите то, что он вам пишет.",
   "🚫 Blocked": "🚫 Заблокирован",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Вы заблокировали этого человека: то, что он пишет вам лично, скрыто. Он об этом не узнает.",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Заблокировать и этого человека? Вы больше не увидите и не услышите то, что он пишет вам лично. Он об этом не узнает."
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Заблокировать и этого человека? Вы больше не увидите и не услышите то, что он пишет вам лично. Он об этом не узнает.",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "Читает, переводит и предлагает рецепты сервис ИИ. То, о чём вы спрашиваете, — рецепт, страница, выбранная вами картинка, вопрос — отправляется в Anthropic (Claude), а видео — в Google (Gemini), чтобы ответить вам.",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "Ничего не отправляется, пока вы не разрешите, а остальное в приложении работает и без этого. Передумать можно здесь: ? → ℹ️ О приложении → 🔒 Что покидает это устройство.",
+  "May the AI read it?": "Можно ли ИИ это прочитать?",
+  "The AI was not asked": "ИИ не спрашивали",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "Вы решили не использовать ИИ, поэтому ничего не отправлено. Попробуйте ещё раз, и мы снова спросим.",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 Вы разрешили приложению использовать ИИ на этом устройстве.",
+  "Do not use it": "Не использовать",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "Этот способ входа пока не работает в приложении для iPhone. Войдите по адресу эл. почты или откройте приложение в Safari.",
+  "Shared from other apps": "Отправлено из других приложений",
+  "📥 Shared from other apps": "📥 Отправлено из других приложений",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "Что добавить сейчас? Остальное ждёт в меню «+ Добавить рецепт ▾».",
+  "🗑️ Remove them all": "🗑️ Удалить всё",
+  "The app": "Приложение",
+  "This is the iPhone app": "Это приложение для iPhone",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "Оно открывается со своего значка, работает без подключения, а таймеры звонят и на заблокированном телефоне.",
+  "The Share button": "Кнопка «Поделиться»",
+  "The app is in the Share menu": "Приложение есть в меню «Поделиться»",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Открыв рецепт в другом приложении, нажмите «Поделиться» и выберите «{1}» в ряду приложений. Нет его? Пролистайте ряд до конца, нажмите «Ещё» и включите его. Рецепт подождёт здесь, пока вы не откроете приложение."
  }
 }

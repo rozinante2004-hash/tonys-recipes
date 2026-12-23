@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797979749847,
- "count": 3813,
+ "count": 3831,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3815,6 +3815,24 @@
   "Unblocked. You see what they write to you again.": "החסימה בוטלה. שוב תראו את מה שנכתב לכם.",
   "🚫 Blocked": "🚫 חסום",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 חסמתם את האדם הזה: מה שהוא כותב לכם בפרטי מוסתר. הוא לא יקבל הודעה על כך.",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "לחסום גם את האדם הזה? לא תראו ולא תשמעו יותר את מה שהוא כותב לכם בפרטי. הוא לא יקבל הודעה על כך."
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "לחסום גם את האדם הזה? לא תראו ולא תשמעו יותר את מה שהוא כותב לכם בפרטי. הוא לא יקבל הודעה על כך.",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "קריאה, תרגום והצעה של מתכונים נעשים בעזרת שירות בינה מלאכותית. מה שאתם שואלים עליו — מתכון, דף, תמונה שבחרתם, שאלה — נשלח אל Anthropic (Claude), וסרטון אל Google (Gemini), כדי לענות לכם.",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "דבר לא נשלח לפני שתאשרו, ושאר האפליקציה עובדת גם בלי זה. אפשר לשנות את דעתכם דרך ? ← ℹ️ אודות ← 🔒 מה יוצא מהמכשיר.",
+  "May the AI read it?": "לאפשר לבינה המלאכותית לקרוא?",
+  "The AI was not asked": "הבינה המלאכותית לא נשאלה",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "בחרתם לא להשתמש בבינה המלאכותית, ולכן דבר לא נשלח. נסו שוב כדי להישאל שוב.",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 אישרתם לאפליקציה להשתמש בבינה מלאכותית במכשיר הזה.",
+  "Do not use it": "אל תשתמשו בה",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "דרך הכניסה הזו עדיין לא עובדת באפליקציה לאייפון. היכנסו עם כתובת הדוא״ל שלכם, או פתחו את האפליקציה ב-Safari.",
+  "Shared from other apps": "שותפו מאפליקציות אחרות",
+  "📥 Shared from other apps": "📥 שותפו מאפליקציות אחרות",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "מה להוסיף עכשיו? השאר ממתינים תחת + הוספת מתכון ▾.",
+  "🗑️ Remove them all": "🗑️ הסירו את כולם",
+  "The app": "האפליקציה",
+  "This is the iPhone app": "זו האפליקציה לאייפון",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "היא נפתחת מהסמל שלה, עובדת בלי חיבור, והטיימרים מצלצלים גם כשהטלפון נעול.",
+  "The Share button": "כפתור השיתוף",
+  "The app is in the Share menu": "האפליקציה נמצאת בתפריט השיתוף",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "במתכון באפליקציה אחרת, הקישו על שיתוף ובחרו ב„{1}” בשורת האפליקציות. לא שם? גללו את השורה עד סופה, הקישו על ״עוד״ והפעילו אותה. המתכון ממתין כאן עד שתפתחו את האפליקציה."
  }
 }

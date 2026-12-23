@@ -26,6 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
+      - name: The test copy, once it is this version     # the app opens the real site: a push changes both, and the site takes a minute
+        run: |
+          want=$(sed 's/.*"v/v/;s/".*//' version.json); site=$(node -p "require('./tools/environments.json').test.siteOrigin")
+          for i in $(seq 1 30); do have=$(curl -fsS "$site/version.json?t=$i" 2>/dev/null | sed 's/.*"v/v/;s/".*//'); [ "$have" = "$want" ] && break; sleep 10; done
+          echo "the site is $have; this is $want"
+
       - name: The tools
         run: |
           xcodebuild -version; xcrun simctl list runtimes | tail -n +2; xcrun simctl list devicetypes | grep -E "iPhone (1[67]|SE)|iPad" | tail -20
@@ -61,15 +67,15 @@ jobs:
         run: |
           cd ios; mkdir -p "$GITHUB_WORKSPACE/out"
           TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project MyKitchenNotes.xcodeproj -scheme MyKitchenNotes -destination "id=$PHONE" \
-            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:UseTheApp test-without-building > ui.log 2>&1; code=$?
-          grep -E "^(ON THE|BUTTONS)|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log; [ $code = 0 ] || tail -c 15000 ui.log
+            -derivedDataPath "$RUNNER_TEMP/trial" -only-testing:UseTheApp test-without-building > ui.log 2>&1 && code=0 || code=$?
+          grep -E "^(ON THE|BUTTONS)|error:|Test Case.*(passed|failed)|Executed|\*\* " ui.log || true
           exit $code
 
       - name: The pictures, small, in this log
         if: always()
         run: |
           cd out 2>/dev/null || exit 0
-          for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out "${f%.png}.jpg" >/dev/null; echo "PICTURE ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "END"; done
+          shopt -s nullglob; for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out "${f%.png}.jpg" >/dev/null; echo "PICTURE ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "END"; done
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

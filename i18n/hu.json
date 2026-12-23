@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797979749847,
- "count": 3170,
+ "count": 3188,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3172,6 +3172,24 @@
   "Unblocked. You see what they write to you again.": "Letiltás feloldva. Újra látod, amit neked ír.",
   "🚫 Blocked": "🚫 Letiltva",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 Letiltottad ezt a személyt: amit csak neked ír, rejtve van. Nem értesítjük róla.",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Letiltod ezt a személyt is? Többé nem látod és nem hallod, amit csak neked ír. Nem értesítjük róla."
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "Letiltod ezt a személyt is? Többé nem látod és nem hallod, amit csak neked ír. Nem értesítjük róla.",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "A receptek olvasását, fordítását és ajánlását egy MI-szolgáltatás végzi. Amiről kérdezel – egy recept, egy oldal, egy általad választott kép, egy kérdés –, az az Anthropichoz (Claude) kerül, a videó pedig a Google-höz (Gemini), hogy válaszolhassanak.",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "Semmit nem küldünk el, amíg nem engedélyezed, és az app többi része enélkül is működik. Meggondolhatod magad itt: ? → ℹ️ Névjegy → 🔒 Mi hagyja el ezt az eszközt.",
+  "May the AI read it?": "Elolvashatja az MI?",
+  "The AI was not asked": "Az MI-t nem kérdeztük meg",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "Úgy döntöttél, hogy nem használod az MI-t, ezért semmit nem küldtünk el. Próbáld újra, és ismét megkérdezünk.",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 Engedélyezted, hogy az app ezen az eszközön használja az MI-t.",
+  "Do not use it": "Ne használja",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "Ez a bejelentkezési mód az iPhone-appban még nem működik. Használd az e-mail-címedet, vagy nyisd meg az appot Safariban.",
+  "Shared from other apps": "Más appokból megosztva",
+  "📥 Shared from other apps": "📥 Más appokból megosztva",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "Melyiket szeretnéd most hozzáadni? A többi itt vár: + Recept hozzáadása ▾.",
+  "🗑️ Remove them all": "🗑️ Mind eltávolítása",
+  "The app": "Az app",
+  "This is the iPhone app": "Ez az iPhone-app",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "A saját ikonjáról nyílik, kapcsolat nélkül is működik, és az időzítők zárolt telefonnál is csörögnek.",
+  "The Share button": "A Megosztás gomb",
+  "The app is in the Share menu": "Az app ott van a Megosztás menüben",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "Egy másik app receptjénél koppints a Megosztásra, és válaszd a(z) „{1}” lehetőséget az appok sorában. Nincs ott? Húzd a sort a végéig, koppints a Továbbiak gombra, és kapcsold be. A recept itt vár, amíg megnyitod az appot."
  }
 }

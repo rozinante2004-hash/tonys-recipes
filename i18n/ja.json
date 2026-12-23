@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797979749847,
- "count": 3691,
+ "count": 3709,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3693,6 +3693,24 @@
   "Unblocked. You see what they write to you again.": "ブロックを解除しました。あなたあてのメッセージが再び表示されます。",
   "🚫 Blocked": "🚫 ブロック中",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 この人をブロックしています。あなただけに書かれたメッセージは非表示です。相手には通知されません。",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "この人もブロックしますか？この人があなただけに書いたメッセージは表示も通知もされなくなります。相手には通知されません。"
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "この人もブロックしますか？この人があなただけに書いたメッセージは表示も通知もされなくなります。相手には通知されません。",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "レシピの読み取り、翻訳、提案はAIサービスが行います。質問の対象（レシピ、ページ、選んだ画像、質問の内容）はAnthropic（Claude）に、動画はGoogle（Gemini）に、回答のために送信されます。",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "許可するまで何も送信されません。AIを使わなくても、アプリのほかの機能は使えます。設定は「? → ℹ️ このアプリについて → 🔒 このデバイスから送信される情報」で変更できます。",
+  "May the AI read it?": "AIが読み取ってもよいですか？",
+  "The AI was not asked": "AIには問い合わせていません",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "AIを使わないことを選んだため、何も送信されていません。もう一度試すと、あらためて確認します。",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 この端末でアプリがAIを使うことを許可しています。",
+  "Do not use it": "使わない",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "このサインイン方法は、iPhoneアプリではまだ使えません。メールアドレスを使うか、Safariでアプリを開いてください。",
+  "Shared from other apps": "ほかのアプリから共有",
+  "📥 Shared from other apps": "📥 ほかのアプリから共有",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "今どれを追加しますか？ 残りは「+ レシピを追加 ▾」で待っています。",
+  "🗑️ Remove them all": "🗑️ すべて削除",
+  "The app": "アプリ",
+  "This is the iPhone app": "これはiPhoneアプリです",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "専用のアイコンから開き、オフラインでも使え、ロック中でもタイマーが鳴ります。",
+  "The Share button": "共有ボタン",
+  "The app is in the Share menu": "アプリは共有メニューにあります",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "ほかのアプリでレシピを開き、共有をタップして、アプリの列から「{1}」を選びます。見当たらないときは、列を最後までスワイプして「その他」をタップし、オンにしてください。レシピはアプリを開くまでここで待っています。"
  }
 }

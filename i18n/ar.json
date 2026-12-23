@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1797979749847,
- "count": 3389,
+ "count": 3407,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3391,6 +3391,24 @@
   "Unblocked. You see what they write to you again.": "أُلغي الحظر. سترى ما يكتبه لك من جديد.",
   "🚫 Blocked": "🚫 محظور",
   "🚫 You blocked this person: what they write to you alone is hidden. They are not told.": "🚫 لقد حظرت هذا الشخص: ما يكتبه لك وحدك مخفي. لن يُخبَر بذلك.",
-  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "هل تريد حظر هذا الشخص أيضًا؟ لن ترى أو تسمع ما يكتبه لك وحدك بعد الآن. لن يُخبَر بذلك."
+  "Would you like to block this person too? You no longer see or hear what they write to you alone. They are not told.": "هل تريد حظر هذا الشخص أيضًا؟ لن ترى أو تسمع ما يكتبه لك وحدك بعد الآن. لن يُخبَر بذلك.",
+  "Reading, translating and suggesting recipes is done by an AI service. What you ask about — a recipe, a page, a picture you choose, a question — is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.": "قراءة الوصفات وترجمتها واقتراحها تتم عبر خدمة ذكاء اصطناعي. ما تسأل عنه — وصفة أو صفحة أو صورة تختارها أو سؤال — يُرسل إلى Anthropic (Claude)، والفيديو إلى Google (Gemini)، للإجابة عليك.",
+  "Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? → ℹ️ About → 🔒 What leaves this device.": "لا يُرسل أي شيء قبل أن تسمح بذلك، وبقية التطبيق تعمل بدونه. يمكنك تغيير رأيك في ؟ ← ℹ️ حول ← 🔒 ما يغادر هذا الجهاز.",
+  "May the AI read it?": "هل تسمح للذكاء الاصطناعي بقراءتها؟",
+  "The AI was not asked": "لم يُسأل الذكاء الاصطناعي",
+  "You chose not to use the AI, so nothing was sent. Try again to be asked again.": "اخترت عدم استخدام الذكاء الاصطناعي، لذلك لم يُرسل شيء. حاول مرة أخرى ليُطرح عليك السؤال من جديد.",
+  "🤖 You allowed the app to use the AI on this device.": "🤖 سمحت للتطبيق باستخدام الذكاء الاصطناعي على هذا الجهاز.",
+  "Do not use it": "لا تستخدمه",
+  "This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.": "طريقة تسجيل الدخول هذه لا تعمل بعد في تطبيق iPhone. استخدم عنوان بريدك الإلكتروني، أو افتح التطبيق في Safari.",
+  "Shared from other apps": "تمت مشاركتها من تطبيقات أخرى",
+  "📥 Shared from other apps": "📥 تمت مشاركتها من تطبيقات أخرى",
+  "Which one do you want to add now? The others wait under + Add Recipe ▾.": "أيها تريد إضافته الآن؟ البقية تنتظر تحت + إضافة وصفة ▾.",
+  "🗑️ Remove them all": "🗑️ إزالة الكل",
+  "The app": "التطبيق",
+  "This is the iPhone app": "هذا هو تطبيق iPhone",
+  "It opens from its own icon, works without a connection, and timers ring when the phone is locked.": "يُفتح من أيقونته الخاصة، ويعمل بدون اتصال، وترنّ المؤقتات عندما يكون الهاتف مقفلاً.",
+  "The Share button": "زر المشاركة",
+  "The app is in the Share menu": "التطبيق موجود في قائمة المشاركة",
+  "On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.": "في وصفة داخل تطبيق آخر، اضغط على مشاركة واختر «{1}» في صف التطبيقات. ليس هناك؟ مرّر الصف إلى نهايته، واضغط على المزيد، ثم فعّله. تنتظرك الوصفة هنا حتى تفتح التطبيق."
  }
 }

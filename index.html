@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.02 -->
+<!-- Tony's Recipes Collection v41.03 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -228,6 +228,9 @@
   window.signInOn = function (kind) {
     var o = window._signInOverride;
     if (o && Object.prototype.hasOwnProperty.call(o, kind)) return !!o[kind];
+    // v41.03 — inside the iPhone app a web page cannot open Google's window: only the ones the app itself opens
+    var app = typeof window.iosApp === 'function' ? window.iosApp() : window.mknApp;
+    if (app && /^(google|microsoft|apple)$/.test(kind) && (app.can || []).indexOf(kind) === -1) return false;
     var s = window.APP_CONFIG.signIn || { google: true };
     return s[kind] === true;
   };
@@ -3801,7 +3804,7 @@ function selfTestReportText() {
   L.push('  theme:       ' + (typeof effectiveTheme==='function' ? effectiveTheme() : 'unknown')
          + ' (setting: ' + (typeof getTheme==='function' ? getTheme() : '?') + ')');
   L.push('  online:      ' + (navigator.onLine ? 'yes' : 'no'));
-  L.push('  standalone:  ' + (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? (androidApp() ? 'yes (the Android app)' : 'yes (installed PWA)') : 'no (browser tab)'));
+  L.push('  standalone:  ' + (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? (androidApp() ? 'yes (the Android app)' : 'yes (installed PWA)') : iosApp() ? 'yes (' + iosAppName() + ')' : 'no (browser tab)'));
   L.push('  worker:      ' + WORKER_ENDPOINT);
   L.push('');
 
@@ -5657,12 +5660,13 @@ function hhRef(hid) { return hhDb().collection('households').doc(hid || _cloudHi
 // that already holds the app's data was here before this was counted: 'before', never counted. Only a
 // kind is kept — never the address it came from (a site is reduced to search / social / e-mail / other).
 var INS_FIRST_KEY = 'mkn_ins_first';
-function insFirstVia(search, hash, referrer, here, ua) {
+function insFirstVia(search, hash, referrer, here, ua, app) {
   var host = '';
   try { host = referrer ? new URL(referrer).hostname.replace(/^www\./, '').toLowerCase() : ''; } catch(e) {}
   return /[?&]join=/.test(search) ? 'invitation'
     : /[?&]ref=MKN-/.test(search) ? 'share-link'
     : /share-text=/.test(hash) ? 'extension'
+    : app ? 'ios-app'                                                                     // v41.03 — the iPhone app
     : /^android-app:\/\/community\.mykitchennotes\./.test(referrer || '') ? 'android-app'   // v41.00 — the Android app
     // …and a link tapped in another Android app: Chrome names that app (com.google.android.gm is Gmail, not a search)
     : /^android-app:/.test(referrer || '') && !/[?&](url|text|title|share-target)=/.test(search)
@@ -5684,7 +5688,7 @@ function insFirstVia(search, hash, referrer, here, ua) {
     if (localStorage.getItem(INS_FIRST_KEY)) return;
     var before = ['tonys_recipes_v1', 'tonys_household', 'mkn_ins_day', 'tonys_tour_done'].some(function(k){ return localStorage.getItem(k) != null; });
     localStorage.setItem(INS_FIRST_KEY, JSON.stringify({ via: before ? 'before'
-      : insFirstVia(location.search || '', location.hash || '', document.referrer || '', location.hostname, navigator.userAgent || ''), at: Date.now() }));
+      : insFirstVia(location.search || '', location.hash || '', document.referrer || '', location.hostname, navigator.userAgent || '', !!window.mknApp), at: Date.now() }));
   } catch(e) {}
 })();
 
@@ -7187,7 +7191,7 @@ function pushRowHtml(state) {
 }
 // The foot of each chat window (outside the part the conversation redraws).
 function pushRowsRefresh() {
-  var show = pushServerOn() && !!window._fbUser && !!_household;
+  var show = pushServerOn() && !!window._fbUser && !!_household && !(iosApp() && !pushCan());   // v41.03 — the iPhone app: not yet
   document.querySelectorAll('.push-slot').forEach(function(el){
     el.hidden = !show;
     el.innerHTML = show ? pushRowHtml() : '';
@@ -7351,9 +7355,10 @@ window.pushOpenChat = pushOpenChat; window.pushWorker = pushWorker; window.pushA
 // the phone's (Settings → Apps → the app or Chrome → Notifications). A timer still rings in the app while it is open.
 var BELL_KEY = 'mkn_bell', BELL_HINT_KEY = 'mkn_bell_hint', BELL_KEYS_KEY = 'mkn_bell_keys';
 var _bellSub = null;
-function bellServerOn() { return !!(_workerHealth && _workerHealth.timers === true); }
+function bellServerOn() { return iosCan('timers') || !!(_workerHealth && _workerHealth.timers === true); }   // v41.03 — the iPhone app rings by itself
 // 'on' · 'off' (Not now, or switched off) · 'ask' (not asked yet) · 'blocked' · 'install' (an iPhone's browser) · 'unable'
 function bellState(dev) {
+  if (!dev && iosCan('timers')) dev = { can: true, perm: iosApp().notify || 'default', ios: true, installed: true, v: pushLs(BELL_KEY) };   // v41.03
   dev = dev || { can: pushCan(), perm: typeof Notification !== 'undefined' ? Notification.permission : '', ios: deviceKind() === 'ios',
                  installed: appInstalled(), v: pushLs(BELL_KEY) };
   if (!dev.can) return dev.ios && !dev.installed ? 'install' : 'unable';
@@ -7388,8 +7393,13 @@ async function bellSubscription() {
 // Hand a timer to the server: it rings `ms` from now unless let go. False when it cannot (then it rings only in the app).
 async function bellSet(key, ms, title, body) {
   if (window._selfTestRunning && !window._bellUnderTest) return false;
-  if (bellState() !== 'on' || !bellServerOn() || !window._fbUser || !(ms >= 1000)) return false;
+  if (bellState() !== 'on' || !bellServerOn() || !(window._fbUser || iosCan('timers')) || !(ms >= 1000)) return false;
   try {
+    if (iosCan('timers')) {     // v41.03 — the phone's own, three rings: no server, no connection, no account
+      if (!await iosApp().call('timer.set', { key: key, ms: Math.round(ms), title: String(title || '').slice(0, 80), body: String(body || '').slice(0, 200) })) return false;
+      var own = bellKeys(); own[key] = Date.now() + ms; bellKeys(own);
+      return true;
+    }
     var sub = await bellSubscription();
     if (!sub) return false;
     var r = await pushWorker({ action: 'push-timer', key: key, inMs: Math.round(ms), title: String(title || '').slice(0, 80),
@@ -7411,6 +7421,7 @@ function bellCancel(keys, all) {
   bellKeys(all ? {} : ks);
   if (window._selfTestRunning && !window._bellUnderTest) return false;
   (async function(){
+    if (iosCan('timers')) return void await iosApp().call('timer.cancel', all ? { all: true } : { keys: keys });
     var sub = _bellSub;
     if (!sub && pushCan()) { var reg = await navigator.serviceWorker.getRegistration(); sub = reg && await reg.pushManager.getSubscription(); }
     if (!sub) return;
@@ -7447,7 +7458,7 @@ function bellOffer() {
     }
     return false;
   }
-  if (st !== 'ask' || !bellServerOn() || !window._fbUser) return false;
+  if (st !== 'ask' || !bellServerOn() || !(window._fbUser || iosCan('timers'))) return false;
   var bar = document.getElementById('bellOffer');
   if (!bar) return false;
   bar.hidden = false;
@@ -7456,8 +7467,9 @@ function bellOffer() {
 function bellHideOffer() { var bar = document.getElementById('bellOffer'); if (bar) bar.hidden = true; }
 // Allow — on the tap itself (an iPhone asks only on a tap): the permission, the address, and the timers already running.
 function bellAllow() {
-  if (!pushCan()) { bellHideOffer(); return Promise.resolve(false); }
-  var ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  var own = iosCan('timers');
+  if (!own && !pushCan()) { bellHideOffer(); return Promise.resolve(false); }
+  var ask = own ? iosApp().call('notify.ask').then(function(p){ return iosApp().notify = p; }) : Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
   bellHideOffer();
   return Promise.resolve(ask).then(async function(perm){
     if (perm !== 'granted') {
@@ -7469,7 +7481,7 @@ function bellAllow() {
     }
     pushLs(BELL_KEY, '1');
     var sub = null;
-    try { sub = await bellSubscription(); } catch(e) { sub = null; }
+    try { sub = own || await bellSubscription(); } catch(e) { sub = null; }
     if (!sub) { toast('Timers will ring only while the app is open.', 7000); return false; }
     syncLog('save', 'Timers ring when the phone is locked: on, on this device', {});
     toast('\u{1F514} Done — timers will ring on this device even when it is locked.', 7000);
@@ -10535,7 +10547,7 @@ async function accountReauthenticate(user, before) {
   if (how === 'google.com' || how === 'microsoft.com' || how === 'apple.com') {
     if (await askConfirm({ icon: '\u{1F510}', title: 'Sign in once more', message: intro, okLabel: 'Sign in and finish' }) !== true) return false;
     var p = how === 'google.com' ? (window._fbProvider || new firebase.auth.GoogleAuthProvider()) : new firebase.auth.OAuthProvider(how);
-    try { await user.reauthenticateWithPopup(p); }
+    try { await authWindow(p, user); }
     catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }   // v38.23
     return true;
   }
@@ -11354,7 +11366,7 @@ function setupWelcome() {
   if (!_setupPreview) setupStepCount('welcome');   // v40.73
   var ov = setupWizPage(0, '<div class="tg-hand tg-title" id="swTitle">' + escH(T.hello) + '</div>'
     + '<div class="tg-hand tg-sub">' + escH(T.helloSub) + '</div>'
-    + '<div class="tg-hand sw-list">' + T.helloList.map(function(l){ return '<div>' + escH(l) + '</div>'; }).join('') + '</div>'
+    + '<div class="tg-hand sw-list">' + T.helloList.filter(function(l, i){ return i !== 1 || !iosApp(); }).map(function(l){ return '<div>' + escH(l) + '</div>'; }).join('') + '</div>'
     + '<button type="button" class="tg-go" id="swGo">' + escH(T.ready) + '</button>');
   ov.querySelector('#swGo').onclick = function(){ setupAccount(); };
   return ov;
@@ -11422,6 +11434,140 @@ function androidApp() {
     return sessionStorage.getItem('mkn_android_app') === '1';
   } catch(e) { return false; }
 }
+// ─── THE IPHONE APP (v41.03, ios/) ──────────────────────────────────────────────────────────────────────────────────
+// Tony, 23 Dec 2026: "Please start working on the apple app store version." The iPhone app shows this very page, and puts
+// `mknApp` in it (ios/App/bridge.js): what it can do for the page (`can`) and call(name, data), which asks it. A page on an
+// iPhone cannot be in the Share menu, ring a timer when the phone is locked without a server, or open Google's sign-in
+// inside an app; the app does those. Everything else is the page's own, the same on every device.
+// While a Self Test runs it is a browser like any other (v40.40: a run on a phone tests what a run in CI tests); the tests
+// about it bring their own.
+function iosApp() { var a = window._selfTestRunning ? window._iosAppForTest : window.mknApp; return a && a.os === 'ios' && typeof a.call === 'function' ? a : null; }
+function iosCan(what) { var a = iosApp(); return !!(a && (a.can || []).indexOf(what) !== -1); }
+function iosAppName() { var a = iosApp(); return a ? 'the iPhone app ' + (a.version || '') + ' (' + (a.build || '') + ')' : ''; }
+// Google's or Apple's sign-in window, or (`user`) the same to prove who it is once more. In the iPhone app the phone's own
+// window opens; its token goes to Firebase as the browser's window would have sent it.
+async function authWindow(p, user) {
+  if (!iosApp()) return user ? user.reauthenticateWithPopup(p) : _fbAuth.signInWithPopup(p);
+  var kind = { 'google.com': 'google', 'apple.com': 'apple' }[p && p.providerId] || '';
+  if (!iosCan(kind)) throw Object.assign(new Error('This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.'), { code: 'auth/not-in-the-iphone-app' });
+  var r;
+  try { r = await iosApp().call(kind); }
+  catch (e) {
+    var why = String((e && e.message) || e);
+    throw Object.assign(new Error(why), { code: why === 'cancelled' ? 'auth/popup-closed-by-user' : 'auth/iphone-window' });
+  }
+  var c = kind === 'google' ? firebase.auth.GoogleAuthProvider.credential(r.idToken)
+        : new firebase.auth.OAuthProvider('apple.com').credential({ idToken: r.idToken, rawNonce: r.nonce });
+  var res = user ? await user.reauthenticateWithCredential(c) : await _fbAuth.signInWithCredential(c);
+  // Apple says the name once, at the very first sign-in, and only to the app
+  if (r.name && res && res.user && !res.user.displayName) { try { await res.user.updateProfile({ displayName: r.name }); } catch(e) {} }
+  return res;
+}
+// ── 📥 Shared from another app ── The Share menu's part of the app keeps what is shared (a link, a text, pictures) until the
+// app is opened, on this phone only; here it is imported, as a link shared any other way is. One: at once. Several: the
+// person chooses, and the rest wait under + Add Recipe ▾.
+var _iosInboxBusy = false;
+function iosInboxTitle(it) {
+  var host = (/^https?:\/\/(?:www\.)?([^\/?#\s]+)/i.exec(it.url || '') || [])[1];
+  if (host) return '\u{1F517} ' + host;
+  if (it.files && it.files.length) return '\u{1F4F7} ' + it.files.length;
+  return '\u270D\uFE0F ' + String(it.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+function iosInboxItemShow(n) {
+  var b = document.getElementById('iosInboxItem'), c = document.getElementById('iosInboxCount');
+  if (b) b.hidden = !n;
+  if (c) c.textContent = n ? '(' + n + ')' : '';
+  return n;
+}
+// What is waiting. Asked for (the menu), or found as the app opens or comes back — then only when nothing else is open.
+async function iosInboxOpen(asked) {
+  if (!iosCan('inbox') || _iosInboxBusy) return false;
+  _iosInboxBusy = true;
+  try {
+    var list = await iosApp().call('inbox.list');
+    iosInboxItemShow(list.length);
+    if (!list.length) return false;
+    var ls = document.getElementById('loginScreen');
+    if (!asked && ((ls && ls.style.display !== 'none') || document.querySelector('.modal-overlay.open, #askOverlay, #setupWiz'))) return false;
+    if (list.length === 1) return await iosInboxTake(list[0]);
+    var id = await askChoice('Which one do you want to add now? The others wait under + Add Recipe \u25BE.',
+      list.map(function(it){ return { value: it.id, label: iosInboxTitle(it) }; }).concat([{ value: 'none', label: '\u{1F5D1}\uFE0F Remove them all' }]),
+      { icon: '\u{1F4E5}', title: 'Shared from other apps', cancelLabel: 'Later' });
+    if (!id) return false;
+    if (id === 'none') {
+      for (var i = 0; i < list.length; i++) await iosApp().call('inbox.drop', { id: list[i].id });
+      iosInboxItemShow(0);
+      return true;
+    }
+    return await iosInboxTake(list.filter(function(it){ return it.id === id; })[0]);
+  } catch(e) {
+    syncLog('error', 'What other apps shared could not be read', String((e && e.message) || e).slice(0, 160));
+    return false;
+  } finally { _iosInboxBusy = false; }
+}
+async function iosInboxTake(it) {
+  var a = iosApp(), files = [];
+  for (var i = 0; i < (it.files || []).length; i++) {
+    var bin = atob(await a.call('inbox.file', { id: it.id, n: i })), b = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) b[k] = bin.charCodeAt(k);
+    files.push(new File([b], it.files[i], { type: 'image/jpeg' }));
+  }
+  iosInboxItemShow(await a.call('inbox.drop', { id: it.id }));
+  if (files.length) {
+    if (typeof insightVia === 'function') insightVia('shared');
+    syncLog('import', 'Opened with pictures shared from another app', { pictures: files.length });
+    processCameraImage({ target: { files: files } });
+    return true;
+  }
+  // The address a shared link arrives with on every other device: one way in, one import (handleShareTarget)
+  var q = new URLSearchParams();
+  if (it.url) q.set('url', it.url);
+  if (it.text && it.text !== it.url) q.set('text', it.text.slice(0, 20000));
+  try { window.history.replaceState({}, '', window.location.pathname + '?' + q); } catch(e) { return false; }
+  handleShareTarget();
+  return true;
+}
+// The page opens in the app, or the app comes back to the screen (`mkn-app`): the notifications' permission as it is now.
+function iosAppNews() {
+  if (!iosApp()) return false;
+  bellQuietDone(); bellRefreshSettings();
+  iosInboxItemShow(iosApp().waiting || 0);
+  if (iosApp().waiting) iosInboxOpen(false);
+  return true;
+}
+async function iosAppStart() {
+  var a = iosApp();
+  if (!a) return false;
+  window.addEventListener('mkn-app', iosAppNews);
+  try { a.notify = await a.call('notify.state'); } catch(e) {}
+  return iosAppNews();
+}
+// ── 🤖 The AI, only once allowed ── Apple asks an app to say who receives what a person writes, and to have their yes,
+// before an AI service gets any of it (guideline 5.1.2). Asked once, at the first use, in the iPhone app; taken back in
+// ? → ℹ️ About → 🔒 What leaves this device.
+var AI_OK_KEY = 'mkn_ai_ok', _aiAsk = null, _aiNoAt = 0;
+var AI_ASK_WHO = 'Reading, translating and suggesting recipes is done by an AI service. What you ask about \u2014 a recipe, a page, a picture you choose, a question \u2014 is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.';
+var AI_ASK_HOW = 'Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? \u2192 \u2139\uFE0F About \u2192 \u{1F512} What leaves this device.';
+function aiAllowed() {
+  if (!iosApp() || pushLs(AI_OK_KEY) || (window._selfTestRunning && !window._aiAskUnderTest)) return Promise.resolve(true);
+  if (Date.now() - _aiNoAt < 30e3) return Promise.resolve(false);        // the same job's next question: answered already
+  if (!_aiAsk) _aiAsk = askConfirm({ icon: '\u{1F916}', title: 'May the AI read it?', okLabel: 'Allow', cancelLabel: 'Not now',
+    message: i18nPhrase(AI_ASK_WHO) + '\n\n' + i18nPhrase(AI_ASK_HOW) })
+    .then(function(ok){
+      _aiAsk = null;
+      if (ok === true) { pushLs(AI_OK_KEY, String(Date.now())); syncLog('save', 'The AI was allowed on this device', {}); return true; }
+      _aiNoAt = Date.now();
+      return false;
+    });
+  return _aiAsk;
+}
+async function aiMustBeAllowed() {
+  if (await aiAllowed()) return true;
+  throw Object.assign(new Error('AI_NOT_ALLOWED: You chose not to use the AI, so nothing was sent. Try again to be asked again.'), { code: 'AI_NOT_ALLOWED' });
+}
+function aiTakeBack() { pushLs(AI_OK_KEY, null); syncLog('save', 'The AI is no longer allowed on this device', {}); renderPrivacyPanel(); return true; }
+window.iosApp = iosApp; window.iosCan = iosCan; window.authWindow = authWindow; window.iosInboxOpen = iosInboxOpen; window.iosAppStart = iosAppStart;
+window.iosInboxTitle = iosInboxTitle; window.iosAppNews = iosAppNews; window.aiAllowed = aiAllowed; window.aiTakeBack = aiTakeBack;
 function setupStandalone() { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch(e) { return false; } }
 // What this device can be given: 'ios' (the shortcut), 'android' (the installed app, in the Share menu), 'ext' (the
 // computer's extension), or '' (nothing to offer: a Mac's Safari, an installed Android app, …).
@@ -12731,9 +12877,9 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.02';
+var APP_VERSION = 'v41.03';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
-try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
+try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
 // ─── VERSION CHECK ────────────────────────────────────────────────────────────
 // Fetches version.json (never cached) to detect if a newer version is deployed.
@@ -16779,7 +16925,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.02</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.03</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -16867,7 +17013,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.02</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.03</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -17115,6 +17261,8 @@ body.banner-shown .header {
           <button class="drop-item" onclick="closeDrop('addDrop');openFreehandModal()">✍️ Paste free-hand text</button>
           <button class="drop-item" onclick="closeDrop('addDrop');openUrlImportModal()">🔗 Import from URL</button>
           <button class="drop-item" onclick="closeDrop('addDrop');openCameraImport()">📷 Scan recipe (camera/photo)</button>
+          <!-- v41.03 — the iPhone app: what other apps' Share menus sent, waiting to be added -->
+          <button class="drop-item" id="iosInboxItem" hidden onclick="closeDrop('addDrop');iosInboxOpen(true)"><span>📥 Shared from other apps</span> <span id="iosInboxCount" data-no-i18n></span></button>
           <!-- v39.91 — Tony, 17 Nov 2026: "I'm fine with the bottom of the “+ Add Recipe ▾” menu. It makes sense." -->
           <button class="drop-item drop-clip" id="addClipItem" onclick="closeDrop('addDrop');openAddRecipeClip()" title="A short clip that shows every way to add a recipe.">🎬 How to add a recipe</button>
         </div>
@@ -21493,6 +21641,16 @@ var I18N_EXTRA = [
   'm — metres',
   'in — inches',
   'ft — feet',
+  // v41.03 — inside the iPhone app
+  'Reading, translating and suggesting recipes is done by an AI service. What you ask about \u2014 a recipe, a page, a picture you choose, a question \u2014 is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.',
+  'Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? \u2192 \u2139\uFE0F About \u2192 \u{1F512} What leaves this device.',
+  'May the AI read it?', 'The AI was not asked', 'You chose not to use the AI, so nothing was sent. Try again to be asked again.',
+  '\u{1F916} You allowed the app to use the AI on this device.', 'Do not use it',
+  'This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.',
+  'Shared from other apps', '\u{1F4E5} Shared from other apps', 'Which one do you want to add now? The others wait under + Add Recipe \u25BE.', '\u{1F5D1}\uFE0F Remove them all',
+  'The app', 'This is the iPhone app', 'It opens from its own icon, works without a connection, and timers ring when the phone is locked.',
+  'The Share button', 'The app is in the Share menu',
+  'On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.',
   '📏 Units: metric', '📏 Units: imperial',
   // v36.61 — where the newest backup came from (backupWhereText)
   'on this device', 'on a computer', 'on a computer (automatic)', 'on an iPhone', 'on an iPad',
@@ -23265,7 +23423,7 @@ async function ownerFresh(why) {
       // v40.99 — each sentence translated by itself: put together first, the reason stayed English in every language
       message: why ? i18nPhrase(why) + '\n\n' + i18nPhrase(OWNER_FRESH_NEXT) : i18nPhrase(OWNER_FRESH_WHY), okLabel: 'Sign in with Google' }) !== true) return false;
   try {
-    try { await u.reauthenticateWithPopup(window._fbProvider || new firebase.auth.GoogleAuthProvider()); }
+    try { await authWindow(window._fbProvider || new firebase.auth.GoogleAuthProvider(), u); }
     catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }
     await u.getIdToken(true);
     return true;
@@ -23354,7 +23512,7 @@ async function ownerTwoStepSwitch(on) {
     var fresh = t.signInProvider === 'google.com' && Date.now() - Date.parse(t.authTime) < 13 * 60e3 && t.signInSecondFactor === 'totp';
     if (!fresh) {
       if (await askConfirm({ icon: '\u{1F510}', title: 'Sign in with Google and the code', message: 'This change needs a sign-in that used the authenticator\u2019s code.', okLabel: 'Sign in' }) !== true) return false;
-      try { await u.reauthenticateWithPopup(window._fbProvider || new firebase.auth.GoogleAuthProvider()); }
+      try { await authWindow(window._fbProvider || new firebase.auth.GoogleAuthProvider(), u); }
       catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }
       await u.getIdToken(true);
     }
@@ -29272,6 +29430,10 @@ function aiFailPane(err, retryFn, opts){
     icon = '🔑'; title = 'The API key was rejected';
     body = 'The key in the Cloudflare Worker is invalid or expired, so this is a settings problem rather than anything you did.';
     actions.push('<a class="ai-fail-btn" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Check the key</a>');
+  } else if (err && err.code === 'AI_NOT_ALLOWED') {   // v41.03
+    icon = '\u{1F916}'; title = 'The AI was not asked';
+    body = 'You chose not to use the AI, so nothing was sent. Try again to be asked again.';
+    if (retryFn) actions.push('<button class="ai-fail-btn" onclick="' + escA(retryFn) + '()">Try again</button>');
   } else if (/rate limit/i.test(msg)) {
     icon = '⏰'; title = 'Too many requests just now';
     body = 'The API is throttling us. Waiting a minute usually clears it.';
@@ -29776,6 +29938,7 @@ window.aiCachePut = aiCachePut; window.clearAiCache = clearAiCache;
 // too (they call the Worker directly): Worker v66 refuses an AI call without a
 // sign-in that checks out on every copy, the family's included.
 async function aiPrepare() {
+  await aiMustBeAllowed();        // v41.03 — the iPhone app asks once, before anything goes to an AI service
   if (_workerHealth === null && typeof checkWorkerHealth === 'function') { try { await checkWorkerHealth(); } catch(e) {} }
   if (aiMeterOn() && cloudLayout() === 'households') await aiWaitForHousehold(20000);
   var _who = (typeof fbSignedInUser === 'function') ? fbSignedInUser() : window._fbUser;
@@ -29831,6 +29994,7 @@ function aiRetryable(e) {
   // CALLS over 30 seconds, none of which could succeed. That is the same
   // mistake this function exists to prevent, reintroduced by its own new guard.
   if (m.indexOf('TRUNCATED:') === 0) return false;
+  if (e && e.code === 'AI_NOT_ALLOWED') return false;
   if (m.indexOf('BILLING:') === 0 || m.indexOf('API_KEY:') === 0) return false;
   // v36.19 — our own Worker's refusals. A ceiling on the bill and a per-minute
   // cap are both decisions, not outages: retrying either just spends 30 seconds
@@ -31230,6 +31394,7 @@ function isIPhoneLike() {
   return /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 function iosShortcutUrl() {
+  if (iosApp()) return '';     // v41.03 — the iPhone app is in the Share menu itself
   var u = (window._iosShortcutOverride !== undefined ? window._iosShortcutOverride : (window.APP_CONFIG && APP_CONFIG.iosShortcutUrl)) || '';
   return /^https:\/\/(www\.)?icloud\.com\/shortcuts\//.test(u) ? u : '';
 }
@@ -32026,6 +32191,7 @@ async function youtubeRecipeFromVideo(url, res, ask, lead, job) {
       if (job && job.stopped) { clearInterval(vidTick); return; }   // v40.51 — a stopped read's `finally` never comes
       var el = res.querySelector('.vid-secs'); if (el) el.textContent = Math.round((Date.now() - vidT0) / 1000) + ' s'; }, 1000);
     try {
+      await aiMustBeAllowed();
       var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), body: await workerBodySigned(ask || { action: 'video-recipe', url: url }) });
       st = r.status;
       try { d = await r.json(); } catch(e) {}
@@ -36183,7 +36349,7 @@ async function startGoogleSignIn() {
   window._justSignedIn = true;
   if (btn) { btn.textContent = 'Signing in...'; btn.disabled = true; }
   try {
-    try { await _fbAuth.signInWithPopup(_fbProvider); }
+    try { await authWindow(_fbProvider); }
     catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }   // v38.23
     if (typeof insightSignedIn === 'function') insightSignedIn('google', _fbAuth.currentUser);   // v38.30
     if (btn) { btn.textContent = 'Sign in with Google'; btn.disabled = false; }
@@ -36381,7 +36547,7 @@ async function startProviderSignIn(kind) {
   } else return null;
   window._justSignedIn = true;
   var res;
-  try { try { res = await _fbAuth.signInWithPopup(p); }
+  try { try { res = await authWindow(p); }
         catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') res = await mfaResolve(e0); else throw e0; } }   // v38.23
   catch(e) { authFailed(e, 'Sign-in with ' + kind); return null; }
   if (res && typeof insightSignedIn === 'function') insightSignedIn(kind, _fbAuth.currentUser);   // v38.30
@@ -40941,6 +41107,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== SAVING RECIPES FROM OTHER APPS ===",
   "- ⚙️ → 📥 Saving recipes from other apps shows only what fits this device:",
+  "- 📱 THE IPHONE APP (v41.03; asked as 'is there an iPhone app', 'App Store', 'the app on my iPhone'): My Kitchen Notes is being made into an iPhone and iPad app. It is not in the App Store yet; until then, on an iPhone: Safari → Share → Add to Home Screen. Inside the iPhone app everything is as described here, except: it is in the Share menu by itself, so there is no shortcut to add — share a link, a text or pictures of a recipe to it from any app, then open it and the recipe is read; several wait under + Add Recipe ▾ → 📥 Shared from other apps (that item shows only in the iPhone app, while something waits); timers ring when the phone is locked without a connection or an account; before the first use of the AI it asks 'May the AI read it?' — Allow or Not now; to take it back: ? → ℹ️ About → 🔒 What leaves this device → Do not use it; notifications of chat messages when the app is closed are not in the iPhone app yet.",
   "- ✅ VERIFY SHORTCUTS & EXTENSIONS (v40.54; called Check this device until v40.60, renamed because that name did not say what is checked; asked as 'check this device', 'verify shortcuts', 'is everything installed', 'is the shortcut installed', 'is the extension installed', 'why does Share not work'): ⚙️ → 📥 Saving recipes from other apps → ✅ Verify shortcuts & extensions — the first step when saving from another app or site does not work. It checks only what THIS device needs, one line each (v40.58: each in turn, with a turning ring while it is checked, about a second a line; each line says WHAT it checks — Home Screen, Your account, App version, Working offline, Chat notifications, the Save recipe button — what it found, and what that means; the lines the app checks by itself come first, the ✅ ones at the top, and your own test of the Share button last; coming back to the app, or after a button, the lines show at once) — ✅ in place, ⚠️ or ❌ to see to (with the button that does it: ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on), ❓ cannot be seen, ➖ optional — and says how many things to look at. iPhone or iPad: on the Home Screen or opened in Safari (optional: the Home Screen app gets its own icon and chat notifications); Save from the Share menu — an iPhone lets no app see its shortcuts, so this is ✅ only once the shortcut has been seen working on your account, otherwise ❓ with ➕ Add it and ▶ Test it. Android: installed (then it is in the Share menu) or opened in the browser (if it is installed, open the check from its icon; if not, 📲 Install); the Share menu, tested or not. Computer: the Save recipe button (the browser extension) — installed and its version, an older one with ⬆️ Update (one from the store updates itself), not installed with ➕ Add it; in Safari there is none (use Chrome, Edge or Firefox, or import by link or pasted text). On every device: signed in (imports from links and videos need it; an unconfirmed e-mail address says so), the newest version (⬆️ Update now), ready to work offline, and chat notifications (on, off with 🔔 Turn on, blocked, or needing the Home Screen app on an iPhone). ▶ TEST IT (v40.56): on an iPhone or iPad it opens the Share menu itself, over the app — scroll down to its list of actions, find Save to My Kitchen Notes and tap it (the line says so before you tap; on the test copy the line names Save to My Kitchen Notes (TEST)). NOT IN YOUR SHARE MENU? (v40.58) Tap 🚫 It’s not in my Share menu on the test's line: it opens the shortcut's installation (Android: the app's install). THE EXTRA SAFARI TAB (v40.58): the shortcut can only open Safari, so the test opens a second copy of the app there; once the result is saved to your account (Safari signed in), that tab closes itself after a few seconds (or tap Close this tab) — go back to My Kitchen Notes on your Home Screen, where the check shows ✅ and says 'Your Share button works'. If Safari will not let the tab close, it says so: close it yourself. Nothing on an iPhone can switch back to a Home Screen app by itself. closing the menu without a choice is no test (said in the log), and if the menu does not open the app says so — try again. It no longer opens a page inside the Home Screen app, where there was no Share button and no way back. On Android it opens a small test page: tap its own Share button (or ⋮ → Share) → My Kitchen Notes; the page also has ← Back to the app. Either way the app opens and says ✅ Your Share button works — nothing is imported. (v40.57) On an iPhone the shortcut opens the app in SAFARI, which keeps its own storage: the test carries the app's language, so Safari shows the same language; if nobody is signed in there, the ✅ window says so — sign in there with the same account, because recipes you share this way open in Safari. Safari's result is told to your account as soon as it is signed in, and the check on the Home Screen looks again by itself every few seconds while a test is under way. If the Share menu closes and you were NOT taken anywhere, it counts as closed without a choice and offers ➕ Add it ('Was Save to My Kitchen Notes not in the list?'). If the test did not reach your account, the line says why it may not have (Safari not signed in). EVERY MISSING THING HAS ITS BUTTON (v40.57): 📲 How to add it (the app on the iPhone's Home Screen, also for chat notifications), ↻ Reload the app (not ready to work offline yet), ➕ Add it, 📲 Install, ⬆️ Update, Sign in, 📨 Send it again, 🔔 Turn on; the test page's 'Not in the list?' has ➕ Add “Save to My Kitchen Notes” (iPhone) or 📲 Install the app (Android) right there. THE LANGUAGE GOES WITH YOUR ACCOUNT (v40.57): the language you choose with 🌐 is kept on your account for that kind of device (iPhone, Android, computer); a copy of the app where no language was ever chosen — like Safari opened by the iPhone's shortcut — takes it when you sign in. A language chosen on a device stays that device's own. On an iPhone the shortcut opens Safari, so the result shows there; the check in the Home Screen app then says it worked on your account (with the date). ↻ Check again; the check also runs again by itself when you come back to the app with it open. ON A COMPUTER (v40.61): ↻ Check again reloads the page first, and the check opens again by itself — a browser shows a Save recipe button that was just added, updated or removed only to pages opened after it (before v40.61 the check kept saying 'needs an update' after the new one was in); coming back to the app after its ➕ Add it or ⬆️ Update does the same. If two copies are installed at once (an old one loaded from a folder and the store's), the line says 'Two copies of the Save recipe button are installed' with both numbers: remove the older one on chrome://extensions (edge://extensions; about:addons in Firefox), then ↻ Check again. THE LOG (v40.55): each check is written to the sync log with every line's result ('Verified shortcuts & extensions'), and so is every button pressed in it ('Verify shortcuts & extensions: ➕ Add it — the iPhone shortcut', '… ⬆️ Update now — to v…', '… 🔔 Turn on — chat notifications' and the rest); a ▶ Test it is followed up — the next check says 'The Share button’s test came back: it works', or, once 20 seconds have passed without it, 'The Share button’s test did not come back'. On an iPhone the Share menu's outcome is logged too ('The Share menu closed after a choice — the test is under way', '… was closed without a choice — no test', '… did not open for the test'); the test's own 'The Share button works' line goes to Safari's log (the shortcut opens Safari, which keeps its own log); the Home Screen app's log says 'came back' when its check sees it on your account.",
   "- ⚠️ THIS DEVICE CANNOT REACH THE SITE (v40.76; asked as 'the app does not update', 'stuck on an old version', 'cannot check for a newer version', 'no connection just now', 'VPN'): when the app's own site (the address it is opened from) has not answered this device for a while although the device is online and the recipes sync, the app says so once a day — ⚠️ This device cannot reach <the site> — and ✅ Verify shortcuts & extensions says it on its App version line. The app then keeps opening from the copy it stored, but cannot get its updates. Almost always a VPN (e.g. Surfshark's CleanWeb or its Web content blocker), an ad blocker or a network filter (an antivirus's web protection, the router's or the provider's filter) blocks the site: let the site's address through in its settings (Surfshark: Settings → VPN settings → Bypasser → Websites / IP addresses → Bypass VPN → add the address), or turn it off for a moment and reopen the app. To avoid false alarms it is said only after at least three failed checks over at least 15 minutes, with the recipes syncing meanwhile, and only if, asked once more right then, the site still does not answer while Google's servers do.",
   "- iPhone: 📱 Save from the iPhone’s Share menu — adds 'Save to My Kitchen Notes' to the Share menu: in Facebook, Instagram, TikTok or Safari tap Share → Save to My Kitchen Notes and the recipe lands here",
@@ -44749,6 +44916,8 @@ function renderPrivacyPanel() {
          + '<div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;">' + escH(e.sends) + '</div>'
          + '</div>';
     });
+    if (iosApp() && pushLs(AI_OK_KEY)) h += '<div style="font-size:12.5px;line-height:1.6;margin:4px 0 12px;"><span>\u{1F916} You allowed the app to use the AI on this device.</span> '
+      + '<button type="button" class="push-btn" id="aiTakeBack" onclick="aiTakeBack()" style="background:none;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;color:var(--terracotta);cursor:pointer;min-height:34px;">Do not use it</button></div>';
     h += '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px;">'
        + (insightsOn()
           // v38.15 — true in the testers' copies too: their own counts, no outside analytics.
@@ -47556,7 +47725,7 @@ async function bringOpenImport() {
   if (!lines.length) { toast('Select at least one ingredient'); return null; }
   // Opened inside the tap, or a phone blocks it as a pop-up; filled in below.
   var win = null;
-  try { win = window.open('', '_blank'); } catch(e) {}
+  if (!iosApp()) try { win = window.open('', '_blank'); } catch(e) {}
   try {
     var resp = await fetch(BRING_WORKER_URL, { method: 'POST', headers: workerHeaders(),
       body: workerBody({ action: 'bring-recipe-page', name: r.name, ingredients: lines, servings: r.servings || '' }) });
@@ -47879,6 +48048,7 @@ async function importRecipeVideoSteps(file, res, job) {
   res.innerHTML = spinner('\u{1F3AC} Sending the video (' + (mb < 1 ? '<1' : Math.round(mb)) + ' MB)\u2026 then watching it for the recipe. This can take a minute or two.');
   var d = null, st = 0;
   try {
+    await winJobStep(job, aiMustBeAllowed());
     var r = await fetch(WORKER_ENDPOINT + '?action=video-file' + (await winJobStep(job, videoFileTicket())), { method: 'POST',
       headers: { 'Content-Type': file.type || 'video/mp4', 'X-App-Key': WORKER_APP_KEY }, body: file });
     st = r.status;
@@ -48363,7 +48533,7 @@ async function deviceCheckEnv() {
   return { kind: kind, signedIn: !!u, emailOk: !(u && u.emailVerified === false), running: APP_VERSION, latest: latest, siteBlocked: siteBlocked,
     offline: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
     push: (pushServerOn() && u && window._household) ? pushState() : '',
-    standalone: appInstalled(),
+    standalone: appInstalled(), iosApp: iosApp() ? (iosApp().name || 'My Kitchen Notes') : '',   // v41.03 — its name in the Share menu
     shortcut: kind === 'ios' && !!iosShortcutUrl(), shortcutSeen: kind === 'ios' && (iosShortcutUsed() || shareTestedAt('ios') > 0),
     shortcutAt: kind === 'ios' ? iosShortcutUsedAt() : 0, tested: kind === 'android' ? shareTestedAt('android') : 0, ext: ext,
     lostAt: shareTestLostAt(kind) };
@@ -48386,7 +48556,12 @@ function deviceCheckRows(env) {
     rows.push({ id: id, st: st, sub: sub, title: title, detail: detail || '', acts: acts || [], manual: !!manual }); };
   var again = function(k){ return { a: 'test-' + k, label: P('▶ Test it again') }; };
   var notThere = function(k){ return { a: 'missing-' + k, label: P('\u{1F6AB} It’s not in my Share menu'), ghost: true }; };
-  if (env.kind === 'ios') {
+  if (env.iosApp) {        // v41.03 — the iPhone app: nothing to add, and nothing to test by hand
+    row('home', 'ok', P('The app'), P('This is the iPhone app'),
+      P('It opens from its own icon, works without a connection, and timers ring when the phone is locked.'));
+    row('share', 'ok', P('The Share button'), P('The app is in the Share menu'),
+      F('On a recipe in another app, tap Share and choose “{1}” in the row of apps. Not there? Swipe the row to its end, tap More, and switch it on. The recipe waits here until you open the app.', env.iosApp));
+  } else if (env.kind === 'ios') {
     if (env.standalone) row('home', 'ok', P('Home Screen'), P('The app is on your Home Screen'),
       P('You opened My Kitchen Notes from its own icon, so it runs as an app: full screen, with chat notifications and timers that ring when the phone is locked.'));
     else row('home', 'opt', P('Home Screen'), P('Opened in Safari'), P('Optional: Share → Add to Home Screen gives the app its own icon, and chat notifications.'),
@@ -49312,6 +49487,7 @@ window.onHeaderScroll = onHeaderScroll;
   renderFilters();
   renderGrid();
   handleShareTarget();
+  iosAppStart();                 // v41.03
   checkAppVersion();
   // Show skeleton briefly only if no local recipes yet
   var g = document.getElementById('recipeGrid');
