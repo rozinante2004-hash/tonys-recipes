@@ -110,13 +110,15 @@ async function step(name, fn) {
     await once(TIMES > 1 ? name + ' [' + k + ' of ' + TIMES + ']' : name, fn);
   }
 }
-async function once(name, fn) {
+async function once(name, fn, again) {
   const t = Date.now();
   if (!gone && !/ok/.test(sh('echo ok'))) { gone = true; console.log('note the phone no longer answers — the steps below were not tried'); }
   if (gone) { results.push({ ok: false, name, r: 'not tried: the phone went away' }); console.log('FAIL ' + name + ' — not tried'); return; }
   try { const r = await fn(); results.push({ ok: true, name, r: String(r || '') }); }
   catch (e) { let what = ''; try { what = ' — ' + seen(); } catch (x) {} results.push({ ok: false, name, r: e.message + what });
-    console.log(whyClosed()); shot('failed-' + results.length); }
+    const why = whyClosed(); console.log(why);
+    // Google Play services restarted, and Android closed Chrome with it: the phone's doing, not the app's — tried once more
+    if (!again && /com\.android\.chrome · reason 12/.test(why.split('\n').slice(0, 8).join('\n'))) { results.pop(); console.log('note Android closed Chrome because Google Play services restarted; once more: ' + name); return once(name, fn, true); } shot('failed-' + results.length); }
   const l = results[results.length - 1]; console.log((l.ok ? 'ok   ' : 'FAIL ') + l.name + ' — ' + l.r + ' (' + Math.round((Date.now() - t) / 100) / 10 + ' s)');
 }
 const must = (ok, why) => { if (!ok) throw new Error(why); };
