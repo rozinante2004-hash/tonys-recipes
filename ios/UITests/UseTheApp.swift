@@ -68,6 +68,7 @@ final class UseTheApp: XCTestCase {
 
     /// An iPhone may spend the first tap on a button's hover effect and only the second on what the button does.
     /// It did, twice in five starts, until the site kept its hover looks for a pointer that can hover (v41.07).
+    /// And it gives a tap up if something new shows during it: once in twelve, the list drawn behind this screen (v41.10).
     func test4_oneTapIsEnough() {
         var missed: [Int] = []
         app.launch()

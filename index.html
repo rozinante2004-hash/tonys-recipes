@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.09 -->
+<!-- Tony's Recipes Collection v41.10 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12938,7 +12938,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.09';
+var APP_VERSION = 'v41.10';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -15718,6 +15718,11 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 /* v38.59 — the audit (20 Oct): centred with justify-content, a screen shorter than the page pushed the top of it
    ABOVE the screen, where no scrolling reaches — on a 667-pixel phone the logo and the app's name (94 px) were cut
    off. Auto margins centre it when there is room and let it start at the top, scrollable, when there is not. */
+/* v41.10 — while the sign-in screen is up, the page behind it is not there: a screen reader walked on into it ("Skip to
+   recipes", an empty collection), and an iPhone gives up a tap if something new shows while it is being made — the list,
+   drawn behind this screen a few seconds in, took one tap on "Continue offline" of twelve. What lies OVER it stays. */
+#loginScreen:not([style*="display: none"]):not([style*="display:none"]) ~ :is(.header, #filterBar, #mobileFilterBar, .grid-section, #feedbackFab) { visibility: hidden; }
+body:has(> #loginScreen:not([style*="display: none"]):not([style*="display:none"])) > :is(.skip-link, #offlineBanner, #refreshBanner) { visibility: hidden; }
 #loginScreen::before { content: ''; margin-top: auto; }
 #loginScreen::after { content: ''; margin-bottom: auto; }
 .login-logo { font-family: 'Playfair Display', 'Frank Ruhl Libre', serif; font-size: 32px; color: var(--heading); margin-bottom: 8px; }
@@ -16991,7 +16996,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.09</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.10</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17079,7 +17084,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.09</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.10</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -25274,7 +25279,10 @@ function applyAriaLabels(root) {
     if (b.getAttribute('aria-label')) return;
     var txt = (b.textContent || '').trim();
     var label = ARIA_LABELS[txt];
-    if (!label && b.title) label = b.title;
+    // v41.10 — a button with words of its own is called by them. Every title was made the name, so 75 buttons were read out
+    // by their explanation alone: "The Work Planner, the timer, the calculator…", never "Tools", and to voice control
+    // there was no "Tools" to tap. The explanation is still read, after the name.
+    if (!label && b.title && !/\p{L}{2}|[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/u.test(txt)) label = b.title;
     // Any button whose visible text is only emoji/symbols needs a spoken name
     if (!label && txt && !hasWords(txt)) label = b.title || 'Button';
     if (label) b.setAttribute('aria-label', label);

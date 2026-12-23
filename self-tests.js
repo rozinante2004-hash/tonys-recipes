@@ -4744,18 +4744,19 @@ window.SELF_TESTS = [
       if(!link) throw new Error('no skip link — reaching the first recipe takes ~67 tab presses');
       if(link!==document.body.firstElementChild && !document.body.contains(link)) throw new Error('the skip link is not in the document');
       if(typeof focusFirstRecipe!=='function') throw new Error('focusFirstRecipe not defined');
-      // It must be the FIRST thing Tab reaches, or it saves nothing.
-      var focusables=focusablesIn(document.body);
-      if(focusables.length && focusables[0]!==link) throw new Error('the skip link is not the first focusable element, so Tab reaches it too late to help');
-      var prevView=viewMode;
+      var prevView=viewMode, ls=document.getElementById('loginScreen'), lsWas=ls.style.display;
       try{
+        ls.style.display='none';                       // v41.10 — behind it, nothing is reached
+        // It must be the FIRST thing Tab reaches, or it saves nothing.
+        var focusables=focusablesIn(document.body);
+        if(focusables.length && focusables[0]!==link) throw new Error('the skip link is not the first focusable element, so Tab reaches it too late to help');
         setView('grid');
         focusFirstRecipe();
         // v36.65 — the card's button is the recipe's name (audit D2).
         if(!document.activeElement || !document.activeElement.classList.contains('card-open')
            || !document.activeElement.closest('.recipe-card'))
           throw new Error('the skip link does not land on a recipe card');
-      } finally { setView(prevView); }
+      } finally { setView(prevView); ls.style.display=lsWas; }
     } },
 
   { id:'ui_focus_ring', group:'CSS', name:'The keyboard focus ring actually paints (5c.1)',
@@ -4812,19 +4813,24 @@ window.SELF_TESTS = [
         if(typeof window[f]!=='function') throw new Error(f+' not defined');
       });
       if(!recipes.length) throw new Error('no recipes to open');
+      var ls=document.getElementById('loginScreen'), lsWas=ls.style.display;
+      ls.style.display='none';                         // v41.10 — behind it, no card takes focus
       var grid=document.querySelector('.recipe-card .card-open, .recipe-list-item .card-open');
       if(grid) grid.focus();
       var before=document.activeElement;
       try{
+       try{
+        if(grid && before!==grid) throw new Error('the card takes no focus');
         openView(recipes[0].id);
         await wait(140);
         var ov=document.getElementById('viewOverlay');
         if(!ov.contains(document.activeElement))
           throw new Error('focus stayed outside the open recipe — Tab would walk the grid behind it');
-      } finally { closeM('viewOverlay'); }
-      await wait(60);
-      if(before && document.contains(before) && document.activeElement!==before)
+       } finally { closeM('viewOverlay'); }
+       await wait(60);
+       if(before && document.contains(before) && document.activeElement!==before)
         throw new Error('focus was not returned to the card that opened the recipe');
+      } finally { ls.style.display=lsWas; }
     } },
 
   { id:'i18n_rtl_columns', group:'UI', name:'Hebrew recipes put ingredients on the right (5b.4)',
@@ -10336,7 +10342,7 @@ window.SELF_TESTS = [
       if(inside<80) throw new Error('only '+inside+' hover rules found — is the test looking at the right styles?');
       return inside+' hover looks, all for a pointer';
     } },
-  { id:'closed_is_closed', group:'UI', name:'🙈 What is closed cannot be reached (v41.06): no button of a closed menu or window is left for a screen reader to read out or the Tab key to stop at — ⚙️, ··· More, the timer, the calculator, the number pad, Bring!…; open, a menu’s and a window’s buttons can be',
+  { id:'closed_is_closed', group:'UI', name:'🙈 What is closed or covered cannot be reached (v41.06): no button of a closed menu or window is left for a screen reader to read out or the Tab key to stop at — ⚙️, ··· More, the timer, the calculator, the number pad, Bring!…; open, a menu’s and a window’s buttons can be. Nor (v41.10) anything of the page behind the sign-in screen',
     test: async()=>{
       var seen=function(){ var out={}; document.querySelectorAll('button, a[href], input, select, textarea, [tabindex]').forEach(function(e){
         if(!e.getClientRects().length || getComputedStyle(e).visibility==='hidden') return;
@@ -10351,7 +10357,13 @@ window.SELF_TESTS = [
         var b=w.querySelector('button'); b.focus(); if(document.activeElement!==b) throw new Error('open, its button takes no focus'); b.blur();
       } finally { m.classList.remove('open'); w.classList.remove('open'); }
       await wait(300); if(getComputedStyle(m).visibility!=='hidden' || getComputedStyle(w).visibility!=='hidden') throw new Error('closed again, it is still there');
-      return 'closed menus and windows are out of reach, open ones are not';
+      // v41.10 — and what is behind the sign-in screen
+      var ls=document.getElementById('loginScreen'), was=ls.style.display, behind=['.skip-link','.header','.grid-section','#mobileFilterBar'].map(function(s){ return document.querySelector(s); });
+      try{
+        ['flex',''].forEach(function(d){ ls.style.display=d; behind.forEach(function(e){ if(getComputedStyle(e).visibility!=='hidden') throw new Error((e.className||e.id)+' can be reached behind the sign-in screen'); }); });
+        ls.style.display='none'; behind.forEach(function(e){ if(getComputedStyle(e).visibility!=='visible') throw new Error((e.className||e.id)+' is not there without the sign-in screen'); });
+      } finally { ls.style.display=was; }
+      return 'closed menus and windows, and the page behind the sign-in screen, are out of reach; open ones are not';
     } },
   // v41.03 — Tony, 23 Dec 2026: "Please start working on the apple app store version." The page inside the iPhone app (ios/)
   { id:'iphone_app', group:'Features', name:'📱 The iPhone app (v41.03): the page asks the app for what a web page on an iPhone cannot do — Google’s sign-in in the phone’s own window (its token goes to Firebase; closed = cancelled), a timer the phone rings by itself (no server, no account), what other apps’ Share menus sent (a link, a text, pictures; one at once, several to choose from, removed as they are taken) — offers no shortcut to install, and is an ordinary page everywhere else',
@@ -27693,7 +27705,13 @@ window.SELF_TESTS = [
         for(var ni=0;ni<4;ni++) if(nb[ni].getAttribute('aria-label'))
           throw new Error('a recipe name ('+nb[ni].textContent+') was relabelled "'+nb[ni].getAttribute('aria-label')+'" — a screen reader would not say the name');
         if(!nb[4].getAttribute('aria-label')) throw new Error('an emoji-only button was not given a name');
+        // v41.10 — a title explains; it is a name only where there are no words
+        names.innerHTML='<button title="The timer and the calculator">🧰 Tools</button><button title="כלים למטבח">🧰 כלים</button><button title="Bold">B</button><button title="Tap to copy">0</button><button title="More">⋯</button>';
+        applyAriaLabels(names); nb=names.querySelectorAll('button');
+        if(nb[0].getAttribute('aria-label') || nb[1].getAttribute('aria-label')) throw new Error('a button with words is called by its explanation: '+(nb[0].getAttribute('aria-label')||nb[1].getAttribute('aria-label')));
+        if(nb[2].getAttribute('aria-label')!=='Bold' || nb[3].getAttribute('aria-label')!=='Tap to copy' || nb[4].getAttribute('aria-label')!=='More') throw new Error('a letter, a number or a sign is not explained');
       } finally { names.remove(); }
+      var tools=document.querySelector('.set-head[onclick="moreGroup(\'tools\')"]'); if(!tools || tools.getAttribute('aria-label')) throw new Error('··· More → 🧰 Tools is called “'+(tools&&tools.getAttribute('aria-label'))+'”');
       if(!document.getElementById('searchInput').getAttribute('aria-label')) throw new Error('search box has no accessible name');
       if(document.getElementById('toast').getAttribute('aria-live')!=='polite') throw new Error('toast is not announced to screen readers');
       // Escape must close an open dialog.
@@ -28158,8 +28176,9 @@ window.SELF_TESTS = [
       var inp=document.getElementById('searchInput'), btn=document.getElementById('searchClear');
       if(!btn) throw new Error('no clear button in the search box');
       if(typeof clearSearch!=='function') throw new Error('clearSearch not defined');
-      var old=inp.value;
+      var old=inp.value, ls=document.getElementById('loginScreen'), lsWas=ls.style.display;
       try{
+        ls.style.display='none';                       // v41.10 — behind it, the box cannot be typed in
         // Nothing to clear, nothing to show: a permanent ✕ on an empty box is a
         // button that does nothing, on the narrowest control in the app.
         inp.value=''; syncSearchClear();
@@ -28180,7 +28199,7 @@ window.SELF_TESTS = [
         // Escape does the same thing, for anyone on a keyboard.
         if((inp.getAttribute('onkeydown')||'').indexOf('clearSearch')===-1)
           throw new Error('Escape does not clear the search box');
-      } finally { inp.value=old; syncSearchClear(); }
+      } finally { inp.value=old; syncSearchClear(); ls.style.display=lsWas; }
     } },
 
   { id:'feat_refresh_foreground', group:'Cloud Sync', name:'Cloud re-checks when app returns to foreground — once, not again within 20 s',

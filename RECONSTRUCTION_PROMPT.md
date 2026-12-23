@@ -1804,6 +1804,11 @@ one: imported at once (a link or text through `handleShareTarget`, pictures thro
 **The AI asks first** (`aiAllowed`, in `aiPrepare` and the two video imports; the iPhone app only, Apple 5.1.2): "May the AI
 read it?" names Anthropic and Google, Allow / Not now; kept in `mkn_ai_ok`; "Do not use it" in 🔒 What leaves this device.
 
+**Names of buttons, and the sign-in screen (v41.10):** `applyAriaLabels` gives a button its title for a name only where it
+shows no word of two letters (a picture, "B", "0"); one with words is named by them and the title is its description. While
+`#loginScreen` is shown (its style does not say `display: none`), `.header`, both filter bars, `.grid-section`, the feedback
+button, the skip link and the two banners are `visibility: hidden` — CSS alone, true from the first paint.
+
 **Chats with linked kitchens (v38.49 – v38.76):** `linkTalk/<a>_<b>/messages` (a < b), signed with the kitchen's
 name, read live (onSnapshot per conversation). What is NEW is told by message ids the listener has already
 delivered — never by the list's length: Firestore hands a write to the listener BEFORE add() resolves (with or
