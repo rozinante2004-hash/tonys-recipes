@@ -9,7 +9,7 @@ and password), not invited, asking for an invitation, offline. `tools/first-visi
 **Not seen:** Google's own window, how fast a real confirmation e-mail comes, and where Tony's real newcomers stop
 (📊 Households → 🧭 Setup counts it). The other apps were read about (help pages, terms, reviews), not used.
 
-## 1. Faults (repaired on Test, v41.13; live until released)
+## 1. Faults (repaired in v41.13; released 24 Dec 2026, 01:04)
 
 | # | What happened | Since | Now |
 |---|---|---|---|

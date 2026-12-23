@@ -806,5 +806,9 @@
  "Keep it": {
   "from": "להשאיר",
   "to": "השאירו"
+ },
+ "Which one do you want to add now? The others wait under + Add Recipe ▾.": {
+  "from": "מה להוסיף עכשיו? השאר ממתינים תחת + הוספת מתכון ▾.",
+  "to": "מה להוסיף עכשיו? האחרים ממתינים תחת + הוספת מתכון ▾."
  }
 }
