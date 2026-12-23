@@ -30,8 +30,48 @@ final class UseTheApp: XCTestCase {
         print("BUTTONS: " + app.webViews.buttons.allElementsBoundByIndex.prefix(20).map(\.label).joined(separator: " | "))
     }
 
+    private func tap(_ words: String, in place: XCUIElement? = nil, wait: TimeInterval = 10) -> Bool {
+        let kinds = [XCUIElement.ElementType.button, .popUpButton, .menuButton, .menuItem, .link, .staticText].map(\.rawValue)
+        let one = (place ?? app.webViews.firstMatch).descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", words, kinds)).firstMatch
+        guard one.waitForExistence(timeout: wait) else {
+            XCTFail("nothing on the page says “\(words)”")
+            return false
+        }
+        one.tap()
+        return true
+    }
+
+    /// A timer of one minute (InsideTheApp sets the hourglass to it), the app left: the phone rings by itself.
+    func test2_aTimerRingsWithTheAppClosed() {
+        app.launch()
+        if app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'go!'")).firstMatch.waitForExistence(timeout: 30) {
+            guard tap("go!"), tap("Continue offline") else { return picture("10-setup") }
+        }
+        sleep(2)
+        picture("10-the-kitchen")
+        guard tap("More"), tap("Timer") else { return picture("11-more") }
+        sleep(1)
+        picture("11-hourglass")
+        guard tap("Flip"), tap("Allow") else { return picture("12-flip") }
+        let yes = springboard.alerts.buttons["Allow"].firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 10), "iOS did not ask about notifications")
+        picture("12-may-it-ring")
+        if yes.exists { yes.tap() }
+        sleep(2)
+        picture("13-running")
+        XCUIDevice.shared.press(.home)
+        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS 'Time is up'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 80), "a minute went by and the phone did not ring")
+        picture("14-time-is-up")
+        if banner.exists { banner.tap() }
+        sleep(3)
+        picture("15-opened-by-it")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     /// A recipe's address, from Safari's Share menu.
-    func test2_itIsInTheShareMenu() {
+    func test3_itIsInTheShareMenu() {
         app.launch()
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         safari.launch()
@@ -39,7 +79,7 @@ final class UseTheApp: XCTestCase {
         for name in ["Continue", "Not Now", "Close"] where safari.buttons[name].exists { safari.buttons[name].tap() }
         safari.open(URL(string: "https://example.com/")!)
         sleep(5)
-        picture("03-safari")
+        picture("20-safari")
         let name = ProcessInfo.processInfo.environment["APP_NAME"] ?? "Recipes TEST"
         // iOS 26 keeps Share behind ⋯, and says so in a bubble the first time
         for close in ["Close", "xmark", "Dismiss"] where safari.buttons[close].firstMatch.exists { safari.buttons[close].firstMatch.tap(); break }
@@ -48,28 +88,29 @@ final class UseTheApp: XCTestCase {
             let more = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'more' OR label IN {'More', 'Page Menu', 'More Actions'}")).firstMatch
             if more.exists { more.tap() } else { print("BUTTONS IN SAFARI: " + safari.buttons.allElementsBoundByIndex.map { "\($0.identifier)/\($0.label)" }.joined(separator: " | ")) }
             sleep(2)
-            picture("03b-more")
+            picture("21-more")
         }
         guard share.waitForExistence(timeout: 5) else { print(safari.debugDescription); return XCTFail("no Share button in Safari") }
         share.tap()
         let ours = safari.cells[name].firstMatch
         for _ in 0..<5 where !ours.exists { sleep(1) }
-        picture("04-share-menu")
+        picture("22-share-menu")
         if !ours.exists || !ours.isHittable {
             for _ in 0..<4 where !(ours.exists && ours.isHittable) {
                 safari.collectionViews.cells.matching(NSPredicate(format: "label IN %@", ["Messages", "Mail", "Reminders", "More"])).firstMatch.swipeLeft()
             }
-            picture("04b-share-menu")
+            picture("23-share-menu")
         }
         guard ours.exists else { print(safari.debugDescription); return XCTFail("\(name) is not in the Share menu") }
         ours.tap()
         sleep(3)
-        picture("05-shared")
+        picture("24-shared")
         let done = safari.buttons["Done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 10), "the app's own window did not come up")
         if done.exists { done.tap() }
         app.activate()
-        sleep(4)
-        picture("06-back-in-the-app")
+        sleep(8)
+        picture("25-the-recipe-in-the-app")
+        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Import'")).firstMatch.waitForExistence(timeout: 20), "the shared address did not reach the page")
     }
 }

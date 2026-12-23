@@ -44,6 +44,7 @@ final class InsideTheApp: XCTestCase {
         XCTAssertTrue((d["agent"] as? String ?? "").contains("MyKitchenNotes/"))
         XCTAssertEqual(d["share"] as? String, "function")
         XCTAssertEqual(d["shareFiles"] as? Bool, true)
+        XCTAssertEqual(try await js("return iosApp() === mknApp && iosCan('timers') && !iosShortcutUrl() && !signInOn('google')") as? Bool, true, "the page does not know the app")
         XCTAssertEqual(d["worker"] as? Bool, true, "no service worker, so no offline use: is the site an app-bound domain?")
     }
 
@@ -117,6 +118,13 @@ final class InsideTheApp: XCTestCase {
         XCTAssertFalse(Copy.isOwn(URL(string: "http://\(Copy.host)/")))
         XCTAssertFalse(Copy.isOwn(URL(string: "https://\(Copy.host)@example.com/")))
         XCTAssertTrue(Copy.isOwn(URL(string: "https://\(Copy.host)/r/abc?x=1")))
+    }
+
+    /// Not a check: one minute on the hourglass, for the taps to find (UITests, the same app on the same phone).
+    func testZ_OneMinuteOnTheHourglass() async throws {
+        try await loaded()
+        let left = try await js("ktmReset(); ktmSetChosen(60000); return ktmLeft()") as? Int
+        XCTAssertEqual(left, 60000)
     }
 
     func testAnUnansweredTimerSaysSo() async throws {
