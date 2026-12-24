@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 3892,
+ "count": 3915,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2951,7 +2951,7 @@
   "⏳ Opening share…": "⏳ פותח שיתוף…",
   "⏳ Opening the plan…": "⏳ פותח את התוכנית…",
   "⏳ Opening your household…": "⏳ פותח את משק הבית שלכם…",
-  "⏳ Reading the recipe…": "⏳ קורא את המתכון…",
+  "⏳ Reading the recipe…": "⏳ קוראים את המתכון…",
   "⏳ Reading the requests…": "⏳ קורא את הבקשות…",
   "⏳ Reading…": "⏳ קוראים…",
   "⏳ Running...": "⏳ פועל...",
@@ -3894,6 +3894,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ התזכורת האחת פועלת, להזמנות שיישלחו מעכשיו.",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ התזכורת כבויה, והכתובות שחיכו לה נמחקו.",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 ההזמנה שלכם כאן, לכתובת {1}. היכנסו עם הכתובת הזו.",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 תזכורת ידידותית אחת: שלושה ימים אחרי ההזמנה, מי שעוד לא פתחו מטבח מקבלים מייל אחד נוסף, ואף פעם לא שני. כל עוד היא פועלת, הכתובת של כל מוזמן נשמרת בשרת עד שהוא נכנס או מקבל תזכורת; כשמכבים, הכתובות שמחכות נמחקות מיד."
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 תזכורת ידידותית אחת: שלושה ימים אחרי ההזמנה, מי שעוד לא פתחו מטבח מקבלים מייל אחד נוסף, ואף פעם לא שני. כל עוד היא פועלת, הכתובת של כל מוזמן נשמרת בשרת עד שהוא נכנס או מקבל תזכורת; כשמכבים, הכתובות שמחכות נמחקות מיד.",
+  "✉️ Use any e-mail address": "✉️ שימוש בכל כתובת אימייל",
+  "👀 Try it first: one recipe, no account": "👀 נסו קודם: מתכון אחד, בלי חשבון",
+  "A taste first 😋": "קודם טועמים 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "הדביקו קישור למתכון שאהבתם, וראו מה האפליקציה עושה איתו.",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "מתכון אחד לכל אורח: מאתר, או מפוסט או סרטון שהמתכון כתוב במילים שלו.",
+  "Read it for me": "קראו אותו בשבילי",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "זה לא קישור לאתר. העתיקו את הכתובת של המתכון והדביקו אותה כאן.",
+  "No recipe was found in the words of that page. Try another link.": "לא נמצא מתכון במילים של הדף הזה. נסו קישור אחר.",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "המתכון לא כתוב במילים של הפוסט הזה. במטבח משלכם האפליקציה קוראת גם סרטונים ותמונות; בינתיים, נסו קישור לדף של מתכון.",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "אלה כל הטעימות להיום. חזרו מחר, או פתחו מטבח.",
+  "It could not be read just now. Try again in a moment.": "לא הצלחנו לקרוא אותו כרגע. נסו שוב בעוד רגע.",
+  "Keep it: open your kitchen 🔑": "לשמור אותו: פתחו את המטבח שלכם 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 „{1}” מחכה למטבח שלכם.",
+  "See it again": "לראות אותו שוב",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "אורח בדף הפתיחה יכול להדביק קישור למתכון אחד ולראות מה האפליקציה עושה איתו, עוד לפני שיש חשבון. המתכון מחכה במכשיר שלו, והופך למתכון הראשון במטבח שלו.",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "לכל היותר {1} ביום מחיבור אחד ו-{2} בסך הכול. דף שמפרסם את נתוני המתכון שלו לא עולה כלום; עד {3} ביום נקראים בעזרת הבינה המלאכותית, בכ-3 סנט לכל היותר כל אחד.",
+  "Today: {1}, of them read by the AI: {2}.": "היום: {1}, מהם נקראו בעזרת הבינה המלאכותית: {2}.",
+  "A taste before registering": "טעימה לפני הרשמה",
+  "Let visitors try one recipe": "לאפשר לאורחים לנסות מתכון אחד",
+  "✅ Visitors can try one recipe before registering.": "✅ אורחים יכולים לנסות מתכון אחד לפני ההרשמה.",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ אורחים כבר לא יכולים לנסות מתכון לפני ההרשמה.",
+  "👀 A taste before registering": "👀 טעימה לפני הרשמה",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "אורח יכול להדביק קישור למתכון אחד ולראות אותו נקרא, לפני שפותחים חשבון — הפעלה או כיבוי (למנהל האפליקציה בלבד)."
  }
 }

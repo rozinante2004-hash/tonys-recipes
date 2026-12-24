@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3249,
+ "count": 3272,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2356,7 +2356,7 @@
   "⏳ Opening share…": "⏳ Megosztás megnyitása…",
   "⏳ Opening the plan…": "⏳ A terv megnyitása…",
   "⏳ Opening your household…": "⏳ Háztartás megnyitása…",
-  "⏳ Reading the recipe…": "⏳ A recept beolvasása…",
+  "⏳ Reading the recipe…": "⏳ A recept olvasása…",
   "⏳ Reading the requests…": "⏳ Kérések beolvasása…",
   "⏳ Reading…": "⏳ Olvasás…",
   "⏳ Running...": "⏳ Fut...",
@@ -3251,6 +3251,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ Az egyetlen emlékeztető be van kapcsolva, a mostantól küldött meghívókhoz.",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Az emlékeztető ki van kapcsolva, és a rá váró címek törölve.",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Itt a meghívód, erre a címre: {1}. Ezzel a címmel gyere be.",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Egyetlen barátságos emlékeztető: három nappal a meghívó után, aki még nem nyitott konyhát, kap még egy e-mailt, másodikat soha. Amíg be van kapcsolva, minden meghívott címe a szerveren marad, amíg be nem lép vagy emlékeztetőt nem kap; kikapcsoláskor a várakozó címek azonnal törlődnek."
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Egyetlen barátságos emlékeztető: három nappal a meghívó után, aki még nem nyitott konyhát, kap még egy e-mailt, másodikat soha. Amíg be van kapcsolva, minden meghívott címe a szerveren marad, amíg be nem lép vagy emlékeztetőt nem kap; kikapcsoláskor a várakozó címek azonnal törlődnek.",
+  "✉️ Use any e-mail address": "✉️ Bármilyen e-mail-cím használata",
+  "👀 Try it first: one recipe, no account": "👀 Próbáld ki előbb: egy recept, fiók nélkül",
+  "A taste first 😋": "Előbb egy kóstoló 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "Illeszd be egy recept linkjét, ami tetszik, és nézd meg, mit hoz ki belőle az alkalmazás.",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "Látogatónként egy recept: weboldalról, vagy olyan bejegyzésből vagy videóból, amelynek a szövegében ott a recept.",
+  "Read it for me": "Olvasd el nekem",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "Ez nem webes link. Másold ki a recept címét, és illeszd be ide.",
+  "No recipe was found in the words of that page. Try another link.": "Az oldal szövegében nem találtunk receptet. Próbálj egy másik linket.",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "A recept nincs benne a bejegyzés szövegében. A saját konyhádban az alkalmazás videókat és fotókat is olvas; most próbálj egy receptoldal linkjét.",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "Mára ennyi volt a kóstolóból. Gyere vissza holnap, vagy nyisd meg a konyhádat.",
+  "It could not be read just now. Try again in a moment.": "Most nem sikerült elolvasni. Próbáld újra egy pillanat múlva.",
+  "Keep it: open your kitchen 🔑": "Tartsd meg: nyisd meg a konyhádat 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 „{1}” a konyhádra vár.",
+  "See it again": "Nézd meg újra",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "Az üdvözlőoldalon egy látogató beillesztheti egyetlen recept linkjét, és megnézheti, mit hoz ki belőle az alkalmazás, még mielőtt fiókja lenne. A recept a készülékén vár, és a konyhája első receptje lesz.",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "Egy kapcsolatról legfeljebb napi {1}, összesen {2}. Az az oldal, amely közzéteszi a receptje adatait, nem kerül semmibe; naponta legfeljebb {3} receptet olvas a mesterséges intelligencia, darabonként legfeljebb körülbelül 3 centért.",
+  "Today: {1}, of them read by the AI: {2}.": "Ma: {1}, ebből a mesterséges intelligencia olvasta: {2}.",
+  "A taste before registering": "Kóstoló regisztráció előtt",
+  "Let visitors try one recipe": "A látogatók kipróbálhatnak egy receptet",
+  "✅ Visitors can try one recipe before registering.": "✅ A látogatók regisztráció előtt kipróbálhatnak egy receptet.",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ A látogatók már nem próbálhatnak ki receptet regisztráció előtt.",
+  "👀 A taste before registering": "👀 Kóstoló regisztráció előtt",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "Egy látogató beillesztheti egy recept linkjét, és láthatja, ahogy az alkalmazás elolvassa, még fiók létrehozása előtt — be- vagy kikapcsolás (csak az alkalmazás tulajdonosának)."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3470,
+ "count": 3493,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3472,6 +3472,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ 唯一一次提醒已开启，适用于从现在起发送的邀请。",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ 提醒已关闭，等待提醒的地址已删除。",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 你的邀请在这里，发给 {1}。请用这个地址进来。",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一次友好的提醒：邀请发出三天后，还没有开设厨房的人会再收到一封邮件，绝不会有第二封。开启期间，每位受邀者的地址会保存在服务器上，直到对方进来或收到提醒；关闭后，等待中的地址会立即删除。"
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一次友好的提醒：邀请发出三天后，还没有开设厨房的人会再收到一封邮件，绝不会有第二封。开启期间，每位受邀者的地址会保存在服务器上，直到对方进来或收到提醒；关闭后，等待中的地址会立即删除。",
+  "✉️ Use any e-mail address": "✉️ 使用任意邮箱",
+  "👀 Try it first: one recipe, no account": "👀 先试试：一个食谱，无需账号",
+  "A taste first 😋": "先尝一口 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "粘贴一个你喜欢的食谱链接，看看应用会把它变成什么样。",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "每位访客一个食谱：来自网站，或文字里写有食谱的帖子或视频。",
+  "Read it for me": "帮我读取",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "这不是网页链接。请复制食谱的地址，粘贴到这里。",
+  "No recipe was found in the words of that page. Try another link.": "那个页面的文字里没有找到食谱。换一个链接试试。",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "那个帖子的文字里没有食谱。在你自己的厨房里，应用还能读取视频和照片；现在请试试食谱页面的链接。",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "今天的试尝到此为止。明天再来，或者开设你的厨房。",
+  "It could not be read just now. Try again in a moment.": "现在无法读取。请稍后再试。",
+  "Keep it: open your kitchen 🔑": "保留它：开设你的厨房 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 “{1}”正在等你的厨房。",
+  "See it again": "再看一次",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "欢迎页上的访客可以在没有账号之前粘贴一个食谱的链接，看看应用会把它变成什么样。食谱会在对方的设备上等待，并成为其厨房的第一个食谱。",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "每个网络连接每天最多 {1} 个，总共 {2} 个。公布了食谱数据的页面不花钱；每天最多 {3} 个由 AI 读取，每个最多约 3 美分。",
+  "Today: {1}, of them read by the AI: {2}.": "今天：{1} 个，其中由 AI 读取：{2} 个。",
+  "A taste before registering": "注册前先尝一口",
+  "Let visitors try one recipe": "允许访客试用一个食谱",
+  "✅ Visitors can try one recipe before registering.": "✅ 访客可以在注册前试用一个食谱。",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ 访客不能再在注册前试用食谱。",
+  "👀 A taste before registering": "👀 注册前先尝一口",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "访客可以在创建账号之前粘贴一个食谱的链接，看着它被读取——开启或关闭（仅限应用所有者）。"
  }
 }

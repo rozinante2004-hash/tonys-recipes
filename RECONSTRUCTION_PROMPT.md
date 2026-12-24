@@ -2024,6 +2024,16 @@ device, `inviteUsedTell`) wipes it when a kitchen opens; h stays, so never a sec
 the address is wiped unsent. Tests: Self Tests `invited_by_the_link`, `auto_invite_switch`; `tests/worker-cors.mjs` v121;
 `tests/firestore-households-rules.test.mjs` v41.15; the road `link` in `tools/first-visit/walk.mjs`.
 
+**A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
+`openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →
+Worker `taste {url, project}` → `setupTasteShow`; kept in localStorage `mkn_taste {recipe, url, image, at}` (30 days, one a device), named on
+the welcome, and added by `tasteToKitchen` (from `householdUse`, after the examples; `importParsedNow`, counted `added.taste`). The Worker
+reads the page by asking itself (`handleRequest` with `env.__taste === TASTE_INSIDE`, an object no caller can send; `signedCaller` lets
+only that through) with `fetch-url` / `facebook-fetch` / `instagram-fetch`; a page's own recipe data is returned as it is (no AI), else
+`tasteRead` asks TASTE_MODEL for the same shape from at most 24,000 characters. Answers `{ok, by, recipes:[one]}` or `{ok:false, why:
+none | video | unread | later}`; never the page's words. A day: 3 a connection (counted by sha256(day|address)), 40 a copy, 10 AI readings in
+all copies. Sign-in: the e-mail button says "Use any e-mail address"; an invitation to an address that is not gmail.com puts it before Google.
+
 **A first visit, walked for real (v41.13).** The setup's words come from `setupTextNow()` (each line is `dir="auto"`, which the page's
 translator leaves alone). While founding is closed (`config/founding.open === false`), an account whose address is not confirmed
 (any made with a password) meets `hhConfirmFirst(user)` before the kitchen question: "One last step: confirm your e-mail", `user.reload()`

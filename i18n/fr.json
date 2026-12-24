@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798067117294,
- "count": 3466,
+ "count": 3489,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3468,6 +3468,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ Le rappel unique est activé, pour les invitations envoyées à partir de maintenant.",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Le rappel est désactivé, et les adresses qui l’attendaient sont supprimées.",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Votre invitation est là, pour {1}. Entrez avec cette adresse.",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Un seul rappel amical : trois jours après une invitation, qui n’a pas encore ouvert de cuisine reçoit un e-mail de plus, et jamais un second. Tant qu’il est activé, l’adresse de chaque personne invitée est gardée sur le serveur jusqu’à ce qu’elle entre ou soit relancée ; une fois désactivé, celles qui attendent sont supprimées aussitôt."
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Un seul rappel amical : trois jours après une invitation, qui n’a pas encore ouvert de cuisine reçoit un e-mail de plus, et jamais un second. Tant qu’il est activé, l’adresse de chaque personne invitée est gardée sur le serveur jusqu’à ce qu’elle entre ou soit relancée ; une fois désactivé, celles qui attendent sont supprimées aussitôt.",
+  "✉️ Use any e-mail address": "✉️ Utiliser n’importe quel e-mail",
+  "👀 Try it first: one recipe, no account": "👀 Essayez d’abord : une recette, sans compte",
+  "A taste first 😋": "D’abord, un avant-goût 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "Collez le lien d’une recette que vous aimez et voyez ce que l’application en fait.",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "Une recette par visiteur : d’un site, ou d’une publication ou d’une vidéo dont le texte contient la recette.",
+  "Read it for me": "Lisez-la pour moi",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "Ce n’est pas un lien web. Copiez l’adresse de la recette et collez-la ici.",
+  "No recipe was found in the words of that page. Try another link.": "Aucune recette trouvée dans le texte de cette page. Essayez un autre lien.",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "La recette n’est pas dans le texte de cette publication. Dans votre propre cuisine, l’application lit aussi les vidéos et les photos ; pour l’instant, essayez un lien vers une page de recette.",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "C’est tout pour les dégustations d’aujourd’hui. Revenez demain, ou ouvrez votre cuisine.",
+  "It could not be read just now. Try again in a moment.": "Impossible de la lire pour l’instant. Réessayez dans un moment.",
+  "Keep it: open your kitchen 🔑": "Gardez-la : ouvrez votre cuisine 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 « {1} » attend votre cuisine.",
+  "See it again": "La revoir",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "Un visiteur de la page d’accueil peut coller le lien d’une recette et voir ce que l’application en fait, avant d’avoir un compte. Elle attend sur son appareil et devient la première recette de sa cuisine.",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "Au plus {1} par jour depuis une connexion et {2} en tout. Une page qui publie les données de sa recette ne coûte rien ; jusqu’à {3} par jour sont lues par l’IA, pour environ 3 centimes chacune au plus.",
+  "Today: {1}, of them read by the AI: {2}.": "Aujourd’hui : {1}, dont lues par l’IA : {2}.",
+  "A taste before registering": "Un avant-goût avant de s’inscrire",
+  "Let visitors try one recipe": "Laisser les visiteurs essayer une recette",
+  "✅ Visitors can try one recipe before registering.": "✅ Les visiteurs peuvent essayer une recette avant de s’inscrire.",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ Les visiteurs ne peuvent plus essayer de recette avant de s’inscrire.",
+  "👀 A taste before registering": "👀 Un avant-goût avant de s’inscrire",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "Un visiteur peut coller le lien d’une recette et la voir lue, avant de créer un compte — activer ou désactiver (réservé au propriétaire de l’application)."
  }
 }

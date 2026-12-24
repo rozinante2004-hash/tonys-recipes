@@ -587,7 +587,7 @@
     'recipe-mailed': 'E-mailed a recipe (sent by the server)',   // v39.15
     'added.typed': 'typed in', 'added.link': 'from a link', 'added.extension': 'from the browser extension', 'added.shared': 'shared to the app (phone)',
     'added.photo': 'from a photo', 'added.screenshots': 'from screenshots', 'added.text': 'from pasted text', 'added.video-file': 'from a video file',
-    'added.whatsapp': 'from WhatsApp', 'added.linked': 'copied from a linked household', 'added.sent': 'sent by another kitchen', 'added.suggestion': 'an AI suggestion',
+    'added.whatsapp': 'from WhatsApp', 'added.linked': 'copied from a linked household', 'added.sent': 'sent by another kitchen', 'added.taste': 'tried before registering', 'added.suggestion': 'an AI suggestion',
     'added.translation': 'a translated copy', 'added.video-bookmark': 'a video bookmark', 'added.import': 'imported',
     'from.web': 'a website', 'from.facebook': 'Facebook', 'from.instagram': 'Instagram', 'from.tiktok': 'TikTok', 'from.youtube': 'YouTube',
     // v38.30 — more to learn from
@@ -617,7 +617,7 @@
     'access.usual-colours': 'Usual colours', 'access.red-green': 'Red–green colours',
     'sound.glass': 'Spoon on a wine glass', 'sound.bell': 'The service bell', 'sound.pot': 'Wooden spoon on a pot', 'sound.muted': 'Muted',
     'setup.welcome': 'Welcome page', 'setup.account': 'Account page', 'setup.signedin': 'Signed in', 'setup.device': 'This device’s page (until v41.13)',
-    'setup.device-act': 'Tapped this device’s button (until v41.13)', 'setup.ask': 'Asked for an invitation on the welcome page', 'setup.key': 'Came in by the invitation’s own link',
+    'setup.device-act': 'Tapped this device’s button (until v41.13)', 'setup.ask': 'Asked for an invitation on the welcome page', 'setup.key': 'Came in by the invitation’s own link', 'setup.taste': 'Opened “A taste first”', 'setup.taste-read': 'Had a recipe read before registering', 'setup.taste-kept': 'Brought that recipe into the kitchen',
     'setup.save-offer': 'Offered this device’s Save button', 'setup.save-offer-act': 'Tapped the Save button’s offer', 'setup.rules': 'Past the kitchen rules', 'setup.confirm': 'Asked to confirm the address',
     'setup.confirmed': 'Confirmed the address there', 'setup.choose': 'Asked: own kitchen or invitation',
     'setup.choose-out': 'Signed out at that question', 'setup.name': 'Naming the kitchen (until v41.13)', 'setup.founded': 'Made their own kitchen',
@@ -639,7 +639,7 @@
     ['examples', '🍝 Examples in the kitchen', /^setup\.examples(-link)?$/], ['recipe', '📝 A recipe of their own', /^(added\.|setup\.recipe$)/]
   ];
   // v41.14 — the first recipe is the finish line; this device's Save button comes after it, so it is told beside the path
-  var SETUP_ASIDE = { 'setup.ask': '✉️ Asked for an invitation on the welcome page', 'setup.key': '🔑 Came in by the invitation’s own link', 'setup.save-offer': '📲 Offered this device’s Save button', 'setup.save-offer-act': '📲 Tapped it',
+  var SETUP_ASIDE = { 'setup.taste': '👀 Opened “A taste first”', 'setup.taste-read': '👀 Had a recipe read before registering', 'setup.taste-kept': '👀 Brought it into the kitchen', 'setup.ask': '✉️ Asked for an invitation on the welcome page', 'setup.key': '🔑 Came in by the invitation’s own link', 'setup.save-offer': '📲 Offered this device’s Save button', 'setup.save-offer-act': '📲 Tapped it',
     'setup.device-act': '📲 Tapped this device’s button', 'setup.tour': '🧭 Took the tour', 'setup.tour-no': '🧭 Said no to the tour',
     'setup.offline': '📴 Chose “without an account” first', 'setup.confirmed': '✉️ Confirmed the address there', 'setup.choose-out': '🚪 Signed out at the kitchen question (came back later)',
     'setup.examples-link': '🍝 Added the examples themselves' };
@@ -744,8 +744,8 @@
   // Tony: "I'd like to understand trends and foresee needs before they arise." Every copy's counts,
   // added up by month (newest first), in sections; a share of its group where that says more than the
   // number. The tables come from the server's sums (24 months); an older server: the view below.
-  var SETUP_KEYS = ['setup.welcome', 'setup.ask', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.key', 'setup.confirm', 'setup.confirmed', 'setup.choose',
-    'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.recipe', 'setup.save-offer', 'setup.save-offer-act'];
+  var SETUP_KEYS = ['setup.welcome', 'setup.taste', 'setup.taste-read', 'setup.ask', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.key', 'setup.confirm', 'setup.confirmed', 'setup.choose',
+    'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.taste-kept', 'setup.recipe', 'setup.save-offer', 'setup.save-offer-act'];
   var TREND_SECTIONS = [
     { title: '🗓 How often', note: 'Visits, and when. “Days a week” and “Times a week”: per device, for each week it was used.', parts: [
       { label: null, test: /^(session|open|offline)$/ },

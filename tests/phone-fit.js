@@ -279,6 +279,13 @@ async function windowsFit(page) {
       _hhFoundingOpen = false; window._setupLangAuto = 'he'; ['google', 'apple', 'microsoft', 'password'].forEach(k => { window._signInOverride[k] = true; });
       localStorage.setItem('mkn_invited', JSON.stringify({ k: 'x'.repeat(32), to: 'somebody.with.a.very.long.name.indeed@a-long-company-name.example.com', at: Date.now() }));
       await look('the welcome, by the link of an invitation', setupWelcome()); localStorage.removeItem('mkn_invited');
+      // v41.16 — a taste before registering
+      await look('a taste first', setupTaste());
+      const long = { recipe: { name: 'Slow-roasted shoulder of lamb with pomegranate molasses and buttermilk', servings: '6–8', prep: '4 h 30 min', ingredients: Array.from({ length: 14 }, (x, i) => ({ a: '250 g', n: 'ingredient number ' + i })),
+        steps: Array.from({ length: 9 }, () => 'Stir, cover and leave it alone for a good while; https://a-very-long-address.example.com/without/a/single/space/in/it') }, at: Date.now() };
+      const ts = setupTasteShow(long), kb = ts.querySelector('#swKeep').getBoundingClientRect(); await look('a taste first: the recipe', ts);
+      if (kb.bottom > innerHeight) res['a taste first: the recipe'].push('the button waits below the screen');
+      localStorage.setItem('mkn_taste', JSON.stringify(long)); await look('the welcome, a recipe waiting', setupWelcome()); localStorage.removeItem('mkn_taste'); _workerHealth = { ok: true, taste: true };
       await look('the first-visit welcome', setupWelcome()); await look('the account page', setupAccount(true)); if (l) l.style.display = 'none';
       await look('the beta’s welcome', testerWelcome());
       legalShowGate(null, { preview: true }); for (let i = 0; i < 40 && document.getElementById('tgAll') && document.getElementById('tgAll').hidden; i++) await sleep(50);

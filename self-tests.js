@@ -6902,6 +6902,10 @@ window.SELF_TESTS = [
         // the welcome names it, asks nobody to ask for one, and the e-mail page has the address
         var ov=setupWelcome();
         if(ov.textContent.indexOf('dana@example.com')===-1 || ov.querySelector('#swAsk') || ov.textContent.indexOf(i18nAsk(SETUP_TEXT.byInvite))!==-1) throw new Error('the welcome does not know the invitation: '+ov.textContent.slice(0,200));
+        // v41.16 — Tony: "like Proton.me for example": an invitation to an address that is not Google's puts its own way first
+        if(ov.querySelector('.sw-ways button').id!=='swGo') throw new Error('Google stands first for an address that is not Google\u2019s');
+        localStorage.setItem(INVITED_KEY, JSON.stringify({ k:K, to:'dana@gmail.com', at:Date.now() })); if(setupWelcome().querySelector('.sw-ways button').id!=='swGoogle') throw new Error('Google does not stand first for a Gmail address');
+        localStorage.setItem(INVITED_KEY, JSON.stringify({ k:K, to:'dana@example.com', at:Date.now() }));
         ov=setupAccount(true); if(ov.querySelector('#swEmail').value) throw new Error('the owner\u2019s preview fills in an address');
         ov=setupAccount(); if(ov.querySelector('#swEmail').value!=='dana@example.com' || !ov.querySelector('#swPass').hasAttribute('autofocus')) throw new Error('the address is not filled in: '+ov.querySelector('#swEmail').value);
         // Google's window opens at that address, once
@@ -6933,6 +6937,55 @@ window.SELF_TESTS = [
         window.householdClaimKept=real.claim; window.fetch=real.fetch; window._fbProvider=real.prov; window.startGoogleSignIn=real.google; window.APP_CONFIG=real.cfg; _hhFoundingOpen=real.fo; delete window._signInOverride.google; delete window._signInOverride.password; _invitedKeyOk=''; _foundedAt=at; _hhJustFounded=false;
         if(visits===undefined) delete window._visitsForTest; else window._visitsForTest=visits; setupWizClose();
         keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }); if(hhWas===null) localStorage.removeItem('tonys_household'); else localStorage.setItem('tonys_household', hhWas);
+      }
+    } },
+
+  { id:'taste_before_registering', group:'UI', name:'👀 A taste before registering: a visitor\u2019s one recipe is read and set out, waits on the device, and becomes the kitchen\u2019s first recipe — only while the owner has it on (v41.16)',
+    test: async()=>{
+      // Tony, 24 Dec 2026, idea 13 of the audit: "A taste before registering"
+      var keys=[TASTE_KEY, SETUP_SEEN_KEY], kept={}; keys.forEach(function(k){ kept[k]=localStorage.getItem(k); });
+      var real={ h:_workerHealth, fetch:window.fetch, hh:window._household, layout:_cloudLayout, sync:_lastSyncOkAt, recipes:recipes, next:nextId, save:window.saveData, toast:window.toast, added:window.insightAdded, via:window.insightVia, owner:window.isAppOwner, user:window._fbUser, ask:window.askConfirm };
+      var sent=[], answer={}, status=200, how=[];
+      var LD={ name:'Shakshuka <b>', ingredients:['6 eggs','1 onion, chopped','800 g tomatoes'], steps:['Fry the onion.','Add the eggs.'], servings:'4', totalTime:'30 min', image:'https://example.com/p.jpg' };
+      var read=async function(typed){ var ov=setupTaste(); ov.querySelector('#swLink').value=typed; return setupTasteRead(); };
+      try{
+        window.toast=function(){}; window.saveData=function(){}; localStorage.removeItem(TASTE_KEY);
+        window.fetch=async function(u, init){ var b=JSON.parse(init.body); sent.push(b); return new Response(JSON.stringify(answer), { status:status }); };
+        // offered only where the server says the owner has it on
+        _workerHealth={ ok:true }; if(!setupWelcome().querySelector('#swTaste').hidden) throw new Error('offered though the owner has not switched it on');
+        _workerHealth={ ok:true, taste:true }; var ov=setupWelcome(), b=ov.querySelector('#swTaste'); if(b.hidden || b.textContent!==i18nAsk(SETUP_TEXT.taste)) throw new Error('switched on, and not offered');
+        b.click(); if(!document.querySelector('#setupWiz #swLink')) throw new Error('no page to paste a link in');
+        // what goes wrong, in words; nothing is sent that is no link
+        if(await read('hello there')!==null || sent.length || document.getElementById('swErr').textContent!==i18nAsk(SETUP_TEXT.tasteBad)) throw new Error('what is no link was sent');
+        var says=async function(a, st, k){ answer=a; status=st; if(await read('https://example.com/x')!==null || document.getElementById('swErr').textContent!==i18nAsk(SETUP_TEXT[k]) || document.getElementById('swRead').disabled) throw new Error(k+' is not said: '+document.getElementById('swErr').textContent); };
+        await says({ ok:false, why:'none' }, 200, 'tasteNone'); await says({ ok:false, why:'video' }, 200, 'tasteVideo'); await says({ error:'x', rateLimited:true }, 429, 'tasteEnough'); await says({ ok:false, why:'later' }, 200, 'tasteEnough'); await says({ ok:false, why:'unread' }, 200, 'tasteOops');
+        if(tasteKept()) throw new Error('something is kept though nothing was read');
+        // read: a link among a share's words; the recipe on the page, as text
+        answer={ ok:true, by:'page', recipes:[LD] }; status=200; sent=[];
+        var k=await read('Look at this! https://example.com/shakshuka?a=1 yum');
+        if(!k || sent[0].action!=='taste' || sent[0].url!=='https://example.com/shakshuka?a=1' || !sent[0].project || sent[0].idToken) throw new Error('what is asked of the server: '+JSON.stringify(sent[0]));
+        ov=document.getElementById('setupWiz');
+        if(ov.querySelector('.tg-title').textContent!==LD.name || ov.querySelector('b') || ov.querySelectorAll('.sw-ings li').length!==3 || ov.querySelectorAll('.sw-meth li').length!==2 || !/6 eggs/.test(ov.textContent)) throw new Error('the recipe on the page: '+ov.textContent.slice(0,200));
+        // it waits: the welcome says so, and shows it again; no second one
+        ov.querySelector('#swKeep').click(); ov=document.getElementById('setupWiz');
+        if(ov.textContent.indexOf(LD.name)===-1 || ov.querySelector('#swTaste').textContent!==i18nAsk(SETUP_TEXT.tasteAgain)) throw new Error('the welcome does not say it is waiting');
+        ov.querySelector('#swTaste').click(); if(!document.querySelector('#setupWiz .sw-ings')) throw new Error('it cannot be seen again'); setupWizClose();
+        // the kitchen: not for someone who only reads there; else its first own recipe, once, after the examples
+        window.insightVia=function(v){ how.push(v); }; window.insightAdded=function(){ how.push('counted'); };
+        _cloudLayout='households'; _lastSyncOkAt=Date.now(); recipes=[normalizeRecipe({ id:978730, uid:'sample-st', name:'Example', ingredients:[], steps:['x'] })];
+        window._household={ hid:'hT', role:'viewer' }; if(await tasteToKitchen(0) || !tasteKept()) throw new Error('added to a kitchen this person only reads');
+        window._household={ hid:'hT', role:'owner' }; if(await tasteToKitchen(0)!==true) throw new Error('not brought into the kitchen');
+        if(recipes.length!==2 || recipes[0].name!==LD.name || recipes[0].source!=='https://example.com/shakshuka?a=1' || recipes[0].ingredients.length!==3 || ownRecipesN()!==1 || how.join()!=='taste,counted') throw new Error('in the kitchen: '+JSON.stringify([recipes.map(function(r){ return r.name; }), recipes[0].source, how]));
+        if(tasteKept() || await tasteToKitchen(0) || recipes.length!==2) throw new Error('it is added twice');
+        // the owner's switch
+        window.isAppOwner=function(){ return true; }; window._fbUser={ uid:'o', email:'o@example.com', getIdToken:async function(){ return 't'; } }; answer={ ok:true, on:false, today:4, todayAi:1, perDay:40, aiPerDay:10, perConnection:3 }; sent=[]; var shown='';
+        window.askConfirm=async function(o){ shown=o.message; return { ok:true, checks:{ on:true } }; };
+        if(await openTasteSwitch()!=='on' || sent[0].op!=='taste' || sent[1].op!=='taste-set' || sent[1].on!==true) throw new Error('the owner\u2019s switch: '+JSON.stringify(sent));
+        if(!/At most 3 a day from one connection and 40 in all/.test(shown) || !/Today: 4, of them read by the AI: 1\./.test(shown) || /\{\d\}/.test(shown)) throw new Error('what the owner reads: '+shown);
+        var item=document.querySelector('#settingsDrop [onclick*="openTasteSwitch"]'); if(!item || !item.hasAttribute('data-owner-only')) throw new Error('no owner-only switch in ⚙️ → 👑 App owner');
+      } finally {
+        _workerHealth=real.h; window.fetch=real.fetch; window._household=real.hh; _cloudLayout=real.layout; _lastSyncOkAt=real.sync; recipes=real.recipes; nextId=real.next; window.saveData=real.save; window.toast=real.toast; window.insightAdded=real.added; window.insightVia=real.via; window.isAppOwner=real.owner; window._fbUser=real.user; window.askConfirm=real.ask;
+        setupWizClose(); keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }); renderFilters(); renderGrid();
       }
     } },
 
@@ -13607,7 +13660,7 @@ window.SELF_TESTS = [
         _i18nHarvested={};
         i18nHarvestSignIn();
         var k=Object.keys(_i18nHarvested);
-        ['Create an account', 'Forgot password?', 'E-mail address', '✉️ Use my e-mail address'].forEach(function(w){ if(k.indexOf(w)===-1) throw new Error('not harvested: '+w); });
+        ['Create an account', 'Forgot password?', 'E-mail address', '✉️ Use any e-mail address'].forEach(function(w){ if(k.indexOf(w)===-1) throw new Error('not harvested: '+w); });
         if(window._signInOverride!==keepOver || (host && host.innerHTML!==keepHtml)) throw new Error('the sign-in choices were not put back as this copy has them');
       } finally { _i18nHarvested=keepH; window._signInOverride=keepOver; if(host) host.innerHTML=keepHtml; }
     } },

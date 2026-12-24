@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3770,
+ "count": 3793,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3772,6 +3772,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ 一度だけのお知らせはオンです。これから送る招待が対象です。",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ お知らせはオフです。待っていたアドレスは削除されました。",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 招待が届いています（{1}）。そのアドレスでお入りください。",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一度だけのやさしいお知らせ：招待から3日後、まだキッチンを開いていない人にもう1通だけメールが届きます。2通目は決して送りません。オンの間、招待した人のアドレスは、その人が入るかお知らせが届くまでサーバーに保存されます。オフにすると、待っているアドレスはすぐに削除されます。"
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一度だけのやさしいお知らせ：招待から3日後、まだキッチンを開いていない人にもう1通だけメールが届きます。2通目は決して送りません。オンの間、招待した人のアドレスは、その人が入るかお知らせが届くまでサーバーに保存されます。オフにすると、待っているアドレスはすぐに削除されます。",
+  "✉️ Use any e-mail address": "✉️ どのメールアドレスでも使えます",
+  "👀 Try it first: one recipe, no account": "👀 まず試す：レシピ1つ、アカウント不要",
+  "A taste first 😋": "まずは味見から 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "気に入ったレシピのリンクを貼り付けて、アプリがどう仕上げるか見てみましょう。",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "お一人につきレシピ1つ。ウェブサイト、または本文にレシピが書かれた投稿や動画から。",
+  "Read it for me": "読み取ってもらう",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "ウェブのリンクではないようです。レシピのアドレスをコピーして、ここに貼り付けてください。",
+  "No recipe was found in the words of that page. Try another link.": "そのページの文章にレシピは見つかりませんでした。別のリンクをお試しください。",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "その投稿の文章にはレシピがありません。ご自分のキッチンでは動画や写真も読み取れます。今はレシピページのリンクをお試しください。",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "今日の味見はここまでです。明日またお越しいただくか、キッチンを開いてください。",
+  "It could not be read just now. Try again in a moment.": "今は読み取れませんでした。少し待ってからもう一度お試しください。",
+  "Keep it: open your kitchen 🔑": "保存する：キッチンを開く 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 「{1}」があなたのキッチンを待っています。",
+  "See it again": "もう一度見る",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "ようこそページの訪問者は、アカウントを作る前に、レシピ1つのリンクを貼り付けてアプリの仕上がりを見られます。レシピはその端末で待ち、キッチンの最初のレシピになります。",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "1つの接続から1日{1}件まで、全体で{2}件まで。レシピのデータを公開しているページは無料です。AIが読むのは1日{3}件まで、1件あたり最大約3セントです。",
+  "Today: {1}, of them read by the AI: {2}.": "今日：{1}件、うちAIが読んだもの：{2}件。",
+  "A taste before registering": "登録前の味見",
+  "Let visitors try one recipe": "訪問者がレシピを1つ試せるようにする",
+  "✅ Visitors can try one recipe before registering.": "✅ 訪問者は登録前にレシピを1つ試せます。",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ 訪問者は登録前にレシピを試せなくなりました。",
+  "👀 A taste before registering": "👀 登録前の味見",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "訪問者はアカウントを作る前に、レシピ1つのリンクを貼り付けて読み取りを見られます — オン・オフの切り替え（アプリのオーナーのみ）。"
  }
 }

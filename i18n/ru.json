@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3765,
+ "count": 3788,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3767,6 +3767,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ Единственное напоминание включено, для приглашений, отправленных с этого момента.",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Напоминание выключено, а ожидавшие его адреса удалены.",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Ваше приглашение здесь, для {1}. Войдите с этим адресом.",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Одно дружеское напоминание: через три дня после приглашения тот, кто ещё не открыл кухню, получает ещё одно письмо, и никогда второе. Пока оно включено, адрес каждого приглашённого хранится на сервере, пока человек не войдёт или не получит напоминание; при выключении ожидающие адреса сразу удаляются."
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Одно дружеское напоминание: через три дня после приглашения тот, кто ещё не открыл кухню, получает ещё одно письмо, и никогда второе. Пока оно включено, адрес каждого приглашённого хранится на сервере, пока человек не войдёт или не получит напоминание; при выключении ожидающие адреса сразу удаляются.",
+  "✉️ Use any e-mail address": "✉️ Использовать любую почту",
+  "👀 Try it first: one recipe, no account": "👀 Сначала попробуйте: один рецепт, без аккаунта",
+  "A taste first 😋": "Сначала на пробу 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "Вставьте ссылку на рецепт, который вам нравится, и посмотрите, что сделает с ним приложение.",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "Один рецепт на гостя: с сайта, из поста или видео, в тексте которых есть рецепт.",
+  "Read it for me": "Прочитайте за меня",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "Это не ссылка на сайт. Скопируйте адрес рецепта и вставьте его сюда.",
+  "No recipe was found in the words of that page. Try another link.": "В тексте этой страницы рецепт не найден. Попробуйте другую ссылку.",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "В тексте этого поста рецепта нет. На вашей кухне приложение читает и видео, и фотографии, а пока попробуйте ссылку на страницу с рецептом.",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "На сегодня пробы закончились. Приходите завтра или откройте свою кухню.",
+  "It could not be read just now. Try again in a moment.": "Сейчас прочитать не удалось. Попробуйте ещё раз чуть позже.",
+  "Keep it: open your kitchen 🔑": "Сохранить: откройте свою кухню 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 «{1}» ждёт вашу кухню.",
+  "See it again": "Посмотреть ещё раз",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "Гость на странице приветствия может вставить ссылку на один рецепт и посмотреть, что сделает с ним приложение, ещё не имея аккаунта. Рецепт ждёт на его устройстве и становится первым на его кухне.",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "Не больше {1} в день с одного подключения и {2} всего. Страница, которая публикует данные своего рецепта, ничего не стоит; до {3} в день читает ИИ, примерно по 3 цента за каждый, не больше.",
+  "Today: {1}, of them read by the AI: {2}.": "Сегодня: {1}, из них прочитал ИИ: {2}.",
+  "A taste before registering": "Проба до регистрации",
+  "Let visitors try one recipe": "Разрешить гостям попробовать один рецепт",
+  "✅ Visitors can try one recipe before registering.": "✅ Гости могут попробовать один рецепт до регистрации.",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ Гости больше не могут пробовать рецепт до регистрации.",
+  "👀 A taste before registering": "👀 Проба до регистрации",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "Гость может вставить ссылку на один рецепт и увидеть, как он читается, до создания аккаунта — включить или выключить (только для владельца приложения)."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3468,
+ "count": 3491,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3470,6 +3470,29 @@
   "✅ The one reminder is on, for invitations sent from now on.": "✅ التذكير الوحيد مفعّل، للدعوات المرسلة من الآن فصاعدًا.",
   "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ التذكير متوقف، وحُذفت العناوين التي كانت تنتظره.",
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 دعوتك هنا، للعنوان {1}. ادخل بهذا العنوان.",
-  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 تذكير ودّي واحد: بعد ثلاثة أيام من الدعوة، يتلقى من لم يفتح مطبخًا بعد رسالة واحدة إضافية، ولا يتلقى ثانية أبدًا. ما دام مفعّلًا، يُحفظ عنوان كل مدعو على الخادم حتى يدخل أو يُذكَّر؛ وعند إيقافه تُحذف العناوين المنتظرة فورًا."
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 تذكير ودّي واحد: بعد ثلاثة أيام من الدعوة، يتلقى من لم يفتح مطبخًا بعد رسالة واحدة إضافية، ولا يتلقى ثانية أبدًا. ما دام مفعّلًا، يُحفظ عنوان كل مدعو على الخادم حتى يدخل أو يُذكَّر؛ وعند إيقافه تُحذف العناوين المنتظرة فورًا.",
+  "✉️ Use any e-mail address": "✉️ استخدام أي بريد إلكتروني",
+  "👀 Try it first: one recipe, no account": "👀 جرّب أولًا: وصفة واحدة، بلا حساب",
+  "A taste first 😋": "تذوّق أولًا 😋",
+  "Paste a link to a recipe you like, and see what the app makes of it.": "الصق رابط وصفة تعجبك، وانظر ماذا يصنع بها التطبيق.",
+  "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "وصفة واحدة لكل زائر: من موقع، أو من منشور أو فيديو كُتبت الوصفة في كلماته.",
+  "Read it for me": "اقرأها لي",
+  "That is not a web link. Copy the recipe’s address and paste it here.": "هذا ليس رابط موقع. انسخ عنوان الوصفة والصقه هنا.",
+  "No recipe was found in the words of that page. Try another link.": "لم يُعثر على وصفة في كلمات هذه الصفحة. جرّب رابطًا آخر.",
+  "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "الوصفة ليست في كلمات هذا المنشور. في مطبخك يقرأ التطبيق الفيديوهات والصور أيضًا؛ أما الآن فجرّب رابطًا لصفحة وصفة.",
+  "That is all the tasting for today. Come back tomorrow, or open your kitchen.": "هذا كل التذوّق لليوم. عُد غدًا، أو افتح مطبخك.",
+  "It could not be read just now. Try again in a moment.": "تعذّرت قراءتها الآن. أعد المحاولة بعد لحظة.",
+  "Keep it: open your kitchen 🔑": "احتفظ بها: افتح مطبخك 🔑",
+  "🍳 “{1}” is waiting for your kitchen.": "🍳 «{1}» بانتظار مطبخك.",
+  "See it again": "رؤيتها مجددًا",
+  "A visitor on the welcome page can paste the link of one recipe and see what the app makes of it, before there is an account. It waits on their device, and becomes their kitchen’s first recipe.": "يمكن لزائر في صفحة الترحيب أن يلصق رابط وصفة واحدة ويرى ماذا يصنع بها التطبيق، قبل أن يكون له حساب. تنتظر الوصفة على جهازه، وتصبح أول وصفة في مطبخه.",
+  "At most {1} a day from one connection and {2} in all. A page that publishes its recipe’s data costs nothing; up to {3} a day are read by the AI, for about 3 cents each at most.": "{1} يوميًا على الأكثر من اتصال واحد و{2} إجمالًا. الصفحة التي تنشر بيانات وصفتها لا تكلّف شيئًا؛ وحتى {3} يوميًا يقرؤها الذكاء الاصطناعي، بنحو 3 سنتات لكل منها على الأكثر.",
+  "Today: {1}, of them read by the AI: {2}.": "اليوم: {1}، منها قرأها الذكاء الاصطناعي: {2}.",
+  "A taste before registering": "تذوّق قبل التسجيل",
+  "Let visitors try one recipe": "السماح للزوار بتجربة وصفة واحدة",
+  "✅ Visitors can try one recipe before registering.": "✅ يمكن للزوار تجربة وصفة واحدة قبل التسجيل.",
+  "✅ Visitors can no longer try a recipe before registering.": "✅ لم يعد بإمكان الزوار تجربة وصفة قبل التسجيل.",
+  "👀 A taste before registering": "👀 تذوّق قبل التسجيل",
+  "A visitor can paste one recipe's link and see it read, before making an account — switch it on or off (the app's owner only).": "يمكن للزائر لصق رابط وصفة واحدة ورؤيتها تُقرأ، قبل إنشاء حساب — تشغيل أو إيقاف (لمالك التطبيق فقط)."
  }
 }
