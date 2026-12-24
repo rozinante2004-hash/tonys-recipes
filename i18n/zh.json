@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3463,
+ "count": 3470,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3465,6 +3465,13 @@
   "✏️ Rename your kitchen": "✏️ 重命名你的厨房",
   "🎉 Your invitation is here — come in!": "🎉 你的邀请到了——请进！",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 和别人一起做饭？与对方共享这个厨房——点这里。",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 目前新厨房仅凭邀请开放。已收到邀请？请使用收到邀请的那个地址。"
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 目前新厨房仅凭邀请开放。已收到邀请？请使用收到邀请的那个地址。",
+  "Remind once, after three days, whoever has not come in": "三天后，提醒一次尚未进来的人",
+  "The reminder says:": "提醒的内容：",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "等待提醒：{1}。已提醒：{2}。",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ 唯一一次提醒已开启，适用于从现在起发送的邀请。",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ 提醒已关闭，等待提醒的地址已删除。",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 你的邀请在这里，发给 {1}。请用这个地址进来。",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一次友好的提醒：邀请发出三天后，还没有开设厨房的人会再收到一封邮件，绝不会有第二封。开启期间，每位受邀者的地址会保存在服务器上，直到对方进来或收到提醒；关闭后，等待中的地址会立即删除。"
  }
 }

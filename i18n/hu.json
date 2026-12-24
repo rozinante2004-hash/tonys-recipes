@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3242,
+ "count": 3249,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3244,6 +3244,13 @@
   "✏️ Rename your kitchen": "✏️ A konyhád átnevezése",
   "🎉 Your invitation is here — come in!": "🎉 Itt a meghívód – gyere be!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Főzöl valakivel? Oszd meg vele ezt a konyhát – koppints ide.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Új konyhát egyelőre csak meghívóval lehet nyitni. Van meghívód? Azt a címet használd, amelyikre érkezett."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Új konyhát egyelőre csak meghívóval lehet nyitni. Van meghívód? Azt a címet használd, amelyikre érkezett.",
+  "Remind once, after three days, whoever has not come in": "Egyszer emlékeztesse, három nap után, aki még nem lépett be",
+  "The reminder says:": "Az emlékeztető szövege:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "Emlékeztetőre vár: {1}. Eddig emlékeztetve: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ Az egyetlen emlékeztető be van kapcsolva, a mostantól küldött meghívókhoz.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Az emlékeztető ki van kapcsolva, és a rá váró címek törölve.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Itt a meghívód, erre a címre: {1}. Ezzel a címmel gyere be.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Egyetlen barátságos emlékeztető: három nappal a meghívó után, aki még nem nyitott konyhát, kap még egy e-mailt, másodikat soha. Amíg be van kapcsolva, minden meghívott címe a szerveren marad, amíg be nem lép vagy emlékeztetőt nem kap; kikapcsoláskor a várakozó címek azonnal törlődnek."
  }
 }

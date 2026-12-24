@@ -2005,6 +2005,25 @@ same script before the count) — install banners (`pwaBannerMay`), the 💬 tip
 setup ran. `tests/phone-fit.js` checks every page on seven screens; Self Tests `first_contact_wizard`, `first_contact_wizard_preview`,
 `save_button_after_first_recipe`, `first_visit_nothing_on_top`, `bring_your_first_recipe`, `device_language_at_once`, `welcome_invited_tester`.
 
+**The invitation's link is the key; one friendly reminder (v41.15, Worker v121; ideas 11 and 12).** The link in an invitation's
+e-mail ends in `#invited=<K>&to=<address>` (after the #: no server sees it). K = the first 24 bytes, base64url, of
+HMAC-SHA256(SHA-256('mkn-invite-key|' + GEMINI_API_KEY), project + '|' + address) — `inviteKeyOf` in the Worker: kept nowhere, the same
+however often an invitation is sent. `mail-recipe` `invite.key: true` puts it into this app's own link (`inviteKeyed`; the HTML shows the
+link without it) and answers `keyHash`; the owner's app records `testerInvites/<h> {at, by, key: sha256(K)}` (`testerInvitesAdd(addrs,
+keys)`), the helper account records it itself; rules that do not know `key` yet refuse, and both record without it (and the helper's e-mail
+then carries the plain link). App: `captureInvited` → `mkn_invited {k, to, at}` (60 days, or until the address is confirmed); the welcome
+names the address, the e-mail page has it filled in, Google's window gets `login_hint`. An unconfirmed account of that address writes
+`inviteUse/<uid> {k, h, at}` (`invitedKeyUse`, from `testerInvited`); the rules compare sha256(k) with the invitation of the account's own
+address, and `invitedTester()` = invited && (confirmed || that document names this address). It opens founding alone. The Worker's
+`signedCaller` accepts `inviteKey` in place of a confirmed address (`inviteKeyOk`), so a first recipe reads at once; `emailVerifyNudge`
+waits for the second visit. Refused anywhere: `hhConfirmFirst`, as before. Deleted with the account.
+*The reminder:* `auto-invite-set {remind, remindTexts}` (the owner's window, 🤖 Automatic invitations; OFF until he switches it on). While on,
+every invitation's e-mail leaves `invite_waits (project, h, address, lang, at, reminded, used)` in D1; `inviteReminders` (hourly clock,
+9–19 in Israel) sends one e-mail after 3 days, marks it before sending and wipes the address; `invite-used` (app, once per account and
+device, `inviteUsedTell`) wipes it when a kitchen opens; h stays, so never a second. Off: the waiting rows are deleted. Older than 14 days:
+the address is wiped unsent. Tests: Self Tests `invited_by_the_link`, `auto_invite_switch`; `tests/worker-cors.mjs` v121;
+`tests/firestore-households-rules.test.mjs` v41.15; the road `link` in `tools/first-visit/walk.mjs`.
+
 **A first visit, walked for real (v41.13).** The setup's words come from `setupTextNow()` (each line is `dir="auto"`, which the page's
 translator leaves alone). While founding is closed (`config/founding.open === false`), an account whose address is not confirmed
 (any made with a password) meets `hhConfirmFirst(user)` before the kitchen question: "One last step: confirm your e-mail", `user.reload()`

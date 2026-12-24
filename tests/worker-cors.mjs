@@ -2888,9 +2888,9 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     {
     db.raw.exec('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT, uid TEXT, email TEXT, name TEXT, hid TEXT, household TEXT, text TEXT, shot TEXT, log TEXT, version TEXT, env TEXT, device TEXT, lang TEXT, at INTEGER, status TEXT)');
     db.raw.exec('CREATE TABLE IF NOT EXISTS owner_prefs (k TEXT PRIMARY KEY, v TEXT)');
-    const made = [], recorded = [], refreshReferers = []; let signUpRefuse = '', recordStatus = 200, helperSeq = 0, ipN = 0;
+    const made = [], recorded = [], refreshReferers = []; let signUpRefuse = '', recordStatus = 200, helperSeq = 0, ipN = 0, noKeys = false;
     const KEY = 'AIzaTestKeyForTheBetaCopy0123456789';
-    const envA = Object.assign({}, envO, { __identityBase: 'https://idt.test', __secureTokenBase: 'https://sts.test', __fetch: async (url, init) => {
+    const envA = Object.assign({}, envO, { GEMINI_API_KEY: 'a-secret-only-the-server-has', __identityBase: 'https://idt.test', __secureTokenBase: 'https://sts.test', __fetch: async (url, init) => {
       url = String(url);
       if (url.startsWith('https://idt.test/v1/accounts:signUp?key=')) {
         const b = JSON.parse(init.body); made.push({ key: decodeURIComponent(url.split('key=')[1]), email: b.email, password: b.password, referer: init.headers.Referer || '' });
@@ -2905,7 +2905,8 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
         return new Response(JSON.stringify({ id_token: 'helper-' + rt, user_id: 'uHelper' + rt.slice(2), expires_in: '3600' }), { status: 200 });
       }
       if (url.startsWith('https://fs.mail/v1/projects/my-kitchen-notes-beta/databases/(default)/documents/testerInvites?documentId=')) {
-        recorded.push({ id: url.split('documentId=')[1], auth: init.headers.Authorization, body: JSON.parse(init.body) });
+        const rb = JSON.parse(init.body); recorded.push({ id: url.split('documentId=')[1], auth: init.headers.Authorization, body: rb });
+        if (noKeys && rb.fields.key) return new Response('{"error":{"status":"PERMISSION_DENIED"}}', { status: 403 });   // a copy whose rules do not know keys yet
         return new Response(recordStatus === 200 ? '{}' : '{"error":{"status":"x"}}', { status: recordStatus });
       }
       return fakeFetch(url, init);
@@ -2961,7 +2962,7 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     expect('v118: …the helper recorded it: the address\'s fingerprint, marked auto, with the helper\'s own sign-in', rec && rec.id === await sha('auto.one@example.com') && rec.auth === 'Bearer helper-rt1'
       && rec.body.fields.by.stringValue === 'auto' && /^\d+$/.test(rec.body.fields.at.integerValue), JSON.stringify(rec));
     expect('v118: …the invitation e-mail went in the request\'s language, from the app\'s address', sentMail.length === s0 + 1 && sm.to[0] === 'auto.one@example.com' && sm.subject === 'הצטרפו לבטא'
-      && /dir="rtl"/.test(sm.html) && sm.from === '"My Kitchen Notes" <' + contact + '>' && sm.text === texts.he.text, JSON.stringify(sm && [sm.to, sm.subject, sm.from]));
+      && /dir="rtl"/.test(sm.html) && sm.from === '"My Kitchen Notes" <' + contact + '>' && sm.text.startsWith(texts.he.text), JSON.stringify(sm && [sm.to, sm.subject, sm.from]));
     expect('v118: …the request is done, its log saying so', row && row.status === 'done' && /^🤖 Invited automatically \d{4}-/.test(row.log) && /\(Hebrew\)/.test(row.log), JSON.stringify(row));
     expect('v118: …and the owner\'s alert says it was invited automatically', alerts.length > al0 && /invited automatically/i.test(alertSubj().slice(al0).join('|')), alertSubj().slice(al0).join('|'));
     a2 = await forA({ email: 'friend.of.dana@example.com', name: 'Ruth', lang: 'en' });
@@ -2989,6 +2990,65 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     a2 = await askA({ email: 'after-off@example.com' });
     expect('v118: switched off (any sign-in of the owner\'s): a request waits for him again, nothing recorded or sent', g.status === 200 && g.d.on === false && !a2.d.invited
       && recorded.length === r0 && sentMail.length === s0 && rowOf('after-off@example.com').status === 'new', JSON.stringify([g.d, a2]));
+    // v121 — Tony, 24 Dec 2026: "11. The invitation’s link is the key 12. One friendly reminder"
+    {
+      const keyIn = (t) => (/https:\/\/mykitchennotes\.community\/(?:\?ref=[\w-]+)?#invited=([\w-]+)&to=([^\s<"]+)/.exec(t || '') || []);
+      const lastMail = () => sentMail[sentMail.length - 1].b;
+      db.raw.prepare('UPDATE counters SET n = 0 WHERE k = ?').run('mail:' + today + ':uOwn:invite');
+      await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts });
+      a2 = await askA({ email: 'Key.One@example.com' }); let m1 = lastMail(), k1 = keyIn(m1.text);
+      expect('v121: an automatic invitation: its link holds the key and the address it is for, after the #', a2.d.invited === true && k1[1] && k1[1].length === 32 && decodeURIComponent(k1[2]) === 'key.one@example.com', m1.text);
+      expect('v121: …the database keeps only the key\'s hash', recorded[recorded.length - 1].body.fields.key.stringValue === await sha(k1[1]) && !JSON.stringify(recorded).includes(k1[1]), JSON.stringify(recorded[recorded.length - 1]));
+      expect('v121: …and the e-mail shows the address without its key, the link behind it with it', m1.html.includes('#invited=' + k1[1]) && !/>[^<]*#invited=/.test(m1.html), m1.html.slice(-400));
+      noKeys = true; a2 = await askA({ email: 'key.old@example.com' }); m1 = lastMail();
+      expect('v121: a copy whose rules do not know keys yet: invited all the same, with the plain link', a2.d.invited === true && !keyIn(m1.text)[1] && m1.text === texts.en.text && !recorded[recorded.length - 1].body.fields.key, JSON.stringify([a2.d, m1.text]));
+      noKeys = false;
+      const ask = async (body) => { const r = await worker.fetch(post(body, 'https://mykitchennotes.community'), envA); let d = null; try { d = await r.json(); } catch (x) {} return { status: r.status, d }; };
+      const own = async (to, inv) => ask({ action: 'mail-recipe', idToken: await ownFresh(), to, invite: Object.assign({ subject: 'S', text: 'Clip https://mykitchennotes.community/clip.html and https://mykitchennotes.community/?ref=MKN-AAAA-BBBB. Bye https://example.com/' }, inv) });
+      let o1 = await own('Hand.One@example.com', { key: true }); m1 = lastMail(); k1 = keyIn(m1.text);
+      expect('v121: his own invitation: the key in this app\'s link alone (not the clip\'s, not another site\'s), its hash in the answer', o1.status === 200 && o1.d.ok === true && k1[1] && o1.d.keyHash === await sha(k1[1])
+        && m1.text.split('#invited=').length === 2 && /clip\.html and /.test(m1.text) && m1.text.endsWith('. Bye https://example.com/'), JSON.stringify([o1.d, m1.text]));
+      const again = await own('hand.one@example.com', { key: true });
+      expect('v121: …sent again, the same key: the first e-mail still works', again.d.keyHash === o1.d.keyHash, JSON.stringify(again.d));
+      o1 = await own('hand.two@example.com', {}); expect('v121: …not asked for: no key', o1.status === 200 && !o1.d.keyHash && !/#invited/.test(lastMail().text), lastMail().text);
+      // whoever holds it may read a page before the confirmation e-mail is opened — nobody else, and nowhere else
+      const un = (email, aud) => tok(Object.assign({ sub: 'uNew', email, email_verified: false, firebase: { sign_in_provider: 'password' } }, aud ? { aud } : {}));
+      const page = async (t, inviteKey) => ask({ action: 'fetch-url', url: 'not-a-page', idToken: t, inviteKey });
+      const shut = await page(await un('hand.one@example.com')), wrong = await page(await un('hand.one@example.com'), k1[1].replace(/^./, (c) => c === 'A' ? 'B' : 'A')), other = await page(await un('hand.two@example.com'), k1[1]);
+      const inn = await page(await un('Hand.One@example.com'), k1[1]);
+      expect('v121: an address not confirmed: refused without the key, with a wrong one, or with another person\'s', [shut, wrong, other].every(x => x.status === 403 && x.d.unconfirmed === true), JSON.stringify([shut, wrong, other]));
+      expect('v121: …and taken with its own', !(inn.d && inn.d.signIn), JSON.stringify(inn));
+      // the one reminder
+      const rows = () => db.raw.prepare('SELECT * FROM invite_waits ORDER BY at').all(), wait = (email) => rows().find(r => r.address === email);
+      expect('v121: while the reminder is off nobody waits for one: no address is kept', !rows().some(r => r.address), JSON.stringify(rows()));
+      g = await admin({ op: 'auto-invite-set', remind: true }, await ownOld());
+      expect('v121: the reminder needs its words', g.status === 400 && /reminder/.test(g.d.error), g.raw);
+      const rt = { en: { subject: 'Still waiting', text: 'Your kitchen: https://mykitchennotes.community/ — once.' }, he: { subject: 'מחכה', text: 'המטבח: https://mykitchennotes.community/' } };
+      g = await admin({ op: 'auto-invite-set', remind: true, remindTexts: rt }, await ownOld());
+      expect('v121: switched on by the owner, whatever automatic invitations say', g.status === 200 && g.d.remind === true && g.d.on === true && g.d.waiting === 0, g.raw);
+      await askA({ email: 'slow@example.com', lang: 'he' }); await own('comes@example.com', { key: true }); await own('later@example.com', { key: true, rtl: true });
+      expect('v121: …each invitation from now on waits three days, in its language', wait('slow@example.com').lang === 'he' && wait('later@example.com').lang === 'he' && wait('comes@example.com').lang === 'en' && (await admin({ op: 'auto-invite' })).d.waiting === 3, JSON.stringify(rows()));
+      const used = await ask({ action: 'invite-used', idToken: await un('Comes@example.com') });
+      expect('v121: a kitchen opened for one of them: their address is gone', used.status === 200 && !wait('comes@example.com') && rows().filter(r => r.used).length === 1, JSON.stringify(rows()));
+      expect('v121: …nobody can say it without a sign-in', (await ask({ action: 'invite-used', idToken: 'x' })).status === 401);
+      const noon = Date.UTC(2026, 11, 24, 10, 17), clock = async (at) => { await worker.scheduled({ cron: '17 * * * *', scheduledTime: at }, envA, null); };
+      const back = (email, days) => db.raw.prepare('UPDATE invite_waits SET at = ? WHERE address = ?').run(noon - days * 864e5, email);
+      back('slow@example.com', 3.1); back('later@example.com', 2.9);
+      let n0 = sentMail.length; await clock(noon - 9 * 3600e3); expect('v121: at night in Israel nothing goes', sentMail.length === n0, String(sentMail.length - n0));
+      await clock(noon); m1 = lastMail(); k1 = keyIn(m1.text);
+      expect('v121: three days later, by day: one reminder, in Hebrew, with the same key', sentMail.length === n0 + 1 && m1.to[0] === 'slow@example.com' && m1.subject === 'מחכה' && /dir="rtl"/.test(m1.html) && k1[1] && decodeURIComponent(k1[2]) === 'slow@example.com', JSON.stringify(m1));
+      expect('v121: …and the address is not kept after it', !wait('slow@example.com') && (await admin({ op: 'auto-invite' })).d.reminded === 1, JSON.stringify(rows()));
+      await clock(noon + 3600e3); expect('v121: …the next hour sends nothing', sentMail.length === n0 + 1);
+      await askA({ email: 'slow@example.com', lang: 'he' }); await own('slow@example.com', { key: true }); await own('comes@example.com', { key: true });
+      expect('v121: …never a second one, however often they are invited again; nor for someone who has come', !wait('slow@example.com') && !wait('comes@example.com'), JSON.stringify(rows()));
+      back('later@example.com', 4); db.raw.prepare('INSERT INTO counters (k, n) VALUES (?, 90) ON CONFLICT (k) DO UPDATE SET n = 90').run('mail:' + today); n0 = sentMail.length; await clock(noon);
+      expect('v121: today\'s e-mails used up: it waits for another hour, still only one', sentMail.length === n0 && wait('later@example.com') && !wait('later@example.com').reminded, JSON.stringify(rows()));
+      db.raw.prepare('UPDATE counters SET n = 5 WHERE k = ?').run('mail:' + today);
+      g = await admin({ op: 'auto-invite-set', remind: false }, await ownOld());
+      expect('v121: switched off: the addresses waiting are deleted at once, who had one stays known by a hash', g.d.remind === false && g.d.on === true && !rows().some(r => r.address) && rows().some(r => r.reminded), JSON.stringify(rows()));
+      await own('after@example.com', { key: true }); await clock(noon); expect('v121: …and nothing is kept or sent after that', !wait('after@example.com') && sentMail.length === n0 + 1, String(sentMail.length - n0));
+      await admin({ op: 'auto-invite-set', on: false }, await ownOld());
+    }
     const m0 = made.length;
     g = await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts });
     expect('v118: on again with the same key: the same helper, none made', g.status === 200 && g.d.helperUid === 'uHelper1' && made.length === m0, g.raw);

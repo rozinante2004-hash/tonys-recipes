@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3763,
+ "count": 3770,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3765,6 +3765,13 @@
   "✏️ Rename your kitchen": "✏️ キッチンの名前を変える",
   "🎉 Your invitation is here — come in!": "🎉 招待が届いています — どうぞお入りください！",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 誰かと一緒に料理しますか？このキッチンを共有しましょう — ここをタップ。",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 今のところ、新しいキッチンは招待制です。招待をお持ちなら、それが届いたアドレスを使ってください。"
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 今のところ、新しいキッチンは招待制です。招待をお持ちなら、それが届いたアドレスを使ってください。",
+  "Remind once, after three days, whoever has not come in": "3日たってもまだ入っていない人に、一度だけお知らせする",
+  "The reminder says:": "お知らせの文面：",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "お知らせ待ち：{1}件。これまでにお知らせ：{2}件。",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ 一度だけのお知らせはオンです。これから送る招待が対象です。",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ お知らせはオフです。待っていたアドレスは削除されました。",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 招待が届いています（{1}）。そのアドレスでお入りください。",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 一度だけのやさしいお知らせ：招待から3日後、まだキッチンを開いていない人にもう1通だけメールが届きます。2通目は決して送りません。オンの間、招待した人のアドレスは、その人が入るかお知らせが届くまでサーバーに保存されます。オフにすると、待っているアドレスはすぐに削除されます。"
  }
 }

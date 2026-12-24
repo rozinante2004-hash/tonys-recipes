@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798067117294,
- "count": 3458,
+ "count": 3465,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3460,6 +3460,13 @@
   "✏️ Rename your kitchen": "✏️ Deine Küche umbenennen",
   "🎉 Your invitation is here — come in!": "🎉 Deine Einladung ist da – komm herein!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Kochst du mit jemandem? Teile diese Küche mit ihnen – tippe hier.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Neue Küchen öffnen vorerst nur auf Einladung. Hast du eine? Nimm die Adresse, an die sie kam."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Neue Küchen öffnen vorerst nur auf Einladung. Hast du eine? Nimm die Adresse, an die sie kam.",
+  "Remind once, after three days, whoever has not come in": "Einmal erinnern, nach drei Tagen, wer noch nicht da war",
+  "The reminder says:": "Die Erinnerung lautet:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "Warten auf ihre Erinnerung: {1}. Bisher erinnert: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ Die eine Erinnerung ist an, für Einladungen ab jetzt.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Die Erinnerung ist aus, und die wartenden Adressen sind gelöscht.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Deine Einladung ist da, für {1}. Komm mit dieser Adresse herein.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Eine freundliche Erinnerung: Drei Tage nach einer Einladung bekommt, wer noch keine Küche eröffnet hat, eine weitere E-Mail, und nie eine zweite. Solange sie an ist, bleibt die Adresse jeder eingeladenen Person auf dem Server, bis sie hereinkommt oder erinnert wird; beim Ausschalten werden die wartenden sofort gelöscht."
  }
 }

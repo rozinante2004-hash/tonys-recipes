@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798067117294,
- "count": 3367,
+ "count": 3374,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3369,6 +3369,13 @@
   "✏️ Rename your kitchen": "✏️ Rinomina la tua cucina",
   "🎉 Your invitation is here — come in!": "🎉 Il tuo invito è qui: entra!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Cucini con qualcuno? Condividi questa cucina: tocca qui.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Per ora le nuove cucine si aprono solo su invito. Hai il tuo? Usa l’indirizzo a cui è arrivato."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Per ora le nuove cucine si aprono solo su invito. Hai il tuo? Usa l’indirizzo a cui è arrivato.",
+  "Remind once, after three days, whoever has not come in": "Ricorda una volta, dopo tre giorni, a chi non è ancora entrato",
+  "The reminder says:": "Il promemoria dice:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "In attesa del promemoria: {1}. Ricordati finora: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ L’unico promemoria è attivo, per gli inviti spediti da ora in poi.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Il promemoria è spento e gli indirizzi che lo aspettavano sono eliminati.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Il tuo invito è qui, per {1}. Entra con quell’indirizzo.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Un solo promemoria gentile: tre giorni dopo un invito, chi non ha ancora aperto una cucina riceve un’altra e-mail, e mai una seconda. Finché è attivo, l’indirizzo di ogni persona invitata resta sul server finché non entra o non riceve il promemoria; quando lo spegni, quelli in attesa vengono eliminati subito."
  }
 }

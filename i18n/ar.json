@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3461,
+ "count": 3468,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3463,6 +3463,13 @@
   "✏️ Rename your kitchen": "✏️ غيّر اسم مطبخك",
   "🎉 Your invitation is here — come in!": "🎉 دعوتك هنا — تفضّل بالدخول!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 تطبخ مع أحد؟ شاركه هذا المطبخ — اضغط هنا.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 تُفتح المطابخ الجديدة حاليًا بالدعوة فقط. وصلتك دعوة؟ استخدم العنوان الذي وصلت إليه."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 تُفتح المطابخ الجديدة حاليًا بالدعوة فقط. وصلتك دعوة؟ استخدم العنوان الذي وصلت إليه.",
+  "Remind once, after three days, whoever has not come in": "تذكير مرة واحدة، بعد ثلاثة أيام، لمن لم يدخل بعد",
+  "The reminder says:": "يقول التذكير:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "في انتظار تذكيرهم: {1}. تم تذكيرهم حتى الآن: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ التذكير الوحيد مفعّل، للدعوات المرسلة من الآن فصاعدًا.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ التذكير متوقف، وحُذفت العناوين التي كانت تنتظره.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 دعوتك هنا، للعنوان {1}. ادخل بهذا العنوان.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 تذكير ودّي واحد: بعد ثلاثة أيام من الدعوة، يتلقى من لم يفتح مطبخًا بعد رسالة واحدة إضافية، ولا يتلقى ثانية أبدًا. ما دام مفعّلًا، يُحفظ عنوان كل مدعو على الخادم حتى يدخل أو يُذكَّر؛ وعند إيقافه تُحذف العناوين المنتظرة فورًا."
  }
 }

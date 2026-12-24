@@ -122,11 +122,22 @@ service cloud.firestore {
     // tester's household)." The owner's ✉️ Invite testers writes testerInvites/<SHA-256 of the address, lower-case,
     // in hex>; that address, confirmed, may found a household while the copy takes newcomers by invitation only. The
     // address itself is never stored; a forwarded invitation does not let anyone else in.
+    // v41.15 — Tony, 24 Dec 2026: "The invitation’s link is the key". The link in the invitation's e-mail carries a key K;
+    // testerInvites/<h>.key is its SHA-256. An account of that very address which holds K has shown that the e-mail
+    // reached it, as opening a confirmation link would: it writes inviteUse/<its uid> { k: K, h, at }, which is checked
+    // here against the invitation of its own address, and may then found a household before confirming the address
+    // (nothing else that asks for a confirmed address opens by it). Changing the account's address ends it (`h`).
     function myInviteHash() { return hashing.sha256(myEmail()).toHexString().lower(); }
     function invitedTester() {
-      return signedIn() && verified()
-        && exists(/databases/$(database)/documents/testerInvites/$(myInviteHash()));
+      return signedIn()
+        && exists(/databases/$(database)/documents/testerInvites/$(myInviteHash()))
+        && (verified() || keyedInvitation());
     }
+    function keyedInvitation() {
+      let mine = /databases/$(database)/documents/inviteUse/$(request.auth.uid);
+      return exists(mine) && get(mine).data.h == myInviteHash();
+    }
+    function okInviteKey(d) { return !('key' in d) || (d.key is string && d.key.matches('^[0-9a-f]{64}$')); }
     function isMember(hid) { return signedIn() && exists(memberPath(hid, request.auth.uid)); }
     // v40.95 — the server's helper for automatic invitations: named by the owner in config/inviteHelper while his
     // switch is on (gone when it is off, and then the helper may do nothing).
@@ -802,15 +813,27 @@ service cloud.firestore {
       allow get: if signedIn() && verified() && h == myInviteHash();
       allow read: if appAdmin();
       allow create, update: if appAdmin() && h.matches('^[0-9a-f]{64}$')
-        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.keys().hasOnly(['at', 'by', 'key']) && okInviteKey(request.resource.data)
         && request.resource.data.at is int && request.resource.data.by is string;
       // v40.95 — Tony, 22 Dec 2026: an invitation sent by itself as a request lands. The server's helper account —
       // the one config/inviteHelper names, which only the owner writes — may record a NEW invitation, marked 'auto',
       // and nothing else anywhere: not read one, not change one, not delete one.
       allow create: if inviteHelper() && h.matches('^[0-9a-f]{64}$')
-        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.keys().hasOnly(['at', 'by', 'key']) && okInviteKey(request.resource.data)
         && request.resource.data.at is int && request.resource.data.by == 'auto';
       allow delete: if appAdmin();
+    }
+
+    // v41.15 — the key of an invitation, shown by the account it was sent to (see invitedTester). Each person's own, and
+    // nobody else reads it, the app's owner included.
+    match /inviteUse/{uid} {
+      allow get, delete: if signedIn() && uid == request.auth.uid;
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['k', 'h', 'at'])
+        && request.resource.data.at is int
+        && request.resource.data.k is string && request.resource.data.k.size() >= 20 && request.resource.data.k.size() <= 100
+        && request.resource.data.h == myInviteHash()
+        && get(/databases/$(database)/documents/testerInvites/$(myInviteHash())).data.get('key', '') == hashing.sha256(request.resource.data.k).toHexString().lower();
     }
 
     // v37.96 — the copy's own settings, chosen by the app's owner: `founding`

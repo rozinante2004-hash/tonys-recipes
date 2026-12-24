@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798067117294,
- "count": 3459,
+ "count": 3466,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3461,6 +3461,13 @@
   "✏️ Rename your kitchen": "✏️ Renommer votre cuisine",
   "🎉 Your invitation is here — come in!": "🎉 Votre invitation est là — entrez !",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Vous cuisinez à plusieurs ? Partagez cette cuisine — touchez ici.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Pour l’instant, les nouvelles cuisines s’ouvrent uniquement sur invitation. Vous avez la vôtre ? Utilisez l’adresse où elle est arrivée."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Pour l’instant, les nouvelles cuisines s’ouvrent uniquement sur invitation. Vous avez la vôtre ? Utilisez l’adresse où elle est arrivée.",
+  "Remind once, after three days, whoever has not come in": "Rappeler une fois, après trois jours, à qui n’est pas encore entré",
+  "The reminder says:": "Le rappel dit :",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "En attente de leur rappel : {1}. Rappelés jusqu’ici : {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ Le rappel unique est activé, pour les invitations envoyées à partir de maintenant.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Le rappel est désactivé, et les adresses qui l’attendaient sont supprimées.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Votre invitation est là, pour {1}. Entrez avec cette adresse.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Un seul rappel amical : trois jours après une invitation, qui n’a pas encore ouvert de cuisine reçoit un e-mail de plus, et jamais un second. Tant qu’il est activé, l’adresse de chaque personne invitée est gardée sur le serveur jusqu’à ce qu’elle entre ou soit relancée ; une fois désactivé, celles qui attendent sont supprimées aussitôt."
  }
 }

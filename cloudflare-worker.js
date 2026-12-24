@@ -1,4 +1,19 @@
-// Tony's Recipes — Cloudflare Worker v120
+// Tony's Recipes — Cloudflare Worker v121
+// v121: THE INVITATION'S LINK IS THE KEY, AND ONE FRIENDLY REMINDER (Tony, 24 Dec 2026: "11. The invitation’s link is the key
+//   12. One friendly reminder", ideas of his first-visit audit).
+//   KEY: the link in an invitation's e-mail ends in #invited=<K>&to=<address> (after the #: it reaches no server). K is an
+//   HMAC of the copy and the address, made from a secret only this Worker holds (inviteKeyOf), so it is kept nowhere and an
+//   invitation sent again carries the same one. The database keeps its SHA-256 beside the invitation (testerInvites/<h>.key:
+//   the owner's app writes it from the answer's `keyHash`, the helper account writes it itself); whoever signs in with that
+//   address and holds K has shown that the invitation reached them, as the confirmation e-mail would. So signedCaller takes
+//   `inviteKey` = K from an address not confirmed yet (importing a first recipe must work at once). A copy whose rules do
+//   not know keys yet refuses the helper's record with one: it is recorded without, and the plain link goes.
+//   mail-recipe `invite` { …, key: true } asks for it; the e-mail shows the address of the link without its key.
+//   REMINDER: meter-admin `auto-invite-set` { remind, remindTexts: { en, he } } switches it (off at first). While on, each
+//   invitation's e-mail (his own, or automatic) leaves the address in D1 `invite_waits`; three days later, by day in Israel,
+//   the hourly clock sends one reminder and wipes the address; `invite-used` (the app, once a kitchen opens for that
+//   address) wipes it too. The address's hash stays, so nobody is ever reminded twice, or after coming in. Switched off:
+//   the addresses waiting are deleted at once. `auto-invite` says remind, waiting, reminded.
 // v120: THE CHATS' NOTIFICATIONS IN THE IPHONE APP (23 Dec 2026; ios/, app v41.04). An app from the App Store is not
 //   reached by Web Push but by Apple's own service (APNs), with a key only a paid developer account gives. A device of the
 //   iPhone app signs up as any other (push-subscribe), its address `https://api.push.apple.com/3/device/<token>?topic=<app>`
@@ -609,7 +624,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v120';
+const WORKER_VERSION = 'v121';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -2017,6 +2032,7 @@ async function handleRequest(request, env, ctx) {
       if (ir.status === 200) reportsLater(env, ctx);
       return ir;
     }
+    if (body.action === 'invite-used') return await inviteUsed(env, body);   // v121 — a kitchen opened for this address
     if (body.action === 'invite-for') return await inviteFor(request, env, body);   // v103 — a tester, for someone else
     if (body.action === 'mail-recipe') return await mailRecipe(request, env, body);   // v98 — 📤 Share → ✉️ Email, sent here
     if (body.action === 'search-words') return await searchWords(request, env, body);   // v102 — the kitchen dictionary
@@ -2337,7 +2353,7 @@ async function signedCaller(body, env) {
     return { resp: jsonResp({ error: 'SIGN_IN: your sign-in could not be checked (' + (e && e.message)
       + '). Reload the app and try again.', signIn: true }, 401) };
   }
-  if (claims.email_verified !== true) {
+  if (claims.email_verified !== true && !(await inviteKeyOk(env, claims, body.inviteKey))) {   // v121 — or the key of their invitation
     return { resp: jsonResp({ error: 'SIGN_IN: confirm your e-mail address first (the link we sent you), then try again.',
       signIn: true, unconfirmed: true }, 403) };
   }
@@ -3532,8 +3548,10 @@ async function autoInviteShow(env, db, project, cfg) {
   const day = new Date().toISOString().slice(0, 10);
   let today = 0;
   try { const r = await db.prepare('SELECT n FROM counters WHERE k = ?1').bind('mail:' + day + ':' + AUTO_INVITE_SUB + ':invite').first(); today = (r && r.n) || 0; } catch (e) {}
+  let waiting = 0, reminded = 0;   // v121 — the one reminder: how many wait for it, how many had it
+  try { await inviteWaitsTable(db); const r = await db.prepare("SELECT SUM(CASE WHEN address <> '' AND reminded IS NULL THEN 1 ELSE 0 END) w, SUM(CASE WHEN reminded IS NOT NULL THEN 1 ELSE 0 END) r FROM invite_waits WHERE project = ?1").bind(project).first(); waiting = (r && r.w) || 0; reminded = (r && r.r) || 0; } catch (e) {}
   return { project, on: !!cfg.on, since: cfg.since || 0, helperUid: (cfg.helper && cfg.helper.uid) || '', texts: { en: !!(cfg.texts && cfg.texts.en), he: !!(cfg.texts && cfg.texts.he) },
-    today, perDay: MAIL_INVITES_DAY, last: cfg.last || null };
+    today, perDay: MAIL_INVITES_DAY, last: cfg.last || null, remind: !!cfg.remind, waiting, reminded };   // v121
 }
 // The invitations' own daily count (40, as the owner's), under a name of their own.
 const AUTO_INVITE_SUB = 'auto-invite';
@@ -3576,13 +3594,14 @@ async function autoInviteHelperToken(env, project, cfg) {
 }
 // The one thing the helper may do (the rules: config/inviteHelper names it): record that this address is invited.
 // Already there (invited before): it stays as it is.
-async function autoInviteRecord(env, project, tok, email) {
+async function autoInviteRecord(env, project, tok, email, keyHash) {
   const h = await reportsHash(String(email).trim().toLowerCase());
   const url = (env.__firestoreBase || 'https://firestore.googleapis.com') + '/v1/projects/' + encodeURIComponent(project)
     + '/databases/(default)/documents/testerInvites?documentId=' + h;
   const r = await (env.__fetch || fetch)(url, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
-    body: JSON.stringify({ fields: { at: { integerValue: String(Date.now()) }, by: { stringValue: 'auto' } } }) });
-  if (r.ok || r.status === 409) return true;
+    body: JSON.stringify({ fields: Object.assign({ at: { integerValue: String(Date.now()) }, by: { stringValue: 'auto' } }, keyHash ? { key: { stringValue: keyHash } } : {}) }) });
+  if (r.ok || r.status === 409) return !!keyHash;   // v121 — true: the link may carry the key
+  if (r.status === 403 && keyHash) return await autoInviteRecord(env, project, tok, email, '');   // v121 — a copy whose rules do not know keys yet
   if (r.status === 403) throw new Error('the database did not let the helper record the invitation \u2014 switch automatic invitations off and on again (the app names the helper then)');
   throw new Error('the database answered ' + r.status);
 }
@@ -3599,12 +3618,14 @@ async function autoInviteMaybe(env, db, project, email, lang, rowId) {
     if (!t || !t.subject || !t.text) throw new Error('no wording for the invitation was sent from the app \u2014 switch automatic invitations off and on again');
     if (!cfg.helper || !cfg.helper.uid) throw new Error('there is no helper \u2014 switch automatic invitations off and on again');
     const tok = await autoInviteHelperToken(env, project, cfg);
-    await autoInviteRecord(env, project, tok, email);
+    const k = await inviteKeyOf(env, project, email), keyed = await autoInviteRecord(env, project, tok, email, k ? await reportsHash(k) : '');
+    const words = inviteKeyed(env, t.text, keyed ? k : '', email);
     const addr = env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT;
-    const sent = await mailOut(env, { sub: AUTO_INVITE_SUB, aud: project }, '', email, t.subject, () => mailInviteHtml(t.text, lang === 'he'), t.text, null,
+    const sent = await mailOut(env, { sub: AUTO_INVITE_SUB, aud: project }, '', email, t.subject, () => mailInviteHtml(words, lang === 'he'), words, null,
       { kind: 'invite', perDay: MAIL_INVITES_DAY, from: '"My Kitchen Notes" <' + addr + '>', replyTo: addr });
     if (sent.status !== 200) { let d = {}; try { d = await sent.json(); } catch (e) {} throw new Error(String(d.error || ('the e-mail service answered ' + sent.status)).replace(/^MAIL:\s*/, '')); }
   } catch (e) { why = String((e && e.message) || e).slice(0, 300); }
+  if (!why) await inviteWaitNote(env, project, email, lang);   // v121
   if (!why && rowId) {
     try { await db.prepare("UPDATE feedback SET status = 'done', log = ?1 WHERE id = ?2").bind(AUTO_INVITE_LOG + ' ' + new Date().toISOString() + (lang === 'he' ? ' (Hebrew)' : ' (English)'), rowId).run(); } catch (e) {}
   }
@@ -3630,6 +3651,20 @@ async function autoInviteAdmin(env, db, body, claims) {
     const en = clean(body.texts.en), he = clean(body.texts.he);
     if (!en || !he) return jsonResp({ error: 'AUTO_INVITE: the invitation needs a subject and a message in English and in Hebrew.' }, 400);
     cfg.texts = { en, he };
+  }
+  // v121 — the one reminder: its words, and its switch. Off: the addresses waiting for it are deleted.
+  if (body.remindTexts && typeof body.remindTexts === 'object') {
+    const en = clean(body.remindTexts.en), he = clean(body.remindTexts.he);
+    if (!en || !he) return jsonResp({ error: 'AUTO_INVITE: the reminder needs a subject and a message in English and in Hebrew.' }, 400);
+    cfg.remindTexts = { en, he };
+  }
+  if (body.remind === true) {
+    if (!cfg.remindTexts) return jsonResp({ error: 'AUTO_INVITE: send the reminder\u2019s wording with it.' }, 400);
+    cfg.remind = true;
+  } else if (body.remind === false) {
+    cfg.remind = false;
+    await inviteWaitsTable(db);
+    await db.prepare('DELETE FROM invite_waits WHERE project = ?1 AND reminded IS NULL AND used IS NULL').bind(project).run();
   }
   if (body.on === true) {
     if (!(Number(claims.auth_time) > Date.now() / 1000 - 900))
@@ -3865,13 +3900,107 @@ async function mailInvite(request, env, body, claims, to) {
   const text = String(inv.text == null ? '' : inv.text).replace(/\r\n?/g, '\n').trim().slice(0, 6000);
   if (!subject || !text) return jsonResp({ error: 'MAIL: the invitation needs a subject and a message.' }, 400);
   const addr = env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT;
-  return await mailOut(env, claims, '', to, subject, () => mailInviteHtml(text, !!inv.rtl), text, null,
+  // v121 — the link with this address's own key in it, when the app asks (it records the key's hash with the invitation)
+  const k = inv.key === true ? await inviteKeyOf(env, claims.aud, to) : '';
+  const words = inviteKeyed(env, text, k, to);
+  const sent = await mailOut(env, claims, '', to, subject, () => mailInviteHtml(words, !!inv.rtl), words, null,
     { kind: 'invite', perDay: MAIL_INVITES_DAY, from: '"My Kitchen Notes" <' + addr + '>', replyTo: addr });
+  if (sent.status !== 200) return sent;
+  await inviteWaitNote(env, claims.aud, to, inv.rtl ? 'he' : 'en');
+  let d = {}; try { d = await sent.json(); } catch (e) {}
+  return jsonResp(Object.assign({}, d, { ok: true }, words !== text ? { keyHash: await reportsHash(k) } : {}));
+}
+// ─── v121: THE KEY IN AN INVITATION'S LINK ────────────────────────────────────
+async function inviteKeyOf(env, project, email) {
+  if (!env.GEMINI_API_KEY) return '';
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('mkn-invite-key|' + String(env.GEMINI_API_KEY))), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(String(project) + '|' + String(email).trim().toLowerCase()))).slice(0, 24);
+  return btoa(String.fromCharCode(...sig)).replace(/\+/g, '-').replace(/\//g, '_');
+}
+async function inviteKeyOk(env, claims, k) {
+  if (typeof k !== 'string' || k.length < 20 || k.length > 100 || !claims || !claims.email) return false;
+  const want = await inviteKeyOf(env, claims.aud, claims.email);
+  if (!want || want.length !== k.length) return false;
+  let diff = 0; for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ k.charCodeAt(i);
+  return diff === 0;
+}
+// The words with the key at the end of this app's own link (not of the clip's page, nor of any other address).
+function inviteKeyed(env, text, k, to) {
+  if (!k) return text;
+  return text.replace(/https:\/\/[^\s<]+/g, (u) => {
+    const tail = (u.match(/[.,;:!?)\]]+$/) || [''])[0], url = u.slice(0, u.length - tail.length);
+    let p; try { p = new URL(url); } catch (e) { return u; }
+    if (p.hash || !p.pathname.endsWith('/') || p.hostname === 'web.getbring.com' || !allowedOrigins(env).includes(p.origin)) return u;
+    return url + '#invited=' + k + '&to=' + encodeURIComponent(to) + tail;
+  });
+}
+// ─── v121: ONE FRIENDLY REMINDER ──────────────────────────────────────────────
+const REMIND_AFTER_MS = 3 * 864e5, REMIND_STALE_MS = 14 * 864e5, REMIND_KEEP_MS = 400 * 864e5, REMIND_SUB = 'invite-reminder';
+async function inviteWaitsTable(db) {
+  await tableOnce(db, 'invite_waits', 'CREATE TABLE IF NOT EXISTS invite_waits (project TEXT, h TEXT, address TEXT, lang TEXT, at INTEGER, reminded INTEGER, used INTEGER, PRIMARY KEY (project, h))');
+}
+// An invitation just went to this address: kept until it is used or reminded, only while the owner's switch is on.
+async function inviteWaitNote(env, project, email, lang) {
+  if (!env.METER_DB) return false;
+  try {
+    const cfg = await autoInviteGet(env.METER_DB, project);
+    if (!cfg.remind) return false;
+    await inviteWaitsTable(env.METER_DB);
+    email = String(email).trim().toLowerCase();
+    await env.METER_DB.prepare('INSERT INTO invite_waits (project, h, address, lang, at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (project, h) DO UPDATE SET address = excluded.address, lang = excluded.lang, at = excluded.at '
+      + 'WHERE invite_waits.reminded IS NULL AND invite_waits.used IS NULL').bind(project, await reportsHash(email), email, lang === 'he' ? 'he' : 'en', Date.now()).run();
+    return true;
+  } catch (e) { console.log('[invite-remind] not noted: ' + String((e && e.message) || e).slice(0, 120)); return false; }
+}
+// The app, once a kitchen has opened for a person: their invitation needs no reminder, now or ever.
+async function inviteUsed(env, body) {
+  if (!env.METER_DB) return jsonResp({ ok: true });
+  let claims;
+  try { claims = await verifyIdToken(body.idToken, env); } catch (e) { return jsonResp({ error: 'INVITE: sign in first.' }, 401); }
+  if (!claims.email) return jsonResp({ ok: true });
+  await inviteWaitsTable(env.METER_DB);
+  await env.METER_DB.prepare("INSERT INTO invite_waits (project, h, address, lang, at, used) VALUES (?1, ?2, '', '', ?3, ?3) ON CONFLICT (project, h) DO UPDATE SET address = '', used = excluded.used")
+    .bind(String(claims.aud || ''), await reportsHash(String(claims.email).trim().toLowerCase()), Date.now()).run();
+  return jsonResp({ ok: true });
+}
+// Every hour: who was invited three days ago and has not come. By day in Israel only; one e-mail each, ever.
+async function inviteReminders(env, now) {
+  if (!env.METER_DB || !env.RESEND_API_KEY) return null;
+  now = now || Date.now();
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).format(new Date(now)));
+  const db = env.METER_DB; let sent = 0;
+  await inviteWaitsTable(db);
+  await db.prepare("UPDATE invite_waits SET address = '' WHERE address <> '' AND at < ?1").bind(now - REMIND_STALE_MS).run();   // (never sent for want of a day's quota: too late now)
+  await db.prepare('DELETE FROM invite_waits WHERE at < ?1').bind(now - REMIND_KEEP_MS).run();
+  if (!(hour >= 9 && hour < 19)) return { sent };
+  for (const project of csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT)) {
+    const cfg = await autoInviteGet(db, project);
+    if (!cfg.remind || !cfg.remindTexts) continue;
+    const due = (await db.prepare("SELECT h, address, lang FROM invite_waits WHERE project = ?1 AND address <> '' AND reminded IS NULL AND used IS NULL AND at < ?2 ORDER BY at LIMIT 10")
+      .bind(project, now - REMIND_AFTER_MS).all()).results || [];
+    for (const w of due) {
+      const t = cfg.remindTexts[w.lang] || cfg.remindTexts.en;
+      if (!t) continue;
+      // marked before it is sent: whatever then happens, never a second one
+      const took = await db.prepare('UPDATE invite_waits SET reminded = ?3 WHERE project = ?1 AND h = ?2 AND reminded IS NULL AND used IS NULL').bind(project, w.h, now).run();
+      if (!(took && took.meta && took.meta.changes === 1)) continue;
+      const addr = env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT, words = inviteKeyed(env, t.text, await inviteKeyOf(env, project, w.address), w.address);
+      const r = await mailOut(env, { sub: REMIND_SUB, aud: project }, '', w.address, t.subject, () => mailInviteHtml(words, w.lang === 'he'), words, null,
+        { kind: 'remind', perDay: MAIL_INVITES_DAY, from: '"My Kitchen Notes" <' + addr + '>', replyTo: addr });
+      if (r.status === 429) {   // today's e-mails are used up, nothing went: another hour
+        await db.prepare('UPDATE invite_waits SET reminded = NULL WHERE project = ?1 AND h = ?2').bind(project, w.h).run(); return { sent, stopped: true };
+      }
+      await db.prepare("UPDATE invite_waits SET address = '' WHERE project = ?1 AND h = ?2").bind(project, w.h).run();
+      if (r.status === 200) sent++; else console.log('[invite-remind] a reminder did not go (' + project + '): ' + r.status);
+    }
+  }
+  return { sent };
 }
 function mailInviteHtml(text, rtl) {
   const body = htmlEsc(text).replace(/https:\/\/[^\s<]+/g, (u) => {
     const tail = (u.match(/[.,;:!?)\]]+$/) || [''])[0]; u = u.slice(0, u.length - tail.length);
-    return '<a href="' + u + '" style="color:#C1440E;">' + u + '</a>' + tail;
+    return '<a href="' + u + '" style="color:#C1440E;">' + u.replace(/#invited=.*$/, '') + '</a>' + tail;   // v121 — its key is not read out
   }).replace(/\n/g, '<br>');
   return '<!doctype html><html><body style="margin:0;padding:16px;background:#FAF7F2;"><div dir="' + (rtl ? 'rtl' : 'ltr')
     + '" style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:10px;padding:20px 22px;font-family:Arial,Helvetica,sans-serif;'
@@ -5338,7 +5467,7 @@ export default {
     // v84 — the hourly usage check (its own cron); the daily sweep is the other
     if (event && event.cron === HOURLY_CRON) {
       // v90 — and any report a run after it was sent could not pass on
-      const h = Promise.all([hourlyUsage(env), env.REPORTS_GITHUB_TOKEN && env.METER_DB ? reportsForward(env).catch(() => null) : null]);
+      const h = Promise.all([inviteReminders(env, at).catch(e => { console.log('[invite-remind] ' + String((e && e.message) || e).slice(0, 120)); return null; }), hourlyUsage(env), env.REPORTS_GITHUB_TOKEN && env.METER_DB ? reportsForward(env).catch(() => null) : null]);
       if (ctx && ctx.waitUntil) ctx.waitUntil(h); else await h; return;
     }
     const p = retentionSweep(env, at).then(async function (done) {
@@ -5391,4 +5520,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v120 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v121 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

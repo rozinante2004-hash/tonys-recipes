@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3758,
+ "count": 3765,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3760,6 +3760,13 @@
   "✏️ Rename your kitchen": "✏️ Переименовать вашу кухню",
   "🎉 Your invitation is here — come in!": "🎉 Ваше приглашение здесь — входите!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Готовите с кем-то вместе? Поделитесь этой кухней — нажмите здесь.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Пока новые кухни открываются только по приглашению. Уже получили его? Используйте адрес, на который оно пришло."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Пока новые кухни открываются только по приглашению. Уже получили его? Используйте адрес, на который оно пришло.",
+  "Remind once, after three days, whoever has not come in": "Напомнить один раз, через три дня, тем, кто ещё не вошёл",
+  "The reminder says:": "Текст напоминания:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "Ждут напоминания: {1}. Уже получили: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ Единственное напоминание включено, для приглашений, отправленных с этого момента.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ Напоминание выключено, а ожидавшие его адреса удалены.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 Ваше приглашение здесь, для {1}. Войдите с этим адресом.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Одно дружеское напоминание: через три дня после приглашения тот, кто ещё не открыл кухню, получает ещё одно письмо, и никогда второе. Пока оно включено, адрес каждого приглашённого хранится на сервере, пока человек не войдёт или не получит напоминание; при выключении ожидающие адреса сразу удаляются."
  }
 }

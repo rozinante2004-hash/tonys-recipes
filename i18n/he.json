@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 3885,
+ "count": 3892,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3887,6 +3887,13 @@
   "✏️ Rename your kitchen": "✏️ שנו את שם המטבח",
   "🎉 Your invitation is here — come in!": "🎉 ההזמנה שלכם כאן — היכנסו!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 מבשלים עם עוד מישהו? שתפו אותם במטבח הזה — הקישו כאן.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 מטבחים חדשים נפתחים כרגע בהזמנה בלבד. קיבלתם הזמנה? השתמשו בכתובת שאליה היא נשלחה."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 מטבחים חדשים נפתחים כרגע בהזמנה בלבד. קיבלתם הזמנה? השתמשו בכתובת שאליה היא נשלחה.",
+  "Remind once, after three days, whoever has not come in": "להזכיר פעם אחת, אחרי שלושה ימים, למי שעוד לא נכנסו",
+  "The reminder says:": "התזכורת אומרת:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "מחכים לתזכורת: {1}. קיבלו תזכורת עד כה: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ התזכורת האחת פועלת, להזמנות שיישלחו מעכשיו.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ התזכורת כבויה, והכתובות שחיכו לה נמחקו.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 ההזמנה שלכם כאן, לכתובת {1}. היכנסו עם הכתובת הזו.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 תזכורת ידידותית אחת: שלושה ימים אחרי ההזמנה, מי שעוד לא פתחו מטבח מקבלים מייל אחד נוסף, ואף פעם לא שני. כל עוד היא פועלת, הכתובת של כל מוזמן נשמרת בשרת עד שהוא נכנס או מקבל תזכורת; כשמכבים, הכתובות שמחכות נמחקות מיד."
  }
 }

@@ -4154,6 +4154,22 @@ window.SELF_TESTS = [
         ops=[]; p=openAutoInvite(); shown=await save(null); await p;
         if(!/On: each person who asks/.test(shown) || !/Sent by itself today: 3 of 40\./.test(shown) || !/The last one did not go: the database did not let/.test(shown)) throw new Error('the window when on: '+shown);
         if(ops.some(function(o){ return /set|delete|on$|off$/.test(o); })) throw new Error('nothing changed, yet something was sent: '+ops.join(' | '));
+        // v41.15 — Tony, 24 Dec 2026: "One friendly reminder" — his switch beside this one, its words read before it is on
+        if(/friendly reminder/.test(shown)) throw new Error('a server that cannot remind is offered as if it could');
+        state.remind=false; state.waiting=0; state.reminded=0; calls=[]; ops=[]; toasts=[];
+        var tick=async function(remind){ for(var i=0;i<40 && !document.getElementById('askOverlay');i++) await wait(25); var ov=document.getElementById('askOverlay'), t=ov.textContent, b=ov.querySelector('.ask-checks input[data-key="remind"]');
+          if(!b) throw new Error('no switch for the reminder'); if(b.checked===remind) throw new Error('the reminder\u2019s switch shows the wrong state'); b.checked=remind; ov.querySelector('#askOk').click(); return t; };
+        p=openAutoInvite(); shown=await tick(true); r=await p;
+        var rw=inviteRemindWords(), one=calls.filter(function(c){ return c.remind===true; })[0];
+        if(shown.replace(/\s+/g,' ').indexOf(rw[_i18nLang==='he'?'he':'en'].subject)===-1 || shown.indexOf(i18nAsk('The reminder says:'))===-1) throw new Error('he does not read the reminder before switching it on: '+shown.slice(-300));
+        if(r!=='reminder' || !one || one.on!==undefined || one.remindTexts.en.subject!==rw.en.subject || one.remindTexts.he.text!==rw.he.text || /\{link\}|\{clip\}/.test(rw.en.text+rw.he.text) || !/only reminder you will get/.test(rw.en.text)) throw new Error('the reminder, switched on: '+r+' '+JSON.stringify(one||{}).slice(0,200));
+        if(ops.indexOf('fresh sign-in')>=0 || ops.some(function(o){ return /inviteHelper/.test(o); })) throw new Error('the reminder\u2019s switch touched the helper: '+ops.join(' | '));
+        state.remind=true; state.waiting=2; state.reminded=5; calls=[]; p=openAutoInvite(); shown=await tick(false); r=await p;
+        if(!calls.some(function(c){ return c.remind===false; }) || toasts.join('|').indexOf(i18nAsk('\u2705 The reminder is off, and the addresses that waited for it are deleted.'))===-1) throw new Error('switched off: '+toasts.join('|'));
+        delete state.remind;
+        // …and the invitation's own words, new with a version: sent once
+        calls=[]; var k9=autoInviteKnown(); k9.rev=INVITE_TEXTS_REV-1; localStorage.setItem(AUTO_INVITE_KEY, JSON.stringify(k9));
+        if(await autoInviteWordsFresh()!==true || calls.length!==1 || !calls[0].texts || await autoInviteWordsFresh()!==false) throw new Error('new words of a new version do not reach the server once: '+calls.length);
         // his wording changed while on: it follows to the server
         calls=[];
         if(!autoInviteWordsSoon()) throw new Error('the wording is not sent while on');
@@ -6868,6 +6884,55 @@ window.SELF_TESTS = [
         window.askChoice=real.choice; window.askPrompt=real.prompt; window.householdMayFound=real.may; window.testerInvited=real.inv; window.householdElsewhereUrl=real.ew;
         window.isAppOwner=real.owner; window.householdFound=real.found; window.signOutNow=real.out; window.toast=real.toast; window.inviteAskSend=real.ask; window.askConfirm=real.confirm; _hhJustFounded=false;
         if(hhWas===null) localStorage.removeItem('tonys_household'); else localStorage.setItem('tonys_household', hhWas);
+      }
+    } },
+
+  { id:'invited_by_the_link', group:'UI', name:'🔑 The link in an invitation\u2019s e-mail is the key: the address is filled in, the kitchen opens before the address is confirmed, for that address alone; refused, the confirmation comes first (v41.15)',
+    test: async()=>{
+      // Tony, 24 Dec 2026, idea 11 of the audit: "The invitation\u2019s link is the key"
+      var K='Kk_-0123456789abcdefghijklmnopqr', keys=[INVITED_KEY, SETUP_SEEN_KEY, 'mkn_visits', 'mkn_invite_told'], kept={}; keys.forEach(function(k){ kept[k]=localStorage.getItem(k); });
+      var real={ db:window.hhDb, open:window.hhFoundingOpen, owner:window.isAppOwner, user:window._fbUser, signed:window.fbSignedInUser, choice:window.askChoice, found:window.householdFound, out:window.signOutNow, toast:window.toast, ew:window.householdElsewhereUrl, claim:window.householdClaimKept, fetch:window.fetch, prov:window._fbProvider, google:window.startGoogleSignIn, cfg:window.APP_CONFIG, fo:_hhFoundingOpen };
+      var used=[], refuse=false, asked=[], hhWas=localStorage.getItem('tonys_household'), at=_foundedAt, visits=window._visitsForTest;
+      try{
+        window._signInOverride.google=true; window._signInOverride.password=true; window.APP_CONFIG=Object.assign({}, real.cfg, { joining:'invitation' }); _hhFoundingOpen=null;
+        window.toast=function(){}; window.isAppOwner=function(){ return false; }; window.householdElsewhereUrl=function(){ return ''; }; window.hhFoundingOpen=async function(){ return false; }; window.householdClaimKept=async function(){ return 0; };
+        window.hhDb=function(){ return { collection:function(c){ return { doc:function(id){ return { set:async function(d){ if(refuse){ var e=new Error('no'); e.code='permission-denied'; throw e; } used.push({ c:c, id:id, d:d }); }, get:async function(){ return { exists:false }; } }; } }; } }; };
+        window.signOutNow=function(){}; window.householdFound=async function(){ return 'H-NEW'; }; window.askChoice=async function(msg, ch){ asked.push(msg); return null; };
+        localStorage.setItem(INVITED_KEY, JSON.stringify({ k:K, to:'dana@example.com', at:Date.now() }));
+        // the welcome names it, asks nobody to ask for one, and the e-mail page has the address
+        var ov=setupWelcome();
+        if(ov.textContent.indexOf('dana@example.com')===-1 || ov.querySelector('#swAsk') || ov.textContent.indexOf(i18nAsk(SETUP_TEXT.byInvite))!==-1) throw new Error('the welcome does not know the invitation: '+ov.textContent.slice(0,200));
+        ov=setupAccount(true); if(ov.querySelector('#swEmail').value) throw new Error('the owner\u2019s preview fills in an address');
+        ov=setupAccount(); if(ov.querySelector('#swEmail').value!=='dana@example.com' || !ov.querySelector('#swPass').hasAttribute('autofocus')) throw new Error('the address is not filled in: '+ov.querySelector('#swEmail').value);
+        // Google's window opens at that address, once
+        var asks=[]; window._fbProvider={ setCustomParameters:function(p){ asks.push(p.login_hint||''); } }; window.fbSignedInUser=function(){ return { uid:'g' }; }; window.startGoogleSignIn=async function(){ asks.push('window'); };
+        await setupProvider('google'); if(asks.join()!=='dana@example.com,window,') throw new Error('Google\u2019s window: '+asks.join());
+        window._fbProvider=real.prov;
+        // the account of that address, not confirmed yet: the key is shown to the database, and the kitchen opens with no question
+        var u=window._fbUser={ uid:'uD', email:'Dana@Example.com', emailVerified:false, getIdToken:async function(){ return 't'; } }; window.fbSignedInUser=function(){ return window._fbUser; }; _invitedKeyOk='';
+        if(await householdWelcome(u)!=='H-NEW' || asked.length) throw new Error('the key does not open the kitchen: '+asked.join(' | ').slice(0,200));
+        if(used.length!==1 || used[0].c!=='inviteUse' || used[0].id!=='uD' || used[0].d.k!==K || used[0].d.h!==await inviteFingerprint('dana@example.com')) throw new Error('what is shown to the database: '+JSON.stringify(used));
+        // the server is shown it too, by that account alone; nothing about confirming on the first visit
+        var b=JSON.parse(await workerBodySigned({ action:'fetch-url' })); if(b.inviteKey!==K) throw new Error('a first recipe is not read before the address is confirmed');
+        window._visitsForTest=1; var nudged; window._selfTestRunning=false; try{ nudged=emailVerifyNudge(u); } finally { window._selfTestRunning=true; localStorage.removeItem('tonys_verify_offered_uD'); }
+        if(nudged!==false) throw new Error('"Please confirm your e-mail address" on a first visit');
+        window._fbUser={ uid:'uX', email:'someone@example.com', emailVerified:false, getIdToken:async function(){ return 't'; } };
+        if(JSON.parse(await workerBodySigned({ action:'fetch-url' })).inviteKey || await testerInvited(window._fbUser)) throw new Error('the key counts for another address');
+        // refused (older rules, or a key that is not this one): the confirmation e-mail comes first, as before
+        refuse=true; _invitedKeyOk=''; window._fbUser=u; asked=[];
+        if(await householdWelcome(u)!==null || !asked.length || asked[0].indexOf(HH_WELCOME.proof.split('{1}')[0].slice(0,40))!==0) throw new Error('refused, and the address is not asked for: '+asked.join(' | ').slice(0,160));
+        // confirmed: it has done its work, and is let go
+        u.emailVerified=true; if(invitedKeyFor(u) || localStorage.getItem(INVITED_KEY)) throw new Error('the key is kept after the address is confirmed');
+        localStorage.setItem(INVITED_KEY, JSON.stringify({ k:K, to:'dana@example.com', at:Date.now()-61*864e5 })); if(invitedHere()) throw new Error('a link of two months ago still counts');
+        // told once that a kitchen opened: no reminder is due
+        var told=0; window.fetch=async function(q, init){ if(JSON.parse(init.body).action==='invite-used') told++; return new Response('{"ok":true}', { status:200 }); }; localStorage.removeItem('mkn_invite_told');
+        await inviteUsedTell(); await inviteUsedTell(); if(told!==1) throw new Error('the server is told '+told+' times that the invitation was used');
+        return 'filled in, opened, for that address alone; refused: confirmed first';
+      } finally {
+        window.hhDb=real.db; window.hhFoundingOpen=real.open; window.isAppOwner=real.owner; window._fbUser=real.user; window.fbSignedInUser=real.signed; window.askChoice=real.choice; window.householdFound=real.found; window.signOutNow=real.out; window.toast=real.toast; window.householdElsewhereUrl=real.ew;
+        window.householdClaimKept=real.claim; window.fetch=real.fetch; window._fbProvider=real.prov; window.startGoogleSignIn=real.google; window.APP_CONFIG=real.cfg; _hhFoundingOpen=real.fo; delete window._signInOverride.google; delete window._signInOverride.password; _invitedKeyOk=''; _foundedAt=at; _hhJustFounded=false;
+        if(visits===undefined) delete window._visitsForTest; else window._visitsForTest=visits; setupWizClose();
+        keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }); if(hhWas===null) localStorage.removeItem('tonys_household'); else localStorage.setItem('tonys_household', hhWas);
       }
     } },
 
@@ -15626,6 +15691,12 @@ window.SELF_TESTS = [
         window.isAppOwner=function(){ return true; };
         if(await testerInvitesAdd(['ann@x.example','ben@y.example'])!==2) throw new Error('the owner\u2019s invitations were not recorded');
         if(writes[0].c!=='testerInvites' || writes[0].id!==fp || Object.keys(writes[0].d).sort().join()!=='at,by' || JSON.stringify(writes).indexOf('@')!==-1) throw new Error('what is stored: '+JSON.stringify(writes));
+        // v41.15 — with the hash of its link's key, from the server that sent it; a database that does not know keys yet keeps it without
+        writes=[]; var HK='c'.repeat(64);
+        if(await testerInvitesAdd(['ann@x.example'], { 'ann@x.example':HK })!==1 || writes.length!==1 || writes[0].d.key!==HK) throw new Error('the key\u2019s hash is not kept with the invitation: '+JSON.stringify(writes));
+        var dbWas=window.hhDb; writes=[]; window.hhDb=function(){ return { collection:function(c){ return { doc:function(id){ return { set:async function(d){ if(d.key){ var e=new Error('no'); e.code='permission-denied'; throw e; } writes.push(d); } }; } }; } }; };
+        if(await testerInvitesAdd(['ann@x.example'], { 'ann@x.example':HK })!==1 || writes.length!==1 || writes[0].key) throw new Error('older rules: the invitation is not recorded without its key: '+JSON.stringify(writes));
+        window.hhDb=dbWas;
         // who may start a kitchen while the copy is closed
         window.hhFoundingOpen=async function(){ return false; };
         window.isAppOwner=function(){ return false; };
@@ -15665,15 +15736,15 @@ window.SELF_TESTS = [
         clear();
         // the invitation's words, in both languages
         var en=INVITE_TEXTS.en.body, he=INVITE_TEXTS.he.body;
-        if(!/by invitation only/.test(en) || !/the one this invitation came to/.test(en) || !/forwarded, it won’t let anyone else in/.test(en) || !/\n5\. /.test(en)) throw new Error('English: '+en);
+        if(!/by invitation only/.test(en) || !/the one this invitation came to/.test(en) || !/yours alone: it opens a kitchen for this address only/.test(en) || !/Your own kitchen opens at once/.test(en) || !/After your first recipe, the app offers/.test(en) || !/\n5\. /.test(en)) throw new Error('English: '+en);
         // v39.60 — congratulatory, not pleading (Tony's choice), and family through Family Access, not the share button
         if(!/^Good news: your invitation to the My Kitchen Notes beta is here\./.test(en) || !/before everyone else/.test(en) || /help me|please/i.test(en+INVITE_TEXTS.en.subject)) throw new Error('English, the tone: '+INVITE_TEXTS.en.subject+' / '+en.slice(0,160));
         if(!/\n4\. [^\n]*My household \u2192 \u{1F465} Family Access\. Add them by e-mail, or send them an invitation link\./u.test(en) || /share button/.test(en)) throw new Error('English, step 4: '+en);
         if(!/Your seat at the table/.test(INVITE_TEXTS.en.subject) || !/שמרנו לכם מקום ליד השולחן/.test(INVITE_TEXTS.he.subject)) throw new Error('the subjects: '+INVITE_TEXTS.en.subject+' / '+INVITE_TEXTS.he.subject);
-        if(!/בהזמנה בלבד/.test(he) || !/שאליה נשלחה ההזמנה/.test(he) || !/אם תועבר הלאה, היא לא תכניס/.test(he) || !/\n5\. /.test(he)) throw new Error('Hebrew: '+he);
+        if(!/בהזמנה בלבד/.test(he) || !/שאליה נשלחה ההזמנה/.test(he) || !/פותחת מטבח רק לכתובת הזו/.test(he) || !/המטבח שלכם נפתח מיד/.test(he) || !/אחרי המתכון הראשון שלכם/.test(he) || !/\n5\. /.test(he)) throw new Error('Hebrew: '+he);
         if(!/^חדשות טובות: ההזמנה שלכם לבטא/.test(he) || !/לפני כולם/.test(he) || /תעזרו לי|בבקשה/.test(he+INVITE_TEXTS.he.subject)) throw new Error('Hebrew, the tone: '+he.slice(0,160));
         if(!/\n4\. [^\n]*משק הבית שלי \u2190 \u{1F465} ניהול משק בית\./u.test(he) || /כפתור השיתוף/.test(he)) throw new Error('Hebrew, step 4: '+he);
-        if(INVITE_TEXTS_REV < 4) throw new Error('the revision did not move, so a saved older wording is not flagged: '+INVITE_TEXTS_REV);
+        if(INVITE_TEXTS_REV < 5) throw new Error('the revision did not move, so a saved older wording is not flagged: '+INVITE_TEXTS_REV);
         // v39.73 — Tony: "add a link to the clip (language dependent) to the testers invitations": each invitation links
         // the clip's public page in its own language, before the steps, and an edit keeps it as {clip}
         localStorage.removeItem(INVITE_DRAFTS_KEY);

@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798067117294,
- "count": 3229,
+ "count": 3236,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3231,6 +3231,13 @@
   "✏️ Rename your kitchen": "✏️ Mudar o nome da sua cozinha",
   "🎉 Your invitation is here — come in!": "🎉 O seu convite está aqui — entre!",
   "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Cozinha com alguém? Partilhe esta cozinha — toque aqui.",
-  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Por agora, as novas cozinhas abrem apenas por convite. Já tem o seu? Use o endereço para onde ele foi enviado."
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Por agora, as novas cozinhas abrem apenas por convite. Já tem o seu? Use o endereço para onde ele foi enviado.",
+  "Remind once, after three days, whoever has not come in": "Lembrar uma vez, ao fim de três dias, quem ainda não entrou",
+  "The reminder says:": "O lembrete diz:",
+  "Waiting for their reminder: {1}. Reminded so far: {2}.": "À espera do lembrete: {1}. Lembrados até agora: {2}.",
+  "✅ The one reminder is on, for invitations sent from now on.": "✅ O lembrete único está ligado, para os convites enviados a partir de agora.",
+  "✅ The reminder is off, and the addresses that waited for it are deleted.": "✅ O lembrete está desligado e os endereços que o esperavam foram apagados.",
+  "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 O seu convite está aqui, para {1}. Entre com esse endereço.",
+  "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 Um só lembrete simpático: três dias depois de um convite, quem ainda não abriu uma cozinha recebe mais um e-mail, e nunca um segundo. Enquanto está ligado, o endereço de cada pessoa convidada fica no servidor até ela entrar ou ser lembrada; ao desligar, os que esperam são apagados de imediato."
  }
 }

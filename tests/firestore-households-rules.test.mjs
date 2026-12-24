@@ -687,6 +687,35 @@ await check('v40.95: …nor change the copy\'s settings',             setDoc(doc
 await check('v40.95: someone else is not the helper',               setDoc(doc(carol, 'testerInvites/' + sha('ivy@example.com')), { at: 2, by: 'auto' }), false);
 await check('v40.95: the owner takes the helper away (the switch off), from any sign-in', deleteDoc(doc(aliceOld, 'config/inviteHelper')), true);
 await check('v40.95: …then it records nothing',                     setDoc(doc(helper, 'testerInvites/' + sha('ivy@example.com')), { at: 4, by: 'auto' }), false);
+// v41.15 — the invitation's link is the key (Tony, 24 Dec 2026): an account of the invited address, not confirmed yet, that
+// holds the key from the invitation's own e-mail founds its household. The key opens nothing else, for nobody else.
+const KEY_K = 'abcdefghijklmnopqrstuvwxyz012345', hk = createHash('sha256').update(KEY_K).digest('hex'), unconf = (uid, email) => person(uid, { email, email_verified: false, firebase: { sign_in_provider: 'password' } });
+const keyKim = unconf('keyKim', 'Kim@Example.com'), keyThief = unconf('thief', 'lee@example.com'), keyMoved = unconf('keyKim', 'lee@example.com');
+const use = (db, uid, d) => setDoc(doc(db, 'inviteUse/' + uid), Object.assign({ k: KEY_K, h: sha('kim@example.com'), at: 1 }, d || {}));
+await check('v41.15: the owner records an invitation with its key\'s hash', setDoc(doc(alice, 'testerInvites/' + sha('kim@example.com')), { at: 1, by: 'alice', key: hk }), true);
+await check('v41.15: …never the key itself, or anything else that is no hash', setDoc(doc(alice, 'testerInvites/' + sha('kim@example.com')), { at: 1, by: 'alice', key: KEY_K }), false);
+await check('v41.15: …and one more, for somebody else',            setDoc(doc(alice, 'testerInvites/' + sha('lee@example.com')), { at: 1, by: 'alice', key: createHash('sha256').update(KEY_K + 'x').digest('hex') }), true);
+await check('v41.15: …and one without a key',                      setDoc(doc(alice, 'testerInvites/' + sha('max@example.com')), { at: 1, by: 'alice' }), true);
+await check('v41.15: the helper records one with a key too',       (async () => { await setDoc(doc(alice, 'config/inviteHelper'), { uid: 'helperX', by: 'alice', at: 1 });
+  await setDoc(doc(helper, 'testerInvites/' + sha('noa@example.com')), { at: 2, by: 'auto', key: hk }); await deleteDoc(doc(alice, 'config/inviteHelper')); })(), true);
+await check('v41.15: invited, not confirmed, no key shown: no household', found(keyKim, 'hKey1', 'keyKim'), false);
+await check('v41.15: a wrong key is refused',                      use(keyKim, 'keyKim', { k: KEY_K.replace('a', 'b') }), false);
+await check('v41.15: …and a key with something beside it',         use(keyKim, 'keyKim', { more: 1 }), false);
+await check('v41.15: …and shown for somebody else\'s account',     use(keyKim, 'other'), false);
+await check('v41.15: somebody else\'s address with this key: refused', use(keyThief, 'thief', { h: sha('lee@example.com') }), false);
+await check('v41.15: …nor by naming the other invitation',         use(keyThief, 'thief'), false);
+await check('v41.15: an invitation that has no key takes none',    use(unconf('max', 'max@example.com'), 'max', { h: sha('max@example.com') }), false);
+await check('v41.15: …not even an empty one',                      use(unconf('max', 'max@example.com'), 'max', { h: sha('max@example.com'), k: '' }), false);
+await check('v41.15: signed out: refused',                         use(nobody, 'keyKim'), false);
+await check('v41.15: the key from the e-mail, by the account of that address', use(keyKim, 'keyKim'), true);
+await check('v41.15: …and the household opens, the address not confirmed yet', found(keyKim, 'hKey2', 'keyKim'), true);
+await check('v41.15: …it does not count for another address the account is changed to', found(keyMoved, 'hKey3', 'keyKim'), false);
+await check('v41.15: …nor open what asks for a confirmed address: the invitation itself', getDoc(doc(keyKim, 'testerInvites/' + sha('kim@example.com'))), false);
+await check('v41.15: nobody else reads who used a key',            getDoc(doc(carol, 'inviteUse/keyKim')), false);
+await check('v41.15: …the owner of the app neither',               getDoc(doc(alice, 'inviteUse/keyKim')), false);
+await check('v41.15: …nor the list of them',                       getDocs(collection(alice, 'inviteUse')), false);
+await check('v41.15: the invitation taken back: the key opens nothing', (async () => { await deleteDoc(doc(alice, 'testerInvites/' + sha('kim@example.com'))); await found(keyKim, 'hKey4', 'keyKim'); })(), false);
+await check('v41.15: deleted with the account',                    deleteDoc(doc(keyKim, 'inviteUse/keyKim')), true);
 await check('the owner opens it again',                        setDoc(doc(alice, 'config/founding'), { open: true, by: 'alice@example.com', at: 2 }), true);
 await check('open: a newcomer starts one',                     found(carol, 'hOpen1', 'carol'), true);
 

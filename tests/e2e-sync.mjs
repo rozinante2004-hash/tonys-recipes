@@ -251,14 +251,15 @@ async function device(label, email, opts = {}) {
     await page.click('#termsGate #tgGo');
     await page.waitForFunction(() => window._legalState === 'ok' && !document.getElementById('termsGate'), null, { timeout: 10000 });
   }
-  // v37.00 — someone new is welcomed and ASKED: their own collection (named
-  // as offered), or an invitation pasted in.
+  // v37.00 — someone new is welcomed and ASKED: their own collection, or an invitation pasted in.
   if (opts.welcome) {
     await page.waitForSelector('#askOverlay #askChoices button[data-i]', { timeout: 30000 });
     await page.click('#askOverlay #askChoices button[data-i="' + (opts.welcome === 'own' ? 0 : 1) + '"]');
-    await page.waitForSelector('#askOverlay #askInput', { timeout: 10000 });
-    if (opts.welcome !== 'own') await page.fill('#askOverlay #askInput', opts.welcome);
-    await page.click('#askOverlay #askOk');
+    if (opts.welcome !== 'own') {                                // v41.14 — "own" opens it at once, under the suggested name
+      await page.waitForSelector('#askOverlay #askInput', { timeout: 10000 });
+      await page.fill('#askOverlay #askInput', opts.welcome);
+      await page.click('#askOverlay #askOk');
+    }
   }
   // Signed in, and the first load from the cloud has finished.
   try {
@@ -515,9 +516,9 @@ try {
     console.log('A recipe sent to another kitchen');
     const G = await device('G (gift)', 'gift@example.com', { ready: 'household', welcome: 'own' });
     const gh = await inPage(G, () => householdOf());
-    // a new kitchen is first offered the tour — one question at a time, so the sent recipe waits for this one
-    if (await until(() => inPage(G, () => /tour/i.test((document.getElementById('askOverlay') || {}).textContent || '')), 10000))
-      await G.page.click('#askOverlay #askCancel');
+    // v41.14 — nothing opens by itself in a new kitchen; it holds its examples (uid sample-…), which are not its own recipes
+    ok('a new kitchen has its examples, and no window over them', await until(() => inPage(G, () => recipes.length >= 3 && !document.querySelector('#askOverlay, #tourOverlay, #testerWelcomeOverlay')), 15000),
+      JSON.stringify(await names(G)));
     const gIds = await inPage(G, () => {
       const ids = [1, 2].map(i => { const id = nextId++;
         recipes.push(normalizeRecipe({ id, name: 'G own ' + i, ingredients: [{ a: '1', n: 'egg' }], steps: ['Boil.'], updatedAt: Date.now() }));
@@ -526,7 +527,8 @@ try {
       return ids;
     });
     const gDocs = async () => { const r = await fetch(`http://${EMU.host}:${EMU.firestorePort}/v1/projects/${EMU.projectId}/databases/(default)/documents/households/${gh.hid}/recipes?pageSize=50`,
-      { headers: { Authorization: 'Bearer owner' } }); const j = await r.json(); return (j.documents || []).map(x => JSON.parse((x.fields.r || {}).stringValue || '{}').name); };
+      { headers: { Authorization: 'Bearer owner' } }); const j = await r.json(); return (j.documents || []).map(x => JSON.parse((x.fields.r || {}).stringValue || '{}')).filter(r => !/^sample-/.test(r.uid || '')).map(r => r.name); };
+    const own = d => inPage(d, () => recipes.filter(r => !/^sample-/.test(r.uid || '')).map(r => r.name));
     ok('the new kitchen\'s own two recipes reach the cloud', await until(async () => (await gDocs()).length === 2), JSON.stringify(await gDocs()));
     const sent = await inPage(A, async (to) => {
       const r = recipes.find(x => x.name === 'E2E seed stew') || recipes[0];
@@ -540,8 +542,8 @@ try {
       ask: (document.getElementById('askOverlay') || {}).textContent, seen: localStorage.getItem('mkn_gift_seen_' + (householdOf() || {}).hid) }))));
     if (asked) await G.page.click('#askOverlay #askChoices button[data-i="0"]');
     const want = ['G own 1', 'G own 2', sent && sent.name].sort().join('|');
-    const shown = await until(async () => (await names(G)).slice().sort().join('|') === want);
-    ok('…Save: the sent recipe is added, and the kitchen\'s own two are still there', shown, JSON.stringify(await names(G)));
+    const shown = await until(async () => (await own(G)).slice().sort().join('|') === want);
+    ok('…Save: the sent recipe is added, and the kitchen\'s own two are still there', shown, JSON.stringify(await own(G)));
     ok('…on the screen too', await until(() => inPage(G, (n) => { renderGrid(); const t = document.getElementById('recipeGrid').textContent;
       return n.every(x => t.indexOf(x) > -1); }, ['G own 1', 'G own 2', sent && sent.name])));
     ok('…and in the cloud: all three', await until(async () => (await gDocs()).sort().join('|') === want), JSON.stringify(await gDocs()));
@@ -549,8 +551,8 @@ try {
     ok('…and the sent recipe is marked saved', !!(gs && 'savedAt' in gs), JSON.stringify(gs && Object.keys(gs)));
     await G.page.reload({ waitUntil: 'domcontentloaded' });
     await G.page.waitForFunction(() => window._driveMode && window._fbUser && window._lastSyncOkAt, null, { timeout: 30000 });
-    const after = await until(async () => (await names(G)).slice().sort().join('|') === want);
-    ok('…and opened again, the kitchen still has all three', after, JSON.stringify(await names(G)));
+    const after = await until(async () => (await own(G)).slice().sort().join('|') === want);
+    ok('…and opened again, the kitchen still has all three', after, JSON.stringify(await own(G)));
 
     const url = await inPage(A, async () => {
       window.askConfirm = async () => true;                 // v37.13 — a link is Read only, no role to pick

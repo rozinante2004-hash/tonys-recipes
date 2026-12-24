@@ -277,6 +277,8 @@ async function windowsFit(page) {
       // v41.14 — with every way in, "by invitation" and the way back to English: the fullest the welcome can be
       window.toast = () => {};   // (a notice over the page is there for a moment; what is asked here is the page)
       _hhFoundingOpen = false; window._setupLangAuto = 'he'; ['google', 'apple', 'microsoft', 'password'].forEach(k => { window._signInOverride[k] = true; });
+      localStorage.setItem('mkn_invited', JSON.stringify({ k: 'x'.repeat(32), to: 'somebody.with.a.very.long.name.indeed@a-long-company-name.example.com', at: Date.now() }));
+      await look('the welcome, by the link of an invitation', setupWelcome()); localStorage.removeItem('mkn_invited');
       await look('the first-visit welcome', setupWelcome()); await look('the account page', setupAccount(true)); if (l) l.style.display = 'none';
       await look('the beta’s welcome', testerWelcome());
       legalShowGate(null, { preview: true }); for (let i = 0; i < 40 && document.getElementById('tgAll') && document.getElementById('tgAll').hidden; i++) await sleep(50);
