@@ -44,7 +44,7 @@ First opening: about 900 KB over the network (the page 694 KB, Firebase 207 KB, 
 Length alone is not the fault: about 25 screens on average in 1,460 flows ([Mobbin](https://mobbin.com/blog/the-long-onboarding-a-study-of-1-460-flows)).
 Tours do not help: 91% task success with a tutorial, 94% without ([NN/g](https://www.nngroup.com/articles/mobile-tutorials/), 35 people a group).
 
-## 4. Ideas (none built; Tony chooses)
+## 4. Ideas (Tony chose all thirteen, 24 Dec 2026; 1–10 are v41.14: 2 windows, 3 taps)
 
 **Round 1** (small, recommended): 1 Google first on the account page · 2 "By invitation" said on the first page, with ✉️ Ask for
 an invitation there and at the closed door · 3 "Bring your first recipe" above the examples until there is one · 4 one window

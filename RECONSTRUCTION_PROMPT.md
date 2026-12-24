@@ -265,12 +265,13 @@ Each household is its own space; nothing is guarded by e-mails typed into the ru
 
 - **First visit** (`householdEnter` → `householdWelcome`): an invitation (`?join=CODE`, kept across
   sign-in) → existing memberships → places kept for my confirmed address (`householdClaimKept`, at
-  EVERY sign-in) → otherwise ask: "Start my own collection" (named) or "I have an invitation".
-  Founding is refused where `config/founding.open` is false (the family copy is invitation-only;
-  the welcome then offers the community app) — the owner may always found. A new device starts
-  empty, with a first-run panel (website / paste / photo / type / the 5 examples) and the one
-  Share-menu offer that fits the device; then a tour (`startTour`). On the community copy a
-  **testers' welcome** replaces the tour offer.
+  EVERY sign-in) → someone the owner invited: their kitchen at once, no question → otherwise ask: "Start my own
+  recipe collection", "I have an invitation link", or, where founding is closed, "✉️ Ask for an invitation"
+  (`inviteAskSignedIn`: for the address signed in with; an automatic invitation opens the door there and then).
+  The kitchen is named by `householdDefaultName` in the app's language ("{1}’s Kitchen Notes" → "המטבח של {1}");
+  no window asks for a name. Founding is refused where `config/founding.open` is false (the owner may always
+  found; the family copy offers the community app). A new kitchen holds its examples and, above them, "Bring your
+  first recipe" (§ "The short road, v41.14").
 - **The kitchen rules** (`legalGate`, before sync): a hand-written notebook page (lined paper, Caveat /
   Patrick Hand; Playpen Sans Hebrew/Arabic and Varela Round for RTL) with the Terms; "I agree" →
   `users/<uid>/prefs/legal` {termsVersion, at} and the membership's `termsAt`; a new `TERMS_VERSION`
@@ -1984,6 +1985,26 @@ With the secrets PUSHOVER_TOKEN and PUSHOVER_USER each owner alert's title and f
 https://api.pushover.net/1/messages.json; "📲 Send me a test alert" says sent / not delivered — why. Privacy Statement
 1.10 names Pushover.
 
+**The short road (v41.14).** The owner chose all thirteen ideas of the first-visit audit (`AUDIT-2026-12-23-first-visit.md`); these are 1–10.
+*Welcome* (`setupWelcome(err)`, `#setupWiz`): every way in on one page — `#swGoogle` first (Google's own look; inside Facebook's,
+Instagram's, TikTok's or LINE's browser, `inAppBrowser()`, the e-mail first: Google refuses to sign anyone in there), `#swApple`/`#swMicrosoft`
+where on, `#swGo` → `setupAccount` (e-mail + new password, ‹ Back), Remember me, `#swAsk` "No invitation yet? Ask for one", `#swHave`,
+`#swOffline`. `joinByInvitation()` = `APP_CONFIG.joining` ('invitation' | 'open', from `tools/environments.json`) until `config/founding` is
+readable (signed in only; it names its owner). `setupProvider` closes the page before the provider's window opens (it must open from the
+tap) and brings it back, with the reason, if nobody signed in. *Language*: `firstRunLanguageOffer` switches a new device to its own language
+at once (`i18nSetLanguage(code, {adopted: true})`: not recorded as a choice), "🌐 English" on the welcome. *Rules*: `legalShowGate` shows only
+the text's own "In short" box (`#tgTerms.tg-short`), "Read all the rules" opens the rest; the tick and the button are a sticky foot; the
+beta's disclosure (counts and error messages) stands there since its welcome no longer opens by itself. *Kitchen*: `firstRunAfterFounding`
+opens nothing; `firstRecipeCard()` draws `#firstRecipeCard` above the grid while `ownRecipesN()` is 0 (examples have uid `sample-…`).
+*Save button*: `insightAdded` → `saveOfferOnRecipe(how)` → `saveOfferMaybe('first')` → `setupDeviceStep` (the page "Your first recipe is
+in!") once the screen is quiet (`quietScreen`); after "Not now" once more when a link was pasted by hand; `maybeOfferDeviceShortcut` on a
+further device, at its second visit, with a recipe in the kitchen. State: `mkn_save_offer {at, act, again}`; counts `setup.save-offer`,
+`setup.save-offer-act`, `setup.ask`. *Visits*: `visitsHere()` (`mkn_visits`; half an hour apart; `window._deviceUsedAtOpen`, asked in the
+same script before the count) — install banners (`pwaBannerMay`), the 💬 tip and a further device's offer wait for the second. *Tips*
+(`TIPS`, `tipHtml`): servings in the first recipe opened, 💬 on the second visit, sharing after a third recipe; each once, only where the
+setup ran. `tests/phone-fit.js` checks every page on seven screens; Self Tests `first_contact_wizard`, `first_contact_wizard_preview`,
+`save_button_after_first_recipe`, `first_visit_nothing_on_top`, `bring_your_first_recipe`, `device_language_at_once`, `welcome_invited_tester`.
+
 **A first visit, walked for real (v41.13).** The setup's words come from `setupTextNow()` (each line is `dir="auto"`, which the page's
 translator leaves alone). While founding is closed (`config/founding.open === false`), an account whose address is not confirmed
 (any made with a password) meets `hhConfirmFirst(user)` before the kitchen question: "One last step: confirm your e-mail", `user.reload()`
@@ -1996,7 +2017,7 @@ bottom (sticky). A name that is an address breaks (`#dsText`, `#saveStatusBar`: 
 
 **The first-contact wizard, finished (v38.97 – v39.04).** `?setup=1` shows it on a browser already used (a browser
 keeps one private session for all its private windows, and a browser holding recipes opens on them offline).
-⚙️ → 👑 → 🧑‍🍳 Preview the first-visit setup walks every page and records nothing. `html.setup-first` (an inline
+⚙️ → 👑 → 🧑‍🍳 Preview the first-visit setup walks every page (since v41.14 the short road's) and records nothing. `html.setup-first` (an inline
 script before `#loginScreen`) hides the old sign-in card from the first paint; the service worker's first
 `controllerchange` does not reload; `setupCreate` closes only the account page and a waiting device page goes on
 (`_setupDeviceGoOn`); the older device offer never shows over the wizard or the rules. Every window after it — the
@@ -2005,9 +2026,9 @@ welcome, the tour — is on the same notebook page (`askChoice`/`askConfirm` `no
 Words in Patrick Hand (Hebrew: Varela Round), only big titles in Caveat — the owner found Caveat hard to read.
 A refused secret save (rules not yet there) returns `secret-not-ready`: nothing moves, the rest keeps saving.
 
-**Every translated language is offered (v39.05 – v39.06).** The first visit asks "the device's own language, or
-English?" (`i18nDeviceLangOffer`: the first language the device lists that is published, unless English comes
-first) — a Hungarian phone is asked [Magyar] [English], never about Hebrew. `I18N_LANGS` is the built-in list, and
+**Every translated language is offered (v39.05 – v39.06; taken at once since v41.14).** The first visit starts in the device's own
+language (`i18nDeviceLangOffer`: the first language the device lists that is published, unless English comes
+first) — a Hungarian phone starts in Magyar, with 🌐 English beside it, never in Hebrew. `I18N_LANGS` is the built-in list, and
 `i18nEnsureLang(code)` adds any other published code at run time, named by the browser (`Intl.DisplayNames`, itself
 and in English; right to left from `I18N_RTL`); it runs wherever languages come from outside (both indexes, the
 first-visit offer, choosing, the saved choice at start-up, export/import, Put back). The first visit also asks the

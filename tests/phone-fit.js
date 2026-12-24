@@ -33,6 +33,12 @@ const PORT = (function () {
   return (i > -1 && process.argv[i + 1]) ? process.argv[i + 1] : '8137';
 })();
 
+// v41.14 — the devices of one part are looked at side by side (each its own page), and what each prints stays together
+const { AsyncLocalStorage } = require('async_hooks');
+const lines = new AsyncLocalStorage(), print = console.log.bind(console);
+console.log = (...a) => { const kept = lines.getStore(); if (kept) kept.push(a.join(' ')); else print(...a); };
+const sideBySide = (list, look) => Promise.all(list.map(item => lines.run([], async () => { try { await look(item); } finally { print(lines.getStore().join('\n')); } })));
+
 let failures = [];
 function expect(name, cond, detail) {
   if (cond) console.log(`  ok   ${name}`);
@@ -204,7 +210,7 @@ async function windowsFit(page) {
 (async () => {
   const browser = await chromium.launch();
   // v39.24 — every window opens inside what the screen shows: a small screen, a usual one, and one zoomed in
-  for (const [w, h, zoom, label] of [[320, 690, 1, 'an iPhone with Display Zoom'], [390, 844, 1, 'iPhone'], [390, 844, 1.25, 'iPhone, zoomed in after a tap in a text box']]) {
+  await sideBySide([[320, 690, 1, 'an iPhone with Display Zoom'], [390, 844, 1, 'iPhone'], [390, 844, 1.25, 'iPhone, zoomed in after a tap in a text box']], async ([w, h, zoom, label]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     const crashes = [];
@@ -217,12 +223,12 @@ async function windowsFit(page) {
       !res[k].problem && res[k].page <= 0, res[k].problem || `the page is ${res[k].page}px wider than the screen`));
     expect('no page errors', !crashes.length, crashes.join(' | '));
     await ctx.close();
-  }
+  });
   // v39.29 — the Self Test window's ▶ Execute row on the screen (Tony's iPhone, 3 Nov 2026: "the Execute button is placed
   // too low on the screen"): Safari tabs on an iPhone 15 and an SE, a small Android, and the installed app on an
   // iPhone 15 with its notch band and home bar — env() is 0 in Chromium, so --top-safe / --bottom-safe stand in for it.
-  for (const [w, h, label, safe] of [[393, 659, 'an iPhone 15, Safari tab'], [375, 548, 'an iPhone SE, Safari tab'], [360, 640, 'a small Android phone'],
-                                     [393, 852, 'an iPhone 15, the installed app', { top: 83, bottom: 34 }]]) {
+  await sideBySide([[393, 659, 'an iPhone 15, Safari tab'], [375, 548, 'an iPhone SE, Safari tab'], [360, 640, 'a small Android phone'],
+                                     [393, 852, 'an iPhone 15, the installed app', { top: 83, bottom: 34 }]], async ([w, h, label, safe]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
@@ -241,10 +247,10 @@ async function windowsFit(page) {
     }, safe ? safe.bottom : 0);
     expect(`the Self Test window, ${label} (${w}×${h}): ▶ Execute on the screen`, !r.problem, r.problem);
     await ctx.close();
-  }
+  });
   // v41.13 — a newcomer's own windows: every button can be reached. The beta's welcome is longer than any phone; its card
   // did not scroll, so its two buttons lay below the screen's edge, out of reach (23 Dec 2026, the audit of a first visit).
-  await Promise.all([[390, 664, 'en'], [375, 553, 'en'], [390, 664, 'he'], [360, 640, 'de'], [390, 844, 'en'], [844, 390, 'en'], [1280, 720, 'en']].map(async ([w, h, lang]) => {
+  await sideBySide([[390, 664, 'en'], [375, 553, 'en'], [390, 664, 'he'], [360, 640, 'de'], [390, 844, 'en'], [844, 390, 'en'], [1280, 720, 'en']], async ([w, h, lang]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
@@ -256,18 +262,32 @@ async function windowsFit(page) {
     const out = await page.evaluate(async () => {
       const l = document.getElementById('loginScreen'), sleep = ms => new Promise(r => setTimeout(r, ms)), res = {};
       document.querySelectorAll('#askOverlay, #setupWiz').forEach(e => e.remove());
-      const look = async (name, ov) => {
+      const look = async (name, ov, block) => {
         await sleep(700); const bad = [];
         for (const b of ov.querySelectorAll('button')) {
           if (!b.getClientRects().length) continue;
-          b.scrollIntoView({ block: 'nearest' }); await sleep(30);
+          b.scrollIntoView({ block: block || 'nearest' }); if (block && innerHeight < 500) scrollBy(0, -innerHeight * .33);   // (a phone on its side: under the bar of filters)
+          await sleep(30);
           const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (r.bottom > innerHeight || r.top < 0 || !(hit === b || b.contains(hit))) bad.push(`“${b.textContent.trim()}” at ${Math.round(r.top)}–${Math.round(r.bottom)} of ${innerHeight}`);
         }
-        res[name] = bad; ov.remove();
+        const wide = ov.scrollWidth - ov.clientWidth; if (wide > 1) bad.push(`${wide}px wider than the screen`);
+        res[name] = bad; if (ov.id !== 'firstRecipeCard') ov.remove();
       };
+      // v41.14 — with every way in, "by invitation" and the way back to English: the fullest the welcome can be
+      window.toast = () => {};   // (a notice over the page is there for a moment; what is asked here is the page)
+      _hhFoundingOpen = false; window._setupLangAuto = 'he'; ['google', 'apple', 'microsoft', 'password'].forEach(k => { window._signInOverride[k] = true; });
       await look('the first-visit welcome', setupWelcome()); await look('the account page', setupAccount(true)); if (l) l.style.display = 'none';
       await look('the beta’s welcome', testerWelcome());
+      legalShowGate(null, { preview: true }); for (let i = 0; i < 40 && document.getElementById('tgAll') && document.getElementById('tgAll').hidden; i++) await sleep(50);
+      const go = document.getElementById('tgGo'), gr = go.getBoundingClientRect(); go.disabled = false;
+      await look('the kitchen rules, in short', document.getElementById('termsGate'));
+      if (gr.bottom > innerHeight && innerHeight > 500) res['the kitchen rules, in short'].push(`the button waits below the screen, at ${Math.round(gr.bottom)} of ${innerHeight}`);
+      window._firstCardPreview = true; firstRecipeCard(); await look('“Bring your first recipe”', document.getElementById('firstRecipeCard'), 'center');
+      window._firstCardPreview = false; firstRecipeCard();
+      const kindWas = window.setupDeviceKind;
+      for (const k of ['ios', 'android', 'ext']) { window.setupDeviceKind = () => k; setupDeviceStep({ uid: 'p' }, { preview: true }); await look(`this device’s Save button (${k})`, document.getElementById('setupWiz')); }
+      window.setupDeviceKind = kindWas; document.documentElement.classList.remove('setup-first');
       const so = document.getElementById('signOutBtn'); if (so) so.style.display = 'inline';
       setDriveStatus('synced', '☁️ Shared · ', 'somebody.with.a.long.name@example.com'); await sleep(200);   // no name set: the address
       const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -280,26 +300,24 @@ async function windowsFit(page) {
     });
     Object.keys(out).forEach(k => expect(`a first visit, ${w}×${h} ${lang}: ${k}: every button in reach`, !out[k].length, out[k].join('; ')));
     await ctx.close();
-  }));
-  for (const [w, h, label] of [[390, 844, 'iPhone'], [360, 740, 'a small phone'], [1280, 900, 'a computer']]) {
-    for (const scheme of ['dark', 'light']) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, isMobile: w < 600, hasTouch: w < 600 });
-      const page = await ctx.newPage();
-      const crashes = [];
-      page.on('pageerror', e => crashes.push(String(e && e.message || e)));
-      await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
-      console.log(`\n${label} (${w}px, ${scheme})`);
-      const fa = await familyAccess(page);
-      expect(`👥 Family Access: every row inside its card, names with room`, !fa.out.length, fa.out.join('; '));
-      expect(`👥 Family Access: the page does not scroll sideways`, fa.sideways <= 0, `${fa.sideways}px`);
-      await page.evaluate(() => { const o = document.getElementById('accessOverlay'); if (o) o.classList.remove('open'); });
-      const hh = await households(page);
-      Object.keys(hh).forEach(k => expect(`📊 Households (${k}): fits the width`, hh[k].sideways <= 0 && !hh[k].wide.length,
-        `${hh[k].sideways}px sideways; too wide: ${hh[k].wide.join(', ')}`));
-      expect('no page errors', !crashes.length, crashes.join(' | '));
-      await ctx.close();
-    }
-  }
+  });
+  await sideBySide([[390, 844, 'iPhone'], [360, 740, 'a small phone'], [1280, 900, 'a computer']].flatMap(d => ['dark', 'light'].map(scheme => [...d, scheme])), async ([w, h, label, scheme]) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, isMobile: w < 600, hasTouch: w < 600 });
+    const page = await ctx.newPage();
+    const crashes = [];
+    page.on('pageerror', e => crashes.push(String(e && e.message || e)));
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    console.log(`\n${label} (${w}px, ${scheme})`);
+    const fa = await familyAccess(page);
+    expect(`👥 Family Access: every row inside its card, names with room`, !fa.out.length, fa.out.join('; '));
+    expect(`👥 Family Access: the page does not scroll sideways`, fa.sideways <= 0, `${fa.sideways}px`);
+    await page.evaluate(() => { const o = document.getElementById('accessOverlay'); if (o) o.classList.remove('open'); });
+    const hh = await households(page);
+    Object.keys(hh).forEach(k => expect(`📊 Households (${k}): fits the width`, hh[k].sideways <= 0 && !hh[k].wide.length,
+      `${hh[k].sideways}px sideways; too wide: ${hh[k].wide.join(', ')}`));
+    expect('no page errors', !crashes.length, crashes.join(' | '));
+    await ctx.close();
+  });
   await browser.close();
   if (failures.length) {
     console.log(`\n${failures.length} failure(s):`);

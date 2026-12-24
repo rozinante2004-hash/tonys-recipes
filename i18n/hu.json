@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3222,
+ "count": 3242,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3224,6 +3224,26 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "Az Instagram-, Facebook-, TikTok- vagy YouTube-link is működik.",
+  "Bring your first recipe 🍳": "Hozd az első receptedet 🍳",
+  "Change the servings: the amounts follow, even in the method.": "Változtasd meg az adagok számát: a mennyiségek követik, az elkészítésben is.",
+  "Continue with Google": "Folytatás a Google-lal",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "Új konyhát egyelőre csak meghívóval lehet nyitni. 🔑 Itt kérhetsz egyet – vagy ha egy konyha küldött neked linket, gyere be azzal.",
+  "Next time, let your browser do the work:": "Legközelebb hagyd, hogy a böngésződ dolgozzon:",
+  "Next time, let your phone do the work:": "Legközelebb hagyd, hogy a telefonod dolgozzon:",
+  "No invitation yet? Ask for one": "Még nincs meghívód? Kérj egyet",
+  "Put this away": "Tedd el innen",
+  "Read all the rules": "Az összes szabály elolvasása",
+  "Something odd, or an idea? Tell us here.": "Valami furcsa, vagy van egy ötleted? Itt szólj nekünk.",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "A lenti receptek példák, hogy körülnézhess. Töröld őket, amikor csak szeretnéd.",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "Amíg az alkalmazást teszteljük, elküldi nekünk a saját hibaüzeneteit, és számolja, hogyan használják: csak számokat, a receptjeidet soha.",
+  "Your first recipe is in! 🎉": "Megvan az első recepted! 🎉",
+  "{1}’s Kitchen Notes": "{1} konyhája",
+  "✉️ Sending your request…": "✉️ A kérésed küldése…",
+  "✏️ Rename your kitchen": "✏️ A konyhád átnevezése",
+  "🎉 Your invitation is here — come in!": "🎉 Itt a meghívód – gyere be!",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Főzöl valakivel? Oszd meg vele ezt a konyhát – koppints ide.",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Új konyhát egyelőre csak meghívóval lehet nyitni. Van meghívód? Azt a címet használd, amelyikre érkezett."
  }
 }

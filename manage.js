@@ -616,10 +616,11 @@
     // v39.17 — shown as their keys until now
     'access.usual-colours': 'Usual colours', 'access.red-green': 'Red–green colours',
     'sound.glass': 'Spoon on a wine glass', 'sound.bell': 'The service bell', 'sound.pot': 'Wooden spoon on a pot', 'sound.muted': 'Muted',
-    'setup.welcome': 'Welcome page', 'setup.account': 'Account page', 'setup.signedin': 'Signed in', 'setup.device': 'This device’s page',
-    'setup.device-act': 'Tapped this device’s button', 'setup.rules': 'Past the kitchen rules', 'setup.confirm': 'Asked to confirm the address',
+    'setup.welcome': 'Welcome page', 'setup.account': 'Account page', 'setup.signedin': 'Signed in', 'setup.device': 'This device’s page (until v41.13)',
+    'setup.device-act': 'Tapped this device’s button (until v41.13)', 'setup.ask': 'Asked for an invitation on the welcome page',
+    'setup.save-offer': 'Offered this device’s Save button', 'setup.save-offer-act': 'Tapped the Save button’s offer', 'setup.rules': 'Past the kitchen rules', 'setup.confirm': 'Asked to confirm the address',
     'setup.confirmed': 'Confirmed the address there', 'setup.choose': 'Asked: own kitchen or invitation',
-    'setup.choose-out': 'Signed out at that question', 'setup.name': 'Naming the kitchen', 'setup.founded': 'Made their own kitchen',
+    'setup.choose-out': 'Signed out at that question', 'setup.name': 'Naming the kitchen (until v41.13)', 'setup.founded': 'Made their own kitchen',
     'setup.tour': 'Took the tour', 'setup.tour-no': 'Said no to the tour', 'setup.opened': 'Kitchen opened', 'setup.empty': 'Saw the empty kitchen',
     'setup.examples': 'Examples put in their kitchen', 'setup.examples-link': 'Added the examples themselves', 'setup.recipe': 'A recipe of their own',
     'setup.offline': 'Chose “without an account” first',
@@ -631,13 +632,15 @@
   // still shows how far it got: made or joined (joined.*), opened (open / session), a recipe of its own (added.*).
   var SETUP_ORDER = [
     ['welcome', '👋 Welcome page', /^setup\.welcome$/], ['account', '🔑 Account page', /^setup\.account$/],
-    ['signedin', '✅ Signed in', /^setup\.signedin$/], ['device', '📲 This device’s page', /^setup\.device$/],
+    ['signedin', '✅ Signed in', /^setup\.signedin$/], ['device', '📲 This device’s page (until v41.13)', /^setup\.device$/],
     ['rules', '📜 Past the kitchen rules', /^setup\.rules$/], ['confirm', '✉️ Asked to confirm the address', /^setup\.confirm$/], ['choose', '🚪 Asked: own kitchen or invitation', /^setup\.choose$/],
-    ['name', '🏷️ Naming the kitchen', /^setup\.name$/], ['kitchen', '🏠 Kitchen made or joined', /^(joined\.|setup\.founded$)/],
+    ['name', '🏷️ Naming the kitchen (until v41.13)', /^setup\.name$/], ['kitchen', '🏠 Kitchen made or joined', /^(joined\.|setup\.founded$)/],
     ['opened', '🍳 Kitchen opened', /^(setup\.opened|open|session)$/], ['empty', '🍽️ Saw the empty kitchen', /^setup\.empty$/],
     ['examples', '🍝 Examples in the kitchen', /^setup\.examples(-link)?$/], ['recipe', '📝 A recipe of their own', /^(added\.|setup\.recipe$)/]
   ];
-  var SETUP_ASIDE = { 'setup.device-act': '📲 Tapped this device’s button', 'setup.tour': '🧭 Took the tour', 'setup.tour-no': '🧭 Said no to the tour',
+  // v41.14 — the first recipe is the finish line; this device's Save button comes after it, so it is told beside the path
+  var SETUP_ASIDE = { 'setup.ask': '✉️ Asked for an invitation on the welcome page', 'setup.save-offer': '📲 Offered this device’s Save button', 'setup.save-offer-act': '📲 Tapped it',
+    'setup.device-act': '📲 Tapped this device’s button', 'setup.tour': '🧭 Took the tour', 'setup.tour-no': '🧭 Said no to the tour',
     'setup.offline': '📴 Chose “without an account” first', 'setup.confirmed': '✉️ Confirmed the address there', 'setup.choose-out': '🚪 Signed out at the kitchen question (came back later)',
     'setup.examples-link': '🍝 Added the examples themselves' };
   // { step: true } — every step this household's counts show it reached (any of the last three months)
@@ -741,8 +744,8 @@
   // Tony: "I'd like to understand trends and foresee needs before they arise." Every copy's counts,
   // added up by month (newest first), in sections; a share of its group where that says more than the
   // number. The tables come from the server's sums (24 months); an older server: the view below.
-  var SETUP_KEYS = ['setup.welcome', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.confirm', 'setup.confirmed', 'setup.choose',
-    'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.recipe'];
+  var SETUP_KEYS = ['setup.welcome', 'setup.ask', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.confirm', 'setup.confirmed', 'setup.choose',
+    'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.recipe', 'setup.save-offer', 'setup.save-offer-act'];
   var TREND_SECTIONS = [
     { title: '🗓 How often', note: 'Visits, and when. “Days a week” and “Times a week”: per device, for each week it was used.', parts: [
       { label: null, test: /^(session|open|offline)$/ },

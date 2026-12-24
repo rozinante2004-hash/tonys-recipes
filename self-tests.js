@@ -1778,25 +1778,145 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'first_run_share_menu_offer', group:'UI', name:'A new person is offered the phone\'s Share menu first, as one tap (v37.43)',
+  { id:'save_button_after_first_recipe', group:'UI', name:'📲 This device\u2019s Save button is offered after the first recipe of one\u2019s own, once; again only for a link pasted by hand; a further device waits for its second visit (v41.14)',
     test: async()=>{
-      var realEv=window._pwaInstallEvent;
+      // Tony, 24 Dec 2026: "The Save button after the first recipe"; "I am not clear though about when the user is prompted to install the shortcut and extension."
+      var K=[SAVE_OFFER_KEY, SETUP_DEVICE_KEY, DEVICE_OFFER_KEY, IOS_SHORTCUT_USED_KEY], kept={}; K.forEach(function(k){ kept[k]=localStorage.getItem(k); });
+      var real={ kind:window.setupDeviceKind, store:window.extStoreUrl, loc:window.deviceOfferLocalKey, cloud:_offersCloud, dlg:window.deviceOfferDialog, recipes:recipes, wanted:window.deviceOfferWanted, user:window._fbUser, auth:window._fbAuth };
+      var again=[], clear=function(){ K.forEach(function(k){ localStorage.removeItem(k); }); try{ localStorage.removeItem(deviceOfferLocalKey()); }catch(e){} };
+      var localWas=localStorage.getItem(deviceOfferLocalKey()), sample=function(i){ return normalizeRecipe({ id:978700+i, uid:'sample-st'+i, name:'Example', ingredients:[], steps:['x'] }); };
+      var own=normalizeRecipe({ id:978710, uid:'st-own', name:'Mine', ingredients:[], steps:['x'] });
+      // the windows a run leaves open (the Self Test's own) are not "something on the screen" here
+      var quiet=window.quietScreen;
       try{
-        Object.defineProperty(navigator, 'userAgent', { value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', configurable:true });
-        window._iosShortcutOverride='https://www.icloud.com/shortcuts/abc123';
-        var box=document.createElement('div'); box.innerHTML=firstRunEmptyHtml();
-        var a=box.querySelector('#firstRunShareOffer');
-        if(!a || a.tagName!=='A' || a.getAttribute('href')!=='https://www.icloud.com/shortcuts/abc123') throw new Error('an iPhone is not offered the shortcut first');
-        if(box.querySelector('#firstRunEmpty').firstElementChild && box.innerHTML.indexOf('firstRunShareOffer') > box.innerHTML.indexOf('From a website')) throw new Error('the offer is not first');
-        Object.defineProperty(navigator, 'userAgent', { value:'Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0 Mobile', configurable:true });
-        _pwaInstallEvent={ prompt:function(){}, userChoice:Promise.resolve({ outcome:'dismissed' }) };
-        box.innerHTML=firstRunEmptyHtml();
-        if(!box.querySelector('button#firstRunShareOffer')) throw new Error('an installable Android phone is not offered the Share menu first');
-        _pwaInstallEvent=null; box.innerHTML=firstRunEmptyHtml();
-        if(box.querySelector('#firstRunShareOffer')) throw new Error('offered with nothing to install');
+        window._saveOfferUnderTest=true; window._fbUser=null; window._fbAuth={ currentUser:null }; _offersCloud={};
+        window.quietScreen=async function(){ return true; }; window.deviceOfferDialog=function(k){ again.push(k); };
+        window.setupDeviceKind=function(){ return 'ext'; }; window.extStoreUrl=function(){ return 'https://example.com/store'; };
+        clear(); recipes=[sample(1), sample(2), own];
+        if(ownRecipesN()!==1) throw new Error('the examples count as recipes of one\u2019s own');
+        // the first of their own: the page, once
+        var p=saveOfferOnRecipe('link'); for(var i=0; i<40 && !document.getElementById('swNext'); i++) await wait(25);
+        var ov=document.getElementById('setupWiz');
+        if(!ov || ov.textContent.indexOf(i18nAsk(SETUP_TEXT.first))===-1 || !ov.querySelector('#swAct')) throw new Error('the first recipe did not bring the Save button\u2019s page');
+        if(ov.querySelector('#swNext').textContent!==i18nAsk(SETUP_TEXT.notNow)) throw new Error('it does not offer "Not now": '+ov.querySelector('#swNext').textContent);
+        ov.querySelector('#swNext').click();
+        if(await p!=='page' || document.getElementById('setupWiz')) throw new Error('"Not now" did not close it');
+        if(await saveOfferMaybe('first')) throw new Error('offered twice after a first recipe');
+        if(again.length) throw new Error('two offers for one recipe');
+        // later, one more by a pasted link: the small window, once, and never again
+        recipes=recipes.concat(normalizeRecipe({ id:978711, uid:'st-own2', name:'Mine too', ingredients:[], steps:['x'] }));
+        if(await saveOfferOnRecipe('typed')) throw new Error('a recipe typed by hand brings the offer again');
+        if(await saveOfferOnRecipe('link')!=='again' || again.join()!=='computer') throw new Error('a link pasted by hand does not bring it once more: '+again.join());
+        if(await saveOfferOnRecipe('link') || again.length!==1) throw new Error('a third offer');
+        // taken up: nothing more is said
+        clear(); saveOfferNote({ at:1, act:2 }); if(await saveOfferMaybe('link')) throw new Error('offered again after its button was used');
+        // nothing to add on this device; and an iPhone that has its shortcut
+        clear(); window.setupDeviceKind=function(){ return ''; }; if(await saveOfferMaybe('first')) throw new Error('offered where there is nothing to add');
+        // a further device: its second visit, a recipe of its own, and not beside the page above
+        clear(); var web=window._deviceOfferForce; window._deviceOfferForce=false; window.deviceOfferWanted=function(){ return 'computer'; };
+        var src=String(maybeOfferDeviceShortcut); window._deviceOfferForce=web;
+        if(!/visitsHere\(\) < 2/.test(src) || !/!ownRecipesN\(\)/.test(src) || !/saveOfferState\(\)\.at/.test(src)) throw new Error('a further device\u2019s offer does not wait for a second visit and a recipe');
+        if(!/saveOfferOnRecipe\(how\)/.test(String(insightAdded))) throw new Error('a recipe kept does not lead to the offer');
       } finally {
-        _pwaInstallEvent=realEv; delete window._iosShortcutOverride;
-        try{ delete navigator.userAgent; }catch(e){}
+        delete window._saveOfferUnderTest; window.setupDeviceKind=real.kind; window.extStoreUrl=real.store; window.deviceOfferDialog=real.dlg; window.quietScreen=quiet; window.deviceOfferWanted=real.wanted;
+        window._fbUser=real.user; window._fbAuth=real.auth; _offersCloud=real.cloud; recipes=real.recipes; setupWizClose();
+        K.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
+        if(localWas===null) localStorage.removeItem(deviceOfferLocalKey()); else localStorage.setItem(deviceOfferLocalKey(), localWas);
+      }
+    } },
+
+  { id:'first_visit_nothing_on_top', group:'UI', name:'🧘 Nothing lies on top of a newcomer\u2019s first recipes: no install banner, no tip, no welcome window before the second visit; a visit is half an hour apart (v41.14)',
+    test: async()=>{
+      var kept=localStorage.getItem(VISITS_KEY), real={ now:_visitsNow, used:window._deviceUsedAtOpen, forTest:window._visitsForTest, ls:document.getElementById('loginScreen').style.display, offer:localStorage.getItem(SAVE_OFFER_KEY) };
+      var tips={}; Object.keys(TIPS).forEach(function(k){ tips[k]=localStorage.getItem('mkn_tip_'+k); });
+      var ios=document.getElementById('pwaIosBanner'), iosWas=ios.style.display, run=_selfTestRunning;
+      try{
+        delete window._visitsForTest;
+        var visit=function(stored, usedBefore){ _visitsNow=0; window._deviceUsedAtOpen=usedBefore; if(stored) localStorage.setItem(VISITS_KEY, JSON.stringify(stored)); else localStorage.removeItem(VISITS_KEY); return visitsHere(); };
+        if(visit(null, false)!==1) throw new Error('a device nobody has used is not at its first visit: '+visitsHere());
+        if(visit({ n:1, at:Date.now()-60e3 }, true)!==1) throw new Error('a reload a minute later counted as a second visit');
+        if(visit({ n:1, at:Date.now()-31*60e3 }, true)!==2) throw new Error('coming back later is not a second visit');
+        if(visit(null, true)!==2) throw new Error('a device used before this counts as new');
+        // known before the visit is counted: asked in the same script, above the count (it was asked further down the page, too late)
+        if(typeof real.used!=='boolean') throw new Error('nobody asked whether this device was used before'); _visitsNow=0; delete window._deviceUsedAtOpen; localStorage.removeItem(VISITS_KEY);
+        if(visitsHere()!==1) throw new Error('not knowing counts as a second visit'); 
+        // the install banner: never on the first visit, nor over the sign-in screen, nor the day the Save button was offered
+        document.getElementById('loginScreen').style.display='none'; localStorage.removeItem(SAVE_OFFER_KEY);
+        window._visitsForTest=1; if(pwaBannerMay()) throw new Error('the install banner may show on a first visit');
+        window._visitsForTest=2; if(!pwaBannerMay()) throw new Error('the install banner may never show');
+        saveOfferNote({ at:Date.now() }); if(pwaBannerMay()) throw new Error('the install banner follows the Save button\u2019s page at once');
+        localStorage.removeItem(SAVE_OFFER_KEY); document.getElementById('loginScreen').style.display='flex';
+        if(pwaBannerMay()) throw new Error('the install banner lies over the sign-in screen');
+        // the tips: each once, only for someone the setup brought; \u{1F4AC} on the second visit only
+        window._tipsUnderTest=true; Object.keys(TIPS).forEach(function(k){ localStorage.removeItem('mkn_tip_'+k); });
+        window._visitsForTest=1; if(await tipNoteMaybe()) throw new Error('the \u{1F4AC} tip on a first visit');
+        var h=tipHtml('servings'); if(h.indexOf(i18nAsk(TIPS.servings).slice(0,20))===-1) throw new Error('no tip about the servings: '+h.slice(0,80));
+        var d=document.createElement('div'); d.innerHTML=h; document.body.appendChild(d); d.querySelector('button').click();
+        if(d.querySelector('.tip-line') || tipHtml('servings')) throw new Error('"Got it" does not put the tip away for good'); d.remove();
+        window._tipsUnderTest=false; localStorage.removeItem('mkn_tip_servings'); if(tipHtml('servings')) throw new Error('a tip shows in a Self Test run');
+        // no window by itself after a kitchen is founded
+        var src=String(firstRunAfterFounding); if(/testerWelcome|startTour|askConfirm/.test(src)) throw new Error('a window still opens by itself in a new kitchen');
+      } finally {
+        window._tipsUnderTest=false; _visitsNow=real.now; window._deviceUsedAtOpen=real.used; if(real.forTest===undefined) delete window._visitsForTest; else window._visitsForTest=real.forTest;
+        document.getElementById('loginScreen').style.display=real.ls; ios.style.display=iosWas; _selfTestRunning=run;
+        if(kept===null) localStorage.removeItem(VISITS_KEY); else localStorage.setItem(VISITS_KEY, kept);
+        if(real.offer===null) localStorage.removeItem(SAVE_OFFER_KEY); else localStorage.setItem(SAVE_OFFER_KEY, real.offer);
+        Object.keys(tips).forEach(function(k){ if(tips[k]===null) localStorage.removeItem('mkn_tip_'+k); else localStorage.setItem('mkn_tip_'+k, tips[k]); });
+      }
+    } },
+
+  { id:'bring_your_first_recipe', group:'UI', name:'🍳 "Bring your first recipe" stands above a new kitchen\u2019s examples until it has a recipe of its own; ✕ puts it away; not for a reader, not in a kitchen with recipes (v41.14)',
+    test: async()=>{
+      var real={ hh:window._household, layout:_cloudLayout, recipes:recipes, hidden:_firstCardHidden, at:_foundedAt, q:document.getElementById('searchInput').value };
+      var sample=normalizeRecipe({ id:978720, uid:'sample-st', name:'Example', ingredients:[], steps:['x'] }), host=document.getElementById('firstRecipeCard');
+      try{
+        _firstCardHidden=false; _foundedAt=0; _cloudLayout='households'; window._household={ hid:'hC', name:'New', role:'owner' }; document.getElementById('searchInput').value='';
+        recipes=[sample]; if(!firstRecipeCard() || host.hidden) throw new Error('a kitchen with examples only has no card');
+        if(host.compareDocumentPosition(document.getElementById('recipeGrid'))!==Node.DOCUMENT_POSITION_FOLLOWING) throw new Error('the card is not above the recipes');
+        var t=host.textContent;
+        ['title','sub','links','examples','rename'].forEach(function(k){ if(t.indexOf(i18nAsk(FIRST_CARD_TEXT[k]))===-1) throw new Error('the card does not say: '+k); });
+        var ways=[].map.call(host.querySelectorAll('.fr-way'), function(b){ return b.getAttribute('onclick').replace(/\(.*/, ''); });
+        if(ways.join()!=='openUrlImportModal,openCameraImport,openFreehandModal,openAddModal') throw new Error('the ways in: '+ways.join());
+        ways.forEach(function(f){ if(typeof window[f]!=='function') throw new Error('a button leads nowhere: '+f); });
+        recipes=[sample, normalizeRecipe({ id:978721, uid:'st-own', name:'Mine', ingredients:[], steps:['x'] })];
+        if(firstRecipeCard() || !host.hidden || host.innerHTML) throw new Error('it stays after a recipe of their own');
+        recipes=[sample]; window._household={ hid:'hC', name:'New', role:'viewer' }; if(firstRecipeCard()) throw new Error('a reader, who cannot add, is asked to bring a recipe');
+        window._household={ hid:'hC', name:'New', role:'owner' }; firstRecipeCard(); host.querySelector('.fr-x').click();
+        if(!host.hidden || firstRecipeCard()) throw new Error('✕ does not put it away');
+        // founded a moment ago, the examples still on their way: the card, not the empty page under it
+        _firstCardHidden=false; recipes=[]; _foundedAt=Date.now(); if(!firstRecipeCard()) throw new Error('a kitchen just founded shows no card until its examples come');
+        _foundedAt=0; if(firstRecipeCard()) throw new Error('a kitchen emptied of everything shows both the card and the empty page');
+      } finally {
+        window._household=real.hh; _cloudLayout=real.layout; recipes=real.recipes; _firstCardHidden=real.hidden; _foundedAt=real.at; document.getElementById('searchInput').value=real.q; firstRecipeCard(); renderGrid();
+      }
+    } },
+
+  { id:'device_language_at_once', group:'UI', name:'🌐 The app opens in the phone\u2019s own language, asking nothing; "English" is one tap away, and what the account remembers still wins (v41.14)',
+    test: async()=>{
+      var keys=[I18N_LANG_KEY, LANG_OFFERED_KEY], kept={}; keys.forEach(function(k){ kept[k]=localStorage.getItem(k); });
+      var real={ cfg:window.APP_CONFIG, run:_selfTestRunning, set:window.i18nSetLanguage, ask:window.askConfirm, idx:window.i18nStaticIndex, auto:window._setupLangAuto, langs:Object.getOwnPropertyDescriptor(navigator, 'languages'), toast:window.toast };
+      var got=[], asked=0;
+      try{
+        window.toast=function(){}; window.askConfirm=async function(){ asked++; return true; }; window.i18nSetLanguage=async function(c, o){ got.push(c+':'+!!(o && o.adopted)); return true; };
+        window.i18nStaticIndex=async function(){ return { langs:{ he:1, fr:1 } }; };
+        window.APP_CONFIG=Object.assign({}, real.cfg, { dataLayout:'households' }); keys.forEach(function(k){ localStorage.removeItem(k); }); window._setupLangAuto='';
+        Object.defineProperty(navigator, 'languages', { value:['he-IL','en'], configurable:true });
+        window._selfTestRunning=false; try{ _selfTestRunning=false; }catch(e){}
+        var code; try{ code=await firstRunLanguageOffer(); } finally { window._selfTestRunning=true; _selfTestRunning=true; }
+        if(asked) throw new Error('it still asks');
+        if(code!=='he' || got.join()!=='he:true' || window._setupLangAuto!=='he') throw new Error('a Hebrew phone: '+code+' '+got.join()+' (it must be taken from the device, not recorded as a choice)');
+        if(!localStorage.getItem(LANG_OFFERED_KEY)) throw new Error('it would switch again at the next visit');
+        // a language chosen before: left alone
+        got=[]; localStorage.removeItem(LANG_OFFERED_KEY); localStorage.setItem(I18N_LANG_KEY, 'en'); window._selfTestRunning=false; _selfTestRunning=false;
+        try{ code=await firstRunLanguageOffer(); } finally { window._selfTestRunning=true; _selfTestRunning=true; }
+        if(code!==null || got.length) throw new Error('a chosen language was changed');
+        // the way back, on the welcome
+        window._setupLangAuto='he'; _setupPreview=true; var ov=setupWelcome(), b=ov.querySelector('.sw-lang'); if(!b || !/English/.test(b.textContent)) throw new Error('no "English" on the welcome');
+        window._setupLangAuto=''; if(setupWelcome().querySelector('.sw-lang')) throw new Error('"English" offered where nothing was switched');
+      } finally {
+        _setupPreview=false; setupWizClose(); window.APP_CONFIG=real.cfg; window._selfTestRunning=true; _selfTestRunning=real.run; window.i18nSetLanguage=real.set; window.askConfirm=real.ask; window.i18nStaticIndex=real.idx; window._setupLangAuto=real.auto; window.toast=real.toast;
+        if(real.langs) Object.defineProperty(navigator, 'languages', real.langs); else delete navigator.languages;
+        keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
       }
     } },
 
@@ -3209,6 +3329,9 @@ window.SELF_TESTS = [
       if(f({ usage:null, recipesN:0 }).i!==-1) throw new Error('a kitchen with nothing counted reads a step');
       var h=mknManage._setupPathHtml({ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.account':1, 'setup.empty':1, 'setup.tour-no':1 } }, recipesN:0 });
       if(!/Got as far as/.test(h) || !/Saw the empty kitchen/.test(h) || !/the next step was/.test(h) || !/Said no to the tour/.test(h)) throw new Error('the details: '+h.replace(/<[^>]+>/g,' ').slice(0,300));
+      // v41.14 — the Save button comes after the first recipe: told beside the path, never as a step nobody reached
+      h=mknManage._setupPathHtml({ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.recipe':1, 'setup.save-offer':1, 'setup.save-offer-act':1 } }, recipesN:1 });
+      if(/the next step was/.test(h) || !/Offered this device/.test(h) || !/Tapped it/.test(h)) throw new Error('the Save button beside the path: '+h.replace(/<[^>]+>/g,' ').slice(-200));
       if(mknManage._phoneCols && !mknManage._phoneCols.setup) throw new Error('sorting by setup shows no columns on a phone');
     } },
   { id:'tester_feature_counts', group:'Sharing', name:'📈 The beta counts how recipes arrive and which features are used — names and numbers per household, nothing else; a tap repeated is one use; sent and taken off the device (v38.15)',
@@ -3336,7 +3459,7 @@ window.SELF_TESTS = [
         Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
       }
     } },
-  { id:'tester_welcome', group:'Sharing', name:'👋 A new tester is welcomed once — what to try, the 💬 button, what the beta sends, recipes stay theirs; it offers the tour instead of a second window; nobody named; translated (v38.15)',
+  { id:'tester_welcome', group:'Sharing', name:'👋 The beta\u2019s welcome, from ⚙️ → 💬 Help and feedback — what to try, the 💬 button, what the beta sends, recipes stay theirs, the tour; nobody named; translated; never by itself (v38.15, v41.14)',
     test: async()=>{
       var real={ user:window._fbUser, ov:Object.assign({}, window._featureOverride), tour:window.startTour, ask:window.askConfirm, just:_hhJustFounded };
       var kept=null, keptTour=null; try{ kept=localStorage.getItem(TESTER_WELCOME_KEY); keptTour=localStorage.getItem(TOUR_DONE_KEY); }catch(e){}
@@ -3346,14 +3469,13 @@ window.SELF_TESTS = [
         window._featureOverride.testerWelcome=false; applyFeatureFlags();
         localStorage.removeItem(TESTER_WELCOME_KEY);
         window._fbUser={ uid:'uW', email:'w@example.com', metadata:{ creationTime:new Date().toUTCString() } };
-        if(await testerWelcomeMaybe({ noWait:true })!==false || document.getElementById('testerWelcomeOverlay')) throw new Error('shown where the feature is off');
         var item=document.querySelector('[data-feature="testerWelcome"]');
         if(!item || !document.querySelector('.set-group[data-group="help"]').contains(item)) throw new Error('no 👋 Welcome in ⚙️ → 💬 Help and feedback');
         if(getComputedStyle(item).display!=='none') throw new Error('the menu item shows where the feature is off');
         window._featureOverride.testerWelcome=true; applyFeatureFlags();
         if(getComputedStyle(item).display==='none') throw new Error('the menu item is hidden where the feature is on');
-        // A new account: shown once.
-        if(await testerWelcomeMaybe({ noWait:true })!==true) throw new Error('a new tester was not welcomed');
+        if(typeof testerWelcomeMaybe!=='undefined') throw new Error('it still opens by itself');   // v41.14 — Tony: "One welcome instead of three"
+        testerWelcome();
         var ov=document.getElementById('testerWelcomeOverlay'), t=ov ? ov.textContent : '';
         if(!/Welcome to the My Kitchen Notes beta/.test(t) || TESTER_WELCOME_TRY.some(function(x){ return t.indexOf(x)===-1; })) throw new Error('the welcome: '+t.slice(0,200));
         if(!/button in the corner/.test(t) || !/never your recipes/.test(t) || !/Backups/.test(t)) throw new Error('it does not say where to write, what it sends, or that the recipes stay theirs');
@@ -3364,18 +3486,13 @@ window.SELF_TESTS = [
         window.startTour=function(){ toured++; };
         document.getElementById('twTour').click();
         if(toured!==1 || document.getElementById('testerWelcomeOverlay')) throw new Error('🧭 Take the tour');
-        if(await testerWelcomeMaybe({ noWait:true })!==false) throw new Error('welcomed twice on one device');
-        // An account a month old (a second device) is not greeted again.
-        localStorage.removeItem(TESTER_WELCOME_KEY);
-        window._fbUser={ uid:'uO', email:'o@example.com', metadata:{ creationTime:new Date(Date.now()-40*864e5).toUTCString() } };
-        if(await testerWelcomeMaybe({ noWait:true })!==false) throw new Error('an old account was welcomed');
-        // The tour is not offered in a second window where testers are welcomed.
+        // Nothing by itself in a kitchen just founded.
         window.askConfirm=async function(){ asked++; return false; };
         localStorage.removeItem(TOUR_DONE_KEY);
         _hhJustFounded=true;
         var wasRunning=_selfTestRunning; _selfTestRunning=false;
         try{ firstRunAfterFounding(); } finally { _selfTestRunning=wasRunning; }
-        if(asked) throw new Error('the tour question came as well as the welcome');
+        if(asked || document.getElementById('testerWelcomeOverlay') || toured!==1) throw new Error('a window opened by itself in a kitchen just founded');
         var menuOv=testerWelcome(); if(!menuOv || !document.getElementById('testerWelcomeOverlay')) throw new Error('the menu item does not open it');
         document.getElementById('twOk').click();
         if(document.getElementById('testerWelcomeOverlay')) throw new Error('Let’s start did not close it');
@@ -6166,7 +6283,8 @@ window.SELF_TESTS = [
                    chatpart_abc_2:'households/H1/chats/chatpart_abc_2', i18n_he:'i18n/he', i18n_index:'i18n/_index' };
         Object.keys(want).forEach(function(k){ if(j(cloudDocPath(k))!==want[k]) throw new Error(k+' → '+j(cloudDocPath(k))+', expected '+want[k]); });
       } finally { window._cloudLayout=was; window._cloudHid=hidWas; }
-      if(householdDefaultName({ displayName:'Tony Schvekher' })!=='Tony\u2019s Kitchen Notes') throw new Error('a new household is not named after its founder and the brand: '+householdDefaultName({ displayName:'Tony Schvekher' }));
+      var kn=function(n){ return i18nPhrase('{1}\u2019s Kitchen Notes').replace('{1}', n); };   // v41.14 — in the app's language
+      if(householdDefaultName({ displayName:'Tony Schvekher' })!==kn('Tony')) throw new Error('a new household is not named after its founder and the brand: '+householdDefaultName({ displayName:'Tony Schvekher' }));
       // The move compares every copy with its original: key order must not
       // matter, a real difference must.
       if(typeof hhSame!=='function'||typeof householdMoveIn!=='function') throw new Error('the move into a household is missing');
@@ -6174,10 +6292,10 @@ window.SELF_TESTS = [
       if(hhSame({a:1,b:[1,2]},{a:1,b:[2,1]})||hhSame({r:'x'},{r:'y'})) throw new Error('a changed document counted as identical');
       if(hhKind('recipe_4')!=='recipes'||hhKind('photo_4')!=='photos'||hhKind('chatpart_a_1')!=='chats'||hhKind('i18n_he')!=='languages'||hhKind('meta')!=='other')
         throw new Error('the move\u2019s report counts documents under the wrong heading');
-      if(householdDefaultName({ email:'tony.smith@work.example' })!=='Tony\u2019s Kitchen Notes') throw new Error('an address gave the name '+householdDefaultName({ email:'tony.smith@work.example' }));
+      if(householdDefaultName({ email:'tony.smith@work.example' })!==kn('Tony')) throw new Error('an address gave the name '+householdDefaultName({ email:'tony.smith@work.example' }));
       if(typeof sameTypedName!=='function' || !sameTypedName("tony.schvekher's kitchen  notes ", 'Tony.schvekher\u2019s Kitchen Notes') || sameTypedName('', '') || sameTypedName('Tony', 'Tony\u2019s'))
         throw new Error('a typed name with a straight apostrophe does not match the curly one (or anything matches)');
-      if(householdDefaultName({ email:'michal@x.com' })!=='Michal\u2019s Kitchen Notes' || householdDefaultName({})!=='My Kitchen Notes')
+      if(householdDefaultName({ email:'michal@x.com' })!==kn('Michal') || householdDefaultName({})!=='My Kitchen Notes')
         throw new Error('a founder with no display name gets no sensible name');
     } },
 
@@ -6706,57 +6824,71 @@ window.SELF_TESTS = [
       }
     }},
 
-  { id:'welcome_invited_tester', group:'UI', name:'👋 The welcome for a tester the owner invited: their details are in the system, and "Start my own recipe collection" is all they are offered — nothing about joining someone\u2019s kitchen (v39.85, v39.86)',
+  { id:'welcome_invited_tester', group:'UI', name:'👋 A tester the owner invited walks straight in: their kitchen opens under a name in their own language, no question asked (v41.14); anyone else is still asked (v39.85, v39.86)',
     test: async()=>{
-      // Tony, 15 Nov 2026: "new testers that are getting the invitation to start my kitchen notes in their mail [find that]
-      // "I have an invitation link" is confusing to them. They click it although they do not need to."
-      var real={ choice:window.askChoice, prompt:window.askPrompt, may:window.householdMayFound, inv:window.testerInvited,
-                 owner:window.isAppOwner, found:window.householdFound, out:window.signOutNow, toast:window.toast };
-      var shown=null, named=null;
+      // Tony, 15 Nov 2026: "I think users should see only what is relevant for them." 24 Dec: "One window at the door
+      // instead of two" — the only answer they had is given for them, and the suggested name is changed whenever they like.
+      var real={ choice:window.askChoice, prompt:window.askPrompt, may:window.householdMayFound, inv:window.testerInvited, ew:window.householdElsewhereUrl,
+                 owner:window.isAppOwner, found:window.householdFound, out:window.signOutNow, toast:window.toast, ask:window.inviteAskSend, confirm:window.askConfirm };
+      var prevDict=_i18nDict, prevLang=_i18nLang, prevPats=_i18nPatterns.slice(), at=_foundedAt, hhWas=localStorage.getItem('tonys_household');
+      var asked=0, named=null, shown=null, out=0, said=[];
       try{
-        window.toast=function(){}; window.signOutNow=function(){};
+        window.toast=function(){}; window.signOutNow=function(){ out++; }; window.householdElsewhereUrl=function(){ return ''; };
         window.householdMayFound=async function(){ return true; }; window.isAppOwner=function(){ return false; };
-        window.askChoice=async function(msg, ch){ shown={ msg:msg, ch:ch }; return 'own'; };
-        window.askPrompt=async function(){ return 'Dana\u2019s kitchen'; };
+        window.askChoice=async function(msg, ch){ asked++; shown={ msg:msg, ch:ch }; return 'own'; };
+        window.askPrompt=async function(){ asked++; return 'typed'; };
         window.householdFound=async function(u, n){ named=n; return 'H-NEW'; };
-        // invited by the owner, at this address
         window.testerInvited=async function(){ return true; };
-        var got=await householdWelcome({ uid:'u', email:'dana@example.com', emailVerified:true });
-        if(got!=='H-NEW' || named!=='Dana\u2019s kitchen') throw new Error('starting her own collection did not go on as before');
-        var own=shown.ch[0];
-        // v39.86 — Tony: "I think users should see only what is relevant for them." — and his words
-        if(shown.msg.indexOf(HH_WELCOME.invited)!==0 || !/^You were invited to the closed Beta app \u2014 welcome!\nYour details are already in the system, so all that is left is to start your own recipe collection\.$/.test(HH_WELCOME.invited))
-          throw new Error('the welcome is not in Tony\u2019s words: '+JSON.stringify(shown.msg.slice(0,120)));
-        if(!own || own.value!=='own' || own.primary!==true) throw new Error('"Start my own recipe collection" is not the highlighted choice');
-        if(shown.ch.length!==1 || shown.ch.some(function(c){ return c.value==='join'; })) throw new Error('an invited tester is still offered: '+shown.ch.map(function(c){ return c.label; }).join(' | '));
-        // anyone else: the welcome as before
-        window.testerInvited=async function(){ return false; }; shown=null;
-        await householdWelcome({ uid:'u', email:'pat@example.com', emailVerified:true });
-        if(shown.msg.indexOf(HH_WELCOME.invited)!==-1 || shown.ch[1].label!=='\u{1F517} I have an invitation link' || shown.ch[0].primary) throw new Error('someone not invited by the owner sees the tester\u2019s welcome');
-        _hhJustFounded=false;
-        return 'invited: Tony\u2019s words, "start my own" alone and highlighted; anyone else: as before';
+        var u={ uid:'u', email:'dana@example.com', displayName:'dana levi', emailVerified:true };
+        if(await householdWelcome(u)!=='H-NEW' || asked) throw new Error('someone the owner invited is asked '+asked+' question(s) before their kitchen opens');
+        if(named!==householdDefaultName(u) || !(_foundedAt>Date.now()-5000)) throw new Error('the kitchen\u2019s name: '+named);
+        // …named in the language of the app
+        i18nActivate('he', Object.assign({}, prevDict||{}, { '{1}\u2019s Kitchen Notes':'\u05D4\u05DE\u05D8\u05D1\u05D7 \u05E9\u05DC {1}' }));
+        if(householdDefaultName(u)!=='\u05D4\u05DE\u05D8\u05D1\u05D7 \u05E9\u05DC Dana') throw new Error('in Hebrew the kitchen is called: '+householdDefaultName(u));
+        i18nActivate(prevLang, prevDict); _i18nPatterns=prevPats;
+        // anyone else, where anyone may start a kitchen: asked as before, and then no second window for the name
+        window.testerInvited=async function(){ return false; }; asked=0; named=null;
+        if(await householdWelcome({ uid:'u', email:'pat@example.com', emailVerified:true })!=='H-NEW' || asked!==1 || named!==householdDefaultName({ email:'pat@example.com' })) throw new Error('one question, then the kitchen: '+asked+' '+named);
+        if(shown.msg.indexOf(HH_WELCOME.open)!==0 || shown.ch[1].label!=='\u{1F517} I have an invitation link') throw new Error('the open door: '+shown.msg.slice(0,80));
+        // the closed door asks for an invitation itself (it used to say "ask whoever told you about the app"), for the address signed in with
+        window.householdMayFound=async function(){ return false; }; asked=0; out=0; var sent=[];
+        window.askChoice=async function(msg, ch){ asked++; shown={ msg:msg, ch:ch }; return 'ask'; };
+        window.askConfirm=async function(o){ said.push(o.message); return true; };
+        window.inviteAskSend=async function(em){ sent.push(em); return { ok:true, invited:false }; };
+        var got=await householdWelcome({ uid:'u', email:'Pat@Example.com', emailVerified:true });
+        if(shown.msg.indexOf(HH_WELCOME.closed)!==0 || shown.ch[0].value!=='ask' || !shown.ch[0].primary) throw new Error('the closed door does not offer to ask: '+shown.ch.map(function(c){ return c.value; }));
+        if(got!==null || out!==1 || sent.join()!=='pat@example.com' || said.length!==1 || said[0].indexOf('pat@example.com')===-1) throw new Error('asked: '+JSON.stringify([got,out,sent,said]));
+        // …and where the owner's automatic invitations answer at once, the door opens at once
+        var open=false; window.householdMayFound=async function(){ return open; }; window.testerInvited=async function(){ return open; };
+        window.inviteAskSend=async function(){ open=true; return { ok:true, invited:true }; }; out=0; asked=0; named=null;
+        if(await householdWelcome({ uid:'u', email:'pat@example.com', emailVerified:true })!=='H-NEW' || out || asked!==1 || !named) throw new Error('invited while standing at the door, and not let in');
+        return 'invited: straight in; the open door: one question; the closed one asks for them';
       } finally {
-        window.askChoice=real.choice; window.askPrompt=real.prompt; window.householdMayFound=real.may; window.testerInvited=real.inv;
-        window.isAppOwner=real.owner; window.householdFound=real.found; window.signOutNow=real.out; window.toast=real.toast; _hhJustFounded=false;
+        i18nActivate(prevLang, prevDict); _i18nPatterns=prevPats; _foundedAt=at;
+        window.askChoice=real.choice; window.askPrompt=real.prompt; window.householdMayFound=real.may; window.testerInvited=real.inv; window.householdElsewhereUrl=real.ew;
+        window.isAppOwner=real.owner; window.householdFound=real.found; window.signOutNow=real.out; window.toast=real.toast; window.inviteAskSend=real.ask; window.askConfirm=real.confirm; _hhJustFounded=false;
+        if(hhWas===null) localStorage.removeItem('tonys_household'); else localStorage.setItem('tonys_household', hhWas);
       }
     } },
 
   { id:'setup_in_the_language', group:'UI', name:'The first-visit setup is in the language just chosen: the welcome, the account, this device (v41.13)',
     test: async()=>{
-      var prevDict=_i18nDict, prevLang=_i18nLang, prevPats=_i18nPatterns.slice(), prevMiss=Object.assign(Object.create(null), _i18nMissing), realKind=window.setupDeviceKind, realRun=_selfTestRunning, seen=null, dev=null;
+      var prevDict=_i18nDict, prevLang=_i18nLang, prevPats=_i18nPatterns.slice(), prevMiss=Object.assign(Object.create(null), _i18nMissing), realKind=window.setupDeviceKind, realRun=_selfTestRunning, seen=null, dev=null, ways=['google','apple','microsoft','password'], cfgWas=window.APP_CONFIG, openWas=_hhFoundingOpen;
       try{ seen=localStorage.getItem(SETUP_SEEN_KEY); dev=localStorage.getItem(SETUP_DEVICE_KEY); }catch(e){}
       try{
         var dict={}; setupPhrases().forEach(function(k){ dict[k]='\u05D0\u05D1 '+k.length+'.'; });
-        _i18nPatterns=[]; i18nActivate('he', dict); _setupPreview=true; window._signInOverride.password=true;
+        ['Sign in with Apple','Sign in with Microsoft'].forEach(function(k){ dict[k]='\u05D0\u05D1.'; });
+        _i18nPatterns=[]; i18nActivate('he', dict); _setupPreview=true; ways.forEach(function(k){ window._signInOverride[k]=true; });
         var english=function(where){ var ov=document.getElementById('setupWiz'), out=[]; if(!ov) throw new Error('no page: '+where);
-          var w=document.createTreeWalker(ov, NodeFilter.SHOW_TEXT), x; while((x=w.nextNode())) if(/[A-Za-z]{3}/.test(x.nodeValue)) out.push(x.nodeValue.trim());
+          var w=document.createTreeWalker(ov, NodeFilter.SHOW_TEXT), x; while((x=w.nextNode())) if(/[A-Za-z]{3}/.test(x.nodeValue) && !x.parentElement.closest('.sw-lang')) out.push(x.nodeValue.trim());
           if(out.length) throw new Error(where+' still says in English: '+out.slice(0,3).join(' | ')); };
+        window.APP_CONFIG=Object.assign({}, cfgWas, { joining:'invitation' }); _hhFoundingOpen=null;
         setupWelcome(); english('the welcome'); setupAccount(true); english('the account page'); setupWizClose();
         for(var kind of ['ios','android','ext']){ window.setupDeviceKind=function(){ return kind; }; var p=setupDeviceStep({ uid:'preview' }, { preview:true }); english('this device ('+kind+')');
           document.getElementById('swNext').click(); await p; }
         return 'five pages, no English left';
       } finally {
-        _setupPreview=false; delete window._signInOverride.password; window.setupDeviceKind=realKind; _selfTestRunning=realRun; setupWizClose();
+        _setupPreview=false; ways.forEach(function(k){ delete window._signInOverride[k]; }); window.APP_CONFIG=cfgWas; _hhFoundingOpen=openWas; window.setupDeviceKind=realKind; _selfTestRunning=realRun; setupWizClose();
         i18nActivate(prevLang, prevDict); _i18nPatterns=prevPats; _i18nMissing=prevMiss;
         try{ if(seen===null) localStorage.removeItem(SETUP_SEEN_KEY); else localStorage.setItem(SETUP_SEEN_KEY, seen); if(dev===null) localStorage.removeItem(SETUP_DEVICE_KEY); else localStorage.setItem(SETUP_DEVICE_KEY, dev); }catch(e){}
       }
@@ -6783,9 +6915,8 @@ window.SELF_TESTS = [
         window.askChoice=function(msg, ch, o){ shown.push({ msg:msg, ch:ch.map(function(c){ return c.value; }), o:o }); return ++calls===1 ? realChoice(msg, ch, o) : Promise.resolve('own'); };
         u=person(3); var lookWas=HH_CONFIRM_LOOK_MS; HH_CONFIRM_LOOK_MS=60;
         var got; try{ got=await Promise.race([householdWelcome(u), new Promise(function(r){ setTimeout(function(){ r('waits for ever'); }, 9000); })]); } finally { HH_CONFIRM_LOOK_MS=lookWas; }
-        if(got!=='H-NEW') throw new Error('confirmed meanwhile, and it did not go on by itself: '+got);
-        if(shown.length!==2 || shown[0].msg.indexOf('dana@example.com')===-1 || shown[0].ch.join()!=='done,again,join') throw new Error('the address is not asked for first: '+JSON.stringify(shown.map(function(x){ return x.ch; })));
-        if(shown[1].msg.indexOf(HH_WELCOME.invited)!==0) throw new Error('confirmed, and still not taken for the owner\u2019s guest: '+shown[1].msg.slice(0,80));
+        if(got!=='H-NEW') throw new Error('confirmed meanwhile, and it did not go on by itself (or the owner\u2019s guest was asked something more): '+got);
+        if(shown.length!==1 || shown[0].msg.indexOf('dana@example.com')===-1 || shown[0].ch.join()!=='done,again,join') throw new Error('the address is not asked for first: '+JSON.stringify(shown.map(function(x){ return x.ch; })));
         if(!claims) throw new Error('a place kept for the address was not looked for');
         // 2. "I opened the link" before it is confirmed: said so, and asked again; sent again on request; then signed out
         shown=[]; toasts=[]; var answers=['again','done',null];
@@ -6832,7 +6963,7 @@ window.SELF_TESTS = [
         var named=null; window.askChoice=async function(){ return 'own'; };
         window.askPrompt=async function(){ return 'Our kitchen'; };
         window.householdFound=async function(u,n){ named=n; return 'H-NEW'; };
-        if(await householdWelcome({ uid:'u', displayName:'New Person' })!=='H-NEW' || named!=='Our kitchen') throw new Error('starting a collection did not use the chosen name: '+named);
+        if(await householdWelcome({ uid:'u', displayName:'New Person' })!=='H-NEW' || named!==householdDefaultName({ displayName:'New Person' })) throw new Error('starting a collection did not use the suggested name: '+named);
         _hhJustFounded=false;
         // v37.96 — a copy closed to newcomers (the family's): no "start my own";
         // the invitation, or My Kitchen Notes instead — and signed out here.
@@ -13519,31 +13650,37 @@ window.SELF_TESTS = [
       if(!/⚠️ my-kitchen-notes-beta: 36,000 of 50,000 \(72%\)/.test(lines) || !/✓ tonys-recipes-test: 120 of 50,000 \(0%\)/.test(lines)) throw new Error('the page: '+lines);
     } },
 
-  { id:'first_contact_wizard_preview', group:'Core', name:'🧑‍🍳 The owner previews the whole first-visit setup — welcome, account, this device, the rules, the tour — and nothing is created, recorded or signed out (v38.97)',
+  { id:'first_contact_wizard_preview', group:'Core', name:'🧑‍🍳 The owner previews the whole first visit — the welcome, the e-mail page, the rules, "Bring your first recipe", the Save button — and nothing is created, recorded or signed out (v38.97, v41.14)',
     test: async()=>{
       if(!document.querySelector('[onclick*="setupPreview()"][data-owner-only]')) throw new Error('no owner-only preview in ⚙️');
-      var seen=localStorage.getItem(SETUP_SEEN_KEY), dev=localStorage.getItem(SETUP_DEVICE_KEY), realRecord=window.legalRecord, realLeave=window.legalLeave, realTour=window.startTour, realEmail=window.emailSignIn;
-      var recorded=0, left=0, toured=0, signedUp=0;
-      var tick=function(){ return new Promise(function(r){ setTimeout(r, 30); }); };
+      var keys=[SETUP_SEEN_KEY, SETUP_DEVICE_KEY, SAVE_OFFER_KEY], was=keys.map(function(k){ return localStorage.getItem(k); });
+      var real={ rec:window.legalRecord, leave:window.legalLeave, email:window.emailSignIn, google:window.startGoogleSignIn, url:window.openUrlImportModal };
+      var recorded=0, left=0, signed=0, imported=0;
+      var till=async function(q, why){ for(var i=0; i<80; i++){ var e=document.querySelector(q); if(e && !e.hidden) return e; await wait(25); } throw new Error('the preview does not reach '+why); };
+      var walk=async function(way){
+        var p=setupPreview();
+        if(way==='mail'){ (await till('#setupWiz #swGo','the e-mail way')).click(); (await till('#setupWiz #swCreate','the e-mail page')).click(); }
+        else (await till('#setupWiz #swGoogle','Google')).click();
+        var box=await till('#termsGate #tgAgree','the rules'), go=document.getElementById('tgGo');
+        if(!document.querySelector('#termsGate .sw-dots')) throw new Error('the rules page has no dots');
+        box.checked=true; box.onchange(); go.click();
+        (await till('#firstRecipeCard .fr-main','"Bring your first recipe"')).click();
+        var n=await till('#setupWiz #swNext','this device\u2019s Save button');
+        if(!document.getElementById('firstRecipeCard').hidden && ownRecipesN()) throw new Error('the card stays on the owner\u2019s own list');
+        n.click(); await p;
+        if(document.querySelector('#setupWiz, #termsGate')) throw new Error('a page is left open');
+      };
       try{
-        window.legalRecord=async function(){ recorded++; }; window.legalLeave=function(){ left++; }; window.startTour=function(){ toured++; return 0; };
-        window.emailSignIn=async function(){ signedUp++; return null; };
-        var p=setupPreview(); await tick();
-        document.getElementById('swGo').click(); await tick();
-        var c=document.getElementById('swCreate') || document.querySelector('#setupWiz .tg-go');
-        if(!c) throw new Error('no account page'); c.click(); await tick();
-        var n=document.getElementById('swNext'); if(!n) throw new Error('no page for this device');
-        if(n.classList.contains('tg-go') && getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)') throw new Error('Next is white on paper');
-        n.click(); await tick(); await tick();
-        var box=document.getElementById('tgAgree'), go=document.getElementById('tgGo');
-        if(!box || !go || !document.querySelector('#termsGate .sw-dots')) throw new Error('no rules page with its dots');
-        box.checked=true; box.onchange(); go.click(); await p;
-        if(recorded || left || signedUp) throw new Error('the preview did something: '+JSON.stringify([recorded,left,signedUp]));
-        if(toured!==1) throw new Error('no tour at the end');
-        if(localStorage.getItem(SETUP_SEEN_KEY)!==seen || localStorage.getItem(SETUP_DEVICE_KEY)!==dev) throw new Error('the preview left a mark');
+        window.legalRecord=async function(){ recorded++; }; window.legalLeave=function(){ left++; }; window.openUrlImportModal=function(){ imported++; };
+        window.emailSignIn=async function(){ signed++; return null; }; window.startGoogleSignIn=async function(){ signed++; };
+        window._signInOverride.google=true; window._signInOverride.password=true;
+        await walk('google'); await walk('mail');
+        if(recorded || left || signed || imported) throw new Error('the preview did something: '+JSON.stringify([recorded,left,signed,imported]));
+        if(keys.some(function(k, i){ return localStorage.getItem(k)!==was[i]; })) throw new Error('the preview left a mark');
       } finally {
-        window.legalRecord=realRecord; window.legalLeave=realLeave; window.startTour=realTour; window.emailSignIn=realEmail;
-        setupWizClose(); var g=document.getElementById('termsGate'); if(g) g.remove();
+        delete window._signInOverride.google; delete window._signInOverride.password; window._firstCardPreview=false;
+        window.legalRecord=real.rec; window.legalLeave=real.leave; window.emailSignIn=real.email; window.startGoogleSignIn=real.google; window.openUrlImportModal=real.url;
+        setupWizClose(); firstRecipeCard(); var g=document.getElementById('termsGate'); if(g) g.remove();
       }
     } },
 
@@ -13874,70 +14011,67 @@ window.SELF_TESTS = [
       }
     } },
 
-  { id:'first_contact_wizard', group:'Core', name:'🧑‍🍳 First contact: a one-time setup on the notebook page — welcome, the account (e-mail, a made-up password, Remember me, I already have an account, Continue offline), this device, then the rules and the tour (v38.95)',
+  { id:'first_contact_wizard', group:'Core', name:'🧑‍🍳 First contact: a one-time setup on the notebook page — the welcome with every way in (Google first, by e-mail, ask for an invitation, an account already, offline), the e-mail page, then the rules (v38.95, v41.14)',
     test: async()=>{
       var keys=[SETUP_SEEN_KEY, SETUP_DEVICE_KEY, TOUR_DONE_KEY, TESTER_WELCOME_KEY], kept={};
       keys.forEach(function(k){ kept[k]=localStorage.getItem(k); });
-      var realKind=window.setupDeviceKind, realRun=_selfTestRunning;
+      var realRun=_selfTestRunning;
+      var said=function(el, k){ return el.textContent.indexOf(i18nAsk(SETUP_TEXT[k]))!==-1; };   // v41.13 — in the language of the run
+      var cfgWas=window.APP_CONFIG, join=function(how){ window.APP_CONFIG=Object.assign({}, cfgWas, { joining:how }); }, openWas=_hhFoundingOpen, realG=window.startGoogleSignIn, realUser=window.fbSignedInUser, realGift=window.giftAskInvitation, uaWas=null;
       try{
-        setupWelcome();
-        var ov=document.getElementById('setupWiz');
-        var said=function(el, k){ return el.textContent.indexOf(i18nAsk(SETUP_TEXT[k]))!==-1; };   // v41.13 — in the language of the run
-        if(!ov || !said(ov,'helloSub') || !ov.querySelector('.tg-page') || !ov.querySelector('#swGo')) throw new Error('no welcome page');
-        ov.querySelector('#swGo').click();
+        // v41.14 — every way in stands on the first page: Google first, then the e-mail; "by invitation" said before anyone signs in
+        window._signInOverride.google=true; window._signInOverride.password=true; join('invitation'); _hhFoundingOpen=null;
+        var ov=setupWelcome(), order=[].map.call(ov.querySelectorAll('.sw-ways button'), function(b){ return b.id; });
+        if(!said(ov,'helloSub') || !ov.querySelector('.tg-page')) throw new Error('no welcome page');
+        if(order[0]!=='swGoogle' || order[order.length-1]!=='swGo') throw new Error('Google is not first, or the e-mail not after it: '+order.join());
+        if(!said(ov,'byInvite') || !ov.querySelector('#swAsk') || !ov.querySelector('#swHave')) throw new Error('the welcome does not say new kitchens open by invitation, or how to ask for one');
+        if(!said(ov,'offline') || !ov.querySelector('#swRemember') || !ov.querySelector('.sw-dots i.on')) throw new Error('no Continue offline, Remember me or step dots');
+        join('open'); ov=setupWelcome(); if(said(ov,'byInvite') || ov.querySelector('#swAsk')) throw new Error('an open copy says "by invitation"');
+        _hhFoundingOpen=false; ov=setupWelcome(); if(!said(ov,'byInvite')) throw new Error('the owner\u2019s own switch is not believed over the copy\u2019s setting');
+        _hhFoundingOpen=null; join('invitation');
+        // inside Facebook's or Instagram's own browser Google lets nobody sign in: the e-mail first there
+        Object.defineProperty(navigator, 'userAgent', { value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0', configurable:true }); uaWas=1;
+        ov=setupWelcome(); if(ov.querySelector('.sw-ways button').id!=='swGo') throw new Error('inside Instagram the first way in is one that does not work there');
+        delete navigator.userAgent; uaWas=null;
+        // Google's window closed with nobody signed in: back on the welcome, saying so
+        window.fbSignedInUser=function(){ return null; }; window.startGoogleSignIn=async function(){ if(document.getElementById('setupWiz')) throw new Error('the welcome lies over the sign-in windows'); };
+        ov=setupWelcome(); ov.querySelector('#swGoogle').click(); for(var gi=0; gi<40 && !document.querySelector('#setupWiz #swGoogle'); gi++) await wait(10);
+        if(!document.querySelector('#setupWiz #swGoogle')) throw new Error('Google\u2019s window closed, and the welcome did not come back');
         if(localStorage.getItem(SETUP_SEEN_KEY)!=='wizard') throw new Error('the welcome was not noted');
-        if(signInOn('password')){
-          ['#swEmail','#swPass','#swRemember','#swCreate','#swHave'].forEach(function(q){ if(!ov.querySelector(q)) throw new Error('the account page has no '+q); });
-          if(ov.querySelector('#swPass').getAttribute('autocomplete')!=='new-password') throw new Error('the password is not a new one');
-          if(!said(ov,'pass')) throw new Error('not told to make up a password');
-        }
-        if(!said(ov,'offline')) throw new Error('no Continue offline');
-        if(!ov.querySelector('.sw-dots i.on')) throw new Error('no step dots');
+        // asking for an invitation, and thinking better of it: back on the welcome
+        window.giftAskInvitation=async function(){ return false; }; await setupAskInvitation(); if(!document.querySelector('#setupWiz #swAsk')) throw new Error('"Ask for one", cancelled, did not come back to the welcome');
+        // the e-mail page, and back
+        ov=document.getElementById('setupWiz'); ov.querySelector('#swGo').click(); ov=document.getElementById('setupWiz');
+        ['#swEmail','#swPass','#swRemember','#swCreate','#swHave','#swBack'].forEach(function(q){ if(!ov.querySelector(q)) throw new Error('the e-mail page has no '+q); });
+        if(ov.querySelector('#swPass').getAttribute('autocomplete')!=='new-password') throw new Error('the password is not a new one');
+        if(!said(ov,'pass')) throw new Error('not told to make up a password');
+        ov.querySelector('#swBack').click(); if(!document.querySelector('#setupWiz .sw-ways')) throw new Error('‹ Back does not go back to the welcome');
         setupHaveAccount();
         if(document.getElementById('setupWiz')) throw new Error('I already have an account left the wizard open');
-        // this device: once, then never again; a device used before is left alone
-        localStorage.removeItem(SETUP_DEVICE_KEY); localStorage.removeItem(TOUR_DONE_KEY); localStorage.removeItem(TESTER_WELCOME_KEY);
-        window.setupDeviceKind=function(){ return 'ext'; }; window._setupWizTest=true; _selfTestRunning=false;
-        var realStore=window.extStoreUrl; window.extStoreUrl=function(){ return 'https://example.com/store'; };
-        var p=setupDeviceStep({ uid:'u1' }); _selfTestRunning=true;
-        var dv=document.getElementById('setupWiz');
-        window.extStoreUrl=realStore;
-        if(!dv || !dv.querySelector('#swAct') || !dv.querySelector('#swNext') || !said(dv,'later')) throw new Error('no page for this device');
-        dv.querySelector('#swNext').click(); await p;
-        if(document.getElementById('setupWiz') || localStorage.getItem(SETUP_DEVICE_KEY)!=='ext') throw new Error('Next did not go on');
-        _selfTestRunning=false; await setupDeviceStep({ uid:'u1' }); _selfTestRunning=true;
-        if(document.getElementById('setupWiz')) throw new Error('asked twice on one device');
-        localStorage.removeItem(SETUP_DEVICE_KEY); localStorage.setItem(SETUP_SEEN_KEY,'before'); localStorage.setItem(TOUR_DONE_KEY,'1');
-        _selfTestRunning=false; await setupDeviceStep({ uid:'u1' }); _selfTestRunning=true;
-        if(document.getElementById('setupWiz') || localStorage.getItem(SETUP_DEVICE_KEY)!=='before') throw new Error('a device in use was asked');
+        delete window._signInOverride.google; delete window._signInOverride.password; window.startGoogleSignIn=realG; window.fbSignedInUser=realUser; window.giftAskInvitation=realGift;
         if(await setupWizMaybe()) throw new Error('the welcome came again');
-        sessionStorage.setItem('mkn_setup_force','1');   // v38.98 — ?setup=1: shown on a browser already used
-        if(!setupForced()) throw new Error('?setup=1 not noticed'); sessionStorage.removeItem('mkn_setup_force');
-        if(String(legalShowGate).indexOf('setupDotsHtml(3)')===-1) throw new Error('the rules are not the third page');
-        // v39.02 — Tony, 27 Oct: the sign-in put the device page up while "Create my account" was still finishing; that
-        // closed it, and the sign-in waited for ever. Now the account page closes only itself.
-        localStorage.removeItem(SETUP_DEVICE_KEY); localStorage.setItem(SETUP_SEEN_KEY,'wizard');
-        var realEmail=window.emailSignIn, realRender=window.renderSignInOptions, holder=document.createElement('div');
+        var hrefWas=location.href; try{ history.replaceState(null, '', location.pathname+'?setup=1'); if(!setupForced()) throw new Error('?setup=1 not noticed'); } finally { history.replaceState(null, '', hrefWas); }   // v38.98 — shown on a browser already used
+        if(String(legalShowGate).indexOf('setupDotsHtml(2)')===-1) throw new Error('the rules are not the second page');
+        // v39.02 — "Create my account" closes the account page alone: whatever the sign-in has put up meanwhile stays (Tony,
+        // 27 Oct: no rules, no kitchen, "Offline mode"). Not made: the reason stands on the page, and its button is back.
+        var realEmail=window.emailSignIn, holder=document.createElement('div');
         holder.innerHTML='<input id="emailSignInEmail"><input id="emailSignInPassword">'; document.body.appendChild(holder);
-        var dp=null;
         try{
           window._signInOverride.password=true;                    // (the family copy signs in with Google only)
           setupAccount(true);
           document.getElementById('swPass').type='text';             // v39.12 — a password box filled, then gone: Chrome's "Save password?"
           document.getElementById('swEmail').value='new@example.com'; document.getElementById('swPass').value='longenough1';
-          window.emailSignIn=async function(){                     // the sign-in runs while the account is being made
-            window.setupDeviceKind=function(){ return 'ext'; }; window.extStoreUrl=function(){ return 'https://example.com/store'; };
-            _selfTestRunning=false; window._setupWizTest=true; dp=setupDeviceStep({ uid:'u2' }); _selfTestRunning=true;
-            return { user:{ uid:'u2' } };
-          };
+          window.emailSignIn=async function(){ return null; };
+          if(await setupCreate()!==null || !document.getElementById('swErr').textContent || document.getElementById('swCreate').disabled) throw new Error('an account that was not made says nothing');
+          window.emailSignIn=async function(){ setupWizPage(1, '<div id="stMeanwhile"></div>'); return { user:{ uid:'u2' } }; };
           await setupCreate();
-          if(!dp || !document.getElementById('swNext')) throw new Error('"Create my account" closed the device page the sign-in had opened');
-          var gone=false; dp.then(function(){ gone=true; });
-          document.getElementById('swNext').click(); await new Promise(function(r){ setTimeout(r, 20); });
-          if(!gone) throw new Error('the sign-in did not go on after Next');
-        } finally { window.emailSignIn=realEmail; window.extStoreUrl=realStore; holder.remove(); delete window._signInOverride.password; }
+          if(!document.getElementById('stMeanwhile')) throw new Error('"Create my account" closed the page the sign-in had opened');
+          setupAccount(true); document.getElementById('swPass').type='text'; window.emailSignIn=async function(){ return { user:{ uid:'u2' } }; };
+          await setupCreate(); if(document.getElementById('setupWiz')) throw new Error('the account page stays after the account is made');
+        } finally { window.emailSignIn=realEmail; holder.remove(); delete window._signInOverride.password; }
       } finally {
-        _selfTestRunning=realRun; window._setupWizTest=false; window.setupDeviceKind=realKind; setupWizClose();
+        _selfTestRunning=realRun; window._setupWizTest=false; setupWizClose(); if(uaWas) delete navigator.userAgent;
+        delete window._signInOverride.google; delete window._signInOverride.password; window.APP_CONFIG=cfgWas; _hhFoundingOpen=openWas; window.startGoogleSignIn=realG; window.fbSignedInUser=realUser; window.giftAskInvitation=realGift;
         keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
       }
     } },

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3443,
+ "count": 3463,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3445,6 +3445,26 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "来自 Instagram、Facebook、TikTok 或 YouTube 的链接也可以。",
+  "Bring your first recipe 🍳": "带来你的第一个食谱 🍳",
+  "Change the servings: the amounts follow, even in the method.": "更改份数：用量会随之变化，做法里的也一样。",
+  "Continue with Google": "使用 Google 继续",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "目前新厨房仅凭邀请开放。🔑 在这里申请你的邀请；如果有厨房给你发了链接，直接进来吧。",
+  "Next time, let your browser do the work:": "下次，让浏览器来做这件事：",
+  "Next time, let your phone do the work:": "下次，让手机来做这件事：",
+  "No invitation yet? Ask for one": "还没有邀请？申请一个",
+  "Put this away": "把这个收起来",
+  "Read all the rules": "阅读全部规则",
+  "Something odd, or an idea? Tell us here.": "发现异常，或有想法？在这里告诉我们。",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "下面的食谱是示例，供你随便看看。随时可以删除。",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "在测试期间，应用会把自己的错误信息发给我们，并统计使用情况：只有数字，绝不包含你的食谱。",
+  "Your first recipe is in! 🎉": "你的第一个食谱已经保存好了！🎉",
+  "{1}’s Kitchen Notes": "{1}的厨房笔记",
+  "✉️ Sending your request…": "✉️ 正在发送你的请求…",
+  "✏️ Rename your kitchen": "✏️ 重命名你的厨房",
+  "🎉 Your invitation is here — come in!": "🎉 你的邀请到了——请进！",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 和别人一起做饭？与对方共享这个厨房——点这里。",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 目前新厨房仅凭邀请开放。已收到邀请？请使用收到邀请的那个地址。"
  }
 }

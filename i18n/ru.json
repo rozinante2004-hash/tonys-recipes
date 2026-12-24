@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3738,
+ "count": 3758,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3740,6 +3740,26 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "Подойдёт и ссылка из Instagram, Facebook, TikTok или YouTube.",
+  "Bring your first recipe 🍳": "Принесите свой первый рецепт 🍳",
+  "Change the servings: the amounts follow, even in the method.": "Измените число порций: количества изменятся тоже, даже в тексте приготовления.",
+  "Continue with Google": "Продолжить с Google",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "Пока новые кухни открываются только по приглашению. 🔑 Попросите своё здесь — а если кухня прислала вам ссылку, заходите по ней.",
+  "Next time, let your browser do the work:": "В следующий раз пусть поработает браузер:",
+  "Next time, let your phone do the work:": "В следующий раз пусть поработает телефон:",
+  "No invitation yet? Ask for one": "Ещё нет приглашения? Попросите",
+  "Put this away": "Убрать отсюда",
+  "Read all the rules": "Прочитать все правила",
+  "Something odd, or an idea? Tell us here.": "Что-то странное или есть идея? Напишите нам здесь.",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "Рецепты ниже — примеры, чтобы осмотреться. Удалите их, когда захотите.",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "Пока приложение проходит проверку, оно присылает нам свои сообщения об ошибках и считает, как им пользуются: только числа, никогда ваши рецепты.",
+  "Your first recipe is in! 🎉": "Ваш первый рецепт на месте! 🎉",
+  "{1}’s Kitchen Notes": "Кухня: {1}",
+  "✉️ Sending your request…": "✉️ Отправляем ваш запрос…",
+  "✏️ Rename your kitchen": "✏️ Переименовать вашу кухню",
+  "🎉 Your invitation is here — come in!": "🎉 Ваше приглашение здесь — входите!",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 Готовите с кем-то вместе? Поделитесь этой кухней — нажмите здесь.",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Пока новые кухни открываются только по приглашению. Уже получили его? Используйте адрес, на который оно пришло."
  }
 }

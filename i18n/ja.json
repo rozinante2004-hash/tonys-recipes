@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3743,
+ "count": 3763,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3745,6 +3745,26 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "Instagram、Facebook、TikTok、YouTube のリンクも使えます。",
+  "Bring your first recipe 🍳": "最初のレシピを持ってこよう 🍳",
+  "Change the servings: the amounts follow, even in the method.": "人数を変えると、作り方の中の分量まで一緒に変わります。",
+  "Continue with Google": "Google で続ける",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "今のところ、新しいキッチンは招待制です。🔑 招待はここでリクエストできます。キッチンからリンクが届いている場合は、そのままお入りください。",
+  "Next time, let your browser do the work:": "次からは、ブラウザに任せましょう：",
+  "Next time, let your phone do the work:": "次からは、スマホに任せましょう：",
+  "No invitation yet? Ask for one": "招待がまだですか？リクエストする",
+  "Put this away": "これを片付ける",
+  "Read all the rules": "ルールをすべて読む",
+  "Something odd, or an idea? Tell us here.": "気になることやアイデアは、ここから教えてください。",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "下のレシピは、見て回るための例です。いつでも削除できます。",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "テスト期間中、アプリは自身のエラーメッセージと利用回数を私たちに送ります。数字だけで、レシピが送られることはありません。",
+  "Your first recipe is in! 🎉": "最初のレシピが入りました！🎉",
+  "{1}’s Kitchen Notes": "{1}のキッチンノート",
+  "✉️ Sending your request…": "✉️ リクエストを送信しています…",
+  "✏️ Rename your kitchen": "✏️ キッチンの名前を変える",
+  "🎉 Your invitation is here — come in!": "🎉 招待が届いています — どうぞお入りください！",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 誰かと一緒に料理しますか？このキッチンを共有しましょう — ここをタップ。",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 今のところ、新しいキッチンは招待制です。招待をお持ちなら、それが届いたアドレスを使ってください。"
  }
 }

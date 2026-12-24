@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 3865,
+ "count": 3885,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3867,6 +3867,26 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "גם קישור מאינסטגרם, מפייסבוק, מטיקטוק או מיוטיוב עובד.",
+  "Bring your first recipe 🍳": "הביאו את המתכון הראשון שלכם 🍳",
+  "Change the servings: the amounts follow, even in the method.": "שנו את מספר המנות: הכמויות משתנות בהתאם, גם באופן ההכנה.",
+  "Continue with Google": "המשך עם Google",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "מטבחים חדשים נפתחים כרגע בהזמנה בלבד. 🔑 בקשו כאן הזמנה משלכם — ואם מטבח שלח לכם קישור, היכנסו איתו.",
+  "Next time, let your browser do the work:": "בפעם הבאה, תנו לדפדפן לעשות את העבודה:",
+  "Next time, let your phone do the work:": "בפעם הבאה, תנו לטלפון לעשות את העבודה:",
+  "No invitation yet? Ask for one": "עוד אין לכם הזמנה? בקשו אחת",
+  "Put this away": "להסיר מכאן",
+  "Read all the rules": "קראו את כל החוקים",
+  "Something odd, or an idea? Tell us here.": "משהו מוזר, או רעיון? ספרו לנו כאן.",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "המתכונים למטה הם דוגמאות, כדי להתרשם. מחקו אותם מתי שתרצו.",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "כל עוד האפליקציה בבדיקה, היא שולחת אלינו את הודעות השגיאה שלה וסופרת כיצד משתמשים בה: מספרים בלבד, אף פעם לא את המתכונים שלכם.",
+  "Your first recipe is in! 🎉": "המתכון הראשון שלכם כאן! 🎉",
+  "{1}’s Kitchen Notes": "המטבח של {1}",
+  "✉️ Sending your request…": "✉️ שולחים את הבקשה שלכם…",
+  "✏️ Rename your kitchen": "✏️ שנו את שם המטבח",
+  "🎉 Your invitation is here — come in!": "🎉 ההזמנה שלכם כאן — היכנסו!",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 מבשלים עם עוד מישהו? שתפו אותם במטבח הזה — הקישו כאן.",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 מטבחים חדשים נפתחים כרגע בהזמנה בלבד. קיבלתם הזמנה? השתמשו בכתובת שאליה היא נשלחה."
  }
 }

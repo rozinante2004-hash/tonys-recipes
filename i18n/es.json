@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798067117294,
- "count": 3438,
+ "count": 3458,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3440,6 +3440,26 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
+  "A link from Instagram, Facebook, TikTok or YouTube works too.": "También funciona un enlace de Instagram, Facebook, TikTok o YouTube.",
+  "Bring your first recipe 🍳": "Trae tu primera receta 🍳",
+  "Change the servings: the amounts follow, even in the method.": "Cambia las raciones: las cantidades se ajustan, también en la preparación.",
+  "Continue with Google": "Continuar con Google",
+  "New kitchens open by invitation for now. 🔑 Ask for yours here — or, if a kitchen sent you a link, come right in.": "Por ahora las cocinas nuevas se abren solo con invitación. 🔑 Pide la tuya aquí o, si una cocina te envió un enlace, entra directamente.",
+  "Next time, let your browser do the work:": "La próxima vez, deja que tu navegador haga el trabajo:",
+  "Next time, let your phone do the work:": "La próxima vez, deja que tu teléfono haga el trabajo:",
+  "No invitation yet? Ask for one": "¿Aún no tienes invitación? Pide una",
+  "Put this away": "Quitar esto de aquí",
+  "Read all the rules": "Leer todas las reglas",
+  "Something odd, or an idea? Tell us here.": "¿Algo raro o una idea? Cuéntanoslo aquí.",
+  "The recipes below are examples, to look around. Delete them whenever you like.": "Las recetas de abajo son ejemplos para echar un vistazo. Bórralas cuando quieras.",
+  "While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.": "Mientras la app está en pruebas, nos envía sus propios mensajes de error y cuenta cómo se usa: solo números, nunca tus recetas.",
+  "Your first recipe is in! 🎉": "¡Tu primera receta ya está aquí! 🎉",
+  "{1}’s Kitchen Notes": "La cocina de {1}",
+  "✉️ Sending your request…": "✉️ Enviando tu solicitud…",
+  "✏️ Rename your kitchen": "✏️ Cambiar el nombre de tu cocina",
+  "🎉 Your invitation is here — come in!": "🎉 Tu invitación ya está aquí: ¡entra!",
+  "👥 Cooking with someone? Share this kitchen with them — tap here.": "👥 ¿Cocinas con alguien? Comparte esta cocina: toca aquí.",
+  "🔑 New kitchens open by invitation for now. Got yours? Use the address it came to.": "🔑 Por ahora las cocinas nuevas se abren solo con invitación. ¿Tienes la tuya? Usa la dirección a la que llegó."
  }
 }
