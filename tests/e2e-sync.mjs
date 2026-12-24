@@ -432,6 +432,49 @@ try {
   ok('…and from the other device', await until(async () => !(await names(B)).includes('E2E to delete')), JSON.stringify(await names(B)));
 
   if (SERVE_HH) {
+    // v41.19 — Tony, 25 Dec 2026, a new Android: "for some recipes the photos are missing" — and his computer shows them.
+    // Two photos the cloud lost sight of (their documents taken away behind the app's back; the owner's device still has
+    // them recorded as sent), and a new device that signs in without them.
+    console.log('Photos that never reached the cloud');
+    const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const ph = await inPage(A, (px) => ['E2E photo one', 'E2E photo two'].map((name) => {
+      const id = nextId++;
+      recipes.push(normalizeRecipe({ id, name, photo: px + '#' + id, ingredients: [{ a: '1', n: 'leek' }], steps: ['cook'], updatedAt: Date.now() }));
+      saveData(); return id;
+    }), PX);
+    const photoUp = async id => ((await cloudDoc('photo_' + id)) || {}).photo === PX + '#' + id;
+    const photoOn = (d, id) => inPage(d, ([id, p]) => (recipes.find(x => x.id === id) || {}).photo === p, [id, PX + '#' + id]);
+    ok('two photos added on A reach the cloud', await until(async () => await photoUp(ph[0]) && await photoUp(ph[1])));
+    await env.withSecurityRulesDisabled(async ctx => { const db = ctx.firestore();
+      for (const id of ph) await fs.deleteDoc(fs.doc(db, 'households/' + HID + '/photos/' + id)); });
+    await inPage(A, () => { window.photosAfterLoad = () => Promise.resolve(null); });   // A does not answer yet
+    const C = await device('C (the writer\'s new phone)', WRITER);
+    ok('a new device has the recipes, without the two photos',
+       (await names(C)).includes('E2E photo one') && !(await photoOn(C, ph[0])) && !(await photoOn(C, ph[1])));
+    ok('…and asks the household\'s other devices for them', await until(async () => {
+      const m = await cloudDoc('meta'); return ph.every(id => (m.photoWanted || []).map(String).includes(String(id)));
+    }), JSON.stringify(await cloudDoc('meta')));
+    await inPage(C, (id) => { const r = recipes.find(x => x.id === id); r.fav = true; r.updatedAt = Date.now(); saveData(); }, ph[0]);
+    ok('a ❤️ on the new device reaches the cloud', await until(async () => ((await cloudRecipe(ph[0])) || {}).fav === true));
+    ok('…and does not tell the cloud the recipe has no photo', ((await cloudRecipe(ph[0])) || {})._ph === 1, JSON.stringify(await cloudRecipe(ph[0])));
+    // (A still shows the conflict from "Two devices change the same recipe" above — read and closed)
+    await inPage(A, () => { const o = document.getElementById('serviceErrorOverlay'); if (o) o.remove(); });
+    await tapRefreshWhenOffered(A);
+    ok('A takes the ❤️', await until(() => inPage(A, (id) => (recipes.find(x => x.id === id) || {}).fav === true, ph[0])));
+    ok('…and keeps its photo — the only copy', await photoOn(A, ph[0]));
+    ok('…which it sends', await until(() => photoUp(ph[0])));
+    ok('the new device is offered it, though no recipe changed', await tapRefreshWhenOffered(C));
+    ok('…and has it', await until(() => photoOn(C, ph[0])));
+    await A.page.reload({ waitUntil: 'domcontentloaded' });
+    await A.page.waitForFunction(() => window._driveMode && window._fbUser && window._lastSyncOkAt, null, { timeout: 30000 });
+    ok('A, opened again, sends the other one it is asked for', await until(() => photoUp(ph[1])));
+    let got = false;   // (the offer on the screen may still be the one before: tapped until it is here)
+    for (let i = 0; i < 4 && !got; i++) { await tapRefreshWhenOffered(C, 6000); got = await until(() => photoOn(C, ph[1]), 4000); }
+    ok('…the new device has that too', got);
+    ok('…and nothing is asked for any more', await until(async () => !((await cloudDoc('meta')).photoWanted || []).length), JSON.stringify(await cloudDoc('meta')));
+    await C.ctx.close(); devices.splice(devices.indexOf(C), 1);
+    if (C.errors.length) console.log('  page errors on C: ' + C.errors.slice(0, 3).join(' | '));
+
     // v39.58 — Tony, 10 Nov 2026: a writer who may not delete still creates collections; the recipes gathered into one
     // leave as a MOVE (read+write), not a deletion — and so does the way back (✂️ Split them up).
     console.log('A writer gathers recipes into a collection');

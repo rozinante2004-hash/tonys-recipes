@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3869,
+ "count": 3883,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3871,6 +3871,20 @@
   "time left: about {1}": "осталось около {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "Поиск: {1}. Упоминаний: {2}, прочитано вместе с ответами: {3}. Готовлю ответ…",
   "🔄 Try again": "🔄 Попробовать снова",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook сейчас не показал приложению этот пост. Часто это получается через несколько минут; закрытый или удалённый пост останется недоступным."
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook сейчас не показал приложению этот пост. Часто это получается через несколько минут; закрытый или удалённый пост останется недоступным.",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 Одно фото ещё не попало в облако. Откройте приложение на устройстве, где его добавили, и оно появится здесь.",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 Фото, ещё не попавших в облако: {1}. Откройте приложение на устройстве, где их добавили, и они появятся здесь.",
+  "Send {1} photos to the cloud?": "Отправить фото в облако ({1})?",
+  "Send 1 photo to the cloud?": "Отправить 1 фото в облако?",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "Отличаются в облаке: {1}. При каждой загрузке берётся версия из облака, поэтому именно они возвращаются снова и снова:",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "Только на этом устройстве: {1}. Другие ваши устройства пока не могут их показать:",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "Сохраняются фото с этого устройства. На этом устройстве ничего не меняется.",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "Отправлено: {1} из {2}. Эти записать не удалось, в облаке осталось то, что было:",
+  "Photos sent to the cloud: {1}": "Фото отправлено в облако: {1}",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "Теперь в облаке то же, что и на этом устройстве. Другие ваши устройства покажут их при следующем открытии.",
+  "Photos only on this device": "Фото только на этом устройстве",
+  "Photos waited for from another device": "Фото, которые ждём с другого устройства",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "другие ваши устройства не смогут их показать, пока они не отправлены: ⚙️ → 💾 Резервные копии и фото → «Отправить мои фото в облако»",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "в облаке их нет — откройте приложение на устройстве, где их добавили, и оно их отправит"
  }
 }

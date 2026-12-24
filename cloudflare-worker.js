@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v123
+// Tony's Recipes — Cloudflare Worker v124
+// v124: THE SAME FACEBOOK LINK, THE VIDEO'S NOTICE (Tony, 25 Dec 2026, on v123: "The recipe failed with the same message").
+//   The post embed's notice was recognised; the video embed answered with another one — "The video is not available. It may
+//   no longer exist, or you do not have permission to see it. Learn more" (in Hebrew, 80 characters) — and that went to the
+//   AI as the recipe. (1) That notice is known too. (2) While a share link has not led to its post, no embed knows it:
+//   whatever short text one gives back is a notice, in any language. (3) A share link sent to the login page (its `next` is
+//   the share link itself) is asked for once more at Facebook's mobile address, with the same honest name.
 // v123: A FACEBOOK LINK FROM A PHONE'S SHARE MENU (Tony, 25 Dec 2026, on the Android app: "This is a facebook recipe I always
 //   test with, as it always succeeds importing it" — answered with "This post's recipe could not be read on its own"). His
 //   log showed what was handed to the AI as the post: "This Facebook post is no longer available. It may have been removed…"
@@ -642,7 +648,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v123';
+const WORKER_VERSION = 'v124';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -5095,7 +5101,7 @@ function fbCanonical(u) {
   return 'https://' + host + x.pathname + (q ? '?' + q : '');
 }
 // v123 — the words Facebook puts where a post would be: gone, private, or simply not shown to a server
-const FB_NOTICE = /(אינו זמין עוד|אינה זמינה|לא זמין (עוד|כרגע)|הוסר או שהגדרות הפרטיות|no longer available|(isn['’]t|is not|not) available( right now| at this time)?|may have been removed|content isn['’]t available|link you followed may (be broken|have expired)|only shared it with a small group)/i;
+const FB_NOTICE = /(אינו זמין עוד|אינה זמינה|לא זמין (עוד|כרגע)|הוסר או שהגדרות הפרטיות|no longer available|(isn['’]t|is not|not) available( right now| at this time)?|may have been removed|content isn['’]t available|link you followed may (be broken|have expired)|only shared it with a small group|הסרטון (לא זמין|כבר לא קיים)|אין לך הרשא(ה|ות) לראות|video (is )?(unavailable|not available)|may no longer exist|have permission to (view|see) it)/i;
 function fbNotice(text) { const s = String(text || ''); return s.length < 500 && FB_NOTICE.test(s); }
 // v123 — where a login page would go on to: the post, when the share link was sent there on its way
 function fbNextOfLogin(u) {
@@ -5105,7 +5111,7 @@ function fbNextOfLogin(u) {
 }
 async function facebookFetch(env, url) {
   const tried = [];
-  let unavailable = false;
+  let unavailable = false, viaMobile = false;
   // 1. A share link → the post it points at (no login pages).
   for (let i = 0; i < 4 && /\/share\/|fb\.watch|\/l\.php/.test(url); i++) {
     let r;
@@ -5125,13 +5131,18 @@ async function facebookFetch(env, url) {
     if (!isFacebookAddress(next)) { tried.push('share link: leads out of Facebook'); break; }
     if (/\/login|checkpoint/.test(next)) {
       const on = fbNextOfLogin(next);   // v123
-      if (!on || on === url) { tried.push('share link: leads to a login page'); break; }
-      tried.push('share link: through a login page'); url = on; continue;
+      if (on && !/\/share\//.test(new URL(on).pathname)) { tried.push('share link: through a login page'); url = on; continue; }
+      tried.push('share link: leads to a login page');
+      const m = new URL(url);   // v124 — once more, at the mobile address
+      if (viaMobile || !/\/share\//.test(m.pathname)) break;
+      viaMobile = true; m.hostname = 'm.facebook.com'; url = m.href; continue;
     }
     url = next;
   }
   const clean = fbCanonical(url);
-  const video = /\/(reel|videos|watch)\b|fb\.watch/.test(clean);
+  const video = /\/(reel|videos|watch)\b|\/share\/[rv]\/|fb\.watch/.test(clean);
+  // v124 — a share link that has not led to its post is known to no embed: a short text there is Facebook's notice
+  const unfollowed = /\/share\//.test(clean), isNotice = t => fbNotice(t) || (unfollowed && !!t && t.length < 300);
   // 2. Facebook's official oEmbed.
   const token = env.FB_APP_TOKEN ? '&access_token=' + encodeURIComponent(env.FB_APP_TOKEN) : '';
   for (const kind of (video ? ['oembed_video', 'oembed_post'] : ['oembed_post', 'oembed_video'])) {
@@ -5142,7 +5153,7 @@ async function facebookFetch(env, url) {
       if (!r.ok || !d) { tried.push(kind + ': ' + ((d && d.error && d.error.message) || ('HTTP ' + r.status)).slice(0, 140)); continue; }
       const quote = (String(d.html || '').match(/<blockquote[\s\S]*?<\/blockquote>/i) || [''])[0];
       const text = fbPostText(htmlText(quote || d.html || ''));
-      if (fbNotice(text)) { unavailable = true; tried.push(kind + ': Facebook says it is not available'); continue; }
+      if (isNotice(text)) { unavailable = true; tried.push(kind + ': Facebook says it is not available'); continue; }
       if (text.length >= 60) return { text: text.slice(0, 20000), via: kind, url: clean, author: d.author_name || '' };
       tried.push(kind + ': no text in the embed');
     } catch (e) { tried.push(kind + ': ' + e.message); }
@@ -5193,7 +5204,7 @@ async function facebookFetch(env, url) {
       videoUrl = videoUrl || videoUrlIn(html);
       const body = (html.match(/<body[\s\S]*<\/body>/i) || [html])[0];
       const text = fbPostText(htmlText(body));
-      if (fbNotice(text)) { unavailable = true; tried.push('embed ' + plugin + ': Facebook says it is not available'); continue; }
+      if (isNotice(text)) { unavailable = true; tried.push('embed ' + plugin + ': Facebook says it is not available'); continue; }
       if (text.length >= 60) return { text: text.slice(0, 20000), via: 'embed-' + plugin, url: clean, videoUrl, tried };
       tried.push('embed ' + plugin + ': no text');
     } catch (e) { tried.push('embed ' + plugin + ': ' + e.message); }
@@ -5650,4 +5661,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v123 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v124 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

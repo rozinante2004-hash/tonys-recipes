@@ -1114,6 +1114,29 @@ console.log('\nthe cascade (v48):');
         expect('v123: a share link answered with a page: the post is the one the page names', f.url === 'https://www.facebook.com/reel/4242/' && /^Cheese bread/.test(f.text), JSON.stringify(f).slice(0, 200));
         share = 'none'; f = await ask();
         expect('v123: "no longer available" (in Hebrew) is not the post\'s text, and is said', f.text === '' && f.unavailable === true && f.tried.some(x => /not available/.test(x)), JSON.stringify(f).slice(0, 300));
+        // v124 — the video embed's own notice; and, the share link not followed, a short text in any language is one
+        for (const [lang, words] of [['Hebrew', 'הסרטון לא זמין יתכן שהסרטון כבר לא קיים, או שאין לך הרשאות לראות אותו. מידע נוסף'],
+                                     ['English', 'Video unavailable. This video may no longer exist, or you don\'t have permission to view it. Learn more'],
+                                     ['Dutch', 'Deze video is er niet meer of je hebt geen toestemming om deze te bekijken. Meer informatie']]) {
+          const was = globalThis.fetch;
+          globalThis.fetch = async (u, o) => /plugins\/video/.test(String(u)) ? new Response('<html><body>' + words + '</body></html>', { status: 200 }) : was(u, o);
+          f = await ask(); globalThis.fetch = was;
+          expect('v124: the video embed\'s notice (' + lang + ') is not the post\'s text, and is said', f.text === '' && f.unavailable === true, JSON.stringify(f).slice(0, 300));
+        }
+        // …sent back to itself by the login page: asked for once more at the mobile address, which leads to the post
+        seen.length = 0;
+        { const was = globalThis.fetch;
+          globalThis.fetch = async (u, o) => { u = String(u);
+            if (/^https:\/\/www\.facebook\.com\/share\/r\//.test(u)) { seen.push(u); return new Response('', { status: 302, headers: { location: 'https://www.facebook.com/login.php?next=' + encodeURIComponent(u) } }); }
+            if (/^https:\/\/m\.facebook\.com\/share\/r\//.test(u)) { seen.push(u); return new Response('', { status: 302, headers: { location: 'https://m.facebook.com/reel/4242/?rdid=x' } }); }
+            return was(u, o); };
+          f = await ask();
+          expect('v124: a share link the login page sends back to itself is tried at the mobile address', f.url === 'https://www.facebook.com/reel/4242/' && /^Cheese bread/.test(f.text), JSON.stringify(f).slice(0, 300));
+          globalThis.fetch = async (u, o) => { u = String(u);
+            if (/\/share\/r\//.test(u) && !/plugins|graph/.test(u)) { seen.push(u); return new Response('', { status: 302, headers: { location: 'https://www.facebook.com/login.php?next=' + encodeURIComponent(u) } }); }
+            return was(u, o); };
+          seen.length = 0; f = await ask(); globalThis.fetch = was;
+          expect('v124: …once only, and then it says so', f.unavailable === true && f.text === '' && seen.filter(u => /^https:\/\/m\./.test(u) && /share/.test(u)).length <= 2, JSON.stringify([f, seen]).slice(0, 400)); }
       } finally { globalThis.fetch = real; }
     }
     const bad = await worker.fetch(post({ action: 'video-from-url', url: 'https://evil.example/x.mp4', appKey: 'secret-k' }), ek);

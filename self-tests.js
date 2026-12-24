@@ -1910,6 +1910,16 @@ window.SELF_TESTS = [
         got=[]; localStorage.removeItem(LANG_OFFERED_KEY); localStorage.setItem(I18N_LANG_KEY, 'en'); window._selfTestRunning=false; _selfTestRunning=false;
         try{ code=await firstRunLanguageOffer(); } finally { window._selfTestRunning=true; _selfTestRunning=true; }
         if(code!==null || got.length) throw new Error('a chosen language was changed');
+        // v41.19 — …/?lang=he (Tony, on a phone set to English: "a URL that opens in Hebrew"): the link's language, whatever the phone's
+        var here=location.pathname+location.search+location.hash, visit=async function(q){ got=[]; window._setupLangAuto=''; history.replaceState(null, '', location.pathname+q); window._selfTestRunning=false; _selfTestRunning=false;
+          try{ return await firstRunLanguageOffer(); } finally { window._selfTestRunning=true; _selfTestRunning=true; history.replaceState(null, '', here); } };
+        Object.defineProperty(navigator, 'languages', { value:['en-GB'], configurable:true });
+        code=await visit('?lang=he'); if(code!==null || got.length) throw new Error('a link changed the language of someone who has chosen one');
+        code=await visit('?setup=1&lang=he'); if(code!=='he' || got.join()!=='he:true' || window._setupLangAuto!=='he') throw new Error('?setup=1&lang=he on an English phone: '+code+' '+got.join());
+        localStorage.removeItem(I18N_LANG_KEY);
+        code=await visit('?lang=he'); if(code!=='he') throw new Error('?lang=he on a first visit: '+code);
+        code=await visit('?setup=1&lang=en'); if(code!==null || got.filter(function(g){ return g!=='en:true'; }).length) throw new Error('?lang=en: '+code+' '+got.join());
+        code=await visit('?setup=1&lang=zz'); if(code!==null || got.length) throw new Error('a language that does not exist was taken');
         // the way back, on the welcome
         window._setupLangAuto='he'; _setupPreview=true; var ov=setupWelcome(), b=ov.querySelector('.sw-lang'); if(!b || !/English/.test(b.textContent)) throw new Error('no "English" on the welcome');
         window._setupLangAuto=''; if(setupWelcome().querySelector('.sw-lang')) throw new Error('"English" offered where nothing was switched');
@@ -8704,6 +8714,7 @@ window.SELF_TESTS = [
         var none=[{ id:12, _ph:true }];
         await attachCloudPhotos(none);
         if(none[0]._ph) throw new Error('a recipe with no cloud photo keeps asking forever');
+        if(!photoElsewhere(none[0])) throw new Error('v41.19 — the recipe says it has a photo and the cloud has none: forgotten, as if it never had one');
       } finally {
         window._fbDb=savedDb; _cloudRestoreForTest(st);
         window._cloudPhotoStamps=savedPs; window._cloudPhotoIds=savedPi;
@@ -13875,6 +13886,115 @@ window.SELF_TESTS = [
           if(kOn===null) localStorage.removeItem('tonys_log_enabled'); else localStorage.setItem('tonys_log_enabled', kOn);
         }catch(e){}
         _cloudRestoreForTest(cloudWas);
+      }
+    } },
+
+  { id:'photo_missing_from_cloud', group:'Sync', name:'📸 A photo that never reached the cloud: the recipe keeps saying it has one, the other devices are asked for it, the one that holds it sends it — and an edit elsewhere never costs it (v41.19)',
+    test: async()=>{
+      // Tony, 25 Dec 2026, a new Android: "for some recipes the photos are missing and there are icon placeholders" — his computer shows them.
+      var snap=_cloudSnapshotForTest();
+      var keep={ r:recipes, layout:window._cloudLayout, hid:window._cloudHid, db:window._fbDb, user:window._fbUser, hh:window._household, secret:Object.assign({}, window._secretIds||{}),
+                 t:window.toast, back:window._photosBack, only:window._photoOnlyHere, diff:window._photoCloudDiff, meta:window._lastCloudMetaAt };
+      var kOn=null, kLog=null; try{ kOn=localStorage.getItem('tonys_log_enabled'); kLog=localStorage.getItem('tonys_sync_log'); }catch(e){}
+      var TS=firebase.firestore.Timestamp, store, calls, said=[];
+      var P=function(n){ return 'data:image/jpeg;base64,'+n+'UEhPVE8='; };
+      var plain=function(v){ var o={}; Object.keys(v).forEach(function(k){ o[k]=(v[k] && typeof v[k].isEqual==='function' && !v[k].toMillis) ? TS.fromMillis(9000) : v[k]; }); return o; };
+      var ref=function(c, id){ return { get:async function(){ calls.push('get '+c+'/'+id); var d=(store[c]||{})[id]; return { id:String(id), exists:!!d, data:function(){ return d; } }; },
+        set:async function(v){ calls.push('set '+c+'/'+id); (store[c]=store[c]||{})[id]=plain(v); }, delete:async function(){ calls.push('del '+c+'/'+id); delete (store[c]||{})[id]; } }; };
+      var F={ collection:function(path){ var c=path.split('/').pop(); return { doc:function(id){ return ref(c, String(id)); },
+          get:async function(){ var ids=Object.keys(store[c]||{}); return { size:ids.length, forEach:function(fn){ ids.forEach(function(id){ fn({ id:id, data:function(){ return store[c][id]; } }); }); } }; } }; },
+        runTransaction:async function(fn){ return fn({ get:function(r){ return r.get(); }, set:function(r,v){ return r.set(v); }, delete:function(r){ return r.delete(); } }); } };
+      var rec=function(id, o){ return normalizeRecipe(Object.assign({ id:id, uid:'u'+id, name:'K'+id, updatedAt:5, ingredients:[], steps:[] }, o||{})); };
+      var clear=function(){ window._cloudPhotoStamps={}; window._cloudPhotoIds={}; window._cloudPhotoSums={}; window._photoAwaited={}; window._cloudRecipeStamp={}; window._cloudRecipeBase={}; calls=[]; said=[]; };
+      try{
+        setLogEnabled(true); window.toast=function(m){ said.push(String(m)); };
+        window._cloudLayout='households'; window._cloudHid='hM'; window._household={ hid:'hM', role:'owner', name:'·' }; window._fbDb=F; window._fbUser={ uid:'uM' }; window._secretIds={}; window._photosBack=null;
+        // ── the device without the photo ──
+        clear(); store={ photos:{ '81':{ photo:P(81), syncedAt:TS.fromMillis(1000) } }, secretPhotos:{}, state:{ meta:{ ids:[81,82,83], nextId:90, schema:2, updatedAt:700 } } };
+        recipes=[rec(81,{ _ph:1 }), rec(82,{ _ph:1 }), rec(83,{})];
+        recipes.forEach(function(r){ window._cloudRecipeStamp[r.id]=hashStr(JSON.stringify(slimRecipeForCloud(r))); window._cloudRecipeBase[r.id]=5; });
+        window._cloudPhotoSums={ 82:photoSum(P(82)) };   // once recorded here as in the cloud
+        await attachCloudPhotos(recipes);
+        if(recipes[0].photo!==P(81) || photoElsewhere(recipes[0])) throw new Error('a photo the cloud holds was not read');
+        if(recipes[1].photo || !photoElsewhere(recipes[1])) throw new Error('a recipe that says it has a photo, with none in the cloud, is not known to be waiting for it');
+        if(photoElsewhere(recipes[2])) throw new Error('a recipe without a photo waits for one');
+        if(window._cloudPhotoSums[82]) throw new Error('the photo is still recorded as in the cloud, which has just been seen not to hold it');
+        if(cloudDirtyIds(recipes, _cloudRecipeStamp).length) throw new Error('the recipe counts as changed here, and the next save would tell the cloud it has no photo');
+        recipes[1].fav=true;
+        if(slimRecipeForCloud(recipes[1])._ph!==1) throw new Error('an edit here says the recipe has no photo');
+        if(photosAwaited().join()!=='82') throw new Error('what this device waits for: '+photosAwaited().join());
+        var none=await recipesWithNoPhoto(); if(!none || none.some(function(r){ return r.id===82; })) throw new Error('📸 Auto-fetch would put a stock picture over a photo that is on its way');
+        if((await autoFetchVerifyTargets([recipes[1]])).length!==1) throw new Error('the second look of 📸 Auto-fetch does not know about it');
+        // kept between openings; and found again on a device whose app had already forgotten it, from the version last read
+        saveCloudBase(); window._photoAwaited={}; loadCloudBase();
+        if(!window._photoAwaited[82]) throw new Error('forgotten when the app is opened again');
+        recipes[1].fav=false; window._photoAwaited={}; window._cloudPhotoSums={}; photosAwaitedFromStamps(recipes);
+        if(Object.keys(window._photoAwaited).join()!=='82') throw new Error('a device that had lost the mark did not find it again: '+JSON.stringify(window._photoAwaited));
+        // it asks, once, in the index — whose time does not move — and says so
+        window._cloudPhotoSums={ 81:photoSum(P(81)) }; window._lastCloudMetaAt=700; calls=[];
+        var o=await photosAskAndAnswer(store.state.meta);
+        if(o.asked!==1 || JSON.stringify(store.state.meta.photoWanted)!=='["82"]') throw new Error('not asked for in the index: '+JSON.stringify([o, store.state.meta]));
+        if(store.state.meta.updatedAt!==700 || store.state.meta.ids.length!==3 || store.state.meta.nextId!==90) throw new Error('asking changed the rest of the index: '+JSON.stringify(store.state.meta));
+        if(said.length!==1 || said[0].indexOf(i18nPhrase('📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.'))!==0) throw new Error('the person is not told: '+JSON.stringify(said));
+        calls=[]; said=[]; await photosAskAndAnswer(store.state.meta);
+        if(said.length || calls.indexOf('set state/meta')!==-1) throw new Error('asked, and said, again on every opening');
+        // a 🔒 secret recipe's id never goes where linked households read
+        window._photoAwaited[84]=true; window._secretIds={ 84:true }; recipes.push(rec(84,{ secret:true }));
+        await photosAskAndAnswer(store.state.meta);
+        await cloudPhotoNote({ ask:['84'] });
+        if(JSON.stringify(store.state.meta.photoWanted)!=='["82"]') throw new Error('a secret recipe is named in the index: '+JSON.stringify(store.state.meta.photoWanted));
+        window._secretIds={};
+        // ── the device that holds it ──
+        clear(); window._lastCloudMetaAt=700;
+        recipes=[rec(81,{ photo:P(81) }), rec(82,{ photo:P(82) }), rec(83,{ photo:P(83) }), rec(85,{ photo:P(85) }), rec(86,{ photo:P(86) })];
+        store.photos['85']={ photo:P(55), syncedAt:TS.fromMillis(1000) };                       // another device's: never seen here
+        store.photos['86']={ photo:P(66), syncedAt:TS.fromMillis(1000) };                       // the cloud's as this device last saw it, changed here since
+        [81,82,83,85,86].forEach(function(i){ window._cloudRecipeBase[i]=5; });
+        window._cloudPhotoSums={ 81:photoSum(P(81)), 82:photoSum(P(82)), 86:photoSum(P(66)) }; photoStampsFromSums();   // 82: recorded as sent; 83: never sent (the app was closed first)
+        o=await photosAskAndAnswer(store.state.meta);
+        if((store.photos['82']||{}).photo!==P(82)) throw new Error('a photo asked for was not sent, because it was recorded here as sent');
+        if((store.photos['83']||{}).photo!==P(83)) throw new Error('a photo never sent stays here until the next edit');
+        if(store.photos['86'].photo!==P(86)) throw new Error('a photo changed here and never sent was not sent');
+        if(store.photos['85'].photo!==P(55)) throw new Error('another device’s photo was written over');
+        if(calls.indexOf('get photos/81')!==-1) throw new Error('a photo known to be in the cloud was read');
+        if(store.state.meta.photoWanted) throw new Error('still asked for after it was sent: '+JSON.stringify(store.state.meta));
+        if(!(store.state.meta.updatedAt>700) || window._lastCloudMetaAt!==store.state.meta.updatedAt) throw new Error('the other devices are not told that something changed (or this one would read it all again)');
+        if(!isOwnMetaStamp(store.state.meta.updatedAt)) throw new Error('this device would offer itself its own change');
+        if(!readSyncLog().some(function(e){ return e.k==='photo' && e.m==='Sent 3 photo(s) the cloud did not hold'; })) throw new Error('the log does not say what was sent');
+        // the index written by a save keeps what is still asked for, never a secret one or one that is gone
+        store.state.meta={ ids:[81,82], nextId:90, schema:2, updatedAt:800, photoWanted:['82','99'] };
+        window._pendingCloudDeletes={}; await writeCloudMeta(recipes.slice(0,2), 90);
+        if(JSON.stringify(store.state.meta.photoWanted)!=='["82"]') throw new Error('a save dropped what other devices ask for: '+JSON.stringify(store.state.meta));
+        // ── the only copy is never dropped ──
+        window._photoAwaited={ 82:true }; window._cloudPhotoSums={ 81:photoSum(P(81)) };
+        if(!photoStays({ id:82, updatedAt:99 }, { photo:P(82), updatedAt:5 })) throw new Error('a newer version that says it has a photo cost the photo held here');
+        window._photoAwaited={};
+        if(!photoStays({ id:83, updatedAt:99 }, { photo:P(83), updatedAt:5 })) throw new Error('a photo that never was in the cloud taken for one removed on another device');
+        if(photoStays({ id:81, updatedAt:99 }, { photo:P(81), updatedAt:5 })) throw new Error('a photo removed on another device came back');
+        if(photoStays({ id:83, updatedAt:99, _ph:1 }, { photo:P(83), updatedAt:5 })) throw new Error('a read that failed taken for a photo that is not there');
+        // ── the photos written since, on a partial read ──
+        window._photoAwaited={ 82:true }; window._cloudPhotoSums={ 81:photoSum(P(81)), 83:photoSum(P(33)) };
+        var l=[rec(81,{ photo:P(81) }), rec(82,{}), rec(83,{ photo:P(83) }), rec(87,{}), rec(88,{ secret:true, _ph:1 })];
+        var n=takeChangedPhotos(l, { photo_81:{ photo:P(11) }, photo_82:{ photo:P(82) }, photo_83:{ photo:P(34) }, photo_87:{ photo:P(87) }, photo_88:{ photo:P(88) } });
+        if(l[0].photo!==P(11) || l[1].photo!==P(82) || n!==2) throw new Error('photos written since were not taken: '+JSON.stringify([n, l.map(function(r){ return r.photo.slice(23,26); })]));
+        if(l[2].photo!==P(83)) throw new Error('a photo changed here and not sent yet was written over');
+        if(l[3].photo) throw new Error('a photo appeared on a recipe that says it has none');
+        if(l[4].photo) throw new Error('an ordinary photo was put on a secret recipe');
+        if(!/takeChangedPhotos\(recipes, pch\.byId\)/.test(String(incrementalCloudLoad))) throw new Error('the partial read does not take them');
+        // ── said where a person looks ──
+        window._fbUser={ uid:'uM' }; store.photos={ '81':{ photo:P(81) } }; recipes=[rec(81,{ photo:P(81) }), rec(82,{ photo:P(82), name:'Leek pie' })]; window._cloudPhotoSums={ 82:photoSum(P(82)) };
+        var asked=null, kAsk=window.askConfirm; window.askConfirm=async function(q){ asked=q; return false; };
+        try{ window._photoAwaited={}; await healCloudPhotos(); } finally { window.askConfirm=kAsk; }
+        if(!asked || asked.message.indexOf('Leek pie')===-1) throw new Error('☁️ Send my photos to the cloud does not name the photos only on this device: '+JSON.stringify(asked && asked.message));
+        if(window._photoOnlyHere!==1 || window._cloudPhotoSums[82]) throw new Error('a photo the cloud does not hold is not counted, or still recorded as sent');
+      } finally {
+        recipes=keep.r; window._cloudLayout=keep.layout; window._cloudHid=keep.hid; window._fbDb=keep.db; window._fbUser=keep.user; window._household=keep.hh; window._secretIds=keep.secret;
+        window.toast=keep.t; window._photosBack=keep.back; window._photoOnlyHere=keep.only; window._photoCloudDiff=keep.diff;
+        try{
+          if(kLog===null) localStorage.removeItem('tonys_sync_log'); else localStorage.setItem('tonys_sync_log', kLog);
+          if(kOn===null) localStorage.removeItem('tonys_log_enabled'); else localStorage.setItem('tonys_log_enabled', kOn);
+        }catch(e){}
+        _cloudRestoreForTest(snap); window._lastCloudMetaAt=keep.meta;
       }
     } },
 

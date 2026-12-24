@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798067117294,
- "count": 3569,
+ "count": 3583,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3571,6 +3571,20 @@
   "time left: about {1}": "noch etwa {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "Durchsucht: {1}. {2} erwähnen das, {3} wurden mit ihren Antworten gelesen. Die Antwort wird zusammengestellt…",
   "🔄 Try again": "🔄 Noch einmal versuchen",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook hat der App diesen Beitrag gerade nicht gezeigt. Oft klappt es ein paar Minuten später; ein privater oder gelöschter Beitrag bleibt verschlossen."
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook hat der App diesen Beitrag gerade nicht gezeigt. Oft klappt es ein paar Minuten später; ein privater oder gelöschter Beitrag bleibt verschlossen.",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 Ein Foto ist noch nicht in der Cloud angekommen. Öffne die App auf dem Gerät, auf dem es hinzugefügt wurde, dann kommt es auch hier an.",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 {1} Fotos sind noch nicht in der Cloud angekommen. Öffne die App auf dem Gerät, auf dem sie hinzugefügt wurden, dann kommen sie auch hier an.",
+  "Send {1} photos to the cloud?": "{1} Fotos in die Cloud laden?",
+  "Send 1 photo to the cloud?": "1 Foto in die Cloud laden?",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "In der Cloud anders: {1}. Beim Laden gilt immer die Fassung aus der Cloud, deshalb kommen diese immer wieder zurück:",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "Nur auf diesem Gerät: {1}. Deine anderen Geräte können sie noch nicht zeigen:",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "Die Fotos auf diesem Gerät werden behalten. Auf diesem Gerät ändert sich nichts.",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "Gesendet: {1} von {2}. Diese ließen sich nicht schreiben, in der Cloud bleibt, was dort war:",
+  "Photos sent to the cloud: {1}": "In die Cloud geladene Fotos: {1}",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "In der Cloud liegt jetzt, was auf diesem Gerät ist. Deine anderen Geräte zeigen sie, sobald sie das nächste Mal geöffnet werden.",
+  "Photos only on this device": "Fotos nur auf diesem Gerät",
+  "Photos waited for from another device": "Fotos, auf die von einem anderen Gerät gewartet wird",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "deine anderen Geräte können sie erst zeigen, wenn sie gesendet sind: ⚙️ → 💾 Backups und Fotos → „Meine Fotos in die Cloud laden“",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "sie sind nicht in der Cloud — öffne die App auf dem Gerät, auf dem sie hinzugefügt wurden, dann sendet es sie"
  }
 }

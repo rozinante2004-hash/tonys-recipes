@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3874,
+ "count": 3888,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3876,6 +3876,20 @@
   "time left: about {1}": "残り約{1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "検索した範囲：{1}。該当{2}件、返信とあわせて{3}件を読みました。答えをまとめています…",
   "🔄 Try again": "🔄 もう一度試す",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebookはこの投稿をいまアプリに表示しませんでした。数分後に表示されることもよくあります。非公開や削除済みの投稿は読めません。"
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebookはこの投稿をいまアプリに表示しませんでした。数分後に表示されることもよくあります。非公開や削除済みの投稿は読めません。",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 写真1枚がまだクラウドに届いていません。写真を追加した端末でアプリを開くと、ここにも届きます。",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 写真{1}枚がまだクラウドに届いていません。写真を追加した端末でアプリを開くと、ここにも届きます。",
+  "Send {1} photos to the cloud?": "写真{1}枚をクラウドに送信しますか？",
+  "Send 1 photo to the cloud?": "写真1枚をクラウドに送信しますか？",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "クラウドと異なる写真：{1}枚。読み込みのたびにクラウド側が優先されるため、次の写真が何度も元に戻ってしまいます：",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "この端末にしかない写真：{1}枚。ほかの端末ではまだ表示できません：",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "この端末の写真が保持されます。この端末上では何も変更されません。",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "送信済み：{2}枚中{1}枚。次の写真は書き込めず、クラウドには以前のものが残っています：",
+  "Photos sent to the cloud: {1}": "クラウドに送信した写真：{1}枚",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "クラウドの内容がこの端末と同じになりました。ほかの端末では、次に開いたときに表示されます。",
+  "Photos only on this device": "この端末にしかない写真",
+  "Photos waited for from another device": "ほかの端末からの到着を待っている写真",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "送信するまで、ほかの端末では表示できません：⚙️ → 💾 バックアップと写真 →「写真をクラウドに送信」",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "クラウドにありません — 写真を追加した端末でアプリを開くと、その端末が送信します"
  }
 }

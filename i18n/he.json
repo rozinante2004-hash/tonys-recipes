@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 3996,
+ "count": 4010,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3998,6 +3998,20 @@
   "time left: about {1}": "נשארו בערך {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "חיפשנו: {1}. {2} מזכירות את זה, {3} נקראו עם התשובות שלהן. מרכיבים את התשובה…",
   "🔄 Try again": "🔄 נסו שוב",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook לא הציג עכשיו את הפוסט הזה לאפליקציה. לעיתים קרובות זה מצליח אחרי כמה דקות; פוסט פרטי או מחוק נשאר סגור."
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook לא הציג עכשיו את הפוסט הזה לאפליקציה. לעיתים קרובות זה מצליח אחרי כמה דקות; פוסט פרטי או מחוק נשאר סגור.",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 תמונה אחת עוד לא הגיעה לענן. פתחו את האפליקציה במכשיר שבו היא נוספה, והיא תגיע לכאן.",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 {1} תמונות עוד לא הגיעו לענן. פתחו את האפליקציה במכשיר שבו הן נוספו, והן יגיעו לכאן.",
+  "Send {1} photos to the cloud?": "לשלוח {1} תמונות לענן?",
+  "Send 1 photo to the cloud?": "לשלוח תמונה אחת לענן?",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "שונות בענן: {1}. העותק שבענן גובר בכל טעינה, ולכן אלה התמונות שחוזרות שוב ושוב:",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "רק במכשיר הזה: {1}. המכשירים האחרים שלכם עוד לא יכולים להציג אותן:",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "התמונות שבמכשיר הזה הן אלה שנשמרות. שום דבר במכשיר הזה לא משתנה.",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "נשלחו: {1} מתוך {2}. את אלה לא היה אפשר לכתוב, ובענן נשאר מה שהיה בו:",
+  "Photos sent to the cloud: {1}": "תמונות שנשלחו לענן: {1}",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "עכשיו יש בענן מה שיש במכשיר הזה. המכשירים האחרים שלכם יציגו אותן בפעם הבאה שייפתחו.",
+  "Photos only on this device": "תמונות שנמצאות רק במכשיר הזה",
+  "Photos waited for from another device": "תמונות שמחכים להן ממכשיר אחר",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "המכשירים האחרים שלכם לא יכולים להציג אותן עד שיישלחו: ⚙️ ← 💾 גיבויים ותמונות ← \"שלחו את התמונות שלי לענן\"",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "הן לא נמצאות בענן — פתחו את האפליקציה במכשיר שבו הן נוספו, והוא ישלח אותן"
  }
 }

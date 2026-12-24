@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3572,
+ "count": 3586,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3574,6 +3574,20 @@
   "time left: about {1}": "بقي نحو {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "بحثنا في: {1}. {2} تذكر ذلك، و{3} قُرئت مع الردود عليها. نجمع الإجابة…",
   "🔄 Try again": "🔄 حاول مرة أخرى",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "لم يعرض Facebook هذا المنشور للتطبيق الآن. غالبًا ما يعرضه بعد بضع دقائق؛ أما المنشور الخاص أو المحذوف فيبقى مغلقًا."
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "لم يعرض Facebook هذا المنشور للتطبيق الآن. غالبًا ما يعرضه بعد بضع دقائق؛ أما المنشور الخاص أو المحذوف فيبقى مغلقًا.",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 صورة واحدة لم تصل إلى السحابة بعد. افتح التطبيق على الجهاز الذي أُضيفت عليه، وستصل إلى هنا.",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 {1} من الصور لم تصل إلى السحابة بعد. افتح التطبيق على الجهاز الذي أُضيفت عليه، وستصل إلى هنا.",
+  "Send {1} photos to the cloud?": "إرسال {1} من الصور إلى السحابة؟",
+  "Send 1 photo to the cloud?": "إرسال صورة واحدة إلى السحابة؟",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "مختلفة في السحابة: {1}. نسخة السحابة هي التي تُعتمد عند كل تحميل، ولذلك تعود هذه الصور مرة بعد مرة:",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "على هذا الجهاز فقط: {1}. لا تستطيع أجهزتك الأخرى عرضها بعد:",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "الصور الموجودة على هذا الجهاز هي التي سيتم الاحتفاظ بها. لا شيء يتغير على هذا الجهاز.",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "أُرسل: {1} من {2}. تعذّرت كتابة هذه، وبقي في السحابة ما كان فيها من قبل:",
+  "Photos sent to the cloud: {1}": "الصور المرسلة إلى السحابة: {1}",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "أصبح في السحابة ما هو موجود على هذا الجهاز. ستعرضها أجهزتك الأخرى في المرة القادمة التي تُفتح فيها.",
+  "Photos only on this device": "صور على هذا الجهاز فقط",
+  "Photos waited for from another device": "صور بانتظار وصولها من جهاز آخر",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "لا تستطيع أجهزتك الأخرى عرضها حتى تُرسل: ⚙️ ← 💾 النسخ الاحتياطية والصور ← «إرسال صوري إلى السحابة»",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "ليست في السحابة — افتح التطبيق على الجهاز الذي أُضيفت عليه، وسيرسلها"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3574,
+ "count": 3588,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3576,6 +3576,20 @@
   "time left: about {1}": "大约还需 {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "已搜索：{1}。{2} 条提到了它，连同回复共读了 {3} 条。正在整理答案…",
   "🔄 Try again": "🔄 再试一次",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook 刚才没有向应用显示这条帖子。过几分钟往往就能看到；私密或已删除的帖子仍然无法读取。"
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "Facebook 刚才没有向应用显示这条帖子。过几分钟往往就能看到；私密或已删除的帖子仍然无法读取。",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 有 1 张照片还没有到达云端。请在添加它的设备上打开应用，它就会出现在这里。",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 有 {1} 张照片还没有到达云端。请在添加它们的设备上打开应用，它们就会出现在这里。",
+  "Send {1} photos to the cloud?": "将 {1} 张照片发送到云端？",
+  "Send 1 photo to the cloud?": "将 1 张照片发送到云端？",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "与云端不同：{1} 张。每次加载都以云端的版本为准，所以反复变回去的就是这些：",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "仅在这台设备上：{1} 张。你的其他设备还无法显示它们：",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "保留的是这台设备上的照片。此设备上的内容不会改变。",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "已发送：{2} 张中的 {1} 张。以下照片无法写入，云端仍保留原来的内容：",
+  "Photos sent to the cloud: {1}": "已发送到云端的照片：{1} 张",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "现在云端与这台设备一致。你的其他设备下次打开时就会显示它们。",
+  "Photos only on this device": "仅在这台设备上的照片",
+  "Photos waited for from another device": "等待从其他设备传来的照片",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "发送之前，你的其他设备无法显示它们：⚙️ → 💾 备份与照片 →“将我的照片发送到云端”",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "云端没有这些照片 — 请在添加它们的设备上打开应用，它会发送"
  }
 }

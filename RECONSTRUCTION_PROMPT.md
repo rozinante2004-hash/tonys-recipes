@@ -2035,6 +2035,20 @@ sideways strip); up to 480 px the short label. **The Share test's page** is know
 the ".html". **Facebook (Worker v123):** `fbNotice` (its "not available" words are no text → `unavailable`), `fbNextOfLogin` and the page's
 canonical address resolve a share link; the app asks once more after 3 s, then says so with 🔄 Try again.
 
+**Photos that never reached the cloud (v41.19, households layout).** `_photoAwaited` (id → true; `wait` in `tonys_cloud_base`): the recipe says it
+has a photo and the cloud has no document for it (`attachCloudPhotos`; or `photosAwaitedFromStamps`, from the digest of the version last read).
+`photoElsewhere(r)` = `_ph` or awaited: used by `slimRecipeForCloud`, `recipeContentKey`, `recipesWithNoPhoto`, `autoFetchVerifyTargets`.
+`photoStays(r, held)`: the photo held here stays unless a newer version of a recipe whose photo was in the cloud says it has none.
+1.5 s after a load, and when the index's listener fires with its time unmoved and `photoWanted` in it: `photosAfterLoad(meta)` →
+`photosAskAndAnswer`: (1) `cloudPhotoNote({ask})` adds the ids to `photoWanted` in state/meta (not `updatedAt`; never a secret one; 200 at most) and
+says so once; (2) for each recipe held with a photo that is asked for, or whose photo is not the one recorded as in the cloud, one read of its
+document: none, or still the one last seen here → `pushLocalPhotosToCloud`; the same → recorded; another → left. `cloudPhotoNote({sent})` (also after
+a save that sent photos) takes the ids off and moves `updatedAt`; `writeCloudMeta` keeps `photoWanted`. `incrementalCloudLoad` ends with
+`readChangedPhotoDocs(mark.at)` → `takeChangedPhotos`. Viewers neither ask nor send. Self Test `photo_missing_from_cloud`; `tests/e2e-sync.mjs`.
+**The language in a link (v41.19).** `?lang=xx` (`langInAddress`, `firstRunLanguageOfLink`): the first visit in that language, only where none was
+chosen or with `?setup=1`. **Facebook (Worker v124):** the video embed's notice; `unfollowed` (a share link not followed: a short embed text is a notice);
+one try at m.facebook.com.
+
 **A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
 `openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →
 Worker `taste {url, project}` → `setupTasteShow`; kept in localStorage `mkn_taste {recipe, url, image, at}` (30 days, one a device), named on

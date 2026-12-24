@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3353,
+ "count": 3367,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3355,6 +3355,20 @@
   "time left: about {1}": "még körülbelül {1}",
   "Looked in {1}. {2} mention this, {3} read with their replies. Putting the answer together…": "Itt kerestem: {1}. {2} említi, {3} elolvasva a válaszokkal együtt. Készül a válasz…",
   "🔄 Try again": "🔄 Próbáld újra",
-  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "A Facebook most nem mutatta meg ezt a bejegyzést az alkalmazásnak. Néhány perc múlva gyakran sikerül; a privát vagy törölt bejegyzés zárva marad."
+  "Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.": "A Facebook most nem mutatta meg ezt a bejegyzést az alkalmazásnak. Néhány perc múlva gyakran sikerül; a privát vagy törölt bejegyzés zárva marad.",
+  "📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.": "📸 Egy fotó még nem ért fel a felhőbe. Nyisd meg az alkalmazást azon a készüléken, amelyen hozzáadták, és ide is megérkezik.",
+  "📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.": "📸 {1} fotó még nem ért fel a felhőbe. Nyisd meg az alkalmazást azon a készüléken, amelyen hozzáadták őket, és ide is megérkeznek.",
+  "Send {1} photos to the cloud?": "Feltöltsem a(z) {1} fotót a felhőbe?",
+  "Send 1 photo to the cloud?": "Feltöltsek 1 fotót a felhőbe?",
+  "Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:": "A felhőben más: {1}. Betöltéskor mindig a felhőbeli példány számít, ezért ezek térnek vissza újra meg újra:",
+  "Only on this device: {1}. Your other devices cannot show them yet:": "Csak ezen a készüléken: {1}. A többi készüléked még nem tudja megmutatni őket:",
+  "This device’s photos are the ones kept. Nothing on this device changes.": "Ennek a készüléknek a fotói maradnak meg. Ezen a készüléken semmi nem változik.",
+  "Sent: {1} of {2}. These could not be written, and the cloud still holds what it held before:": "Elküldve: {1} / {2}. Ezeket nem sikerült menteni, a felhőben az maradt, ami volt:",
+  "Photos sent to the cloud: {1}": "A felhőbe küldött fotók: {1}",
+  "The cloud now holds what this device holds. Your other devices show them the next time they are opened.": "A felhőben most az van, ami ezen a készüléken. A többi készüléked a következő megnyitáskor mutatja meg őket.",
+  "Photos only on this device": "Fotók, amelyek csak ezen a készüléken vannak",
+  "Photos waited for from another device": "Más készülékről várt fotók",
+  "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "a többi készüléked nem tudja megmutatni őket, amíg el nem küldöd: ⚙️ → 💾 Biztonsági mentések és fotók → „Fotóim feltöltése a felhőbe”",
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "nincsenek a felhőben — nyisd meg az alkalmazást azon a készüléken, amelyen hozzáadták őket, és az elküldi"
  }
 }
