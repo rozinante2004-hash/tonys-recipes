@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3586,
+ "count": 3595,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3544,7 +3544,6 @@
   "✅ Fetched all {1} photos.": "✅ جُلبت كل الصور ({1}).",
   "Photos fetched: {1} of {2}.": "الصور التي جُلبت: {1} من {2}.",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ توقّف. لم يُبحث بعد عن {1}. شغّله مرة أخرى لجلب الباقي.",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "لم توجد صورة لـ{1} — كلمة البحث معروضة لتجرّب كلمتك في ✏️ تعديل ← 🔍 البحث عن صورة:",
   "A picture was found but could not be saved for {1}:": "وُجدت صورة لكن تعذّر حفظها لـ{1}:",
   "{1} left alone, because a photo turned up mid-run.": "تُركت {1} كما هي، لأن صورة ظهرت أثناء العمل.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "الوصفات التي تغيّرت في {1}: {2}. تعود صورها إلى ما كانت عليه.",
@@ -3588,6 +3587,16 @@
   "Photos only on this device": "صور على هذا الجهاز فقط",
   "Photos waited for from another device": "صور بانتظار وصولها من جهاز آخر",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "لا تستطيع أجهزتك الأخرى عرضها حتى تُرسل: ⚙️ ← 💾 النسخ الاحتياطية والصور ← «إرسال صوري إلى السحابة»",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "ليست في السحابة — افتح التطبيق على الجهاز الذي أُضيفت عليه، وسيرسلها"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "ليست في السحابة — افتح التطبيق على الجهاز الذي أُضيفت عليه، وسيرسلها",
+  "Meals from what’s in your fridge.": "وجبات مما هو موجود في ثلاجتك.",
+  "Something new, to your taste.": "شيء جديد على ذوقك.",
+  "Several dishes, one plan.": "أطباق عدة، خطة واحدة.",
+  "Talk about recipes with the kitchens you are linked to.": "تحدّث عن الوصفات مع المطابخ المرتبطة بك.",
+  "Recipes other kitchens sent you.": "وصفات أرسلتها إليك مطابخ أخرى.",
+  "What became of the recipes you sent.": "ماذا حدث للوصفات التي أرسلتها.",
+  "Nothing disappears by mistake.": "لا شيء يختفي بالخطأ.",
+  "While joining is by invitation.": "ما دام الانضمام بالدعوة.",
+  "Diet labels for your whole collection.": "تصنيفات الحمية لمجموعتك كلها.",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "لم توجد صورة لـ{1} — كلمة البحث معروضة لتجرّب كلمتك: افتح الوصفة، 📷 إضافة صورة ← 🔍 بحث عن صورة على الويب:"
  }
 }

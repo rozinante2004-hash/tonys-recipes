@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3588,
+ "count": 3597,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3546,7 +3546,6 @@
   "✅ Fetched all {1} photos.": "✅ 已获取全部 {1} 张图片。",
   "Photos fetched: {1} of {2}.": "已获取图片：{1} / {2}。",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ 已停止。尚未搜索：{1}。再次运行即可获取其余的。",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "{1} 个没有找到图片。这里显示了搜索词，你可以在 ✏️ 编辑 → 🔍 查找图片 里试试自己的词：",
   "A picture was found but could not be saved for {1}:": "{1} 个找到了图片但无法保存：",
   "{1} left alone, because a photo turned up mid-run.": "{1} 个保持原样，因为过程中出现了图片。",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "{1} 更改的食谱：{2} 个。它们的图片会恢复成之前的样子。",
@@ -3590,6 +3589,16 @@
   "Photos only on this device": "仅在这台设备上的照片",
   "Photos waited for from another device": "等待从其他设备传来的照片",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "发送之前，你的其他设备无法显示它们：⚙️ → 💾 备份与照片 →“将我的照片发送到云端”",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "云端没有这些照片 — 请在添加它们的设备上打开应用，它会发送"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "云端没有这些照片 — 请在添加它们的设备上打开应用，它会发送",
+  "Meals from what’s in your fridge.": "用冰箱里现有的食材做饭。",
+  "Something new, to your taste.": "合你口味的新花样。",
+  "Several dishes, one plan.": "几道菜，一个计划。",
+  "Talk about recipes with the kitchens you are linked to.": "和已关联的厨房聊聊菜谱。",
+  "Recipes other kitchens sent you.": "其他厨房发给你的菜谱。",
+  "What became of the recipes you sent.": "你发出的菜谱后来怎么样了。",
+  "Nothing disappears by mistake.": "不会有东西被误删。",
+  "While joining is by invitation.": "在凭邀请加入期间使用。",
+  "Diet labels for your whole collection.": "为你的整个收藏贴上饮食标签。",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1} 个没有找到图片。这里显示了搜索词，你可以试试自己的词：打开菜谱，📷 添加照片 → 🔍 在网上搜索照片："
  }
 }

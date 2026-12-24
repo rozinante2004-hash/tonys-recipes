@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 4010,
+ "count": 4019,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -3968,7 +3968,6 @@
   "✅ Fetched all {1} photos.": "✅ כל {1} התמונות נשלפו.",
   "Photos fetched: {1} of {2}.": "תמונות שנשלפו: {1} מתוך {2}.",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ נעצר. עוד לא חיפשנו עבור {1}. הפעילו שוב כדי לשלוף את השאר.",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "לא נמצאה תמונה עבור {1} — מונח החיפוש מוצג, כדי שתוכלו לנסות מונח משלכם ב-✏️ עריכה ← 🔍 חיפוש תמונה:",
   "A picture was found but could not be saved for {1}:": "נמצאה תמונה, אבל לא הצלחנו לשמור אותה, עבור {1}:",
   "{1} left alone, because a photo turned up mid-run.": "ב-{1} לא נגענו, כי תמונה הופיעה תוך כדי.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "המתכונים ששונו ב-{1}: {2}. התמונות שלהם יחזרו למה שהיו קודם.",
@@ -4012,6 +4011,16 @@
   "Photos only on this device": "תמונות שנמצאות רק במכשיר הזה",
   "Photos waited for from another device": "תמונות שמחכים להן ממכשיר אחר",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "המכשירים האחרים שלכם לא יכולים להציג אותן עד שיישלחו: ⚙️ ← 💾 גיבויים ותמונות ← \"שלחו את התמונות שלי לענן\"",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "הן לא נמצאות בענן — פתחו את האפליקציה במכשיר שבו הן נוספו, והוא ישלח אותן"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "הן לא נמצאות בענן — פתחו את האפליקציה במכשיר שבו הן נוספו, והוא ישלח אותן",
+  "Meals from what’s in your fridge.": "ארוחות ממה שיש לכם במקרר.",
+  "Something new, to your taste.": "משהו חדש, לטעמכם.",
+  "Several dishes, one plan.": "כמה מנות, תוכנית אחת.",
+  "Talk about recipes with the kitchens you are linked to.": "מדברים על מתכונים עם המטבחים שאתם מקושרים אליהם.",
+  "Recipes other kitchens sent you.": "מתכונים שמטבחים אחרים שלחו לכם.",
+  "What became of the recipes you sent.": "מה קרה עם המתכונים ששלחתם.",
+  "Nothing disappears by mistake.": "שום דבר לא נעלם בטעות.",
+  "While joining is by invitation.": "כל עוד מצטרפים לפי הזמנה.",
+  "Diet labels for your whole collection.": "תוויות תזונה לכל האוסף שלכם.",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "לא נמצאה תמונה עבור {1} — מונח החיפוש מוצג, כדי שתוכלו לנסות מונח משלכם: פתחו את המתכון, 📷 הוסיפו תמונה ← 🔍 חפשו תמונה באינטרנט:"
  }
 }

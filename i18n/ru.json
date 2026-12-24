@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3883,
+ "count": 3892,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3841,7 +3841,6 @@
   "✅ Fetched all {1} photos.": "✅ Все фото загружены: {1}.",
   "Photos fetched: {1} of {2}.": "Загружено фото: {1} из {2}.",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ Остановлено. Ещё не искали: {1}. Запустите снова, чтобы загрузить остальные.",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "Фото не найдено: {1}. Показан поисковый запрос, чтобы вы могли попробовать свой в ✏️ Изменить → 🔍 Найти фото:",
   "A picture was found but could not be saved for {1}:": "Фото найдено, но не удалось сохранить: {1}:",
   "{1} left alone, because a photo turned up mid-run.": "Оставлено без изменений: {1}, потому что фото появилось по ходу дела.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Рецепты, изменённые {1}: {2}. Их фото станут такими, как раньше.",
@@ -3885,6 +3884,16 @@
   "Photos only on this device": "Фото только на этом устройстве",
   "Photos waited for from another device": "Фото, которые ждём с другого устройства",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "другие ваши устройства не смогут их показать, пока они не отправлены: ⚙️ → 💾 Резервные копии и фото → «Отправить мои фото в облако»",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "в облаке их нет — откройте приложение на устройстве, где их добавили, и оно их отправит"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "в облаке их нет — откройте приложение на устройстве, где их добавили, и оно их отправит",
+  "Meals from what’s in your fridge.": "Блюда из того, что есть в холодильнике.",
+  "Something new, to your taste.": "Что-то новое, на ваш вкус.",
+  "Several dishes, one plan.": "Несколько блюд, один план.",
+  "Talk about recipes with the kitchens you are linked to.": "Обсуждайте рецепты с кухнями, с которыми вы связаны.",
+  "Recipes other kitchens sent you.": "Рецепты, которые вам прислали другие кухни.",
+  "What became of the recipes you sent.": "Что стало с рецептами, которые вы отправили.",
+  "Nothing disappears by mistake.": "Ничего не исчезает по ошибке.",
+  "While joining is by invitation.": "Пока вход — по приглашению.",
+  "Diet labels for your whole collection.": "Метки питания для всей вашей коллекции.",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Фото не найдено: {1}. Показан поисковый запрос, чтобы вы могли попробовать свой: откройте рецепт, 📷 Добавить фото → 🔍 Искать фото в интернете:"
  }
 }

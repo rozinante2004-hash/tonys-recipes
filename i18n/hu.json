@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3367,
+ "count": 3376,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3325,7 +3325,6 @@
   "✅ Fetched all {1} photos.": "✅ Mind a(z) {1} fotó lekérve.",
   "Photos fetched: {1} of {2}.": "Lekért fotók: {1} / {2}.",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ Leállítva. Még nem keresett: {1}. Futtasd újra a többi lekéréséhez.",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "Nem találtam képet ennyihez: {1} — a keresőszó látható, így kipróbálhatod a sajátodat itt: ✏️ Szerkesztés → 🔍 Fotó keresése:",
   "A picture was found but could not be saved for {1}:": "Volt kép, de nem sikerült menteni ennyinél: {1}:",
   "{1} left alone, because a photo turned up mid-run.": "{1} érintetlen maradt, mert közben megjelent egy fotó.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Az ekkor módosított receptek ({1}): {2}. A fotóik visszaállnak a korábbira.",
@@ -3369,6 +3368,16 @@
   "Photos only on this device": "Fotók, amelyek csak ezen a készüléken vannak",
   "Photos waited for from another device": "Más készülékről várt fotók",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "a többi készüléked nem tudja megmutatni őket, amíg el nem küldöd: ⚙️ → 💾 Biztonsági mentések és fotók → „Fotóim feltöltése a felhőbe”",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "nincsenek a felhőben — nyisd meg az alkalmazást azon a készüléken, amelyen hozzáadták őket, és az elküldi"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "nincsenek a felhőben — nyisd meg az alkalmazást azon a készüléken, amelyen hozzáadták őket, és az elküldi",
+  "Meals from what’s in your fridge.": "Ételek abból, ami a hűtődben van.",
+  "Something new, to your taste.": "Valami új, az ízlésed szerint.",
+  "Several dishes, one plan.": "Több fogás, egy terv.",
+  "Talk about recipes with the kitchens you are linked to.": "Beszélgess receptekről azokkal a konyhákkal, amelyekkel össze vagy kapcsolva.",
+  "Recipes other kitchens sent you.": "Receptek, amelyeket más konyhák küldtek neked.",
+  "What became of the recipes you sent.": "Mi lett a receptekkel, amelyeket elküldtél.",
+  "Nothing disappears by mistake.": "Semmi sem tűnik el véletlenül.",
+  "While joining is by invitation.": "Amíg meghívóval lehet csatlakozni.",
+  "Diet labels for your whole collection.": "Étrendcímkék az egész gyűjteményedhez.",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Nem találtam képet ennyihez: {1} — a keresőszó látható, így kipróbálhatod a sajátodat: nyisd meg a receptet, 📷 Fotó hozzáadása → 🔍 Fotó keresése a weben:"
  }
 }

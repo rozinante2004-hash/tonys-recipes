@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798067117294,
- "count": 3354,
+ "count": 3363,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3312,7 +3312,6 @@
   "✅ Fetched all {1} photos.": "✅ Todas as {1} fotos foram obtidas.",
   "Photos fetched: {1} of {2}.": "Fotos obtidas: {1} de {2}.",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ Parado. Ainda não pesquisadas: {1}. Executa de novo para obter as restantes.",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "Nenhuma foto encontrada para {1} — o termo de pesquisa é mostrado, para poderes tentar o teu em ✏️ Editar → 🔍 Procurar foto:",
   "A picture was found but could not be saved for {1}:": "Foi encontrada uma foto mas não foi possível guardá-la para {1}:",
   "{1} left alone, because a photo turned up mid-run.": "{1} deixadas como estavam, porque entretanto apareceu uma foto.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Receitas alteradas em {1}: {2}. As fotos voltam ao que eram antes.",
@@ -3356,6 +3355,16 @@
   "Photos only on this device": "Fotos só neste dispositivo",
   "Photos waited for from another device": "Fotos à espera de outro dispositivo",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "os teus outros dispositivos não as podem mostrar enquanto não forem enviadas: ⚙️ → 💾 Backups e fotos → «Enviar minhas fotos para a nuvem»",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "não estão na nuvem — abre a aplicação no dispositivo onde foram adicionadas e ele envia-as"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "não estão na nuvem — abre a aplicação no dispositivo onde foram adicionadas e ele envia-as",
+  "Meals from what’s in your fridge.": "Refeições com o que tens no frigorífico.",
+  "Something new, to your taste.": "Algo novo, ao teu gosto.",
+  "Several dishes, one plan.": "Vários pratos, um só plano.",
+  "Talk about recipes with the kitchens you are linked to.": "Fala de receitas com as cozinhas a que estás ligado.",
+  "Recipes other kitchens sent you.": "Receitas que outras cozinhas te enviaram.",
+  "What became of the recipes you sent.": "O que aconteceu às receitas que enviaste.",
+  "Nothing disappears by mistake.": "Nada desaparece por engano.",
+  "While joining is by invitation.": "Enquanto se entra por convite.",
+  "Diet labels for your whole collection.": "Etiquetas de dieta para toda a tua coleção.",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Nenhuma foto encontrada para {1} — o termo de pesquisa é mostrado, para poderes tentar o teu: abre a receita, 📷 Adicionar foto → 🔍 Buscar foto na web:"
  }
 }

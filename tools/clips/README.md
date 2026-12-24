@@ -17,3 +17,5 @@ In `clips2/`, in this order (the app served at 127.0.0.1:8168, `node`, Playwrigh
    then `python3 tighten.py <n>/<lang>`: no silence over 0.1 s inside a phrase.
 5. `node build.js`, `node page.js` → `pub/` (one page, a file per clip and language); `node look.js 13-en …` → a sheet of every
    moment; `node pagetest.js` plays the page.
+6. An approved clip: `./render-list.sh 13-en 14-en …` (the page served at 127.0.0.1:8171) → `video/`, about a minute each, three side by side; then `media/`.
+   A new line in the middle of a clip: move the later `voice/<n>/<lang>/*/s<k>.json` up by one first. `maxHold` on a scene: the longest wait before the next line.

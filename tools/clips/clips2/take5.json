@@ -1,0 +1,131 @@
+{
+ "15/en/s2": {
+  "say": [
+   "The first time, tap set up my pantry, and list the things you always have at home, one per line. Tap save pantry.",
+   "The first time, tap set up my pantry, and list the things you always have at home, one per line. Tap save-pantry."
+  ],
+  "n": 4,
+  "gap": [
+   [
+    "save",
+    "pantry"
+   ],
+   [
+    "tap",
+    "save"
+   ],
+   [
+    "Tap",
+    "save"
+   ]
+  ]
+ },
+ "17/en/s5": {
+  "say": [
+   "Now you see each other’s recipes, to look at and to cook. Like one? Save it to your own kitchen.",
+   "Now you see each other’s recipes, to look at and to cook. Like one?? Save it to your own kitchen."
+  ],
+  "n": 6,
+  "stab": 0.35,
+  "rise": [
+   "one"
+  ],
+  "stress": [
+   [
+    "Like",
+    "one"
+   ]
+  ]
+ },
+ "18/en/s4": {
+  "say": [
+   "A dot on more says something new has arrived. Click it to find out what."
+  ],
+  "n": 4,
+  "gap": [
+   [
+    "on",
+    "more"
+   ],
+   [
+    "more",
+    "says"
+   ],
+   [
+    "Click",
+    "it"
+   ]
+  ]
+ },
+ "24/en/s1": {
+  "say": [
+   "What did the group say about keeping a steak juicy? Tap more, WhatsApp, and ask my WhatsApp groups."
+  ],
+  "n": 5,
+  "gap": [
+   [
+    "and",
+    "ask"
+   ],
+   [
+    "ask",
+    "my"
+   ],
+   [
+    "my",
+    "WhatsApp"
+   ],
+   [
+    "WhatsApp",
+    "groups"
+   ]
+  ],
+  "rise": [
+   "juicy"
+  ]
+ },
+ "27/en/s5": {
+  "say": [
+   "You can change any photo by itself, even after that: open the recipe, and tap change photo."
+  ],
+  "n": 4,
+  "gap": [
+   [
+    "change",
+    "photo"
+   ],
+   [
+    "tap",
+    "change"
+   ]
+  ]
+ },
+ "17/he/s5": {
+  "say": [
+   "מעכשיו אתם רואים זה את המתכונים של זה, ואפשר לבשל מהם. אהבתם אחד? שִׁמְרוּ אותו במטבח שלכם."
+  ],
+  "n": 4,
+  "gap": []
+ },
+ "18/he/s4": {
+  "say": [
+   "נקודה על עוד אומרת שהגיע משהו חדש. הַקִּישׁוּ עליה כדי לגלות מה."
+  ],
+  "n": 4,
+  "gap": []
+ },
+ "24/he/s1": {
+  "say": [
+   "מה אמרו בקבוצה על סטייק עסיסי? הַקִּישׁוּ על עוד, על ווטסאפ, ועל שאלו בקבוצות הווטסאפ שלי."
+  ],
+  "n": 4,
+  "gap": []
+ },
+ "27/he/s5": {
+  "say": [
+   "אפשר להחליף כל תמונה בנפרד, גם אחרי זה: פִּתְחוּ את המתכון, וְהַקִּישׁוּ על החלפת תמונה."
+  ],
+  "n": 4,
+  "gap": []
+ }
+}

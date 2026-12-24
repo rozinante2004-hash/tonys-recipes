@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3888,
+ "count": 3897,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3846,7 +3846,6 @@
   "✅ Fetched all {1} photos.": "✅ {1}枚の写真をすべて取得しました。",
   "Photos fetched: {1} of {2}.": "取得した写真：{2}件中{1}件。",
   "⏹ Stopped. Not searched yet: {1}. Run it again to fetch the rest.": "⏹ 停止しました。まだ検索していないもの：{1}件。残りを取得するには、もう一度実行してください。",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:": "{1}件は写真が見つかりませんでした。検索語を表示しているので、✏️ 編集 → 🔍 写真を探す で別の言葉を試せます：",
   "A picture was found but could not be saved for {1}:": "{1}件は写真が見つかりましたが、保存できませんでした：",
   "{1} left alone, because a photo turned up mid-run.": "{1}件は、途中で写真が現れたため、そのままにしました。",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "{1}に変更したレシピ：{2}件。写真は以前の状態に戻ります。",
@@ -3890,6 +3889,16 @@
   "Photos only on this device": "この端末にしかない写真",
   "Photos waited for from another device": "ほかの端末からの到着を待っている写真",
   "your other devices cannot show them until they are sent: ⚙️ → 💾 Backups and photos → “Send my photos to the cloud”": "送信するまで、ほかの端末では表示できません：⚙️ → 💾 バックアップと写真 →「写真をクラウドに送信」",
-  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "クラウドにありません — 写真を追加した端末でアプリを開くと、その端末が送信します"
+  "the cloud does not hold them — open the app on the device they were added on, and it sends them": "クラウドにありません — 写真を追加した端末でアプリを開くと、その端末が送信します",
+  "Meals from what’s in your fridge.": "冷蔵庫にあるもので作る食事。",
+  "Something new, to your taste.": "好みに合った新しいレシピ。",
+  "Several dishes, one plan.": "何品もの料理を、ひとつの段取りで。",
+  "Talk about recipes with the kitchens you are linked to.": "つながっているキッチンとレシピの話をします。",
+  "Recipes other kitchens sent you.": "ほかのキッチンから届いたレシピ。",
+  "What became of the recipes you sent.": "送ったレシピがその後どうなったか。",
+  "Nothing disappears by mistake.": "うっかり消えてしまうことはありません。",
+  "While joining is by invitation.": "招待制のあいだに使います。",
+  "Diet labels for your whole collection.": "コレクション全体に食事タイプのラベルを。",
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1}件は写真が見つかりませんでした。検索語を表示しているので、別の言葉を試せます。レシピを開いて、📷 写真を追加 → 🔍 ウェブで写真を検索："
  }
 }

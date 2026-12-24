@@ -27,7 +27,7 @@ for (const n in C) { if (only.length && !only.includes(n)) continue; for (const 
         if (q.ring) { inner.push(`<div class="ring fade" data-mark="${m}" data-off="${(off + (q.to ? .15 : 0)).toFixed(2)}" style="${box(need(q.ring), 5)}"></div>`); end = Math.max(end, at + off + 1.1); }
         last = Math.max(last, end); });
       const tag = s.tag ? `<div class="side">${esc(s.tag[Li])}</div>` : '';
-      html += `<section class="scene" id="${k}"><div class="phone${i === 1 ? ' pin' : ''}"${i === 1 ? ' style="--d:0s"' : ''}><div class="screen">${inner.join('')}</div></div>${outer.join('')}${tag}</section>`; hold[k] = +Math.min(1.9, Math.max(s.rest || 0.3, last - dur)).toFixed(2); sfx[k] = fx; }
+      html += `<section class="scene" id="${k}"><div class="phone${i === 1 ? ' pin' : ''}"${i === 1 ? ' style="--d:0s"' : ''}><div class="screen">${inner.join('')}</div></div>${outer.join('')}${tag}</section>`; hold[k] = +Math.min(s.maxHold ?? 1.9, Math.max(s.rest || 0.3, last - dur)).toFixed(2); sfx[k] = fx; }
     narr[k] = { dur, lines: lines.map(l => l.replace(/-(?=[A-Za-z])/g, '-\u2060')), cues, marks, audio: 'data:audio/mpeg;base64,' + v.audio }; });
   { const v = JSON.parse(fs.readFileSync(`voice/${n}/${lang}/clean/s7.json`, 'utf8')), t = v.ch; const lines = t.split(/(?<=[.?!])\s+/), cues = []; let from = 0; for (const l of lines) { const j = t.indexOf(l, from); cues.push(+v.st[j].toFixed(2)); from = j + l.length; } let li = t.length - 1; while (!/\p{L}/u.test(t[li])) li--;
     order.push('s7'); narr.s7 = { dur: +Math.min(v.len, v.en[li] + .2).toFixed(2), lines, cues, marks: {}, audio: 'data:audio/mpeg;base64,' + v.audio }; sfx.s7 = [[0.2, 'chime']];

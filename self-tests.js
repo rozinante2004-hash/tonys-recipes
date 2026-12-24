@@ -21479,8 +21479,11 @@ window.SELF_TESTS = [
       // Raised to 2600 in v41.00, on purpose: v40.54–v41.00 added ~140 KB of real features (✅ Verify shortcuts &
       // extensions, dates for older recipes, the examples for a new kitchen, several invitations at once and automatic
       // ones, the clip library, 🚩 Report) and the page reached 2,501 KB.
+      // Raised to 2700 in v41.20, on purpose: v41.00–v41.20 added ~100 KB of real features (block one person, the page inside
+      // the iPhone app, the short first visit with its key, reminder and taste, whole sentences for every language, the
+      // photos that never reached the cloud, the menu's clips) and the page reached 2,604 KB. (The clips themselves are files.)
       kb = Math.round(lean.length/1024);
-      if(kb > 2600) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
+      if(kb > 2700) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
         + 'checked above — so this is the app growing. Either something large went in that should not '
         + 'have, or the budget needs raising on purpose rather than by accident.');
 
@@ -26614,6 +26617,30 @@ window.SELF_TESTS = [
 
   // v40.97 — Tony, 17 Nov 2026: "Once we accumulate enough such manual clips, we would create a videos library with a TOC
   // for all the clips"; 22 Dec: "please start on the clip library".
+  { id:'menu_clips', group:'Features', name:'🎬 The clips of the ··· More menu: each is in the library under its menu’s name, named as the menu names it, its files there; a Help answer about one of them ends with its clip, one that lists them all with none (v41.20)',
+    test: async()=>{
+      var real={ lang:_i18nLang, dict:_i18nDict }, heLoaded=_i18nLang!=='en';   // (a translated page shows the menu in its own words)
+      try{
+        if(!MENU_CLIPS.length) throw new Error('no menu clips');
+        // the menu's own words: what a person reads there is what the library and Help call it
+        var words=document.getElementById('moreDrop').textContent.replace(/\s+/g,' ');
+        _i18nLang='en';
+        for(var i=0;i<MENU_CLIPS.length;i++){
+          var w=MENU_CLIPS[i], c=appClip(w[0],'en');
+          for(var u of [c.src, c.poster]){ var r=await fetch(u, { method:'HEAD' }); if(!r.ok) throw new Error('no such file: '+u); }
+          if(!heLoaded && words.indexOf(w[2])<0 && w[0]!=='askInvitation') throw new Error('the menu has no '+w[2]);   // (that one is called so only while joining is by invitation)
+          var sec=CLIP_LIBRARY.filter(function(x){ return x.ids.indexOf(w[0])>=0; })[0]; if(!sec) throw new Error(w[0]+' is not in the library');
+          if(helpMenuClips('Tap ··· More ▾ → '+w[2]+'. It opens there.').join()!==w[0]) throw new Error('an answer about '+w[2]+': '+helpMenuClips('Tap '+w[2]).join());
+          if(helpEndClips('Tap ··· More ▾ → '+w[2]+'.', [], false).join()!==w[0]) throw new Error('its clip is not at the end of the answer: '+w[2]);
+        }
+        if(helpMenuClips(MENU_CLIPS.map(function(w){ return w[2]; }).join(', ')).length) throw new Error('an answer that lists the whole menu offers clips');
+        if(helpMenuClips('It unsuggest recipes, and two work planners.').length) throw new Error('a clip offered for words that are not the item');
+        if(helpEndClips('+ Add Recipe ▾, or 💬 Chats with linked kitchens', [], true).join()!=='addRecipe') throw new Error('an answer about adding a recipe lost its own clip');
+        _i18nDict=(await (await fetch('i18n/he.json')).json()).strings; _i18nLang='he';
+        if(helpMenuClips('הקישו על עוד ← 🏡 על מטבחים ואנשים ← '+_i18nDict[MENU_CLIPS[3][2]]).join()!=='kitchenChats') throw new Error('not by its Hebrew name');
+      } finally { _i18nLang=real.lang; _i18nDict=real.dict; }
+    } },
+
   { id:'clip_library', group:'Features', name:'🎬 Clip library (⚙️ → 💬 Help and feedback): every clip of the app once, each with its picture, what it is for and its length; a Hebrew app has the Hebrew clips and a switch that turns the whole list, names too, to English and back, every other language the English clips and no switch, the owner every language there are clips in; a clip plays over the list and closing it comes back; 🎬 All the clips under the app’s own clips only; every line translated (v40.97, v40.98)',
     test: async()=>{
       var real={ lang:_i18nLang, dict:_i18nDict, lib:_clipLibLang, ins:window.insightCount }, keptLangs=APP_CLIPS.pasteText.langs, realRows=window.clipLibRows, realOwner=window.isAppOwner, realWords=_clipLibWords;
@@ -26661,7 +26688,8 @@ window.SELF_TESTS = [
         _i18nDict=(await (await fetch('i18n/he.json')).json()).strings; _i18nLang='he'; i18nStartObserver();
         openClipLibrary(); await wait(300);
         if(!shown() || items().length!==ids.length) throw new Error('the list: '+items().length);
-        if(items().some(function(b){ return !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src')); })) throw new Error('a Hebrew app does not list the Hebrew clips');
+        // (v41.20 — a clip not made in Hebrew yet is listed in English, under its Hebrew name)
+        if(items().some(function(b){ var he=APP_CLIPS[b.getAttribute('data-clip')].langs.indexOf('he')>=0; return !new RegExp(he ? '-he\\.jpg$' : '-en\\.jpg$').test(b.querySelector('img').getAttribute('src')); })) throw new Error('a Hebrew app does not list the Hebrew clips');
         var heb=/[\u05D0-\u05EA]/, body=document.getElementById('clBody');
         var bare=items().filter(function(b){ return !heb.test(b.querySelector('.cl-title').textContent) || !heb.test(b.querySelector('.cl-about').textContent); });
         if(bare.length) throw new Error('not in Hebrew: '+bare.map(function(b){ return b.textContent; }).join(' | '));
@@ -26699,7 +26727,7 @@ window.SELF_TESTS = [
         ov().querySelector('.cl-lang[data-lang="he"]').click();
         for(var tr=0; tr<40 && !document.getElementById('clBody').hasAttribute('data-no-i18n'); tr++) await wait(50);
         body=document.getElementById('clBody');
-        if(items().some(function(b){ return !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src')) || !heb.test(b.querySelector('.cl-title').textContent) || !heb.test(b.querySelector('.cl-about').textContent); }) || getComputedStyle(body).direction!=='rtl') throw new Error('the owner’s Hebrew list in an English app: '+body.textContent.slice(0,160));
+        if(items().some(function(b){ return (APP_CLIPS[b.getAttribute('data-clip')].langs.indexOf('he')>=0 && !/-he\.jpg$/.test(b.querySelector('img').getAttribute('src'))) || !heb.test(b.querySelector('.cl-title').textContent) || !heb.test(b.querySelector('.cl-about').textContent); }) || getComputedStyle(body).direction!=='rtl') throw new Error('the owner’s Hebrew list in an English app: '+body.textContent.slice(0,160));
         ov().querySelector('.cl-item[data-clip="pasteText"]').click(); await wait(60);
         if(!/-he\.mp4$/.test(v.getAttribute('src')) || !heb.test(document.getElementById('playerTitle').textContent)) throw new Error('the owner’s Hebrew clip: '+v.getAttribute('src')+' '+document.getElementById('playerTitle').textContent);
         closeM('playerOverlay'); closeM('clipLibOverlay'); window.isAppOwner=function(){ return false; };
