@@ -16,8 +16,9 @@ const tail = e.lastIndexOf('})();'); e = e.slice(0, tail) + `  return { total: T
 const css = f => fs.readFileSync('../clip11he/' + f, 'utf8'); let base = css('css_base.txt'); base = base.slice(base.indexOf('.stage {')); let tailCss = css('css_tail.txt').split('\n').filter(l => !/^\.(ctl|note|card2|wrap)|^\.capture \.wrap/.test(l)).join('\n');
 const icon = 'data:image/png;base64,' + fs.readFileSync('/home/user/tonys-recipes/icons/icon-512.png').toString('base64');
 const list = JSON.parse(fs.readFileSync('pub/list.json', 'utf8'));
+const STATE = JSON.parse(fs.readFileSync('state.json', 'utf8'));   // Tony's word on each English clip
 const page = `<title>New how-to clips</title>
-<meta name="claude:search" content="A viewer for eleven short how-to videos of a recipe app, each in English and Hebrew: meal ideas, the work planner, and sharing with other kitchens and family. Pick a clip from the list, play, pause and drag through it, and read what the narrator says line by line. Dark brown, like a small screening room.">
+<meta name="claude:search" content="A viewer for fifteen short how-to videos of a recipe app, each in English and Hebrew: meal ideas, the work planner, sharing with other kitchens and family, recipes found in group chats, and tidying up the collection. Pick a clip from the list, play, pause and drag through it, and read what the narrator says line by line. Dark brown, like a small screening room.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap">
 <style>
@@ -44,6 +45,7 @@ h1 { font: 700 clamp(1.6rem, 4.6vw, 2.3rem)/1.1 var(--display); margin: 0; text-
 h2 { font: 700 1.15rem/1.2 var(--body); margin: 22px 0 6px } .lists h2:first-child { margin-top: 0 }
 .lists button { display: flex; width: 100%; gap: 12px; align-items: baseline; justify-content: space-between; text-align: start; font: 500 16px/1.35 var(--body); color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 10px; min-height: 48px; cursor: pointer }
 .lists button b { font-weight: 500 } .lists button i { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; font-size: 14px }
+.lists em { font: 700 13px/1 var(--body); padding: 3px 8px; border-radius: 999px; margin-inline-start: 6px; white-space: nowrap } .lists em.ok { color: #BFE3B4; border: 1px solid #5F8A57 } .lists em.new { color: #2A1B14; background: var(--gold) }
 .lists button[aria-current=true] { background: var(--panel); box-shadow: inset 0 0 0 2px var(--gold); border-radius: 10px; border-top-color: transparent } .lists button[aria-current=true] b { font-weight: 700 }
 .said { margin: 6px 0 0; padding: 0; list-style: none } .said button { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; width: 100%; text-align: start; font: 400 15.5px/1.5 var(--body); color: var(--fg); background: none; border: 0; padding: 7px 4px; cursor: pointer; border-radius: 8px }
 .said button span { color: var(--gold); font-variant-numeric: tabular-nums } .said .now { background: var(--panel) }
@@ -69,7 +71,7 @@ ${tailCss}
       <div id="controls"></div>
     </section>
     <section>
-      <nav class="lists" id="lists" aria-label="The eleven clips"></nav>
+      <nav class="lists" id="lists" aria-label="The clips"></nav>
     </section>
   </div>
 </div>
@@ -77,11 +79,12 @@ ${tailCss}
 ${e}
 {
   const LIST = ${JSON.stringify(list)}, ICON = '${icon}', NS = Object.keys(LIST).map(Number), $ = id => document.getElementById(id), mmss = t => Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2);
+  const STATE = ${JSON.stringify(STATE)};
   let n = NS[0], lang = 'en', live = null, job = 0; const kept = new Map();
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function lists() { const groups = {}; NS.forEach(k => { const c = LIST[k][lang]; (groups[c.group] = groups[c.group] || []).push(k); });
     $('lists').lang = lang; $('lists').dir = lang === 'he' ? 'rtl' : 'ltr';
-    $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
+    $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + (lang === 'en' && STATE[k] ? ' <em class="' + (STATE[k] === 'Approved' ? 'ok' : 'new') + '">' + STATE[k] + '</em>' : '') + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
     $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); }
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
   async function open(k, L, quiet) {

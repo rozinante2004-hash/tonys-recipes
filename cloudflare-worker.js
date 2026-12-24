@@ -1,4 +1,12 @@
-// Tony's Recipes — Cloudflare Worker v122
+// Tony's Recipes — Cloudflare Worker v123
+// v123: A FACEBOOK LINK FROM A PHONE'S SHARE MENU (Tony, 25 Dec 2026, on the Android app: "This is a facebook recipe I always
+//   test with, as it always succeeds importing it" — answered with "This post's recipe could not be read on its own"). His
+//   log showed what was handed to the AI as the post: "This Facebook post is no longer available. It may have been removed…"
+//   (in Hebrew, 94 characters) — the words Facebook's embed shows in place of a post it will not show. (1) Such a notice is
+//   not a post's text (fbNotice): the reading goes on, and an answer without text says `unavailable`. (2) A share link whose
+//   way on leads through the login page carries the post's address in that page's `next`: taken from there
+//   (fbNextOfLogin). (3) One answered with a page instead of a redirect names the post in its canonical/og:url: taken from
+//   there. So the post itself is asked for, not the share link, which no embed knows.
 // v122: A TASTE BEFORE REGISTERING (Tony, 24 Dec 2026: "13. A taste before registering", the last idea of his first-visit
 //   audit). A visitor on the welcome page pastes the link of one recipe and sees what the app makes of it, before there is an
 //   account. `taste` { url, project } reads the page as an import does (fetch-url, facebook-fetch, instagram-fetch, asked
@@ -634,7 +642,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v122';
+const WORKER_VERSION = 'v123';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -5086,16 +5094,40 @@ function fbCanonical(u) {
   const host = /(^|\.)fb\.watch$/i.test(x.hostname) ? x.hostname : 'www.facebook.com';
   return 'https://' + host + x.pathname + (q ? '?' + q : '');
 }
+// v123 — the words Facebook puts where a post would be: gone, private, or simply not shown to a server
+const FB_NOTICE = /(אינו זמין עוד|אינה זמינה|לא זמין (עוד|כרגע)|הוסר או שהגדרות הפרטיות|no longer available|(isn['’]t|is not|not) available( right now| at this time)?|may have been removed|content isn['’]t available|link you followed may (be broken|have expired)|only shared it with a small group)/i;
+function fbNotice(text) { const s = String(text || ''); return s.length < 500 && FB_NOTICE.test(s); }
+// v123 — where a login page would go on to: the post, when the share link was sent there on its way
+function fbNextOfLogin(u) {
+  let n = '';
+  try { n = new URL(u).searchParams.get('next') || ''; if (/^https?%3A/i.test(n)) n = decodeURIComponent(n); } catch (e) { return ''; }
+  return isFacebookAddress(n) && !/\/login|checkpoint/.test(n) && new URL(n).pathname !== '/' ? n : '';
+}
 async function facebookFetch(env, url) {
   const tried = [];
+  let unavailable = false;
   // 1. A share link → the post it points at (no login pages).
   for (let i = 0; i < 4 && /\/share\/|fb\.watch|\/l\.php/.test(url); i++) {
     let r;
     try { r = await fetch(url, { redirect: 'manual', headers: FB_UA, signal: AbortSignal.timeout(10000) }); } catch (e) { tried.push('share link: ' + e.message); break; }
     const loc = r.headers.get('location');
-    if (!loc) { tried.push('share link: no redirect (' + r.status + ')'); break; }
+    if (!loc) {   // v123 — a page instead of a redirect: it names the post
+      let named = '';
+      try {
+        const html = await r.text();
+        named = ((/<link[^>]+rel=["']canonical["'][^>]*href="([^"]+)"/i.exec(html) || [])[1] || metaIn(html, 'og:url') || '').replace(/&amp;/g, '&');
+      } catch (e) {}
+      if (isFacebookAddress(named) && !/\/share\/|\/login|checkpoint/.test(named) && new URL(named).pathname !== '/') { tried.push('share link: its page names the post'); url = named; }
+      else tried.push('share link: no redirect (' + r.status + ')');
+      break;
+    }
     const next = new URL(loc, url).href;
-    if (!isFacebookAddress(next) || /\/login|checkpoint/.test(next)) { tried.push('share link: leads to a login page'); break; }
+    if (!isFacebookAddress(next)) { tried.push('share link: leads out of Facebook'); break; }
+    if (/\/login|checkpoint/.test(next)) {
+      const on = fbNextOfLogin(next);   // v123
+      if (!on || on === url) { tried.push('share link: leads to a login page'); break; }
+      tried.push('share link: through a login page'); url = on; continue;
+    }
     url = next;
   }
   const clean = fbCanonical(url);
@@ -5110,6 +5142,7 @@ async function facebookFetch(env, url) {
       if (!r.ok || !d) { tried.push(kind + ': ' + ((d && d.error && d.error.message) || ('HTTP ' + r.status)).slice(0, 140)); continue; }
       const quote = (String(d.html || '').match(/<blockquote[\s\S]*?<\/blockquote>/i) || [''])[0];
       const text = fbPostText(htmlText(quote || d.html || ''));
+      if (fbNotice(text)) { unavailable = true; tried.push(kind + ': Facebook says it is not available'); continue; }
       if (text.length >= 60) return { text: text.slice(0, 20000), via: kind, url: clean, author: d.author_name || '' };
       tried.push(kind + ': no text in the embed');
     } catch (e) { tried.push(kind + ': ' + e.message); }
@@ -5126,6 +5159,7 @@ async function facebookFetch(env, url) {
       videoUrl = videoUrlIn(html) || ogVideoIn(html);
       let desc = fbPostText(htmlText(metaIn(html, 'og:description') || metaIn(html, 'description')));
       if (/log ?in(to)? (to )?facebook|on facebook\.?$|see posts, photos and more/i.test(desc)) desc = '';   // the login wall's own words
+      if (fbNotice(desc)) { unavailable = true; desc = ''; tried.push('page: Facebook says it is not available'); }
       // v50 — the WHOLE caption, from the page's own data: a preview's
       // og:description is cut short ("…"), and the recipe is in the rest.
       let msg = fbMessageIn(html);
@@ -5159,11 +5193,12 @@ async function facebookFetch(env, url) {
       videoUrl = videoUrl || videoUrlIn(html);
       const body = (html.match(/<body[\s\S]*<\/body>/i) || [html])[0];
       const text = fbPostText(htmlText(body));
-      if (text.length >= 60) return { text: text.slice(0, 20000), via: 'embed-' + plugin, url: clean, videoUrl };
+      if (fbNotice(text)) { unavailable = true; tried.push('embed ' + plugin + ': Facebook says it is not available'); continue; }
+      if (text.length >= 60) return { text: text.slice(0, 20000), via: 'embed-' + plugin, url: clean, videoUrl, tried };
       tried.push('embed ' + plugin + ': no text');
     } catch (e) { tried.push('embed ' + plugin + ': ' + e.message); }
   }
-  return { text: '', url: clean, tried, videoUrl, caption };
+  return { text: '', url: clean, tried, videoUrl, caption, unavailable: unavailable || undefined };
 }
 
 // ─── THE FACEBOOK READING TEST (v57) ─────────────────────────────────────────
@@ -5615,4 +5650,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v122 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v123 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

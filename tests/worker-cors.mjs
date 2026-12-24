@@ -1091,6 +1091,31 @@ console.log('\nthe cascade (v48):');
     expect('…with the post\'s video address, unescaped', b.videoUrl === 'https://scontent.cdninstagram.com/v/abc.mp4?x=1&y=2', b.videoUrl);
     b = await (await worker.fetch(post({ action: 'facebook-fetch', url: 'https://www.facebook.com/reel/777', appKey: 'secret-k' }), ek)).json();
     expect('Facebook: no words, but the reel\'s video address from the public embed page', b.text === '' && b.videoUrl === 'https://video.xx.fbcdn.net/v/reel.mp4?a=1', JSON.stringify(b));
+    // v123 — Facebook's own notice in place of a post is no recipe; a share link leads to its post through a login page or a page
+    {
+      const real = globalThis.fetch, NOTICE = '<html><body>פרסום פייסבוק זה אינו זמין עוד. ייתכן שהוא הוסר או שהגדרות הפרטיות של הפרסום השתנו.<br>מרכז העזרה</body></html>';
+      const POST = '<html><head><meta property="og:description" content="Cheese bread: 3 cups flour, 200 g cheese, 1 egg, 1 cup milk. Mix, shape, bake 25 minutes at 190C." /></head><body></body></html>';
+      const seen = []; let share = 'login';
+      globalThis.fetch = async (u, o) => { u = String(u); seen.push(u);
+        if (/\/share\/r\//.test(u) && !/plugins|graph/.test(u)) {
+          if (share === 'login') return new Response('', { status: 302, headers: { location: 'https://www.facebook.com/login/?next=' + encodeURIComponent('https://www.facebook.com/reel/4242/?rdid=x') } });
+          if (share === 'page') return new Response('<html><head><link rel="canonical" href="https://www.facebook.com/reel/4242/"></head><body>Log in</body></html>', { status: 200 });
+          return new Response('', { status: 302, headers: { location: 'https://www.facebook.com/login/' } });
+        }
+        if (/^https:\/\/www\.facebook\.com\/reel\/4242/.test(u)) return new Response(POST, { status: 200 });
+        if (/graph\.facebook\.com/.test(u)) return new Response(JSON.stringify({ error: { message: 'Requires an access token' } }), { status: 400 });
+        if (/plugins\//.test(u)) return new Response(NOTICE, { status: 200 });
+        return new Response('', { status: 404 }); };
+      try {
+        const ask = async () => (await worker.fetch(post({ action: 'facebook-fetch', url: 'https://www.facebook.com/share/r/1Zz/', appKey: 'secret-k' }), ek)).json();
+        let f = await ask();
+        expect('v123: a share link sent to the login page: the post is taken from its "next"', f.url === 'https://www.facebook.com/reel/4242/' && /^Cheese bread/.test(f.text), JSON.stringify(f).slice(0, 200));
+        share = 'page'; f = await ask();
+        expect('v123: a share link answered with a page: the post is the one the page names', f.url === 'https://www.facebook.com/reel/4242/' && /^Cheese bread/.test(f.text), JSON.stringify(f).slice(0, 200));
+        share = 'none'; f = await ask();
+        expect('v123: "no longer available" (in Hebrew) is not the post\'s text, and is said', f.text === '' && f.unavailable === true && f.tried.some(x => /not available/.test(x)), JSON.stringify(f).slice(0, 300));
+      } finally { globalThis.fetch = real; }
+    }
     const bad = await worker.fetch(post({ action: 'video-from-url', url: 'https://evil.example/x.mp4', appKey: 'secret-k' }), ek);
     expect('video-from-url: only Facebook\'s and Instagram\'s video servers', bad.status === 400, `got ${bad.status}`);
     const bad2 = await worker.fetch(post({ action: 'video-from-url', url: 'https://fbcdn.net.evil.example/x.mp4', appKey: 'secret-k' }), ek);

@@ -2024,6 +2024,17 @@ device, `inviteUsedTell`) wipes it when a kitchen opens; h stays, so never a sec
 the address is wiped unsent. Tests: Self Tests `invited_by_the_link`, `auto_invite_switch`; `tests/worker-cors.mjs` v121;
 `tests/firestore-households-rules.test.mjs` v41.15; the road `link` in `tools/first-visit/walk.mjs`.
 
+**Words kept in English, sentences said whole (v41.17).** A recipe's `category` (one of `CATS`) and `difficulty` (Easy, Medium, Hard) are
+stored in English whatever the interface language: every `<option>` has a `value`, and `normalizeRecipe` → `recipeWordsHeal` turns a stored
+translation back (`RECIPE_WORDS`, the words of `i18n/*.json`; collections' recipes too). `waSay(template, …)` = `i18nPhrase` of the whole sentence,
+then `{1}`, `{2}` filled in (the caller escapes; the element carries `data-no-i18n`); `i18nMatchPattern` drops an English ending put back into a
+translation (`i18nEnglishEnding`; kept for "s" after a Latin letter in es, fr, pt). `showNote(icon, title, message)` is news in the question
+window with one button; `showServiceError` sends a message beginning with ✅ there.
+**The phone's header (v41.17).** Up to 600 px the three buttons (··· More, 📁 Files, + Add Recipe) share the line (`flex: 1 1 auto`, wrapping; no
+sideways strip); up to 480 px the short label. **The Share test's page** is known by `share-test(.html)?mkn-share-test=1`: Cloudflare Pages drops
+the ".html". **Facebook (Worker v123):** `fbNotice` (its "not available" words are no text → `unavailable`), `fbNextOfLogin` and the page's
+canonical address resolve a share link; the app asks once more after 3 s, then says so with 🔄 Try again.
+
 **A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
 `openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →
 Worker `taste {url, project}` → `setupTasteShow`; kept in localStorage `mkn_taste {recipe, url, image, at}` (30 days, one a device), named on

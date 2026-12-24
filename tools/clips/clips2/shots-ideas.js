@@ -69,7 +69,13 @@ const SUG = he ? [
       window.planRead = async () => {}; window.planReadMissing = () => {};
       _plan.items = ids.map((id, i) => { const r = recipes.find(x => x.id === id); return { id: 'p' + i, kind: 'recipe', name: names[i], rid: planRidOf(r), key: planKey(r), from: '', blocks: [], guess: false, pin: false, done: false }; });
       _plan.at = Date.now(); try { localStorage.setItem('mkn_planner', JSON.stringify(planOut())); } catch (e) {} }, { ids, B, names: ids.map(nm) });
-    await p.evaluate(() => openPlanner()); await k.snap('read0');
+    await p.evaluate(() => openPlanner()); await k.snap('read0'); await k.box('add2', '#planBody .pl-add');
+    // a dish of one's own, not from the list: its name and its time
+    await p.evaluate(() => planAddMenu()); await k.snap('addMenu2'); await k.box('byHand', '#planAddBody .pl-choice:nth-child(2)');
+    await p.evaluate(() => planManualForm()); await k.snap('man0'); await k.box('manName', '#planManName'); await k.box('manTime', '#planManTime'); await k.box('manAdd', '#planAddBody .pl-go');
+    await p.evaluate(t => { document.getElementById('planManName').value = t; }, T('Green salad', 'סלט ירוק')); await k.snap('man1');
+    await p.evaluate(() => { document.getElementById('planManTime').value = '15'; }); await k.snap('man2');
+    await p.evaluate(async () => { await planManualAdd(); }); await k.snap('read1');
     await p.evaluate(({ B, ids }) => { ids.forEach((id, i) => { _plan.items[i].blocks = planBlocks(B[id].map(b => ({ k: b[0], m: b[1], s: b[2], r: b[3] }))); }); _plan.res = planResClean({ n: { stove: 4, oven: 1, microwave: 1 }, custom: [], asked: true, no: [] }); planRender(); }, { B, ids }); await k.snap('plan1');
     await k.box('rows', '#planBody .pl-rows'); await k.box('bar1', '#planBody .pl-row .pl-bar'); await k.box('total1', '#planBody .pl-total'); await k.box('propose', '#planBody .pl-acts .pl-go');
     await p.evaluate(async () => { await planPropose(); }); await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); }); await k.snap('plan2', 700); await k.box('total2', '#planBody .pl-total'); await k.box('rows2', '#planBody .pl-rows'); await k.box('run', '#planBody .pl-runbtn');

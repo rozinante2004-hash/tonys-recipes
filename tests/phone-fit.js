@@ -28,6 +28,7 @@ function loadPlaywright() {
   process.exit(2);
 }
 const { chromium } = loadPlaywright();
+const fs = require('fs'), path = require('path');
 const PORT = (function () {
   const i = process.argv.indexOf('--port');
   return (i > -1 && process.argv[i + 1]) ? process.argv[i + 1] : '8137';
@@ -216,6 +217,7 @@ async function windowsFit(page) {
     const crashes = [];
     page.on('pageerror', e => crashes.push(String(e && e.message || e)));
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => typeof i18nAsk === 'function' && typeof openView === 'function', null, { timeout: 60000 });   // every script of the page in: a busy machine calls the network idle before that
     if (zoom !== 1) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: zoom }); await page.waitForTimeout(300); }
     console.log(`\n${label} (${w}px${zoom !== 1 ? ', zoom ' + zoom : ''}): the windows`);
     const res = await windowsFit(page);
@@ -232,6 +234,7 @@ async function windowsFit(page) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => typeof i18nAsk === 'function' && typeof openView === 'function', null, { timeout: 60000 });   // every script of the page in: a busy machine calls the network idle before that
     if (safe) await page.addStyleTag({ content: `:root { --top-safe: ${safe.top}px; --bottom-safe: ${safe.bottom}px; }` });
     const r = await page.evaluate(async (bar) => {
       const l = document.getElementById('loginScreen'); if (l) l.style.display = 'none';
@@ -254,6 +257,7 @@ async function windowsFit(page) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => typeof i18nAsk === 'function' && typeof openView === 'function', null, { timeout: 60000 });   // every script of the page in: a busy machine calls the network idle before that
     if (lang !== 'en') {
       await page.evaluate(async (l) => { const d = await (await fetch('i18n/' + l + '.json')).json();
         localStorage.setItem('tonys_i18n_' + l, JSON.stringify({ strings: d.strings, updatedAt: Date.now() })); localStorage.setItem('tonys_ui_lang', l); }, lang);
@@ -316,6 +320,7 @@ async function windowsFit(page) {
     const crashes = [];
     page.on('pageerror', e => crashes.push(String(e && e.message || e)));
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => typeof i18nAsk === 'function' && typeof openView === 'function', null, { timeout: 60000 });   // every script of the page in: a busy machine calls the network idle before that
     console.log(`\n${label} (${w}px, ${scheme})`);
     const fa = await familyAccess(page);
     expect(`👥 Family Access: every row inside its card, names with room`, !fa.out.length, fa.out.join('; '));
@@ -326,6 +331,22 @@ async function windowsFit(page) {
       `${hh[k].sideways}px sideways; too wide: ${hh[k].wide.join(', ')}`));
     expect('no page errors', !crashes.length, crashes.join(' | '));
     await ctx.close();
+  });
+  // v41.17 — ··· More, 📁 Files and + Add Recipe: inside the screen in every language (Tony, 25 Dec 2026, on Android: "The
+  // '+Add Recipe' button is cut off … I can drag the buttons' line right and left")
+  console.log('\nthe header\u2019s three buttons:');
+  await sideBySide(['en', ...fs.readdirSync(path.join(__dirname, '..', 'i18n')).map(f => (/^([a-z]{2})\.json$/.exec(f) || [])[1]).filter(Boolean)], async lang => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
+    if (lang !== 'en') { const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', lang + '.json'), 'utf8')).strings;
+      await page.addInitScript(([l, s]) => { try { localStorage.setItem('tonys_ui_lang', l); localStorage.setItem('tonys_i18n_' + l, JSON.stringify({ strings: s, updatedAt: Date.now() })); } catch (e) {} }, [lang, strings]); }
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => typeof openView === 'function');
+    if (lang !== 'en') await page.waitForFunction(() => !/More/.test(document.querySelector('.header-actions .drop-group > .btn').textContent), null, { timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => { document.getElementById('loginScreen').style.display = 'none'; }); const wrong = [];
+    for (const w of [320, 360, 390, 412]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(80);
+      const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.header-actions .drop-group > .btn')], R = b.map(x => x.getBoundingClientRect());
+        return { n: b.length, out: R.some(x => x.right > innerWidth - 2 || x.left < 2), cut: b.some(x => x.scrollWidth > x.clientWidth + 1), lines: new Set(R.map(x => Math.round(x.top))).size, side: document.documentElement.scrollWidth - innerWidth }; });
+      if (r.n !== 3 || r.out || r.cut || r.side > 0 || (w >= 360 && r.lines > 1)) wrong.push(w + ' px: ' + JSON.stringify(r)); }
+    expect(`${lang}: all three inside the screen, on one line from 360 px`, !wrong.length, wrong.join('; ')); await ctx.close();
   });
   await browser.close();
   if (failures.length) {

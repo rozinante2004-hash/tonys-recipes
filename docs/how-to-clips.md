@@ -306,7 +306,7 @@ I've seen and approve".
 AAC, 40.6 s) with its still `media/my-kitchen-notes-how-to-verify-shortcuts-en.jpg` (at 2.0 s, 540 px). Shows the v40.60
 name; not yet linked from the app.
 
-## Clips 13–23: 💡 Ideas, 🗓️ the Work Planner, 🏡 Kitchens and people (23 Dec 2026)
+## Clips 13–27: 💡 Ideas, 🗓️ the Work Planner, 🏡 Kitchens and people, 📱 WhatsApp, 🧹 Tidy up (23–25 Dec 2026)
 Tony: "Please create clips, roughly the same length and style as the last 12 clips, for the menu items under Ideas, for the
 Work planner and for the menu items under Kitchens and people. Please create sketches for all, including the Hebrew
 equivalents." Eleven clips, both languages, on **one page**: https://claude.ai/artifact/NHAm3faFzRxnav6imZFdmZ — pick a clip,
@@ -318,55 +318,79 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   "Share this app" and the clip is made again.
 - The Hebrew: thirty-nine lines ran over a comma in the first take; recorded again with an ellipsis there, and the best of up to four
   takes kept (`choose.py`). New spellings for Nimrod, not yet approved by Tony's ear, are in `spec.js` (`LEX`).
+- **Tony's notes (25 Dec, on the English): 13, 21 and 23 APPROVED.** The rest changed, waiting for his ear again (the list says "Changed"):
+  the pauses he heard ("Pause too long between Suggest and Recipes", "between Tap and Save", …) are Jon stopping before a button's name because
+  it is written with a capital: **the voice is given button names in small letters** ("tap suggest recipes"; the caption keeps the capitals),
+  several takes are recorded and measured (`takes.py`), and no silence over 0.1 s stays inside a phrase (`tighten.py`). 16 has a line on a
+  dish that is not in the recipe list, with its time; 17 asks "…use My Kitchen Notes, too?" (the old question fell at its end; this one
+  rises) and the stress is on "Like"; 18 says "who's doing the shopping?" (the s was not there at all before "shopping"); 20 "To get to it,
+  tap More…"; 22 "can delete recipes" and a real stop after "Undo" (his words were "the admin"; kept "the admins", there can be several).
+- **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
+  Bakers", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 
 **13. 🔭 Explore meal ideas / 🔭 גלו רעיונות לארוחות** (36 s / 40 s)
 - Explore meal ideas: from what’s in your fridge. What can you cook with what you have? Tap More, Ideas, and Explore meal ideas. Choose a diet, if you like, and add the ingredients you have. Tap Find Meal Ideas. The AI suggests meals that use them. Found one you like? Tap Add to My Recipes. It’s in your collection, with its ingredients and steps.
 - גלו רעיונות לארוחות. ממה שיש לכם במקרר. מה אפשר לבשל ממה שיש? הקישו על עוד, על רעיונות, ועל גלו רעיונות לארוחות. בחרו תזונה מיוחדת, אם תרצו, והוסיפו את המרכיבים שיש לכם. הקישו על מצאו רעיונות לארוחות. הבינה המלאכותית תציע ארוחות שמשתמשות בהם. מצאתם משהו טעים? הקישו על הוספה למתכונים שלי. הוא באוסף שלכם, עם המרכיבים ושלבי ההכנה.
 
-**14. ✨ Suggest recipes / ✨ הצעת מתכונים** (40 s / 39 s)
+**14. ✨ Suggest recipes / ✨ הצעת מתכונים** (38 s / 39 s)
 - Suggest recipes: something new, to your taste. Out of ideas? Tap More, Ideas, and Suggest recipes. Choose a diet, a meal, a cuisine, and an ingredient you want in it. Skip whatever doesn’t matter to you. Choose how many, and tap Suggest Recipes. The AI suggests recipes you don’t have yet, and says why. Tap Add to My Recipes on the ones you like, and they’re yours.
 - הצעת מתכונים. משהו חדש, לטעמכם. נגמרו הרעיונות? הקישו על עוד, על רעיונות, ועל הצעת מתכונים. בחרו תזונה, ארוחה וסוג מטבח, וכתבו מרכיב שחייב להיות בפנים. מה שלא חשוב לכם, דלגו עליו. בחרו כמה הצעות, והקישו על הציעו מתכונים. הבינה המלאכותית מציעה מתכונים שעוד אין לכם, ומסבירה למה. הקישו על הוספה למתכונים שלי, והמתכון שלכם.
 
-**15. 🥫 What can I make with what I have? / 🥫 מה אפשר להכין ממה שיש לי?** (38 s / 38 s)
+**15. 🥫 What can I make with what I have? / 🥫 מה אפשר להכין ממה שיש לי?** (37 s / 38 s)
 - What can I make with what I have? From your own recipes. Dinner, without going shopping? Tap More, Ideas, and What can I make with what I have. The first time, tap Set up my pantry, and list the things you always have at home, one per line. Tap Save pantry. Your own recipes appear: first, the ones that need the least shopping. Each one says what’s missing. Tap a recipe to open it.
 - מה אפשר להכין ממה שיש לי? מתוך המתכונים שלכם. ארוחת ערב, בלי לצאת לקניות? הקישו על עוד, על רעיונות, ועל מה אפשר להכין ממה שיש לי. בפעם הראשונה, הקישו על הגדרת המזווה שלי, ורשמו את מה שתמיד יש לכם בבית, פריט בכל שורה. הקישו על שמרו מזווה. המתכונים שלכם מופיעים, וקודם אלה שכמעט לא צריך לקנות בשבילם כלום. ליד כל מתכון כתוב מה חסר. הקישו על מתכון כדי לפתוח אותו.
 
-**16. 🗓️ Work Planner / 🗓️ מתכנן העבודה** (52 s / 55 s)
-- The Work Planner: several dishes, one plan. Cooking several dishes at once? Tap More, Tools, and Work Planner. The first time, say what your kitchen has: burners, ovens, and more. Tap Add recipe, and choose your dishes from the recipe list. The AI reads each one, and draws its work, and its quiet time, when it simmers or roasts by itself. Tap Propose order. One dish’s work fits into another’s quiet time: under two hours, instead of over three. The run sheet tells you what to do, and when.
-- מתכנן העבודה. כמה מנות, תוכנית אחת. מבשלים כמה מנות ביחד? הקישו על עוד, על כלים, ועל מתכנן העבודה. בפעם הראשונה, כתבו מה יש במטבח שלכם: להבות, תנורים ועוד. הקישו על הוספת מתכון, ובחרו את המנות מרשימת המתכונים. הבינה המלאכותית קוראת כל מתכון, ומציירת את העבודה, ואת הזמן השקט, כשהאוכל מתבשל או נצלה לבד. הקישו על הציעו סדר. העבודה על מנה אחת משתלבת בזמן השקט של מנה אחרת: פחות משעתיים, במקום יותר משלוש. ורשימת השלבים אומרת לכם מה לעשות, ומתי.
+**16. 🗓️ Work Planner / 🗓️ מתכנן העבודה** (55 s / 61 s)
+- The Work Planner: several dishes, one plan. Cooking several dishes at once? Tap More, Tools, and Work Planner. The first time, say what your kitchen has: burners, ovens, and more. Tap Add recipe, and choose your dishes from the recipe list. A dish that isn’t there? Tap Fill in manually, and write its name, and about how long it takes. The AI reads each one, and draws its work, and its quiet time, when it simmers or roasts by itself. Tap Propose order. One dish’s work fits into another’s quiet time: under two hours, instead of over three. The run sheet tells you what to do, and when.
+- מתכנן העבודה. כמה מנות, תוכנית אחת. מבשלים כמה מנות ביחד? הקישו על עוד, על כלים, ועל מתכנן העבודה. בפעם הראשונה, כתבו מה יש במטבח שלכם: להבות, תנורים ועוד. הקישו על הוספת מתכון, ובחרו את המנות מרשימת המתכונים. מנה שלא נמצאת שם? הקישו על מילוי ידני, וכתבו את השם שלה, וכמה זמן היא לוקחת בערך. הבינה המלאכותית קוראת כל מתכון, ומציירת את העבודה, ואת הזמן השקט, כשהאוכל מתבשל או נצלה לבד. הקישו על הציעו סדר. העבודה על מנה אחת משתלבת בזמן השקט של מנה אחרת: פחות משעתיים, במקום יותר משלוש. ורשימת השלבים אומרת לכם מה לעשות, ומתי.
 
 **17. 🤝 Connect with another household / 🤝 התחברות עם משק בית אחר** (40 s / 44 s)
-- Connect with another household: see each other’s recipes. Do friends or family have their own kitchen in the app? Tap More, Kitchens and people, and Connect with another household. Type their kitchen’s identifier, or an e-mail address, and tap Next. Add a few words, if you like, and tap Send the request. It pops up in their app, and they tap Accept. Now you see each other’s recipes, to look at and to cook. Like one? Save a copy to your own.
+- Connect with another household: see each other’s recipes. Do friends or family use My Kitchen Notes, too? Tap More, Kitchens and people, and Connect with another household. Type their kitchen’s identifier, or an e-mail address, and tap Next. Add a few words, if you like, and tap Send the request. It pops up in their app, and they tap Accept. Now you see each other’s recipes, to look at and to cook. Like one? Save a copy to your own.
 - התחברות עם משק בית אחר. רואים זה את המתכונים של זה. לחברים או למשפחה יש מטבח משלהם באפליקציה? הקישו על עוד, על מטבחים ואנשים, ועל התחברות עם משק בית אחר. הקלידו את המזהה של המטבח שלהם, או כתובת אימייל, והקישו על הבא. הוסיפו כמה מילים, אם תרצו, והקישו על שליחת הבקשה. הבקשה קופצת אצלם באפליקציה, והם מקישים על אישור. מעכשיו אתם רואים זה את המתכונים של זה, ואפשר לבשל מהם. אהבתם אחד? שמרו עותק אצלכם.
 
 **18. 👪 Chat with family members / 👪 שוחחו עם בני המשפחה** (35 s / 37 s)
-- Chat with family members: inside your own kitchen. What’s for dinner, and who’s shopping? Tap More, Kitchens and people, and Chat with family members. Write to everyone at once, and tap Send. Or choose one person: only the two of you can read it. A dot on More says something new has arrived. Want to know even when the app is closed? Tap the bell, at the bottom of the chat.
+- Chat with family members: inside your own kitchen. What’s for dinner, and who’s doing the shopping? Tap More, Kitchens and people, and Chat with family members. Write to everyone at once, and tap Send. Or choose one person: only the two of you can read it. A dot on More says something new has arrived. Want to know even when the app is closed? Tap the bell, at the bottom of the chat.
 - שוחחו עם בני המשפחה. בתוך המטבח שלכם. מה אוכלים הערב, ומי עושה קניות? הקישו על עוד, על מטבחים ואנשים, ועל שוחחו עם בני המשפחה. כתבו לכולם בבת אחת, והקישו על שליחה. או בחרו אדם אחד: רק שניכם קוראים את זה. נקודה על עוד אומרת שהגיע משהו חדש. רוצים לדעת גם כשהאפליקציה סגורה? הקישו על הפעמון, בתחתית הצ׳אט.
 
-**19. 💬 Chats with linked kitchens / 💬 צ׳אטים עם מטבחים מקושרים** (41 s / 41 s)
-- Chats with linked kitchens: talk about the recipes. Want to ask another kitchen about a recipe? Tap More, Kitchens and people, and Chats with linked kitchens. Every kitchen you’re linked with is here, and what’s new is marked. Open one, write your message, and tap Send. Everyone in both households can read it. They see your kitchen’s name, never your e-mail address. There’s also a Chat button beside every linked kitchen, in your recipe list.
+**19. 💬 Chats with linked kitchens / 💬 צ׳אטים עם מטבחים מקושרים** (40 s / 41 s)
+- Chats with linked kitchens: talk about the recipes. Want to ask another kitchen about a recipe? Tap More, Kitchens and people, and Chats with linked kitchens. Every kitchen you’re linked with is here, and what’s new is marked. Open one, write your message, and tap Send. Everyone in both households can read it. They see your kitchen’s name, never your e-mail address. There’s also a Chat button beside every linked kitchen in your recipe list.
 - צ׳אטים עם מטבחים מקושרים. מדברים על המתכונים. רוצים לשאול מטבח אחר על מתכון? הקישו על עוד, על מטבחים ואנשים, ועל צ׳אטים עם מטבחים מקושרים. כאן נמצאים כל המטבחים שאתם מקושרים אליהם, ומה שחדש מסומן. פתחו שיחה, כתבו הודעה, והקישו על שליחה. כל מי שבשני משקי הבית יכול לקרוא. הם רואים את שם המטבח שלכם, ואף פעם לא כתובת אימייל. יש גם כפתור צ׳אט ליד כל מטבח מקושר, ברשימת המתכונים.
 
-**20. 📨 Recipes sent to me / 📨 מתכונים שנשלחו אליי** (38 s / 39 s)
-- Recipes sent to me: from other kitchens. When another kitchen sends you a recipe, it pops up in the app. Save it right there, or tap Not now. It waits for you for four weeks. Tap More, Kitchens and people, and Recipes sent to me. Tap Look to see it first, or Save to my recipes, and it’s yours. Don’t want it? Remove it. You can also report it, or block the kitchen that sent it.
-- מתכונים שנשלחו אליי. ממטבחים אחרים. כשמטבח אחר שולח לכם מתכון, הוא קופץ באפליקציה. שמרו אותו מיד, או הקישו על לא עכשיו. הוא מחכה לכם ארבעה שבועות. הקישו על עוד, על מטבחים ואנשים, ועל מתכונים שנשלחו אליי. הקישו על הצצה כדי לראות אותו קודם, או על שמרו למתכונים שלי, והוא שלכם. לא מתאים? הסירו אותו. אפשר גם לדווח עליו, או לחסום את המטבח ששלח.
+**20. 📨 Recipes sent to me / 📨 מתכונים שנשלחו אליי** (36 s / 41 s)
+- Recipes sent to me: from other kitchens. When another kitchen sends you a recipe, it pops up in the app. Save it right there, or tap Not now. It waits for you for four weeks. To get to it, tap More, Kitchens and people, and Recipes sent to me. Tap Look to see it first, or Save to my recipes, and it’s yours. Don’t want it? Remove it. You can also report it, or block the kitchen that sent it.
+- מתכונים שנשלחו אליי. ממטבחים אחרים. כשמטבח אחר שולח לכם מתכון, הוא קופץ באפליקציה. שמרו אותו מיד, או הקישו על לא עכשיו. הוא מחכה לכם ארבעה שבועות. כדי להגיע אליו, הקישו על עוד, על מטבחים ואנשים, ועל מתכונים שנשלחו אליי. הקישו על הצצה כדי לראות אותו קודם, או על שמרו למתכונים שלי, והוא שלכם. לא מתאים? הסירו אותו. אפשר גם לדווח עליו, או לחסום את המטבח ששלח.
 
 **21. 📤 Recipes I sent / 📤 מתכונים ששלחתי** (36 s / 40 s)
 - Recipes I sent: what became of them. To send a recipe, open it, and tap Share, and Send to another kitchen. Did they save it? Tap More, Kitchens and people, and Recipes I sent. Each recipe says whether it was saved, or is still waiting. Send it again, copy its link, or take it back. What they already saved stays theirs. Tick several, to do it for all of them at once.
 - מתכונים ששלחתי. מה עלה בגורלם. כדי לשלוח מתכון, פתחו אותו, והקישו על שתפו, ועל שלחו למטבח אחר. רוצים לדעת אם שמרו אותו? הקישו על עוד, על מטבחים ואנשים, ועל מתכונים ששלחתי. ליד כל מתכון כתוב אם הוא נשמר, או עדיין מחכה. שלחו שוב, העתיקו את הקישור, או בטלו את השליחה. מה שכבר שמרו אצלם, נשאר שלהם. סמנו כמה מתכונים, כדי לעשות את זה לכולם בבת אחת.
 
-**22. 🗑️ Requests to delete / 🗑️ בקשות למחיקה** (42 s / 38 s)
-- Requests to delete: nothing disappears by mistake. In a shared kitchen, only the owner and the admins delete recipes. Everyone else taps Ask an admin to delete, and Send the request. Are you the owner, or an admin? When someone asks, tap More, Kitchens and people, and Requests to delete. You see which recipe, and who asked. Tap Delete it, or Keep it. Deleted it by mistake? Tap Undo.
-- בקשות למחיקה. שום דבר לא נעלם בטעות. במטבח משותף, רק הבעלים והמנהלים מוחקים מתכונים. כל השאר מקישים על בקשו ממנהל למחוק, ועל שליחת הבקשה. אתם הבעלים, או מנהלים? כשמישהו מבקש, הקישו על עוד, על מטבחים ואנשים, ועל בקשות למחיקה. רואים איזה מתכון, ומי ביקש. הקישו על מחקו, או על שמרו. מחקתם בטעות? הקישו על בטלו.
+**22. 🗑️ Requests to delete / 🗑️ בקשות למחיקה** (40 s / 39 s)
+- Requests to delete: nothing disappears by mistake. In a shared kitchen, only the owner and the admins can delete recipes. Everyone else taps Ask an admin to delete, and Send the request. Are you the owner, or an admin? When someone asks, tap More, Kitchens and people, and Requests to delete. You see which recipe, and who asked. Tap Delete it, or Keep it. Deleted it by mistake? Tap Undo.
+- בקשות למחיקה. שום דבר לא נעלם בטעות. במטבח משותף, רק הבעלים והמנהלים יכולים למחוק מתכונים. כל השאר מקישים על בקשו ממנהל למחוק, ועל שליחת הבקשה. אתם הבעלים, או מנהלים? כשמישהו מבקש, הקישו על עוד, על מטבחים ואנשים, ועל בקשות למחיקה. רואים איזה מתכון, ומי ביקש. הקישו על מחקו, או על שמרו. מחקתם בטעות? הקישו על בטלו.
 
 **23. ✉️ Ask for an invitation for someone else / ✉️ בקשת הזמנה למישהו אחר** (38 s / 38 s)
 - Ask for an invitation for someone else. Know someone who would enjoy My Kitchen Notes? For now, joining is by invitation only. Tap More, Kitchens and people, and Ask for an invitation for someone else. Type their e-mail address. Add their name, and a word about them, if you like. Choose the invitation’s language, and tap Send the request. Your request goes only to the app’s owner. The invitation arrives in their e-mail.
 - בקשת הזמנה למישהו אחר. מכירים מישהו שייהנה מ-My Kitchen Notes? בינתיים, מצטרפים רק בהזמנה. הקישו על עוד, על מטבחים ואנשים, ועל בקשת הזמנה למישהו אחר. הקלידו את כתובת האימייל שלהם. הוסיפו שם, וכמה מילים עליהם, אם תרצו. בחרו את שפת ההזמנה, והקישו על שלחו את הבקשה. הבקשה מגיעה רק למנהל האפליקציה. ההזמנה מגיעה אליהם באימייל.
 
+**24. 💬 Ask my WhatsApp groups / 💬 שאלו בקבוצות ה-WhatsApp שלי** (40 s / 43 s)
+- Ask my WhatsApp groups: the answer is already there. What did the group say about keeping challah soft? Tap More, WhatsApp, and Ask my WhatsApp groups. The first time, add a chat: in WhatsApp, export it without media, and bring the file here. Type your question, and tap Ask. The AI reads what the group wrote, and gives you the best answer, and who said it. Want to check? Open the messages it was based on. Nothing is ever sent to your group.
+- שאלו בקבוצות הווטסאפ שלי. התשובה כבר שם. מה אמרו בקבוצה על חלה רכה? הקישו על עוד, על ווטסאפ, ועל שאלו בקבוצות הווטסאפ שלי. בפעם הראשונה, הוסיפו צ׳אט: בווטסאפ, ייצאו אותו בלי מדיה, והביאו את הקובץ לכאן. כתבו את השאלה, והקישו על שאלו. הבינה המלאכותית קוראת את מה שכתבו בקבוצה, ומביאה לכם את התשובה הטובה ביותר, עם השם של מי שאמר אותה. רוצים לבדוק? פתחו את ההודעות שעליהן היא מבוססת. לקבוצה לא נשלח שום דבר.
+
+**25. 🧺 Recipes hiding in my chats / 🧺 מתכונים שמסתתרים בצ׳אטים שלי** (37 s / 40 s)
+- Recipes hiding in my chats: the app finds them for you. How many good recipes went by in your groups? Tap More, WhatsApp, and Recipes hiding in my chats. The app reads the chats you added. It finds the recipes written in them, and the links to recipes. Tap Parse this into a recipe, check it, and it’s yours. Or tick several, and import them one after another. What’s already in your recipes is left out.
+- מתכונים שמסתתרים בצ׳אטים שלי. האפליקציה מוצאת אותם בשבילכם. כמה מתכונים טובים עברו בקבוצות שלכם? הקישו על עוד, על ווטסאפ, ועל מתכונים שמסתתרים בצ׳אטים שלי. האפליקציה קוראת את הצ׳אטים שהוספתם. היא מוצאת את המתכונים שנכתבו בהם, ואת הקישורים למתכונים. הקישו על הפכו את זה למתכון, בדקו אותו, והוא שלכם. או סמנו כמה, וייבאו אותם בזה אחר זה. מה שכבר נמצא במתכונים שלכם, לא מופיע.
+
+**26. 🏷️ Auto-tag diet types / 🏷️ תיוג אוטומטי לסוגי תזונה** (42 s / 42 s)
+- Auto-tag diet types: for your whole collection. Which of your recipes are vegetarian? Tap More, Tidy up, and Auto-tag diet types. The app says how many recipes have no diet tag yet. Tap Tag them. The AI reads the ingredients, and tags each recipe: keto, vegetarian, vegan, and more. Now tap Diet, and Vegetarian, and you see only those. Is a tag wrong? Open the recipe, tap Edit, and change it.
+- תיוג אוטומטי לסוגי תזונה. לכל האוסף שלכם. אילו מהמתכונים שלכם צמחוניים? הקישו על עוד, על סידורים, ועל תיוג אוטומטי לסוגי תזונה. האפליקציה אומרת לכמה מתכונים עוד אין תג תזונה. הקישו על לתייג אותם. הבינה המלאכותית קוראת את המרכיבים, ומתייגת כל מתכון: קטוגני, צמחוני, טבעוני, ועוד. עכשיו הקישו על תזונה, ועל צמחוני, ותראו רק אותם. תג לא נכון? פתחו את המתכון, הקישו על עריכה, ושנו אותו.
+
+**27. 📸 Auto-fetch missing photos / 📸 השלמת תמונות חסרות אוטומטית** (40 s / 40 s)
+- Auto-fetch missing photos: a picture for every recipe. Recipes without a photo? Tap More, Tidy up, and Auto-fetch missing photos. The app lists the recipes that have none. Tap Fetch photos. It looks for a picture of each dish in free photo libraries. You can stop it at any time. Your own photos are never touched. Not what you wanted? Tap Settings, Backups and photos, and Undo last auto-fetch.
+- השלמת תמונות חסרות אוטומטית. תמונה לכל מתכון. יש מתכונים בלי תמונה? הקישו על עוד, על סידורים, ועל השלמת תמונות חסרות אוטומטית. האפליקציה מראה לאילו מתכונים אין תמונה. הקישו על שליפת תמונות. היא מחפשת תמונה לכל מנה, במאגרי תמונות חופשיים. אפשר לעצור אותה בכל רגע. בתמונות שלכם היא לא נוגעת. לא מה שרציתם? הקישו על הגדרות, על גיבויים ותמונות, ועל ביטול השלמת התמונות האחרונה.
+
 ## Possible later (ways in that are not "+ Add Recipe")
 - 📨 A recipe someone sent you (📥 Save to my recipes), or one in a linked kitchen (📥 Save a copy to my recipes).
 - ✨ From the AI's ideas: ··· More → 💡 Ideas → ✨ Suggest recipes → + Add to My Recipes.
-- 🧺 Recipes hiding in your WhatsApp chats (needs a chat brought in first — perhaps a clip of its own).
 - ⧉ Duplicate, or 🌐 Translate → 💾 Save as new recipe — a variation of one you have.
 
 ## Where they appear (Tony: "All 3")

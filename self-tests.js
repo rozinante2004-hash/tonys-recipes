@@ -8785,7 +8785,7 @@ window.SELF_TESTS = [
         // name was not enough: the quoted messages carry it too, so the
         // assertion passed with the coverage removed (v34.1) — the same shape as
         // a negative test whose fixture already forces the expected answer.
-        if(txt.indexOf('Searched ')===-1)
+        if(!/Searched: (1 chat|\d+ chats) ·/.test(txt))
           throw new Error('the answer never says how many chats were searched, so an answer drawn from one chat of three looks complete');
         if(txt.indexOf('nothing relevant')===-1)
           throw new Error('a chat that contributed nothing is silently omitted, which reads as "everything was searched and agreed"');
@@ -11597,6 +11597,11 @@ window.SELF_TESTS = [
           window.shareTestCloseWindow=real.closeWin; window._shareTestCloseMsForTest=0; window.offersDoc=real.offersDoc;
         }
         if(shareTestInfo('https://a.example/share-test.html?mkn-share-test=1&d=ios&lang=he&from=home').from!=='home') throw new Error('where the test began is not read');
+        // v41.17 — Cloudflare Pages drops ".html" from an address: the test page shared from an Android phone came in as
+        // /share-test?…, was taken for a recipe's page, and "no recipe found" was the answer to a working Share button
+        var cf=shareTestInfo('https://a.example/share-test?mkn-share-test=1&d=android&lang=en');
+        if(cf.kind!=='android' || cf.lang!=='en') throw new Error('the test page without ".html" in its address is not recognised: '+JSON.stringify(cf));
+        if(shareTestInfo('https://a.example/share-tests-of-soup?mkn-share-test=1').kind) throw new Error('another page is taken for the test page');
         window.askConfirm=function(o){ told=o; return Promise.resolve(true); };
         // Android's Share menu sends the address inside the text; the iPhone's test is told apart.
         told=null;
@@ -11769,7 +11774,7 @@ window.SELF_TESTS = [
         window.showServiceError=function(m){ said=String(m); };
         window.hydratePhotosFromIDB=function(){ return Promise.resolve(); };
         window.idbGetAll=function(){ return Promise.resolve([]); };
-        window.askConfirm=function(){ return Promise.resolve(true); };
+        window.askConfirm=function(o){ said=(o.title||'')+'\n'+(o.message||''); return Promise.resolve(true); };
         window.photoSearchTerms=function(){ return Promise.resolve({}); };
         window.photoSearchOnce=function(){ searched++; return Promise.resolve([{ url:'https://x/p.jpg', credit:'C' }]); };
         window.fetch=function(){ return Promise.resolve({ ok:true, status:200,
@@ -11782,7 +11787,7 @@ window.SELF_TESTS = [
         if(!stopShown) throw new Error('the run’s notices have no ⏹ Stop');
         if(recipes[0].photo!=='data:image/jpeg;base64,FETCHED') throw new Error('the photo fetched before ⏹ Stop was not kept');
         if(recipes[1].photo || recipes[2].photo || searched!==1) throw new Error('after ⏹ Stop the run went on ('+searched+' searches)');
-        if(!/Fetched 1 of 3/.test(said) || !/Stopped — 2 recipes were not searched/.test(said)) throw new Error('the end of the run does not say it was stopped: '+said.slice(0,160));
+        if(!/Photos fetched: 1 of 3/.test(said) || !/Stopped\. Not searched yet: 2/.test(said)) throw new Error('the end of the run does not say it was stopped: '+said.slice(0,160));
         var snap=await autoFetchUndoLoad();
         if(!snap || snap.items.length!==1 || snap.items[0].id!==TEST_ID_MIN+4521) throw new Error('the stopped run’s photo cannot be undone');
       } finally {
@@ -16723,7 +16728,7 @@ window.SELF_TESTS = [
         window.saveData=function(){}; window.renderGrid=function(){};
         window.hydratePhotosFromIDB=function(){ return Promise.resolve(); };
         window.idbGetAll=function(){ return Promise.resolve([]); };
-        window.askConfirm=function(){ return Promise.resolve(true); };
+        window.askConfirm=function(o){ said=(o.title||'')+'\n'+(o.message||''); return Promise.resolve(true); };
         window.photoSearchTerms=function(n){ var o={}; n.forEach(function(x,i){ o[i]=x; }); return Promise.resolve(o); };
         window.photoPauseSecs=function(){ return 0.01; };
         window.photoSearchOnce=function(q, src){
@@ -17917,10 +17922,116 @@ window.SELF_TESTS = [
         var html=body.innerHTML;
         if(html.indexOf('class="wa-count"')===-1)
           throw new Error('no headline count is shown at the top');   // exact class: "wa-count-x" must not satisfy this
-        if(!/<b>2<\/b>\s*recipes/.test(html))
+        if(!/chat: <b>2<\/b>/.test(html))
           throw new Error('the headline count does not reflect the 2 remaining recipes');
         body.innerHTML='';
       } finally { _waHarvest=savedH; window.waHarvestSave=savedSave; }
+    } },
+
+  { id:'facebook_not_available_is_not_a_recipe', group:'Import/Export', name:'📘 A Facebook post that Facebook does not show: asked for once more, then said in plain words with 🔄 Try again — its notice is never handed to the AI (v41.17)',
+    test: async()=>{
+      // Tony, 25 Dec 2026, his usual test recipe shared from an Android phone: "This post's recipe could not be read on its own"
+      var real={ fetch:window.fetch, ai:window.aiCall, sync:window.syncLog, reel:window.recipeFromReelVideo }, asked=0, ai=0, again=0, url='https://www.facebook.com/share/r/abc/';
+      var inp=document.getElementById('urlImportInput'), res=document.getElementById('urlImportResult'), was=document.getElementById('urlImportOverlay').classList.contains('open'), wasUrl=inp.value;
+      try{
+        window.aiCall=async function(){ ai++; return '{}'; };
+        window.fetch=async function(u,o){ var b={}; try{ b=JSON.parse(o.body); }catch(e){}
+          if(b.action==='facebook-fetch'){ asked++; return new Response(JSON.stringify({ text:'', url:url, unavailable:true, tried:['share link: leads to a login page','embed post: Facebook says it is not available'], videoUrl:'' }), { status:200 }); }
+          return new Response('{}', { status:200 }); };
+        document.getElementById('urlImportOverlay').classList.add('open'); inp.value=url; await runUrlImport();
+        if(asked!==2) throw new Error('Facebook was asked '+asked+' time(s), not twice');
+        if(ai) throw new Error('the AI was asked to find a recipe in nothing');
+        var box=document.getElementById('videoRecipeFallback'); if(!box) throw new Error('nothing is offered: '+res.textContent.slice(0,120));
+        if(!/did not show this post to the app just now/.test(box.textContent) || /embed|login|HTTP/.test(box.textContent)) throw new Error('the reason is not in plain words: '+box.textContent.slice(0,240));
+        var b=box.querySelector('[data-try-again]'); if(!b) throw new Error('there is no 🔄 Try again');
+        asked=0; b.click(); for(var i=0;i<60 && asked<2;i++) await new Promise(function(r){ setTimeout(r,25); });
+        if(asked<2) throw new Error('🔄 Try again does not ask again');
+        for(i=0;i<60 && !document.getElementById('videoRecipeFallback');i++) await new Promise(function(r){ setTimeout(r,25); });
+      } finally { window.fetch=real.fetch; window.aiCall=real.ai; winJobStop('urlImportOverlay','the self test ended'); res.innerHTML=''; inp.value=wasUrl; document.getElementById('urlImportOverlay').classList.toggle('open', was); }
+    } },
+
+  { id:'recipe_words_kept_in_english', group:'Language', name:'The meal type and the difficulty are saved in English from a Hebrew app, and a recipe saved with the translated words is put right as it is read (v41.17)',
+    test: async()=>{
+      // found 25 Dec 2026: a recipe added or edited by hand in a Hebrew app was saved as 'ארוחת ערב', '' — the 🍽 Meal filter lost it
+      var real={ lang:_i18nLang, dict:_i18nDict, recs:recipes, toast:window.toast, save:window.saveData, grid:window.renderGrid }, cat=document.getElementById('f-category'), diff=document.getElementById('f-diff');
+      try{
+        window.toast=function(){}; window.saveData=function(){}; window.renderGrid=function(){};
+        var bad=[...cat.options, ...diff.options].filter(function(o){ return !o.hasAttribute('value'); });
+        recipes=[normalizeRecipe({ id:TEST_ID_MIN+4701, name:'ST stew', category:'Soup', difficulty:'Hard', ingredients:[{a:'1',n:'x'}], steps:['y'] })];
+        openAddModal(TEST_ID_MIN+4701);
+        bad=bad.concat([...cat.options, ...diff.options].filter(function(o){ return !o.hasAttribute('value'); }));
+        if(bad.length) throw new Error('a choice has no value of its own, so its translation is what is saved: '+bad.map(function(o){ return o.textContent; }).join(', '));
+        [...cat.options, ...diff.options].forEach(function(o){ o.textContent='מ'+o.index; });   // as the translator writes on them
+        if(cat.value!=='Soup' || diff.value!=='Hard') throw new Error('translated, the boxes give '+JSON.stringify([cat.value, diff.value]));
+        closeM('editOverlay');
+        var r=normalizeRecipe({ id:TEST_ID_MIN+4702, name:'ST old', category:'ארוחת ערב', difficulty:'קשה', parts:[{ name:'a', category:'Mittagessen', difficulty:'', ingredients:[{a:'1',n:'x'}], steps:['y'] }, { name:'b', category:'Pasta', ingredients:[{a:'1',n:'x'}], steps:['y'] }] });
+        if(r.category!=='Dinner' || r.difficulty!=='Hard') throw new Error('a recipe saved in Hebrew is not put right: '+r.category+', '+r.difficulty);
+        if(r.parts[0].category!=='Lunch' || normalizeRecipe({ id:TEST_ID_MIN+4703, name:'ST p', category:'Pasta' }).category!=='Pasta') throw new Error('a collection\'s recipes: '+r.parts.map(function(x){ return x.category; }).join(', '));
+        Object.keys(RECIPE_WORDS).forEach(function(k){ if(CATS.indexOf(k)<0 && ['Easy','Medium','Hard'].indexOf(k)<0) throw new Error('not one of the app\'s words: '+k); });
+      } finally { try{ closeM('editOverlay'); }catch(e){} _editFormSnapshot=null; recipes=real.recs; window.toast=real.toast; window.saveData=real.save; window.renderGrid=real.grid; _i18nLang=real.lang; _i18nDict=real.dict; ['Easy','Medium','Hard'].forEach(function(w,i){ diff.options[i].textContent=w; }); }
+    } },
+
+  { id:'wa_windows_in_every_language', group:'WhatsApp', name:'📱 WhatsApp and 🧹 Tidy up speak the app\u2019s language: whole sentences, no English "s" on a plural, a first step where there is no chat, and a title as wide as its window (v41.17)',
+    test: async()=>{
+      // 25 Dec 2026, found while filming the clips for Tony ("Please create clips for the menu items under WhatsApp and Tidy up")
+      ['waSay','waNoChats','waNoChatsHtml','waSignalText','renderWaHarvest','waProgressHtml'].forEach(function(f){ if(typeof window[f]!=='function') throw new Error(f+' not defined'); });
+      var real={ lang:_i18nLang, dict:_i18nDict, pat:_i18nPatterns.slice(), idx:localStorage.getItem('tonys_wa_index'), harv:JSON.stringify(_waHarvest), scan:{}, ask:window.askConfirm, toast:window.toast, env:document.documentElement.getAttribute('data-env-copy'), save:window.waHarvestSave, recs:recipes };
+      ['status','done','total','startedAt','savedAt','marks','found','skipped','chatsDone','chatsTotal','chatLabel'].forEach(function(k){ real.scan[k]=_waScan[k]; });
+      var ov=document.getElementById('waLinksOverlay'), body=document.getElementById('waLinksBody'), was=ov.classList.contains('open'), askWas=document.getElementById('waAskOverlay').classList.contains('open');
+      try{
+        window.toast=function(){}; window.waHarvestSave=function(){};
+        // 1. the plural's English ending: dropped, except where the language itself makes its plural with an s
+        _i18nDict={ 'Zed {1} apple{2}?':'תפוח {1}{2}?' }; _i18nPatterns=[{ pat:'Zed {1} apple{2}?', re:/^Zed ([\s\S]*?) apple([\s\S]*?)\?$/ }]; _i18nLang='he';
+        if(i18nMatchPattern('Zed 5 apples?')!=='תפוח 5?') throw new Error('the English s is put into a translation: '+i18nMatchPattern('Zed 5 apples?'));
+        _i18nDict={ 'Zed {1} apple{2}?':'¿{1} manzana{2}?' }; _i18nLang='es';
+        if(i18nMatchPattern('Zed 5 apples?')!=='¿5 manzanas?') throw new Error('Spanish lost its plural s: '+i18nMatchPattern('Zed 5 apples?'));
+        _i18nLang='de'; if(i18nMatchPattern('Zed 5 apples?')!=='¿5 manzana?') throw new Error('an s where the language does not put one: '+i18nMatchPattern('Zed 5 apples?'));
+
+        // 2. the list of found recipes, in a language whose every phrase is known: nothing of it left in English
+        _i18nLang='he'; _i18nPatterns=real.pat.slice(); _i18nDict={}; I18N_EXTRA.concat(['unknown', '{1} selected']).forEach(function(k){ _i18nDict[k]='מ'+(k.match(/\{\d+\}/g)||[]).join('ש'); });
+        document.documentElement.setAttribute('data-env-copy', 'test');
+        localStorage.setItem('tonys_wa_index', JSON.stringify([{ id:'local:a', group:'G', source:'local', count:3 }]));
+        _waHarvest.links=[{ key:'x1', url:'https://1.example/2', domain:'1.example', shares:[{ who:'דנה', date:'1/12', text:'טעים' }], count:3 }, { key:'x2', url:'https://1.example/3', domain:'1.example', shares:[{ who:'דנה', date:'1/12', text:'טעים' }], count:1, imported:true, importedAs:'עוגה' }];
+        _waHarvest.texts=[{ text:'קמח 2 כוסות', who:'', date:'1/12', group:'ג', dupes:2, signals:['8 quantities','5 cooking steps','2 time/temperature','a section heading','9 lines'] }];
+        _waHarvest.dismissed={ q:{} }; _waHarvest.selected={}; _waHarvest.seen={}; _waHarvest.hideImported=false; _waHarvest.tabChosen=true;
+        var english=function(where){ var bad=[]; body.querySelectorAll('[data-no-i18n]').forEach(function(e){ var x=e.cloneNode(true); x.querySelectorAll('button,a').forEach(function(b){ if(!b.classList.contains('wa-tab')) b.remove(); });
+          var w=x.textContent.replace(/1\.example/g,''); if(/[A-Za-z]{2,}/.test(w)) bad.push(w.trim()); }); if(bad.length) throw new Error(where+': still in English: '+bad.join(' | ')); };
+        ['texts','links'].forEach(function(tab){ _waHarvest.tab=tab; ['loading','running','paused','stopped','done'].forEach(function(st){
+          _waScan.status=st; _waScan.done=500; _waScan.total=2000; _waScan.startedAt=Date.now()-9000; _waScan.savedAt=new Date().toISOString(); _waScan.marks={ a:{ lastDate:'1/12' } }; _waScan.found=2; _waScan.skipped=st==='done'?4:0; _waScan.chatsDone=1; _waScan.chatsTotal=2; _waScan.chatLabel='קבוצה';
+          renderWaHarvest(); english(tab+', '+st); }); });
+        if(/\d+s\b/.test(waFmtDuration(45000)) || waFmtDuration(125000)!=='2:05') throw new Error('a length of time is written the English way: '+waFmtDuration(125000));
+
+        // 3. the title row is no wider than its window
+        ov.classList.add('open'); await new Promise(function(r){ setTimeout(r, 60); });
+        var card=ov.firstElementChild.getBoundingClientRect(), head=ov.firstElementChild.firstElementChild.getBoundingClientRect();
+        if(card.width>50 && (head.left<card.left-1 || head.right>card.right+1)) throw new Error('the title stands out of its window: '+Math.round(card.left-head.left)+' px');
+        ov.classList.remove('open');
+
+        // 4. no chat yet: what to do first, in both windows
+        _i18nLang='en'; localStorage.setItem('tonys_wa_index','[]'); _waHarvest.links=[]; _waHarvest.texts=[]; _waScan.status='done'; renderWaHarvest();
+        if(!/Export chat/.test(body.textContent) || !body.querySelector('button[onclick*="openWaSetup"]') || /0 messages|after filtering/.test(body.textContent)) throw new Error('with no chat, 🧺 does not say how to begin: '+body.textContent.slice(0,120));
+        await refreshWaAskState(); var none=document.getElementById('waAskEmpty');
+        if(none.style.display==='none' || !/Export chat/.test(none.textContent) || /index\.json/.test(none.textContent)) throw new Error('with no chat, 💬 Ask does not say how to begin: '+none.textContent.slice(0,120));
+
+        // 4b. good news is not a red "Service Error", and is not counted as one; a chosen diet is named in the app's language
+        var notes=[], errs=0, kIns=window.insightError; window.askConfirm=async function(o){ notes.push(o); return true; }; window.insightError=function(){ errs++; };
+        try{ showServiceError('\u2705 Restored 2 photos.\nCheck a few.'); } finally { window.insightError=kIns; }
+        if(notes.length!==1 || notes[0].title!=='Restored 2 photos.' || !notes[0].okOnly || errs) throw new Error('good news is shown, or counted, as an error');
+        var db=document.getElementById('mobileDietBtn'), diets=new Set(activeDiets), dbWas=db && db.textContent; _i18nLang='he'; _i18nDict={ 'Vegetarian':'צמחוני' };
+        try{ activeDiets.clear(); activeDiets.add('Vegetarian'); updateMobileButtons(); if(db && !/צמחוני/.test(db.textContent)) throw new Error('the diet chosen on a phone is named in English: '+db.textContent); }
+        finally { activeDiets.clear(); diets.forEach(function(x){ activeDiets.add(x); }); _i18nLang='en'; _i18nDict=real.dict; updateMobileButtons(); }
+
+        // 5. 🏷️ and 📸 ask in whole sentences
+        var asked=[]; window.askConfirm=async function(o){ asked.push(o); return false; };
+        recipes=[{ id:TEST_ID_MIN+4611, name:'ST one', diets:[] }]; await aiTagAllDiets(); recipes=recipes.concat([{ id:TEST_ID_MIN+4612, name:'ST two' }]); await aiTagAllDiets();
+        if(asked[0].title!=='Auto-tag 1 recipe?' || asked[1].title!=='Auto-tag 2 recipes?') throw new Error('🏷️ asks: '+asked.map(function(o){ return o.title; }).join(' / '));
+      } finally {
+        _i18nLang=real.lang; _i18nDict=real.dict; _i18nPatterns=real.pat; window.askConfirm=real.ask; window.toast=real.toast; window.waHarvestSave=real.save; recipes=real.recs;
+        if(real.idx===null) localStorage.removeItem('tonys_wa_index'); else localStorage.setItem('tonys_wa_index', real.idx);
+        if(real.env===null) document.documentElement.removeAttribute('data-env-copy'); else document.documentElement.setAttribute('data-env-copy', real.env);
+        var h=JSON.parse(real.harv); Object.keys(_waHarvest).forEach(function(k){ delete _waHarvest[k]; }); Object.assign(_waHarvest, h); Object.keys(real.scan).forEach(function(k){ _waScan[k]=real.scan[k]; });
+        body.innerHTML=''; ov.classList.toggle('open', was); document.getElementById('waAskOverlay').classList.toggle('open', askWas); document.getElementById('waAskEmpty').style.display='none';
+      }
     } },
 
   { id:'wa_scan_progress', group:'WhatsApp', name:'Progress and ETA are honest, and pausing does not distort them (5f.9)',
@@ -27097,7 +27208,7 @@ window.SELF_TESTS = [
       var ask=k.slice(k.indexOf('ASK MY WHATSAPP GROUPS'));
       if(k.indexOf('ASK MY WHATSAPP GROUPS')===-1) throw new Error('the help has no how-to for 💬 Ask my WhatsApp groups');
       var askBtn=label('#waAskOverlay .help-btn');
-      [askBtn, 'Best answer', 'Other options mentioned', 'Show the', 'Nothing in your', 'No chats loaded yet', 'language the group']
+      [askBtn, 'Best answer', 'Other options mentioned', 'Show the', 'Nothing in your', 'No chats here yet', 'language the group']
         .forEach(function(w){ if(ask.indexOf(w)===-1) throw new Error('the Ask how-to does not say: '+w); });
       // The words quoted must be the window's: its answer headings and its "nothing found" line.
       var src=String(waAsk);
@@ -28863,7 +28974,7 @@ window.SELF_TESTS = [
           if(i18nEitherOf(k, k).length) throw new Error('a hole inside a sentence was taken for either/or: '+k); });
         var dict={ 'Once linked. Nothing is copied. Type it here.':'אחרי הקישור. שום דבר לא מועתק. הקלידו כאן.', '{1}⏳ Already asked — waiting for them.{2}🤝 Sent. It pops up there.':'{1}⏳ כבר נשלחה בקשה.{2}🤝 נשלח. זה קופץ שם.',
           'Ask an admin to delete “{1}”?':'לבקש ממנהל למחוק את "{1}"?', '🗑️ Deleted “{1}”':'🗑️ "{1}" נמחק', 'OK':'אישור', 'Cancel':'ביטול' };
-        (window.I18N_EXTRA||[]).slice(0, 27).forEach(function(k){ dict[k]='«'+k.replace(/[A-Za-z]+/g, 'א')+'»'; });
+        (window.I18N_EXTRA||[]).forEach(function(k){ if(!dict[k]) dict[k]='«'+k.replace(/[A-Za-z]+/g, 'א')+'»'; });
         ['Easy','Medium','Dinner','Source:','🚩 Report','🚫 Block','👀 Look','Remove','📥 Save to my recipes','↩️ Take it back','📨 Send again','🔗 Copy the link','Select all','Take back','Send again','Copy the links','+ Add to My Recipes'].forEach(function(k){ dict[k]='א'; });
         _i18nPatterns=[]; i18nActivate('he', dict);
         var p=askConfirm({ title:'Ask an admin to delete “כרוב”?', message:'Once linked. Nothing is copied.\n\nType it here.' }), ov=document.getElementById('askOverlay');

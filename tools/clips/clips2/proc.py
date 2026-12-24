@@ -54,6 +54,7 @@ def one(job):
     got = ''.join(ch)
     if want.count(' ') < got.count(' '):   # ' —' given for a pause
         k2 = [j for j in range(len(ch)) if not (ch[j] == ' ' and j + 1 < len(ch) and ch[j + 1] == '—')]; ch = [ch[j] for j in k2]; st = [st[j] for j in k2]; en = [en[j] for j in k2]; got = ''.join(ch)
+    if got != want and got.lower() == want.lower(): ch = list(want); got = want   # the voice is given a button's name without its capitals
     if got != want:
         P = set(',.…—:?!'); out = []; gi = 0
         for c in want:
