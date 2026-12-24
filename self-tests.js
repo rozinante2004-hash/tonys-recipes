@@ -3328,6 +3328,9 @@ window.SELF_TESTS = [
       if(f({ usage:{ '2026-12':{ 'added.url':2 } }, recipesN:2 }).i!==O.length-1) throw new Error('a kitchen with its own recipes is not at the last step');
       if(f({ usage:null, recipesN:0 }).i!==-1) throw new Error('a kitchen with nothing counted reads a step');
       var h=mknManage._setupPathHtml({ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.account':1, 'setup.empty':1, 'setup.tour-no':1 } }, recipesN:0 });
+      // v41.18 — the recipes' number counts the examples too: a new kitchen with nothing else has no recipe of its own yet
+      var ex=O[f({ usage:{ '2026-12':{ 'setup.opened':1, 'setup.examples':1 } }, recipesN:3 }).i][0], own=O[f({ usage:{ '2026-12':{ 'setup.opened':1, 'setup.examples':1, 'setup.recipe':1 } }, recipesN:4 }).i][0], old=O[f({ usage:{ '2026-12':{ 'open':1 } }, recipesN:40 }).i][0];
+      if(ex!=='examples' || own!=='recipe' || old!=='recipe') throw new Error('the furthest step, with the examples only / a recipe added / a kitchen from before the counting: '+[ex,own,old].join(', '));
       if(!/Got as far as/.test(h) || !/Saw the empty kitchen/.test(h) || !/the next step was/.test(h) || !/Said no to the tour/.test(h)) throw new Error('the details: '+h.replace(/<[^>]+>/g,' ').slice(0,300));
       // v41.14 — the Save button comes after the first recipe: told beside the path, never as a step nobody reached
       h=mknManage._setupPathHtml({ usage:{ '2026-12':{ 'setup.welcome':1, 'setup.recipe':1, 'setup.save-offer':1, 'setup.save-offer-act':1 } }, recipesN:1 });

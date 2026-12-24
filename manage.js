@@ -650,7 +650,9 @@
       if (!(r.usage[m][k] > 0)) return;
       SETUP_ORDER.forEach(function (st) { if (st[2].test(k)) got[st[0]] = true; });
       if (SETUP_ASIDE[k]) got[k] = true; }); });
-    if (r.recipesN > 0) got.recipe = true;   // (a kitchen counted before v38.30 still has its recipes)
+    // (a kitchen counted before v38.30 still has its recipes. v41.18 — not one that was given the examples: the number counts
+    // them too, and a new kitchen holding nothing else showed "A recipe of their own", the very step we look for)
+    if (r.recipesN > 0 && !got.examples) got.recipe = true;
     return got;
   }
   // the furthest step: its place in SETUP_ORDER (-1: nothing counted) and its words
