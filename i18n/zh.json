@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798173683747,
- "count": 3604,
+ "count": 3610,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2183,7 +2183,6 @@
   "Your request was not sent: {1}": "你的请求未发送:{1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "结果已保存到你的账户。这个多出来的 Safari 标签页现在会关闭——请回到主屏幕上的 My Kitchen Notes。",
   "Your result is saved to your account. This extra Safari tab closes now.": "结果已保存到你的账户。这个多出来的 Safari 标签页现在会关闭。",
-  "Your role: 👑 Owner": "你的角色：👑 所有者",
   "Your sign-in could not be checked. Reload the app and try again.": "无法验证您的登录。请重新加载应用后再试。",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "你的版本保留在下方的🕘版本历史中，可供你对比和恢复。",
   "_chat.zip": "_chat.zip",
@@ -3606,6 +3605,13 @@
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
   "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ 欢迎！我们已经发送确认邮件到 {1} —— 也看看垃圾邮件文件夹。"
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ 欢迎！我们已经发送确认邮件到 {1} —— 也看看垃圾邮件文件夹。",
+  "🏠 Start my own kitchen": "🏠 创建我自己的厨房",
+  "Start my own kitchen": "创建我自己的厨房",
+  "Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: 🔁 Switch household… moves between the two.": "将为你打开一个以你命名、拥有自己菜谱的厨房。你也仍然留在 {1}：用 🔁 切换家庭… 在两者之间切换。",
+  "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "目前新厨房仅凭邀请开放。我们可以为你登录所用的地址 {1} 向应用的所有者申请邀请。收到后，请再次点按 🏠 创建我自己的厨房。",
+  "Your kitchen could not be opened": "无法打开你的厨房",
+  "Your role: {1}": "你的角色：{1}",
+  "👑 Owner": "👑 所有者"
  }
 }

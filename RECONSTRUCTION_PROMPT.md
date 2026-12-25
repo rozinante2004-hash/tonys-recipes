@@ -1450,7 +1450,10 @@ Each item names the function or key to look for; `docs/history/2026-10.md` has t
   recipe collection / 🔗 I have an invitation link / 📬 Someone added my e-mail — let me confirm it); Cancel is
   "👋 Not now — sign me out" (`askChoice` `opts.cancelLabel`, `opts.noBackdrop`); `user.reload()` first. Never "go to
   My Kitchen Notes" from inside it, nor from the Test copy, which has the live copy's own steps (`householdElsewhereUrl` is '' in every copy but
-  the family's, v41.31). **A tester the owner invited (v39.85–v39.86;
+  the family's, v41.31). **A kitchen of one's own, later (v41.34):** Family Access offers 🏠 Start my own
+  kitchen (`householdStartOwn`) to a member who owns none (`ownsAKitchen`): unsent changes first; `householdMayFound()`, else confirm the address
+  (`hhConfirmFirst(user, { inside: true })`) or ask for an invitation (`inviteAskSignedIn`); then `householdFound`, HOUSEHOLD_KEY, `householdReopen()`. The other
+  membership stays; 🔁 Switch household… moves between them. **A tester the owner invited (v39.85–v39.86;
   `testerInvited`, not the owner):** only "🏠 Start my own recipe collection" (`primary: true`) and the Cancel; the
   message is `HH_WELCOME.invited`, Tony's words: "You were invited to the closed Beta app — welcome!\nYour details are
   already in the system, so all that is left is to start your own recipe collection." (Tony: "users should see only

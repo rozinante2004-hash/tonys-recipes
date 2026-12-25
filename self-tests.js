@@ -7442,12 +7442,36 @@ window.SELF_TESTS = [
         householdRenderBar(); renderAccessMembers();
         var you=document.getElementById('householdYouRow');
         if(!you || you.textContent.indexOf('me@example.com')===-1 || !/Signed in as/.test(you.textContent)) throw new Error('who is signed in is not said');
-        if(!/Your role/.test(document.getElementById('householdBar').textContent)) throw new Error('the role is not said to be yours');
+        if(document.getElementById('householdBar').textContent.indexOf(waSay('Your role: {1}', i18nPhrase('✏️ Read + Write')))===-1) throw new Error('the role is not said to be yours');
         var list=document.getElementById('accessMembersList');
         if(list.textContent.indexOf('sis@example.com')===-1) throw new Error('a member does not see the others');
         if(list.querySelector('select, .access-remove-btn')) throw new Error('a member is offered role menus or removal');
         if(document.getElementById('accessAddForm').style.display!=='none') throw new Error('a member is offered "Add Member"');
         if(!/householdJoinPasted/.test(document.getElementById('householdBar').innerHTML)) throw new Error('no way to join with an invitation later');
+        // v41.34 — a kitchen of one's own, later: offered to who owns none; by invitation while the app is; the other place stays
+        if(!document.getElementById('hhStartOwn')) throw new Error('someone who owns no kitchen is not offered to start one');
+        _householdList=[{ hid:'H1', role:'editor' }, { hid:'H2', role:'owner' }]; householdRenderBar();
+        if(document.getElementById('hhStartOwn')) throw new Error('someone who owns a kitchen is offered to start another');
+        _householdList=[{ hid:'H1', role:'editor' }]; householdRenderBar();
+        var own={ ask:window.askConfirm, may:window.householdMayFound, found:window.householdFound, reopen:window.householdReopen, invite:window.inviteAskSignedIn, first:window.hhConfirmFirst, unsent:window.householdUnsent, toast:window.toast, hid:_cloudHid, key:localStorage.getItem(HOUSEHOLD_KEY) };
+        try{
+          var asked=[], founded=[], reopened=0, may=true, invited=false, yes=true; window.toast=function(){};
+          window.askConfirm=async function(o){ asked.push(o.title); return yes; }; window.householdMayFound=async function(){ return may; };
+          window.householdFound=async function(u,n){ founded.push(n); return 'H-OWN'; }; window.householdReopen=async function(){ reopened++; return true; };
+          window.inviteAskSignedIn=async function(){ asked.push('invite'); if(invited) may=true; return invited; }; window.hhConfirmFirst=async function(u,o){ asked.push('confirm'+(o&&o.inside?' inside':'')); return null; };
+          var fresh=function(){ asked=[]; founded=[]; reopened=0; _householdList=[{ hid:'H1', role:'editor' }]; _cloudHid='H1'; localStorage.setItem(HOUSEHOLD_KEY,'H1'); };
+          fresh(); yes=false; if(await householdStartOwn()!==null || founded.length) throw new Error('"Not now" started a kitchen');
+          fresh(); yes=true; window.householdUnsent=function(){ return true; }; if(await householdStartOwn()!==null || asked.length || founded.length) throw new Error('started with changes not yet sent'); window.householdUnsent=function(){ return false; };
+          fresh(); if(await householdStartOwn()!=='H-OWN' || founded.join()!==householdDefaultName(window._fbUser) || reopened!==1 || localStorage.getItem(HOUSEHOLD_KEY)!=='H-OWN') throw new Error('invited: the kitchen was not started and opened: '+JSON.stringify([founded,reopened]));
+          if(!_householdList.some(function(m){ return m.hid==='H1'; })) throw new Error('the other kitchen was left');
+          fresh(); may=false; if(await householdStartOwn()!==null || founded.length || asked.join('|').indexOf('Ask for an invitation|invite')===-1) throw new Error('not invited: '+asked.join('|'));
+          fresh(); may=false; invited=true; if(await householdStartOwn()!=='H-OWN') throw new Error('invited at once, and the kitchen not started');
+          fresh(); may=false; invited=false; window._fbUser.emailVerified=false; if(await householdStartOwn()!==null || asked.indexOf('confirm inside')===-1 || asked.indexOf('invite')!==-1) throw new Error('an address not confirmed: '+asked.join('|'));
+          window._fbUser.emailVerified=true; fresh(); may=true; window.householdReopen=async function(){ return false; }; await householdStartOwn(); if(localStorage.getItem(HOUSEHOLD_KEY)!=='H1') throw new Error('not reopened, yet the device would open the other kitchen on this one\u2019s recipes');
+        } finally {
+          window.askConfirm=own.ask; window.householdMayFound=own.may; window.householdFound=own.found; window.householdReopen=own.reopen; window.inviteAskSignedIn=own.invite; window.hhConfirmFirst=own.first; window.householdUnsent=own.unsent; window.toast=own.toast; _cloudHid=own.hid;
+          if(own.key===null) localStorage.removeItem(HOUSEHOLD_KEY); else localStorage.setItem(HOUSEHOLD_KEY, own.key); _householdList=[{ hid:'H1', role:'editor' }]; householdRenderBar();
+        }
         // v37.13 — Read only asks for writing; asking once is enough.
         if(/householdAskToWrite/.test(document.getElementById('householdBar').innerHTML)) throw new Error('an editor is offered to ask for writing');
         _household.role='viewer'; _household.asked=false; householdRenderBar();

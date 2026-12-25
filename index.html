@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.33 -->
+<!-- Tony's Recipes Collection v41.34 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10047,7 +10047,7 @@ function householdRenderBar() {
       '<div class="access-row" style="background:rgba(212,168,67,0.14);border-color:var(--gold);">'
     +   '<div class="access-avatar" style="background:var(--gold);">\u{1F3E0}</div>'
     +   '<div class="access-info"><div class="access-name" data-no-i18n>' + escH(h.name || 'Household') + '</div>'
-    +   '<div class="access-email">Your role: ' + escH(roleName) + '</div></div>'
+    +   '<div class="access-email" dir="auto" data-no-i18n>' + escH(waSay('Your role: {1}', i18nPhrase(roleName))) + '</div></div>'   // v41.34 — in one phrase with the role, only the owner's was ever translated
     +   (householdCanManage() ? '<button class="access-role-btn" onclick="householdRename()">✏️ Rename</button>' : '')
     + '</div>'
     // v37.12 — Tony: nothing said WHO is signed in (a second account in a
@@ -10062,6 +10062,7 @@ function householdRenderBar() {
     +   (householdCanManage() ? '<button class="access-role-btn" onclick="householdInvite()">\u{1F517} Invitation link…</button>' : '')
     +   (others.length ? '<button class="access-role-btn" onclick="householdSwitch()">\u{1F501} Switch household…</button>' : '')
     +   '<button class="access-role-btn" onclick="householdJoinPasted()">\u{1F517} Join with an invitation…</button>'
+    +   (window._fbUser && !ownsAKitchen() ? '<button class="access-role-btn" id="hhStartOwn" onclick="householdStartOwn()">\u{1F3E0} Start my own kitchen</button>' : '')   // v41.34
     +   (h.role === 'viewer' ? (h.asked ? '<span class="access-email" style="align-self:center;">\u23f3 You asked to add and change recipes</span>'
                                           : '<button class="access-role-btn" onclick="householdAskToWrite()">\u270b Ask to add and change recipes</button>') : '')
     +   (h.role !== 'owner' ? '<button class="access-remove-btn" onclick="householdLeave()">Leave this household</button>' : '')
@@ -10093,6 +10094,43 @@ async function householdJoinPasted() {
   return hid;
 }
 window.householdJoinPasted = householdJoinPasted;
+// v41.34 — a kitchen of one's own, later. One sign-in can own a kitchen and be a member of others (Tony, 25 Dec 2026: "Can a
+// user be both an admin of their own kitchen and still be a family member in another kitchen?"); but whoever had joined
+// someone's kitchen FIRST was never asked again, and had to leave it to start one. Offered to those who own none. By
+// invitation while the app is (the rules hold it): not invited yet, the invitation is asked for here.
+var OWN_KITCHEN_TEXT = {
+  title: 'Start my own kitchen',
+  about: 'Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: \u{1F501} Switch household\u2026 moves between the two.',
+  ask: 'New kitchens open by invitation for now. We can ask the app\u2019s owner for yours, for the address you are signed in with: {1}. Once it has come, tap \u{1F3E0} Start my own kitchen again.',
+  failed: 'Your kitchen could not be opened'
+};
+function ownsAKitchen() { return (_householdList || []).some(function(m){ return m && m.role === 'owner'; }); }
+async function householdStartOwn() {
+  var user = window._fbUser, here = _cloudHid;
+  if (!user || !_household || ownsAKitchen()) return null;
+  if (householdUnsent()) { toast('There are changes on this device not yet sent \u2014 sync first, then switch.', 8000); return null; }
+  if (await askConfirm({ icon: '\u{1F3E0}', title: OWN_KITCHEN_TEXT.title, message: waSay(OWN_KITCHEN_TEXT.about, _household.name || ''),
+    okLabel: '\u{1F3E0} Start my own kitchen', cancelLabel: 'Not now' }) !== true) return null;
+  var may = await householdMayFound();
+  if (!may && user.emailVerified === false) {                      // an invitation counts for a confirmed address only
+    if (await hhConfirmFirst(user, { inside: true }) !== 'confirmed') return null;
+    may = await householdMayFound();
+  }
+  if (!may) {
+    if (await askConfirm({ icon: '\u2709\uFE0F', title: 'Ask for an invitation', message: waSay(OWN_KITCHEN_TEXT.ask, user.email || ''),
+      okLabel: '\u2709\uFE0F Ask for an invitation', cancelLabel: 'Not now' }) !== true) return null;
+    if (!(await inviteAskSignedIn(user)) || !(await householdMayFound())) return null;      // (what comes next was said there)
+  }
+  var hid;
+  try { hid = await householdFound(user, householdDefaultName(user)); }
+  catch(e) { await askConfirm({ icon: '\u26a0\ufe0f', title: OWN_KITCHEN_TEXT.failed, message: e.message, okOnly: true, okLabel: 'OK' }); return null; }
+  _householdList = (_householdList || []).concat([{ hid: hid, role: 'owner' }]);
+  try { localStorage.setItem(HOUSEHOLD_KEY, hid); } catch(e) {}
+  // something changed here meanwhile and is not sent: this kitchen stays open, and the new one is under 🔁 Switch household…
+  if ((await householdReopen()) === false) { try { localStorage.setItem(HOUSEHOLD_KEY, here); } catch(e) {} householdRenderBar(); }
+  return hid;
+}
+window.householdStartOwn = householdStartOwn; window.ownsAKitchen = ownsAKitchen; window.OWN_KITCHEN_TEXT = OWN_KITCHEN_TEXT;
 async function householdRename() {
   if (!householdCanManage()) return;
   var name = await askConfirm({ icon: '✏️', title: 'Name of this household', input: _household.name || '', okLabel: 'Save' });
@@ -10154,10 +10192,12 @@ async function householdSwitch() {
 // A different household is a different collection: what this device holds
 // belongs to the one it is leaving. Only safe with nothing unsent; then the
 // device's copy is set aside and the page starts again inside the new one.
+function householdUnsent() {
+  return !!((typeof _offlineQueue !== 'undefined' && _offlineQueue)
+    || Object.keys(typeof _pendingCloudDeletes === 'object' && _pendingCloudDeletes || {}).length);
+}
 async function householdReopen() {
-  var unsent = (typeof _offlineQueue !== 'undefined' && _offlineQueue)
-    || Object.keys(typeof _pendingCloudDeletes === 'object' && _pendingCloudDeletes || {}).length;
-  if (unsent) { toast('There are changes on this device not yet sent \u2014 sync first, then switch.', 8000); return false; }
+  if (householdUnsent()) { toast('There are changes on this device not yet sent \u2014 sync first, then switch.', 8000); return false; }
   // The same things "Reset this device" clears, and for the same reasons: the
   // recipes, the sync bookkeeping (or the next load would trust a copy of the
   // OTHER household) and the photos (kept by recipe number, which the other
@@ -10992,8 +11032,10 @@ var HH_WELCOME = {
 // said so. Now the address comes first: the link was sent as the account was made, this window waits for it, looks every
 // few seconds (and as the page comes back to the front), and goes on by itself. 'confirmed' | 'join' | null (sign me out).
 var HH_CONFIRM_LOOK_MS = 4000;
-async function hhConfirmFirst(user) {
-  setupStepCount('confirm');
+async function hhConfirmFirst(user, opts) {
+  var inside = !!(opts && opts.inside);   // v41.34 — asked for from inside a kitchen (householdStartOwn): no way in, no sign-out, not a setup step
+  var cancel = '\u{1F44B} Not now \u2014 sign me out'; if (inside) cancel = 'Not now';   // (a choice inside the call would be read as one phrase)
+  if (!inside) setupStepCount('confirm');
   var ov = null, busy = false, over = false, since = Date.now(), lastAt = 0;
   var look = async function(now) {
     if (over || busy || (!now && (document.hidden || Date.now() - lastAt < (Date.now() - since > 600e3 ? 30e3 : HH_CONFIRM_LOOK_MS)))) return;
@@ -11008,9 +11050,9 @@ async function hhConfirmFirst(user) {
     for (;;) {
       var asked = askChoice(HH_WELCOME.proof.replace('{1}', function(){ return user.email; }), [
         { value: 'done',  label: '\u2705 I opened the link \u2014 let me in', primary: true },
-        { value: 'again', label: '\u{1F4E8} Send it again' },
-        { value: 'join',  label: '\u{1F517} I have an invitation link' }
-      ], { icon: '\u{1F4EC}', title: 'One last step: confirm your e-mail', cancelLabel: '\u{1F44B} Not now \u2014 sign me out', noBackdrop: true, notebook: true });
+        { value: 'again', label: '\u{1F4E8} Send it again' }
+      ].concat(inside ? [] : [{ value: 'join',  label: '\u{1F517} I have an invitation link' }]),
+      { icon: '\u{1F4EC}', title: 'One last step: confirm your e-mail', cancelLabel: cancel, noBackdrop: true, notebook: true });
       ov = document.getElementById('askOverlay');
       var v = await asked; ov = null;
       if (v === 'again') { await resendConfirmation(); continue; }
@@ -11018,7 +11060,7 @@ async function hhConfirmFirst(user) {
       if (!user.emailVerified) { try { await user.reload(); } catch(e) {} }
       if (user.emailVerified) {
         try { await user.getIdToken(true); } catch(e) {}         // the rules read the token, which still says "not confirmed"
-        setupStepCount('confirmed');
+        if (!inside) setupStepCount('confirmed');
         return 'confirmed';
       }
       toast('\u2709\uFE0F ' + i18nAsk(HH_WELCOME.notYet.replace('{1}', function(){ return user.email; })), 7000);
@@ -13447,7 +13489,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.33';
+var APP_VERSION = 'v41.34';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17566,7 +17608,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.33</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.34</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17656,7 +17698,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.33</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.34</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22546,7 +22588,7 @@ var I18N_EXTRA = [
   ['already in your collection', 'This is not a recipe — the detection was wrong', 'A recipe, but hide it and never show it again',
    'Your message', 'Select this one (for Take back, Send again or Copy the links, for all selected)', 'Set up the authenticator'],
   // v38.90 — the welcome's paragraphs and the tour's steps (each drawn inside dir="auto", translated by i18nAsk)
-  Object.keys(HH_WELCOME).map(function(k){ return HH_WELCOME[k]; }), TOUR_STEPS.map(function(st){ return st.text; }),
+  Object.keys(HH_WELCOME).map(function(k){ return HH_WELCOME[k]; }), Object.keys(OWN_KITCHEN_TEXT).map(function(k){ return OWN_KITCHEN_TEXT[k]; }), ['\u{1F3E0} Start my own kitchen', '\u{1F501} Switch household\u2026', 'Your role: {1}', '\u{1F451} Owner', '\u{1F6E1} Full access', '✏️ Read + Write', '\u{1F441} Read only'], TOUR_STEPS.map(function(st){ return st.text; }),
   setupPhrases(), Object.keys(FIRST_CARD_TEXT).map(function(k){ return FIRST_CARD_TEXT[k]; }), Object.keys(TIPS).map(function(k){ return TIPS[k]; }),   // v38.95 — the wizard; v41.14
   ['{1}\u2019s Kitchen Notes', 'Read all the rules', '\u2709\uFE0F Sending your request\u2026', '\u{1F389} Your invitation is here \u2014 come in!',
    'While the app is being tested, it sends us its own error messages and counts how it is used: numbers only, never your recipes.'],
@@ -42283,6 +42325,7 @@ var HELP_SYSTEM_PROMPT = [
   "- A new person whom the app's owner invited gets their own kitchen at once, named after them (✏️ Rename: Family Access, or the card 'Bring your first recipe'). Where anyone may start a kitchen, a new person is asked once: their own collection, or join one they were invited to (paste the link). Not invited? The window offers ✉️ Ask for an invitation, for the address they signed in with (v41.14).",
   "- DURING THE BETA, MY KITCHEN NOTES IS BY INVITATION ONLY: a new kitchen can be started only by someone the app's owner invited, signed in with the very address the invitation was sent to (forwarding the invitation lets nobody in under another address). Invited at another address? Sign out and sign in with that one. Signed in with an e-mail address and a password, a new person confirms that address first (v41.13): the app e-mails a link as the account is made, and the page 'One last step: confirm your e-mail' waits for it and goes on by itself once the link is opened (✅ I opened the link — let me in looks at once; 📨 Send it again; look in spam too). With Google there is nothing to confirm.",
   "- 🔑 THE LINK IN AN INVITATION'S E-MAIL IS THE KEY (v41.15): open it, and the welcome page knows the invitation and its address. Continue with Google (its window opens at that address), or ✉️ Use any e-mail address — it is filled in, and only a password is left to make up. Nothing to confirm first: having the link shows that the e-mail reached that address. The confirmation e-mail still comes; open it when convenient, because places kept for the address, and e-mailing recipes, need it. Opened on another device, or an older invitation without a key: the address is confirmed first, as before.",
+  "- A KITCHEN OF YOUR OWN AND A PLACE IN ANOTHER (v41.34): one sign-in can own a kitchen and be a member of others, each with its own role (👑 Owner in yours, for instance 👁 Read only in theirs). All in ⚙️ → 🏠 My household → 👥 Family Access: 🔗 Join with an invitation… (your own kitchen stays as it is); 🔁 Switch household… — a device shows one kitchen at a time, and another device can show the other; and, for someone who joined another's kitchen first and has none, 🏠 Start my own kitchen (while the app is by invitation only it needs an invitation, which the button asks for; you stay a member of the other). Each kitchen keeps its own recipes. To see both kitchens' recipes side by side, without switching, link them instead: 🤝 Connect with another household.",
   "- To cook together with family or friends, invite them to YOUR kitchen: ⚙️ → 🏠 My household → 👥 Family Access — add them by e-mail, or 🔗 Invitation link… makes a link that works for 14 days and lets them in with 👁 Read only; give them more once they have joined. Only the kitchen's owner and its managers can invite. They can also ask to join with your kitchen's identifier.",
   "- ✉️ ASK FOR AN INVITATION FOR SOMEONE ELSE (while the app takes new members by invitation only; v39.61): the 📲 share icon next to the language picker (or ··· More → 🏡 Kitchens and people → Ask for an invitation for someone else) opens a window: their e-mail address, their name and a word about them (both if you like), and the invitation's language (English or עברית). 📨 Send the request: it goes only to the app's owner, who decides and sends the invitation. The same address asked for again within 30 days is kept once; up to 10 requests a day. Bringing someone into YOUR kitchen is 👥 Family Access, not this. (The app's owner, and a copy open to everyone, still share the app's link from it.)",
   "- LINK WITH ANOTHER HOUSEHOLD: ··· More → 🏡 Kitchens and people → 🤝 Connect with another household (the owner, or someone with full access). Type that household's identifier (MKN-…; yours is at the top of the main screen — 🪪 MKN-…, a click copies it — and in ⚙️ → 🏠 My household → 🪪 Display my personal identifier) or the e-mail address of anyone in it. Its owner or an admin is asked at once if the app is open (otherwise the next time they open it): Accept, Reject or Remind me later — with the note that came with it. By e-mail address the request also goes through the app — it pops up for that person if they use My Kitchen Notes, or waits until they join with that address (the app never says whether an address has an account); you may also tell them yourself: Via Email (your default mail app, Gmail or Outlook — if no mail app opens, choose your e-mail on the web), Via WhatsApp, or Copy message to Clipboard. The message has a link that opens the request in their app, to accept it. Every step has ‹ Back, with what you typed kept. A refusal is never shown to the sender.",

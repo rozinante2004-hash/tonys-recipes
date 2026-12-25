@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798173683747,
- "count": 3602,
+ "count": 3608,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2183,7 +2183,6 @@
   "Your request was not sent: {1}": "لم يُرسل طلبك: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "حُفظت النتيجة في حسابك. يُغلق تبويب Safari الإضافي هذا الآن — عد إلى My Kitchen Notes على شاشتك الرئيسية.",
   "Your result is saved to your account. This extra Safari tab closes now.": "حُفظت النتيجة في حسابك. يُغلق تبويب Safari الإضافي هذا الآن.",
-  "Your role: 👑 Owner": "دورك: 👑 المالك",
   "Your sign-in could not be checked. Reload the app and try again.": "تعذّر التحقق من تسجيل دخولك. أعد تحميل التطبيق وحاول مرة أخرى.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "نسختك محفوظة في 🕘 سجل الإصدارات تحت، عشان تقدر تقارنها وترجعلها.",
   "_chat.zip": "_chat.zip",
@@ -3604,6 +3603,13 @@
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
   "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ أهلاً! أرسلنا رسالة تأكيد إلى {1} — تحقق من الرسائل غير المرغوب فيها أيضًا."
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ أهلاً! أرسلنا رسالة تأكيد إلى {1} — تحقق من الرسائل غير المرغوب فيها أيضًا.",
+  "🏠 Start my own kitchen": "🏠 افتح مطبخي الخاص",
+  "Start my own kitchen": "افتح مطبخي الخاص",
+  "Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: 🔁 Switch household… moves between the two.": "سيُفتح مطبخك الخاص باسمك وبوصفاته الخاصة. وتبقى أيضًا في {1}: 🔁 تبديل الأسرة… ينقلك بينهما.",
+  "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "تُفتح المطابخ الجديدة حاليًا بالدعوة فقط. يمكننا أن نطلب دعوتك من صاحب التطبيق، للعنوان الذي سجّلت الدخول به: {1}. عندما تصل، اضغط مرة أخرى على 🏠 افتح مطبخي الخاص.",
+  "Your kitchen could not be opened": "تعذّر فتح مطبخك",
+  "Your role: {1}": "دورك: {1}",
+  "👑 Owner": "👑 المالك"
  }
 }

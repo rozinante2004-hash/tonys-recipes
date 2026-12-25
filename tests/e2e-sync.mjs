@@ -655,6 +655,18 @@ try {
     // v37.00 — the same link, pasted into the welcome instead of opened.
     const W = await device('W (welcomed)', 'welcomed@example.com', { ready: 'household', welcome: url });
     ok('someone new pastes the invitation into the welcome and joins', await inPage(W, () => (householdOf() || {}).name === 'E2E family'));
+    // v41.34 — a kitchen of one's own, for someone who joined another's first; the place in the other stays, and both open
+    const uidW = await uidOnPage(W), whereW = () => inPage(W, () => householdOf()).catch(() => null);
+    await inPage(W, () => { window.askConfirm = async () => true; householdStartOwn(); });
+    ok('…and later starts a kitchen of their own', await until(async () => ((await whereW()) || {}).role === 'owner', 40000), JSON.stringify(await whereW()));
+    const ownW = ((await whereW()) || {}).hid;
+    ok('…still a member of the family household', ownW !== HID && ((await restDoc('households/' + HID + '/members/' + uidW)) || {}).role === 'viewer'
+       && ((await restDoc('households/' + ownW + '/members/' + uidW)) || {}).role === 'owner');
+    ok('…with its own three examples, and none of the family\'s recipes', await until(() => inPage(W, () => recipes.length === exampleRecipesNow().length && recipes.every(r => /^sample-/.test(String(r.uid)))).catch(() => false), 40000), JSON.stringify(await names(W).catch(String)));
+    ok('…not offered another one', await inPage(W, () => { openAccessControl(); return !document.getElementById('hhStartOwn') && /householdSwitch/.test(document.getElementById('householdBar').innerHTML); }));
+    await until(() => inPage(W, () => !householdUnsent()).catch(() => false), 15000);
+    await inPage(W, () => { window.askChoice = async () => 0; householdSwitch(); });
+    ok('…and 🔁 Switch household opens the family\'s again, with its recipes', await until(async () => ((await whereW()) || {}).hid === HID && (await names(W)).includes('E2E seed stew'), 40000), JSON.stringify(await whereW()));
     // v37.03 — any address: a password …
     // Pressed the way a person does it — the buttons on the sign-in screen.
     const PW = await device('P (password)', 'pw@example.com', { ready: 'household', welcome: 'own', signIn: async page => {

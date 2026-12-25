@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798173683747,
- "count": 3600,
+ "count": 3606,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -2183,7 +2183,6 @@
   "Your request was not sent: {1}": "Votre demande n'a pas été envoyée : {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "Ton résultat est enregistré sur ton compte. Cet onglet Safari en trop se ferme maintenant — retourne à My Kitchen Notes sur ton écran d’accueil.",
   "Your result is saved to your account. This extra Safari tab closes now.": "Ton résultat est enregistré sur ton compte. Cet onglet Safari en trop se ferme maintenant.",
-  "Your role: 👑 Owner": "Votre rôle : 👑 Propriétaire",
   "Your sign-in could not be checked. Reload the app and try again.": "Votre connexion n’a pas pu être vérifiée. Rechargez l’application et réessayez.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "Votre version est conservée dans l'historique 🕘 ci-dessous, pour comparer et restaurer.",
   "_chat.zip": "_chat.zip",
@@ -3602,6 +3601,13 @@
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
   "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Bienvenue ! On a envoyé une confirmation à {1} — regardez aussi dans les spams."
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Bienvenue ! On a envoyé une confirmation à {1} — regardez aussi dans les spams.",
+  "🏠 Start my own kitchen": "🏠 Ouvrir ma propre cuisine",
+  "Start my own kitchen": "Ouvrir ma propre cuisine",
+  "Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: 🔁 Switch household… moves between the two.": "Votre propre cuisine s’ouvre, à votre nom et avec ses propres recettes. Vous restez aussi dans {1} : 🔁 Changer de foyer… passe de l’une à l’autre.",
+  "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "Pour l’instant, les nouvelles cuisines s’ouvrent uniquement sur invitation. Nous pouvons demander la vôtre au propriétaire de l’appli, pour l’adresse avec laquelle vous êtes connecté : {1}. Quand elle sera arrivée, touchez de nouveau 🏠 Ouvrir ma propre cuisine.",
+  "Your kitchen could not be opened": "Votre cuisine n’a pas pu être ouverte",
+  "Your role: {1}": "Votre rôle : {1}",
+  "👑 Owner": "👑 Propriétaire"
  }
 }

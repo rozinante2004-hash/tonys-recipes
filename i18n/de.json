@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798173683747,
- "count": 3599,
+ "count": 3605,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2183,7 +2183,6 @@
   "Your request was not sent: {1}": "Deine Anfrage wurde nicht gesendet: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "Dein Ergebnis ist in deinem Konto gespeichert. Dieser zusätzliche Safari-Tab schließt sich jetzt – geh zurück zu My Kitchen Notes auf deinem Home-Bildschirm.",
   "Your result is saved to your account. This extra Safari tab closes now.": "Dein Ergebnis ist in deinem Konto gespeichert. Dieser zusätzliche Safari-Tab schließt sich jetzt.",
-  "Your role: 👑 Owner": "Deine Rolle: 👑 Inhaber",
   "Your sign-in could not be checked. Reload the app and try again.": "Ihre Anmeldung konnte nicht geprüft werden. Laden Sie die App neu und versuchen Sie es erneut.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "Deine Version bleibt im 🕘 Versionsverlauf unten erhalten, damit du sie vergleichen und wiederherstellen kannst.",
   "_chat.zip": "_chat.zip",
@@ -3601,6 +3600,13 @@
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
   "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Willkommen! Wir haben eine Bestätigung an {1} gesendet — schau auch im Spam-Ordner nach."
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Willkommen! Wir haben eine Bestätigung an {1} gesendet — schau auch im Spam-Ordner nach.",
+  "🏠 Start my own kitchen": "🏠 Meine eigene Küche eröffnen",
+  "Start my own kitchen": "Meine eigene Küche eröffnen",
+  "Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: 🔁 Switch household… moves between the two.": "Deine eigene Küche wird eröffnet, nach dir benannt und mit eigenen Rezepten. Du bleibst auch in {1}: 🔁 Haushalt wechseln … wechselt zwischen beiden.",
+  "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "Neue Küchen öffnen vorerst nur auf Einladung. Wir können den Betreiber der App um deine bitten, für die Adresse, mit der du angemeldet bist: {1}. Sobald sie da ist, tippe noch einmal auf 🏠 Meine eigene Küche eröffnen.",
+  "Your kitchen could not be opened": "Deine Küche konnte nicht eröffnet werden",
+  "Your role: {1}": "Deine Rolle: {1}",
+  "👑 Owner": "👑 Inhaber"
  }
 }

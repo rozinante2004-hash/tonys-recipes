@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798173683747,
- "count": 3904,
+ "count": 3910,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2455,7 +2455,6 @@
   "Your request was not sent: {1}": "リクエストを送信できませんでした：{1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "結果はアカウントに保存されました。この余分な Safari のタブは今閉じます。ホーム画面の My Kitchen Notes に戻ってください。",
   "Your result is saved to your account. This extra Safari tab closes now.": "結果はアカウントに保存されました。この余分な Safari のタブは今閉じます。",
-  "Your role: 👑 Owner": "あなたの役割：👑 オーナー",
   "Your sign-in could not be checked. Reload the app and try again.": "サインインを確認できませんでした。アプリを再読み込みして、もう一度お試しください。",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "変更前のバージョンは下の🕘バージョン履歴に残るので、比較や復元ができます。",
   "Zipped exports are read without unpacking by hand": "ZIP形式のエクスポートは、手動で解凍しなくても読み込めます",
@@ -3906,6 +3905,13 @@
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
   "🫙 Low FODMAP": "🫙 低FODMAP",
-  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ ようこそ！確認メールを{1}に送りました — 迷惑メールフォルダも確認してください。"
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ ようこそ！確認メールを{1}に送りました — 迷惑メールフォルダも確認してください。",
+  "🏠 Start my own kitchen": "🏠 自分のキッチンを始める",
+  "Start my own kitchen": "自分のキッチンを始める",
+  "Your own kitchen opens, with its own recipes, named after you. You stay in {1} too: 🔁 Switch household… moves between the two.": "あなたの名前のついた、あなた専用のキッチンが開き、レシピも別になります。{1}にも引き続き参加したままで、🔁 世帯を切り替える…で行き来できます。",
+  "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "今のところ、新しいキッチンは招待制です。サインイン中のメールアドレス {1} への招待を、アプリのオーナーにお願いできます。招待が届いたら、もう一度 🏠 自分のキッチンを始める をタップしてください。",
+  "Your kitchen could not be opened": "キッチンを開けませんでした",
+  "Your role: {1}": "あなたの役割：{1}",
+  "👑 Owner": "👑 オーナー"
  }
 }
