@@ -57,12 +57,13 @@ jobs:
           git config user.name  "languages-bot"
           git config user.email "languages-bot@users.noreply.github.com"
           git add i18n
-          git commit -q -m "Languages: published from the app ($(date -u +%Y-%m-%dT%H:%MZ))"
+          # [CF-Pages-Skip]: Cloudflare counts every push as one of 500 builds a month; the files reach the test copy with its next one (25 Dec 2026)
+          git commit -q -m "[CF-Pages-Skip] Languages: published from the app ($(date -u +%Y-%m-%dT%H:%MZ))"
           git push origin HEAD:main
           # The test copy gets them too; test stays ahead of (and containing) main.
           git fetch -q origin test
           git checkout -q -B test origin/test
-          git merge -q --no-edit main -m "Merge published languages into test"
+          git merge -q --no-edit main -m "[CF-Pages-Skip] Merge published languages into test"
           git push origin test
           # A push made with this job's token starts no other workflow, so the
           # family app's deploy is started explicitly.
