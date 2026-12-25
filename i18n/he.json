@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 4019,
+ "count": 4023,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4021,6 +4021,10 @@
   "Nothing disappears by mistake.": "שום דבר לא נעלם בטעות.",
   "While joining is by invitation.": "כל עוד מצטרפים לפי הזמנה.",
   "Diet labels for your whole collection.": "תוויות תזונה לכל האוסף שלכם.",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "לא נמצאה תמונה עבור {1} — מונח החיפוש מוצג, כדי שתוכלו לנסות מונח משלכם: פתחו את המתכון, 📷 הוסיפו תמונה ← 🔍 חפשו תמונה באינטרנט:"
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "לא נמצאה תמונה עבור {1} — מונח החיפוש מוצג, כדי שתוכלו לנסות מונח משלכם: פתחו את המתכון, 📷 הוסיפו תמונה ← 🔍 חפשו תמונה באינטרנט:",
+  "What you can cook from your own recipes, with what is at home.": "מה אפשר לבשל מהמתכונים שלכם, עם מה שיש בבית.",
+  "Write to everyone in your own kitchen, or to one person.": "כותבים לכולם במטבח שלכם, או לאדם אחד.",
+  "An answer from what your groups have already written.": "תשובה מתוך מה שכבר כתבו בקבוצות שלכם.",
+  "A picture for every recipe that has none.": "תמונה לכל מתכון שאין לו."
  }
 }

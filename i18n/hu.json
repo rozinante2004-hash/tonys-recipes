@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3376,
+ "count": 3380,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3378,6 +3378,10 @@
   "Nothing disappears by mistake.": "Semmi sem tűnik el véletlenül.",
   "While joining is by invitation.": "Amíg meghívóval lehet csatlakozni.",
   "Diet labels for your whole collection.": "Étrendcímkék az egész gyűjteményedhez.",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Nem találtam képet ennyihez: {1} — a keresőszó látható, így kipróbálhatod a sajátodat: nyisd meg a receptet, 📷 Fotó hozzáadása → 🔍 Fotó keresése a weben:"
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Nem találtam képet ennyihez: {1} — a keresőszó látható, így kipróbálhatod a sajátodat: nyisd meg a receptet, 📷 Fotó hozzáadása → 🔍 Fotó keresése a weben:",
+  "What you can cook from your own recipes, with what is at home.": "Mit főzhetsz a saját receptjeidből abból, ami otthon van.",
+  "Write to everyone in your own kitchen, or to one person.": "Írj mindenkinek a saját konyhádban, vagy egyetlen embernek.",
+  "An answer from what your groups have already written.": "Válasz abból, amit a csoportjaid már leírtak.",
+  "A picture for every recipe that has none.": "Kép minden recepthez, amelynek nincs."
  }
 }

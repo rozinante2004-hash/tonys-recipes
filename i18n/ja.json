@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3897,
+ "count": 3901,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3899,6 +3899,10 @@
   "Nothing disappears by mistake.": "うっかり消えてしまうことはありません。",
   "While joining is by invitation.": "招待制のあいだに使います。",
   "Diet labels for your whole collection.": "コレクション全体に食事タイプのラベルを。",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1}件は写真が見つかりませんでした。検索語を表示しているので、別の言葉を試せます。レシピを開いて、📷 写真を追加 → 🔍 ウェブで写真を検索："
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1}件は写真が見つかりませんでした。検索語を表示しているので、別の言葉を試せます。レシピを開いて、📷 写真を追加 → 🔍 ウェブで写真を検索：",
+  "What you can cook from your own recipes, with what is at home.": "家にあるもので、自分のレシピから作れるもの。",
+  "Write to everyone in your own kitchen, or to one person.": "自分のキッチンの全員に、またはひとりに書きます。",
+  "An answer from what your groups have already written.": "グループにすでに書かれていることから答えを見つけます。",
+  "A picture for every recipe that has none.": "写真のないレシピすべてに写真を。"
  }
 }

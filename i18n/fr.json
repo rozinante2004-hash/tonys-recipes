@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798067117294,
- "count": 3593,
+ "count": 3597,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3595,6 +3595,10 @@
   "Nothing disappears by mistake.": "Rien ne disparaît par erreur.",
   "While joining is by invitation.": "Tant que l’on entre sur invitation.",
   "Diet labels for your whole collection.": "Des étiquettes de régime pour toute votre collection.",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Aucune photo trouvée pour {1} — le terme de recherche est indiqué, pour que vous puissiez essayer le vôtre : ouvrez la recette, 📷 Ajouter une photo → 🔍 Rechercher une photo sur le web :"
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "Aucune photo trouvée pour {1} — le terme de recherche est indiqué, pour que vous puissiez essayer le vôtre : ouvrez la recette, 📷 Ajouter une photo → 🔍 Rechercher une photo sur le web :",
+  "What you can cook from your own recipes, with what is at home.": "Ce que vous pouvez cuisiner parmi vos recettes, avec ce qu’il y a à la maison.",
+  "Write to everyone in your own kitchen, or to one person.": "Écrivez à tous ceux de votre cuisine, ou à une seule personne.",
+  "An answer from what your groups have already written.": "Une réponse tirée de ce que vos groupes ont déjà écrit.",
+  "A picture for every recipe that has none.": "Une photo pour chaque recette qui n’en a pas."
  }
 }

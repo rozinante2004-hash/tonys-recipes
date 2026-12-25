@@ -26652,11 +26652,12 @@ window.SELF_TESTS = [
           if(helpMenuClips('Tap ··· More ▾ → '+w[2]+'. It opens there.').join()!==w[0]) throw new Error('an answer about '+w[2]+': '+helpMenuClips('Tap '+w[2]).join());
           if(helpEndClips('Tap ··· More ▾ → '+w[2]+'.', [], false).join()!==w[0]) throw new Error('its clip is not at the end of the answer: '+w[2]);
         }
+        if(helpMenuClips('Open 🥫 What can I make with what I have, and tap a recipe.').join()!=='whatCanIMake') throw new Error('an item named without its question mark');
         if(helpMenuClips(MENU_CLIPS.map(function(w){ return w[2]; }).join(', ')).length) throw new Error('an answer that lists the whole menu offers clips');
         if(helpMenuClips('It unsuggest recipes, and two work planners.').length) throw new Error('a clip offered for words that are not the item');
         if(helpEndClips('+ Add Recipe ▾, or 💬 Chats with linked kitchens', [], true).join()!=='addRecipe') throw new Error('an answer about adding a recipe lost its own clip');
         _i18nDict=(await (await fetch('i18n/he.json')).json()).strings; _i18nLang='he';
-        if(helpMenuClips('הקישו על עוד ← 🏡 על מטבחים ואנשים ← '+_i18nDict[MENU_CLIPS[3][2]]).join()!=='kitchenChats') throw new Error('not by its Hebrew name');
+        if(helpMenuClips('הקישו על עוד ← 🏡 על מטבחים ואנשים ← '+_i18nDict[MENU_CLIPS.filter(function(w){ return w[0]==='kitchenChats'; })[0][2]]).join()!=='kitchenChats') throw new Error('not by its Hebrew name');
       } finally { _i18nLang=real.lang; _i18nDict=real.dict; }
     } },
 

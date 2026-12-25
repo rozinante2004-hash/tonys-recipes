@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3597,
+ "count": 3601,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3599,6 +3599,10 @@
   "Nothing disappears by mistake.": "不会有东西被误删。",
   "While joining is by invitation.": "在凭邀请加入期间使用。",
   "Diet labels for your whole collection.": "为你的整个收藏贴上饮食标签。",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1} 个没有找到图片。这里显示了搜索词，你可以试试自己的词：打开菜谱，📷 添加照片 → 🔍 在网上搜索照片："
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "{1} 个没有找到图片。这里显示了搜索词，你可以试试自己的词：打开菜谱，📷 添加照片 → 🔍 在网上搜索照片：",
+  "What you can cook from your own recipes, with what is at home.": "用家里现有的食材，从你自己的菜谱里能做什么。",
+  "Write to everyone in your own kitchen, or to one person.": "写给你厨房里的所有人，或只写给一个人。",
+  "An answer from what your groups have already written.": "从你的群组已经写过的内容里找到答案。",
+  "A picture for every recipe that has none.": "为每个没有照片的菜谱配上照片。"
  }
 }

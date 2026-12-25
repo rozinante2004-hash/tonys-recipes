@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3595,
+ "count": 3599,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3597,6 +3597,10 @@
   "Nothing disappears by mistake.": "لا شيء يختفي بالخطأ.",
   "While joining is by invitation.": "ما دام الانضمام بالدعوة.",
   "Diet labels for your whole collection.": "تصنيفات الحمية لمجموعتك كلها.",
-  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "لم توجد صورة لـ{1} — كلمة البحث معروضة لتجرّب كلمتك: افتح الوصفة، 📷 إضافة صورة ← 🔍 بحث عن صورة على الويب:"
+  "No picture found for {1} — the search term is shown, so you can try your own: open the recipe, 📷 Add photo → 🔍 Search web for photo:": "لم توجد صورة لـ{1} — كلمة البحث معروضة لتجرّب كلمتك: افتح الوصفة، 📷 إضافة صورة ← 🔍 بحث عن صورة على الويب:",
+  "What you can cook from your own recipes, with what is at home.": "ما يمكنك طبخه من وصفاتك، بما هو موجود في البيت.",
+  "Write to everyone in your own kitchen, or to one person.": "اكتب إلى كل من في مطبخك، أو إلى شخص واحد.",
+  "An answer from what your groups have already written.": "إجابة مما كتبته مجموعاتك من قبل.",
+  "A picture for every recipe that has none.": "صورة لكل وصفة ليس لها صورة."
  }
 }

@@ -1,0 +1,62 @@
+{
+ "17/en/s2": {
+  "say": [
+   "Type their kitchen’s identifier: it’s at the top of their main screen. Or type an e-mail address, and tap next."
+  ],
+  "n": 5,
+  "gap": [
+   [
+    "kitchen’s",
+    "identifier"
+   ],
+   [
+    "tap",
+    "next"
+   ],
+   [
+    "main",
+    "screen"
+   ],
+   [
+    "type",
+    "an"
+   ]
+  ]
+ },
+ "25/en/s5": {
+  "say": [
+   "You can also tick several, and import them one after another."
+  ],
+  "n": 4,
+  "gap": [
+   [
+    "tick",
+    "several"
+   ],
+   [
+    "also",
+    "tick"
+   ],
+   [
+    "import",
+    "them"
+   ]
+  ]
+ },
+ "17/he/s2": {
+  "say": [
+   "הַקְלִידוּ את הַמְּזַהֶה של המטבח שלהם: הוא מופיע בראש המסך הראשי שלהם. או הַקְלִידוּ כתובת אימייל, וְהַקִּישׁוּ על הבא.",
+   "הַקְלִידוּ את הַמְּזַהֶה של המטבח שלהם: הוא מופיע בראש המסך הראשי שלהם. או הַקְלִידוּ כתובת אימייל… וְהַקִּישׁוּ על הבא."
+  ],
+  "n": 3,
+  "gap": []
+ },
+ "25/he/s5": {
+  "say": [
+   "אפשר גם לסמן כמה, ולייבא אותם בזה אחר זה.",
+   "אפשר גם לסמן כמה… ולייבא אותם בזה אחר זה."
+  ],
+  "n": 3,
+  "gap": []
+ }
+}

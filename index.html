@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.21 -->
+<!-- Tony's Recipes Collection v41.22 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13430,7 +13430,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.21';
+var APP_VERSION = 'v41.22';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17542,7 +17542,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.21</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.22</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17632,7 +17632,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.21</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.22</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -42333,7 +42333,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🎬 THE ONE-MINUTE CLIP (v39.72): the ? button → 💬 Ask About the App → 🎬 Watch the one-minute clip plays a short film of what the app does, in a window inside the app (✕ closes it and stops it). It plays in Hebrew when the app is in Hebrew and in English in every other language. It needs an internet connection.",
   "- 📍 TAKE ME THERE (v40.01): in an answer from 💬 Ask About the App, a step that leads to a place in the app has 📍 Take me there beside its 🔍 Details (and beside each such step inside the Details window). One tap closes Help, opens the menu and its section, shows the item for a moment and then opens it — the window you were told about. A setting that switches something (the theme, units, farm guests, a reset or a backup) is only shown, never pressed for you. It appears only for places you have: the app owner’s items for the owner alone, a feature switched off not at all.",
   "- 🎬 SHOW ME HOW (v40.63): every way in has its own short clip (30–45 s), shown under the Help answer about that way as 🎬 Show me how: <the way> — 🔗 Import from URL, 🎬 a recipe video's link, 📱 Share on an iPhone, 📱 Share on an Android phone, 📘 the Save recipe button on a computer, ✍️ Paste free-hand text, 📷 Scan recipe (a recipe on paper), 📷 screenshots, 🎬 a video file, 📁 From File, ✏️ Fill in manually, ✅ Verify shortcuts & extensions. A step of an answer that names one way also has a small 🎬 beside its 🔍 Details, playing that way's clip (v40.64). The clips are in English in every language, except where the Hebrew clip is made: in a Hebrew app 🔗 Import from URL and 🎬 a recipe video play in Hebrew (v40.69), and so do 📱 Share on an iPhone and ✅ Verify shortcuts & extensions (v40.75) and 📱 Share on an Android phone (v40.77) and 📘 the Save recipe button (v40.78) and ✍️ Paste free-hand text (v40.81) and 📷 Scan recipe, a recipe on paper (v40.83) and 📷 Import screenshots (v40.85) and 🎬 a video file (v40.87) and 📁 From File (v40.92) and ✏️ Fill in manually (v40.96) — so in a Hebrew app every way's clip is in Hebrew.",
-  "- 🎬 CLIP LIBRARY (v40.97): ⚙️ → 💬 Help and feedback → 🎬 Clip library — every clip of the app in one list, a table of contents: Start here (🎬 The app in one minute, 🎬 How to add a recipe), Add a recipe in the app (a link, a video's link, pasted text, paper, screenshots, a video file, a file, by hand) and Save from other apps (📱 the iPhone's and 📱 the Android phone's Share menu, the Save recipe button on a computer, ✅ Verify shortcuts & extensions); then, since v41.20, under the names of the ··· More menu: 💡 Ideas (🔭 Explore meal ideas, ✨ Suggest recipes), 🧰 Tools (🗓️ Work Planner), 🏡 Kitchens and people (💬 Chats with linked kitchens, 📨 Recipes sent to me, 📤 Recipes I sent, 🗑️ Requests to delete, ✉️ Ask for an invitation for someone else) and 🧹 Tidy up (🏷️ Auto-tag diet types) — these are in English for now, in every language. An answer about one of these items ends with its clip (the app adds the button by itself: name the item as the menu does). Each line shows the clip's picture, what it is for and how long it is; tap it to play, and closing the clip comes back to the list. In a Hebrew app the list is the Hebrew clips, and Clips in: עברית / English at the top switches the whole list, names included, to the English ones and back (v40.98); in every other language it is the English clips, with nothing to choose (until clips are made in that language: then that language and English). The app's owner can choose any language there are clips in, whatever language the app is in. 🎬 All the clips, under any of the app's own clips, opens the library too.",
+  "- 🎬 CLIP LIBRARY (v40.97): ⚙️ → 💬 Help and feedback → 🎬 Clip library — every clip of the app in one list, a table of contents: Start here (🎬 The app in one minute, 🎬 How to add a recipe), Add a recipe in the app (a link, a video's link, pasted text, paper, screenshots, a video file, a file, by hand) and Save from other apps (📱 the iPhone's and 📱 the Android phone's Share menu, the Save recipe button on a computer, ✅ Verify shortcuts & extensions); then, since v41.20, under the names of the ··· More menu: 💡 Ideas (🔭 Explore meal ideas, ✨ Suggest recipes, 🥫 What can I make with what I have?), 🧰 Tools (🗓️ Work Planner), 🏡 Kitchens and people (👪 Chat with family members, 💬 Chats with linked kitchens, 📨 Recipes sent to me, 📤 Recipes I sent, 🗑️ Requests to delete, ✉️ Ask for an invitation for someone else), 📱 WhatsApp (💬 Ask my WhatsApp groups) and 🧹 Tidy up (🏷️ Auto-tag diet types, 📸 Auto-fetch missing photos) — these are in English for now, in every language. An answer about one of these items ends with its clip (the app adds the button by itself: name the item as the menu does). Each line shows the clip's picture, what it is for and how long it is; tap it to play, and closing the clip comes back to the list. In a Hebrew app the list is the Hebrew clips, and Clips in: עברית / English at the top switches the whole list, names included, to the English ones and back (v40.98); in every other language it is the English clips, with nothing to choose (until clips are made in that language: then that language and English). The app's owner can choose any language there are clips in, whatever language the app is in. 🎬 All the clips, under any of the app's own clips, opens the library too.",
   "- 🎬 HOW TO ADD A RECIPE, THE CLIP (v39.91): + Add Recipe ▾ → 🎬 How to add a recipe (the menu's last item; also on the 'Add your first recipe' screen a new collection starts on, v39.92) plays an 80-second clip of every way to add a recipe — 📷 Scan recipe from a photo of a page, 🔗 Import from URL (a video's link too), ✍️ Paste free-hand text, the 📘 Save recipe button in the browser, Share → My Kitchen Notes from another app, 📁 From File, and ✏️ Fill in manually — in a window inside the app (✕ closes it and stops it). The same button appears under an answer here about adding a recipe. Hebrew when the app is in Hebrew, English in every other language; it needs an internet connection.",
   "- ▶ A RECIPE'S VIDEO PLAYS INSIDE THE APP (v39.74): in a recipe (or a recipe inside a collection — your own or a linked kitchen's — or a linked kitchen's recipe, or a recipe sent to you), a Source link with a small ▶ before it is a video the app can play: tap the link and it plays in a window inside the app — a YouTube video (Shorts too), Vimeo, an Instagram post or reel, a Facebook video or reel, a TikTok video, or a link straight to a video or sound file. The window opens through a camera lens — a small lens appears, its blades open, and it widens into the window, in about a second (a device set to reduce motion shows the window at once). ✕ closes the window and stops the video. Under the video, ↗ Open outside the app opens it in its own app or site — use it if the video does not play here (a private video, or one whose owner does not allow playing it elsewhere). A source that is an ordinary web page (a recipe site) has no ▶ and opens in the browser as before; so do short links that hide where they lead (fb.watch, vm.tiktok.com). TO ALWAYS OPEN VIDEOS OUTSIDE THE APP: ⚙️ Settings → 🎨 How it looks → tick 🎬 Use external players only (on this device; untick to play inside the app again). When a video plays inside the app, the device loads it from the site that hosts it, as when opening it there; the app sends that site nothing about you or your recipes (🔒 What leaves this device lists it).",
   "",
@@ -42466,18 +42466,22 @@ HOW_TO_CLIPS.forEach(function (w) {
     langs: ['en'].concat(Object.keys(HOW_TO_LANGS).filter(function (l) { return HOW_TO_LANGS[l].indexOf(w[1]) >= 0; })) };
 });
 // v41.20 — the clips of the ··· More menu (docs/how-to-clips.md, clips 13–27): [the clip, its files, the item as the menu
-// names it — its translations exist]. Tony, 25 Dec 2026: 13, 14, 16, 19, 20, 21, 22, 23 and 26 approved, in English; a
+// names it — its translations exist]. Tony, 25 Dec 2026: 13, 14, 16, 19, 20, 21, 22, 23 and 26 approved, then 15, 18, 24 and 27, in English; a
 // clip joins when he has approved it, and its Hebrew one goes in MENU_HE when he has approved that.
 var MENU_CLIPS = [
   ['exploreIdeas', 'explore-ideas', '\u{1F52D} Explore meal ideas'],
   ['suggestRecipes', 'suggest-recipes', '\u2728 Suggest recipes'],
+  ['whatCanIMake', 'what-can-i-make', '\u{1F96B} What can I make with what I have?'],   // v41.22
   ['workPlanner', 'work-planner', '\u{1F5D3}\uFE0F Work Planner'],
+  ['familyChat', 'family-chat', '\u{1F46A} Chat with family members'],                  // v41.22
   ['kitchenChats', 'kitchen-chats', '\u{1F4AC} Chats with linked kitchens'],
   ['giftsIn', 'recipes-sent-to-me', '\u{1F4E8} Recipes sent to me'],
   ['giftsOut', 'recipes-i-sent', '\u{1F4E4} Recipes I sent'],
   ['deleteAsks', 'requests-to-delete', '\u{1F5D1}\uFE0F Requests to delete'],
   ['askInvitation', 'ask-invitation', '\u2709\uFE0F Ask for an invitation for someone else'],
-  ['tagDiets', 'auto-tag-diets', '\u{1F3F7}\uFE0F Auto-tag diet types']
+  ['askWhatsapp', 'ask-whatsapp-groups', '\u{1F4AC} Ask my WhatsApp groups'],             // v41.22
+  ['tagDiets', 'auto-tag-diets', '\u{1F3F7}\uFE0F Auto-tag diet types'],
+  ['autoFetchPhotos', 'auto-fetch-photos', '\u{1F4F8} Auto-fetch missing photos']         // v41.22
 ];
 var MENU_HE = [];
 MENU_CLIPS.forEach(function (w) {
@@ -42702,10 +42706,11 @@ var CLIP_LIBRARY = [
   { head: 'Add a recipe in the app', ids: ['importFromUrl', 'recipeVideo', 'pasteText', 'scanPaper', 'screenshots', 'videoFile', 'fromFile', 'fillIn'] },
   { head: 'Save from other apps', ids: ['shareIphone', 'shareAndroid', 'saveButton', 'verifyShortcuts'] },
   // v41.20 — under the menu's own names (··· More)
-  { head: '\u{1F4A1} Ideas', ids: ['exploreIdeas', 'suggestRecipes'] },
+  { head: '\u{1F4A1} Ideas', ids: ['exploreIdeas', 'suggestRecipes', 'whatCanIMake'] },
   { head: '\u{1F9F0} Tools', ids: ['workPlanner'] },
-  { head: '\u{1F3E1} Kitchens and people', ids: ['kitchenChats', 'giftsIn', 'giftsOut', 'deleteAsks', 'askInvitation'] },
-  { head: '\u{1F9F9} Tidy up', ids: ['tagDiets'] }
+  { head: '\u{1F3E1} Kitchens and people', ids: ['familyChat', 'kitchenChats', 'giftsIn', 'giftsOut', 'deleteAsks', 'askInvitation'] },
+  { head: '\u{1F4F1} WhatsApp', ids: ['askWhatsapp'] },
+  { head: '\u{1F9F9} Tidy up', ids: ['tagDiets', 'autoFetchPhotos'] }
 ];
 var CLIP_LIBRARY_ABOUT = {
   tour: 'What My Kitchen Notes can do for you.',
@@ -42730,7 +42735,11 @@ var CLIP_LIBRARY_ABOUT = {
   giftsOut: 'What became of the recipes you sent.',
   deleteAsks: 'Nothing disappears by mistake.',
   askInvitation: 'While joining is by invitation.',
-  tagDiets: 'Diet labels for your whole collection.'
+  tagDiets: 'Diet labels for your whole collection.',
+  whatCanIMake: 'What you can cook from your own recipes, with what is at home.',
+  familyChat: 'Write to everyone in your own kitchen, or to one person.',
+  askWhatsapp: 'An answer from what your groups have already written.',
+  autoFetchPhotos: 'A picture for every recipe that has none.'
 };
 // how long each clip is, in seconds, in each language it is made in — measured from media/ (ffprobe), for the list
 var CLIP_SECONDS = {
@@ -42739,7 +42748,8 @@ var CLIP_SECONDS = {
   scanPaper: { en: 36, he: 35 }, screenshots: { en: 40, he: 40 }, videoFile: { en: 35, he: 36 }, fromFile: { en: 39, he: 40 },
   fillIn: { en: 38, he: 40 }, verifyShortcuts: { en: 41, he: 43 },
   exploreIdeas: { en: 36 }, suggestRecipes: { en: 38 }, workPlanner: { en: 55 }, kitchenChats: { en: 40 }, giftsIn: { en: 36 },
-  giftsOut: { en: 36 }, deleteAsks: { en: 40 }, askInvitation: { en: 38 }, tagDiets: { en: 42 }
+  giftsOut: { en: 36 }, deleteAsks: { en: 40 }, askInvitation: { en: 38 }, tagDiets: { en: 42 },
+  whatCanIMake: { en: 37 }, familyChat: { en: 36 }, askWhatsapp: { en: 40 }, autoFetchPhotos: { en: 47 }
 };
 var _clipLibLang = null;
 function clipLibTime(s) { s = Math.round(+s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -42863,7 +42873,7 @@ function helpMenuClips(text) {
   MENU_CLIPS.forEach(function (w) {
     var names = [helpClipLabel(w[2])], mine = _i18nLang !== 'en' && _i18nDict && _i18nDict[w[2]];
     if (mine) names.push(helpClipLabel(mine));
-    if (names.some(function (n) { return helpNames(low, n); })) out.push(w[0]);
+    if (names.some(function (n) { return helpNames(low, n.replace(/[?!.\s]+$/, '')); })) out.push(w[0]);   // ("…with what I have?" named without its question mark)
   });
   return out.length > 2 ? [] : out;
 }
