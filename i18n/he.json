@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 4023,
+ "count": 4025,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -427,7 +427,7 @@
   "Contents": "תוכן",
   "Continue": "המשיכו",
   "Continue offline": "המשיכו במצב לא מקוון",
-  "Continue offline (sign in later — nothing is lost)": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – שום דבר לא יאבד)",
+  "Continue offline (sign in later — nothing is lost)": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – דבר לא ילך לאיבוד)",
   "Convert from": "המרה מ-",
   "Convert to": "המרה ל",
   "Cook": "בישול",
@@ -952,7 +952,7 @@
   "Let {1} know?": "לעדכן את {1}?",
   "Let’s cook! 🍳": "בואו לבשל! 🍳",
   "Let’s get cookin’! 🍳": "בואו נתחיל לבשל! 🍳",
-  "Let’s get you settled in with this one-time setup. It takes about a minute — less than boiling an egg. 🥚": "בואו נסדר לכם הגדרה חד-פעמית. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚",
+  "Let’s get you settled in with this one-time setup. It takes about a minute — less than boiling an egg. 🥚": "בואו נארגן אתכם עם ההתקנה החד-פעמית הזו. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚",
   "Let’s start": "בואו נתחיל",
   "Light, dark, or following the device — on this device only.": "בהיר, כהה, או לפי המכשיר — במכשיר הזה בלבד.",
   "Line marker: tap to mark, slides, survives re-render": "סימון שורה: הקשה לסימון, גולש, שורד רינדור חדש",
@@ -3896,7 +3896,7 @@
   "🔑 Your invitation is here, for {1}. Come in with that address.": "🔑 ההזמנה שלכם כאן, לכתובת {1}. היכנסו עם הכתובת הזו.",
   "🔔 One friendly reminder: three days after an invitation, whoever has not opened a kitchen yet gets one more e-mail, and never a second. While it is on, the address of each person invited is kept on the server until they come in or are reminded; switched off, those waiting are deleted at once.": "🔔 תזכורת ידידותית אחת: שלושה ימים אחרי ההזמנה, מי שעוד לא פתחו מטבח מקבלים מייל אחד נוסף, ואף פעם לא שני. כל עוד היא פועלת, הכתובת של כל מוזמן נשמרת בשרת עד שהוא נכנס או מקבל תזכורת; כשמכבים, הכתובות שמחכות נמחקות מיד.",
   "✉️ Use any e-mail address": "✉️ שימוש בכל כתובת אימייל",
-  "👀 Try it first: one recipe, no account": "👀 נסו קודם: מתכון אחד, בלי חשבון",
+  "👀 Try it first: one recipe, no account": "👀 נסו קודם: מתכון אחד, בלי לפתוח חשבון (זה בחינם בכל מקרה)",
   "A taste first 😋": "קודם טועמים 😋",
   "Paste a link to a recipe you like, and see what the app makes of it.": "הדביקו קישור למתכון שאהבתם, וראו מה האפליקציה עושה איתו.",
   "One recipe for each visitor: from a website, or from a post or a video with the recipe written in its words.": "מתכון אחד לכל אורח: מאתר, או מפוסט או סרטון שהמתכון כתוב במילים שלו.",
@@ -4025,6 +4025,8 @@
   "What you can cook from your own recipes, with what is at home.": "מה אפשר לבשל מהמתכונים שלכם, עם מה שיש בבית.",
   "Write to everyone in your own kitchen, or to one person.": "כותבים לכולם במטבח שלכם, או לאדם אחד.",
   "An answer from what your groups have already written.": "תשובה מתוך מה שכבר כתבו בקבוצות שלכם.",
-  "A picture for every recipe that has none.": "תמונה לכל מתכון שאין לו."
+  "A picture for every recipe that has none.": "תמונה לכל מתכון שאין לו.",
+  "See each other’s recipes, to look at and to cook.": "רואים זה את המתכונים של זה, ומבשלים מהם.",
+  "Recipes and links from your groups, found for you.": "מתכונים וקישורים מהקבוצות שלכם, שנמצאו בשבילכם."
  }
 }

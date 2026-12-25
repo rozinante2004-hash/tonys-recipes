@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798067117294,
- "count": 3901,
+ "count": 3903,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3903,6 +3903,8 @@
   "What you can cook from your own recipes, with what is at home.": "家にあるもので、自分のレシピから作れるもの。",
   "Write to everyone in your own kitchen, or to one person.": "自分のキッチンの全員に、またはひとりに書きます。",
   "An answer from what your groups have already written.": "グループにすでに書かれていることから答えを見つけます。",
-  "A picture for every recipe that has none.": "写真のないレシピすべてに写真を。"
+  "A picture for every recipe that has none.": "写真のないレシピすべてに写真を。",
+  "See each other’s recipes, to look at and to cook.": "お互いのレシピを見て、作れるようになります。",
+  "Recipes and links from your groups, found for you.": "グループの中のレシピやリンクを見つけます。"
  }
 }

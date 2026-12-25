@@ -2035,6 +2035,9 @@ sideways strip); up to 480 px the short label. **The Share test's page** is know
 the ".html". **Facebook (Worker v123):** `fbNotice` (its "not available" words are no text → `unavailable`), `fbNextOfLogin` and the page's
 canonical address resolve a share link; the app asks once more after 3 s, then says so with 🔄 Try again.
 
+**The name in one piece (v41.23).** `brandWhole(escapedHtml)` wraps "My Kitchen Notes" with up to four characters before it (ל-), its "!" and its 👋 — and a
+hyphenated Hebrew word — in `.brand-whole` (`white-space: nowrap`); used by the welcome's title and the line under it.
+
 **The menu's clips (v41.20).** `MENU_CLIPS` [id, slug, the menu's name for the item] → `APP_CLIPS[id]` (files `media/my-kitchen-notes-how-to-<slug>-en|he`),
 `MENU_HE` the ids whose Hebrew clip exists; sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
 English or the app's language), at most two, used by `helpEndClips` only when the answer is about no way of adding a recipe. Self Test `menu_clips`.

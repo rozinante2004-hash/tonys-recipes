@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3380,
+ "count": 3382,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3382,6 +3382,8 @@
   "What you can cook from your own recipes, with what is at home.": "Mit főzhetsz a saját receptjeidből abból, ami otthon van.",
   "Write to everyone in your own kitchen, or to one person.": "Írj mindenkinek a saját konyhádban, vagy egyetlen embernek.",
   "An answer from what your groups have already written.": "Válasz abból, amit a csoportjaid már leírtak.",
-  "A picture for every recipe that has none.": "Kép minden recepthez, amelynek nincs."
+  "A picture for every recipe that has none.": "Kép minden recepthez, amelynek nincs.",
+  "See each other’s recipes, to look at and to cook.": "Lássátok egymás receptjeit: nézegetni és főzni belőlük.",
+  "Recipes and links from your groups, found for you.": "Receptek és linkek a csoportjaidból, megkeresve neked."
  }
 }

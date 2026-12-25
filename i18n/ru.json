@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798067117294,
- "count": 3896,
+ "count": 3898,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3898,6 +3898,8 @@
   "What you can cook from your own recipes, with what is at home.": "Что можно приготовить по вашим рецептам из того, что есть дома.",
   "Write to everyone in your own kitchen, or to one person.": "Напишите всем на своей кухне или одному человеку.",
   "An answer from what your groups have already written.": "Ответ из того, что уже написали в ваших группах.",
-  "A picture for every recipe that has none.": "Фото для каждого рецепта, у которого его нет."
+  "A picture for every recipe that has none.": "Фото для каждого рецепта, у которого его нет.",
+  "See each other’s recipes, to look at and to cook.": "Смотрите рецепты друг друга и готовьте по ним.",
+  "Recipes and links from your groups, found for you.": "Рецепты и ссылки из ваших групп, найденные для вас."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798067117294,
- "count": 3505,
+ "count": 3507,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3507,6 +3507,8 @@
   "What you can cook from your own recipes, with what is at home.": "Che cosa puoi cucinare dalle tue ricette, con quello che c’è in casa.",
   "Write to everyone in your own kitchen, or to one person.": "Scrivi a tutti nella tua cucina, o a una sola persona.",
   "An answer from what your groups have already written.": "Una risposta da quello che i tuoi gruppi hanno già scritto.",
-  "A picture for every recipe that has none.": "Una foto per ogni ricetta che non ne ha."
+  "A picture for every recipe that has none.": "Una foto per ogni ricetta che non ne ha.",
+  "See each other’s recipes, to look at and to cook.": "Vedete le ricette l’uno dell’altro, da guardare e da cucinare.",
+  "Recipes and links from your groups, found for you.": "Ricette e link dai tuoi gruppi, trovati per te."
  }
 }

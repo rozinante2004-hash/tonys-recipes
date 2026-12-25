@@ -348,6 +348,26 @@ async function windowsFit(page) {
       if (r.n !== 3 || r.out || r.cut || r.side > 0 || (w >= 360 && r.lines > 1)) wrong.push(w + ' px: ' + JSON.stringify(r)); }
     expect(`${lang}: all three inside the screen, on one line from 360 px`, !wrong.length, wrong.join('; ')); await ctx.close();
   });
+  // v41.23 — the welcome's title: the app's name in one piece, its wave beside it (Tony, 25 Dec 2026, in Hebrew: "My kitchen
+  // notes is broken into 2 lines")
+  console.log('\nthe welcome\u2019s title:');
+  await sideBySide(['en', ...fs.readdirSync(path.join(__dirname, '..', 'i18n')).map(f => (/^([a-z]{2})\.json$/.exec(f) || [])[1]).filter(Boolean)], async lang => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
+    if (lang !== 'en') { const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', lang + '.json'), 'utf8')).strings;
+      await page.addInitScript(([l, s]) => { try { localStorage.setItem('tonys_ui_lang', l); localStorage.setItem('tonys_i18n_' + l, JSON.stringify({ strings: s, updatedAt: Date.now() })); } catch (e) {} }, [lang, strings]); }
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => typeof setupWelcome === 'function' && typeof openView === 'function');
+    if (lang !== 'en') await page.waitForFunction(() => i18nAsk('Welcome to My Kitchen Notes! \u{1F44B}') !== 'Welcome to My Kitchen Notes! \u{1F44B}', null, { timeout: 15000 }).catch(() => {});
+    const wrong = [];
+    for (const w of [320, 360, 390, 412]) { await page.setViewportSize({ width: w, height: 844 });
+      const r = await page.evaluate(async () => { _setupPreview = true; const ov = setupWelcome(); await document.fonts.ready; await new Promise(r => setTimeout(r, 150));
+        const el = ov.querySelector('#swTitle'), text = el.textContent, at = document.createRange(), box = el.getBoundingClientRect(), spot = [];
+        const walk = document.createTreeWalker(el, 4); let n; while ((n = walk.nextNode())) for (let i = 0; i < n.length; i++) { at.setStart(n, i); at.setEnd(n, i + 1); const q = at.getBoundingClientRect(); spot.push(q.width ? Math.round(q.top + q.height / 2) : null); }
+        const line = i => { while (i >= 0 && spot[i] === null) i--; return spot[i]; }, same = (a, b) => a === null || b === null || Math.abs(a - b) < 16;
+        const k = text.indexOf('My Kitchen Notes'), wave = text.indexOf('\u{1F44B}'), before = text.slice(0, wave).trimEnd().length - 1;
+        return { broken: k >= 0 && !same(line(k), line(k + 15)), alone: wave > 0 && !same(line(before), line(wave)), wide: el.scrollWidth > Math.ceil(box.width) + 1 || ov.scrollWidth > innerWidth, text }; });
+      if (r.broken || r.alone || r.wide) wrong.push(w + ' px: ' + JSON.stringify(r)); }
+    expect(`${lang}: the name in one piece, the wave beside it`, !wrong.length, wrong.join('; ')); await ctx.close();
+  });
   await browser.close();
   if (failures.length) {
     console.log(`\n${failures.length} failure(s):`);

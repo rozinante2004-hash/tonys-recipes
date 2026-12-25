@@ -330,7 +330,7 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   semitones (three before) and "Save it to your own kitchen"; 18 no wait between "tap Send" and "Or" (0.7 s, 2 s before: `maxHold` in `spec.js`) and
   "Click it to find out what.", with the menu's own dot; 24 asks about a juicy steak ("You cannot pronounce the phonetic X"), the group is now Weekend
   Cooks; 25 has 24's line on exporting a chat; 27 "You can change any photo by itself, even after that". The Hebrew ones follow, and are not heard yet.
-- **His third round (25 Dec): 15, 18, 24 and 27 APPROVED**, in the app since v41.22. 17 says where to find the identifier, 25 "You can also tick several".
+- **His third round (25 Dec): 15, 18, 24 and 27 APPROVED**, in the app since v41.22. 17 says where to find the identifier, 25 "You can also tick several": both APPROVED too — all fifteen in the app since v41.23, in English.
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 

@@ -7015,6 +7015,11 @@ window.SELF_TESTS = [
           if(out.length) throw new Error(where+' still says in English: '+out.slice(0,3).join(' | ')); };
         window.APP_CONFIG=Object.assign({}, cfgWas, { joining:'invitation' }); _hhFoundingOpen=null;
         setupWelcome(); english('the welcome'); setupAccount(true); english('the account page'); setupWizClose();
+        // v41.23 — the app's name in one piece, with what is written against it and its wave (Tony: "broken into 2 lines"); how it
+        // lies on a phone's line, in every language: tests/phone-fit.js
+        var one=function(t){ var d=document.createElement('div'); d.innerHTML=brandWhole(escH(t)); return [d.textContent===t].concat(Array.prototype.map.call(d.querySelectorAll('.brand-whole'), function(e){ return e.textContent; })).join('|'); };
+        [['ברוכים הבאים ל-My Kitchen Notes! \u{1F44B}','true|ל-My Kitchen Notes! \u{1F44B}'], ['Bienvenue dans My Kitchen Notes ! \u{1F44B}','true|My Kitchen Notes ! \u{1F44B}'], ['My Kitchen Notesへようこそ! \u{1F44B}','true|My Kitchen Notes'],
+         ['¡Bienvenido a Mis Notas de Cocina! \u{1F44B}','true|Cocina! \u{1F44B}'], ['欢迎使用我的厨房笔记！\u{1F44B}','true|笔记！\u{1F44B}'], ['עם ההתקנה החד-פעמית הזו.','true|החד-פעמית'], ['Less than <b>an egg</b> - really.','true']].forEach(function(c){ if(one(c[0])!==c[1]) throw new Error('kept whole in “'+c[0]+'”: '+one(c[0])); });
         for(var kind of ['ios','android','ext']){ window.setupDeviceKind=function(){ return kind; }; var p=setupDeviceStep({ uid:'preview' }, { preview:true }); english('this device ('+kind+')');
           document.getElementById('swNext').click(); await p; }
         return 'five pages, no English left';

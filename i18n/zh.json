@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798067117294,
- "count": 3601,
+ "count": 3603,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3603,6 +3603,8 @@
   "What you can cook from your own recipes, with what is at home.": "用家里现有的食材，从你自己的菜谱里能做什么。",
   "Write to everyone in your own kitchen, or to one person.": "写给你厨房里的所有人，或只写给一个人。",
   "An answer from what your groups have already written.": "从你的群组已经写过的内容里找到答案。",
-  "A picture for every recipe that has none.": "为每个没有照片的菜谱配上照片。"
+  "A picture for every recipe that has none.": "为每个没有照片的菜谱配上照片。",
+  "See each other’s recipes, to look at and to cook.": "互相查看菜谱，可以看，也可以照着做。",
+  "Recipes and links from your groups, found for you.": "从你的群组里为你找出的菜谱和链接。"
  }
 }

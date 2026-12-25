@@ -834,5 +834,13 @@
  "🍽️ Omnivore": {
   "from": "🍽️ אוכלי כול",
   "to": "🍽️ אוכל הכול"
+ },
+ "Let’s get you settled in with this one-time setup. It takes about a minute — less than boiling an egg. 🥚": {
+  "from": "בואו נסדר לכם הגדרה חד-פעמית. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚",
+  "to": "בואו נארגן אתכם עם ההתקנה החד-פעמית הזו. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚"
+ },
+ "Continue offline (sign in later — nothing is lost)": {
+  "from": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – שום דבר לא יאבד)",
+  "to": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – דבר לא ילך לאיבוד)"
  }
 }
