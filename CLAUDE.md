@@ -25,8 +25,8 @@ where.
 - Two sessions work on `test` at once (Tony, 19 Dec: "the Beta reports session is running in parallel, fixing a bug"):
   fetch and rebase before every push; choose a version number only when committing (the next free one); before a
   release, list what the other session has on Test and say so — its work reaches Family and Beta only on Tony's yes.
-- CODED, NOT RELEASED (Tony, 25 Dec: gather, no Cloudflare build until there is enough; the Languages job's own pushes built Test at 11de82f, so Test has it): **v41.34** — 🏠 Start my own kitchen in Family Access for who joined another's first; "Your role" in every language. Its Hebrew is mine: show him
-  before a release. **Every push until he says so starts with `[CF-Pages-Skip]`; the commit that is built or released must NOT have it.** Since 25 Dec, 23:06 the
+- CODED, NOT RELEASED (Tony, 25 Dec: gather, no Cloudflare build until there is enough; the Languages job's own pushes built Test at 11de82f, so Test has it): **v41.34** — 🏠 Start my own kitchen in Family Access for who joined another's first; "Your role" in every language. Its Hebrew is Tony's (26 Dec):
+  🏠 פתח מטבח משלי, "לכתובת עמה התחברתם" — as he wrote them. **Every push until he says so starts with `[CF-Pages-Skip]`; the commit that is built or released must NOT have it.** Since 25 Dec, 23:06 the
   Languages job's commits start with it too (on `main`, Tony: "Yes, switch it on"), so the newest commit of `test` is often one of those: **before a release put a commit of your own, without the mark, on top.** 
   **v41.35** (coded, on no copy) — "Get it on Google Play" on Android phones (Tony: "Yes, prepare the hidden … button"): `playUrl()`, everywhere Chrome's install was offered; hidden while `playUrl` in `tools/environments.json` (beta) is empty.
   Switch it on the day the closed test opens: the key's fingerprint into `android.sha256`, the tester page into `playUrl`, one build. Its Hebrew is mine too.
