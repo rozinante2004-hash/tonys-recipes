@@ -1,4 +1,7 @@
-// Tony's Recipes — Cloudflare Worker v125
+// Tony's Recipes — Cloudflare Worker v126
+// v126: WHICH PAGE IT WAS (Tony, 26 Dec 2026, minutes after v125: "I have tried again and it has managed to retrieve it this
+//   time. No idea why"). His log could not say either: a caption from the reel's watch page was answered with the same `via`
+//   as one from its own page. Now `watch-page` / `watch-page-data`; the app writes `via` in its log as it comes.
 // v125: THE REEL'S OTHER PAGE (Tony, 26 Dec 2026: "I have also succeeded in retrieving the … recipe yesterday, but I now,
 //   again, I cannot"). His log: the share link led on, the reel's own page to the login page, both embeds to their notice.
 //   The reading test of 2 Oct had found the whole caption in TWO pages, the reel's own and its watch page
@@ -654,7 +657,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v125';
+const WORKER_VERSION = 'v126';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -5197,7 +5200,7 @@ async function facebookFetch(env, url) {
       // Only the preview (~200 chars, cut mid-sentence) and nothing longer in
       // the data: `cut` lets the app say so if it falls back to the video.
       const whole = !!(msg && desc === msg);
-      if (desc.length >= 60) return { text: desc.slice(0, 20000), via: whole ? 'page-data' : 'page', url: clean, title, videoUrl, tried,
+      if (desc.length >= 60) return { text: desc.slice(0, 20000), via: (page === 'page' ? '' : 'watch-') + (whole ? 'page-data' : 'page'), url: clean, title, videoUrl, tried,
                                       cut: !whole && desc.length < 400 };
       caption = caption || desc;
       tried.push(page + ': ' + (desc ? 'caption too short' : 'no caption') + (videoUrl ? ', video found' : ', no video'));
@@ -5671,4 +5674,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v125 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v126 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

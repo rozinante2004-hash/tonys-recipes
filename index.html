@@ -32834,7 +32834,7 @@ async function runUrlImportSteps(run) {
       if (fd && fd.text && fd.text.length >= 60) {
         pageText = fd.text;
         syncLog('import', 'Facebook post read from its link', { via: fd.via, chars: fd.text.length, start: fd.text.replace(/\s+/g, ' ').slice(0, 160), cut: _fbCut || undefined,
-          tried: (fd.tried && fd.tried.length && /^embed/.test(String(fd.via))) ? fd.tried.join('; ').slice(0, 200) : undefined });
+          tried: (fd.tried && fd.tried.length) ? fd.tried.join('; ').slice(0, 300) : undefined });   // v41.35 — on every success, not the embeds' only: what was refused on the way says why it worked this time
       } else {
         attempts.push('facebook: ' + ((fd && fd.tried && fd.tried.join('; ')) || (fd && fd.error) || ('the server answered ' + fr.status)));
         syncLog('import', 'Facebook post not readable from its link', { why: attempts[attempts.length - 1].slice(0, 300) });

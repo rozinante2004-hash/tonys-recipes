@@ -1146,13 +1146,13 @@ console.log('\nthe cascade (v48):');
             if (/^https:\/\/www\.facebook\.com\/reel\//.test(u)) return loggedOut();
             return was(u, o); };
           seen.length = 0; f = await ask();
-          expect('v125: the reel\'s own page asks for a sign-in: its watch page is read', /^Cheese bread/.test(f.text) && f.url === 'https://www.facebook.com/reel/4242424242/' && seen.filter(u => /\/watch\//.test(u)).length === 1, JSON.stringify([f, seen]).slice(0, 500));
+          expect('v125: the reel\'s own page asks for a sign-in: its watch page is read', /^Cheese bread/.test(f.text) && f.via === 'watch-page' && f.url === 'https://www.facebook.com/reel/4242424242/' && seen.filter(u => /\/watch\//.test(u)).length === 1, JSON.stringify([f, seen]).slice(0, 500));
           expect('v125: …and it says where the link led, and what each page answered', f.tried.some(x => x === 'share link: leads to /reel/4242424242/') && f.tried.some(x => x === 'page: leads to a login page'), JSON.stringify(f.tried));
           watch = 'shut'; seen.length = 0; f = await ask();
           expect('v125: …a sign-in there too is taken for a no: nothing is invented, nothing asked again', f.text === '' && f.tried.some(x => x === 'watch page: leads to a login page') && seen.filter(u => /\/watch\//.test(u)).length === 1, JSON.stringify([f, seen]).slice(0, 500));
           globalThis.fetch = async (u, o) => { u = String(u); seen.push(u); if (/^https:\/\/www\.facebook\.com\/reel\//.test(u)) return new Response(POST, { status: 200 }); if (/\/share\/r\//.test(u)) return new Response('', { status: 302, headers: { location: 'https://www.facebook.com/reel/4242424242/' } }); return was(u, o); };
           seen.length = 0; f = await ask(); globalThis.fetch = was;
-          expect('v125: …and it is not asked when the reel\'s own page answers', /^Cheese bread/.test(f.text) && !seen.some(u => /\/watch\//.test(u)), JSON.stringify(seen).slice(0, 300)); }
+          expect('v125: …and it is not asked when the reel\'s own page answers', /^Cheese bread/.test(f.text) && f.via === 'page' && !seen.some(u => /\/watch\//.test(u)), JSON.stringify(seen).slice(0, 300)); }
       } finally { globalThis.fetch = real; }
     }
     const bad = await worker.fetch(post({ action: 'video-from-url', url: 'https://evil.example/x.mp4', appKey: 'secret-k' }), ek);

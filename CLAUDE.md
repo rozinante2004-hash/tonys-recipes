@@ -15,6 +15,7 @@ specification; `AUDIT-2026-11-10.md` has the latest audit, its plan and Tony's a
 where.
 
 **Live now**
+- Worker v126 (26 Dec 2026, from Test, live for every copy): `via` says when a Facebook text came from the reel's watch page (`watch-page`, `watch-page-data`), so a log tells which page answered.
 - Worker v125 (26 Dec 2026, from Test, live for every copy): a Facebook reel whose own page asks for a sign-in is looked for once in its watch page (the other page that held the whole text on 2 Oct); `tried` says where a share link led.
 - Worker v124 (25 Dec 2026, from Test, live for every copy): Facebook's "video not available" notice is no recipe; a share link the login page sends back to itself is tried once at the mobile address (v123: the post's notice, `next`, canonical).
 - Worker v122 (25 Dec 2026, from Test, live for every copy): `taste` — one recipe read for a visitor, only where the owner has switched it on; limits per connection, copy and day; a connection is counted by a hash that changes daily.
