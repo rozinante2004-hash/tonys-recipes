@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v124
+// Tony's Recipes — Cloudflare Worker v125
+// v125: THE REEL'S OTHER PAGE (Tony, 26 Dec 2026: "I have also succeeded in retrieving the … recipe yesterday, but I now,
+//   again, I cannot"). His log: the share link led on, the reel's own page to the login page, both embeds to their notice.
+//   The reading test of 2 Oct had found the whole caption in TWO pages, the reel's own and its watch page
+//   (/watch/?v=<id>), and only the first was ever asked. Now the second is, once, when the first gives nothing; with the same
+//   honest name, and a login page there is taken for the no it is. And `tried` says where a share link led, so a log tells
+//   "the post was not found" from "the post was not shown".
 // v124: THE SAME FACEBOOK LINK, THE VIDEO'S NOTICE (Tony, 25 Dec 2026, on v123: "The recipe failed with the same message").
 //   The post embed's notice was recognised; the video embed answered with another one — "The video is not available. It may
 //   no longer exist, or you do not have permission to see it. Learn more" (in Hebrew, 80 characters) — and that went to the
@@ -648,7 +654,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v124';
+const WORKER_VERSION = 'v125';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -5112,6 +5118,7 @@ function fbNextOfLogin(u) {
 async function facebookFetch(env, url) {
   const tried = [];
   let unavailable = false, viaMobile = false;
+  const shared = url;
   // 1. A share link → the post it points at (no login pages).
   for (let i = 0; i < 4 && /\/share\/|fb\.watch|\/l\.php/.test(url); i++) {
     let r;
@@ -5140,6 +5147,7 @@ async function facebookFetch(env, url) {
     url = next;
   }
   const clean = fbCanonical(url);
+  if (url !== shared && !/\/share\//.test(clean)) tried.push('share link: leads to ' + new URL(clean).pathname.slice(0, 60));   // v125
   const video = /\/(reel|videos|watch)\b|\/share\/[rv]\/|fb\.watch/.test(clean);
   // v124 — a share link that has not led to its post is known to no embed: a short text there is Facebook's notice
   const unfollowed = /\/share\//.test(clean), isNotice = t => fbNotice(t) || (unfollowed && !!t && t.length < 300);
@@ -5159,18 +5167,20 @@ async function facebookFetch(env, url) {
     } catch (e) { tried.push(kind + ': ' + e.message); }
   }
   // 3. (v49) The post's own page — its preview tags (og:description is the
-  //    caption that a link preview shows) and the video's address.
+  //    caption that a link preview shows) and the video's address. (v125) A reel's text is in its watch page as well: asked
+  //    for only when its own page gave nothing.
   let videoUrl = '', caption = '';
-  try {
-    const r = await fetch(clean, { headers: Object.assign({ Accept: 'text/html' }, FB_UA), redirect: 'follow', signal: AbortSignal.timeout(12000) });
-    if (!r.ok) tried.push('page: HTTP ' + r.status);
-    else if (/\/login|checkpoint/.test(r.url || '')) tried.push('page: leads to a login page');
+  const reelId = (/\/(?:reel|videos)\/(?:[^/?]+\/)?(\d{6,})/.exec(clean) || [])[1];
+  for (const [page, at] of [['page', clean]].concat(reelId ? [['watch page', 'https://www.facebook.com/watch/?v=' + reelId]] : [])) try {
+    const r = await fetch(at, { headers: Object.assign({ Accept: 'text/html' }, FB_UA), redirect: 'follow', signal: AbortSignal.timeout(12000) });
+    if (!r.ok) tried.push(page + ': HTTP ' + r.status);
+    else if (/\/login|checkpoint/.test(r.url || '')) tried.push(page + ': leads to a login page');
     else {
       const html = await r.text();
-      videoUrl = videoUrlIn(html) || ogVideoIn(html);
+      videoUrl = videoUrl || videoUrlIn(html) || ogVideoIn(html);
       let desc = fbPostText(htmlText(metaIn(html, 'og:description') || metaIn(html, 'description')));
       if (/log ?in(to)? (to )?facebook|on facebook\.?$|see posts, photos and more/i.test(desc)) desc = '';   // the login wall's own words
-      if (fbNotice(desc)) { unavailable = true; desc = ''; tried.push('page: Facebook says it is not available'); }
+      if (fbNotice(desc)) { unavailable = true; desc = ''; tried.push(page + ': Facebook says it is not available'); }
       // v50 — the WHOLE caption, from the page's own data: a preview's
       // og:description is cut short ("…"), and the recipe is in the rest.
       let msg = fbMessageIn(html);
@@ -5189,10 +5199,10 @@ async function facebookFetch(env, url) {
       const whole = !!(msg && desc === msg);
       if (desc.length >= 60) return { text: desc.slice(0, 20000), via: whole ? 'page-data' : 'page', url: clean, title, videoUrl, tried,
                                       cut: !whole && desc.length < 400 };
-      caption = desc;
-      tried.push('page: ' + (desc ? 'caption too short' : 'no caption') + (videoUrl ? ', video found' : ', no video'));
+      caption = caption || desc;
+      tried.push(page + ': ' + (desc ? 'caption too short' : 'no caption') + (videoUrl ? ', video found' : ', no video'));
     }
-  } catch (e) { tried.push('page: ' + e.message); }
+  } catch (e) { tried.push(page + ': ' + e.message); }
   // 4. The public embed page, as a website's iframe shows it — its text, and
   //    (v48) the video's address, for when the words hold no recipe.
   for (const plugin of (video ? ['video', 'post'] : ['post', 'video'])) {
@@ -5661,4 +5671,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v124 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v125 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

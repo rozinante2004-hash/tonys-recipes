@@ -2065,7 +2065,7 @@ first waits for `_photosBack` (8 s at most). The index listener's first answer i
 `photoReportLines()` in the copied sync log.
 **The language in a link (v41.19).** `?lang=xx` (`langInAddress`, `firstRunLanguageOfLink`): the first visit in that language, only where none was
 chosen or with `?setup=1`. **Facebook (Worker v124):** the video embed's notice; `unfollowed` (a share link not followed: a short embed text is a notice);
-one try at m.facebook.com.
+one try at m.facebook.com. **(Worker v125):** a reel whose own page gives nothing (a login page, no caption) is read once from `https://www.facebook.com/watch/?v=<id>`; `tried` names the post a share link led to.
 
 **A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
 `openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →
