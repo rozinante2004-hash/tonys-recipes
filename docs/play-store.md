@@ -39,6 +39,9 @@ The account is open since 26 Dec 2026. Google signs what people install with a k
 the **upload key**, so that nobody else can upload in Tony's name. Tony makes it and puts it into GitHub himself; it is never in
 the repository, a chat or a log. Lost, it can be replaced (Play Console → App integrity).
 
+**Where it stands (26 Dec 2026):** the key is in, and the first file is made: run 5 of android-build.yml, `my-kitchen-notes-1.0.5.aab` (version code 5), signed with the upload key. "Create app" in Play Console waits
+until Google has checked Tony's identity. A Claude session cannot download the file (GitHub keeps it on a host its network does not allow): Tony does, from the run's page → Artifacts → `android-store`. It is kept 30 days; a new run makes another.
+
 1. [shell.cloud.google.com](https://shell.cloud.google.com), paste, Enter (run again, it shows the same key):
 
    ```

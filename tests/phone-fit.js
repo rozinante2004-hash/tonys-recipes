@@ -272,8 +272,10 @@ async function windowsFit(page) {
           if (!b.getClientRects().length) continue;
           b.scrollIntoView({ block: block || 'nearest' }); if (block && innerHeight < 500) scrollBy(0, -innerHeight * .33);   // (a phone on its side: under the bar of filters)
           await sleep(30);
-          const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          if (r.bottom > innerHeight || r.top < 0 || !(hit === b || b.contains(hit))) bad.push(`“${b.textContent.trim()}” at ${Math.round(r.top)}–${Math.round(r.bottom)} of ${innerHeight}`);
+          // 26 Dec 2026: what only passes over the page (a window still fading out on a slow machine) gets 1.2 s to go; what stays is named
+          let r, hit, ok = false;
+          for (let k = 0; k < 20 && !ok; k++) { if (k) await sleep(60); r = b.getBoundingClientRect(); hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); ok = r.bottom <= innerHeight && r.top >= 0 && !!hit && (hit === b || b.contains(hit)); }
+          if (!ok) bad.push(`“${b.textContent.trim()}” at ${Math.round(r.top)}–${Math.round(r.bottom)} of ${innerHeight}` + (hit && !b.contains(hit) ? `, under ${hit.id ? '#' + hit.id : hit.tagName.toLowerCase() + '.' + String(hit.className).split(' ')[0]}` : ''));
         }
         const wide = ov.scrollWidth - ov.clientWidth; if (wide > 1) bad.push(`${wide}px wider than the screen`);
         res[name] = bad; if (ov.id !== 'firstRecipeCard') ov.remove();
