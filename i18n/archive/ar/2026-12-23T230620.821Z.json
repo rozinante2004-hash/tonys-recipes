@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3441,
+ "count": 3440,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2428,7 +2428,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ أحدث إصدار موجود في {2} — اضغط ↻ عليه في صفحة الإضافات{3}✅ تم الوضع في {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ تم التحديث من السحابة{2}✅ محدثة بالفعل",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ يمكن الآن لـ{2} إضافة الوصفات وتعديلها{3}تم الرفض — لا يزال {4} يقرأ الوصفات فقط",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ أهلاً! أرسلنا رسالة تأكيد إلى {2} — تحقق من الرسائل غير المرغوب فيها أيضًا.{3}✉️ أهلاً! Firebase مشغول الآن — ستصل رسالة التأكيد تلقائيًا خلال دقيقة تقريبًا. أبقِ التطبيق مفتوحًا.{4}✉️ أهلاً! تعذر إرسال رسالة التأكيد الآن — ⚙️ ← ✉️ تأكيد بريدي الإلكتروني تعيد المحاولة.",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ تم ملء {2} — راجعها ثم اضغط تحديث الوصفة{3}لا يوجد ما يُملأ — هذه الحقول تحتوي على محتوى بالفعل. استخدم \"استبدال\" للكتابة فوقها.",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ افتح بهذا النص{2}✍️ استيراد يدوي",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ أُضيفت إلى المفضلة{2}أُزيلت من المفضلة",

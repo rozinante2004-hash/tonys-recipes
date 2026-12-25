@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798067117294,
- "count": 3222,
+ "count": 3221,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2254,7 +2254,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ A legújabb verzió itt van: {2} — nyomd meg rajta a ↻ gombot a bővítmények oldalon{3}✅ Ide került: {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Frissítve a felhőből{2}✅ Már naprakész",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} mostantól hozzáadhat és módosíthat recepteket{3}Elutasítva — {4} továbbra is csak olvashatja a recepteket",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ Üdv! Elküldtük a megerősítést erre a címre: {2} — nézd meg a spam mappát is.{3}✉️ Üdv! A Firebase foglalt — a megerősítő e-mail magától kimegy kb. egy perc múlva. Tartsd nyitva az appot.{4}✉️ Üdv! A megerősítő e-mailt most nem sikerült elküldeni — a ⚙️ → ✉️ Email-cím megerősítése újra megpróbálja.",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ Kitöltve: {2} — nézd át, majd Recept frissítése{3}Nincs mit kitölteni — ezek a mezők már tartalmaznak valamit. A felülíráshoz használd a „Csere” gombot.",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ Megnyitás ezzel a szöveggel{2}✍️ Szabad bevitel",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ Hozzáadva a kedvencekhez{2}Eltávolítva a kedvencek közül",

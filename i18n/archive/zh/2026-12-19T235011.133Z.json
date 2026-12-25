@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797724176384,
- "count": 3324,
+ "count": 3323,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2335,7 +2335,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ 最新版本在 {2} 中 — 在扩展程序页面点击 ↻{3}✅ 已放入 {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ 已从云端更新{2}✅ 已是最新",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2}现在可以添加和修改菜谱{3}已拒绝——{4}仍只能查看菜谱",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ 欢迎！我们已经发送确认邮件到 {2} —— 也看看垃圾邮件文件夹。{3}✉️ 欢迎！Firebase 正忙 —— 确认邮件会在大约一分钟后自动发出。请保持应用打开。{4}✉️ 欢迎！刚才没能发送确认邮件 —— ⚙️ → ✉️ 确认我的邮箱地址 可以重试。",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ 已填写 {2} — 请检查后点击\"更新食谱\"{3}没有可填写的内容——这些字段已经有内容了。使用\"替换\"来覆盖。",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ 用这段文字打开{2}✍️ 自由导入",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ 已加入收藏{2}已取消收藏",

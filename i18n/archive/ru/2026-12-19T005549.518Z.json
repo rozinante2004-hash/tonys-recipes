@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797641696289,
- "count": 3623,
+ "count": 3622,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2626,7 +2626,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ Последняя версия в {2} — нажмите ↻ на странице расширений{3}✅ Добавлено в {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Обновлено из облака{2}✅ Уже актуально",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} теперь может добавлять и изменять рецепты{3}Отклонено — {4} по-прежнему только читает рецепты",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ Добро пожаловать! Мы отправили подтверждение на {2} — проверьте и папку со спамом.{3}✉️ Добро пожаловать! Firebase перегружен — письмо с подтверждением уйдёт само примерно через минуту. Не закрывайте приложение.{4}✉️ Добро пожаловать! Письмо с подтверждением сейчас отправить не удалось — ⚙️ → ✉️ Подтвердить мой e-mail попробует снова.",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ Заполнено {2} — проверьте и нажмите «Обновить рецепт»{3}Нечего заполнять — эти поля уже содержат данные. Используйте «Заменить», чтобы перезаписать.",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ Открыть с этим текстом{2}✍️ Свободный ввод",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ Добавлено в избранное{2}Удалено из избранного",

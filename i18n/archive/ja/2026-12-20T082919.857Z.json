@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1797755289768,
- "count": 3625,
+ "count": 3624,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2630,7 +2630,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ 最新版は{2}にあります — 拡張機能ページで↻を押してください{3}✅ {4}に追加済み",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ クラウドから更新しました{2}✅ 最新の状態です",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2}はレシピの追加・変更ができるようになりました{3}辞退されました — {4}は引き続きレシピを閲覧できます",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ ようこそ！確認メールを{2}に送りました — 迷惑メールフォルダも確認してください。{3}✉️ ようこそ！Firebaseが混み合っています — 確認メールは1分ほどで自動的に届きます。アプリを開いたままにしてください。{4}✉️ ようこそ！確認メールを今すぐ送れませんでした — ⚙️ →「✉️ メールアドレスを確認」でもう一度お試しください。",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ {2}を入力しました — 確認して「レシピを更新」してください{3}入力する項目がありません — すでに内容が入力されています。上書きするには「置き換え」を使ってください。",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ このテキストで開く{2}✍️ 自由入力でインポート",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ お気に入りに追加しました{2}お気に入りから削除しました",

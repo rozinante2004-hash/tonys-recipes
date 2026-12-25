@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1797379111663,
- "count": 3078,
+ "count": 3077,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2143,7 +2143,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ A versão mais recente está em {2} — toque em ↻ na página de extensões{3}✅ Colocado em {4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ Atualizado a partir da nuvem{2}✅ Já está atualizado",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} já pode adicionar e alterar receitas{3}Recusado — {4} continua só lendo as receitas",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ Bem-vindo! Enviamos uma confirmação para {2} — confira também o spam.{3}✉️ Bem-vindo! O Firebase está ocupado — o e-mail de confirmação sai sozinho em cerca de um minuto. Mantenha o app aberto.{4}✉️ Bem-vindo! Não foi possível enviar o e-mail de confirmação agora — ⚙️ → ✉️ Confirmar meu e-mail tenta de novo.",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ Preenchido {2} — revise e depois toque em Atualizar Receita{3}Nada para preencher — esses campos já têm conteúdo. Use \"Substituir\" para sobrescrever.",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ Abrir com este texto{2}✍️ Importar manualmente",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ Adicionado aos favoritos{2}Removido dos favoritos",
