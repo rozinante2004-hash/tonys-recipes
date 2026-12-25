@@ -342,6 +342,11 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   measured: `hear.py` (which of several pronunciations a word is closest to, by an offline recogniser, `pip install pocketsphinx`; each vowel's length, loudness, pitch and formants),
   `screen.py` (spellings tried in a short phrase first: cheap), `lines.py` (whole lines, ranked), `assemble.py` (a line of two good halves, joined at its pause), `pauses.py` (every pause in a
   clip) and `trim.py`. His recordings have a faint breath in the pauses: below 6.5 % of the loudest counts as silence, not 3.5 % — a pause of 1.1 s had passed unnoticed.
+- **His second notes on the Hebrew (25 Dec): 13, 14, 15, 18 and 22 APPROVED**, in the app since v41.25. Changed, waiting for his ear: 16 במקום (bim-kom: בִּימְקוֹם), 17 המזהה (me-za-HE: הַמֶּאזָאהֵה) and
+  "והקישו" run together (a hole of 0.13 s after the ו, inside the word, which `pauses.py` leaves out: `more.py` `dip()` finds it), 20 יחכה (ye-cha-ke: יֶחַאקֵה), 23 שייהנה (ye-he-ne: שֶׁ־יֶהֶנֶה), 24 and 25 ייצאו
+  (yats-U: יַאאצוּוּ), 26 מציינת (me-tsa-ye-net: מֵצָה־יֶנֶת) and the question of "תג לא נכון?" — it rose, but at half the voice: a question is heard when it passes 150 Hz within 10 dB of the loudest
+  (`now.py` `tail()`); "[surprised] …??" gave it. `screen.py` now also asks which of the wrong ways the word is close to (`c` in its file). A line's kept half comes from `clean/` (what he
+  heard), never from `raw/`: for some lines the take chosen in December was not the raw one.
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 

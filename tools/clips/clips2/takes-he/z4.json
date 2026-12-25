@@ -1,0 +1,37 @@
+{
+ "wmcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayEnet",
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "macayenet",
+   "meciyenet"
+  ],
+  "n": 3,
+  "try": [
+   "מֵצַאיְיֵנֶת",
+   "מֵצַא־יֵינֶת",
+   "מֵצָה־יֶנֶת"
+  ]
+ },
+ "wmzh": {
+  "phrase": "הַקְלִידוּ את X של המטבח שלהם:",
+  "word": "המזהה",
+  "want": "hamezahE",
+  "c": [
+   "hamizahe",
+   "hamizhe",
+   "hamzahe",
+   "hamazhe",
+   "hamezhe"
+  ],
+  "n": 4,
+  "try": [
+   "הַמֶּאזָאהֵה",
+   "הַמֶה־זָאהֵה"
+  ]
+ }
+}

@@ -29,7 +29,10 @@ def rec(a):
 def pcm(b): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','-','-f','s16le','-ac','1','-ar',str(SR),'-'],input=b,capture_output=True).stdout,dtype=np.int16).astype(np.float32)
 MARK=re.compile('[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]')
 def load(f):
-    d=json.load(open(f)); a=d['alignment']; ch=a['characters']; st=a['character_start_times_seconds']; en=a['character_end_times_seconds']; q=[i for i,c in enumerate(ch) if not MARK.match(c)]
+    d=json.load(open(f))
+    if 'ch' in d: return pcm(base64.b64decode(d['audio'])),list(d['ch']),list(d['st']),list(d['en'])   # a finished line (clean/)
+    a=d['alignment']; ch=a['characters']; st=a['character_start_times_seconds']; en=a['character_end_times_seconds']; q=[i for i,c in enumerate(ch) if not MARK.match(c)]
+    t=''.join(ch); B=[i for m in re.finditer(r'\[[a-z ]+\]\s*',t) for i in range(*m.span())]; q=[i for i in q if i not in B]   # BRACKET: a direction to the voice is not said
     return (pcm(base64.b64decode(d['audio_base64'])),)+alias([ch[i] for i in q],[st[i] for i in q],[en[i] for i in q])
 def words(ch):
     o=[];w=None

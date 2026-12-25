@@ -1,0 +1,53 @@
+{
+ "vycu": {
+  "phrase": "ב-WhatsApp, X אותו בלי מדיה, וְהָאבִיאוּ את הקובץ לכאן.",
+  "word": "ייצאו",
+  "want": "yacU",
+  "c": [
+   "yecu",
+   "yeceu",
+   "yayceu",
+   "yicu",
+   "yaceu"
+  ],
+  "n": 3,
+  "try": [
+   "יַאאצוּוּ",
+   "יָהצוּוּ",
+   "יָאצוּ"
+  ]
+ },
+ "vyhn": {
+  "phrase": "מכירים מישהו X מ-My Kitchen Notes??",
+  "word": "שייהנה",
+  "want": "SeyehenE",
+  "c": [
+   "Seyehane",
+   "Seyihane",
+   "Seyehne",
+   "Siyehene",
+   "Seyihene"
+  ],
+  "n": 5,
+  "try": [
+   "שֶׁ־יֶהֶנֶה"
+  ]
+ },
+ "vmcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayEnet",
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "macayenet",
+   "meciyenet"
+  ],
+  "n": 4,
+  "try": [
+   "מֵצָה־יֶנֶת",
+   "מֵצָא־יֵיינֶת"
+  ]
+ }
+}

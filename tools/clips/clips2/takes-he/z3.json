@@ -1,0 +1,118 @@
+{
+ "xbmk": {
+  "phrase": "פחות משעתיים, X יותר משלוש.",
+  "word": "במקום",
+  "want": "bimkOm",
+  "c": [
+   "bamakom",
+   "bimekom",
+   "bemakom",
+   "bamkom",
+   "bemkom",
+   "bimakom"
+  ],
+  "n": 3,
+  "try": [
+   "בִּימְקוֹם",
+   "בִּימקוֹם",
+   "בִּים־קוֹם",
+   "בִּמְקוֹם"
+  ]
+ },
+ "xmzh": {
+  "phrase": "הַקְלִידוּ את X של המטבח שלהם.",
+  "word": "המזהה",
+  "want": "hamezahE",
+  "c": [
+   "hamizahe",
+   "hamizhe",
+   "hamzahe",
+   "hamazhe",
+   "hamezhe"
+  ],
+  "n": 3,
+  "try": [
+   "הַמֶזַאהֵא",
+   "הַמֶּאזָאהֵה",
+   "הַמֶה־זַאהֵה",
+   "הַמֵזַאהֶאה"
+  ]
+ },
+ "xyxk": {
+  "phrase": "הוא X לכם ארבעה שבועות.",
+  "word": "יחכה",
+  "want": "yexakE",
+  "c": [
+   "yixake",
+   "yaxake",
+   "yexke",
+   "yixke",
+   "yaxke"
+  ],
+  "n": 3,
+  "try": [
+   "יֶאחַאכֶּה",
+   "יֶיחַאכֶּה",
+   "יְחַאקֶה",
+   "יֶה־חַאכֶּה",
+   "יֶחַאקֵה"
+  ]
+ },
+ "xyhn": {
+  "phrase": "מכירים מישהו X מ-My Kitchen Notes?",
+  "word": "שייהנה",
+  "want": "SeyehenE",
+  "c": [
+   "Seyehane",
+   "Seyihane",
+   "Seyehne",
+   "Siyehene",
+   "Seyihene"
+  ],
+  "n": 3,
+  "try": [
+   "שֶׁיֶהֵנֶה",
+   "שֶׁיֵּהֶנֶה",
+   "שֶׁיֶאהֵנֶה",
+   "שֶׁ־יֶהֶנֶה"
+  ]
+ },
+ "xycu": {
+  "phrase": "ב-WhatsApp, X אותו בלי מדיה.",
+  "word": "ייצאו",
+  "want": "yacU",
+  "c": [
+   "yecu",
+   "yeceu",
+   "yayceu",
+   "yicu",
+   "yaceu"
+  ],
+  "n": 3,
+  "try": [
+   "יַצאוּוּ",
+   "יָצְאוּ",
+   "יַאצוּוּ",
+   "יַצּוּוּ"
+  ]
+ },
+ "xmcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayEnet",
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "macayenet",
+   "meciyenet"
+  ],
+  "n": 3,
+  "try": [
+   "מֶצַאיֶנֶת",
+   "מֶה־צַאיֶנֶת",
+   "מֵצַיֶּינֶת",
+   "מֶצַא־יֶנֶת"
+  ]
+ }
+}

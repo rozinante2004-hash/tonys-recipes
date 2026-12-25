@@ -18,16 +18,18 @@ def fit(s,t0,t1,want):
     k=[i for i,c in enumerate(W) if c.isupper()]; lead=0
     if k: lead=P[k[0]]-max([p for i,p in enumerate(P) if i!=k[0]] or [0]); pts+=max(-6,min(3,lead))
     return V,' · '.join(txt)+(f' | stress lead {lead:+.1f}' if k else ''),pts
-def rate(f,w,want,nth=0):
+def rate(f,w,want,nth=0,c=None):
     s,t0,t1=hear.span(f,w,nth)
     if t0 is None: return -99,'?'
     try: _,txt,p=fit(s,t0,t1,want)
     except Exception as e: return -99,str(e)
+    if c:   # and is it closer to what was asked than to the other ways of saying it?
+        r=dict((y,x) for x,y in hear.closest(s,t0,t1,[low(want)]+c)); b=max(r.values()); d=(r[low(want)]-b)*1000; near=max(r,key=r.get); p+=max(-8,d/4); txt+=f' | heard as {near}'+(f' ({d:.0f})' if d<0 else '')
     return p,f'{t0:.2f}-{t1:.2f} '+txt
 def one(a):
     k,v,i=a; z=Z[k]; f=f'voice/takes/{k}_{chr(97+v)}{i}.json'
     if not os.path.exists(f): return (k,v,i,-99,'not recorded')
-    p,t=rate(f,z['word'],z['want']); return (k,v,i,p,t)
+    p,t=rate(f,z['word'],z['want'],c=z.get('c')); return (k,v,i,p,t)
 if __name__=='__main__':
     K=[k for k in Z if not only or k in only]; takes.J={f'{k}':{'say':[]} for k in Z}; jobs=[]
     for k in K:

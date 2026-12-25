@@ -2,15 +2,23 @@
 import json,base64,subprocess,sys,shutil
 import numpy as np
 A=sys.argv; sys.argv=['x','none','t1.json']; import takes; sys.argv=A
-T=lambda tag,k,v:f"voice/takes/{k}_{v}.json" if tag=='z' else f"voice/takes/{tag+'_' if tag else ''}{k.replace('/','-')}_{v}.json"
+T=lambda tag,k,v:f"voice-before-he25b/{k.replace('/s','/clean/s')}.json" if tag=='now' else f"voice/takes/{k}_{v}.json" if tag=='z' else f"voice/takes/{tag+'_' if tag else ''}{k.replace('/','-')}_{v}.json"
 PICK={'13/he/s5':[('','b0')],'14/he/s5':[('t10','b1')],'15/he/s2':[('t10','a2',None,'הראשונה,'),('z:ymzv2','b0',None,'שלי,'),('t10','a2','ורשמו','שורה.'),('t10','a1','הקישו#1',None)],'15/he/s3':[('','a0')],'16/he/s2':[('','a0')],
  '16/he/s4':[('t10','a2',None,'העבודה,'),('t11:16/he/s41','a2',None,None)],'16/he/s5':[('t10','a3',None,'לי.'),('t12:16/he/s51','b2',None,None)],
  '17/he/s0':[('t10','a1')],'17/he/s1':[('','b0',None,'באפליקציה?',.3),('t13:17/he/s11','a0',None,None)],'17/he/s2':[('z:zmzhe','b1',None,None),('t10','a0','הוא',None)],'17/he/s5':[('t10','a3',None,'מהם.'),('t10','a2','אהבתם',None)],'18/he/s4':[('','b0')],
  '20/he/s1':[('t10','a1')],'20/he/s2':[('z:zyxke','b1',None,None),('t10','a2','כדי',None)],'22/he/s1':[('t10','a0')],'22/he/s3':[('t10','a1')],'23/he/s0':[('t10','b2')],'23/he/s2':[('t11:23/he/s20','c0',None,None),('z:ybkst','a1',None,None)],
  '24/he/s0':[('t10','a0')],'24/he/s1':[('t10','a2',None,'עסיסי?'),('t13:24/he/s11','a0',None,None)],'24/he/s2':[('t10','a1')],'24/he/s3':[('','a0')],'25/he/s1':[('','a0',None,'שלכם?'),('t13:25/he/s11','a1',None,None)],'25/he/s2':[('t10:24/he/s2','a1')],'25/he/s4':[('t13:25/he/s41','a3')],'25/he/s6':[('','b0')],
  '26/he/s2':[('t10','a0')],'26/he/s4':[('t10','b1')],'26/he/s5':[('','b0')]}
+PICK2={'16/he/s5':[('now','',None,'אחרת:'),('z:xbmk','a0',None,None)],
+ '17/he/s2':[('z:xmzh','b0',None,None,.27),('t10','b0','הוא',None)],
+ '20/he/s2':[('z:xyxk','e2',None,None,.32),('t10','a2','כדי',None)],
+ '23/he/s1':[('z:xyhn','d1',None,None),('now','','בינתיים,',None)],
+ '24/he/s2':[('now','',None,'צ׳אט:'),('z:vycu','a0',None,None)],
+ '25/he/s2':[('now','',None,'צ׳אט:'),('z:vycu','a0',None,None)],
+ '26/he/s2':[('z:vmcy','a1',None,None,.3),('now','','הקישו',None)],
+ '26/he/s5':[('t15:26/he/s52','c0',None,None),('now','','פתחו',None)]}
 if __name__=='__main__':
-    only=sys.argv[1:]; SR=takes.SR; json.dump({k:[list(p) for p in v] for k,v in PICK.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
+    only=sys.argv[1:]; SR=takes.SR; ALL={**PICK,**PICK2}; PICK=PICK2 if '--round2' in only else PICK; only=[x for x in only if x[0]!='-']; json.dump({k:[list(p) for p in v] for k,v in ALL.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
     for k,parts in PICK.items():
         if only and k not in only: continue
         n,l,s=k.split('/'); out=f'voice/{n}/{l}/raw/{s}.json'; fs=[]
