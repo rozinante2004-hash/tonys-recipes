@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798173683747,
- "count": 3369,
+ "count": 3371,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3371,6 +3371,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Bem-vindo! Enviamos uma confirmação para {1} — confira também o spam.",
+  "{1} chats · {2} messages": "{1} conversas · {2} mensagens"
  }
 }

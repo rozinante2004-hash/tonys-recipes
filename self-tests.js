@@ -7527,6 +7527,13 @@ window.SELF_TESTS = [
 
   { id:'i18n_listed_shapes_stay_narrow', group:'UI', name:'No phrase shape the app lists answers another phrase of the language file whole — a shape like “{1} recipes” would have the release job sweep those phrases out (v40.93)',
     test: async()=>{
+      // v41.33 — and a sentence the code draws itself (waSay) is on the list too, or the release job takes it for a phrase nobody
+      // asks for: "We sent a confirmation to {1}" went out of all eleven languages with v41.32's release
+      var src=[].map.call(document.scripts, function(x){ return x.src ? '' : (x.textContent||''); }).join('\n').replace(/^\s*\/\/.*$/gm, ''), asks={}, wsRx=/waSay\(\s*'((?:[^'\\]|\\.)*)'/g, wm, wn=0, unlisted=[];
+      i18nFullCatalogue().forEach(function(k){ asks[k]=1; }); (window.I18N_EXTRA||[]).forEach(function(k){ asks[k]=1; });
+      while((wm=wsRx.exec(src))){ wn++; var wk=wm[1].replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})|\\n|\\(.)/gi, function(all, p, u, c){ return p ? String.fromCodePoint(parseInt(p,16)) : u ? String.fromCharCode(parseInt(u,16)) : c || '\n'; }); if(!asks[wk] && wk!=='{1} relevant') unlisted.push(wk); }   // (too broad a shape to list: it answers “nothing relevant”, below)
+      if(wn<40) throw new Error('only '+wn+' sentences found in the code: this check reads nothing');
+      if(unlisted.length) throw new Error('drawn by code and on no list to translate: '+unlisted.join(' | '));
       // v40.93 — v40.88's "{1} recipes" was a template that answered any line ending in " recipes" (i18nTemplatesOf), and
       // tools/translate-new.mjs takes a phrase a template answers out of the shared translations when the app is not
       // listed as asking for it: the linked kitchen's "📥 Save a copy to my recipes" went, in every language. Every shape

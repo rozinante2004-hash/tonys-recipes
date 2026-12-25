@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798173683747,
- "count": 3598,
+ "count": 3599,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3600,6 +3600,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Willkommen! Wir haben eine Bestätigung an {1} gesendet — schau auch im Spam-Ordner nach."
  }
 }

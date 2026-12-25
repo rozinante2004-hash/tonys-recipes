@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.32 -->
+<!-- Tony's Recipes Collection v41.33 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13447,7 +13447,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.32';
+var APP_VERSION = 'v41.33';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17566,7 +17566,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.32</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.33</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17656,7 +17656,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.32</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.33</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -21988,6 +21988,8 @@ var I18N_EXTRA = [
   // v41.17 — found while filming the clips of 📱 WhatsApp and 🧹 Tidy up: these windows still said it in English; and the
   // plural of the messages whose English "s" is put on by the code (i18nEnglishEnding), each as a sentence of its own
   '🗂 Show ({1}) ▾', '🍽 {1} meals ▾', '🥗 {1} diets ▾', '🔄 Try again',
+  '✉️ Welcome! We sent a confirmation to {1} — look in spam too.',   // v41.33 — drawn by waSay: not on this list, the release job took it out of every language
+  '{1} chats · {2} messages', 'unknown',
   'Facebook did not show this post to the app just now. Often it does a few minutes later; a private or deleted post stays closed.',
   'Reading chat {1} of {2}…', 'paused', '{1} of {2} messages · {3}% · {4} found', 'estimating…', 'time left: about {1}',
   '⏹ Stopped after {1} of {2} messages. What was found is kept.', '✅ Read {1} messages in {2}', '{1} already read before', 'Saved on {1}', 'Not saved yet', 'chats read up to {1}',

@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798173683747,
- "count": 3507,
+ "count": 3508,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3509,6 +3509,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Benvenuto! Abbiamo inviato una conferma a {1} — controlla anche nello spam."
  }
 }

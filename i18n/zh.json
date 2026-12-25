@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798173683747,
- "count": 3603,
+ "count": 3604,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3605,6 +3605,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ 欢迎！我们已经发送确认邮件到 {1} —— 也看看垃圾邮件文件夹。"
  }
 }

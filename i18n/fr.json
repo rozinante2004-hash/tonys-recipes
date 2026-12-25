@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798173683747,
- "count": 3599,
+ "count": 3600,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3601,6 +3601,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ Bienvenue ! On a envoyé une confirmation à {1} — regardez aussi dans les spams."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798173683747,
- "count": 3601,
+ "count": 3602,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3603,6 +3603,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ أهلاً! أرسلنا رسالة تأكيد إلى {1} — تحقق من الرسائل غير المرغوب فيها أيضًا."
  }
 }
