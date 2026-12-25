@@ -1,0 +1,44 @@
+{
+ "cSk": {
+  "phrase": "ואת הזמן X, כשהאוכל מתבשל או נצלה לבד.",
+  "word": "השקט",
+  "want": "haSakEt",
+  "max": 0.62,
+  "c": [
+   "haSeket",
+   "heSeket",
+   "haSakat",
+   "haSkaet",
+   "haSaaket"
+  ],
+  "n": 3,
+  "try": [
+   "hashakét",
+   "ha-sha-KET",
+   "hashaKÉT",
+   "הָשָׁה קֵט",
+   "הָשַׁ קֵט"
+  ]
+ },
+ "cyc": {
+  "phrase": "ב-WhatsApp, X אותו בלי מדיה, וְהָאבִיאוּ את הקובץ לכאן.",
+  "word": "ייצאו",
+  "want": "yacU",
+  "max": 0.36,
+  "c": [
+   "yaacu",
+   "yacuu",
+   "yayacu",
+   "yecu",
+   "yaceu",
+   "yicu"
+  ],
+  "n": 3,
+  "try": [
+   "yatsú",
+   "yats-ú",
+   "יַץ אוּ",
+   "יָצְאוּ"
+  ]
+ }
+}

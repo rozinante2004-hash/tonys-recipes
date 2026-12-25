@@ -2,7 +2,7 @@
 import json,base64,subprocess,sys,shutil
 import numpy as np
 A=sys.argv; sys.argv=['x','none','t1.json']; import takes; sys.argv=A
-T=lambda tag,k,v:f"voice-before-he25c/{k.replace('/s','/clean/s')}.json" if tag=='now3' else f"voice-before-he25b/{k.replace('/s','/clean/s')}.json" if tag=='now' else f"voice/takes/{k}_{v}.json" if tag=='z' else f"voice/takes/{tag+'_' if tag else ''}{k.replace('/','-')}_{v}.json"
+T=lambda tag,k,v:f"voice-before-he25d/{k.replace('/s','/clean/s')}.json" if tag=='now4' else f"voice-before-he25c/{k.replace('/s','/clean/s')}.json" if tag=='now3' else f"voice-before-he25b/{k.replace('/s','/clean/s')}.json" if tag=='now' else f"voice/takes/{k}_{v}.json" if tag=='z' else f"voice/takes/{tag+'_' if tag else ''}{k.replace('/','-')}_{v}.json"
 PICK={'13/he/s5':[('','b0')],'14/he/s5':[('t10','b1')],'15/he/s2':[('t10','a2',None,'הראשונה,'),('z:ymzv2','b0',None,'שלי,'),('t10','a2','ורשמו','שורה.'),('t10','a1','הקישו#1',None)],'15/he/s3':[('','a0')],'16/he/s2':[('','a0')],
  '16/he/s4':[('t10','a2',None,'העבודה,'),('t11:16/he/s41','a2',None,None)],'16/he/s5':[('t10','a3',None,'לי.'),('t12:16/he/s51','b2',None,None)],
  '17/he/s0':[('t10','a1')],'17/he/s1':[('','b0',None,'באפליקציה?',.3),('t13:17/he/s11','a0',None,None)],'17/he/s2':[('z:zmzhe','b1',None,None),('t10','a0','הוא',None)],'17/he/s5':[('t10','a3',None,'מהם.'),('t10','a2','אהבתם',None)],'18/he/s4':[('','b0')],
@@ -26,8 +26,12 @@ PICK3={'16/he/s4':[('now3','',None,'העבודה,'),('z:shSk4','z0',None,None)],
  '25/he/s2':[('now3','',None,'צ׳אט:'),('z:shycu','z0',None,None)],
  '26/he/s2':[('z:shmcy','z0',None,None,.28),('now3','','הקישו',None)],
  '26/he/s5':[('now3','',None,'נכון?'),('z:aarx','c3',None,None)]}
+PICK4={'16/he/s4':[('now4','',None,'העבודה,'),('z:cSk','d0',None,None)],
+ '16/he/s5':[('now4','',None,'לי.'),('z:shS5','z0',None,None),('now4','','פחות',None)],
+ '24/he/s2':[('now4','',None,'צ׳אט:'),('z:cyc','d1',None,None)],
+ '25/he/s2':[('now4','',None,'צ׳אט:'),('z:cyc','d1',None,None)]}
 if __name__=='__main__':
-    only=sys.argv[1:]; SR=takes.SR; ALL={**PICK,**PICK2,**PICK3}; PICK=PICK3 if '--round3' in only else PICK2 if '--round2' in only else PICK; only=[x for x in only if x[0]!='-']; json.dump({k:[list(p) for p in v] for k,v in ALL.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
+    only=sys.argv[1:]; SR=takes.SR; ALL={**PICK,**PICK2,**PICK3,**PICK4}; PICK=PICK4 if '--round4' in only else PICK3 if '--round3' in only else PICK2 if '--round2' in only else PICK; only=[x for x in only if x[0]!='-']; json.dump({k:[list(p) for p in v] for k,v in ALL.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
     for k,parts in PICK.items():
         if only and k not in only: continue
         n,l,s=k.split('/'); out=f'voice/{n}/{l}/raw/{s}.json'; fs=[]

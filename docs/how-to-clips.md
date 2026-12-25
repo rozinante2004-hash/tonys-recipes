@@ -354,6 +354,11 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   higher and longer and the stressed one less (Praat's overlap-add; 2–4 dB, 3–4 semitones, a third longer), or cut the start of a sound. `trace.py <take>@<word>` shows a word in 20 ms steps
   (loudness/pitch/F1/F2) and is the best eye there is: a vowel under −13 dB or shorter than 50 ms is heard as swallowed. `screen.py` also scores a word's length (`max`): drawn out, it is heard as
   one syllable more. A pause made longer is filled with irregular room tone (a repeated 40 ms hums).
+- **His fourth notes on the Hebrew (25 Dec): 17 APPROVED**, in the app since v41.27. 16: "You still cannot pronounce השקט correctly. You have to put the stress on the last syllable"; 24 and 25: "ייצאו is
+  pronounced as Yts-U not Ya-a-tsu". What gave it: **the word written as two short ones** (הָשָׁה קֵט: the second gets a word's own stress: 7 dB louder and 6 semitones higher than the "sha"), and for ייצאו the
+  shortest first vowel of twelve takes (יָצְאוּ, 0.24 s). Latin letters with an accent ("hashakét", "yatsú") work too (`phrases.json`: such a spelling → the caption's word). After three rounds of guessing,
+  the clips page has "Two words: which one is right?" (Hebrew side): four versions of each, D with other words (ואת זמן השקט, ha-SHE-ket; הקישו על ייצוא צ׳אט, WhatsApp's own button). His letter decides.
+  26 was not mentioned: ask before it goes in.
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 

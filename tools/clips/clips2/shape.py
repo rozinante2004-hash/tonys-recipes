@@ -10,6 +10,8 @@ SHAPES={
  'shmcy':('bmcy_a0','מציינת',[(16,21,-4.0,-3.5,.80),(21,25,-2.0,-4.0,1.0),(29,36,2.5,4.0,1.35)],None),
  'shmzh':('xmzh_c1','המזהה',[(19,24,-1.5,0,.95),(24,30,2.0,1.0,1.1)],None),
  'shycu':('vycu_a0','ייצאו',[],.08),
+ 'shS5':('cS5_a0','השקט',[(13,17,-3.5,-2.0,.8),(24,31,5.0,6.5,1.2)],None),
+ 'shSkC':('bSk4_b3','השקט',[(14,20,-5.0,-3.0,.65),(24,31,4.0,6.0,1.45)],None),
 }
 def where(f,w):
     s,ch,st,en=takes.load(f); W=takes.words(ch); h=[x for x in W if takes.norm(x[2])==takes.norm(w)][0]; c=[j for j in range(h[0],h[1]+1) if ch[j].isalpha()]; return s,ch,list(st),list(en),max(0,st[c[0]]-.04),en[c[-1]],c

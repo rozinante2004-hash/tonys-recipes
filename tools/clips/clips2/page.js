@@ -50,6 +50,10 @@ h2 { font: 700 1.15rem/1.2 var(--body); margin: 22px 0 6px } .lists h2:first-chi
 .said { margin: 6px 0 0; padding: 0; list-style: none } .said button { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; width: 100%; text-align: start; font: 400 15.5px/1.5 var(--body); color: var(--fg); background: none; border: 0; padding: 7px 4px; cursor: pointer; border-radius: 8px }
 .said button span { color: var(--gold); font-variant-numeric: tabular-nums } .said .now { background: var(--panel) }
 .said[lang=he] button { font-family: 'Heebo', var(--body) }
+.pick { background: var(--panel); border-radius: 16px; padding: 16px 18px 18px; margin-bottom: 22px } .pick h2 { margin: 0 0 2px } .pick p { margin: 0 0 10px; color: var(--muted) }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px 28px } .words h3 { font: 700 17px/1.3 var(--body); margin: 0 0 4px }
+.words button { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 5px 4px; text-align: start; font: 500 16px/1.35 var(--body); color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer }
+.words button b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); font-weight: 700 } .words button.on b { background: var(--gold); color: #2A1B14 }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
 @media (hover: hover) { .lists button:hover, .said button:hover { background: var(--panel) } }
 .wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--brown); font: 700 4.4cqw var(--body) }
@@ -65,6 +69,22 @@ ${tailCss}
 <div class="page" id="page">
   <header class="top"><h1>New how-to clips</h1>
     <div class="seg" role="group" aria-label="Language of the clips"><button type="button" id="en" aria-pressed="true">English</button><button type="button" id="he" aria-pressed="false" lang="he">עברית</button></div></header>
+  <section class="pick" id="pick" hidden aria-labelledby="pickh">
+    <h2 id="pickh">Two words: which one is right?</h2>
+    <p>Tap to listen, and tell me the letter for each. A is what the clips say now.</p>
+    <div class="words">
+      <div><h3>Clip 16 · <bdi lang="he">השקט</bdi></h3>
+        <button type="button" data-w="1a"><b>A</b><span>In the clip now</span></button>
+        <button type="button" data-w="1b"><b>B</b><span>Shorter, with a very strong last syllable</span></button>
+        <button type="button" data-w="1c"><b>C</b><span>Slower, the last syllable long and high</span></button>
+        <button type="button" data-w="1d"><b>D</b><span>Other words: <bdi lang="he">ואת זמן השקט</bdi> (ha-she-ket)</span></button></div>
+      <div><h3>Clips 24 and 25 · <bdi lang="he">ייצאו</bdi></h3>
+        <button type="button" data-w="2a"><b>A</b><span>In the clips now</span></button>
+        <button type="button" data-w="2b"><b>B</b><span>Hardly any vowel before the “ts”</span></button>
+        <button type="button" data-w="2c"><b>C</b><span>Another recording</span></button>
+        <button type="button" data-w="2d"><b>D</b><span>Other words: <bdi lang="he">הקישו על ייצוא צ׳אט</bdi></span></button></div>
+    </div>
+  </section>
   <div class="cols">
     <section class="play" aria-label="The clip">
       <div class="stage" id="stage"><div class="wait">Opening the clip…</div></div>
@@ -82,10 +102,14 @@ ${e}
   const STATE = ${JSON.stringify(STATE)};
   let n = NS[0], lang = 'en', live = null, job = 0; const kept = new Map();
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let word = null; const hush = () => { if (word) { word.a.pause(); word.b.classList.remove('on'); word = null; } };   // the two words' versions: one at a time, the clip stopped
+  $('pick').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const same = word && word.b === b; hush(); if (same) return; const st = $('stop'); if (st) st.click();
+    const w = word = { b: b, a: new Audio('words/' + b.dataset.w + '.mp3') }; b.classList.add('on'); const done = () => { if (word === w) hush(); }; w.a.onended = done; w.a.onerror = done; const q = w.a.play(); if (q) q.catch(done); };
+  $('controls').addEventListener('click', hush);
   function lists() { const groups = {}; NS.forEach(k => { const c = LIST[k][lang]; (groups[c.group] = groups[c.group] || []).push(k); });
     $('lists').lang = lang; $('lists').dir = lang === 'he' ? 'rtl' : 'ltr';
     $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + (STATE[lang][k] ? ' <em class="' + (STATE[lang][k] === 'Approved' ? 'ok' : 'new') + '" dir="ltr">' + STATE[lang][k] + '</em>' : '') + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
-    $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); }
+    $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); $('pick').hidden = lang !== 'he'; if (lang !== 'he') hush(); }
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
   async function open(k, L, quiet) {
     n = k; lang = L; const id = ++job; lists(); if (!quiet) { try { history.replaceState(null, '', '#clip' + n + '-' + lang); } catch (e) {} }
