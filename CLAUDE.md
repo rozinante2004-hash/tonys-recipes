@@ -31,6 +31,9 @@ where.
   cloud: asked for by the device that misses them, sent by the one that holds them, and an edit elsewhere never costs the only copy (a real loss
   before: worth releasing soon); `?lang=he` in a first visit's link. Rule: a recipe that says it has a photo is never "without one" because the
   cloud has none — ask `photoElsewhere(r)`, not `r._ph`; whoever writes a photo later than its recipe calls `cloudPhotoNote({sent})`.
+  **v41.21** — "Still missing" (Tony, v41.20 on both devices): every device reads all its recipes and photos once (`photoRecheckDue`); a change saved
+  while another device loads is offered to it. Lesson: a digest of a recipe matches only what an app with the same fields wrote — never the
+  only way to know something about a recipe an older app may have saved; and an e2e failure that "comes and goes" is a race until shown otherwise.
   **v41.20** — nine clips of the ··· More menu in the clip library and under Help (`MENU_CLIPS`, English; `MENU_HE` when Tony approves a Hebrew one).
   Clips 15, 17, 18, 24, 25, 27 wait for his ear; when he approves one: `tools/clips/clips2/render-list.sh <n>-en`, `media/`, `MENU_CLIPS`, `CLIP_LIBRARY`,
   `CLIP_LIBRARY_ABOUT` (11 languages), `CLIP_SECONDS`, the Help line.

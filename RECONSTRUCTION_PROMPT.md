@@ -2049,6 +2049,11 @@ says so once; (2) for each recipe held with a photo that is asked for, or whose 
 document: none, or still the one last seen here → `pushLocalPhotosToCloud`; the same → recorded; another → left. `cloudPhotoNote({sent})` (also after
 a save that sent photos) takes the ids off and moves `updatedAt`; `writeCloudMeta` keeps `photoWanted`. `incrementalCloudLoad` ends with
 `readChangedPhotoDocs(mark.at)` → `takeChangedPhotos`. Viewers neither ask nor send. Self Test `photo_missing_from_cloud`; `tests/e2e-sync.mjs`.
+*Once per device and household (v41.21):* `photoRecheckDue()` (localStorage `mkn_photos_rechecked_<hid>` ≠ `PHOTO_RECHECK`) makes `_loadFromFirestoreInner`
+send its unsent photos, then read every recipe and photo (no skip, no partial read; `heldPhotosPlan` why `recheck`); recorded once a complete photo read
+is done. `takeChangedPhotos(list, byId, justRead)`: a late photo is taken unless the recipe was read by the same load and says it has none. The load
+first waits for `_photosBack` (8 s at most). The index listener's first answer is skipped only when its `updatedAt` is `_lastCloudMetaAt`.
+`photoReportLines()` in the copied sync log.
 **The language in a link (v41.19).** `?lang=xx` (`langInAddress`, `firstRunLanguageOfLink`): the first visit in that language, only where none was
 chosen or with `?setup=1`. **Facebook (Worker v124):** the video embed's notice; `unfollowed` (a share link not followed: a short embed text is a notice);
 one try at m.facebook.com.

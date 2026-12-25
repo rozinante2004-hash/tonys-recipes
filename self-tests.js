@@ -13975,12 +13975,29 @@ window.SELF_TESTS = [
         // ── the photos written since, on a partial read ──
         window._photoAwaited={ 82:true }; window._cloudPhotoSums={ 81:photoSum(P(81)), 83:photoSum(P(33)) };
         var l=[rec(81,{ photo:P(81) }), rec(82,{}), rec(83,{ photo:P(83) }), rec(87,{}), rec(88,{ secret:true, _ph:1 })];
-        var n=takeChangedPhotos(l, { photo_81:{ photo:P(11) }, photo_82:{ photo:P(82) }, photo_83:{ photo:P(34) }, photo_87:{ photo:P(87) }, photo_88:{ photo:P(88) } });
+        var n=takeChangedPhotos(l, { photo_81:{ photo:P(11) }, photo_82:{ photo:P(82) }, photo_83:{ photo:P(34) }, photo_87:{ photo:P(87) }, photo_88:{ photo:P(88) } }, { 87:{} });
         if(l[0].photo!==P(11) || l[1].photo!==P(82) || n!==2) throw new Error('photos written since were not taken: '+JSON.stringify([n, l.map(function(r){ return r.photo.slice(23,26); })]));
         if(l[2].photo!==P(83)) throw new Error('a photo changed here and not sent yet was written over');
-        if(l[3].photo) throw new Error('a photo appeared on a recipe that says it has none');
+        if(l[3].photo) throw new Error('a photo appeared on a recipe that, just read, says it has none');
         if(l[4].photo) throw new Error('an ordinary photo was put on a secret recipe');
-        if(!/takeChangedPhotos\(recipes, pch\.byId\)/.test(String(incrementalCloudLoad))) throw new Error('the partial read does not take them');
+        if(!/takeChangedPhotos\(recipes, pch\.byId, byId\)/.test(String(incrementalCloudLoad))) throw new Error('the partial read does not take them');
+        // v41.21 — a photo sent later, for a recipe this load did not read: taken, whatever this device thought of it
+        l=[rec(87,{})]; if(takeChangedPhotos(l, { photo_87:{ photo:P(87) } }, {})!==1 || l[0].photo!==P(87)) throw new Error('a photo sent later is not taken by a device that did not know it was waiting');
+        // …and once on each device, everything is read: the digest does not recognise a recipe an older app saved
+        var kRe=localStorage.getItem('mkn_photos_rechecked_hM');
+        try{
+          localStorage.removeItem('mkn_photos_rechecked_hM'); setPhotoSyncMark({ at:1000, fullAt:Date.now()-3600e3 });
+          var w={}; if(!photoRecheckDue() || await heldPhotosPlan([], {}, {}, F, w)!==null || w.why!=='recheck') throw new Error('the one full check is not due on a device that never made it: '+JSON.stringify(w));
+          if(photoFullReadWhy(w).indexOf('once after the update')!==0) throw new Error('the log does not say why');
+          photoRecheckDone(); if(photoRecheckDue()) throw new Error('it would be made on every opening');
+          window._cloudHid='hOther'; if(!photoRecheckDue()) throw new Error('another household on this device is not checked'); window._cloudHid='hM';
+        } finally { window._cloudHid='hM'; if(kRe===null) localStorage.removeItem('mkn_photos_rechecked_hM'); else localStorage.setItem('mkn_photos_rechecked_hM', kRe); }
+        var lf=String(_loadFromFirestoreInner);
+        if(!/!recheck && _cloudSchema/.test(lf) || !/inc = recheck \? null :/.test(lf) || !/photoRead\.bulk\.complete\) photoRecheckDone\(\)/.test(lf)) throw new Error('the load does not make the one full check, or does not record it');
+        if(!/^[^]*?window\._photosBack[^]*?_localPhoto = \{\}/.test(lf)) throw new Error('the photos of this device’s own store are not waited for before they are compared');
+        // …and the copied report says where the photos are
+        window._photoAwaited={ 82:true }; window._cloudPhotoSums={ 81:photoSum(P(81)) }; window._cloudPhotoStamps={}; recipes=[rec(81,{ photo:P(81) }), rec(82,{ name:'Leek pie' }), rec(83,{ name:'Plain' }), rec(84,{ photo:P(84), name:'New one' })];
+        var rep=photoReportLines().join('\n'); if(!/^Photos: 4 recipes, 2 with their photo here; 1 say they have none; 1 waiting/.test(rep) || !/none: #83 Plain/.test(rep) || !/waiting: #82 Leek pie/.test(rep) || !/not known to be in the cloud: #84 New one/.test(rep)) throw new Error('the report: '+rep);
         // ── said where a person looks ──
         window._fbUser={ uid:'uM' }; store.photos={ '81':{ photo:P(81) } }; recipes=[rec(81,{ photo:P(81) }), rec(82,{ photo:P(82), name:'Leek pie' })]; window._cloudPhotoSums={ 82:photoSum(P(82)) };
         var asked=null, kAsk=window.askConfirm; window.askConfirm=async function(q){ asked=q; return false; };
@@ -14032,6 +14049,7 @@ window.SELF_TESTS = [
         window._cloudLayout='households'; window._cloudHid='hK'; window._fbDb=F; window._secretIds={};
         window._cloudRecipeBase={ 71:5, 72:5, 73:5, 74:5 }; window._cloudPhotoStamps={}; window._cloudPhotoIds={}; window._cloudPhotoSums={};
         try{ localStorage.removeItem(PHOTO_SYNC_KEY+'hK'); }catch(e){}
+        photoRecheckDone();   // v41.21 — this device has made its one full check (photo_missing_from_cloud)
         store={ photos:{ '71':{ photo:P(71), updatedAt:5, syncedAt:TS.fromMillis(1000) }, '72':{ photo:P(72), updatedAt:5, syncedAt:TS.fromMillis(1100) },
                          '73':{ photo:P(73), updatedAt:5 } }, secretPhotos:{} };
         // 1. no mark yet: every photo is read, as before, and the mark is handed back (the newest syncedAt, now)
@@ -14139,6 +14157,7 @@ window.SELF_TESTS = [
         if(!/photoRead\.leftovers\.length && !_selfTestRunning\)[\s\S]{0,200}photoLeftoversCheck\(photoRead\.leftovers\)/.test(lf6)) throw new Error('the full read does not look for the photos with no recipe');
         if(PHOTO_FULL_EVERY_MS!==30*24*3600e3) throw new Error('the periodic check is not monthly');
       } finally {
+        try{ localStorage.removeItem('mkn_photos_rechecked_hK'); }catch(e){}
         window._fbDb=keep.db; window._cloudLayout=keep.layout; window._cloudHid=keep.hid; window.PHOTO_ONE_BY_ONE_MAX=keep.max; window._secretIds=keep.secret;
         window._household=keep.hh; window._fbUser=keep.user;
         try{

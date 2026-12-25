@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.20 -->
+<!-- Tony's Recipes Collection v41.21 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1227,6 +1227,7 @@ function syncLogReportText() {
        + '  ·  ' + list.length + ' event(s), ' + formatBytes(syncLogBytes()));
   try { L.push('Browser: ' + navigator.userAgent); } catch(e) {}
   try { L.push(syncLogAccountLine()); } catch(e) {}   // v39.23
+  try { photoReportLines().forEach(function(l){ L.push(l); }); } catch(e) {}   // v41.21
   L.push('');
   L.push('WHAT THIS LOOKS LIKE');
   findings.forEach(function(f, i) {
@@ -13429,7 +13430,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.20';
+var APP_VERSION = 'v41.21';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17541,7 +17542,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.20</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.21</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17631,7 +17632,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.20</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.21</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -35096,18 +35097,34 @@ async function photosAskAndAnswer(meta) {
 window.photosAwaited = photosAwaited; window.cloudPhotoNote = cloudPhotoNote; window.photosAfterLoad = photosAfterLoad; window.photosAskAndAnswer = photosAskAndAnswer;
 // The photos written to the cloud since this device last looked, onto the recipes it holds: one it waits for, or one that
 // is still the cloud's earlier copy. A photo changed here and not sent yet stays. Returns how many changed.
-function takeChangedPhotos(list, byId) {
+// v41.21 — `justRead`: the ids whose recipe was read by the same load (what it says of a photo is the cloud's own word)
+function takeChangedPhotos(list, byId, justRead) {
   var n = 0;
   (list || []).forEach(function(r) {
     var d = r && byId[photoDocId(r.id)], p = d ? (d.photo || d.photoUrl || '') : '';
     if (!p || !!d._secret !== !!r.secret) return;
     if (r.photo === p) { notePhotoInCloud(r.id, p); return; }
-    if (r.photo ? _cloudPhotoSums[r.id] !== photoSum(r.photo) : !photoElsewhere(r)) return;
+    if (r.photo ? _cloudPhotoSums[r.id] !== photoSum(r.photo) : !photoElsewhere(r) && !!(justRead || {})[String(r.id)]) return;
     r.photo = p; delete r._ph; notePhotoInCloud(r.id, p); n++;
   });
   return n;
 }
 window.takeChangedPhotos = takeChangedPhotos;
+// v41.21 — the photos of this device in one paragraph, for a copied report: how many recipes show one, and of the others,
+// which say they have one (and where it is thought to be). Numbers and names only; nothing is read for it.
+function photoReportLines() {
+  var own = cloudBound(recipes || []), name = function(r){ return '#' + r.id + ' ' + String(r.name || '').slice(0, 30); };
+  var here = own.filter(function(r){ return !!r.photo; }), no = own.filter(function(r){ return !r.photo; });
+  var stored = no.filter(function(r){ return r._ph; }), wait = no.filter(function(r){ return !r._ph && _photoAwaited[r.id]; }), none = no.filter(function(r){ return !photoElsewhere(r); });
+  var unsent = here.filter(function(r){ return _cloudPhotoStamps[r.id] !== r.photo && _cloudPhotoSums[r.id] !== photoSum(r.photo); });
+  var out = ['Photos: ' + own.length + ' recipes, ' + here.length + ' with their photo here; ' + none.length + ' say they have none; '
+    + wait.length + ' waiting for another device to send theirs; ' + stored.length + ' marked as having one that is not here; ' + unsent.length + ' here, not known to be in the cloud; every photo checked against the cloud: '
+    + (photoRecheckDue() ? 'not yet' : 'yes')];
+  var list = function(what, l) { if (l.length) out.push('  ' + what + ': ' + l.slice(0, 20).map(name).join('; ') + (l.length > 20 ? '; and ' + (l.length - 20) + ' more' : '')); };
+  list('none', none); list('waiting', wait); list('not here', stored); list('not known to be in the cloud', unsent);
+  return out;
+}
+window.photoReportLines = photoReportLines;
 
 async function syncCloudPhotos() {
   var errors = [];
@@ -35334,6 +35351,19 @@ function photoSyncMark() {
   catch(e) { return {}; }
 }
 function setPhotoSyncMark(m) { try { localStorage.setItem(PHOTO_SYNC_KEY + (_cloudHid || ''), JSON.stringify(m)); } catch(e) {} }
+// v41.21 — once on each device (and household): every recipe and every photo read again. Tony, 25 Dec 2026, with v41.20 on
+// both his devices: "Still missing". A device that had dropped the mark before v41.19 finds it again from the digest of the
+// version last read — but only when an app that writes the same fields wrote it: a recipe last saved by an older one (or
+// whose meal type v41.17 has put back into English) does not match, so the phone never knew that it was waiting, never
+// asked, and the computer, which had the photos recorded as sent, was never told. One full read on each finds them all:
+// the device without the photo learns it is waiting, the one that holds it sees that the cloud does not.
+var PHOTO_RECHECK_KEY = 'mkn_photos_rechecked_', PHOTO_RECHECK = '41.21';
+function photoRecheckDue() {
+  if (_cloudLayout !== 'households' || !_cloudHid) return false;
+  try { return localStorage.getItem(PHOTO_RECHECK_KEY + _cloudHid) !== PHOTO_RECHECK; } catch(e) { return false; }
+}
+function photoRecheckDone() { try { if (_cloudHid) localStorage.setItem(PHOTO_RECHECK_KEY + _cloudHid, PHOTO_RECHECK); } catch(e) {} }
+window.photoRecheckDue = photoRecheckDue; window.photoRecheckDone = photoRecheckDone;
 function forgetPhotoSyncMarks() {
   try {
     var drop = [];
@@ -35375,6 +35405,7 @@ async function heldPhotosPlan(list, held, basesBefore, db, why) {
   why = why || {};
   if (_cloudLayout !== 'households' || !_cloudHid || !held) return null;
   var mark = photoSyncMark(), now = Date.now();
+  if (mark.fullAt && photoRecheckDue()) { why.why = 'recheck'; return null; }   // v41.21
   if (!mark.fullAt) { why.why = 'first'; return null; }
   if (mark.fullAt > now + 60e3) { why.why = 'clock'; return null; }
   if (now - mark.fullAt > PHOTO_FULL_EVERY_MS) { why.why = 'month'; why.days = Math.round((now - mark.fullAt) / 864e5); return null; }
@@ -35393,6 +35424,7 @@ async function heldPhotosPlan(list, held, basesBefore, db, why) {
 // v40.59 — why every photo was read, in the log's words ('' when there is no reason to give: the first layout)
 function photoFullReadWhy(w) {
   w = w || {};
+  if (w.why === 'recheck') return 'once after the update, to find photos that never reached it';   // v41.21
   if (w.why === 'first') return 'the first time on this device';
   if (w.why === 'month') return 'the monthly check: every photo was last read ' + w.days + ' days ago';
   if (w.why === 'clock') return 'this device\u2019s clock has changed since every photo was last read';
@@ -36640,7 +36672,7 @@ async function incrementalCloudLoad(meta, offlineQueued, db) {
   var pmark = photoSyncMark(), photosNew = 0;
   if (pmark.fullAt) {
     var pch = await readChangedPhotoDocs(pmark.at || 0, db);
-    if (pch) { photosNew = takeChangedPhotos(recipes, pch.byId); pmark.at = Math.max(pmark.at || 0, pch.newest); }
+    if (pch) { photosNew = takeChangedPhotos(recipes, pch.byId, byId); pmark.at = Math.max(pmark.at || 0, pch.newest); }
     if (photosNew) syncLog('load', 'Read ' + photosNew + ' photo(s) added or changed on another device');
   }
   saveCloudBase();
@@ -37047,6 +37079,9 @@ async function loadFromFirestore() {
   finally { setSyncing(false); }
 }
 async function _loadFromFirestoreInner(user) {
+  // v41.21 — the photos back from this device's own store before anything is compared with the cloud: a slow one was
+  // taken for a device without them, and what it alone held was not kept (nor sent)
+  if (window._photosBack) { try { await Promise.race([window._photosBack, new Promise(function(r){ setTimeout(r, 8000); })]); } catch(e) {} }
   // originalPhoto is local-only (never synced) — remember it so a cloud load doesn't drop it
   var _localOrig = {};
   recipes.forEach(function(r) { if (r.originalPhoto) _localOrig[r.id] = r.originalPhoto; });
@@ -37099,7 +37134,9 @@ async function _loadFromFirestoreInner(user) {
       return _cloudRecipeBase[r.id] !== undefined;
     });
     var skipFanout = false;
-    if (_cloudSchema >= CLOUD_SCHEMA &&
+    var recheck = photoRecheckDue();   // v41.21 — once: everything, whatever the index says
+    if (recheck && recipes.length) await photosAfterLoad(meta);   // a photo changed here and not sent yet goes first: the cloud's wins below
+    if (!recheck && _cloudSchema >= CLOUD_SCHEMA &&
         canSkipCloudFanout(meta, recipes.length, _lastCloudMetaAt, offlineQueued, haveAllBases)) {
       dlog('[5.9] cloud unchanged (meta.updatedAt ' + meta.updatedAt + ') — skipped the per-recipe fan-out');
       _lastSyncOkAt = Date.now();   // a confirmed no-change IS a successful sync
@@ -37120,7 +37157,7 @@ async function _loadFromFirestoreInner(user) {
       // v38.65 — only what changed, when that can be known for sure; otherwise everything, as before
       if (_cloudLayout === 'households' && metaPublic) meta.ids = idsUnion(metaPublic, await readSecretIndex());   // v38.96
       var inc = null;
-      try { inc = await incrementalCloudLoad(meta, offlineQueued); }
+      try { inc = recheck ? null : await incrementalCloudLoad(meta, offlineQueued); }
       catch (e) { inc = null; dlog('[v38.65] reading only what changed failed — reading everything:', e && e.message); }
       if (inc) {
         nextId = mergeNextId(nextId, meta.nextId || 0);
@@ -37189,6 +37226,7 @@ async function _loadFromFirestoreInner(user) {
         photoStampsFromSums();   // v40.38 — a recipe kept from this device (a merge) whose photo the cloud already holds
         saveCloudBase();   // v40.38 — the photos just read: which the cloud holds, for the next opening
         if (photoRead.mark) setPhotoSyncMark(photoRead.mark);   // v40.39 — only once their digests are kept
+        if (photoRead.bulk && photoRead.bulk.complete) photoRecheckDone();   // v41.21 — every photo was read
         // v40.59 — photo documents with no recipe: confirmed and removed (or reported) without holding the opening up
         // (not while a Self Test runs: its made-up clouds would be looked at after the test had put the real one back)
         if (photoRead.leftovers && photoRead.leftovers.length && !_selfTestRunning) {
@@ -37247,7 +37285,13 @@ async function _loadFromFirestoreInner(user) {
       var isFirstSnapshot = true;
       subs.push(cloudDoc(docName)
         .onSnapshot({includeMetadataChanges: false}, function(docSnap) {
-          if (isFirstSnapshot) { isFirstSnapshot = false; return; }
+          // v41.21 — unless it is not the index this load read: another device saved while this one was still loading, and
+          // that change was never offered here (until something else changed, or the app was opened again)
+          if (isFirstSnapshot) {
+            isFirstSnapshot = false;
+            var firstAt = docSnap.exists ? (docSnap.data() || {}).updatedAt : null;
+            if (typeof firstAt !== 'number' || typeof _lastCloudMetaAt !== 'number' || firstAt === _lastCloudMetaAt) return;
+          }
           if (!docSnap.exists) return;
           if (docSnap.metadata.hasPendingWrites) return;
           if (docSnap.metadata.fromCache) return; // local cache, not a remote change
@@ -42164,7 +42208,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 💬 ASK MY WHATSAPP GROUPS — how to use it (v39.42): ··· More → 📱 WhatsApp → 💬 Ask my WhatsApp groups (the number after it is how many chats are imported; with none, the window says 'No chats here yet' and how to bring one, with 📂 Add a chat, v41.17). Type a question in the box and press Ask (or Enter). Write it with the words the group would have used, in the language the group writes in — it finds messages by the words of your question (each word of 3 letters or more; Hebrew's ה/ו/ב/ל in front of a word is fine), not by meaning: 'challah soft', 'focaccia oven temperature', 'who made the cheesecake at Pesach' work better than 'any tips?'. It reads every imported chat, picks the messages that best match your words (up to 45) with the messages around each one — a couple before and several after, where the replies are — and the AI writes the answer from those messages only: **Best answer:** first, then **Other options mentioned:** with who suggested each, and which it recommends and why; it says so when people disagree, never invents amounts, names or steps, and says plainly when the chats do not answer the question. Under the answer: what each chat turned up (a chat that had nothing is listed too, so you know it was searched), and 'Show the N messages this was based on' to read them yourself. 'Nothing in your N messages mentions those words' → try other words, a shorter question, or the group's language. Each question is one AI request (it counts toward your AI use); only those excerpts go to the AI, and nothing is ever posted to your groups. To include newer messages, export the group again and import it (WhatsApp Groups above).",
   "- 🧺 RECIPES HIDING IN MY CHATS: ··· More → 📱 WhatsApp → 🧺 Recipes hiding in my chats — the recipe links and the recipes written out in your imported chats, found by the app; each has an import button (a link opens the link import, a written recipe the paste-a-recipe window) and the list stays open while you import one after another. (v39.56) What your kitchen already has is left out: a link whose address is one of your recipes' sources — or the source of a recipe inside one of your collections; www., the phone version (m.) and tracking bits do not count — and a written-out recipe whose title is a recipe you have. The panel says how many it left out, with a tick box to show them again (each marked ✔ already saved). The written-out recipes come first, and the panel opens on them when there are any you do not have. With no chat imported yet it says how to bring one, with 📂 Add a chat; the whole window speaks the app's language (v41.17).",
   "- 📱 GRID LAYOUT: ⚙️ Settings → 🎨 How it looks → 📱 Grid Layout — how many recipe cards fit in a row in the grid view, on this device (1 to 5 on a phone; 3 unless changed). It only changes how the recipes are shown; nothing is added or removed (v39.42).",
-  "- PHOTOS, under ⚙️ Settings → 💾 Backups and photos (v39.42): ☁️ Send my photos to the cloud — uploads the photos that exist only on this device, so your other devices get them too (use it when a photo shows on one device and not on another), and names them; it deletes nothing. Usually nobody needs it: since v41.19 a device that opens a recipe whose photo never reached the cloud asks the household's other devices for it (it says \"📸 One photo has not reached the cloud yet. Open the app on the device it was added on\"), and the device that holds the photo sends it by itself the next time the app is open there; the new device then offers \"New changes available — tap to refresh\". Sync Health says how many photos are only on this device, and how many it waits for from another. A recipe waiting for its photo is left alone by 📸 Auto-fetch. 🖼️ Restore photos from a backup — puts photos back from a backup file without replacing recipes changed since. 🧹 Clean up orphaned photos — removes photos kept on THIS device that no recipe uses any more; it does not touch the cloud or any recipe's photo.",
+  "- PHOTOS, under ⚙️ Settings → 💾 Backups and photos (v39.42): ☁️ Send my photos to the cloud — uploads the photos that exist only on this device, so your other devices get them too (use it when a photo shows on one device and not on another), and names them; it deletes nothing. Usually nobody needs it: since v41.19 a device that opens a recipe whose photo never reached the cloud asks the household's other devices for it (it says \"📸 One photo has not reached the cloud yet. Open the app on the device it was added on\"), and the device that holds the photo sends it by itself the next time the app is open there; the new device then offers \"New changes available — tap to refresh\". Sync Health says how many photos are only on this device, and how many it waits for from another. Each device also reads every recipe and photo once more after the update to v41.21, to find photos that never reached the cloud; the sync log's copied report says how many recipes show their photo on that device, which have none, and which are waiting. A recipe waiting for its photo is left alone by 📸 Auto-fetch. 🖼️ Restore photos from a backup — puts photos back from a backup file without replacing recipes changed since. 🧹 Clean up orphaned photos — removes photos kept on THIS device that no recipe uses any more; it does not touch the cloud or any recipe's photo.",
   "- 🪵 LOGGING & DEBUGGING: ⚙️ Settings → 🔧 Troubleshooting → 🪵 Logging & debugging — keeps a record of what the app does on this device, to send to the app's admin when something goes wrong; the record stays on this device until you choose to send it, and is never put into a backup (v39.42).",
   "- Importing a file: Excel files work again (v39.27); a saved web page keeps its lines apart",
   "- A new version is noticed while the app stays open, and pulling the list down checks at once and says what it found (v39.31, v39.32)",

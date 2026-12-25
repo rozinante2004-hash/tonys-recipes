@@ -362,6 +362,20 @@ try {
   const renamed = await until(async () => (await names(B)).includes('E2E soup, renamed'));
   ok('a rename on A reaches B', renamed, JSON.stringify(await names(B)));
 
+  if (SERVE_HH) {
+    // v41.21 — a change saved while another device is still loading: the listener's first answer already carried it, and was
+    // skipped as "what was just read". (This test failed now and then without saying why: A's rename came in B's load.)
+    await inPage(B, () => { window.__rcp = window.readChangedPhotoDocs; window.readChangedPhotoDocs = async (...a) => { await new Promise(r => setTimeout(r, 3500)); return window.__rcp(...a); }; });
+    const setNotes = (d, t) => inPage(d, ([id, t]) => { const r = recipes.find(x => x.id === id); r.notes = t; r.updatedAt = Date.now(); saveData(); }, [id, t]);
+    const notesOn = (d, t) => inPage(d, ([id, t]) => (recipes.find(x => x.id === id) || {}).notes === t, [id, t]);
+    await setNotes(A, 'first'); await tapRefreshWhenOffered(B); await until(() => notesOn(B, 'first'));
+    await setNotes(A, 'second'); await until(async () => ((await cloudRecipe(id)) || {}).notes === 'second');
+    let late = false;
+    for (let i = 0; i < 3 && !late; i++) { await tapRefreshWhenOffered(B, 8000); late = await until(() => notesOn(B, 'second'), 6000); }
+    ok('a change that lands while B is still loading is offered to it, and arrives', late);
+    await inPage(B, () => { window.readChangedPhotoDocs = window.__rcp; });
+    await until(() => inPage(B, () => !document.getElementById('sectionLabel').classList.contains('syncing')));
+  }
   console.log('Both ways');
   await inPage(B, (id) => {
     const r = recipes.find(x => x.id === id); r.notes = 'B was here'; r.updatedAt = Date.now(); saveData();
@@ -472,6 +486,28 @@ try {
     for (let i = 0; i < 4 && !got; i++) { await tapRefreshWhenOffered(C, 6000); got = await until(() => photoOn(C, ph[1]), 4000); }
     ok('…the new device has that too', got);
     ok('…and nothing is asked for any more', await until(async () => !((await cloudDoc('meta')).photoWanted || []).length), JSON.stringify(await cloudDoc('meta')));
+    // v41.21 — Tony, with v41.20 on both devices: "Still missing". A phone set up BEFORE the fix had dropped the mark, and the
+    // recipe was last saved by an older app (its fields differ), so the phone did not know that it was waiting; and the
+    // computer had the photo recorded as sent. After the update each reads everything once.
+    console.log('…on devices set up before the fix');
+    const forget = (d, id) => inPage(d, async (id) => {   // as an app from before v41.19 left it: no photo, no mark, another digest
+      const r = recipes.find(x => x.id === id); r.photo = ''; delete r._ph; _photoAwaited = {}; delete _cloudPhotoSums[id]; delete _cloudPhotoStamps[id]; delete _cloudPhotoIds[id];
+      _cloudRecipeStamp[id] = 'older'; await idbDelete(id); delete _idbPhotoStamps[id]; saveLocal(); saveCloudBase(); localStorage.removeItem('mkn_photos_rechecked_' + _cloudHid); }, id);
+    const gone = id => env.withSecurityRulesDisabled(async ctx => { await fs.deleteDoc(fs.doc(ctx.firestore(), 'households/' + HID + '/photos/' + id)); });
+    const reopen = async d => { await d.page.reload({ waitUntil: 'domcontentloaded' }); await d.page.waitForFunction(() => window._driveMode && window._fbUser && window._lastSyncOkAt, null, { timeout: 30000 }); };
+    await gone(ph[1]); await forget(C, ph[1]);
+    await reopen(C);
+    ok('the phone, updated, learns that it is waiting for the photo, and asks', await until(async () => ((await cloudDoc('meta')).photoWanted || []).map(String).includes(String(ph[1])) || await photoUp(ph[1])),
+       JSON.stringify(await cloudDoc('meta')));
+    ok('…the computer, open all along, sends it by itself', await until(() => photoUp(ph[1])));
+    got = false;
+    for (let i = 0; i < 4 && !got; i++) { await tapRefreshWhenOffered(C, 6000); got = await until(() => photoOn(C, ph[1]), 4000); }
+    ok('…and the phone has it', got);
+    await gone(ph[0]); await inPage(A, () => localStorage.removeItem('mkn_photos_rechecked_' + _cloudHid));
+    await reopen(A);
+    ok('the computer, updated, finds by itself a photo it had recorded as sent, and sends it — nobody asked', await until(() => photoUp(ph[0])));
+    ok('…and still has it', await photoOn(A, ph[0]));
+    ok('…once: opened again, it does not read every photo again', await (async () => { await reopen(A); return inPage(A, () => !photoRecheckDue()); })());
     await C.ctx.close(); devices.splice(devices.indexOf(C), 1);
     if (C.errors.length) console.log('  page errors on C: ' + C.errors.slice(0, 3).join(' | '));
 
