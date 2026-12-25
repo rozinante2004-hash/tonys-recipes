@@ -21832,6 +21832,26 @@ window.SELF_TESTS = [
       } finally { window._fbUser=realUser; window.fetch=realFetch; _workerHealth=realHealth; }
     } },
 
+  { id:'he_buttons_address_the_app', group:'Features', name:'In Hebrew a button tells the app what to do in the masculine singular (שמור, מחק, הראה לי איך), and the app speaks to people in the plural (הקישו, שמרו את המתכון הראשון שלכם) (v41.35)',
+    test: async()=>{
+      // Tony, 26 Dec 2026: "When addressing the app or giving it directives, it should be in the single masculine form. I have decided the app is a male. When the app is addressing the user, then it should indeed use the plural terms."
+      var s=(await (await fetch('i18n/he.json', { cache:'no-store' })).json()).strings;
+      // his own words, on both sides of the rule
+      var his={ 'Save':'שמור', 'Keep it':'שמור', 'Delete':'מחק', '📤 Share':'📤 שתף', 'Continue with Google':'המשך עם Google', 'Leave them out':'אל תכלול אותם', '🏠 Start my own kitchen':'🏠 פתיחת מטבח משלי', 'Mark as cooked today':'סמן שהוכן היום',
+        'Bring your first recipe \u{1F373}':'שמרו את המתכון הראשון שלכם \u{1F373}', 'Get it on Google Play':'הורידו מ-Google Play', '✍️ Paste the text':'✍️ הדביקו את הטקסט' };
+      for(var k in his) if(s[k]!==his[k]) throw new Error('"'+k+'" is no longer as Tony worded it: '+s[k]);
+      // a new button in the plural: a short text that is a command in English and opens with one in the plural in Hebrew
+      var EN=/^(Copy|Delete|Save|Send|Share|Remove|Update|Import|Restore|Show|Hide|Clear|Undo|Block|Skip|Continue|Download|Translate|Duplicate|Mark|Add|Open|Edit|Keep|Replace|Search|Find|Rename|Publish|Load|Make|Turn|Use|Read|Ask|Back up|Put|Try again|Let|Notify|Tell me|Remind|Create|Discard|Dismiss|Print|Export|Reload|Switch|Suggest|Take)\b/;
+      var HE='הוסיפו אפשרו בטלו בקשו דלגו דרשו הזכירו החליפו המשיכו הסירו העתיקו הפכו הציגו הצמידו הראו השאירו השלימו השתמשו חסמו ייבאו מחקו נסו נקו סמנו עדכנו שחזרו שלחו שמרו תרגמו קחו הפעילו הציעו שכפלו שימו טענו הודיעו פרסמו שתפו ערכו חפשו שנו העלו תנו הוציאו הזיחו העמידו התעלמו נתקו גבו הורידו פתחו צרו קראו שאלו מצאו'.split(' ');
+      // what speaks to the reader (a hint, a title, a search box), another program's own button, and texts no screen shows any more
+      var READER=['Add some ingredients first','Ask a question about the app','Copy the recipe’s text, then:','Copy this as the bookmark’s address','Keep it tidy','Mark words on one line','Read all the rules','Save recipes from anywhere','Search recipes, ingredients…','Send the link from your own mail, with:','{1}Let them know','➕ Add to Chrome','🧩 Save recipes in one click',
+        'Duplicate recipe','Edit in Ginger','Make this line a sub-title (no step number)','Open deployed app','Save & delete test recipe','Share This App with Family','Share this app with family','Tell me when the log finds something','Use the suggested name','↻ Try again','✅ Save','🐑 Let a farm animal wander by now and then','📲 Share This App','🧭 Show me around'];
+      var bad=Object.keys(s).filter(function(k){ var e=k.replace(/^[^A-Za-z]+/, ''), h=/[\u05D0-\u05EA]+/.exec(s[k]);
+        return e.length<=48 && !/[.!?]$/.test(k) && EN.test(e) && h && HE.indexOf(h[0])!==-1 && READER.indexOf(k)===-1; });
+      if(bad.length) throw new Error('these buttons speak to the app in the plural: '+bad.map(function(k){ return k+' = '+s[k]; }).join('; '));
+      return Object.keys(his).length+' of his words; no button in the plural';
+    } },
+
   { id:'i18n_prompt_hebrew_plural', group:'Features', name:'The AI is told to write Hebrew in the plural, to call the app\u2019s owner “מנהל האפליקציה”, and to let the app speak of itself in the masculine singular (“קורא את המתכון…”) — only Hebrew (v39.66, v39.70, v40.10)',
     test: async()=>{
       // Tony: "Plural". The central Hebrew is rewritten to the plural (.github/workflows/he-plural.yml); without this
@@ -21839,6 +21859,8 @@ window.SELF_TESTS = [
       var he=i18nPrompt('he', ['Send the request']), fr=i18nPrompt('fr', ['Send the request']);
       if(!/HEBREW: address the reader in the PLURAL/.test(he)) throw new Error('the Hebrew prompt does not ask for the plural');
       if(he.indexOf('לחצו')===-1 || he.indexOf('שלכם')===-1) throw new Error('the Hebrew prompt gives no plural examples');
+      // v41.35 — Tony: "When addressing the app or giving it directives, it should be in the single masculine form"
+      if(!/A BUTTON or MENU ITEM is the other way round/.test(he) || he.indexOf('Save = שמור')===-1) throw new Error('the Hebrew prompt does not say a button addresses the app in the masculine singular');
       // v40.10 — Tony: "when the app is referring to itself, like when it reads a recipe, it should use the single male form"
       if(he.indexOf('MASCULINE SINGULAR present')===-1 || he.indexOf('קורא את המתכון')===-1 || he.indexOf('not קוראים')===-1) throw new Error('the Hebrew prompt does not say the app speaks of itself in the masculine singular');
       // v39.70 — Tony: the app's owner is "מנהל האפליקציה", as the 👑 button says, never בעל האפליקציה.
@@ -26184,7 +26206,7 @@ window.SELF_TESTS = [
         var iu=helpPlaceItem(helpPlace('import-url')), iuWas=iu.innerHTML;
         try{
           iu.textContent='\u{1F517} ייבוא מכתובת URL';
-          var he=helpGoSplit('טפו על + הוסיפו מתכון ▾ → \u{1F517} ייבוא מכתובת URL, הדביקו את הכתובת.', helpPlaceNames());
+          var he=helpGoSplit('טפו על + הוספת מתכון ▾ → \u{1F517} ייבוא מכתובת URL, הדביקו את הכתובת.', helpPlaceNames());
           if(he.place!=='import-url') throw new Error('a Hebrew step naming the Hebrew menu item is not taken to lead there: '+he.place);
         } finally { iu.innerHTML=iuWas; }
         if(helpGoSplit('Keep your backups safe somewhere.', helpPlaceNames()).place) throw new Error('an ordinary word was taken for a menu item');
@@ -26961,11 +26983,11 @@ window.SELF_TESTS = [
         ans=await ask('Use \u{1F517} Import from URL, ✍️ Paste free-hand text, or ✏️ Fill in manually under + Add Recipe ▾.');
         if(ans.querySelectorAll('[data-clip]').length!==1 || !ans.querySelector('[data-clip="addRecipe"]')) throw new Error('an answer naming three ways did not get the general clip alone');
         // in Hebrew, the way as this language's menu calls it; the clip in English; the button in Hebrew words
-        _i18nLang='he'; _i18nDict=Object.assign({}, real.dict||{}, { '\u{1F4C1} From File':'\u{1F4C1} מקובץ', '\u{1F3AC} Show me how: {1}':'\u{1F3AC} הראו לי איך: {1}' });
+        _i18nLang='he'; _i18nDict=Object.assign({}, real.dict||{}, { '\u{1F4C1} From File':'\u{1F4C1} מקובץ', '\u{1F3AC} Show me how: {1}':'\u{1F3AC} הראה לי איך: {1}' });
         var ways=helpWayClips('הקישו על קבצים וגיבוי ← \u{1F4C1} מקובץ');
         if(ways.length!==1 || ways[0]!=='fromFile') throw new Error('a Hebrew answer naming 📁 מקובץ did not find its clip: '+JSON.stringify(ways));
         var hb=helpClipButton(null, 'fromFile');
-        if(hb.textContent!=='\u{1F3AC} הראו לי איך: \u{1F4C1} מקובץ') throw new Error('in Hebrew the button says: '+hb.textContent);
+        if(hb.textContent!=='\u{1F3AC} הראה לי איך: \u{1F4C1} מקובץ') throw new Error('in Hebrew the button says: '+hb.textContent);
         hb.click();
         // v40.92 — 📁 From File has its Hebrew clip now ("Clip 10 sounds good. Approved."); a way whose Hebrew clip is not
         // made yet (✏️ Fill in manually, clip 11) still plays the English one

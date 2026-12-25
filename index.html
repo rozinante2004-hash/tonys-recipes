@@ -23513,9 +23513,14 @@ function i18nPrompt(lang, batch) {
     // v39.66 (audit U6, Tony: "Plural") — the Hebrew speaks to its reader in the plural, as the central Hebrew now does;
     // the AI had answered in the masculine singular ("📨 שלח את הבקשה"), so every release added singular phrases.
     + (lang === 'he' ? '7a. HEBREW: address the reader in the PLURAL, never the masculine singular and never a '
-      + '"him/her" slash form. Commands and buttons that tell the reader to act use the plural imperative '
-      + '(לחצו, הקישו, בחרו, שמרו, שלחו, נסו); "your" is שלכם, "you" is אתם / לכם / אתכם. A label that names a thing '
+      + '"him/her" slash form. An instruction, a hint or a title that tells the reader to act uses the plural imperative '
+      + '(לחצו, הקישו, בחרו, נסו); "your" is שלכם, "you" is אתם / לכם / אתכם. A label that names a thing '
       + 'or a state stays a noun or an adjective (שמירה, נשמר). '
+      // v41.35 — Tony, 26 Dec 2026: "When addressing the app or giving it directives, it should be in the single masculine
+      // form. I have decided the app is a male. When the app is addressing the user, then it should indeed use the plural terms."
+      + 'A BUTTON or MENU ITEM is the other way round: there the person tells the APP what to do, and the app is addressed '
+      + 'in the MASCULINE SINGULAR (Save = שמור, Delete = מחק, 📤 Share = שתף, Show me how = הראה לי איך), never the plural '
+      + '(not שמרו, not מחקו); a noun is as good (הוספת מתכון). '
       // v40.10 — Tony, 21 Nov 2026: "In the Hebrew translation, when the app is referring to itself, like when it reads a
       // recipe, it should use the single male form: קורא את המתכון and not the plural one."
       + 'When a line says what the APP itself is doing — a status such as "Reading the recipe…", "Opening…", "Getting '

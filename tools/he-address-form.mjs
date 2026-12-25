@@ -20,6 +20,10 @@
  *      Hebrew without vowels writes many commands as the past tense (שלח = "send" and "he sent") and some as
  *      adjectives (שמור = "save" and "saved"), so a command in the middle of a sentence is left for a person;
  *   3. the pronoun forms שלך → שלכם, אליך → אליכם, אותך → אתכם, ממך → מכם, עליך → עליכם, בשבילך → בשבילכם, לך → לכם.
+ * Since 26 Dec 2026 (Tony: "When addressing the app or giving it directives, it should be in the single masculine form …
+ * When the app is addressing the user, then it should indeed use the plural terms") rule 2 leaves a BUTTON alone: a short
+ * text that opens with the command and has no sentence in it (שמור, 📤 שתף, העתק קישור, קח אותי לסיור) is the person telling
+ * the app what to do. It is listed for a person to look at; which ones speak to the reader is in tools/he-plural-overrides.json.
  * What does not: "him/her" slash forms that are about someone else (לבעל/ת המטבח, חבר/ה), and singular forms outside
  * these positions — the proposal lists the strings that still hold one, for a person to look at.
  */
@@ -85,9 +89,14 @@ function clauseStart(text, at) {
 // The English says when an opening word that looks like a command is a state ("📱 Stored on this device only" →
 // "שמור במכשיר" = "saved", not "save"): then the first word is left.
 const STATE_EN = /^[^A-Za-z]*(Stored|Saved|Sent|Deleted|Copied|Checked|Closed|Written|Kept|Loaded|Opened|Shared|Removed|Selected|Chosen|Translated|Restored|Connected|Signed|Locked|Asked|Received|Accepted|Read-only|Read only)\b/;
+// A short text without a sentence in it, opening with a command: a button, where the person tells the app what to do.
+export function looksLikeButton(text) {
+  const t = String(text || '').replace(/\{\d\}/g, '').trim();
+  return t.length <= 48 && !/[.!?:;]|\n|, | — /.test(t.replace(/(\.\.\.|…)$/, '').replace(/\.(txt|zip|json|docx?)\b/gi, '').replace(/Bring!/g, 'Bring'));
+}
 // The plural of one string, and the reasons. Never touches {1} placeholders, Latin text or emoji.
 export function heAddressPlural(text, english) {
-  const stateFirst = STATE_EN.test(String(english || ''));
+  const stateFirst = STATE_EN.test(String(english || '')), button = looksLikeButton(text);
   let firstWord = true;
   const changes = [];
   // Once a command in this text has been made plural, the text is an instruction: a command joined to it by "או",
@@ -113,7 +122,7 @@ export function heAddressPlural(text, english) {
     // 3. pronouns (whole word; "לך" only when it is not opening a clause, where it can mean "go")
     if (PRONOUNS[w] && !(w === 'לך' && clauseStart(all, at))) { changes.push(w + ' → ' + PRONOUNS[w]); return PRONOUNS[w]; }
     // 2. a command opening a clause — or joined to one already made plural
-    if (COMMANDS[w] && !SLASH_ONLY.has(w) && !(isFirst && stateFirst) && (clauseStart(all, at) || (saw && joined(all, at)))) {
+    if (COMMANDS[w] && !SLASH_ONLY.has(w) && !(isFirst && (stateFirst || button)) && (clauseStart(all, at) || (saw && joined(all, at)))) {
       saw = true; changes.push(w + ' → ' + COMMANDS[w]); return COMMANDS[w];
     }
     if (saw && w.length > 2 && w[0] === 'ו' && COMMANDS[w.slice(1)] && !SLASH_ONLY.has(w.slice(1))) {
@@ -141,6 +150,7 @@ export function pluralWithOverrides(text, english, overrides) {
   const o = overrides && overrides[english];
   if (!o) return { text: r.text, changes: r.changes, override: '' };
   if (o.from === r.text) return { text: o.to, changes: r.changes.concat(['(reviewed by hand)']), override: 'used' };
+  if (o.to === text) return { text, changes: [], override: 'done' };   // written already: the rules above must not undo it
   return { text: r.text, changes: r.changes, override: 'stale' };
 }
 

@@ -1529,6 +1529,9 @@ invitation-only (unless adding to the tester's household)."
   (⏳ קורא את המתכון…, פותח, מביא, מתכונן, מתחבר, מפעיל, בודק) — never קוראים; the reader is still addressed in the
   plural. Rule 7a of `i18nPrompt` says so; the lines that were plural are reviewed fixes in
   `tools/he-plural-overrides.json`, written to the central Hebrew by he-plural.yml.
+- **A button addresses the app: masculine singular (v41.35, Tony, 26 Dec 2026).** שמור, מחק, 📤 שתף, הראה לי איך, or a noun (פתיחת מטבח משלי); whatever
+  speaks to the reader stays plural. 235 buttons reviewed by him one by one: `i18n/he.json`, `tools/he-plural-overrides.json`; `looksLikeButton` in
+  `tools/he-address-form.mjs`; rule 7a; Self Test `he_buttons_address_the_app`.
 - **Hebrew in the plural (v39.66, audit U6).** The interface's Hebrew addresses the reader in the plural (Tony's
   choice). `i18nPrompt` tells the AI so for Hebrew only (rule 7a). `tools/he-address-form.mjs` rewrites existing
   phrases from reviewed tables (slash forms anywhere; commands only at a clause's start; `שלך → שלכם` and the other
