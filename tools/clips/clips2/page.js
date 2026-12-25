@@ -71,19 +71,15 @@ ${tailCss}
   <header class="top"><h1>New how-to clips</h1>
     <div class="seg" role="group" aria-label="Language of the clips"><button type="button" id="en" aria-pressed="true">English</button><button type="button" id="he" aria-pressed="false" lang="he">עברית</button></div></header>
 ${PICK ? `  <section class="pick" id="pick" hidden aria-labelledby="pickh">
-    <h2 id="pickh">Two words: which one is right?</h2>
-    <p>Tap to listen, and tell me the letter for each. A is what the clips say now.</p>
+    <h2 id="pickh">Clip 26: which <bdi lang="he">מציינת</bdi> is right?</h2>
+    <p>Tap to listen, and tell me the letter. A is what the clip says now.</p>
     <div class="words">
-      <div><h3>Clip 16 · <bdi lang="he">השקט</bdi></h3>
-        <button type="button" data-w="1a"><b>A</b><span>In the clip now</span></button>
-        <button type="button" data-w="1b"><b>B</b><span>Shorter, with a very strong last syllable</span></button>
-        <button type="button" data-w="1c"><b>C</b><span>Slower, the last syllable long and high</span></button>
-        <button type="button" data-w="1d"><b>D</b><span>Other words: <bdi lang="he">ואת זמן השקט</bdi> (ha-she-ket)</span></button></div>
-      <div><h3>Clips 24 and 25 · <bdi lang="he">ייצאו</bdi></h3>
-        <button type="button" data-w="2a"><b>A</b><span>In the clips now</span></button>
-        <button type="button" data-w="2b"><b>B</b><span>Hardly any vowel before the “ts”</span></button>
-        <button type="button" data-w="2c"><b>C</b><span>Another recording</span></button>
-        <button type="button" data-w="2d"><b>D</b><span>Other words: <bdi lang="he">הקישו על ייצוא צ׳אט</bdi></span></button></div>
+      <div>
+        <button type="button" data-w="1a"><b>A</b><span>In the clip now: short, the last syllable strong</span></button>
+        <button type="button" data-w="1b"><b>B</b><span>Another recording, a little slower</span></button></div>
+      <div>
+        <button type="button" data-w="1c"><b>C</b><span>As the voice said it, nothing changed</span></button>
+        <button type="button" data-w="1d"><b>D</b><span>Another word: <bdi lang="he">האפליקציה מראה לכמה מתכונים</bdi></span></button></div>
     </div>
   </section>` : ''}
   <div class="cols">
@@ -103,7 +99,7 @@ ${e}
   const STATE = ${JSON.stringify(STATE)};
   let n = NS[0], lang = 'en', live = null, job = 0; const kept = new Map();
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  let word = null; const hush = () => { if (word) { word.a.pause(); word.b.classList.remove('on'); word = null; } };   // the two words' versions: one at a time, the clip stopped
+  let word = null; const hush = () => { if (word) { word.a.pause(); word.b.classList.remove('on'); word = null; } };   // a word's versions: one at a time, the clip stopped
   if ($('pick')) $('pick').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const same = word && word.b === b; hush(); if (same) return; const st = $('stop'); if (st) st.click();
     const w = word = { b: b, a: new Audio('words/' + b.dataset.w + '.mp3') }; b.classList.add('on'); const done = () => { if (word === w) hush(); }; w.a.onended = done; w.a.onerror = done; const q = w.a.play(); if (q) q.catch(done); };
   $('controls').addEventListener('click', hush);

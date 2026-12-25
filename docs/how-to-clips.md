@@ -362,6 +362,9 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
 - **His choices (25 Dec): B for השקט** — given in Latin letters, "hashakét": a very light "sha" and a strong, long "ket" — in both places of clip 16 (line 5 recorded anew the same way, `takes-he/z11.json`), **C for
   ייצאו** — יָצְאוּ, a short light "ya" — in 24 and 25, in the app since v41.28. Offering versions settled in one round what three rounds of notes had not: `page.js` shows "Which one is right?" whenever
   `pub/words/` holds recordings (1a.mp3 …); do it after the second miss, not the fourth.
+- **26, מציינת "me-tsa-ye-e-net" (his third note on it, 25 Dec)**: the shaped take had its last vowel stretched ×1.35 after a long soft glide, and the ear counted the glide as a syllable. A stress moved
+  to the end needs loudness and pitch, not length: 0.57 s instead of 0.79, "ye" 0.14 s with one clear "y", "net" +2.5 dB and +3 semitones, nothing lengthened (`shape.py`, `mcyA`, from 'מֵצַא יֶנֶת', two
+  short words). **He chose C: `bmcy_b2`, the voice's own recording, unshaped** — shaping is for what the voice will not say; when one take says it, take that. `choice.py` makes `pub/words/1a.mp3` … from the takes, `page.js` shows them.
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 

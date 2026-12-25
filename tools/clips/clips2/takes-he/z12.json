@@ -1,0 +1,25 @@
+{
+ "emcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayenEt",
+  "max": 0.66,
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "meciyenet",
+   "mecayeenet",
+   "meecayenet",
+   "mecayeneet"
+  ],
+  "n": 3,
+  "try": [
+   "metsayenét",
+   "metsayénet",
+   "metsa-yenét",
+   "מֵצַא יֶנֶת",
+   "מֵצָה יֵנֵת"
+  ]
+ }
+}

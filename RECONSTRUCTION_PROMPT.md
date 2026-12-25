@@ -2039,7 +2039,7 @@ canonical address resolve a share link; the app asks once more after 3 s, then s
 hyphenated Hebrew word — in `.brand-whole` (`white-space: nowrap`); used by the welcome's title and the line under it.
 
 **The menu's clips (v41.20).** `MENU_CLIPS` [id, slug, the menu's name for the item] → `APP_CLIPS[id]` (files `media/my-kitchen-notes-how-to-<slug>-en|he`),
-`MENU_HE` the ids whose Hebrew clip exists (v41.28: thirteen of the fifteen; an id without one plays, and is listed, in English); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
+`MENU_HE` the ids whose Hebrew clip exists (v41.29: all fifteen; an id without one plays, and is listed, in English); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
 English or the app's language), at most two, used by `helpEndClips` only when the answer is about no way of adding a recipe. Self Test `menu_clips`.
 
 **Photos that never reached the cloud (v41.19, households layout).** `_photoAwaited` (id → true; `wait` in `tonys_cloud_base`): the recipe says it
@@ -2084,7 +2084,8 @@ bottom (sticky). A name that is an address breaks (`#dsText`, `#saveStatusBar`: 
 **The first-contact wizard, finished (v38.97 – v39.04).** `?setup=1` shows it on a browser already used (a browser
 keeps one private session for all its private windows, and a browser holding recipes opens on them offline).
 ⚙️ → 👑 → 🧑‍🍳 Preview the first-visit setup walks every page (since v41.14 the short road's) and records nothing. `html.setup-first` (an inline
-script before `#loginScreen`) hides the old sign-in card from the first paint; the service worker's first
+script before `#loginScreen`) hides the old sign-in card from the first paint, for 15 seconds at most (a net for a welcome that never comes);
+while a page of the welcome is open, CSS keeps it hidden (`body:has(> #setupWiz)`, v41.29), and behind "Ask for one" too (`html.setup-ask`); the service worker's first
 `controllerchange` does not reload; `setupCreate` closes only the account page and a waiting device page goes on
 (`_setupDeviceGoOn`); the older device offer never shows over the wizard or the rules. Every window after it — the
 kitchen's welcome, "Name your kitchen", "Your collection is ready", the e-mail confirmation windows, the beta's

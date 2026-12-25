@@ -14310,6 +14310,14 @@ window.SELF_TESTS = [
         if(localStorage.getItem(SETUP_SEEN_KEY)!=='wizard') throw new Error('the welcome was not noted');
         // asking for an invitation, and thinking better of it: back on the welcome
         window.giftAskInvitation=async function(){ return false; }; await setupAskInvitation(); if(!document.querySelector('#setupWiz #swAsk')) throw new Error('"Ask for one", cancelled, did not come back to the welcome');
+        // v41.29 — one sign-in page at a time: the old one stays out of sight for as long as the welcome, or "Ask for one", is open (Tony, 25 Dec 2026: "I got a window behind a window")
+        var card=document.querySelector('#loginScreen .login-card'), behind=function(){ return getComputedStyle(card).visibility!=='hidden'; }, early=document.documentElement.classList.contains('setup-first');
+        document.documentElement.classList.remove('setup-first');
+        if(behind()) throw new Error('the sign-in page shows behind the welcome');
+        window.giftAskInvitation=async function(){ var o=document.createElement('div'); if(document.getElementById('askOverlay')) throw new Error('a window is open'); o.id='askOverlay'; document.body.appendChild(o); var b=behind(); o.remove(); if(b) throw new Error('shown'); return true; };
+        var asked=await setupAskInvitation(); if(!asked) throw new Error('the sign-in page shows behind "Ask for an invitation"');
+        if(document.documentElement.classList.contains('setup-ask') || !behind()) throw new Error('the sign-in page did not come back');
+        if(early) document.documentElement.classList.add('setup-first'); window.giftAskInvitation=async function(){ return false; }; setupWelcome();
         // the e-mail page, and back
         ov=document.getElementById('setupWiz'); ov.querySelector('#swGo').click(); ov=document.getElementById('setupWiz');
         ['#swEmail','#swPass','#swRemember','#swCreate','#swHave','#swBack'].forEach(function(q){ if(!ov.querySelector(q)) throw new Error('the e-mail page has no '+q); });
