@@ -15,6 +15,7 @@ const tail = e.lastIndexOf('})();'); e = e.slice(0, tail) + `  return { total: T
 `;
 const css = f => fs.readFileSync('../clip11he/' + f, 'utf8'); let base = css('css_base.txt'); base = base.slice(base.indexOf('.stage {')); let tailCss = css('css_tail.txt').split('\n').filter(l => !/^\.(ctl|note|card2|wrap)|^\.capture \.wrap/.test(l)).join('\n');
 const icon = 'data:image/png;base64,' + fs.readFileSync('/home/user/tonys-recipes/icons/icon-512.png').toString('base64');
+const PICK = fs.existsSync('pub/words');   // "Which one is right?": versions of a word to choose from (pub/words/1a.mp3 …), while there are any
 const list = JSON.parse(fs.readFileSync('pub/list.json', 'utf8'));
 const STATE = JSON.parse(fs.readFileSync('state.json', 'utf8'));   // Tony's word on each clip, by language
 const page = `<title>New how-to clips</title>
@@ -69,7 +70,7 @@ ${tailCss}
 <div class="page" id="page">
   <header class="top"><h1>New how-to clips</h1>
     <div class="seg" role="group" aria-label="Language of the clips"><button type="button" id="en" aria-pressed="true">English</button><button type="button" id="he" aria-pressed="false" lang="he">עברית</button></div></header>
-  <section class="pick" id="pick" hidden aria-labelledby="pickh">
+${PICK ? `  <section class="pick" id="pick" hidden aria-labelledby="pickh">
     <h2 id="pickh">Two words: which one is right?</h2>
     <p>Tap to listen, and tell me the letter for each. A is what the clips say now.</p>
     <div class="words">
@@ -84,7 +85,7 @@ ${tailCss}
         <button type="button" data-w="2c"><b>C</b><span>Another recording</span></button>
         <button type="button" data-w="2d"><b>D</b><span>Other words: <bdi lang="he">הקישו על ייצוא צ׳אט</bdi></span></button></div>
     </div>
-  </section>
+  </section>` : ''}
   <div class="cols">
     <section class="play" aria-label="The clip">
       <div class="stage" id="stage"><div class="wait">Opening the clip…</div></div>
@@ -103,13 +104,13 @@ ${e}
   let n = NS[0], lang = 'en', live = null, job = 0; const kept = new Map();
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   let word = null; const hush = () => { if (word) { word.a.pause(); word.b.classList.remove('on'); word = null; } };   // the two words' versions: one at a time, the clip stopped
-  $('pick').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const same = word && word.b === b; hush(); if (same) return; const st = $('stop'); if (st) st.click();
+  if ($('pick')) $('pick').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const same = word && word.b === b; hush(); if (same) return; const st = $('stop'); if (st) st.click();
     const w = word = { b: b, a: new Audio('words/' + b.dataset.w + '.mp3') }; b.classList.add('on'); const done = () => { if (word === w) hush(); }; w.a.onended = done; w.a.onerror = done; const q = w.a.play(); if (q) q.catch(done); };
   $('controls').addEventListener('click', hush);
   function lists() { const groups = {}; NS.forEach(k => { const c = LIST[k][lang]; (groups[c.group] = groups[c.group] || []).push(k); });
     $('lists').lang = lang; $('lists').dir = lang === 'he' ? 'rtl' : 'ltr';
     $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + (STATE[lang][k] ? ' <em class="' + (STATE[lang][k] === 'Approved' ? 'ok' : 'new') + '" dir="ltr">' + STATE[lang][k] + '</em>' : '') + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
-    $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); $('pick').hidden = lang !== 'he'; if (lang !== 'he') hush(); }
+    $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); if ($('pick')) $('pick').hidden = lang !== 'he'; if (lang !== 'he') hush(); }
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
   async function open(k, L, quiet) {
     n = k; lang = L; const id = ++job; lists(); if (!quiet) { try { history.replaceState(null, '', '#clip' + n + '-' + lang); } catch (e) {} }

@@ -1,0 +1,19 @@
+{
+ "dS5": {
+  "phrase": "העבודה על מנה אחת משתלבת בזמן X של מנה אחרת:",
+  "word": "השקט",
+  "want": "haSakEt",
+  "max": 0.62,
+  "c": [
+   "haSeket",
+   "heSeket",
+   "haSakat",
+   "haSkaet",
+   "haSaaket"
+  ],
+  "n": 7,
+  "try": [
+   "hashakét"
+  ]
+ }
+}

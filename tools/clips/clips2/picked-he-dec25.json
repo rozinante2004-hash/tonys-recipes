@@ -51,35 +51,35 @@
  ],
  "16/he/s4": [
   [
-   "now4",
+   "now",
    "",
    null,
    "העבודה,"
   ],
   [
    "z:cSk",
-   "d0",
+   "a2",
    null,
    null
   ]
  ],
  "16/he/s5": [
   [
-   "now4",
+   "now",
    "",
    null,
    "לי."
   ],
   [
-   "z:shS5",
-   "z0",
+   "z:dS5",
+   "a5",
    null,
    null
   ],
   [
-   "now4",
-   "",
-   "פחות",
+   "z:xbmk",
+   "a0",
+   null,
    null
   ]
  ],
@@ -214,14 +214,14 @@
  ],
  "24/he/s2": [
   [
-   "now4",
+   "now",
    "",
    null,
    "צ׳אט:"
   ],
   [
-   "z:cyc",
-   "d1",
+   "z:aycu",
+   "a3",
    null,
    null
   ]
@@ -248,14 +248,14 @@
  ],
  "25/he/s2": [
   [
-   "now4",
+   "now",
    "",
    null,
    "צ׳אט:"
   ],
   [
-   "z:cyc",
-   "d1",
+   "z:aycu",
+   "a3",
    null,
    null
   ]

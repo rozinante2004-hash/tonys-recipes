@@ -30,8 +30,12 @@ PICK4={'16/he/s4':[('now4','',None,'העבודה,'),('z:cSk','d0',None,None)],
  '16/he/s5':[('now4','',None,'לי.'),('z:shS5','z0',None,None),('now4','','פחות',None)],
  '24/he/s2':[('now4','',None,'צ׳אט:'),('z:cyc','d1',None,None)],
  '25/he/s2':[('now4','',None,'צ׳אט:'),('z:cyc','d1',None,None)]}
+PICK5={'16/he/s4':[('now','',None,'העבודה,'),('z:cSk','a2',None,None)],   # his choice: B, twice; and C
+ '16/he/s5':[('now','',None,'לי.'),('z:dS5','a5',None,None),('z:xbmk','a0',None,None)],
+ '24/he/s2':[('now','',None,'צ׳אט:'),('z:aycu','a3',None,None)],
+ '25/he/s2':[('now','',None,'צ׳אט:'),('z:aycu','a3',None,None)]}
 if __name__=='__main__':
-    only=sys.argv[1:]; SR=takes.SR; ALL={**PICK,**PICK2,**PICK3,**PICK4}; PICK=PICK4 if '--round4' in only else PICK3 if '--round3' in only else PICK2 if '--round2' in only else PICK; only=[x for x in only if x[0]!='-']; json.dump({k:[list(p) for p in v] for k,v in ALL.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
+    only=sys.argv[1:]; SR=takes.SR; ALL={**PICK,**PICK2,**PICK3,**PICK4,**PICK5}; PICK=PICK5 if '--round5' in only else PICK4 if '--round4' in only else PICK3 if '--round3' in only else PICK2 if '--round2' in only else PICK; only=[x for x in only if x[0]!='-']; json.dump({k:[list(p) for p in v] for k,v in ALL.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
     for k,parts in PICK.items():
         if only and k not in only: continue
         n,l,s=k.split('/'); out=f'voice/{n}/{l}/raw/{s}.json'; fs=[]

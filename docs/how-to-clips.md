@@ -359,6 +359,9 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   shortest first vowel of twelve takes (יָצְאוּ, 0.24 s). Latin letters with an accent ("hashakét", "yatsú") work too (`phrases.json`: such a spelling → the caption's word). After three rounds of guessing,
   the clips page has "Two words: which one is right?" (Hebrew side): four versions of each, D with other words (ואת זמן השקט, ha-SHE-ket; הקישו על ייצוא צ׳אט, WhatsApp's own button). His letter decides.
   26 was not mentioned: ask before it goes in.
+- **His choices (25 Dec): B for השקט** — given in Latin letters, "hashakét": a very light "sha" and a strong, long "ket" — in both places of clip 16 (line 5 recorded anew the same way, `takes-he/z11.json`), **C for
+  ייצאו** — יָצְאוּ, a short light "ya" — in 24 and 25, in the app since v41.28. Offering versions settled in one round what three rounds of notes had not: `page.js` shows "Which one is right?" whenever
+  `pub/words/` holds recordings (1a.mp3 …); do it after the second miss, not the fourth.
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 
