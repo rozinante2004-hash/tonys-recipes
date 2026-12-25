@@ -842,5 +842,25 @@
  "Continue offline (sign in later — nothing is lost)": {
   "from": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – שום דבר לא יאבד)",
   "to": "המשיכו ללא התחברות (אפשר להתחבר אחר כך – דבר לא ילך לאיבוד)"
+ },
+ "🔀 Propose order": {
+  "from": "🔀 הציעו סדר",
+  "to": "🔀 סדר לי"
+ },
+ "Note down the dishes you are making, then Propose order: one dish’s work is fitted into another’s quiet time.": {
+  "from": "רשמו את המנות שאתם מכינים, ואז הציעו סדר: העבודה על מנה אחת משובצת בזמן השקט של מנה אחרת.",
+  "to": "רשמו את המנות שאתם מכינים, ואז הקישו על סדר לי: העבודה על מנה אחת משובצת בזמן השקט של מנה אחרת."
+ },
+ "Pin it: 🔀 Propose order keeps it in its place": {
+  "from": "הצמידו: 🔀 הציעו סדר ישאיר אותו במקומו",
+  "to": "הצמידו: 🔀 סדר לי ישאיר אותו במקומו"
+ },
+ "Pinned — 🔀 Propose order keeps it in its place. Tap to unpin.": {
+  "from": "מוצמד — 🔀 הציעו סדר משאיר אותו במקומו. הקישו כדי לבטל את ההצמדה.",
+  "to": "מוצמד — 🔀 סדר לי משאיר אותו במקומו. הקישו כדי לבטל את ההצמדה."
+ },
+ "Stove burners": {
+  "from": "להבות כיריים",
+  "to": "מבערים"
  }
 }

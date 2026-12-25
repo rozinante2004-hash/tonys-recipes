@@ -4,6 +4,7 @@
 import json, subprocess, base64, re, sys, os, shutil
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
+from alias import alias
 SR = 44100; MARK = re.compile('[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]')
 T = os.environ.get('TAKE', ''); OUT = 'clean' + T
 CUTS = json.load(open('cuts.json')) if os.path.exists('cuts.json') else {}   # {"17/he/s4": [["word after the pause", seconds to keep], …]}
@@ -18,6 +19,7 @@ def one(job):
     n, lang, i, want = job; f = f'voice/{n}/{lang}/raw/s{i}{T}.json'; d = json.load(open(f)); a = d['alignment']; raw = base64.b64decode(d['audio_base64']); say = []
     ch, st, en = list(a['characters']), list(a['character_start_times_seconds']), list(a['character_end_times_seconds'])
     keep = [j for j, c in enumerate(ch) if not MARK.match(c)]; ch = [ch[j] for j in keep]; st = [st[j] for j in keep]; en = [en[j] for j in keep]
+    ch, st, en = alias(ch, st, en)
     I = lufs(raw); g = (-16.7 if lang == 'he' else -17.5) - I
     s = pcm(raw, f'volume={g:.1f}dB,alimiter=limit=0.84:level=false:attack=2:release=40')
     floor = -33 if lang == 'he' else -40; W = int(.01 * SR)

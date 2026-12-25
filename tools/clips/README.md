@@ -15,6 +15,10 @@ In `clips2/`, in this order (the app served at 127.0.0.1:8168, `node`, Playwrigh
    English since 25 Dec: `python3 takes.py record <file.json>` records several takes of a line (button names in small letters) and measures
    the pauses, a question's rise, a stressed word and an "s"; the chosen ones (`picked-takes.json`) go to `voice/<n>/<lang>/raw`, then `proc.py`,
    then `python3 tighten.py <n>/<lang>`: no silence over 0.1 s inside a phrase.
+   Hebrew since 25 Dec: a word the voice misreads gets another spelling (`spellings.json`: its letters → the caption's word); `python3 screen.py takes-he/z1.json` tries
+   spellings in a short phrase and ranks them by the vowels and the stress asked for; `python3 lines.py takes-he/t10.json` records whole lines and ranks the takes;
+   `assemble.py` puts the chosen ones in place (halves joined at their pause); then `proc.py`, `tighten.py`; `pauses.py 13 14 …` lists every pause heard, `trim.py`
+   shortens those in `trims.json`; `check_he.py` listens once more. They need `pip install pocketsphinx praat-parselmouth`, and measure only: Tony's ear decides.
 5. `node build.js`, `node page.js` → `pub/` (one page, a file per clip and language); `node look.js 13-en …` → a sheet of every
    moment; `node pagetest.js` plays the page.
 6. An approved clip: `./render-list.sh 13-en 14-en …` (the page served at 127.0.0.1:8171) → `video/`, about a minute each, three side by side; then `media/`.

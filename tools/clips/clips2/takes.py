@@ -3,6 +3,7 @@
 import json,sys,os,subprocess,base64,re
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
+from alias import alias
 SR=44100; mode,F=sys.argv[1:3]; J=json.load(open(F)); only=sys.argv[3:]
 D=json.loads(subprocess.run(['node','-e',"const {C}=require('./spec.js');const o={};for(const n in C)o[n]=C[n].scenes.map(s=>({en:s.say[0],he:s.say[1]}));console.log(JSON.stringify(o))"],capture_output=True,text=True).stdout)
 TAG="My Kitchen Notes. All your recipes, in one place, for good."
@@ -29,7 +30,7 @@ def pcm(b): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','-',
 MARK=re.compile('[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]')
 def load(f):
     d=json.load(open(f)); a=d['alignment']; ch=a['characters']; st=a['character_start_times_seconds']; en=a['character_end_times_seconds']; q=[i for i,c in enumerate(ch) if not MARK.match(c)]
-    return pcm(base64.b64decode(d['audio_base64'])),[ch[i] for i in q],[st[i] for i in q],[en[i] for i in q]
+    return (pcm(base64.b64decode(d['audio_base64'])),)+alias([ch[i] for i in q],[st[i] for i in q],[en[i] for i in q])
 def words(ch):
     o=[];w=None
     for i,c in enumerate(ch+[' ']):
@@ -37,7 +38,7 @@ def words(ch):
         if not c.strip() and w is not None: o.append((w,i-1,''.join(ch[w:i]))); w=None
     return o
 def norm(w): return re.sub(r'[^\w’\']','',MARK.sub('',w)).lower()
-def quiet(s,x0,x1,thr=.035):   # the longest stretch below 3.5 % of the line's loudest, between two moments
+def quiet(s,x0,x1,thr=.07):   # the longest stretch below 3.5 % of the line's loudest, between two moments
     W=int(.005*SR); pk=np.percentile(np.abs(s),99.5); run=best=0
     for x in range(max(0,int(x0*SR)),min(int(x1*SR),len(s)-W),W): run=run+1 if np.max(np.abs(s[x:x+W]))<pk*thr else 0; best=max(best,run)
     return best*.005

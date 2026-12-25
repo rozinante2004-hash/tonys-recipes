@@ -16,7 +16,7 @@ const tail = e.lastIndexOf('})();'); e = e.slice(0, tail) + `  return { total: T
 const css = f => fs.readFileSync('../clip11he/' + f, 'utf8'); let base = css('css_base.txt'); base = base.slice(base.indexOf('.stage {')); let tailCss = css('css_tail.txt').split('\n').filter(l => !/^\.(ctl|note|card2|wrap)|^\.capture \.wrap/.test(l)).join('\n');
 const icon = 'data:image/png;base64,' + fs.readFileSync('/home/user/tonys-recipes/icons/icon-512.png').toString('base64');
 const list = JSON.parse(fs.readFileSync('pub/list.json', 'utf8'));
-const STATE = JSON.parse(fs.readFileSync('state.json', 'utf8'));   // Tony's word on each English clip
+const STATE = JSON.parse(fs.readFileSync('state.json', 'utf8'));   // Tony's word on each clip, by language
 const page = `<title>New how-to clips</title>
 <meta name="claude:search" content="A viewer for fifteen short how-to videos of a recipe app, each in English and Hebrew: meal ideas, the work planner, sharing with other kitchens and family, recipes found in group chats, and tidying up the collection. Pick a clip from the list, play, pause and drag through it, and read what the narrator says line by line. Dark brown, like a small screening room.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -84,7 +84,7 @@ ${e}
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function lists() { const groups = {}; NS.forEach(k => { const c = LIST[k][lang]; (groups[c.group] = groups[c.group] || []).push(k); });
     $('lists').lang = lang; $('lists').dir = lang === 'he' ? 'rtl' : 'ltr';
-    $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + (lang === 'en' && STATE[k] ? ' <em class="' + (STATE[k] === 'Approved' ? 'ok' : 'new') + '">' + STATE[k] + '</em>' : '') + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
+    $('lists').innerHTML = Object.entries(groups).map(([g, ks]) => '<h2>' + esc(g) + '</h2>' + ks.map(k => '<button type="button" data-n="' + k + '"' + (k === n ? ' aria-current="true"' : '') + '><b>' + k + ' · ' + esc(LIST[k][lang].title) + (STATE[lang][k] ? ' <em class="' + (STATE[lang][k] === 'Approved' ? 'ok' : 'new') + '" dir="ltr">' + STATE[lang][k] + '</em>' : '') + '</b><i>' + mmss(LIST[k][lang].sec) + '</i></button>').join('')).join('');
     $('en').setAttribute('aria-pressed', lang === 'en'); $('he').setAttribute('aria-pressed', lang === 'he'); }
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
   async function open(k, L, quiet) {

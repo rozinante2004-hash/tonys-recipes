@@ -9,7 +9,7 @@ from proc import mp3
 RULE={'en':{'':(.10,.05),',':(.42,.34),'.':(.75,.58)},'he':{'':(.17,.09),',':(.55,.38),'.':(.85,.62)}}
 def one(f,lang):
     d=json.load(open(f)); s=pcm(base64.b64decode(d['audio'])); ch,st,en=d['ch'],list(d['st']),list(d['en']); W=int(.005*SR); pk=np.percentile(np.abs(s),99.5); said=[]
-    thr=max(pk*(.03 if lang=='en' else .035),60)
+    thr=max(pk*(.03 if lang=='en' else .065),60)   # Hebrew: a faint breath of Nimrod's fills his pauses (Tony, 25 Dec: "Pause too long", 1.2 s of it)
     q=[np.max(np.abs(s[x:x+W]))<thr for x in range(0,len(s)-W,W)]; runs=[];i=0
     while i<len(q):
         if q[i]:

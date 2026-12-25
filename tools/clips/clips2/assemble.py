@@ -1,0 +1,33 @@
+# assemble.py: Tony's 25 Dec notes on the Hebrew clips: the chosen takes into voice/<clip>/he/raw (a line of two halves is joined at its pause)
+import json,base64,subprocess,sys,shutil
+import numpy as np
+A=sys.argv; sys.argv=['x','none','t1.json']; import takes; sys.argv=A
+T=lambda tag,k,v:f"voice/takes/{k}_{v}.json" if tag=='z' else f"voice/takes/{tag+'_' if tag else ''}{k.replace('/','-')}_{v}.json"
+PICK={'13/he/s5':[('','b0')],'14/he/s5':[('t10','b1')],'15/he/s2':[('t10','a2',None,'הראשונה,'),('z:ymzv2','b0',None,'שלי,'),('t10','a2','ורשמו','שורה.'),('t10','a1','הקישו#1',None)],'15/he/s3':[('','a0')],'16/he/s2':[('','a0')],
+ '16/he/s4':[('t10','a2',None,'העבודה,'),('t11:16/he/s41','a2',None,None)],'16/he/s5':[('t10','a3',None,'לי.'),('t12:16/he/s51','b2',None,None)],
+ '17/he/s0':[('t10','a1')],'17/he/s1':[('','b0',None,'באפליקציה?',.3),('t13:17/he/s11','a0',None,None)],'17/he/s2':[('z:zmzhe','b1',None,None),('t10','a0','הוא',None)],'17/he/s5':[('t10','a3',None,'מהם.'),('t10','a2','אהבתם',None)],'18/he/s4':[('','b0')],
+ '20/he/s1':[('t10','a1')],'20/he/s2':[('z:zyxke','b1',None,None),('t10','a2','כדי',None)],'22/he/s1':[('t10','a0')],'22/he/s3':[('t10','a1')],'23/he/s0':[('t10','b2')],'23/he/s2':[('t11:23/he/s20','c0',None,None),('z:ybkst','a1',None,None)],
+ '24/he/s0':[('t10','a0')],'24/he/s1':[('t10','a2',None,'עסיסי?'),('t13:24/he/s11','a0',None,None)],'24/he/s2':[('t10','a1')],'24/he/s3':[('','a0')],'25/he/s1':[('','a0',None,'שלכם?'),('t13:25/he/s11','a1',None,None)],'25/he/s2':[('t10:24/he/s2','a1')],'25/he/s4':[('t13:25/he/s41','a3')],'25/he/s6':[('','b0')],
+ '26/he/s2':[('t10','a0')],'26/he/s4':[('t10','b1')],'26/he/s5':[('','b0')]}
+if __name__=='__main__':
+    only=sys.argv[1:]; SR=takes.SR; json.dump({k:[list(p) for p in v] for k,v in PICK.items()},open('picked-he-dec25.json','w'),ensure_ascii=False,indent=1)
+    for k,parts in PICK.items():
+        if only and k not in only: continue
+        n,l,s=k.split('/'); out=f'voice/{n}/{l}/raw/{s}.json'; fs=[]
+        for p in parts: tag,_,kk=p[0].partition(':'); fs.append(T(tag,kk or k,p[1]))
+        if len(parts)==1: shutil.copy(fs[0],out); continue
+        S=[];C=[];ST=[];EN=[]; ref=None
+        for f,p in zip(fs,parts):
+            x,ch,st,en=takes.load(f); W=takes.words(ch)
+            def at(w): w,_,m=w.partition('#'); h=[i for i,q in enumerate(W) if takes.norm(q[2])==takes.norm(w)]; return h[int(m or 0)]
+            i0=at(p[2]) if p[2] else 0; i1=at(p[3]) if p[3] else len(W)-1
+            a=0 if not p[2] else max(0,st[W[i0][0]]-.05); b=len(x)/SR if i1==len(W)-1 else st[W[i1+1][0]]-.04
+            y=x[int(a*SR):int(b*SR)].copy(); act=y[np.abs(y)>np.percentile(np.abs(y),60)]; lv=np.sqrt((act**2).mean()); ref=ref or lv; y*=ref/lv
+            if len(p)>4 and p[4]:   # a longer pause after this piece: its own quietest 40 ms, repeated both ways
+                w=int(.04*SR); t=y[-int(.25*SR):]; q=min(range(0,len(t)-w,w//4),key=lambda i:np.abs(t[i:i+w]).max()); c=t[q:q+w]; c=np.concatenate([c,c[::-1]]); y=np.concatenate([y,np.resize(c,int(p[4]*SR))])
+            F=int(.012*SR); y[:F]*=np.linspace(0,1,F); y[-F:]*=np.linspace(1,0,F); base=sum(len(q) for q in S)/SR-a
+            if C: C.append(' '); ST.append(EN[-1]); EN.append(st[W[i0][0]]+base)
+            for j in range(W[i0][0],W[i1][1]+1): C.append(' ' if ch[j].isspace() else ch[j]); ST.append(st[j]+base); EN.append(en[j]+base)
+            S.append(y)
+        z=np.concatenate(S); mp3=subprocess.run(['ffmpeg','-v','error','-f','s16le','-ac','1','-ar',str(SR),'-i','-','-c:a','libmp3lame','-b:a','192k','-f','mp3','-'],input=np.clip(z,-32768,32767).astype(np.int16).tobytes(),capture_output=True).stdout
+        json.dump({'audio_base64':base64.b64encode(mp3).decode(),'alignment':{'characters':C,'character_start_times_seconds':ST,'character_end_times_seconds':EN}},open(out,'w'),ensure_ascii=False); print('joined',k,''.join(C))

@@ -1,1 +1,36 @@
-{"13": "Approved", "21": "Approved", "23": "Approved", "14": "Approved", "15": "Approved", "16": "Approved", "17": "Approved", "18": "Approved", "19": "Approved", "20": "Approved", "22": "Approved", "24": "Approved", "25": "Approved", "26": "Approved", "27": "Approved"}
+{
+ "en": {
+  "13": "Approved",
+  "21": "Approved",
+  "23": "Approved",
+  "14": "Approved",
+  "15": "Approved",
+  "16": "Approved",
+  "17": "Approved",
+  "18": "Approved",
+  "19": "Approved",
+  "20": "Approved",
+  "22": "Approved",
+  "24": "Approved",
+  "25": "Approved",
+  "26": "Approved",
+  "27": "Approved"
+ },
+ "he": {
+  "13": "Changed",
+  "14": "Changed",
+  "15": "Changed",
+  "16": "Changed",
+  "17": "Changed",
+  "18": "Changed",
+  "19": "Approved",
+  "20": "Changed",
+  "21": "Approved",
+  "22": "Changed",
+  "23": "Changed",
+  "24": "Changed",
+  "25": "Changed",
+  "26": "Changed",
+  "27": "Approved"
+ }
+}
