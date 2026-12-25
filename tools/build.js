@@ -268,6 +268,13 @@ if (overrides.android && (overrides.android.sha256 || []).length) {
     target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: sha256 }
   }], null, 2) + '\n');
 }
+// v41.35 — "Get it on Google Play" leads to this copy's own app, and only once the site names the app's key (without it the
+// app would open with an address bar).
+if (cfg.playUrl) {
+  const { package: pkg, sha256 } = overrides.android || {};
+  if (![`https://play.google.com/store/apps/details?id=${pkg}`, `https://play.google.com/apps/testing/${pkg}`].includes(cfg.playUrl)) fail('playUrl is not the page of this copy\u2019s own app in Google Play (' + pkg + '): ' + cfg.playUrl);
+  if (!(sha256 || []).length) fail('playUrl is set, but android.sha256 names no key: the app would open with an address bar');
+}
 // The iPhone app of this copy (ios/): with Apple's Team ID, the site says that its links (a sent recipe, an invitation, a
 // sign-in link) open in the app, and that the app may fill in the passwords kept for the site.
 if (overrides.ios && overrides.ios.team) {

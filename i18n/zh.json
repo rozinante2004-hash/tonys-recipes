@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798173683747,
- "count": 3610,
+ "count": 3617,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3612,6 +3612,13 @@
   "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "目前新厨房仅凭邀请开放。我们可以为你登录所用的地址 {1} 向应用的所有者申请邀请。收到后，请再次点按 🏠 创建我自己的厨房。",
   "Your kitchen could not be opened": "无法打开你的厨房",
   "Your role: {1}": "你的角色：{1}",
-  "👑 Owner": "👑 所有者"
+  "👑 Owner": "👑 所有者",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "从 Google Play 获取应用：之后在 Instagram、Facebook 或 Chrome 中点「分享」时，它就会出现。",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "从 Google Play 获取应用，它就会出现在你手机的分享菜单中。之后，在任何食谱帖子或网站上，点「分享」并选择此应用，食谱就会来到这里——无需复制粘贴。",
+  "Tap the button below.": "点下面的按钮。",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "在 Google 的页面上同意成为测试人员，然后点前往 Google Play 的链接。",
+  "Tap Install.": "点「安装」。",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "装好了吗？从现在起，请从它自己的图标打开应用。如果它要求登录，请用与这里相同的方式登录。",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "Google Play 找不到它？点右上角的 ⋮，然后选「安装应用」。"
  }
 }

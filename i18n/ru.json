@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798173683747,
- "count": 3905,
+ "count": 3912,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3907,6 +3907,13 @@
   "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "Пока новые кухни открываются только по приглашению. Мы можем попросить его для вас у владельца приложения — на адрес, с которым вы вошли: {1}. Когда приглашение придёт, снова нажмите 🏠 Открыть свою кухню.",
   "Your kitchen could not be opened": "Не удалось открыть вашу кухню",
   "Your role: {1}": "Ваша роль: {1}",
-  "👑 Owner": "👑 Владелец"
+  "👑 Owner": "👑 Владелец",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "Скачайте приложение в Google Play: после этого оно появится, когда вы нажмёте «Поделиться» в Instagram, Facebook или Chrome.",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Скачайте приложение в Google Play, и оно появится в меню «Поделиться» на вашем телефоне. Затем в любой публикации или на сайте с рецептом нажмите «Поделиться» и выберите это приложение — рецепт окажется здесь, без копирования и вставки.",
+  "Tap the button below.": "Нажмите кнопку ниже.",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "На странице Google согласитесь стать тестировщиком, затем нажмите ссылку на Google Play.",
+  "Tap Install.": "Нажмите «Установить».",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "Установили? Теперь открывайте приложение с его собственного значка. Если оно попросит войти, войдите так же, как здесь.",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "Google Play его не находит? Нажмите ⋮ в правом верхнем углу, затем «Установить приложение»."
  }
 }

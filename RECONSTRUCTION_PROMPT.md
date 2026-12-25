@@ -185,7 +185,7 @@ split out of `CLAUDE.md` on 11 Nov 2026 — `CLAUDE.md` keeps the rules and "whe
   built: `SKIP_AUTH_HELPERS=1 node tools/build.js test|beta --out <dir>`. **Build live first**, then
   the others (live also writes `dist/`).
 - `tools/environments.json` lists only what differs per copy: `environment`, `firebase{}`,
-  `siteOrigin`, `oldOrigins` (addresses that forward), `sitePath`, `iosShortcutUrl`, `dataLayout`,
+  `siteOrigin`, `oldOrigins` (addresses that forward), `sitePath`, `iosShortcutUrl`, `playUrl` (this copy's app in Google Play; empty = not there, v41.35), `dataLayout`,
   `extensionStores`, `features{}`, `diagnostics{}`, `signIn{}`, `manifest{name, short_name}`,
   `homeScreen{title, statusBar}` (rewrites `apple-mobile-web-app-title` and
   `apple-mobile-web-app-status-bar-style`; refuses a value it does not know), `brand` (test only:
@@ -2003,7 +2003,9 @@ opens nothing; `firstRecipeCard()` draws `#firstRecipeCard` above the grid while
 *Save button*: `insightAdded` → `saveOfferOnRecipe(how)` → `saveOfferMaybe('first')` → `setupDeviceStep` (the page "Your first recipe is
 in!") once the screen is quiet (`quietScreen`); after "Not now" once more when a link was pasted by hand; `maybeOfferDeviceShortcut` on a
 further device, at its second visit, with a recipe in the kitchen. State: `mkn_save_offer {at, act, again}`; counts `setup.save-offer`,
-`setup.save-offer-act`, `setup.ask`. *Visits*: `visitsHere()` (`mkn_visits`; half an hour apart; `window._deviceUsedAtOpen`, asked in the
+`setup.save-offer-act`, `setup.ask`. *Google Play (v41.35)*: with `APP_CONFIG.playUrl` set, `playUrl()` (Android, not in the app itself) puts "Get it on
+Google Play" in place of Chrome's install in `setupDeviceStep`, `deviceOfferDialog` and whatever leads there (`pwaInstall`, `androidShareInstall`, `?mkn-install=1`); a `/apps/testing/` address adds the tester step
+(`playIsTest`); after a tap (`playTap`, `mkn_play_tapped`) nothing offers it by itself again. `tools/build.js` checks the address and the key; Self Test `google_play_button`. *Visits*: `visitsHere()` (`mkn_visits`; half an hour apart; `window._deviceUsedAtOpen`, asked in the
 same script before the count) — install banners (`pwaBannerMay`), the 💬 tip and a further device's offer wait for the second. *Tips*
 (`TIPS`, `tipHtml`): servings in the first recipe opened, 💬 on the second visit, sharing after a third recipe; each once, only where the
 setup ran. `tests/phone-fit.js` checks every page on seven screens; Self Tests `first_contact_wizard`, `first_contact_wizard_preview`,

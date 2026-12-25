@@ -300,6 +300,10 @@ async function windowsFit(page) {
       window._firstCardPreview = false; firstRecipeCard();
       const kindWas = window.setupDeviceKind;
       for (const k of ['ios', 'android', 'ext']) { window.setupDeviceKind = () => k; setupDeviceStep({ uid: 'p' }, { preview: true }); await look(`this device’s Save button (${k})`, document.getElementById('setupWiz')); }
+      // v41.35 — Google Play's button in a closed test, before and after the tap: the tallest this page gets
+      const playWas = window.playUrl; window.playUrl = () => 'https://play.google.com/apps/testing/community.mykitchennotes.app'; window.setupDeviceKind = () => 'android';
+      setupDeviceStep({ uid: 'p' }, { preview: true }); await look('this device’s Save button (Google Play)', document.getElementById('setupWiz'));
+      setupDeviceStep({ uid: 'p' }, { preview: true }); document.getElementById('swDone').hidden = false; await look('this device’s Save button (Google Play, tapped)', document.getElementById('setupWiz')); window.playUrl = playWas;
       window.setupDeviceKind = kindWas; document.documentElement.classList.remove('setup-first');
       const so = document.getElementById('signOutBtn'); if (so) so.style.display = 'inline';
       setDriveStatus('synced', '☁️ Shared · ', 'somebody.with.a.long.name@example.com'); await sleep(200);   // no name set: the address

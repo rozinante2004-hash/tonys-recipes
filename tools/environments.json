@@ -128,6 +128,8 @@
       "package": "community.mykitchennotes.app",
       "sha256": []
     },
+    "playUrl": "",
+    "_why_playUrl": "v41.35 — switches on \"Get it on Google Play\" on Android phones (in place of Chrome's install). Empty until the app is there. In the closed test: https://play.google.com/apps/testing/community.mykitchennotes.app (the page where testers join; invite first, Google shows it to nobody else); in the open store: https://play.google.com/store/apps/details?id=community.mykitchennotes.app. tools/build.js refuses it without the key's fingerprint in android.sha256, and for another app's name.",
     "_why_android": "22 Dec 2026 — as the test copy's. Empty until the app goes to Google Play: then the fingerprint of Google's own app-signing key goes here (Play Console → App integrity), and of the upload key. The package name can never change once the first build is uploaded.",
     "ios": { "bundle": "community.mykitchennotes.app", "team": "", "googleClientId": "" },
     "_why_ios": "23 Dec 2026 — as the test copy's.",

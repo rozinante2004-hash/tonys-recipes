@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798173683747,
- "count": 3910,
+ "count": 3917,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3912,6 +3912,13 @@
   "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "今のところ、新しいキッチンは招待制です。サインイン中のメールアドレス {1} への招待を、アプリのオーナーにお願いできます。招待が届いたら、もう一度 🏠 自分のキッチンを始める をタップしてください。",
   "Your kitchen could not be opened": "キッチンを開けませんでした",
   "Your role: {1}": "あなたの役割：{1}",
-  "👑 Owner": "👑 オーナー"
+  "👑 Owner": "👑 オーナー",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "Google Play からアプリを入手すると、Instagram、Facebook、Chrome で「共有」をタップしたときに表示されます。",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Google Play からアプリを入手すると、スマートフォンの共有メニューに表示されます。あとは、レシピの投稿やウェブサイトで「共有」をタップしてこのアプリを選ぶだけで、レシピがここに届きます。コピーや貼り付けは不要です。",
+  "Tap the button below.": "下のボタンをタップします。",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "Google のページでテスターになることに同意し、Google Play へのリンクをタップします。",
+  "Tap Install.": "「インストール」をタップします。",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "インストールできましたか？これからはアプリ専用のアイコンから開いてください。ログインを求められたら、ここと同じ方法でログインしてください。",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "Google Play で見つかりませんか？右上の ⋮ をタップし、「アプリをインストール」を選んでください。"
  }
 }

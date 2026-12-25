@@ -13,8 +13,8 @@ suggestion"). It is permanent from the first upload; the name people see can cha
 
 ## Tony's steps, in order
 
-1. **Open a Play developer account** — [play.google.com/console/signup](https://play.google.com/console/signup), "Myself"
-   (a personal account), US$25 once, by card. Google checks an official ID (about three working days) and asks to confirm
+1. **Open a Play developer account** (steps given to Tony 25 Dec 2026) — [play.google.com/console/signup](https://play.google.com/console/signup), "Yourself"
+   (a personal account; people report that the owner's Google account and country cannot be changed later; Google's help: the store shows the legal name, the country and the developer e-mail), US$25 once, by card. Google checks an official ID (about three working days) and asks to confirm
    an Android phone with its Play Console app. The store page shows a developer name and an e-mail address: use the app's
    own (contact@…), and look at what else the form says it will show before accepting.
 2. **Tell Claude it is open.** Then, together: the upload key into GitHub's secrets, the store build, its upload — and a
@@ -24,6 +24,14 @@ suggestion"). It is permanent from the first upload; the name people see can cha
 4. **Closed test** — the testers with Android phones, at least 12, by the e-mail of the Google account on their phone. They
    open one link, accept, and install from the store. They must stay for 14 days in a row, so invite more than 12.
 5. **Only when the app stops being invitation-only:** ask Google for "production access" (it asks how the test went).
+
+**How people are invited then.** One invitation for everyone, as now. The site sees an Android phone and shows "Get it on
+Google Play" (v41.35, coded, hidden). To switch it on, the day the closed test opens: in `tools/environments.json`, `beta`:
+the fingerprint of Google's signing key (Play Console → App integrity) into `android.sha256`, and
+`https://play.google.com/apps/testing/community.mykitchennotes.app` into `playUrl` (in the open store:
+`https://play.google.com/store/apps/details?id=community.mykitchennotes.app`); then one build and, on Tony's yes, a release.
+In the closed test Google shows the app only to the addresses on its testers' list, so whoever is invited goes on that list
+too, with the Google account of their phone; for anyone else the page says how to install from Chrome.
 
 ## What is ready
 

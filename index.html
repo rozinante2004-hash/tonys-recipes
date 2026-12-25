@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.34 -->
+<!-- Tony's Recipes Collection v41.35 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -135,6 +135,9 @@
     iosShortcutUrl:      'https://www.icloud.com/shortcuts/3dfda89e7d04454496d0acc527284190',
     // v40.58 — its name as the Share menu shows it (✅ Check this device says what to look for)
     iosShortcutName:     'Save to My Kitchen Notes',
+    // v41.35 — THIS copy's app in Google Play: its page in the store, or the page where a closed test's testers join. Empty =
+    // not there yet (or never: the family's copy), and an Android phone is offered Chrome's own install, as before.
+    playUrl:             '',
     // v37.46 — the extension's page in each browser's store, once published
     // (empty = not listed yet: the app offers the download instead).
     extensionStores: Object.freeze({
@@ -4112,6 +4115,7 @@ window.addEventListener('appinstalled', function() {
 function pwaInstall() {
   var banner = document.getElementById('pwaInstallBanner');
   if (banner) banner.style.display = 'none';
+  if (playUrl()) return openDeviceOffer('android');   // v41.35 — the app is in Google Play: its button, and what to do there
   if (_pwaInstallEvent) {
     _pwaInstallEvent.prompt();
     _pwaInstallEvent.userChoice.then(function(result) {
@@ -11501,6 +11505,12 @@ var SETUP_TEXT = {
   andBtn: 'Install the app',
   andSteps: 'Tap ⋮ at the top right, then Install app (or Add to Home screen).',
   andDone: '✅ Installed — look for it in your Share menu.',
+  playSub: 'Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.',   // v41.35
+  playWhy: 'Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.',
+  playBtn: 'Get it on Google Play',
+  playSteps: ['Tap the button below.', 'On Google’s page, agree to be a tester, then tap the link to Google Play.', 'Tap Install.'],
+  playDone: 'Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.',
+  playNot: 'Google Play does not find it? Tap ⋮ at the top right, then Install app.',
   extSub: 'Adds a \u{1F4D8} Save recipe button under Facebook, Instagram and TikTok posts, and to any recipe website.',
   extSteps: ['Click Get the extension.', 'In the store, click Add, then Add extension.', 'Come back to this tab.'],
   extBtn: 'Get the extension'
@@ -12063,6 +12073,28 @@ function aiTakeBack() { pushLs(AI_OK_KEY, null); syncLog('save', 'The AI is no l
 window.iosApp = iosApp; window.iosCan = iosCan; window.authWindow = authWindow; window.iosInboxOpen = iosInboxOpen; window.iosAppStart = iosAppStart;
 window.iosInboxTitle = iosInboxTitle; window.iosAppNews = iosAppNews; window.aiAllowed = aiAllowed; window.aiTakeBack = aiTakeBack;
 function setupStandalone() { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch(e) { return false; } }
+// ─── THE APP IN GOOGLE PLAY (v41.35) ────────────────────────────────────────────────────────────────────────────────
+// Tony, 25 Dec 2026: "Once it is tested, approved and running in Google store, how would the invitation process go?" One
+// invitation for everyone; the site sees which phone it is on. An Android phone gets the button to Google Play wherever it
+// was offered Chrome's install (the page after the first recipe, the small window, the banner, ✅ Verify shortcuts &
+// extensions). Hidden until the app is there: APP_CONFIG.playUrl is empty (tools/environments.json, checked by
+// tools/build.js). Two kinds of address: the store's page, or (/apps/testing/) the page where a closed test's testers join,
+// which takes one more step and says so.
+function playUrl() {
+  if (!/Android/i.test(navigator.userAgent || '') || setupStandalone()) return '';   // in the app itself there is nothing to get
+  var u = (window._playUrlOverride !== undefined ? window._playUrlOverride : (window.APP_CONFIG && APP_CONFIG.playUrl)) || '';
+  return /^https:\/\/play\.google\.com\/(store\/apps\/details\?id=|apps\/testing\/)[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(u) ? u : '';
+}
+function playIsTest() { return playUrl().indexOf('/apps/testing/') !== -1; }
+// The button was tapped here: a browser cannot see an app from the store, so nothing on this phone offers it by itself again.
+var PLAY_TAP_KEY = 'mkn_play_tapped';
+function playTap() {
+  try { localStorage.setItem(PLAY_TAP_KEY, String(Date.now())); localStorage.setItem(PWA_DISMISSED_KEY, '1'); } catch(e) {}
+  var b = document.getElementById('androidShareOffer'); if (b) b.style.display = 'none';
+  syncLog('system', 'Google Play opened for the app');
+}
+function playTapped() { try { return !!(playUrl() && localStorage.getItem(PLAY_TAP_KEY)); } catch(e) { return false; } }
+window.playUrl = playUrl; window.playIsTest = playIsTest; window.playTap = playTap; window.playTapped = playTapped;
 // What this device can be given: 'ios' (the shortcut), 'android' (the installed app, in the Share menu), 'ext' (the
 // computer's extension), or '' (nothing to offer: a Mac's Safari, an installed Android app, …).
 function setupDeviceKind() {
@@ -12088,12 +12120,17 @@ function setupDeviceStep(user, opts) {
   if (!preview) try { localStorage.setItem(SETUP_DEVICE_KEY, kind || 'nothing'); } catch(e) {}
   if (!kind) return Promise.resolve(false);
   var storeUrl = kind === 'ext' ? (extStoreUrl(extBrowser()) || 'https://chromewebstore.google.com/') : '';
+  var play = kind === 'android' ? playUrl() : '';   // v41.35
   var steps = function(list){ return '<ol class="tg-hand sw-steps">' + list.map(function(l){ return '<li>' + escH(l) + '</li>'; }).join('') + '</ol>'; };
   var body, act;
   if (kind === 'ios') {
     body = '<div class="tg-hand tg-sub">' + escH(T.iosSub) + '</div>' + steps(T.iosSteps)
       + '<a class="tg-go sw-act" id="swAct" href="' + escA(APP_CONFIG.iosShortcutUrl || 'https://www.icloud.com/shortcuts/') + '" target="_blank" rel="noopener">' + escH(T.iosBtn) + '</a>'
       + (setupStandalone() ? '' : '<div class="tg-hand sw-hint">' + escH(T.iosHome) + '</div>');
+  } else if (play) {
+    body = '<div class="tg-hand tg-sub">' + escH(T.playSub) + '</div>' + (playIsTest() ? steps(T.playSteps) : '')
+      + '<a class="tg-go sw-act" id="swAct" href="' + escA(play) + '" target="_blank" rel="noopener">' + escH(T.playBtn) + '</a>'
+      + '<div id="swDone" style="margin-top:14px;" hidden><div class="tg-hand sw-hint">' + escH(T.playDone) + '</div><div class="tg-hand sw-hint">' + escH(T.playNot) + '</div></div>';
   } else if (kind === 'android') {
     body = '<div class="tg-hand tg-sub">' + escH(T.andSub) + '</div>'
       + (_pwaInstallEvent ? '<button type="button" class="tg-go sw-act" id="swAct">' + escH(T.andBtn) + '</button>'
@@ -12113,6 +12150,7 @@ function setupDeviceStep(user, opts) {
     var promote = function(){ if (!preview) saveOfferNote({ act: Date.now() }); if (a) a.classList.add('sw-did'); next.classList.add('tg-go'); next.textContent = T.done; };
     if (a) a.addEventListener('click', function(ev){
       if (!preview) setupStepCount('save-offer-act');   // tapped Get the shortcut / Install / Get the extension
+      if (play) { if (!preview) playTap(); setTimeout(function(){ var d = ov.querySelector('#swDone'); if (d) d.hidden = false; promote(); }, 400); return; }
       if (kind === 'android' && _pwaInstallEvent) {
         ev.preventDefault();
         var p = _pwaInstallEvent; _pwaInstallEvent = null;
@@ -13489,7 +13527,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.34';
+var APP_VERSION = 'v41.35';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17608,7 +17646,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.34</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.35</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17698,7 +17736,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.34</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.35</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -32275,7 +32313,7 @@ function showIosShortcutOffer() {
   // v37.42 — Android's counterpart: offered while the browser says the app
   // can be installed (beforeinstallprompt), i.e. not installed yet.
   var b = document.getElementById('androidShareOffer');
-  if (b) b.style.display = (_pwaInstallEvent && !isIPhoneLike()) ? 'block' : 'none';
+  if (b) b.style.display = (_pwaInstallEvent && !isIPhoneLike() && !playTapped()) ? 'block' : 'none';
   var a = document.getElementById('iosShortcutOffer');
   if (!a) return false;
   var u = iosShortcutUrl(), on = !!(u && isIPhoneLike() && !iosShortcutUsed());   // v37.69 — not once it is in use
@@ -42261,6 +42299,9 @@ var HELP_SYSTEM_PROMPT = [
   "- On PC (Chrome/Edge): look for the install icon in the address bar, or wait for the install banner",
   "- On iPhone: tap Share ⎙ → 'Add to Home Screen'",
   "- On Android: open the app in Chrome, tap ⋮ (top right), then Install app (or Add to Home screen). On a Samsung phone add it from Chrome, not from Samsung Internet: opened from Samsung Internet's icon, 🛒 Send to Bring! goes to the store instead of Bring! (the steps under SEND TO BRING!)",
+  APP_CONFIG.playUrl
+    ? "- GOOGLE PLAY (v41.35; asked as 'is the app in Google Play', 'in the Play Store', 'where is the Android app'): yes. On an Android phone, open this site: after the first recipe of your own it offers Get it on Google Play, and it is always in ⚙️ → 📥 Saving recipes from other apps → 📱 Save from the phone's Share menu. After installing, open the app from its own icon and sign in the same way as here; your recipes are the same. It is then in every app's Share menu." + (APP_CONFIG.playUrl.indexOf('/apps/testing/') !== -1 ? " While it is a closed test, Google shows it only to invited people: on Google's page agree to be a tester, then tap the link to Google Play. If Google Play does not find it, install from Chrome as above." : "")
+    : "- GOOGLE PLAY (asked as 'is the app in Google Play', 'in the Play Store', 'where is the Android app'): not yet. On Android install it from Chrome, as above: it has its own icon and is in every app's Share menu.",
   "- Once installed: opens in its own window without browser chrome",
   "- A NEW VERSION is noticed while the app stays open too (v39.31): when you come back to it, when you pull the list down, and every half hour — a notice at the bottom says so, with 🔄 Update now; Later keeps it quiet for two hours. Closing and reopening the app is no longer needed",
   "- PULLING THE LIST DOWN (at the top of the page) checks for a new version of the app at once — signed in or not — and, signed in, for changes in the cloud; it says what it found: '🆕 vX is ready — tap Update now below', or '✅ Up to date: the recipes, and the app (vX)' (v39.32)",
@@ -49724,7 +49765,7 @@ function deviceOfferDialog(kind, first) {
   var ov = document.createElement('div');
   ov.id = 'deviceOfferOverlay'; ov.className = 'modal-overlay'; ov.style.cssText = 'display:flex;z-index:1260;';
   var btn = 'display:inline-block;padding:11px 16px;min-height:44px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;border:none;font-family:\'DM Sans\',\'Heebo\',sans-serif;background:var(--terracotta-fill);color:#fff;';
-  var title, text, action = '';
+  var title, text, action = '', extra = '';
   if (kind === 'computer') {
     var name = EXT_BROWSER_NAME[extBrowser()] || 'your browser';
     title = '\u{1F9E9} Save recipes in one click';
@@ -49738,6 +49779,10 @@ function deviceOfferDialog(kind, first) {
   } else {
     title = '\u{1F4F1} Save recipes straight from Facebook & Instagram';
     if (appInstalled()) { text = 'The app is installed, so it is already in your phone’s Share menu. ' + DEVICE_WHY; }
+    else if (playUrl()) {   // v41.35
+      text = SETUP_TEXT.playWhy; extra = playIsTest() ? SETUP_TEXT.playSteps[1] : '';
+      action = '<a id="deviceOfferGo" href="' + escA(playUrl()) + '" target="_blank" rel="noopener noreferrer" style="' + btn + '" onclick="playTap();setTimeout(function(){var o=document.getElementById(\'deviceOfferOverlay\');if(o)o.remove();},300)">' + escH(SETUP_TEXT.playBtn) + '</a>';
+    }
     else if (_pwaInstallEvent) {
       text = 'Install the app — one tap — and it appears in your phone’s Share menu. ' + DEVICE_WHY;
       action = '<button type="button" id="deviceOfferGo" style="' + btn + '" onclick="document.getElementById(\'deviceOfferOverlay\').remove();androidShareInstall()">Install the app</button>';
@@ -49746,6 +49791,7 @@ function deviceOfferDialog(kind, first) {
   ov.innerHTML = '<div class="ask-card" style="max-width:480px;text-align:start;">'
     + '<div class="ask-title">' + escH(title) + '</div>'
     + '<div style="font-size:13.5px;line-height:1.6;margin:6px 0 14px;">' + escH(text) + '</div>'
+    + (extra ? '<div id="deviceOfferStep" style="font-size:13.5px;line-height:1.6;margin:-6px 0 14px;">' + escH(extra) + '</div>' : '')
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' + action
     + '<button type="button" class="ask-btn ghost" style="margin:0;" onclick="document.getElementById(\'deviceOfferOverlay\').remove()">' + (first ? 'Not now' : 'Close') + '</button></div>'
     + (first ? '<div style="font-size:11.5px;color:var(--muted);margin-top:10px;">You can find it any time in ⚙️ → 📥 Saving recipes from other apps.</div>' : '')
@@ -50347,7 +50393,7 @@ function deviceOfferWanted() {
   var k = deviceKind();
   if (k === 'computer') return (extInstalledVersion() || !extOfferable()) ? '' : 'computer';
   if (k === 'ios') return (iosShortcutUrl() && !iosShortcutUsed()) ? 'ios' : '';
-  if (k === 'android') return (!appInstalled() && _pwaInstallEvent) ? 'android' : '';
+  if (k === 'android') return (!appInstalled() && (_pwaInstallEvent || playUrl()) && !playTapped()) ? 'android' : '';   // v41.35 — Google Play: any browser
   return '';
 }
 function maybeOfferDeviceShortcut(tries) {

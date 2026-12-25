@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798173683747,
- "count": 3391,
+ "count": 3398,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3393,6 +3393,13 @@
   "Your kitchen could not be opened": "Nem sikerült megnyitni a konyhádat",
   "🔁 Switch household…": "🔁 Háztartás váltása…",
   "Your role: {1}": "A szereped: {1}",
-  "👑 Owner": "👑 Tulajdonos"
+  "👑 Owner": "👑 Tulajdonos",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "Töltsd le az alkalmazást a Google Playről: ezután megjelenik, amikor az Instagramon, a Facebookon vagy a Chrome-ban a Megosztásra koppintasz.",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Töltsd le az alkalmazást a Google Playről, és megjelenik a telefonod Megosztás menüjében. Ezután bármely receptes bejegyzésnél vagy weboldalon koppints a Megosztásra, válaszd ezt az alkalmazást, és a recept ide érkezik — másolás és beillesztés nélkül.",
+  "Tap the button below.": "Koppints az alábbi gombra.",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "A Google oldalán fogadd el, hogy tesztelő leszel, majd koppints a Google Playre vezető linkre.",
+  "Tap Install.": "Koppints a Telepítés gombra.",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "Telepítetted? Mostantól a saját ikonjáról nyisd meg az alkalmazást. Ha bejelentkezést kér, jelentkezz be ugyanúgy, mint itt.",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "A Google Play nem találja? Koppints jobb felül a ⋮ jelre, majd az Alkalmazás telepítése lehetőségre."
  }
 }

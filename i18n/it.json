@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798173683747,
- "count": 3514,
+ "count": 3521,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3516,6 +3516,13 @@
   "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "Per ora le nuove cucine si aprono solo su invito. Possiamo chiedere il tuo al proprietario dell’app, per l’indirizzo con cui hai effettuato l’accesso: {1}. Quando sarà arrivato, tocca di nuovo 🏠 Apri la mia cucina.",
   "Your kitchen could not be opened": "Non è stato possibile aprire la tua cucina",
   "Your role: {1}": "Il tuo ruolo: {1}",
-  "👑 Owner": "👑 Proprietario"
+  "👑 Owner": "👑 Proprietario",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "Scarica l’app da Google Play: comparirà quando tocchi Condividi in Instagram, Facebook o Chrome.",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Scarica l’app da Google Play e comparirà nel menu Condividi del tuo telefono. Poi, su qualsiasi post o sito con una ricetta, tocca Condividi e scegli questa app: la ricetta arriva qui, senza copiare e incollare.",
+  "Tap the button below.": "Tocca il pulsante qui sotto.",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "Nella pagina di Google accetta di diventare tester, poi tocca il link a Google Play.",
+  "Tap Install.": "Tocca Installa.",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "Installata? D’ora in poi apri l’app dalla sua icona. Se ti chiede di accedere, fallo nello stesso modo di qui.",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "Google Play non la trova? Tocca ⋮ in alto a destra, poi Installa app."
  }
 }

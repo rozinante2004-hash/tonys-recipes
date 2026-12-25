@@ -1778,6 +1778,58 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'google_play_button', group:'UI', name:'📲 Get it on Google Play: hidden until this copy names its app there; then an Android phone gets it wherever Chrome\u2019s install was offered, once (v41.35)',
+    test: async()=>{
+      // Tony, 25 Dec 2026: "Once it is tested, approved and running in Google store, how would the invitation process go?"
+      var STORE='https://play.google.com/store/apps/details?id=community.mykitchennotes.app', TEST='https://play.google.com/apps/testing/community.mykitchennotes.app';
+      var UA={ android:'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36', ios:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', pc:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0' };
+      var as=function(k){ Object.defineProperty(navigator, 'userAgent', { value:UA[k], configurable:true }); };
+      var K=[PLAY_TAP_KEY, PWA_DISMISSED_KEY], kept={}; K.forEach(function(k){ kept[k]=localStorage.getItem(k); localStorage.removeItem(k); });
+      var real={ standalone:window.setupStandalone, installed:window.appInstalled, ev:window._pwaInstallEvent, kind:window.setupDeviceKind }, prompted=0;
+      var dlg=function(){ return document.getElementById('deviceOfferOverlay'); }, go=function(){ return (dlg()||document).querySelector('#deviceOfferGo'); };
+      var noLeave=function(e){ var a=e.target.closest && e.target.closest('a[href^="https://play.google.com"]'); if(a) e.preventDefault(); };
+      document.addEventListener('click', noLeave);
+      var tap=function(el){ el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true })); };   // not .click(): a run's fence swallows that on a link that leaves the app
+      try{
+        window.setupStandalone=function(){ return false; }; window.appInstalled=function(){ return false; }; as('android');
+        // nothing in Google Play: nothing about it anywhere, and Chrome's install as it was
+        window._playUrlOverride=''; _pwaInstallEvent={ prompt:function(){ prompted++; }, userChoice:Promise.resolve({ outcome:'accepted' }) };
+        if(playUrl()) throw new Error('offered before the app is there'); deviceOfferDialog('android'); if(!go() || go().tagName!=='BUTTON') throw new Error('Chrome\u2019s install is gone'); dlg().remove();
+        window.setupDeviceKind=function(){ return 'android'; }; setupDeviceStep({ uid:'preview' }, { preview:true });
+        var ov=document.getElementById('setupWiz'); if(/Google Play/.test(ov.textContent) || !ov.querySelector('button#swAct')) throw new Error('the first recipe\u2019s page speaks of Google Play'); setupWizClose();
+        // whose, and which addresses
+        window._playUrlOverride=STORE; if(playUrl()!==STORE || playIsTest()) throw new Error('the store\u2019s page is not taken');
+        for(var bad of ['http://play.google.com/store/apps/details?id=a.b', 'https://play.google.com.evil.example/store/apps/details?id=a.b', 'https://example.com/', STORE+'"onclick="x', 'javascript:alert(1)']){ window._playUrlOverride=bad; if(playUrl()) throw new Error('takes any address: '+bad); }
+        window._playUrlOverride=STORE;
+        for(var k of ['ios','pc']){ as(k); if(playUrl()) throw new Error('offered on '+k); } as('android');
+        window.setupStandalone=function(){ return true; }; if(playUrl()) throw new Error('offered in the app itself'); window.setupStandalone=function(){ return false; };
+        // the page after the first recipe: the button, and what to do after it only once it is tapped
+        setupDeviceStep({ uid:'preview' }, { preview:true }); ov=document.getElementById('setupWiz'); var a=ov.querySelector('a#swAct');
+        if(!a || a.getAttribute('href')!==STORE || a.textContent!==i18nAsk(SETUP_TEXT.playBtn) || ov.querySelector('ol')) throw new Error('the page does not lead to Google Play: '+ov.textContent);
+        if(!ov.querySelector('#swDone').hidden) throw new Error('says what comes after before the button is tapped');
+        tap(a); await wait(500); if(ov.querySelector('#swDone').hidden || ov.querySelector('#swNext').textContent!==i18nAsk(SETUP_TEXT.done)) throw new Error('nothing happens after the button');
+        if(localStorage.getItem(PLAY_TAP_KEY)) throw new Error('the owner\u2019s preview counts as a tap'); setupWizClose();
+        // a closed test: one step more, said in both places
+        window._playUrlOverride=TEST; setupDeviceStep({ uid:'preview' }, { preview:true }); ov=document.getElementById('setupWiz');
+        if(ov.querySelectorAll('ol li').length!==3 || ov.querySelector('ol').textContent.indexOf(i18nAsk(SETUP_TEXT.playSteps[1]))===-1) throw new Error('a closed test does not say how to join'); setupWizClose();
+        deviceOfferDialog('android'); if(!document.getElementById('deviceOfferStep')) throw new Error('the small window does not say how to join'); dlg().remove();
+        // the banner and the import window's offer lead to the same window, not to Chrome's install
+        prompted=0; pwaInstall(); if(prompted || !go() || go().getAttribute('href')!==TEST) throw new Error('the banner installs from Chrome'); 
+        showIosShortcutOffer(); var b=document.getElementById('androidShareOffer'); if(b.style.display==='none') throw new Error('the import window offers nothing');
+        if(deviceOfferWanted()!=='android') throw new Error('a further phone is not offered it'); _pwaInstallEvent=null; if(deviceOfferWanted()!=='android') throw new Error('only Chrome is offered it');
+        // tapped: a browser cannot see an app from the store, so nothing offers it by itself again
+        tap(go()); await wait(400); if(dlg()) throw new Error('the window stays');
+        _pwaInstallEvent={ prompt:function(){ prompted++; }, userChoice:Promise.resolve({ outcome:'dismissed' }) }; showIosShortcutOffer();
+        if(b.style.display!=='none' || deviceOfferWanted() || !localStorage.getItem(PWA_DISMISSED_KEY)) throw new Error('offered again after its button was tapped');
+        openDeviceOffer('android'); if(!go()) throw new Error('no longer to be found under \u2699\uFE0F');
+        return 'hidden without an address; the store\u2019s page and a closed test\u2019s, in every place';
+      } finally {
+        document.removeEventListener('click', noLeave); delete window._playUrlOverride; window.setupStandalone=real.standalone; window.appInstalled=real.installed; window.setupDeviceKind=real.kind; _pwaInstallEvent=real.ev;
+        try{ delete navigator.userAgent; }catch(e){} if(dlg()) dlg().remove(); setupWizClose(); var o=document.getElementById('androidShareOffer'); if(o) o.style.display='none';
+        K.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
+      }
+    } },
+
   { id:'save_button_after_first_recipe', group:'UI', name:'📲 This device\u2019s Save button is offered after the first recipe of one\u2019s own, once; again only for a link pasted by hand; a further device waits for its second visit (v41.14)',
     test: async()=>{
       // Tony, 24 Dec 2026: "The Save button after the first recipe"; "I am not clear though about when the user is prompted to install the shortcut and extension."

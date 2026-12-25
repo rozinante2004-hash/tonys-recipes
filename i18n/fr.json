@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798173683747,
- "count": 3606,
+ "count": 3613,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3608,6 +3608,13 @@
   "New kitchens open by invitation for now. We can ask the app’s owner for yours, for the address you are signed in with: {1}. Once it has come, tap 🏠 Start my own kitchen again.": "Pour l’instant, les nouvelles cuisines s’ouvrent uniquement sur invitation. Nous pouvons demander la vôtre au propriétaire de l’appli, pour l’adresse avec laquelle vous êtes connecté : {1}. Quand elle sera arrivée, touchez de nouveau 🏠 Ouvrir ma propre cuisine.",
   "Your kitchen could not be opened": "Votre cuisine n’a pas pu être ouverte",
   "Your role: {1}": "Votre rôle : {1}",
-  "👑 Owner": "👑 Propriétaire"
+  "👑 Owner": "👑 Propriétaire",
+  "Get the app from Google Play: it then appears when you tap Share in Instagram, Facebook or Chrome.": "Téléchargez l’appli sur Google Play : elle apparaîtra alors quand vous appuierez sur Partager dans Instagram, Facebook ou Chrome.",
+  "Get the app from Google Play and it appears in your phone’s Share menu. Then, on any recipe post or website, tap Share and pick this app, and the recipe lands here — no copying or pasting.": "Téléchargez l’appli sur Google Play et elle apparaîtra dans le menu Partager de votre téléphone. Ensuite, sur toute publication ou tout site de recette, appuyez sur Partager et choisissez cette appli : la recette arrive ici, sans copier-coller.",
+  "Tap the button below.": "Appuyez sur le bouton ci-dessous.",
+  "On Google’s page, agree to be a tester, then tap the link to Google Play.": "Sur la page de Google, acceptez de devenir testeur, puis appuyez sur le lien vers Google Play.",
+  "Tap Install.": "Appuyez sur Installer.",
+  "Installed? From now on, open the app from its own icon. If it asks you to sign in, do it the same way as here.": "Installée ? Désormais, ouvrez l’appli depuis sa propre icône. Si elle vous demande de vous connecter, faites-le de la même façon qu’ici.",
+  "Google Play does not find it? Tap ⋮ at the top right, then Install app.": "Google Play ne la trouve pas ? Appuyez sur ⋮ en haut à droite, puis sur Installer l’appli."
  }
 }
