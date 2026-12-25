@@ -347,6 +347,13 @@ a language, play, and tap a line of the text to go there. Waiting for Tony's eye
   (yats-U: יַאאצוּוּ), 26 מציינת (me-tsa-ye-net: מֵצָה־יֶנֶת) and the question of "תג לא נכון?" — it rose, but at half the voice: a question is heard when it passes 150 Hz within 10 dB of the loudest
   (`now.py` `tail()`); "[surprised] …??" gave it. `screen.py` now also asks which of the wrong ways the word is close to (`c` in its file). A line's kept half comes from `clean/` (what he
   heard), never from `raw/`: for some lines the take chosen in December was not the raw one.
+- **His third notes on the Hebrew (25 Dec): 20 and 23 APPROVED**, in the app since v41.26. Changed, waiting for his ear: 16 ha-sha-KET (the one in line 4: its "sha" was half as loud as the one in
+  line 5), 17 ha-me-za-he ("you had too many syllables": the word was 0.8 s long, a natural one is 0.5), 24 sha-a-LU in all three places, 24 and 25 yats-u ("only 2 syllables": 0.08 s of a drawn-out
+  "ee" before the "ya" cut away), 26 me-tsa-ye-NET and a-ri-CHA (עריכה: אַרִיחָא).
+  **How a stress is moved now: `shape.py`.** Not one more spelling and another draw: take the recording where every syllable is clear, and inside that word alone make the last syllable a little louder,
+  higher and longer and the stressed one less (Praat's overlap-add; 2–4 dB, 3–4 semitones, a third longer), or cut the start of a sound. `trace.py <take>@<word>` shows a word in 20 ms steps
+  (loudness/pitch/F1/F2) and is the best eye there is: a vowel under −13 dB or shorter than 50 ms is heard as swallowed. `screen.py` also scores a word's length (`max`): drawn out, it is heard as
+  one syllable more. A pause made longer is filled with irregular room tone (a repeated 40 ms hums).
 - **24–27 (his "Please create clips for the menu items under WhatsApp and Tidy up")**: new, in both languages. A made-up group, "Weekend
   Cooks", read by the app itself (`shots-tidy.js`); in Hebrew the captions say ווטסאפ and the title card the app's WhatsApp. They show v41.17.
 

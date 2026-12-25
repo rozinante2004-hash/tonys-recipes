@@ -1,0 +1,41 @@
+{
+ "bSk4": {
+  "phrase": "ואת הזמן X, כשהאוכל מתבשל או נצלה לבד.",
+  "word": "השקט",
+  "want": "haSakEt",
+  "max": 0.62,
+  "c": [
+   "haSeket",
+   "heSeket",
+   "haSakat",
+   "haSkaet",
+   "haSaaket"
+  ],
+  "n": 4,
+  "try": [
+   "הָשָׁהקֵיט",
+   "הָשָׁאאקֵיט",
+   "הָ־שָׁא־קֵיט"
+  ]
+ },
+ "bmcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayenEt",
+  "max": 0.76,
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "meciyenet",
+   "mecayeenet",
+   "meecayenet"
+  ],
+  "n": 4,
+  "try": [
+   "מֵצָה־יֶהנֵית",
+   "מֵצָה־יֵינֵית",
+   "מֵצָאיְיֶנֵיית"
+  ]
+ }
+}

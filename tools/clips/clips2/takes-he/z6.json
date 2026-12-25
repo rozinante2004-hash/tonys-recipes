@@ -1,0 +1,172 @@
+{
+ "amzh": {
+  "phrase": "הַקְלִידוּ את X של המטבח שלהם:",
+  "word": "המזהה",
+  "want": "hamezahE",
+  "max": 0.6,
+  "c": [
+   "hameezahe",
+   "hamezaahe",
+   "hamizhe",
+   "hamzahe",
+   "hamazhe",
+   "hamezhe"
+  ],
+  "n": 4,
+  "try": [
+   "הַמֶזָאהֶה",
+   "הַמֵזָהֵה",
+   "הַמְזַאהֶה",
+   "הַמֵּזַאהֶה"
+  ]
+ },
+ "aycu": {
+  "phrase": "ב-WhatsApp, X אותו בלי מדיה, וְהָאבִיאוּ את הקובץ לכאן.",
+  "word": "ייצאו",
+  "want": "yacU",
+  "max": 0.36,
+  "c": [
+   "yaacu",
+   "yacuu",
+   "yayacu",
+   "yecu",
+   "yaceu",
+   "yicu"
+  ],
+  "n": 4,
+  "try": [
+   "יָצְאוּ",
+   "יַצְאוּ",
+   "יַצּוּ",
+   "יָצּוּ"
+  ]
+ },
+ "amcy": {
+  "phrase": "האפליקציה X לכמה מתכונים עוד אין תג תזונה.",
+  "word": "מציינת",
+  "want": "mecayenEt",
+  "max": 0.72,
+  "c": [
+   "mecinet",
+   "mecaynet",
+   "mecaenet",
+   "meciyenet",
+   "mecayeenet",
+   "meecayenet"
+  ],
+  "n": 4,
+  "try": [
+   "מֵצַאיֶנֵית",
+   "מֵצָה־יֶנֵית",
+   "מֵצַאיֶנֵאת"
+  ]
+ },
+ "aarx": {
+  "phrase": "פִּתְחוּ את המתכון, הַקִּישׁוּ על X, ושנו אותו.",
+  "word": "עריכה",
+  "want": "ariXA",
+  "max": 0.6,
+  "c": [
+   "areXa",
+   "eriXa",
+   "ariXe",
+   "arXa",
+   "ariiXa",
+   "aariXa"
+  ],
+  "n": 4,
+  "try": [
+   "עַרִיכָאה",
+   "עֲרִיכָה",
+   "אַרִיחָא"
+  ]
+ },
+ "aSk4": {
+  "phrase": "ואת הזמן X, כשהאוכל מתבשל או נצלה לבד.",
+  "word": "השקט",
+  "want": "haSakEt",
+  "max": 0.62,
+  "c": [
+   "haSeket",
+   "heSeket",
+   "haSakat",
+   "haSkaet",
+   "haSaaket"
+  ],
+  "n": 4,
+  "try": [
+   "הָשָׁאקֵיט",
+   "הָשַׁקֵיט"
+  ]
+ },
+ "aSk5": {
+  "phrase": "העבודה על מנה אחת משתלבת בזמן X של מנה אחרת:",
+  "word": "השקט",
+  "want": "haSakEt",
+  "max": 0.62,
+  "c": [
+   "haSeket",
+   "heSeket",
+   "haSakat",
+   "haSkaet",
+   "haSaaket"
+  ],
+  "n": 4,
+  "try": [
+   "הָשָׁאקֵיט",
+   "הָשַׁקֵיט"
+  ]
+ },
+ "aSl3": {
+  "phrase": "כִּתְבוּ את השאלה, וְהַקִּישׁוּ על X",
+  "word": "שאלו",
+  "want": "SalU",
+  "max": 0.5,
+  "c": [
+   "Selu",
+   "Saalu",
+   "Saluu",
+   "Seelu"
+  ],
+  "n": 4,
+  "try": [
+   "שַׁאַלוּוּ!",
+   "שַׁאֲלוּוּ.",
+   "שַׁאלוּוּ!"
+  ]
+ },
+ "aSl0": {
+  "phrase": "X בקבוצות ה-WhatsApp שלי. התשובה כבר שם.",
+  "word": "שאלו",
+  "want": "SalU",
+  "max": 0.5,
+  "c": [
+   "Selu",
+   "Saalu",
+   "Saluu",
+   "Seelu"
+  ],
+  "n": 4,
+  "try": [
+   "שַׁאַלוּוּ",
+   "שַׁאלוּוּ"
+  ]
+ },
+ "aSl1": {
+  "phrase": "הַקִּישׁוּ על עוד,\nעל WhatsApp,\nועל X בקבוצות ה-WhatsApp שלי.",
+  "word": "שאלו",
+  "want": "SalU",
+  "max": 0.5,
+  "c": [
+   "Selu",
+   "Saalu",
+   "Saluu",
+   "Seelu"
+  ],
+  "n": 4,
+  "try": [
+   "שַׁאַלוּוּ",
+   "שַׁאלוּוּ"
+  ]
+ }
+}
