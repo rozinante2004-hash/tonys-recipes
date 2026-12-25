@@ -358,8 +358,9 @@ try {
   await inPage(A, (id) => {
     const r = recipes.find(x => x.id === id); r.name = 'E2E soup, renamed'; r.updatedAt = Date.now(); saveData();
   }, id);
-  await tapRefreshWhenOffered(B);
-  const renamed = await until(async () => (await names(B)).includes('E2E soup, renamed'));
+  // (B may still be finishing its last load: the banner of that one is tapped, and the rename has one of its own)
+  let renamed = false;
+  for (let i = 0; i < 3 && !renamed; i++) { await tapRefreshWhenOffered(B, 8000); renamed = await until(async () => (await names(B)).includes('E2E soup, renamed'), 5000); }
   ok('a rename on A reaches B', renamed, JSON.stringify(await names(B)));
 
   if (SERVE_HH) {
@@ -368,11 +369,15 @@ try {
     await inPage(B, () => { window.__rcp = window.readChangedPhotoDocs; window.readChangedPhotoDocs = async (...a) => { await new Promise(r => setTimeout(r, 3500)); return window.__rcp(...a); }; });
     const setNotes = (d, t) => inPage(d, ([id, t]) => { const r = recipes.find(x => x.id === id); r.notes = t; r.updatedAt = Date.now(); saveData(); }, [id, t]);
     const notesOn = (d, t) => inPage(d, ([id, t]) => (recipes.find(x => x.id === id) || {}).notes === t, [id, t]);
-    await setNotes(A, 'first'); await tapRefreshWhenOffered(B); await until(() => notesOn(B, 'first'));
-    await setNotes(A, 'second'); await until(async () => ((await cloudRecipe(id)) || {}).notes === 'second');
-    let late = false;
-    for (let i = 0; i < 3 && !late; i++) { await tapRefreshWhenOffered(B, 8000); late = await until(() => notesOn(B, 'second'), 6000); }
-    ok('a change that lands while B is still loading is offered to it, and arrives', late);
+    // v41.30 — looked at only once the load is over, and without a tap meanwhile: a tap during it reads everything again and
+    // hid the second fault (the change handed over from the browser's own memory, and passed over)
+    const loaded = d => until(() => inPage(d, () => !document.getElementById('sectionLabel').classList.contains('syncing')), 20000, 50);
+    await loaded(B); await setNotes(A, 'first'); await tapRefreshWhenOffered(B); await until(() => notesOn(B, 'first'), 15000, 40);
+    await setNotes(A, 'second'); await until(async () => ((await cloudRecipe(id)) || {}).notes === 'second', 15000, 60);
+    const during = await inPage(B, () => document.getElementById('sectionLabel').classList.contains('syncing')); await loaded(B);
+    ok('a change lands while B is still loading (what the next line is about)', during);
+    const told = await tapRefreshWhenOffered(B, 8000), late = await until(() => notesOn(B, 'second'), 9000);
+    ok('…is offered to it once it has loaded, and arrives', told && late, JSON.stringify({ told, late }));
     await inPage(B, () => { window.readChangedPhotoDocs = window.__rcp; });
     await until(() => inPage(B, () => !document.getElementById('sectionLabel').classList.contains('syncing')));
   }

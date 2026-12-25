@@ -2039,7 +2039,7 @@ canonical address resolve a share link; the app asks once more after 3 s, then s
 hyphenated Hebrew word — in `.brand-whole` (`white-space: nowrap`); used by the welcome's title and the line under it.
 
 **The menu's clips (v41.20).** `MENU_CLIPS` [id, slug, the menu's name for the item] → `APP_CLIPS[id]` (files `media/my-kitchen-notes-how-to-<slug>-en|he`),
-`MENU_HE` the ids whose Hebrew clip exists (v41.29: all fifteen; an id without one plays, and is listed, in English); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
+`MENU_HE` the ids whose Hebrew clip exists (all fifteen since v41.29; an id without one plays, and is listed, in English); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
 English or the app's language), at most two, used by `helpEndClips` only when the answer is about no way of adding a recipe. Self Test `menu_clips`.
 
 **Photos that never reached the cloud (v41.19, households layout).** `_photoAwaited` (id → true; `wait` in `tonys_cloud_base`): the recipe says it
@@ -3399,8 +3399,10 @@ Rules that follow from that:
   unchanged — a real error must never be relabelled a timeout. **Be honest about the trade:
   this converts "slow but would finish" into "gives up at 90s", and is only justified when the
   slowness has a cause you have actually found and fixed** (here, the per‑recipe photo read).
-- **`loadFromFirestore()`**: one‑time `get()`, then an `onSnapshot` listener that **skips the
-  first (echo) snapshot**, ignores `hasPendingWrites`/`fromCache`/own‑write‑settling, and for a
+- **`loadFromFirestore()`**: one‑time `get()`, then an `onSnapshot` listener on the index that **skips its
+  first snapshot only when that carries the index's time just read** (v41.21), ignores `hasPendingWrites` and its own writes
+  settling (by their time), but **never passes over an answer because it is `fromCache`** (v41.30: a change received during the
+  load waits in the browser's store, is told once from there, and the server then says nothing more), and for a
   genuine remote change shows a "refresh" banner (`#refreshBanner`, `window._pendingRemoteData`,
   auto‑hide 30s). `applyRemoteUpdate()` applies it. On `permission-denied` it unsubscribes.
   Because that banner is transient and easy to miss (phone locked/backgrounded when the change

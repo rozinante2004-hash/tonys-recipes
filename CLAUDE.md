@@ -34,6 +34,8 @@ where.
   **v41.21** — "Still missing" (Tony, v41.20 on both devices): every device reads all its recipes and photos once (`photoRecheckDue`); a change saved
   while another device loads is offered to it. Lesson: a digest of a recipe matches only what an app with the same fields wrote — never the
   only way to know something about a recipe an older app may have saved; and an e2e failure that "comes and goes" is a race until shown otherwise.
+  **v41.30** — the second gap of the same kind: a listener's first answer may come from the browser's own store (`fromCache`) and be the only one; the
+  change's time decides, never where the answer comes from. **v41.29** — one sign-in page at a time on a first visit (`body:has(> #setupWiz)`).
   **v41.23** — the Hebrew welcome in Tony's words; the app's name never breaks in the middle (`brandWhole`). After the release: `he-plural.yml` (his
   two wordings, v41.24's five of the Work Planner (his סדר לי; מבערים), and six he has not yet approved, are in `tools/he-plural-overrides.json`: show him the list first).
   **v41.20** — nine clips of the ··· More menu in the clip library and under Help (`MENU_CLIPS`, English; `MENU_HE` when Tony approves a Hebrew one).
