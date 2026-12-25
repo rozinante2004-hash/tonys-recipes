@@ -359,8 +359,11 @@ async function windowsFit(page) {
     if (lang !== 'en') await page.waitForFunction(() => i18nAsk('Welcome to My Kitchen Notes! \u{1F44B}') !== 'Welcome to My Kitchen Notes! \u{1F44B}', null, { timeout: 15000 }).catch(() => {});
     const wrong = [];
     for (const w of [320, 360, 390, 412]) { await page.setViewportSize({ width: w, height: 844 });
-      const r = await page.evaluate(async () => { _setupPreview = true; const ov = setupWelcome(); await document.fonts.ready; await new Promise(r => setTimeout(r, 150));
-        const el = ov.querySelector('#swTitle'), text = el.textContent, at = document.createRange(), box = el.getBoundingClientRect(), spot = [];
+      const r = await page.evaluate(async () => { _setupPreview = true; const ov = setupWelcome(), el = ov.querySelector('#swTitle'), text = el.textContent, look = getComputedStyle(el);
+        // the title's own font: the welcome adds its stylesheet as it opens (legalFonts), so `fonts.ready` can answer before the font is even known, and the stand-in is wider (GitHub, 25 Dec)
+        const sheet = document.getElementById('legalFonts'); if (!sheet.sheet) await new Promise(r => { sheet.onload = sheet.onerror = r; });
+        await document.fonts.load(look.fontWeight + ' ' + look.fontSize + ' ' + look.fontFamily, text); await new Promise(r => setTimeout(r, 150));
+        const at = document.createRange(), box = el.getBoundingClientRect(), spot = [];
         const walk = document.createTreeWalker(el, 4); let n; while ((n = walk.nextNode())) for (let i = 0; i < n.length; i++) { at.setStart(n, i); at.setEnd(n, i + 1); const q = at.getBoundingClientRect(); spot.push(q.width ? Math.round(q.top + q.height / 2) : null); }
         const line = i => { while (i >= 0 && spot[i] === null) i--; return spot[i]; }, same = (a, b) => a === null || b === null || Math.abs(a - b) < 16;
         const k = text.indexOf('My Kitchen Notes'), wave = text.indexOf('\u{1F44B}'), before = text.slice(0, wave).trimEnd().length - 1;
