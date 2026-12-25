@@ -827,14 +827,6 @@
   "from": "טורף",
   "to": "קרניבורי"
  },
- "Omnivore": {
-  "from": "אוכל כל",
-  "to": "אוכל הכול"
- },
- "🍽️ Omnivore": {
-  "from": "🍽️ אוכלי כול",
-  "to": "🍽️ אוכל הכול"
- },
  "Let’s get you settled in with this one-time setup. It takes about a minute — less than boiling an egg. 🥚": {
   "from": "בואו נסדר לכם הגדרה חד-פעמית. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚",
   "to": "בואו נארגן אתכם בזריזות עם התקנה חד פעמית. זה לוקח בערך דקה – פחות מלבשל ביצה. 🥚"
@@ -902,10 +894,6 @@
  "Continue with Google": {
   "from": "המשך עם Google",
   "to": "המשיכו עם Google"
- },
- "Remember me on this device": {
-  "from": "זכור אותי במכשיר הזה",
-  "to": "זכרו אותי במכשיר הזה"
  },
  "👋 Not now — sign me out": {
   "from": "👋 לא עכשיו — התנתקו אותי",

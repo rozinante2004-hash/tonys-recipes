@@ -34,12 +34,14 @@ where.
   **v41.21** — "Still missing" (Tony, v41.20 on both devices): every device reads all its recipes and photos once (`photoRecheckDue`); a change saved
   while another device loads is offered to it. Lesson: a digest of a recipe matches only what an app with the same fields wrote — never the
   only way to know something about a recipe an older app may have saved; and an e2e failure that "comes and goes" is a race until shown otherwise.
-  **v41.31** — the Test copy sent the uninvited to the live site (the family's door); now it has the live site's own steps. Walk a first visit on the TEST build (`tools/first-visit/`). Twelve more Hebrew
-  wordings wait for Tony's word (`tools/he-plural-overrides.json`: show the list first).
+  **v41.31** — the Test copy sent the uninvited to the live site (the family's door); now it has the live site's own steps. Walk a first visit on the TEST build (`tools/first-visit/`). Tony's word on
+  the Hebrew (25 Dec): all of `tools/he-plural-overrides.json` is approved; אוכל כל, 🍽️ אוכלי כול and זכור אותי במכשיר הזה stay as they are. Run `he-plural.yml` after the release.
+  **Cloudflare builds: 500 a month, 355 used on 25 Dec (Test 328): every push to `test` is one.** Gather changes into one push; a push with nothing for the site (docs, tests, tools) starts its
+  commit message with `[CF-Pages-Skip]` — never the commit that will be released, or the community copy would not be built.
   **v41.30** — the second gap of the same kind: a listener's first answer may come from the browser's own store (`fromCache`) and be the only one; the
   change's time decides, never where the answer comes from. **v41.29** — one sign-in page at a time on a first visit (`body:has(> #setupWiz)`).
   **v41.23** — the Hebrew welcome in Tony's words; the app's name never breaks in the middle (`brandWhole`). After the release: `he-plural.yml` (his
-  two wordings, v41.24's five of the Work Planner (his סדר לי; מבערים), and six he has not yet approved, are in `tools/he-plural-overrides.json`: show him the list first).
+  two wordings, v41.24's five of the Work Planner (his סדר לי; מבערים), and what he approved on 25 Dec, are in `tools/he-plural-overrides.json`).
   **v41.20** — nine clips of the ··· More menu in the clip library and under Help (`MENU_CLIPS`, English; `MENU_HE` when Tony approves a Hebrew one).
   v41.22 adds 15, 18, 24, 27 (thirteen in the app). v41.23: 17 and 25, all fifteen in English. v41.24: Hebrew 19, 21, 27 approved and in; v41.25: 13, 14, 15, 18, 22 too; v41.26: 20, 23; v41.27: 17; v41.28: 24, 25 (thirteen), with the version he chose of four; v41.29: 16 and 26 (his C of four versions of מציינת): **all fifteen are in, in both languages** (how the voice was made to say them: docs/how-to-clips.md). When he approves one (`<n>-he`, `MENU_HE`, `CLIP_SECONDS.…he`): `tools/clips/clips2/render-list.sh <n>-en`, `media/`, `MENU_CLIPS`, `CLIP_LIBRARY`,
   `CLIP_LIBRARY_ABOUT` (11 languages), `CLIP_SECONDS`, the Help line.
