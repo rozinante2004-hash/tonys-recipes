@@ -25,8 +25,9 @@ where.
 - Two sessions work on `test` at once (Tony, 19 Dec: "the Beta reports session is running in parallel, fixing a bug"):
   fetch and rebase before every push; choose a version number only when committing (the next free one); before a
   release, list what the other session has on Test and say so — its work reaches Family and Beta only on Tony's yes.
-- CODED, NOT BUILT (Tony, 25 Dec: gather, no Cloudflare build until there is enough): **v41.34** — 🏠 Start my own kitchen in Family Access for who joined another's first; "Your role" in every language. Its Hebrew is mine: show him
-  before a release. **Every push until he says so starts with `[CF-Pages-Skip]`; the commit that is built or released must NOT have it.** Next in this batch, if he says yes: a "Get it on Google Play" button in the first visit (hidden until
+- CODED, NOT RELEASED (Tony, 25 Dec: gather, no Cloudflare build until there is enough; the Languages job's own pushes built Test at 11de82f, so Test has it): **v41.34** — 🏠 Start my own kitchen in Family Access for who joined another's first; "Your role" in every language. Its Hebrew is mine: show him
+  before a release. **Every push until he says so starts with `[CF-Pages-Skip]`; the commit that is built or released must NOT have it.** Since 25 Dec, 23:06 the
+  Languages job's commits start with it too (on `main`, Tony: "Yes, switch it on"), so the newest commit of `test` is often one of those: **before a release put a commit of your own, without the mark, on top.** Next in this batch, if he says yes: a "Get it on Google Play" button in the first visit (hidden until
   the app is in the store).
 - In the repository, not built either: **v41.33** — a sentence drawn by `waSay` must be in `I18N_EXTRA`, or the release job takes it out of every language (one was; its translations are back, Self Test `i18n_listed_shapes_stay_narrow`).
   Release it with the next change; nothing urgent.
