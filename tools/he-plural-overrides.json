@@ -862,5 +862,53 @@
  "Stove burners": {
   "from": "להבות כיריים",
   "to": "מבערים"
+ },
+ "Add the My Kitchen Notes button to Safari. It puts a 📘 Save recipe button under Facebook, Instagram and TikTok posts, and saves the recipe from any website — straight into this app, with no copying or pasting.": {
+  "from": "הוסיפו את הכפתור ״ההערות שלי במטבח״ לספארי. הוא מוסיף כפתור 📘 שמירת מתכון מתחת לפוסטים בפייסבוק, באינסטגרם ובטיקטוק, ושומר את המתכון מכל אתר — ישירות לתוך האפליקציה, בלי להעתיק ולהדביק.",
+  "to": "הוסיפו את הכפתור My Kitchen Notes לספארי. הוא מוסיף כפתור 📘 שמירת מתכון מתחת לפוסטים בפייסבוק, באינסטגרם ובטיקטוק, ושומר את המתכון מכל אתר — ישירות לתוך האפליקציה, בלי להעתיק ולהדביק."
+ },
+ "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+  "from": "מוסיף את \"שמירה אל פתקי המטבח שלי\" לתפריט השיתוף באייפון. אחר כך, בכל פוסט מתכון או אתר, הקישו שיתוף ← שמירה אל פתקי המטבח שלי, והמתכון נוחת כאן — בלי להעתיק ולהדביק.",
+  "to": "מוסיף את \"Save to My Kitchen Notes\" לתפריט השיתוף באייפון. אחר כך, בכל פוסט מתכון או אתר, הקישו שיתוף ← Save to My Kitchen Notes, והמתכון נוחת כאן — בלי להעתיק ולהדביק."
+ },
+ "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+  "from": "הוסיפו את \"שמירה למטבח שלי\" לכפתור השיתוף באייפון: כל מתכון ב-Safari, Instagram או Facebook יהיה הקשה אחת משם.",
+  "to": "הוסיפו את \"Save to My Kitchen Notes\" לכפתור השיתוף באייפון: כל מתכון ב-Safari, Instagram או Facebook יהיה הקשה אחת משם."
+ },
+ "Send to My Kitchen Notes — a bookmark for Facebook": {
+  "from": "שלחו למחברת המתכונים שלי — סימנייה לפייסבוק",
+  "to": "שליחה אל My Kitchen Notes — סימנייה לפייסבוק"
+ },
+ "📘 Send to My Kitchen Notes": {
+  "from": "📘 שליחה אל הפתקים של המטבח שלי",
+  "to": "📘 שליחה אל My Kitchen Notes"
+ },
+ "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": {
+  "from": "המטבח הזה הוא בהזמנה בלבד — קצת כמו אצל סבתא. 🙂 יש לכם קישור הזמנה? היכנסו בבקשה. אם לא, היומן שלי במטבח נותן לכם מטבח משלכם: בחינם, ואותה אפליקציה בדיוק.",
+  "to": "המטבח הזה הוא בהזמנה בלבד — קצת כמו אצל סבתא. 🙂 יש לכם קישור הזמנה? היכנסו בבקשה. אם לא, ב-My Kitchen Notes תקבלו מטבח משלכם: בחינם, ובדיוק אותה אפליקציה."
+ },
+ "Welcome to the My Kitchen Notes beta": {
+  "from": "ברוכים הבאים לבטא של המתכונים של המטבח שלי",
+  "to": "ברוכים הבאים לגרסת הבטא של My Kitchen Notes"
+ },
+ "🍳 Keep my own recipes in My Kitchen Notes": {
+  "from": "🍳 שמירת המתכונים שלי ב'פתקי המטבח שלי'",
+  "to": "🍳 שמירת המתכונים שלי ב-My Kitchen Notes"
+ },
+ "🍳 Take me to My Kitchen Notes (my own recipes)": {
+  "from": "🍳 קחו אותי אל הפתקים שלי במטבח (המתכונים שלי)",
+  "to": "🍳 קחו אותי אל My Kitchen Notes (המתכונים שלי)"
+ },
+ "Continue with Google": {
+  "from": "המשך עם Google",
+  "to": "המשיכו עם Google"
+ },
+ "Remember me on this device": {
+  "from": "זכור אותי במכשיר הזה",
+  "to": "זכרו אותי במכשיר הזה"
+ },
+ "👋 Not now — sign me out": {
+  "from": "👋 לא עכשיו — התנתקו אותי",
+  "to": "👋 לא עכשיו — נתקו אותי"
  }
 }

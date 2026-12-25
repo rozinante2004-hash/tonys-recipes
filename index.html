@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.30 -->
+<!-- Tony's Recipes Collection v41.31 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10957,6 +10957,10 @@ async function householdMayFound() {
 }
 // Closed to newcomers: say where to go instead, and sign out.
 function householdElsewhereUrl() {
+  // v41.31 — only the family's copy has nobody new and sends them on. The test copy carries its betaCopy too: whoever was not
+  // invited there met the family's door, and its button opened the live site without a word (Tony, 25 Dec 2026: "This does
+  // not seem right") — so the steps a newcomer really meets, confirm your address and ask for an invitation, never showed there.
+  if (String(APP_CONFIG.environment || 'live') !== 'live') return '';
   var u = String((APP_CONFIG.betaCopy && APP_CONFIG.betaCopy.siteUrl) || '');
   // v38.47 — never "go to My Kitchen Notes" from inside it (the community copy carries the family's betaCopy too).
   try { if (u && new URL(u).origin === new URL(APP_CONFIG.siteOrigin || location.origin).origin) return ''; } catch (e) {}
@@ -13443,7 +13447,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.30';
+var APP_VERSION = 'v41.31';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17560,7 +17564,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.30</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.31</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17650,7 +17654,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.30</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.31</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -28100,6 +28104,13 @@ window.addEventListener('click', function(e) {
 }, true);
 window.clickIsGhost = clickIsGhost; window.clickLayerOf = clickLayerOf;
 
+// v41.31 — a window's title, translated, the app's name in one piece ("ברוכים הבאים ל-My / Kitchen Notes" on Tony's phone)
+function askTitleHtml(t) { var h = escH(i18nAsk(t)); return h.indexOf('My Kitchen Notes') < 0 ? h : brandWhole(h); }
+// v41.31 — a blank line has no direction of its own, and in the paragraph after it Chrome then turns the brackets round when a
+// word in Latin letters stands before them: "tester@… (בדקו גם בספאם)" came out as "( tester@…בדקו גם" (Tony's phone, 25 Dec
+// 2026; seen with `unicode-bidi: plaintext`, which these texts need). An invisible right-to-left mark on the blank line.
+function bidiBlank(t) { t = String(t == null ? '' : t); return /[\u0590-\u08FF]/.test(t) ? t.replace(/\n([ \t]*)(?=\n)/g, '\n$1\u200F') : t; }
+window.askTitleHtml = askTitleHtml; window.bidiBlank = bidiBlank;
 // A one-of-many chooser, in the same shape as askConfirm/askPrompt.
 function askChoice(message, options, opts) {
   opts = opts || {};
@@ -28113,8 +28124,8 @@ function askChoice(message, options, opts) {
     ov.innerHTML = '<div class="ask-card' + (opts.notebook ? ' nb-page' : '') + '">'
       + (opts.backLabel ? '<button type="button" class="ask-back" id="askBack">' + escH(opts.backLabel) + '</button>' : '')   // v38.53
       + (opts.icon ? '<div class="ask-icon">' + escH(opts.icon) + '</div>' : '')
-      + (opts.title ? '<div class="ask-title">' + escH(i18nAsk(opts.title)) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
-      + '<div class="ask-body" dir="auto">' + escH(i18nAsk(message || '')) + '</div>'   // v38.90 — i18nAsk: dir="auto" is never translated
+      + (opts.title ? '<div class="ask-title">' + askTitleHtml(opts.title) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
+      + '<div class="ask-body" dir="auto">' + escH(bidiBlank(i18nAsk(message || ''))) + '</div>'   // v38.90 — i18nAsk: dir="auto" is never translated
       // v40.62 — opts.search: its placeholder; a box that keeps only the choices whose words match (Enter takes the first)
       + (opts.search ? '<div class="ask-search"><input type="search" class="ask-input" id="askSearch" dir="auto" autocomplete="off" enterkeyhint="go" placeholder="'
           + escA(i18nAsk(opts.search)) + '" aria-label="' + escA(i18nAsk(opts.search)) + '"></div>' : '')
@@ -31502,11 +31513,11 @@ function askConfirm(opts) {
       '<div class="ask-card' + (opts.wide ? ' ask-wide' : '') + (opts.notebook ? ' nb-page' : '') + '">'
       + (opts.backLabel ? '<button type="button" class="ask-back" id="askBack">' + escH(opts.backLabel) + '</button>' : '')   // v38.53
       + (opts.icon ? '<div class="ask-icon">' + escH(opts.icon) + '</div>' : '')
-      + (opts.title ? '<div class="ask-title">' + escH(i18nAsk(opts.title)) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
+      + (opts.title ? '<div class="ask-title">' + askTitleHtml(opts.title) + '</div>' : '')   // v41.12 — i18nAsk: a Hebrew name in it hid it from the translator
       // v38.03 — someone's own words (an answer to a note), framed, never translated.
       + (opts.quote && opts.quoteLabel ? '<div class="ask-quote-label">' + escH(i18nAsk(opts.quoteLabel)) + '</div>' : '')   // v38.49
       + (opts.quote ? '<div class="ask-quote" dir="auto" data-no-i18n>' + escH(opts.quote) + '</div>' : '')
-      + (opts.message || !opts.html ? '<div class="ask-body" dir="auto">' + escH(i18nAsk(opts.message || '')) + '</div>' : '')   // v38.90 — i18nAsk
+      + (opts.message || !opts.html ? '<div class="ask-body" dir="auto">' + escH(bidiBlank(i18nAsk(opts.message || ''))) + '</div>' : '')   // v38.90 — i18nAsk
       // v38.69 — the caller's own markup (built with escH), e.g. the owner's 🩺 table
       + (opts.html ? '<div class="ask-html">' + opts.html + '</div>' : '')
       + (opts.input !== undefined
@@ -39663,7 +39674,9 @@ function setDriveStatus(state, text, who) {
   el.className = state;
   if (who) textEl.setAttribute('data-no-i18n', ''); else textEl.removeAttribute('data-no-i18n');
   textEl.setAttribute('data-text', text); textEl.setAttribute('data-who', who);
-  textEl.textContent = shown;
+  // v41.31 — an address breaks before its @, not in the middle of a word ("…@proton.m / e" on Tony's phone); the text is the same
+  var put = function(e, t){ e.textContent = t; if (/\S@\S/.test(who)) e.innerHTML = e.innerHTML.replace('@', '<wbr>@'); };
+  put(textEl, shown);
 
   // Update integrated status bar
   var bar = document.getElementById('saveStatusBar');
@@ -39672,7 +39685,7 @@ function setDriveStatus(state, text, who) {
   if (who) bar.setAttribute('data-no-i18n', ''); else bar.removeAttribute('data-no-i18n');
   if (state === 'synced') {
     var rest = shown.replace('\u2601\ufe0f ','') || 'saved to cloud', line = who ? i18nAsk(SYNCED_LINE) : SYNCED_LINE;
-    bar.textContent = line.replace('{1}', function(){ return rest; });
+    put(bar, line.replace('{1}', function(){ return rest; }));
     if (dot) dot.style.background = 'var(--sig-ok-hi)';
   } else if (state === 'syncing') {
     // v40.38 — what is happening, not "Saving to cloud…" whatever it was: at sign-in the app reads what changed (Tony,

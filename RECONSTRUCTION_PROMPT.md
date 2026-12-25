@@ -1449,7 +1449,8 @@ Each item names the function or key to look for; `docs/history/2026-10.md` has t
 - **The welcome (v38.47, `householdWelcome`):** short and friendly; every button says what it does (🏠 Start my own
   recipe collection / 🔗 I have an invitation link / 📬 Someone added my e-mail — let me confirm it); Cancel is
   "👋 Not now — sign me out" (`askChoice` `opts.cancelLabel`, `opts.noBackdrop`); `user.reload()` first. Never "go to
-  My Kitchen Notes" from inside it (`householdElsewhereUrl` is '' there). **A tester the owner invited (v39.85–v39.86;
+  My Kitchen Notes" from inside it, nor from the Test copy, which has the live copy's own steps (`householdElsewhereUrl` is '' in every copy but
+  the family's, v41.31). **A tester the owner invited (v39.85–v39.86;
   `testerInvited`, not the owner):** only "🏠 Start my own recipe collection" (`primary: true`) and the Cancel; the
   message is `HH_WELCOME.invited`, Tony's words: "You were invited to the closed Beta app — welcome!\nYour details are
   already in the system, so all that is left is to start your own recipe collection." (Tony: "users should see only
@@ -3985,7 +3986,8 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   please add a search box for this list". `askChoice`'s card grew past the screen's bottom and the page behind is held
   still while a window is open, so nothing scrolled. `.ask-card:not(.nb-page) { max-height: 100%; overflow-y: auto;
   overscroll-behavior: contain }` — never taller than the overlay (whose padding keeps the safe areas), it scrolls inside
-  itself (the notebook pages are left out: their tape sits above the card's edge). `askChoice(message, options,
+  itself (the notebook pages are left out: their tape sits above the card's edge). The title goes through `askTitleHtml` (the app's name in one piece), the message
+  through `bidiBlank` (a right-to-left mark on a blank line, or Chrome turns the brackets of the next paragraph round; v41.31). `askChoice(message, options,
   { search })`: a sticky `.ask-search` box (`#askSearch`, its placeholder `opts.search`) above `#askChoices`; typing keeps
   the buttons whose text contains it, compared by `askSearchFold` (NFD, no Latin accents or Hebrew points, lower case,
   one space), hides their hints with them, and shows `.ask-none` "Nothing matches." when none is left; Enter takes the

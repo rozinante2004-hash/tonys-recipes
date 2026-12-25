@@ -7116,6 +7116,18 @@ window.SELF_TESTS = [
           if(ew && opened!==ew) throw new Error('My Kitchen Notes was not opened: '+opened);
           if(!ew && offered.indexOf('elsewhere')!==-1) throw new Error('the community app offers to go to itself');
           if(ew && offered.indexOf('elsewhere')===-1) throw new Error('the way to My Kitchen Notes is not offered');
+          // v41.31 — only the family's copy sends newcomers on: the test copy's door opened the live site (Tony, 25 Dec 2026: "This does not seem right")
+          var cfgDoor=window.APP_CONFIG;
+          try{
+            window.APP_CONFIG=Object.assign({}, cfgDoor, { environment:'test', siteOrigin:'https://test.example', betaCopy:{ siteUrl:'https://live.example/' } });
+            if(householdElsewhereUrl()) throw new Error('the test copy sends newcomers to '+householdElsewhereUrl());
+            window.APP_CONFIG=Object.assign({}, cfgDoor, { environment:'live', siteOrigin:'https://family.example', betaCopy:{ siteUrl:'https://live.example/' } });
+            if(householdElsewhereUrl()!=='https://live.example/') throw new Error('the family\u2019s copy no longer says where to go');
+          } finally { window.APP_CONFIG=cfgDoor; }
+          // …its title holds the app's name in one piece, and a blank line does not turn the next paragraph's brackets round
+          if(!/class="brand-whole">[^<]*My Kitchen Notes/.test(askTitleHtml('Welcome to My Kitchen Notes'))) throw new Error('the app\u2019s name may break in a window\u2019s title: '+askTitleHtml('Welcome to My Kitchen Notes'));
+          if(askTitleHtml('Two < three').indexOf('&lt;')===-1) throw new Error('a title is not escaped');
+          if(bidiBlank('\u05D0?\n\n\u05D1 a@b.c (\u05D2)')!=='\u05D0?\n\u200F\n\u05D1 a@b.c (\u05D2)' || bidiBlank('One.\n\nTwo (2)')!=='One.\n\nTwo (2)') throw new Error('the blank line of a right-to-left text has no direction');
           // v38.47 — Tony: friendly, short, and Cancel says what it does. Closed or open, the same promise.
           var said=null; out=0;
           window.askChoice=async function(msg, ch, o){ said={ msg:msg, o:o||{}, ch:ch }; return null; };
@@ -13108,7 +13120,8 @@ window.SELF_TESTS = [
         var ov=document.getElementById('askOverlay');
         var body=ov.querySelector('.ask-body').innerHTML, btn=ov.querySelector('#askChoices button[data-i="0"]').textContent, cancel=ov.querySelector('#askCancel').textContent;
         ov.querySelector('#askCancel').click(); await p;
-        if(body!=='בחרו אחד.<br><br>פסקה שנייה כאן.') throw new Error('the message, paragraph by paragraph: '+JSON.stringify(body));
+        if(body!=='בחרו אחד.<br>\u200F<br>פסקה שנייה כאן.')   // (v41.31: the blank line carries the text's direction, bidiBlank)
+          throw new Error('the message, paragraph by paragraph: '+JSON.stringify(body));
         if(btn!=='🏠 להתחיל אוסף משלי' || cancel!=='לא עכשיו') throw new Error('the choices: '+btn+' / '+cancel);
         var p2=askConfirm({ message:'Pick one.' });
         var b2=document.querySelector('#askOverlay .ask-body').textContent; document.querySelector('#askOverlay #askCancel').click(); await p2;
@@ -29164,7 +29177,7 @@ window.SELF_TESTS = [
         var p=askConfirm({ title:'Ask an admin to delete “כרוב”?', message:'Once linked. Nothing is copied.\n\nType it here.' }), ov=document.getElementById('askOverlay');
         var title=ov.querySelector('.ask-title').textContent, body=ov.querySelector('.ask-body').innerHTML; ov.querySelector('#askCancel').click(); await p;
         if(title!=='לבקש ממנהל למחוק את "כרוב"?') throw new Error('the title: '+title);
-        if(body!=='אחרי הקישור. שום דבר לא מועתק.<br><br>הקלידו כאן.') throw new Error('the message: '+body);
+        if(body!=='אחרי הקישור. שום דבר לא מועתק.<br>\u200F<br>הקלידו כאן.') throw new Error('the message: '+body);
         if(String(real.toast).indexOf('toastGoSet')===-1) throw new Error('an earlier test left the notices replaced: '+String(real.toast).slice(0, 200));
         real.toast('🤝 Sent. It pops up there.'); if(document.getElementById('toast').textContent.indexOf('🤝 נשלח. זה קופץ שם.')!==0) throw new Error('the notice: '+document.getElementById('toast').textContent);
         real.toast('🗑️ Deleted “כרוב”'); if(document.getElementById('toast').textContent.indexOf('🗑️ "כרוב" נמחק')!==0) throw new Error('the notice with a name: '+document.getElementById('toast').textContent);
