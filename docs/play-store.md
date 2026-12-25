@@ -33,6 +33,23 @@ the fingerprint of Google's signing key (Play Console → App integrity) into `a
 In the closed test Google shows the app only to the addresses on its testers' list, so whoever is invited goes on that list
 too, with the Google account of their phone; for anyone else the page says how to install from Chrome.
 
+## The upload key, and the file for Google
+
+The account is open since 26 Dec 2026. Google signs what people install with a key of its own; what is uploaded is signed with
+the **upload key**, so that nobody else can upload in Tony's name. Tony makes it and puts it into GitHub himself; it is never in
+the repository, a chat or a log. Lost, it can be replaced (Play Console → App integrity).
+
+1. [shell.cloud.google.com](https://shell.cloud.google.com), paste, Enter (run again, it shows the same key):
+
+   ```
+   mkdir -p ~/mkn-upload && cd ~/mkn-upload && { [ -s upload.keystore ] || { openssl rand -hex 24 > password.txt && keytool -genkeypair -keystore upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=My Kitchen Notes" -storepass "$(cat password.txt)"; }; } && chmod 600 upload.keystore password.txt && printf '\nANDROID_UPLOAD_KEY:\n\n%s\n\nANDROID_UPLOAD_PASSWORD:\n\n%s\n\n' "$(base64 -w0 upload.keystore)" "$(cat password.txt)"
+   ```
+2. GitHub → the repository → Settings → Secrets and variables → Actions → **New repository secret**, twice: `ANDROID_UPLOAD_KEY`, `ANDROID_UPLOAD_PASSWORD`.
+3. **android-build.yml** by hand, on `test`, with `store`: checks the two secrets, builds My Kitchen Notes, checks what the file says about itself and that it is signed with that key, and
+   keeps it (Artifacts: `android-store`, a zip with the `.aab` in it). The run's number is the version code. `rehearsal` does the same with a throwaway key; `trial` is the test copy's app, as before.
+4. Play Console → Testing → Internal testing → Create new release → the `.aab`.
+5. Play Console → App integrity: the fingerprint (SHA-256) of the **app signing key** into `environments.json` → `beta.android.sha256`, one build, a release to My Kitchen Notes. Until then the app opens with an address bar.
+
 ## What is ready
 
 | Google asks for | Where it is |
@@ -154,8 +171,6 @@ because the person asked for it.
 
 ## Still to settle
 
-- **The upload key.** This session may not write GitHub's secrets, so Tony adds two (Settings → Secrets and variables →
-  Actions), with help, on the day. Google keeps the real signing key; a lost upload key can be replaced.
 - **The word "beta"** may stay in a closed test. It goes before a public release.
 
 ## Where the rules are

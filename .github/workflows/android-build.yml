@@ -1,4 +1,4 @@
-name: Android app — build the trial
+name: Android app — build the trial, or the one for Google Play
 
 # 22 Dec 2026 — Tony: "I accept your proposal re android. Let's start there." The Android shell (android/) is built here:
 # the session that writes it cannot download Android's own packages. What comes out is a TRIAL: it opens the test copy,
@@ -12,6 +12,12 @@ on:
     branches: ["test"]
     paths: ["android/**", "!android/check/**", "!android/store/**", "!android/**/*.md"]     # not this file: a build is a new key
   workflow_dispatch:
+    inputs:
+      what:
+        description: "trial = the test copy's app · store = My Kitchen Notes for Google Play, signed with the upload key · rehearsal = the same with a throwaway key"
+        type: choice
+        options: [trial, store, rehearsal]
+        default: trial
 
 permissions:
   contents: read
@@ -22,6 +28,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push' || inputs.what == 'trial'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -58,3 +65,67 @@ jobs:
           name: android-trial
           path: out/
           retention-days: 30
+
+  # 26 Dec 2026 — the Play account is open. The bundle for Google Play: My Kitchen Notes, signed with the UPLOAD key, which
+  # lives in two of GitHub's secrets that Tony put there himself (docs/play-store.md, "The upload key"). Google checks that
+  # signature, takes it off and signs what people install with its own key. The file stays with this job (Artifacts:
+  # android-store); Tony uploads it in Play Console. The number of the run is the app's version code, so it only goes up.
+  store:
+    if: github.event_name == 'workflow_dispatch' && inputs.what != 'trial'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      WHAT: ${{ inputs.what }}
+      ANDROID_KEY_ALIAS: upload
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: The upload key
+        env:
+          KEY: ${{ inputs.what == 'store' && secrets.ANDROID_UPLOAD_KEY || '' }}
+          PASSWORD: ${{ inputs.what == 'store' && secrets.ANDROID_UPLOAD_PASSWORD || '' }}
+        run: |
+          ANDROID_KEYSTORE="$RUNNER_TEMP/upload.keystore"
+          if [ "$WHAT" = rehearsal ]; then       # a key made as docs/play-store.md says, and carried the same way
+            PASSWORD=$(openssl rand -hex 24); echo "::add-mask::$PASSWORD"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/r.keystore" -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 \
+              -validity 10950 -dname "CN=My Kitchen Notes rehearsal" -storepass "$PASSWORD" 2>/dev/null
+            KEY=$(base64 -w0 "$RUNNER_TEMP/r.keystore"); rm "$RUNNER_TEMP/r.keystore"
+          fi
+          PASSWORD=$(printf %s "$PASSWORD" | tr -d '[:space:]'); echo "::add-mask::$PASSWORD"      # as pasted: a stray blank or line end is not part of it
+          [ -n "$KEY" ] && [ -n "$PASSWORD" ] || { echo "::error::The secrets ANDROID_UPLOAD_KEY and ANDROID_UPLOAD_PASSWORD are not both there (docs/play-store.md)"; exit 1; }
+          printf %s "$KEY" | tr -d '[:space:]' | base64 -d > "$ANDROID_KEYSTORE" 2>/dev/null || { echo "::error::ANDROID_UPLOAD_KEY is not the whole text the command printed"; exit 1; }
+          chmod 600 "$ANDROID_KEYSTORE"
+          keytool -list -keystore "$ANDROID_KEYSTORE" -storepass "$PASSWORD" -alias upload >/dev/null 2>&1 || { echo "::error::ANDROID_UPLOAD_PASSWORD does not open ANDROID_UPLOAD_KEY, or one of them is not whole"; exit 1; }
+          { echo "ANDROID_KEYSTORE=$ANDROID_KEYSTORE"; echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD"; echo "ANDROID_VERSION_CODE=$GITHUB_RUN_NUMBER"; echo "ANDROID_VERSION_NAME=1.0.$GITHUB_RUN_NUMBER"; } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null || true
+          cd android && ./gradlew --no-daemon --console=plain :app:assembleCommunityRelease :app:bundleCommunityRelease
+
+      - name: What came out
+        run: |
+          mkdir -p out; aab="out/my-kitchen-notes-1.0.$GITHUB_RUN_NUMBER.aab"
+          cp android/app/build/outputs/bundle/communityRelease/app-community-release.aab "$aab"
+          bash android/check/package.sh android/app/build/outputs/apk/community/release/app-community-release.apk beta      # the same app as a file a phone takes
+          print() { grep -m1 'SHA256:' | sed 's/.*SHA256: *//'; }
+          key=$(keytool -list -v -keystore "$ANDROID_KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias upload 2>/dev/null | print)
+          has=$(keytool -printcert -jarfile "$aab" | print)
+          [ -n "$has" ] && [ "$has" = "$key" ] && echo "ok   the bundle is signed with the upload key" || { echo "FAIL the bundle is signed with $has, not with the upload key ($key)"; exit 1; }
+          ls -l out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-${{ inputs.what }}
+          path: out/
+          retention-days: ${{ inputs.what == 'store' && 30 || 1 }}
+
+      - name: The key goes with the machine
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
