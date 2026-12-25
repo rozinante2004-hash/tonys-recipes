@@ -14,7 +14,8 @@
   "TEST · {1} · invitation steps {2}",
   "{1} recipes",
   "{1}Changes that cannot be undone need the owner to sign in with Google again (and the authenticator’s code, once that is switched on).",
-  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:"
+  "No picture found for {1} — the search term is shown, so you can try your own in ✏️ Edit → 🔍 Find a photo:",
+  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again."
  ],
  "sha256": [
   "18b5fb3cae6f15d91a21496b2b69e24670c6592c378a67100472dff404f49557",

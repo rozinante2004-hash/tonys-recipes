@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.31 -->
+<!-- Tony's Recipes Collection v41.32 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13447,7 +13447,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.31';
+var APP_VERSION = 'v41.32';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -15051,6 +15051,8 @@ body:has(> #setupWiz) > #loginScreen > *, html.setup-ask body:has(> #askOverlay)
 .ask-card.nb-page { background-attachment: local !important; }
 #testerWelcomeOverlay .ask-actions { position: sticky; bottom: -18px; margin: 0 -18px -18px -54px; padding: 16px 18px 18px 54px; background: linear-gradient(rgba(253,248,236,0), #fdf8ec 14px); }
 .ask-card.nb-page::before { content: ''; position: absolute; top: -2px; left: 50%; width: 110px; height: 24px; margin-left: -55px; background: rgba(240,200,120,.55); transform: rotate(-3deg); }
+/* v41.32 — paper is light in both themes, and so is what the browser paints on it: an empty tick box was a black square on Tony's phone */
+#termsGate :is(input, select, textarea), #setupWiz :is(input, select, textarea), :root .ask-card.nb-page :is(input, select, textarea) { color-scheme: light; }
 .nb-page .ask-title { font-family: 'Caveat', 'Playpen Sans Hebrew', 'Playpen Sans Arabic', cursive; font-size: 30px; font-weight: 700; color: #8a2e0a; line-height: 1.15; }
 .nb-page .ask-body, .nb-page .tw-h, .nb-page .tw-list, .nb-page .ask-opt-hint, .nb-page .ask-input, .nb-page, #tourCard.nb-page div {
   font-family: 'Patrick Hand', 'Varela Round', 'Playpen Sans Arabic', 'Comic Sans MS', cursive; }
@@ -17564,7 +17566,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.31</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.32</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
@@ -17654,7 +17656,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.31</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.32</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -37706,9 +37708,13 @@ async function emailSignIn(mode) {
         confirmFailLog(e);
         if (e && e.code === 'auth/too-many-requests') again = confirmationRetryLater(cred.user);
       }
-      if (!(sentOk && invitedKeyFor(window._fbAuth && _fbAuth.currentUser))) toast(sentOk ? '✉️ Welcome! We sent a confirmation to ' + v.email + ' — look in spam too.'
-          : again ? '✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.'
-                  : '✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.', 9000);
+      // v41.32 — three sentences, each whole: glued into one phrase, their translations were never found (English on Tony's Hebrew
+      // rules page, 25 Dec 2026). And not where the next page says it, with the address (hhConfirmFirst): it lay over the rules' button.
+      var joining = false; try { joining = !!sessionStorage.getItem(JOIN_KEY); } catch(e) {}
+      if (sentOk && (invitedKeyFor(window._fbAuth && _fbAuth.currentUser) || (joinByInvitation() && !joining))) { /* told there */ }
+      else if (sentOk) toast(waSay('✉️ Welcome! We sent a confirmation to {1} — look in spam too.', v.email), 9000);
+      else if (again) toast('✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.', 9000);
+      else toast('✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.', 9000);
       return cred;
     }
     var c2 = await _fbAuth.signInWithEmailAndPassword(v.email, v.password);

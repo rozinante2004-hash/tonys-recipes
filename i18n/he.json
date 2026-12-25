@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798067900255,
- "count": 4025,
+ "count": 4027,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2835,7 +2835,6 @@
   "{1}✅ The newest version is in {2} — press ↻ on it in the extensions page{3}✅ Put in {4}": "{1}✅ הגרסה הכי חדשה נמצאת ב-{2} — לוחצים על ↻ בדף התוספים{3}✅ הותקן ב-{4}",
   "{1}✅ Updated from the cloud{2}✅ Already up to date": "{1}✅ עודכן מהענן{2}✅ כבר מעודכן",
   "{1}✅ {2} can now add and change recipes{3}Declined — {4} still reads the recipes": "{1}✅ {2} יכול עכשיו להוסיף ולשנות מתכונים{3}נדחה — {4} עדיין קורא את המתכונים",
-  "{1}✉️ Welcome! We sent a confirmation to {2} — look in spam too.{3}✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.{4}✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "{1}✉️ ברוכים הבאים! שלחנו אישור ל-{2} — כדאי לבדוק גם בספאם.{3}✉️ ברוכים הבאים! Firebase עמוס כרגע — מייל האישור יישלח לבד תוך כדקה. חשוב שהאפליקציה תישאר פתוחה.{4}✉️ ברוכים הבאים! לא הצלחנו לשלוח את מייל האישור כרגע — ⚙️ ← ✉️ אשרו את כתובת האימייל שלי ינסה שוב.",
   "{1}✍️ Filled in {2} — review, then Update Recipe{3}Nothing to fill in — those fields already have content. Use “Replace” to overwrite.": "{1}✍️ מולאו {2} — בדקו ואז עדכנו מתכון{3}אין מה למלא — לשדות האלה כבר יש תוכן. השתמשו ב״החלף״ כדי לדרוס.",
   "{1}✍️ Open with this text{2}✍️ Free-hand import": "{1}✍️ פתיחה עם הטקסט הזה{2}✍️ ייבוא חופשי",
   "{1}❤️ Added to favorites{2}Removed from favorites": "{1}❤️ נוסף למועדפים{2}הוסר מהמועדפים",
@@ -4027,6 +4026,9 @@
   "An answer from what your groups have already written.": "תשובה מתוך מה שכבר כתבו בקבוצות שלכם.",
   "A picture for every recipe that has none.": "תמונה לכל מתכון שאין לו.",
   "See each other’s recipes, to look at and to cook.": "רואים זה את המתכונים של זה, ומבשלים מהם.",
-  "Recipes and links from your groups, found for you.": "מתכונים וקישורים מהקבוצות שלכם, שנמצאו בשבילכם."
+  "Recipes and links from your groups, found for you.": "מתכונים וקישורים מהקבוצות שלכם, שנמצאו בשבילכם.",
+  "✉️ Welcome! We sent a confirmation to {1} — look in spam too.": "✉️ ברוכים הבאים! שלחנו אישור ל-{1} — כדאי לבדוק גם בספאם.",
+  "✉️ Welcome! Firebase is busy — the confirmation e-mail goes out by itself in about a minute. Keep the app open.": "✉️ ברוכים הבאים! Firebase עמוס כרגע — מייל האישור יישלח לבד תוך כדקה. חשוב שהאפליקציה תישאר פתוחה.",
+  "✉️ Welcome! The confirmation e-mail could not be sent just now — ⚙️ → ✉️ Confirm my e-mail address tries again.": "✉️ ברוכים הבאים! לא הצלחנו לשלוח את מייל האישור כרגע — ⚙️ ← ✉️ אשרו את כתובת האימייל שלי ינסה שוב."
  }
 }

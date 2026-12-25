@@ -7229,6 +7229,15 @@ window.SELF_TESTS = [
         if(loginEl && loginEl.style.display!=='none') throw new Error('the sign-in screen stayed open after the account was created');
         if(P.value) throw new Error('the password stayed in the field');
         if(loginEl) loginEl.style.display=loginWas;
+        // v41.32 — "We sent a confirmation to …": in one whole sentence (a translation finds it), and not where the next page says it
+        var toastWas=window.toast, openWas2=_hhFoundingOpen, joinWas=sessionStorage.getItem(JOIN_KEY), heard=[];
+        try{
+          window.toast=function(t){ heard.push(String(t)); }; sessionStorage.removeItem(JOIN_KEY);
+          var up=async function(open){ _hhFoundingOpen=open; heard=[]; E.value='new@example.com'; P.value='a long enough one'; await emailSignIn('up'); if(loginEl) loginEl.style.display=loginWas; return heard.join('|'); };
+          var o1=await up(true); if(o1!==waSay('\u2709\uFE0F Welcome! We sent a confirmation to {1} \u2014 look in spam too.', 'new@example.com')) throw new Error('an open copy says: '+o1);
+          var o2=await up(false); if(o2) throw new Error('said over the rules page, though the next page says it: '+o2);
+          sessionStorage.setItem(JOIN_KEY,'abc'); var o3=await up(false); if(!/new@example\.com/.test(o3)) throw new Error('someone joining by a link is not told about the confirmation');
+        } finally { window.toast=toastWas; _hhFoundingOpen=openWas2; if(joinWas===null) sessionStorage.removeItem(JOIN_KEY); else sessionStorage.setItem(JOIN_KEY, joinWas); }
         P.value='a long enough one';
         if(JSON.stringify(localStorage).indexOf('a long enough one')!==-1) throw new Error('the password was kept on this device');
         calls=[]; await emailSignIn('in');
@@ -14323,6 +14332,10 @@ window.SELF_TESTS = [
         if(localStorage.getItem(SETUP_SEEN_KEY)!=='wizard') throw new Error('the welcome was not noted');
         // asking for an invitation, and thinking better of it: back on the welcome
         window.giftAskInvitation=async function(){ return false; }; await setupAskInvitation(); if(!document.querySelector('#setupWiz #swAsk')) throw new Error('"Ask for one", cancelled, did not come back to the welcome');
+        // v41.32 — paper is light in both themes: an empty tick box was a black square on it in the dark one (Tony's phone)
+        var themeWas=document.documentElement.getAttribute('data-theme'), pg=setupWizPage(1, '<input type="checkbox" id="stBox">');
+        try{ document.documentElement.setAttribute('data-theme','dark'); if(getComputedStyle(pg.querySelector('#stBox')).colorScheme!=='light') throw new Error('a tick box on the notebook page is drawn for the dark theme'); }
+        finally{ if(themeWas===null) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', themeWas); setupWelcome(); }
         // v41.29 — one sign-in page at a time: the old one stays out of sight for as long as the welcome, or "Ask for one", is open (Tony, 25 Dec 2026: "I got a window behind a window")
         var card=document.querySelector('#loginScreen .login-card'), behind=function(){ return getComputedStyle(card).visibility!=='hidden'; }, early=document.documentElement.classList.contains('setup-first');
         document.documentElement.classList.remove('setup-first');
