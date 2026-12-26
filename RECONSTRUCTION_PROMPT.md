@@ -1078,7 +1078,7 @@ under its plain path only (a `?url=` request goes network-first).
     the device (`mealSame`: the same name; `mealAmt`/`mealSum`: weights and volumes in one unit), then, for lines that share a word (`mealAlike`), by the small AI model
     (`mealCombine`, the same instructions as the Bring! window: `bringCombinePrompt`); no connection or no AI: the device's own sum stays. A number without a measure is bought whole (`mealWhole`: 1.25 cabbages → 2, rounded up only after everything is added up); weights and volumes are written in the recipes' own letters (גרם, ק״ג). What the pantry holds is unticked
     and says so (`mealAtHome`, whole words). Each line says which dishes it is for. 📲 Open in Bring! (`bringHandOff`) or 📤 Send or copy the list.
-  - Self Tests `meal_plan_week`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; four screens in
+  - Self Tests `meal_plan_week`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; three screens in
     `tests/screen-walk.js`. Help: 📅 WEEKLY MEAL PLAN and 🛒 SHOPPING LIST FOR THE WEEK. Privacy Statement 1.23.
 - **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
   `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened

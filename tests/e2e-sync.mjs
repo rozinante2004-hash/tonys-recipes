@@ -585,6 +585,24 @@ try {
     ok('the owner is in the family household, as owner',
        await inPage(A, () => { const h = householdOf(); return h && h.role === 'owner' && h.name === 'E2E family'; }));
 
+    // v41.37 — 📅 one week, planned by several people at once: each change is merged by its dish, so nobody's is lost
+    console.log('The weekly meal plan');
+    const plan = (d, id, n) => inPage(d, ([i, t]) => { mealApply({ [i]: { d: mealToday(), n: t, o: Date.now() } }); }, [id, n]);
+    const day = d => inPage(d, () => mealOn(mealToday()).map(x => x.n).sort().join('|'));
+    await Promise.all([A, C].map(d => inPage(d, () => { openMeals(); })));
+    await Promise.all([plan(A, 'me2e0a', 'Owner soup'), plan(C, 'me2e0c', 'Reader salad')]);
+    const both = 'Owner soup|Reader salad';
+    ok('the owner and a reader plan a dish at the same moment, and both devices show both', await until(async () => await day(A) === both && await day(C) === both), JSON.stringify([await day(A), await day(C)]));
+    const kept = await restDoc('households/' + HID + '/planner/meals');
+    ok('…both are in the household\'s plan', kept && Object.keys(kept.items || {}).sort().join() === 'me2e0a,me2e0c', JSON.stringify(kept));
+    await inPage(C, () => { mealRemove('me2e0a'); });
+    ok('…one taken out goes from the other device too, and the other one stays', await until(async () => await day(A) === 'Reader salad'), await day(A));
+    await C.ctx.setOffline(true); await plan(C, 'me2e0o', 'Planned offline');
+    ok('…planned without a connection: on that device at once, and not yet on the other', (await day(C)) === 'Planned offline|Reader salad' && (await day(A)) === 'Reader salad', JSON.stringify([await day(C), await day(A)]));
+    await C.ctx.setOffline(false); await inPage(C, () => window.dispatchEvent(new Event('online')));
+    ok('…and back online, on the other as well', await until(async () => await day(A) === 'Planned offline|Reader salad', 30000), await day(A));
+    await Promise.all([A, C].map(d => inPage(d, () => { closeMeals(); })));
+
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });
     const nh = await inPage(N, () => householdOf());
     ok('a newcomer founds a household of their own', nh && nh.hid !== HID && nh.role === 'owner', JSON.stringify(nh));
