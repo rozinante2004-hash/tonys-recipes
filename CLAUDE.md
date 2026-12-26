@@ -31,6 +31,7 @@ where.
   🏠 פתיחת מטבח משלי, "לכתובת עמה התחברתם" — as he wrote them; "Bring your first recipe" is שמרו את המתכון הראשון שלכם. **Every push until he says so starts with `[CF-Pages-Skip]`; the commit that is built or released must NOT have it.** Since 25 Dec, 23:06 the
   Languages job's commits start with it too (on `main`, Tony: "Yes, switch it on"), so the newest commit of `test` is often one of those: **before a release put a commit of your own, without the mark, on top.** 
   **v41.35** (coded, on no copy) — "Get it on Google Play" on Android phones (Tony: "Yes, prepare the hidden … button"): `playUrl()`, everywhere Chrome's install was offered; hidden while `playUrl` in `tools/environments.json` (beta) is empty.
+  With it, in `media/`: 23 Hebrew clips and clip 10 in English with the buttons' new names; 15, 20, 21, 25 and the witch clip wait for Tony's ear (review page and rules: docs/how-to-clips.md, "The buttons' new names"). They go out together with the new Hebrew (`he-plural.yml` right after the release).
   Switch it on the day the closed test opens: the key's fingerprint into `android.sha256`, the tester page into `playUrl`, one build. Its Hebrew is mine too.
 - In the repository, not built either: **v41.33** — a sentence drawn by `waSay` must be in `I18N_EXTRA`, or the release job takes it out of every language (one was; its translations are back, Self Test `i18n_listed_shapes_stay_narrow`).
   Release it with the next change; nothing urgent.

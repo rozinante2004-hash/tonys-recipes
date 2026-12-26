@@ -22,5 +22,9 @@ In `clips2/`, in this order (the app served at 127.0.0.1:8168, `node`, Playwrigh
 5. `node build.js`, `node page.js` → `pub/` (one page, a file per clip and language); `node look.js 13-en …` → a sheet of every
    moment; `node pagetest.js` plays the page.
    A button renamed (26 Dec 2026): `join16.py` keeps an approved line's halves and joins only the part with the new name, inside a real pause; `cut27.py` + `fix27.py`: a word taken from any earlier take, joined inside a line; `page26.js` is the review page for clips of both kinds (1–12 and 13–27).
+   Better (his third round): whole sentences recorded again and joined only at a full stop, `fix28.py` (with two more readings to choose from), measured by `vow21.py` and `ver28.py`; `page28test.js` presses Play on all of it.
 6. An approved clip: `./render-list.sh 13-en 14-en …` (the page served at 127.0.0.1:8171) → `video/`, about a minute each, three side by side; then `media/`.
    A new line in the middle of a clip: move the later `voice/<n>/<lang>/*/s<k>.json` up by one first. `maxHold` on a scene: the longest wait before the next line.
+
+In `witch/` (26 Dec 2026): the Hebrew witch clip with the new screens and "שמור מתכון". `wshots26.js` (the app's screens), `photos.js`, `wjoin2.py` (the line's new word), `wbuild26.js`, `render.js` (the video), `play2.js`. The template, the pictures and
+the voice are in its page's `src/` files (claude.ai/artifact/YARKcw3QdciZxdn2Z4QeH5).
