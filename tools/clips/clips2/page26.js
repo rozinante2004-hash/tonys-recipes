@@ -17,12 +17,13 @@ const css = f => fs.readFileSync('../clip11he/' + f, 'utf8'); let base = css('cs
 const icon = 'data:image/png;base64,' + fs.readFileSync('/home/user/tonys-recipes/icons/icon-512.png').toString('base64');
 const old = JSON.parse(fs.readFileSync('pub/list.json', 'utf8')); fs.mkdirSync('pub26/clips', { recursive: true });
 // [key, title, the scenes whose line is new, the new name in each]
-const NEW = [['3-he', '📱 שיתוף מאפליקציה אחרת, באייפון', { s4: ['הוסף אותו לתפריט השיתוף שלי'] }], ['7-he', '📷 סריקת מתכון: מתכון על דף נייר', { s1: ['וצלם עכשיו'] }], ['10-he', '📁 ייבוא מקובץ', { s1: ['קבצים'] }], ['10-en', '📁 From File', { s1: ['Files'] }],
-  ['13-he', 0, { s3: ['מצא רעיונות לארוחות'] }], ['14-he', 0, { s3: ['הצע מתכונים'] }], ['15-he', 0, { s2: ['שמור מזווה'] }], ['20-he', 0, { s3: ['שמור למתכונים שלי'] }], ['21-he', 0, { s1: ['שתף', 'שלח למטבח אחר'] }], ['22-he', 0, { s1: ['בקש מהמנהל למחוק'], s3: ['מחק', 'שמור'], s4: ['בטל'] }],
-  ['23-he', 0, { s4: ['שלח את הבקשה'] }], ['24-he', 0, { s0: ['שאל בקבוצות הווטסאפ שלי'], s1: ['שאל בקבוצות הווטסאפ שלי'], s3: ['שאל'] }], ['25-he', 0, { s4: ['הפוך את זה למתכון'] }]];
-const LIST = NEW.map(([key, title, lines]) => { const [n, lang] = key.split('-'); if (+n > 12) fs.copyFileSync(`pub/clips/${key}.json`, `pub26/clips/${key}.json`);
+const NEW = [['13-he', 0, { s0: ['לארוחות'], s3: ['לארוחות'] }, 'לארוחות: le-aruchot, in the title too, so that all three sound alike.'], ['15-he', 0, { s2: ['מזווה'] }, 'The second מזווה is now the first one’s own recording.'], ['20-he', 0, { s3: ['שמור'] }, 'שמור: shmor, one syllable.'],
+  ['21-he', 0, { s1: ['שתף', 'שלח'], s4: ['אצלם'] }, 'שתף: the stress on the second syllable. שלח: shlach. אצלם: etslam.'], ['22-he', 0, { s2: ['אתם הבעלים או המנהלים?'], s3: ['שמור'] }, 'Your new question, rising at its end. שמור: shmor.'], ['24-he', 0, { s0: ['שאל'], s1: ['שאל'], s2: ['צ׳אט:'], s3: ['שאל'] }, 'שאל: sh-al, all three times. After צ׳אט: half a second of pause (it was 0.2).'],
+  ['25-he', 0, { s2: ['צ׳אט:'], s4: ['למתכון'] }, 'After צ׳אט: half a second of pause (it was 0.2). למתכון: le-matkon.'],
+  ['3-he', '📱 שיתוף מאפליקציה אחרת, באייפון', {}, 0], ['7-he', '📷 סריקת מתכון: מתכון על דף נייר', {}, 0], ['10-he', '📁 ייבוא מקובץ', {}, 0], ['10-en', '📁 From File', {}, 0], ['14-he', 0, {}, 0], ['23-he', 0, {}, 0]];   // (the fourth: what was changed after Tony's notes; 0 = approved)
+const LIST = NEW.map(([key, title, lines, did]) => { const [n, lang] = key.split('-'); if (+n > 12) fs.copyFileSync(`pub/clips/${key}.json`, `pub26/clips/${key}.json`);
   const C = JSON.parse(fs.readFileSync(`pub26/clips/${key}.json`, 'utf8')); for (const s in lines) for (const w of lines[s]) if (!C.narr[s].lines.join(' ').includes(w)) throw new Error(key + ' ' + s + ' does not say ' + w);
-  const LD = { s0: .85, s1: .35 }, sec = C.order.reduce((a, k, i) => a + (LD[k] ?? .3) + C.narr[k].dur + (C.hold[k] || 0) + (i === C.order.length - 1 ? 1.45 : .25), 0); return { key, n: +n, lang, title: title || old[n][lang].title, lines, sec: +sec.toFixed(1) }; });
+  const LD = { s0: .85, s1: .35 }, sec = C.order.reduce((a, k, i) => a + (LD[k] ?? .3) + C.narr[k].dur + (C.hold[k] || 0) + (i === C.order.length - 1 ? 1.45 : .25), 0); return { key, n: +n, lang, title: title || old[n][lang].title, lines, did, sec: +sec.toFixed(1) }; });
 const OWN = '.stage[lang="he"] { --display: \'Frank Ruhl Libre\', \'Playfair Display\', Georgia, serif; --body: \'Heebo\', \'DM Sans\', system-ui, sans-serif }\n.stage[lang="he"] .name { font-family: \'Playfair Display\', Georgia, serif; direction: ltr } .stage[lang="he"] .cap { font-size: 3.6cqw }\n.stage .title { left: 4cqw; right: 4cqw } #s0 .title .t2 { font-size: inherit; line-height: 1.12; text-wrap: balance } .stage .t1 { text-transform: none; letter-spacing: 0 }\n.side { position: absolute; left: 2.2cqw; top: 6cqw; width: 26cqw; text-align: center; background: var(--brown); color: var(--cream); font: 700 3.1cqw/1.25 var(--body); padding: 1.8cqw 1.4cqw; border-radius: 2.4cqw }\n.zoom { overflow: hidden }\n', OWNHE = '\n';
 const page = `<title>Re-recorded clips</title>
 <meta name="claude:search" content="A review page for short how-to videos of a recipe app, mostly in Hebrew, whose narrator now says the new names of the buttons. Pick a clip, play it, jump straight to each newly recorded line, marked in gold, then tick the clip as approved or write what to change. Dark brown, like a small screening room.">
@@ -61,7 +62,7 @@ h2 { font: 700 1.15rem/1.2 var(--body); margin: 22px 0 6px } .lists h2:first-chi
 .lead { margin: 0 0 18px; color: var(--muted); max-width: 60ch }
 .said button.fresh { background: rgba(221, 179, 84, .13); box-shadow: inset 0 0 0 1.5px var(--gold) } .said button.fresh.now { background: rgba(221, 179, 84, .24) } .said li + li { margin-top: 3px } .said button { padding-inline: 10px } .said mark { background: var(--gold); color: #2A1B14; border-radius: 4px; padding: 0 4px }
 .word { background: var(--panel); border-radius: 14px; padding: 14px 16px 16px; margin-top: 14px; display: grid; gap: 10px } .word label.ok { display: flex; gap: 12px; align-items: center; font-weight: 700; min-height: 44px; cursor: pointer } .word input { width: 26px; height: 26px; accent-color: #6DA85C; flex: none }
-.word textarea { width: 100%; min-height: 76px; font: 16px/1.45 'Heebo', var(--body); color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical } .word .kept { color: var(--muted); font-size: 14px; min-height: 1.4em; margin: 0 }
+.word .did { margin: 0 } .word textarea { width: 100%; min-height: 76px; font: 16px/1.45 'Heebo', var(--body); color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical } .word .kept { color: var(--muted); font-size: 14px; min-height: 1.4em; margin: 0 }
 .pick { background: var(--panel); border-radius: 16px; padding: 16px 18px 18px; margin-bottom: 22px } .pick h2 { margin: 0 0 2px } .pick p { margin: 0 0 10px; color: var(--muted) }
 .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px 28px } .words h3 { font: 700 17px/1.3 var(--body); margin: 0 0 4px }
 .words button { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 5px 4px; text-align: start; font: 500 16px/1.35 var(--body); color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer }
@@ -74,12 +75,12 @@ ${base}
 <style id="clipcss"></style>
 <div class="page" id="page">
   <header class="top"><h1>Re-recorded clips</h1></header>
-  <p class="lead">Twelve Hebrew clips, and clip 10 in English too, now say the buttons as the app shows them. The lines with a gold frame are new; the rest of each clip is what you approved.</p>
+  <p class="lead">The seven clips you wrote about are ready to hear again. The lines with a gold frame are the ones that changed. The other six are approved.</p>
   <div class="cols">
     <section class="play" aria-label="The clip">
       <div class="stage" id="stage"><div class="wait">Opening the clip…</div></div>
       <div id="controls"></div>
-      <div class="word" id="word"><label class="ok" for="okTick"><input type="checkbox" id="okTick"> <span>Approved</span></label><textarea id="okNote" dir="auto" aria-label="What to change in this clip" placeholder="What to change, if anything"></textarea><p class="kept" id="kept" role="status"></p></div>
+      <div class="word" id="word" hidden><p class="did"><b>What changed.</b> <span id="did" dir="auto"></span></p><label class="ok" for="okTick"><input type="checkbox" id="okTick"> <span>Approved</span></label><textarea id="okNote" dir="auto" aria-label="What to change in this clip" placeholder="What to change, if anything"></textarea><p class="kept" id="kept" role="status"></p></div>
     </section>
     <section>
       <nav class="lists" id="lists" aria-label="The clips"></nav>
@@ -93,9 +94,9 @@ ${e}
   const CSS11 = ${JSON.stringify(css('css_clip11.txt'))}, TAIL = ${JSON.stringify(tailCss + OWNHE)}, TAILNEW = ${JSON.stringify(OWN)};
   let cur = LIST[0], live = null, job = 0, words = {}, db = null; const kept = new Map(), waiting = {};
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), at = key => LIST.find(c => c.key === key);
-  function lists() { $('lists').innerHTML = '<h2>The clips</h2>' + LIST.map(c => '<button type="button" data-k="' + c.key + '" lang="' + c.lang + '" dir="' + (c.lang === 'he' ? 'rtl' : 'ltr') + '"' + (c === cur ? ' aria-current="true"' : '') + ' class="' + ((words[c.key] || {}).ok ? 'done' : '') + '"><b>' + c.n + ' · ' + esc(c.title) + '</b><i>' + mmss(c.sec) + '</i></button>').join(''); }
+  function lists() { const row = c => '<button type="button" data-k="' + c.key + '" lang="' + c.lang + '" dir="' + (c.lang === 'he' ? 'rtl' : 'ltr') + '"' + (c === cur ? ' aria-current="true"' : '') + ' class="' + (!c.did || (words[c.key] || {}).ok ? 'done' : '') + '"><b>' + c.n + ' · ' + esc(c.title) + '</b><i>' + mmss(c.sec) + '</i></button>'; $('lists').innerHTML = '<h2>To hear again</h2>' + LIST.filter(c => c.did).map(row).join('') + '<h2>Approved</h2>' + LIST.filter(c => !c.did).map(row).join(''); }
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
-  function word() { const w = words[cur.key] || {}; $('okTick').checked = !!w.ok; if (document.activeElement !== $('okNote')) $('okNote').value = w.note || ''; }
+  function word() { const w = words[cur.key] || {}; $('word').hidden = !cur.did; $('did').textContent = cur.did || ''; $('okTick').checked = !!w.ok; if (document.activeElement !== $('okNote')) $('okNote').value = w.note || ''; }
   async function open(c, quiet) {
     keepNow(); cur = c; const id = ++job; lists(); word(); $('kept').textContent = ''; if (!quiet) { try { history.replaceState(null, '', '#clip' + c.key); } catch (e) {} }
     if (live) { live.kill(); live = null; }
@@ -108,8 +109,9 @@ ${e}
     st.querySelectorAll('[data-src]').forEach(i => { i.src = i.dataset.src === '@icon' ? ICON : C.imgs[i.dataset.src]; }); st.querySelectorAll('[data-bg]').forEach(z => { z.style.backgroundImage = 'url(' + C.imgs[z.dataset.bg] + ')'; });
     const k = Object.keys(c.lines).length;
     $('controls').innerHTML = '<div class="seekrow"><input type="range" id="pos" min="0" max="100" step="0.01" value="0" aria-label="Where in the clip"><span id="time" class="time">0:00</span></div>'
-      + '<div class="ctl"><button type="button" id="play">▶ Play</button><button type="button" id="stop" class="ghost">■ Stop</button><button type="button" id="hear" class="ghost">' + (k > 1 ? 'Hear the first new line' : 'Hear the new line') + '</button><label for="snd"><input type="checkbox" id="snd" checked> Music and effects</label></div>'
+      + '<div class="ctl"><button type="button" id="play">▶ Play</button><button type="button" id="stop" class="ghost">■ Stop</button><button type="button" id="hear" class="ghost">' + (k > 1 ? 'Hear the first changed line' : 'Hear the changed line') + '</button><label for="snd"><input type="checkbox" id="snd" checked> Music and effects</label></div>'
       + '<p class="note" id="msg">Read by ' + C.who + '. Tap a line to hear it.</p><ol class="said" id="said" lang="' + c.lang + '" dir="' + st.dir + '"></ol>';
+    if (!k) $('hear').remove();
     let rows = []; C.onScene = s => { rows.forEach(r => r.el && r.el.classList.toggle('now', r.k === s)); };
     live = mountClip(C);
     C.order.forEach((k2, i) => rows.push({ k: k2, t: live.starts[i], text: C.narr[k2].lines.join(' ') }));
@@ -118,19 +120,19 @@ ${e}
     [...$('said').querySelectorAll('button')].forEach((b, i) => { rows[i].el = b; }); rows[0].el.classList.add('now');
     const from = i => { if (!live) return; const on = /Pause/.test($('play').textContent); live.go(rows[i].t + (i ? 0.05 : 0)); if (!on) $('play').click(); };
     $('said').onclick = ev => { const b = ev.target.closest('button'); if (b) from(+b.dataset.i); };
-    $('hear').onclick = () => { from(rows.findIndex(r => c.lines[r.k])); $('stage').scrollIntoView({ block: 'nearest' }); };
+    if ($('hear')) $('hear').onclick = () => { from(rows.findIndex(r => c.lines[r.k])); $('stage').scrollIntoView({ block: 'nearest' }); };
   }
   $('lists').onclick = ev => { const b = ev.target.closest('button'); if (b) { open(at(b.dataset.k)); $('stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
   // Tony's word on each clip: kept for this page (its database); without one, only on this device
-  const mine = () => { try { return JSON.parse(localStorage.getItem('clips26') || '{}'); } catch (e) { return {}; } };
+  const mine = () => { try { return JSON.parse(localStorage.getItem('clips26b') || '{}'); } catch (e) { return {}; } };
   let timer = 0, key = '';
   function keepNow() { if (!timer) return; clearTimeout(timer); timer = 0; save(key); }
-  function save(k) { const w = words[k]; try { localStorage.setItem('clips26', JSON.stringify(words)); } catch (e) {} if (!db) { if (k === cur.key) $('kept').textContent = 'Kept on this device only.'; return; }
-    waiting[k] = (waiting[k] || Promise.resolve()).then(() => db.doc('clips/' + k).set({ ok: !!w.ok, note: w.note || '' })).then(() => { if (k === cur.key) $('kept').textContent = 'Saved.'; }, () => { if (k === cur.key) $('kept').textContent = 'Not saved. Try again.'; }); }
+  function save(k) { const w = words[k]; try { localStorage.setItem('clips26b', JSON.stringify(words)); } catch (e) {} if (!db) { if (k === cur.key) $('kept').textContent = 'Kept on this device only.'; return; }
+    waiting[k] = (waiting[k] || Promise.resolve()).then(() => db.doc('round2/' + k).set({ ok: !!w.ok, note: w.note || '' })).then(() => { if (k === cur.key) $('kept').textContent = 'Saved.'; }, () => { if (k === cur.key) $('kept').textContent = 'Not saved. Try again.'; }); }
   function change(ms) { key = cur.key; words[key] = { ok: $('okTick').checked, note: $('okNote').value.trim() }; $('kept').textContent = 'Saving…'; clearTimeout(timer); timer = setTimeout(() => { timer = 0; save(key); }, ms); }
   $('okTick').onchange = () => { change(0); lists(); }; $('okNote').oninput = () => change(800); $('okNote').onblur = keepNow; addEventListener('pagehide', keepNow);
   words = mine();
-  (async () => { try { db = window.claude && await claude.use('db'); if (!db) return; db.collection('clips').onSnapshot(s => { s.docs.forEach(d => { if (!(timer && key === d.id)) { const v = d.data(); words[d.id] = { ok: !!v.ok, note: String(v.note || '') }; } }); lists(); word(); }); } catch (e) { db = null; } })();
+  (async () => { try { db = window.claude && await claude.use('db'); if (!db) return; db.collection('round2').onSnapshot(s => { s.docs.forEach(d => { if (!(timer && key === d.id)) { const v = d.data(); words[d.id] = { ok: !!v.ok, note: String(v.note || '') }; } }); lists(); word(); }); } catch (e) { db = null; } })();
   const fromHash = () => { const m = /^#clip(\\d+-(?:en|he))$/.exec(location.hash); return m && at(m[1]); };
   addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== cur) open(h, true); });
   open(fromHash() || cur, true);
