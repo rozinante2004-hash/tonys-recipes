@@ -423,5 +423,7 @@ create a videos library with a TOC for all the clips."
   **under a Help answer about adding a recipe** (in 💬 Ask About the App, and in that answer's 🔍 Details). Not beside the
   one-minute clip at the top of Help. **v39.92:** also on the "Add your first recipe" screen a new collection starts on,
   after the four ways in (asked; Tony: "Yes please").
+- **The Hebrew clip made again (26 Dec 2026; approved by Tony):** the app's screens with the buttons' new Hebrew, and "שמור מתכון" for "שמירת מתכון" in line 3 (Danit; only that word is new, joined at its "sh"). 83.2 s, 9.0 MB,
+  −16.6 LUFS. Its sketch page now shows the video itself: the page that makes its own soundtrack never got past "Getting ready…" on Tony's device. Made by `tools/clips/witch/`.
 - **The future videos library:** the app's clips are one list in the code (`APP_CLIPS`: the one-minute clip and this
   one, each with its file name and title) — the table of contents Tony means can be built from it once there are enough.

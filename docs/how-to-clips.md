@@ -516,7 +516,7 @@ eleven follow the same recipe once Tony approves the pilot.
 
 ## The buttons' new names (26 Dec 2026)
 The app is a he: its buttons became masculine singular or a noun (`docs/history/2026-12.md`), so every Hebrew clip was made again. New pictures in all of 1–27; new words in 3, 7, 10, 13, 14, 15, 20–25 (and 10 in English: "Files").
-Approved by Tony's ear: 3, 7, 10 (both), 13, 14, 22, 23, 24; waiting: 15, 20, 21, 25 and the witch clip. What his ear taught: שמור is *shmor*, שלח *shlach*, שאל *sh-al*, שתף has its stress on the second syllable, אצלם is *ets-lam*,
+**All approved by Tony's ear (26 Dec) and in `media/`**, the witch clip too (15 with reading C, 25 with reading B: give him three whole readings to choose from). What his ear taught: שמור is *shmor*, שלח *shlach*, שאל *sh-al*, שתף has its stress on the second syllable, אצלם is *ets-lam*,
 לארוחות *le-aruchot*, למתכון *le-matkon*, מתכונים *mat-ko-nim* (the voice's quick "o" turns into "u"); half a second after "צ׳אט:". **Never join a word inside a sentence: join at a full stop, or record the whole sentence.**
 Rendering many at once: `S=<work folder> tools/clips/clips2/rend.sh 3-he 13-he …`, three side by side.
 
