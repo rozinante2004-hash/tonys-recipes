@@ -20,9 +20,9 @@ where.
   time, on 56503a7 (Tony: "please replace what needs replacing and release to prod"): v41.33–v41.35, the 28 clips with the
   buttons' new names; every job green; right after it the 228 Hebrew phrases he had approved (`he-plural.yml`, published 88c79f9).
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
-- **On Test, unreleased: v41.36** — the audit of 26 Dec 2026: what was found, what is done and the questions for Tony are in
-  `AUDIT-2026-12-26.md`. Its phrases are in all eleven languages. The new small AI model (Haiku 5.5) is on in the TEST copy only
-  (`AI_MODEL_SMALL`), until Tony has tried it there; then the other copies.
+- **On Test's branch, unreleased and not built by Cloudflare yet: v41.36–v41.37** — the audit of 26 Dec 2026 (`AUDIT-2026-12-26.md`),
+  📅 Weekly Meal Plan (··· More → 🧰 Tools) and the ♿ accessibility statement (`accessibility.html`). Phrases in all eleven languages. The new
+  small AI model (Haiku 5.5) is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec).
 - **Waiting for Tony:** Google's identity check, then *Create app* in Play Console and the internal test (`docs/play-store.md`; the key
   is in, the first file is made). The day the closed test opens: the key's fingerprint into `android.sha256`, the testers' page into
   `playUrl` (both `tools/environments.json`, beta), privacy.html's first line naming the Android app, one build. iPhone: `docs/app-store.md`

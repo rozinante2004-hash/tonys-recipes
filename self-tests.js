@@ -76,6 +76,45 @@ async function netSignedBody(payload){
 }
 function stAsOwner(){ var was=APP_OWNER_KEYS; APP_OWNER_KEYS=[ownerKeyOf(ST_OWNER)]; return function(){ APP_OWNER_KEYS=was; }; }
 
+// v41.37 — a stage for the 📅 meal plan's tests: four recipes, Monday 28 December 2026, nothing of the device's own touched,
+// nothing sent. T.choose: what the next choice window answers; T.cloud(hid): signed in, its document stood in for (T.server
+// says what the other devices wrote, T.writes what this one sent, T.fail refuses).
+async function mealTestStage(fn) {
+  var names=['recipes','hhLinks','planCloud','mealRef','askChoice','toast','toastAction','aiCall','shareMessage','fetch','open','_mealNow','insightCount','featureOn'], real={}, keep={}, T={ writes:[], asked:[], choose:null, days:[] };
+  names.forEach(function(n){ if(n!=='recipes') real[n]=window[n]; });
+  var realRecipes=recipes, realHh=_household, realUser=window._fbUser, was={ m:_meals, q:_mealQ, h:_mealHid, w:_mealWeek };
+  Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner)|^tonys_pantry$|^scale_9904/.test(k)) keep[k]=localStorage.getItem(k); });
+  var clean=function(){ Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner)|^tonys_pantry$|^scale_9904/.test(k)) localStorage.removeItem(k); }); };
+  var mk=function(o){ return normalizeRecipe(Object.assign({ category:'Dinner', emoji:'🍲', steps:['Cook.'] }, o)); };
+  try{
+    clean(); setPantry(['salt']);
+    recipes=[ mk({ id:990401, uid:'u-meal-1', name:'Meal stew', servings:'4', ingredients:[{a:'2',n:'onion, chopped'},{a:'250 g',n:'flour'},{a:'1 tsp',n:'salt'}] }),
+      mk({ id:990402, uid:'u-meal-2', name:'Meal book', parts:[{ uid:'mp1', name:'Meal part', servings:'1 loaf', ingredients:[{a:'1',n:'x'}], steps:['y'] },{ uid:'mp2', name:'Meal part two', ingredients:[{a:'1',n:'x'}], steps:['y'] }] }),
+      mk({ id:990403, uid:'u-meal-3', name:'Meal soup', servings:'2', ingredients:[{a:'1',n:'onions'},{a:'200 g',n:'flour'}] }) ];
+    window._mealNow=new Date(2026,11,28,10).getTime(); window.hhLinks=function(){ return []; }; window.planCloud=function(){ return false; };
+    window.insightCount=function(){}; window.toast=function(m){ T.said=m; }; window.toastAction=function(m, l, f){ T.said=m; T.toastAction=f; };
+    window.askChoice=function(m, o){ T.days=o; return Promise.resolve(T.choose); };
+    window.aiCall=function(q){ T.asked.push(q); return Promise.resolve(T.ai); };
+    window.shareMessage=function(o){ T.shared=o; return Promise.resolve('copy'); };
+    window.featureOn=function(f){ return f==='bring' ? true : real.featureOn(f); };
+    window.open=function(){ return { location:{}, close:function(){} }; };
+    window.fetch=function(u, o){ var b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){} if(b.action!=='bring-recipe-page') return real.fetch.apply(window, arguments);
+      T.bring=b; return Promise.resolve(new Response(JSON.stringify({ deeplink:'https://example.test/x' }), { status:200 })); };
+    T.settled=async function(){ for(var i=0;i<60 && _mealShop && !_mealShop.combined;i++) await wait(5); };
+    T.clearedKeys=function(){ return localCopyKeys(); };
+    T.cloud=function(hid){
+      _household={ hid:hid, name:'Meal kitchen', role:'viewer', links:[] }; window._fbUser={ uid:'u-meal' }; window.planCloud=function(){ return true; };
+      window.mealRef=function(){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); T.writes.push({ data:d, opts:o }); return Promise.resolve(); },
+        onSnapshot:function(f){ T.server=function(doc){ f({ exists:true, data:function(){ return doc; } }); }; return function(){}; }, get:function(){ return Promise.resolve({ exists:false }); } }; };
+    };
+    _meals={}; _mealQ={}; _mealHid=null; _mealWeek=0;
+    return await fn(T);
+  } finally {
+    closeMeals(); var o=document.getElementById('viewOverlay'); if(o && o.classList.contains('open') && viewId>=990401 && viewId<=990403) closeM('viewOverlay');
+    names.forEach(function(n){ if(n!=='recipes') window[n]=real[n]; }); recipes=realRecipes; _household=realHh; window._fbUser=realUser;
+    _meals=was.m; _mealQ=was.q; _mealHid=was.h; _mealWeek=was.w; clean(); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
+  }
+}
 window.SELF_TESTS = [
   // ── THE APP'S PARTS (v40.40: twenty-two tests in one) ───────────────────────
   { id:'app_parts_present', group:'Core', name:'The app’s parts are all there: the header, filters, grid and search drawn; its windows, styles and version; storage on this device; the functions every feature starts from (v40.40: 22 tests in one)',
@@ -10984,12 +11023,40 @@ window.SELF_TESTS = [
       for(var l of langs){
         var s=d.querySelector('section[lang="'+l+'"]'); if(!s) throw new Error('no '+l);
         if((/^(he|ar)$/.test(l)?'rtl':'ltr')!==s.getAttribute('dir')) throw new Error(l+' runs the wrong way');
-        if(!s.querySelector('a[href^="mailto:contact@mykitchennotes.community"]') || !s.querySelector('a[href="privacy'+(l==='en'?'':'.'+l)+'.html"]') || s.querySelectorAll('li').length!==9 || s.textContent.indexOf('My Kitchen Notes')<0) throw new Error(l+' is not whole');
+        if(!s.querySelector('a[href^="mailto:contact@mykitchennotes.community"]') || !s.querySelector('a[href="privacy'+(/^(en|hu)$/.test(l)?'':'.'+l)+'.html"]')   /* v41.37 — Hungarian has no privacy.hu.html: its link led nowhere */
+          || s.querySelectorAll('li').length!==9 || s.textContent.indexOf('My Kitchen Notes')<0) throw new Error(l+' is not whole');
         if(!d.querySelector('nav a[href="?lang='+l+'"]')) throw new Error('no way to '+l);
         if(l!=='en'){ var w=(await (await fetch('i18n/'+l+'.json')).json()).strings['🗑 Delete my account…']; if(s.textContent.indexOf(w)<0) throw new Error(l+': the menu says "'+w+'", the page does not'); }
       }
       if(!document.querySelector('#settingsDrop #deleteAccountItem')) throw new Error('the menu has no 🗑 Delete my account…');
       return langs.length+' languages';
+    } },
+
+  { id:'accessibility_page', group:'UI', name:'♿ The accessibility statement (accessibility.html, v41.37): in every language of the app, English without a script, with the menu’s own words and the address to write to; every link in it leads somewhere; opened from ⚙️ → ♿, from ℹ️ About and from the sign-in screen, in the interface’s language',
+    test: async()=>{
+      var res=await fetch('accessibility.html',{ cache:'no-store' }); if(!res.ok) throw new Error('accessibility.html answered '+res.status);
+      var d=new DOMParser().parseFromString(await res.text(),'text/html'), langs=['en','he','ar','de','es','fr','hu','it','ja','pt','ru','zh'], links={};
+      if(d.querySelector('section[lang="en"]').hidden) throw new Error('without a script nothing would show');
+      for(var l of langs){
+        var s=d.querySelector('section[lang="'+l+'"]'); if(!s) throw new Error('no '+l);
+        if((/^(he|ar)$/.test(l)?'rtl':'ltr')!==s.getAttribute('dir')) throw new Error(l+' runs the wrong way');
+        if(!s.querySelector('a[href^="mailto:contact@mykitchennotes.community"]') || s.querySelectorAll('li').length!==9 || !/WCAG 2\.1/.test(s.textContent) || !/14/.test(s.textContent) || !/2026/.test(s.textContent)) throw new Error(l+' is not whole');
+        if(!d.querySelector('nav a[href="?lang='+l+'"]')) throw new Error('no way to '+l);
+        [].forEach.call(s.querySelectorAll('a[href]'), function(a){ var h=a.getAttribute('href'); if(/\.html$/.test(h)) links[h]=1; });
+        var w=l==='en' ? null : (await (await fetch('i18n/'+l+'.json')).json()).strings;
+        if(s.textContent.indexOf(w ? w['♿ Accessibility'] : '♿ Accessibility')<0) throw new Error(l+': the menu’s own words are not in it');
+        if(w && s.querySelector('h1').textContent!==w['Accessibility statement']) throw new Error(l+': the app calls it "'+w['Accessibility statement']+'", the page "'+s.querySelector('h1').textContent+'"');
+      }
+      var bad=(await Promise.all(Object.keys(links).map(function(h){ return fetch(h,{ cache:'no-store' }).then(function(r){ return r.text().then(function(t){ return r.ok && /<h1[ >]/.test(t) && t.length<200000 ? '' : h; }); }); }))).filter(Boolean);
+      if(bad.length) throw new Error('leads nowhere: '+bad.join(', '));
+      var lang=_i18nLang;
+      try{
+        if(!document.querySelector('#settingsDrop [data-group="access"] #accessDocItem')) throw new Error('not in ⚙️ → ♿');
+        if(!document.querySelector('#loginOverlay #loginAccessLink, #loginAccessLink')) throw new Error('not on the sign-in screen');
+        for(var g of ['hu','he','en']){ _i18nLang=g; openLegalDoc('accessibility'); if(document.getElementById('legalDocFrame').getAttribute('src')!=='accessibility.html?lang='+g) throw new Error('opened in another language: '+document.getElementById('legalDocFrame').getAttribute('src')); }
+        var fr=document.getElementById('legalDocFrame'); if(fr.title!=='Accessibility statement' && fr.title!==(_i18nDict||{})['Accessibility statement']) throw new Error('the window is named '+fr.title);
+      } finally { _i18nLang=lang; var o=document.getElementById('legalDocOverlay'); if(o) o.remove(); }
+      return langs.length+' languages, '+Object.keys(links).length+' pages linked';
     } },
 
   { id:'report_content', group:'Sharing', name:'🚩 Report (v41.00): on every message someone else wrote — linked kitchens, family — and on a recipe another kitchen sent, never on mine; it says what the team will see, asks what is wrong, and reaches 💬 Feedback with the words and their writer; the kitchen may then be blocked (a linked one: the link ends), by who may block; a failure is said',
@@ -14632,7 +14699,8 @@ window.SELF_TESTS = [
       var ch=linkedMerge(c, [d(1,'B, edited'), d(3,'A new')]);
       if(ch.join()!=='1,3' || c.list.map(function(r){ return r.name; }).join('|')!=='A new|B, edited|C') throw new Error('merged: '+JSON.stringify(c.list.map(function(r){ return r.name; })));
       if(c.photos['1'] || c.photoAsk['1']) throw new Error('a changed recipe kept its old photo');
-      if(String(localCopyClear).indexOf('mkn_(linked_|cloud_sync_)')===-1) throw new Error('clearing the device’s copy does not forget the kept kitchens');
+      localStorage.setItem('mkn_linked_selftest','x'); var goes=localCopyKeys().indexOf('mkn_linked_selftest')!==-1; localStorage.removeItem('mkn_linked_selftest');   // v41.37 — asked of the code, not of its text
+      if(!goes || String(localCopyClear).indexOf('localCopyKeys()')===-1) throw new Error('clearing the device’s copy does not forget the kept kitchens');
       if(String(linkLiveRecipes).indexOf('linkedForget(h)')===-1) throw new Error('a link removed keeps its kitchen on the device');
     } },
 
@@ -14859,7 +14927,7 @@ window.SELF_TESTS = [
         if(updated!==1) throw new Error('Update now does not update');
         serverV=APP_VERSION; if(await aboutCheckUpdate()!=='latest' || !/latest version/.test(ov.textContent)) throw new Error('an up-to-date app is not said to be');
         serverV=null; if(await aboutCheckUpdate()!=='unknown') throw new Error('offline is not said');
-        ['aboutPrivacyPanel','aboutPrivacyDoc','aboutTermsDoc'].forEach(function(id){ if(!document.getElementById(id)) throw new Error('About has no '+id); });
+        ['aboutPrivacyPanel','aboutPrivacyDoc','aboutTermsDoc','aboutAccessDoc'].forEach(function(id){ if(!document.getElementById(id)) throw new Error('About has no '+id); });
         // The documents open inside the app — above the sign-in screen too.
         openLegalDoc('privacy');
         var fr=document.getElementById('legalDocFrame');
@@ -16538,7 +16606,7 @@ window.SELF_TESTS = [
       if(heads.join('|')!=='Ideas|Tools|Kitchens and people|WhatsApp|Tidy up') throw new Error('the headings are '+heads.join(' | '));
       var where={ openExploreModal:'ideas', openSuggestModal:'ideas', openWhatCanIMake:'ideas', openCalcModal:'tools', openConnectHousehold:'people',
         openFamilyChat:'people', openKitchenChats:'people', openGiftsIn:'people', openGiftsOut:'people', openDeleteAsks:'people', openShareAppModal:'people',
-        openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools',
+        openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools',
         openKitchenTimer:'tools', openCalcPad:'tools' };
       Object.keys(where).forEach(function(f){
         var it=m.querySelectorAll('[onclick*="'+f+'("]');
@@ -16547,8 +16615,8 @@ window.SELF_TESTS = [
         if(!sec || sec.getAttribute('data-sec')!==where[f] || !it[0].closest('.set-body')) throw new Error(f+' is under "'+(sec&&sec.getAttribute('data-sec'))+'", not in "'+where[f]+'"\'s body');
       });
       // v39.55 — 15 with 🗑️ Requests to delete (shown to the owner and admins while there are requests); v40.05 — 16 with 🗓️ Work Planner;
-      // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools
-      if(m.querySelectorAll('.set-body .drop-item').length!==18) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 18');
+      // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan
+      if(m.querySelectorAll('.set-body .drop-item').length!==19) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 19');
       // v39.30 — Tony: "the titles … to become the only menu items under More. Clicking any of them will open a sub menu
       // with whatever is under the same title right now … in the same menu, expanding downwards, pushing the next title down."
       var seen=function(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden'; };
@@ -21844,7 +21912,7 @@ window.SELF_TESTS = [
       var EN=/^(Copy|Delete|Save|Send|Share|Remove|Update|Import|Restore|Show|Hide|Clear|Undo|Block|Skip|Continue|Download|Translate|Duplicate|Mark|Add|Open|Edit|Keep|Replace|Search|Find|Rename|Publish|Load|Make|Turn|Use|Read|Ask|Back up|Put|Try again|Let|Notify|Tell me|Remind|Create|Discard|Dismiss|Print|Export|Reload|Switch|Suggest|Take)\b/;
       var HE='הוסיפו אפשרו בטלו בקשו דלגו דרשו הזכירו החליפו המשיכו הסירו העתיקו הפכו הציגו הצמידו הראו השאירו השלימו השתמשו חסמו ייבאו מחקו נסו נקו סמנו עדכנו שחזרו שלחו שמרו תרגמו קחו הפעילו הציעו שכפלו שימו טענו הודיעו פרסמו שתפו ערכו חפשו שנו העלו תנו הוציאו הזיחו העמידו התעלמו נתקו גבו הורידו פתחו צרו קראו שאלו מצאו'.split(' ');
       // what speaks to the reader (a hint, a title, a search box), another program's own button, and texts no screen shows any more
-      var READER=['Add some ingredients first','Ask a question about the app','Copy the recipe’s text, then:','Copy this as the bookmark’s address','Keep it tidy','Mark words on one line','Read all the rules','Save recipes from anywhere','Search recipes, ingredients…','Send the link from your own mail, with:','{1}Let them know','➕ Add to Chrome','🧩 Save recipes in one click',
+      var READER=['Add some ingredients first','Ask a question about the app','Copy the recipe’s text, then:','Copy this as the bookmark’s address','Keep it tidy','Mark words on one line','Read all the rules','Save recipes from anywhere','Search recipes, ingredients…','Search, or write something else','Send the link from your own mail, with:','{1}Let them know','➕ Add to Chrome','🧩 Save recipes in one click',
         'Duplicate recipe','Edit in Ginger','Make this line a sub-title (no step number)','Open deployed app','Save & delete test recipe','Share This App with Family','Share this app with family','Tell me when the log finds something','Use the suggested name','↻ Try again','✅ Save','🐑 Let a farm animal wander by now and then','📲 Share This App','🧭 Show me around'];
       var bad=Object.keys(s).filter(function(k){ var e=k.replace(/^[^A-Za-z]+/, ''), h=/[\u05D0-\u05EA]+/.exec(s[k]);
         return e.length<=48 && !/[.!?]$/.test(k) && EN.test(e) && h && HE.indexOf(h[0])!==-1 && READER.indexOf(k)===-1; });
@@ -30416,6 +30484,123 @@ window.SELF_TESTS = [
       } finally { document.removeEventListener('focusin', on, true); while(tb.firstChild) tb.removeChild(tb.firstChild); keep.forEach(function(x){ tb.appendChild(x); });
         ov.className=was; if(wasStyle===null) ov.removeAttribute('style'); else ov.setAttribute('style', wasStyle); }
     } },
+
+  // ── 📅 the weekly meal plan (v41.37) ──
+  { id:'meal_plan_week', group:'Features', name:'📅 Weekly meal plan: a dish on a day, its servings, moved, taken out and back, last week copied (v41.37)',
+    test: async()=>{
+      await mealTestStage(async function(T){
+        // the week starts where the reader lives: Sunday in Israel, Monday in Germany
+        if(mealFirstDay('he-IL')!==0 || mealFirstDay('de-DE')!==1 || mealFirstDay('en-US')!==0) throw new Error('the week starts on '+[mealFirstDay('he-IL'),mealFirstDay('de-DE'),mealFirstDay('en-US')]);
+        openMeals();
+        var days=mealWeekDays(0), t=mealToday();
+        if(days.length!==7 || days.indexOf(t)<0 || t!=='2026-12-28') throw new Error('this week is '+days+' and today '+t);
+        if(mealWeekDays(1)[0]!==mealPlus(days[6],1)) throw new Error('next week does not follow this one: '+mealWeekDays(1)[0]);
+        if(document.querySelectorAll('#mealBody .ml-day').length!==7) throw new Error('not seven days on the screen');
+        // + Add a dish: tapped, on the day; tapped again, off it; and a line of one's own
+        mealPickOpen(t);
+        var pick=function(n){ var b=[].filter.call(document.querySelectorAll('#mealPickList .rl-pick-item'), function(x){ return x.textContent.indexOf(n)>=0; })[0]; if(!b) throw new Error(n+' is not offered'); b.click(); };
+        pick('Meal stew');
+        if(mealOn(t).length!==1 || mealOn(t)[0].s!==4) throw new Error('the stew for 4 is not on the day: '+JSON.stringify(mealOn(t)));
+        pick('Meal stew'); if(mealOn(t).length) throw new Error('a second tap did not take it off');
+        pick('Meal stew'); pick('Meal part');   // a recipe inside a collection
+        if(mealOn(t)[1].r.indexOf('#')<0) throw new Error('the recipe of a collection lost its place: '+mealOn(t)[1].r);
+        document.getElementById('mealQ').value='Leftovers'; mealPickDraw(); document.querySelector('#mealPickList .ml-own').click();
+        closeM('mealPickOverlay');
+        if(document.getElementById('mealPickOverlay') || !document.getElementById('mealOverlay')) throw new Error('closing the choice closed the wrong window');
+        if(mealOn(t).map(function(x){ return x.n; }).join()!=='Meal stew,Meal part,Leftovers') throw new Error('the day holds '+mealOn(t).map(function(x){ return x.n; }));
+        // servings; a recipe whose servings are a yield is counted in times
+        var a=mealOn(t)[0].id, b=mealOn(t)[1].id;
+        mealStep(a,1); mealStep(a,1); if(_meals[a].s!==6) throw new Error('two more servings give '+_meals[a].s);
+        mealStep(b,1); if(_meals[b].x!==1.5 || _meals[b].s) throw new Error('a yield is not counted in times: '+JSON.stringify(_meals[b]));
+        // moved, taken out, back again
+        T.choose=days[5]; await mealMoveAsk(a); if(_meals[a].d!==days[5]) throw new Error('not moved');
+        mealRemove(a); if(_meals[a]) throw new Error('not taken out'); T.toastAction(); if(!_meals[a] || _meals[a].s!==6) throw new Error('Undo did not bring it back as it was');
+        // next week is empty: the week before is offered, copied day for day
+        mealGo(1); if(!/mealCopyWeek/.test(document.getElementById('mealBody').innerHTML)) throw new Error('an empty week does not offer the one before');
+        if(mealCopyWeek()!==3 || mealOn(mealPlus(days[5],7)).length!==1) throw new Error('the week was not copied day for day');
+        // what is over five weeks old goes
+        _meals.mold1={ d:'2026-11-01', n:'Old', r:'', f:'', e:'', s:0, x:1, o:1 }; mealPrune(); if(_meals.mold1) throw new Error('a dish of eight weeks ago is still kept');
+        // every button on the plan has a name to be read out
+        var mute=[].filter.call(document.querySelectorAll('#mealOverlay button'), function(x){ return !(x.getAttribute('aria-label')||x.textContent.replace(/[^\p{L}\p{N}]/gu,'')); }); if(mute.length) throw new Error(mute.length+' buttons have no name');
+        closeM('mealOverlay'); if(document.getElementById('mealOverlay')) throw new Error('✕ leaves the window behind');
+      });
+    } },
+
+  { id:'meal_plan_from_recipe', group:'Features', name:'📅 Meal plan on an open recipe: the day chosen, the servings as scaled (v41.37)',
+    test: async()=>{
+      await mealTestStage(async function(T){
+        openView(990401); var btn=[].filter.call(document.querySelectorAll('#viewOverlay .action-btn'), function(b){ return /mealFromRecipe/.test(b.getAttribute('onclick')||''); });
+        if(btn.length!==1) throw new Error('the recipe has '+btn.length+' 📅 buttons');
+        setMult(2); T.choose='2026-12-30';
+        if(await mealFromRecipe(990401)!=='2026-12-30' || mealOn('2026-12-30')[0].s!==8) throw new Error('scaled ×2, it is planned for '+JSON.stringify(mealOn('2026-12-30')));
+        if(T.days.length!==14) throw new Error(T.days.length+' days are offered');
+        setMult(1); closeM('viewOverlay');
+        // one recipe of a collection; the collection itself is not a dish
+        var part='c990402:mp1'; if(await mealFromRecipe(part)!=='2026-12-30') throw new Error('a recipe of a collection was not added');
+        var it=mealOn('2026-12-30')[1]; if(!planFindRecipe(it.r) || planFindRecipe(it.r).name!=='Meal part') throw new Error('its address leads nowhere: '+it.r);
+        if(await mealFromRecipe(990402)!==false) throw new Error('a whole collection went in as one dish');
+      });
+    } },
+
+  { id:'meal_shopping_list', group:'Features', name:'🛒 One shopping list for the week: planned amounts, added up, by day, the pantry last, to Bring! and as a message (v41.37)',
+    test: async()=>{
+      var sum=[ [['2 cups','1 cup'],'3 cups'], [['300 g','1 kg'],'1.3 kg'], [['1 tbsp','2 tablespoons'],'3 tbsp'], [['½ tsp','1 tsp'],'1.5 tsp'], [['1 כוס','2 כוסות'],'3 כוסות'], [['2','a pinch','1'],'3 + a pinch'], [['2-3'],'2-3'], [['',''],''], [['200 ml','0.9 l'],'1.1 l'], [['300 גרם','500 גרם'],'800 גרם'], [['300 גרם','1 ק״ג'],'1.3 ק״ג'] ];
+      sum.forEach(function(x){ if(mealSum(x[0])!==x[1]) throw new Error(JSON.stringify(x[0])+' adds up to “'+mealSum(x[0])+'”, not “'+x[1]+'”'); });
+      [ ['1.25','2'], ['½','1'], ['2','2'], ['0.02','1'], ['250 g','250 g'], ['1.5 cups','1.5 cups'], ['2-3','2-3'], ['',''] ].forEach(function(x){ if(mealWhole({ spec:x[0] }).spec!==x[1]) throw new Error('to buy: '+x[0]+' is “'+mealWhole({ spec:x[0] }).spec+'”'); });
+      await mealTestStage(async function(T){
+        openMeals(); var d1='2026-12-28', d2='2026-12-29', past='2026-12-27';
+        var put=function(id, day, ref, s){ var o={}; o[id]=Object.assign(mealMake(day, planFindRecipe(ref), { rid:ref }), s?{ s:s }:{}); mealApply(o); };
+        put('mtaaa1', d1, 'u-meal-1', 8); put('mtaaa2', d2, 'u-meal-3'); put('mtaaa3', past, 'u-meal-3');
+        T.ai=JSON.stringify({ items:[{ name:'onions', amount:'5', from:[1,2] }] });
+        mealShopOpen(); await T.settled();
+        var text=function(){ return mealShopEntries().map(function(e){ return (e.spec+' '+e.name).trim(); }).join('|'); };
+        // the stew for 8 (it is for 4) and the soup once: yesterday is left out
+        if(text()!=='5 onions|700 g flour|2 tsp salt') throw new Error('the list says '+text());
+        if(T.asked.length!==1 || /flour/.test(T.asked[0])) throw new Error('the AI was asked about lines that share no word with another: '+T.asked);
+        if(!/several recipes/.test(T.asked[0])) throw new Error('the AI is told these are one recipe’s lines');
+        // salt is in the pantry: last, not ticked — and "salted" would not be salt
+        if(!mealAtHome('salt') || mealAtHome('salted butter')) throw new Error('the pantry is matched by parts of words');
+        if(mealShopChosen().join('|')!=='5 onions|700 g flour') throw new Error('ticked: '+mealShopChosen());
+        mealShopToggle(); if(text()!=='4 onion, chopped|700 g flour|2 tsp salt|1 onions') throw new Error('as in the recipes: '+text()); mealShopToggle();
+        // yesterday's day put on
+        T.ai='not an answer'; await mealShopDay(past); if(!/900 g flour/.test(text())) throw new Error('a day added is not on the list: '+text());
+        await mealShopDay(past);
+        // a message, and Bring!
+        T.ai=JSON.stringify({ items:[{ name:'onions', amount:'5', from:[1,2] }] }); await mealShopFill();
+        mealShopShare(); if(!T.shared || T.shared.text.indexOf('\u2022 700 g flour')<0 || T.shared.text.indexOf('salt')>=0) throw new Error('the message is '+JSON.stringify(T.shared));
+        await mealShopBring(); if(!T.bring || T.bring.ingredients.join('|')!=='5 onions|700 g flour') throw new Error('Bring! got '+JSON.stringify(T.bring));
+        closeM('mealShopOverlay');
+        // for five: two and a half onions are added up as they are, and bought whole
+        put('mtaaa1', d1, 'u-meal-1', 5); T.asked.length=0; T.ai=JSON.stringify({ items:[{ name:'onions', amount:'3.5', from:[1,2] }] }); mealShopOpen(); await T.settled();
+        if(!/2\.5/.test(T.asked[0]||'')) throw new Error('rounded before it was added up: '+T.asked);
+        if(text().indexOf('4 onions')!==0) throw new Error('half an onion to buy: '+text());
+        mealShopToggle(); if(text().indexOf('3 onion, chopped')!==0) throw new Error('as in the recipes, half an onion to buy: '+text());
+        closeM('mealShopOverlay');
+      });
+    } },
+
+  { id:'meal_plan_shared', group:'Sharing', name:'The meal plan is the kitchen’s: each change merged by its dish, kept while it cannot be sent, gone with the account (v41.37)',
+    test: async()=>{
+      await mealTestStage(async function(T){
+        T.cloud('hmeal1'); openMeals(); await wait(5);
+        T.server({ items:{ mother1:{ d:'2026-12-28', n:'From the other phone', r:'', f:'', e:'', s:0, x:1, o:1 } } });
+        if(mealOn('2026-12-28').length!==1 || document.getElementById('mealBody').textContent.indexOf('From the other phone')<0) throw new Error('the other phone’s dish is not shown');
+        var o={}; o.mmine01={ d:'2026-12-28', n:'Mine', o:2 }; await mealApply(o);
+        var w=T.writes[T.writes.length-1];
+        if(!w || !w.opts || w.opts.merge!==true || Object.keys(w.data.items).join()!=='mmine01' || w.data.by!=='u-meal') throw new Error('a change is not merged by its own dish: '+JSON.stringify(w));
+        // refused or no network: kept here, shown, and sent with the next one
+        T.fail=true; o={}; o.mmine02={ d:'2026-12-29', n:'Later', o:3 }; await mealApply(o); T.fail=false;
+        if(!_mealQ.mmine02) throw new Error('what was not sent is not remembered');
+        T.server({ items:{ mother1:{ d:'2026-12-28', n:'From the other phone', o:1 }, mmine01:{ d:'2026-12-28', n:'Mine', o:2 } } });
+        if(!_meals.mmine02) throw new Error('the kitchen’s news took away what was not sent yet');
+        await mealFlush(); w=T.writes[T.writes.length-1]; if(!w.data.items.mmine02 || Object.keys(_mealQ).length) throw new Error('it was not sent afterwards');
+        // another account on this device meets none of it — nor of the Work Planner’s copy
+        localStorage.setItem(PLAN_LOCAL_KEY, '{"items":[]}');
+        var gone=T.clearedKeys(); ['mkn_meals_hmeal1', PLAN_LOCAL_KEY].forEach(function(k){ if(gone.indexOf(k)<0) throw new Error(k+' would be met by the next account on this device'); });
+        closeMeals(); if(_mealUnsub) throw new Error('still listening after closing');
+      });
+    } },
+
 ];
 
 // ─── TESTS THAT GO THROUGH THE REAL SYNC PATH (v36.55) ──────────────────────

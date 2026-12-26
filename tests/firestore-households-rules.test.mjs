@@ -12,7 +12,7 @@ import { createHash } from 'crypto';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, Timestamp, serverTimestamp,
-         collection, collectionGroup, query, where, getDocs } from 'firebase/firestore';
+         collection, collectionGroup, query, where, getDocs, deleteField } from 'firebase/firestore';
 
 const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   .replaceAll('{{READ}}', "'nobody@example.com'").replaceAll('{{WRITE}}', "'nobody@example.com'")
@@ -519,6 +519,19 @@ await check('…nor writes it',                                   setDoc(doc(car
 await check('another household (lena\'s) does not read it',   getDoc(doc(lena, 'households/L5/planner/current')), false);
 await check('a reader does not delete it',                      deleteDoc(doc(otto, 'households/L5/planner/current')), false);
 await check('the owner deletes it (deleting the household)',    deleteDoc(doc(max, 'households/L5/planner/current')), true);
+// v41.37 — 📅 the weekly meal plan: households/<hid>/planner/meals, each change merged in by its dish's id, by anyone in it.
+const dish = (d, n) => ({ d, n, r: '', f: '', e: '', s: 4, x: 1, o: 1 });
+await check('v41.37: otto (a reader) plans a dish',              setDoc(doc(otto, 'households/L5/planner/meals'), { items: { maaaa1: dish('2026-12-28', 'Soup') }, by: 'otto', at: 1 }, { merge: true }), true);
+await check('…nora adds hers at the same time',                  setDoc(doc(nora, 'households/L5/planner/meals'), { items: { mbbbb1: dish('2026-12-28', 'Salad') }, by: 'nora', at: 2 }, { merge: true }), true);
+await check('…and both are there',                               getDoc(doc(max, 'households/L5/planner/meals')).then(d => { if (Object.keys(d.data().items).sort().join() !== 'maaaa1,mbbbb1') throw new Error('lost one'); }), true);
+await check('…one is taken out, the other stays',                setDoc(doc(nora, 'households/L5/planner/meals'), { items: { maaaa1: deleteField() }, by: 'nora', at: 3 }, { merge: true })
+  .then(() => getDoc(doc(max, 'households/L5/planner/meals'))).then(d => { if (Object.keys(d.data().items).join() !== 'mbbbb1') throw new Error('not that one alone'); }), true);
+await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/meals'), { items: {}, by: 'max', at: 4 }, { merge: true }), false);
+await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/meals'), { items: {}, by: 'nora', at: 4, phone: '1' }, { merge: true }), false);
+await check('…not more than 200 dishes',                         setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 201 }, (x, i) => ['mcccc' + i.toString(36), dish('2026-12-29', 'x')])), by: 'nora', at: 4 }), false);
+await check('…the Work Planner\'s document takes no meal plan',   setDoc(doc(nora, 'households/L5/planner/current'), { items: {}, by: 'nora', at: 4 }), false);
+await check('a stranger does not read the meal plan',            getDoc(doc(carol, 'households/L5/planner/meals')), false);
+await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/meals'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 
 const unlink = (db) => { const b = writeBatch(db);
   b.delete(doc(db, 'households/L1/links/L2')); b.delete(doc(db, 'households/L2/links/L1')); return b.commit(); };

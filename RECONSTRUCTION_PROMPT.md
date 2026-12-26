@@ -242,6 +242,8 @@ Each household is its own space; nothing is guarded by e-mails typed into the ru
   - `recipes/`, `photos/`, `chats/`, `state/` (e.g. `state/move`), `requests/<uid>` (a viewer asks to
     write), `requestLog/<otherHid>` (link history: accepted|rejected|blocked|revoked), `links/<otherHid>`,
     `planner/current` (v40.05: the household's 🗓️ Work Planner — one document, below in 1b.8).
+    `planner/meals` (v41.37: the household's 📅 Weekly Meal Plan — `{items: {<id>: {d,n,r,f,e,s,x,o}}, by, at}`, merged by the
+    dish's id; everyone in the household writes it, a reader too; at most 200 dishes; no other key).
 - Top level: `codes/<MKN-XXXX-XXXX>` = {hid, at} (identifier; 31-letter alphabet without O/0/I/1/L;
   never changes once given; anyone signed in may look one up), `homes/<uid>` = {hid} (lets a rule
   find someone's household), `linkRequests/<id>`, `linkTalk/<a>_<b>/messages`, `invites/<code>`
@@ -1058,6 +1060,30 @@ under its plain path only (a `?url=` request goes network-first).
     say "45 or 90" instead. A placeholder or text with numbers is looked up with the numbers as slots ("e.g. {1} or
     {2}"), so that is the key to list and translate. Text built in code (the ⚠️ line, a title) goes through
     `i18nPhrase` with a `{1}` template and is marked `data-no-i18n`.
+- **📅 Weekly Meal Plan (v41.37).** Tony, 26 Dec 2026, on the audit's idea C1: "OK. Put it under tools and create clips for it."
+  - **Where:** ··· More → 🧰 Tools → 📅 Weekly Meal Plan (`#mealItem` → `openMeals(iso)`), first in the section; 📅 Meal plan on an open recipe, on each recipe of
+    a collection and on a linked kitchen's (`mealFromRecipe(ref, linked)`: which of the next fourteen days?, with what each day already has). Three windows made when
+    opened and removed when closed (`mealCloseOne` from `closeM`): `#mealOverlay` (full screen, under the recipe windows like the Work Planner, so a dish's recipe
+    opens over it), `#mealPickOverlay` (+ Add a dish), `#mealShopOverlay`. All `data-no-i18n`; every word through `waSay`/`mealSay` and listed in `I18N_EXTRA`.
+  - **The week:** seven days from the reader's own first day of the week (`mealFirstDay`: the browser's `Intl.Locale` week info, else the known countries; Hebrew:
+    Sunday), ‹ › from five weeks back to half a year on; today has a frame. A dish: photo or emoji, its name (opens the recipe), its number of servings − + (a recipe
+    whose servings are a yield, "24 cookies", or has none: ×½ … ×4), ⇄ another day, ✕ with Undo. A line without a recipe ("Leftovers"). 🗓️ on a day with two dishes or more
+    hands them to the Work Planner (`mealToPlanner` → `planAddRecipes`). An empty week offers 🔁 Copy the week before. At most 12 dishes a day, 150 in all; days
+    more than 35 days back go as the plan is opened.
+  - **Shared:** `households/<hid>/planner/meals`. **Each change is merged by the dish's id** (`set({items:{<id>: dish | deleteField()}, by, at}, {merge:true})`), never the
+    whole plan written over, so two people planning at once lose nothing. What could not be sent waits on the device (`q` in `mkn_meals_<hid>`) and goes with the next
+    change or opening. Signed out: this device's alone (`mkn_meals_device`), taken into the kitchen's at the first sign-in. The local copy goes with the others when
+    another account or household uses the device (`localCopyKeys`).
+  - **🛒 Shopping list for the week:** the days still ahead that have dishes, as chips to switch off; every ingredient at the planned amount; the same thing added up — first by
+    the device (`mealSame`: the same name; `mealAmt`/`mealSum`: weights and volumes in one unit), then, for lines that share a word (`mealAlike`), by the small AI model
+    (`mealCombine`, the same instructions as the Bring! window: `bringCombinePrompt`); no connection or no AI: the device's own sum stays. A number without a measure is bought whole (`mealWhole`: 1.25 cabbages → 2, rounded up only after everything is added up); weights and volumes are written in the recipes' own letters (גרם, ק״ג). What the pantry holds is unticked
+    and says so (`mealAtHome`, whole words). Each line says which dishes it is for. 📲 Open in Bring! (`bringHandOff`) or 📤 Send or copy the list.
+  - Self Tests `meal_plan_week`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; four screens in
+    `tests/screen-walk.js`. Help: 📅 WEEKLY MEAL PLAN and 🛒 SHOPPING LIST FOR THE WEEK. Privacy Statement 1.23.
+- **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
+  `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened
+  inside the app by `openLegalDoc('accessibility')` (`legalFile`): ⚙️ → ♿ Accessibility → ♿ Accessibility statement (`#accessDocItem`), ℹ️ About (`#aboutAccessDoc`), the sign-in screen
+  (`#loginAccessLink`). **Kept true:** a change to what it promises changes the page and its date in the same commit. Self Test `accessibility_page`.
 - **The farm sayings recorded again, and in Hebrew (v39.96).** Tony rewrote the first and last English sayings in the
   farm window ("Ouch! Quit it!", "Hands off, I'm free-range!!") and asked: "Please record again so all the recorded
   sentences match what is written". `FARM_SAYINGS_DEFAULT` holds his wording; `FARM_SOUNDS` is `sounds/farm-2/` (those

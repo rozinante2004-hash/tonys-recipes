@@ -422,6 +422,14 @@ service cloud.firestore {
           && request.resource.data.at is int
           && request.resource.data.maps is map && request.resource.data.maps.size() <= 80;
         allow delete: if atLeast(hid, 'admin') || beingDeleted(hid);
+        // v41.37 — 📅 the weekly meal plan (Tony, 26 Dec 2026: "Put it under tools"), `planner/meals` = { items: { <id>: a dish
+        // on a day }, by (the writer), at }: everyone in the kitchen plans, readers too. Each change is merged in by the dish's
+        // id, so two people planning at once lose nothing. The app keeps at most 150 dishes and five weeks back.
+        allow create, update: if isMember(hid) && doc == 'meals'
+          && request.resource.data.keys().hasOnly(['items', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is int
+          && request.resource.data.items is map && request.resource.data.items.size() <= 200;
       }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);

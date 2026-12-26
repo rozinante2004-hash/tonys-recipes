@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.36 -->
+<!-- Tony's Recipes Collection v41.37 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8590,6 +8590,7 @@ function openLinkedRecipeObj(r, hid) {
     +   linkedLinesHtml(r, hid)
     +   '<div class="recipe-actions" style="margin-top:16px;">'
     +     '<button class="action-btn" id="linkedCopyBtn" onclick="saveLinkedCopy()">\u{1F4E5} Save a copy to my recipes</button>'
+    +     (isCollection(r) ? '' : '<button class="action-btn" onclick="mealFromRecipe(null,true)" title="Put it on a day of the weekly meal plan">\u{1F4C5} Meal plan</button>')   // v41.37
     +   '</div>'
     + '</div>';
   var ov = document.getElementById('linkedViewOverlay');
@@ -10208,7 +10209,7 @@ async function householdReopen() {
   // OTHER household) and the photos (kept by recipe number, which the other
   // household reuses for different recipes).
   try {
-    [STORAGE_KEY, NEXTID_KEY, 'tonys_offline_queue', CLOUD_DELETES_KEY, CLOUD_META_AT_KEY, CLOUD_BASE_KEY]
+    [STORAGE_KEY, NEXTID_KEY, 'tonys_offline_queue', CLOUD_DELETES_KEY, CLOUD_META_AT_KEY, CLOUD_BASE_KEY, PLAN_LOCAL_KEY, PLAN_RUN_KEY]   // v41.37 — the Work Planner's copy is that kitchen's too
       .forEach(function(k){ localStorage.removeItem(k); });
   } catch(e) {}
   try { await idbClearAll(); } catch(e) {}
@@ -10247,14 +10248,19 @@ function localUnsent() {
 }
 // The device's copy and its sync bookkeeping, gone — the keys "Reset this device" and a household
 // switch clear — and the page's own state with them, without a reload.
+// What else is this account's on the device: the linked kitchens' recipes, what was last read — and, v41.37, the Work
+// Planner's and the meal plan's copy (the next account to sign in here met the last one's plan, and could save it into its own kitchen).
+function localCopyKeys() {
+  var out = [];
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_)/.test(k)) out.push(k); }
+  return out;
+}
 async function localCopyClear(why) {
   try {
     [STORAGE_KEY, NEXTID_KEY, 'tonys_offline_queue', CLOUD_DELETES_KEY, CLOUD_META_AT_KEY, CLOUD_BASE_KEY, LOCAL_SCOPE_KEY]
       .forEach(function(k){ localStorage.removeItem(k); });
     // v38.65 — and the linked kitchens kept on this device, and what was last read (another account's, otherwise)
-    var drop = [];
-    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_)/.test(k)) drop.push(k); }
-    drop.forEach(function(k){ localStorage.removeItem(k); });
+    localCopyKeys().forEach(function(k){ localStorage.removeItem(k); });
   } catch(e) {}
   try { await idbClearAll(); } catch(e) {}
   recipes = []; nextId = 10; _offlineQueue = false; _pendingCloudDeletes = {};
@@ -13531,7 +13537,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.36';
+var APP_VERSION = 'v41.37';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -16904,6 +16910,8 @@ body.banner-shown .header {
   cursor: pointer;
 }
 .bring-ing-item:last-child { border-bottom: none; }
+.bring-ing-item input { flex: none; }   /* v41.37 — beside a long line the box itself was squeezed */
+.bring-ing-item > span { flex: 1 1 auto; min-width: 0; text-align: left; } html[dir="rtl"] .bring-ing-item > span { text-align: right; }   /* v41.37 — beside its box, whatever language the line is in */
 /* v36.95 — a combined line shows what it was made of, small, underneath. */
 .bring-ing-from { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .bring-combine-note { padding: 0 20px 6px; font-size: 12px; color: var(--muted); }
@@ -17097,6 +17105,57 @@ body.banner-shown .header {
 .drop-item.help-here { outline: 3px solid var(--terracotta); outline-offset: -3px; border-radius: 6px; animation: helpHere 0.9s ease-in-out 2; }
 @keyframes helpHere { 50% { background: rgba(232,120,74,0.18); } }
 @media (prefers-reduced-motion: reduce) { .drop-item.help-here { animation: none; } }
+/* v41.37 — 📅 Weekly Meal Plan: the whole screen, as the Work Planner; a day a card — one under the other on a phone, two or
+   three beside each other, all seven on a wide screen */
+#mealOverlay { padding: 0 !important; align-items: stretch; justify-content: stretch; }
+#mealOverlay > .ml-card { width: 100%; max-width: none; height: 100%; max-height: 100% !important; margin: 0; border-radius: 0; box-shadow: none; box-sizing: border-box;
+  overscroll-behavior: contain; padding: 0 max(14px, calc((100% - 1500px) / 2)) 0; display: flex; flex-direction: column; }
+#mealOverlay .pl-top, .ml-pick .pl-top, .ml-shop .pl-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+#mealOverlay .pl-top { margin: 0 0 8px; padding: max(10px, var(--top-safe, 0px)) 0 8px; }
+#mealBody { flex: 1; display: flex; flex-direction: column; }
+.ml-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 460px; width: 100%; margin: 2px auto 10px; }
+.pl-btn.ml-go { min-width: 46px; font-size: 24px; line-height: 1; padding: 2px 12px 6px; }
+.ml-prev::before { content: '\2039'; } .ml-next::before { content: '\203A'; }   /* right to left, the browser turns both round itself */
+.ml-range { text-align: center; line-height: 1.3; } .ml-range b { display: block; color: var(--heading); font-size: 16px; } .ml-range span { font-size: 13px; color: var(--muted); }
+.ml-hello { text-align: center; font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 520px; margin: 0 auto 12px; } .ml-hello .pl-btn { margin-top: 8px; }
+.ml-days { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: start; padding-bottom: 12px; flex: 1; align-content: start; }
+@media (min-width: 640px) { .ml-days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .ml-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1360px) { .ml-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.ml-day { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 8px 10px 10px; min-width: 0; }
+.ml-day.ml-today { border: 2px solid var(--terracotta); padding: 7px 9px 9px; }
+.ml-day.ml-past { background: none; }
+.ml-head { display: flex; align-items: baseline; gap: 6px; min-height: 34px; flex-wrap: wrap; }
+.ml-dn { font-weight: 700; color: var(--heading); font-size: 15px; } .ml-dd { font-size: 12.5px; color: var(--muted); }
+.ml-now { font-size: 11px; font-weight: 700; color: #fff; background: var(--terracotta-fill); border-radius: 20px; padding: 2px 8px; }
+.ml-head .ml-cook { margin-inline-start: auto; }
+.ml-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.ml-dish { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-top: 1px dashed var(--border); }
+.ml-pic { flex: none; width: 38px; height: 38px; border-radius: 8px; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; }
+.ml-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ml-main { flex: 1 1 110px; min-width: 0; }
+.ml-name { display: block; width: 100%; text-align: start; background: none; border: none; padding: 3px 0; font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.3; color: var(--heading); overflow-wrap: anywhere; }
+button.ml-name { cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.ml-plain { color: var(--ink); font-weight: 500; }
+.ml-from { display: block; font-size: 11.5px; color: var(--muted); }
+.ml-tools { display: inline-flex; align-items: center; gap: 2px; margin-inline-start: auto; }
+.ml-serv { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 20px; background: var(--card-bg); }
+.ml-st, .ml-ic { border: none; background: none; color: var(--ink); min-width: 34px; min-height: 34px; font-size: 17px; cursor: pointer; border-radius: 8px; }
+.ml-ic { color: var(--muted); font-size: 15px; } .ml-n { font-size: 13px; font-weight: 700; color: var(--ink); min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: hover) { .ml-del:hover { color: var(--danger); } .ml-add:hover { border-color: var(--terracotta); } }
+.ml-add { width: 100%; min-height: 40px; border: 1.5px dashed var(--border); border-radius: 10px; background: none; color: var(--terracotta); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.ml-foot { position: sticky; bottom: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; background: var(--card-bg); padding: 10px 0 calc(12px + var(--bottom-safe, 0px)); border-top: 1px solid var(--border); }
+.ml-pick, .ml-shop { width: 94%; max-width: 520px; max-height: 88vh; overflow-y: auto; text-align: start; padding-bottom: 0; }
+.ml-pick .pl-top, .ml-shop .pl-top { margin-bottom: 10px !important; padding-bottom: 10px !important; }   /* the rest: the windows' usual sticky title */
+.ml-pick .ask-title, .ml-shop .ask-title { flex: 1; }
+.ml-pickday { font-size: 13.5px; color: var(--muted); margin: -2px 0 8px; }
+.ml-pick .rl-pick-list { margin: 8px 0; } .ml-tick { margin-inline-start: auto; font-weight: 700; color: var(--terracotta); min-width: 22px; text-align: center; }
+.ml-on { background: var(--ok-bg); } .ml-on .ml-tick { color: var(--ok-text); }
+.ml-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ml-chip { min-height: 36px; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.ml-chip.on { background: var(--warm-brown); color: #fff; border-color: transparent; font-weight: 600; } :root[data-theme="dark"] .ml-chip.on { background: var(--terracotta-fill); }
+.ml-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; } .ml-note:not(:empty) { margin: 4px 0 8px; }
+.ml-sub { font-size: 12.5px; font-weight: 700; color: var(--heading); margin: 12px 0 4px; }
 /* v40.05 — 🗓️ Work Planner: each dish a Gantt line (work as blocks, quiet time as a thin line), one scale for all */
 .pl-card { max-width: 640px; width: 94%; text-align: start; max-height: 88vh; overflow-y: auto; }
 /* v40.06 — the planner fills the screen (Tony, 21 Nov 2026: "expand the planner's modal to full screen"); its top bar —
@@ -17681,7 +17740,7 @@ body.banner-shown .header {
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.36</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.37</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17752,6 +17811,8 @@ body.banner-shown .header {
           <a href="#" onclick="event.preventDefault();showPrivacyPanel();return false;" style="color:var(--terracotta);text-decoration:underline;">What leaves this device</a>.<br>
           By signing in you agree to the <a href="#" id="loginTermsLink" onclick="event.preventDefault();openLegalDoc('terms');return false;" style="color:var(--terracotta);text-decoration:underline;">Terms of Use</a>
           and the <a href="#" id="loginPrivacyDocLink" onclick="event.preventDefault();openLegalDoc('privacy');return false;" style="color:var(--terracotta);text-decoration:underline;">Privacy Statement</a>.</div>
+        <!-- v41.37 — reachable without an account, as such a statement has to be -->
+        <div class="login-privacy"><a href="accessibility.html" id="loginAccessLink" onclick="event.preventDefault();openLegalDoc('accessibility');return false;" style="color:var(--terracotta);text-decoration:underline;">♿ Accessibility statement</a></div>
   </div>
 </div>
 
@@ -17771,7 +17832,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.36</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.37</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -17831,6 +17892,8 @@ body.banner-shown .header {
               <button class="drop-item" id="timerSoundItem" title="The sound a timer rings with while the app is open — apart from the messages’ sound. On this device." onclick="closeDrop('settingsDrop');openTimerSoundSettings()">⏲️ Timer sound: A wind-up kitchen timer</button>
               <!-- v40.15 — Tony: "Please send a notification when the time is up … so it makes a sound while the phone is locked or while in another app." -->
               <label class="drop-item" id="bellToggleItem" title="When the time is up, a timer rings on this device even when it is locked or you are in another app — through a notification. On this device." style="display:none;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="bellToggle" onchange="bellSwitch(this.checked)" style="width:18px;height:18px;flex:none;accent-color:var(--terracotta);"> ⏰ Timers ring when the phone is locked</label>
+              <!-- v41.37 — Tony: "Yes. Please translate it to all supported languages as well." -->
+              <button class="drop-item" id="accessDocItem" title="What the app does for people with disabilities, what is not there yet, and where to write." onclick="closeDrop('settingsDrop');openLegalDoc('accessibility')">♿ Accessibility statement</button>
             </div>
           </div>
           <div class="set-group" data-group="household">
@@ -17955,8 +18018,10 @@ body.banner-shown .header {
             </div>
           </div>
           <div class="more-sec set-group" data-sec="tools" data-group="tools">
-            <button type="button" class="drop-item set-head" aria-expanded="false" title="The Work Planner, the timer, the calculator and the measurement converter" onclick="moreGroup('tools')">🧰 Tools</button>
+            <button type="button" class="drop-item set-head" aria-expanded="false" title="The meal plan, the Work Planner, the timer, the calculator and the measurement converter" onclick="moreGroup('tools')">🧰 Tools</button>
             <div class="set-body">
+            <!-- v41.37 — Tony, 26 Dec 2026: "Put it under tools" -->
+            <button class="drop-item" id="mealItem" title="Seven days of dishes, and one shopping list for all of them" onclick="closeDrop('moreDrop');openMeals()">📅 Weekly Meal Plan</button>
             <!-- v40.05 — Tony: "a Work Planner, located under More…" -->
             <button class="drop-item" id="planItem" onclick="closeDrop('moreDrop');openPlanner()">🗓️ Work Planner</button>
             <!-- v40.15 — Tony: "I would like to add 2 tools under the Tools menu: A simple calculator and a timer." -->
@@ -22365,6 +22430,19 @@ var I18N_EXTRA = [
   '\u23f3 The photo site is busy \u2014 trying again in a second\u2026',
   '\u26A0\uFE0F {1} is busy right now. Pick another photo, or try this one again in a minute.',
   'That photo\u2019s site',
+  // v41.37 — 📅 the weekly meal plan (drawn by code: openMeals, mealShopOpen, mealFromRecipe)
+  '\u{1F4C5} Weekly Meal Plan', '\u{1F4C5} Meal plan', 'Seven days of dishes, and one shopping list for all of them', 'Put it on a day of the weekly meal plan',
+  'The meal plan, the Work Planner, the timer, the calculator and the measurement converter', 'There is no room for more on that day.', 'Taken out of the plan: {1}',
+  'Undo', 'Today', 'Move to which day?', 'None of that day\u2019s dishes has a recipe here.', 'Fewer', 'More', 'Times the recipe', 'Move to another day',
+  'Take out of the plan', 'Plan the cooking of this day in the Work Planner', '+ Add a dish', 'The week before', 'The week after', 'This week', 'Next week', 'Last week',
+  'Nothing is planned for this week yet. Tap + Add a dish on a day, or open a recipe and press \u{1F4C5} Meal plan.', '\u{1F501} Copy the week before',
+  '\u{1F6D2} Shopping list for the week', '\u{1F6D2} Shopping list', '\u{1F4C5} What are you making?', 'Search, or write something else',
+  'Write \u201C{1}\u201D on this day, without a recipe', 'There are no recipes yet. Write what you are making in the box above.', 'Added: {1}',
+  'A collection is not one dish: open one of its recipes and press \u{1F4C5} there.', 'For which day?', 'In the meal plan: {1}', 'Open the plan',
+  '\u{1F4E4} Send or copy the list', 'Choose at least one day with a recipe.', '\u{1F96B} In your pantry', 'Show as in the recipes',
+  'Not on the list: a dish whose recipe is not on this device.', 'Shopping list, {1}', 'Tick at least one thing to buy.', 'Send the shopping list',
+  'The plan could not be shared with your household just now \u2014 it is kept on this device.', 'Servings', 'Close', 'Done', '\u{1F4F2} Open in Bring!',
+  'Combining the same ingredients\u2026', 'Combine the same ingredients',
   // v41.36 (the audit of 26 Dec 2026, B1, B2, B6) — what stayed English on 69 screens walked through in Hebrew
   '\u{1F4DA} The whole collection: {1} recipes', 'No chats found in {1}.', 'What went wrong:',
   'Most often this means {1} in that folder is still empty: uploading the chat file is only half of it, the file also has to be listed there. See {2}.',
@@ -22710,7 +22788,7 @@ var I18N_EXTRA = [
    'Mark as done', 'Done \u2014 tap if it is not', '\u2713 Done', 'All done.',
    'Added to your kitchen: {1}. Change it with \u{1F373} Your kitchen if it is not right.', 'There is no room for more equipment of your own: {1} was left out.',
    'There are no recipes in the list yet. Use \u270F\uFE0F Fill in manually.'],
-  ['\u23F3 Timer', '\u{1F9EE} Calculator', 'The Work Planner, the timer, the calculator and the measurement converter',   // v40.15 — the hourglass, the calculator, the bell
+  ['\u23F3 Timer', '\u{1F9EE} Calculator',   // v40.15 — the hourglass, the calculator, the bell
    'days', 'hours', 'min', 'Flip', 'Stand it up', '↺ Reset', 'Ready', 'Roll the wheels to the time you need.', 'Flip it to start: tap it, or swipe up or down.',
    'Tap it to lay it down and pause.', 'Lying down: the sand has stopped. Tap to stand it up.', 'The sand has run out. Flip it for another {1}.',
    '{1} min', 'Days', 'Hours', 'Minutes', 'Divide', 'Times', 'Minus', 'Plus', 'Plus or minus', 'Equals', 'Decimal point', 'Percent', 'C',
@@ -27958,6 +28036,7 @@ function partActionsHtml(coll, p) {
     + '<button class="action-btn" onclick="toggleShare(' + q + ')">📤 Share</button>'
     + '<button class="action-btn action-btn-bring" data-feature="bring" '
     + 'onclick="openBringModal(' + q + ')">🛒 Bring!</button>'
+    + '<button class="action-btn" onclick="mealFromRecipe(' + q + ')" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>'
     + '<button class="action-btn" onclick="promotePartToRecipe(' + coll.id + ',' + jsA(p.uid) + ')" '
     + 'title="Make this a recipe of its own">⤴ Make its own</button>'
     + (hhMayDelete()
@@ -28705,6 +28784,7 @@ function drawView(){
         ${hhMayDelete() ? `<button class="action-btn" style="color:var(--danger);border-color:#E8B0B0;" onclick="deleteRecipe(${r.id})">🗑️ Delete</button>`
           : `<button class="action-btn" style="color:var(--danger);border-color:#E8B0B0;" onclick="askAdminDelete(${r.id})" title="Only your kitchen’s owner and admins delete recipes — this asks them to">🗑️ Ask an admin to delete</button>`}
         <button class="action-btn action-btn-bring" data-feature="bring" onclick="openBringModal(${r.id})">🛒 Send to Bring!</button>
+        ${isCollection(r) ? '' : `<button class="action-btn" onclick="mealFromRecipe(${r.id})" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>`}
         ${r.originalPhoto ? `<button class="action-btn" id="origPhotoBtn-${r.id}" onclick="toggleOriginalPhoto(${r.id})">📸 Show Original</button>` : ''}
         ${r.originalPhoto ? `<button class="action-btn" style="color:var(--danger);" onclick="removeOriginalPhoto(${r.id})">🗑️ Remove Original</button>` : ''}
       </div>
@@ -31674,6 +31754,7 @@ function closeM(id){
   if (id === 'planResOverlay' && typeof planResClose === 'function') { planResClose(); return; }
   if (id === 'planPartsOverlay' && typeof planPartsClose === 'function') { planPartsClose(); return; }
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
+  if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay') { mealCloseOne(id); return; }   // v41.37
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -40036,6 +40117,7 @@ function appFeatureSections(all) {
       'Change the servings: the amounts follow, even in the method — in metric or imperial.',
       'Timers in the steps, voice control for messy hands, and a screen that stays on.',
       'Mark a dish as cooked, rate it, and keep notes for next time.',
+      'The 📅 Weekly Meal Plan: dishes for each day, planned by the whole kitchen, and one shopping list for the week.',   // v41.37
       'Cooking several dishes at once? The 🗓️ Work Planner fits one dish’s work into another’s quiet time and shows when everything will be ready.' ] },   // v40.05
     { icon: '✨', title: 'Smart help', items: [
       'Translate a recipe into another language.',
@@ -40147,6 +40229,7 @@ async function openAbout() {
     + '<button type="button" id="aboutPrivacyPanel" style="' + row + '" onclick="showPrivacyPanel()">\u{1F512} What leaves this device</button>'
     + '<button type="button" id="aboutPrivacyDoc" style="' + row + '" onclick="openLegalDoc(\'privacy\')">\u{1F4DC} Privacy statement</button>'
     + '<button type="button" id="aboutTermsDoc" style="' + row + '" onclick="openLegalDoc(\'terms\')">⚖️ Terms of use and disclaimer</button>'
+    + '<button type="button" id="aboutAccessDoc" style="' + row + '" onclick="openLegalDoc(\'accessibility\')">♿ Accessibility statement</button>'   // v41.37
     // v38.17 — Tony: "change the About to © 2026 My Kitchen Notes" (his name stays only where the law wants it: the privacy statement).
     + '<div style="font-size:12px;color:var(--muted);margin-top:12px;" data-no-i18n>© 2026 My Kitchen Notes · <a href="mailto:' + escA(appSupportEmail()) + '" style="color:var(--terracotta);">' + escH(appSupportEmail()) + '</a></div>'
     + '</div>';
@@ -40176,6 +40259,8 @@ async function aboutCheckUpdate() {
 // prevails, and each translation says so.
 var LEGAL_LANGS = ['he', 'ar', 'ru', 'fr', 'es', 'de', 'it', 'pt', 'zh', 'ja'];
 function legalFile(which) {
+  // v41.37 — the accessibility statement is one page with every language in it (Hungarian too), as delete-account.html is.
+  if (which === 'accessibility') return 'accessibility.html?lang=' + (typeof _i18nLang === 'string' && _i18nLang ? _i18nLang : 'en');
   var base = which === 'terms' ? 'terms' : 'privacy', l = typeof _i18nLang === 'string' ? _i18nLang : 'en';
   return base + (LEGAL_LANGS.indexOf(l) !== -1 ? '.' + l : '') + '.html';
 }
@@ -40236,7 +40321,7 @@ window.legalApplyDict = legalApplyDict; window.legalDocBase = legalDocBase;
 // The documents, inside the app (they are this copy's own pages).
 function openLegalDoc(which) {
   var file = legalFile(which);
-  var title = which === 'terms' ? 'Terms of use and disclaimer' : 'Privacy statement';
+  var title = which === 'terms' ? 'Terms of use and disclaimer' : which === 'accessibility' ? 'Accessibility statement' : 'Privacy statement';
   var prev = document.getElementById('legalDocOverlay'); if (prev) prev.remove();
   var ov = document.createElement('div');
   ov.id = 'legalDocOverlay'; ov.className = 'modal-overlay open'; ov.style.zIndex = '10060';   // above the sign-in screen, which links here too
@@ -42317,7 +42402,7 @@ var HELP_SYSTEM_PROMPT = [
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
   "It stores recipes in Firebase Firestore (cloud) and localStorage (offline). All AI features route through a Cloudflare Worker.",
   "THE HEADER'S MENUS: ··· More, 📁 Files & backup (📁 Files on a narrow phone) and + Add Recipe; ⚙️ is Settings.",
-  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🗓️ the Work Planner, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
+  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (📅 the weekly meal plan, 🗓️ the Work Planner, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
   "",
   "=== BROWSING & FILTERING ===",
   "- Recipes are shown in List or Grid view (toggle top-right)",
@@ -42528,9 +42613,11 @@ var HELP_SYSTEM_PROMPT = [
   "- 🔄 RELOAD A LINKED KITCHEN: beside a linked kitchen's name in your recipe list, 🔄 Reload reads its recipes and photos again from the start — for when something looks missing or out of date.",
   "- 🚩 REPORT (v41.00): something insulting, threatening, sexual, violent, spam or a scam — tap 🚩 Report beside the message (💬 Chats with linked kitchens, 👪 Chat with family members, 📬 Link requests), or on a recipe another kitchen sent (··· More → 🏡 Kitchens and people → 📨 Recipes sent to me), and say what is wrong with it. The app's team then sees the message (or the recipe's name and its note) and who sent it, and looks at it. Whoever wrote it is not told. 🚫 BLOCK ONE PERSON (v41.01): in 👪 Chat with family members, open the chat with them alone → 🚫 Block (also offered after 🚩 Report): what they write to you alone is hidden and not notified, on all your devices; they are not told; what they write to everyone still shows; Unblock in the same place. After reporting a kitchen, your kitchen's owner or an admin may block it in the same go: nothing more from it reaches you; if your kitchens were linked, the link ends. Unblock in ⚙️ → 🏠 My household → 📬 Link requests.",
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
+  "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe ('leftovers', 'eating out') is written in the search box and added as it is. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device. It keeps five weeks back.",
+  "- 🛒 SHOPPING LIST FOR THE WEEK (v41.37): in 📅 Weekly Meal Plan, at the bottom. One list from all the planned dishes, the amounts for the servings you planned, the same thing to buy added up ('1 onion' and '2 onions, chopped' too; Show as in the recipes undoes that). Under each line: which dishes need it. The days at the top choose what is on it (days already past are left out at first). What is in 🥫 My pantry stands last, not ticked. Then 📲 Open in Bring!, or 📤 Send or copy the list — WhatsApp, e-mail, any app, or copied. Dishes without a recipe have no ingredients to list.",
   "- 🗓️ WORK PLANNER (v40.05–v40.12): ··· More → 🧰 Tools → 🗓️ Work Planner — for cooking several dishes at once: it shows each dish's work and quiet time on one chart and proposes the order that finishes soonest. THE WINDOW fills the screen; its top bar — 🗓️ Work Planner, ↩︎ Undo and ✕ — stays while you scroll. Under it: + Add recipe, 🍳 Your kitchen, and 👩‍🍳 Cooks: 1 or 2. YOUR KITCHEN'S EQUIPMENT: the first time, the planner asks once how many 🔥 stove burners, ♨️ ovens, 🌡️ sous vide devices, 🍲 pressure or slow cookers, 🍟 air fryers, ⚡ microwaves, 🍖 grills and 🥣 stand mixers the kitchen has, and + Add other equipment for up to six of its own (a name and how many, e.g. Thermomix); Save (Close keeps the usual numbers — 4 burners, 1 oven, 1 microwave). It is kept for the whole household and not asked again. To see it or change it later: the 🍳 Your kitchen button (it opens that window, each piece by name and number). When the AI reads a recipe that needs equipment the kitchen has not listed — a sous vide at 0, or something outside the list such as a food dehydrator — it is added (one of it; equipment outside the list as one of your own, six at most) and a message says what was added: correct it in 🍳 Your kitchen. What you take away yourself there (a number set to 0, one of your own removed) is not added back; a dish that needs it then shows ⚠️ (your kitchen has none — counted as one). ADDING DISHES: + Add recipe → 📖 Add from the recipe list (the recipe list opens in select mode with its search box held at the top: tap several — your own and, if your kitchen is linked with others, the linked kitchens' recipes too; ticks stay while you search — then 🗓️ Add to the Work Planner at the bottom; ✕ Cancel goes back) or ✏️ Fill in manually (a name and the overall time — 45, or 1:30 — planned as one block of work). Or, in the recipe list: ☑ Select, tick recipes, then 🗓️ Add to the Work Planner among the select bar's actions. A COLLECTION is never added as one dish: a window, 📚 Which recipes from the collection?, lists its recipes to tick — one or several (a recipe already in the plan cannot be ticked) — and 🗓️ Add to the Work Planner brings each ticked recipe in as a dish of its own; Cancel adds none of them. Up to 12 dishes. THE AI READS each recipe once (what it found is kept for the household and used again): its steps become WORK (the cook is busy — a solid block) and QUIET time (simmering, baking, resting — a thin line), and which equipment each step occupies (a small 🔥, ♨️… above it; the legend under the chart names each icon shown). A recipe without quiet time, or one filled in by hand, is one block. A MULTI-DAY RECIPE (marinating, brining or curing overnight or for days, an overnight rise…) is planned only up to its first step that waits for another day: its chart, its ⏱ time (with 🌙), the scale every dish is drawn on, 'Until here', ⏱ Everything and 🔀 Propose order count only that part; under its chart '🌙 Then, on another day: …' says what comes after (the waiting step and how long — in days when it is a day or more, '8 days' — + the time of the rest) — not planned here. The AI leaves out the time a finished dish only keeps (a week in the fridge). (A quiet step the AI marks as waiting until another day, or any quiet step of 12 hours or more; a slow cooker on low for 8 hours the same day is not one.) ≈ beside a time: the AI could not read that recipe, so it is one block of its stated time. ↻ reads a recipe again (if it was misread). EACH DISH'S ROW: its full name on a line of its own (two lines at most — tap the name to open that recipe on top of the planner; close it and you are back in the planner, as you left it; a dish filled in by hand has no recipe to open), 🤝 if it comes from a linked kitchen, ✏️ if filled in by hand, ⏱ its own time; then its chart (every dish on the same scale; before 🔀 Propose order the dishes are drawn one after another in the list's order, as one cook would make them); then 📌 ✓ ↻ ✕ and 'Until here' (the time used by then; before proposing, as if cooked one after another). Tap a block or a line in the chart to see that step's name and how long it takes (and its equipment), above it; tap again, or elsewhere, to hide it. THE ORDER of the list is the order the dishes are started in: drag a dish by its ⠿ handle (or ↑ ↓ on the keyboard) to change it — the times show how long that order takes. 🔀 Propose order arranges the dishes for the shortest total time, fitting one dish's work into another's quiet time and never using more of a piece of equipment at once than the kitchen has (two pots and one burner: the second waits; a dotted line is a dish waiting for a free cook or equipment). 📌 pins a dish: 🔀 Propose order keeps it at its place and arranges the others around it (tap 📌 again to unpin). ✓ marks a dish done: it stays greyed in the chart and the others' times do not change; the next 🔀 Propose order leaves it out (it goes last, without a chart, and the rest is planned without it); ✓ again puts it back. 👩‍🍳 Cooks: with two, two blocks of work can run at once (the second cook's are green). ⏱ Everything: the total, and beside it how long one after another would take. ✕ removes one dish; 🗑️ Clear the list removes them all (the kitchen's equipment stays). FOLDED WAITING: a stretch of 20 minutes or more in which nobody has anything to do (everything simmering, baking or resting) is folded into a narrow striped band, with its length written above it ('≈ 1:55') and the time after it on the axis — so a soup that simmers for hours does not shrink the other dishes to slivers; the rest of the chart keeps one true scale, and every dish keeps its place in time. 👩‍🍳 YOU: the row above the dishes holds all the work in one line — it shows you do one thing at a time (with two cooks, after 🔀 Propose order, a row for the second cook too); tap a block to see the dish and the step. 📋 RUN SHEET (the button beside 🔀 Propose order): the plan as a list of steps in the order to do them, at clock times from 'Start at' (now, or a time you choose; 'Now' sets it again) — each step's dish, how long and its equipment, '⏳ Nothing to do until …' where there is a break, '✓ … is ready' when a dish is, a multi-day dish's '— the rest on another day', and '✓ Everything is ready'; tick each step as you go (the ticks are kept on this device); tap a dish's name to open its recipe on top of the run sheet — close it and you are back in the run sheet; it follows the plan when the plan changes. ↩︎ UNDO puts back the plan as it was before your last change — a dish added, removed, moved, pinned or marked done, the order proposed, the list cleared, the cooks or the equipment changed, a recipe read again; tap it again for the change before, up to 20 changes. It is greyed when there is nothing to undo, while a recipe is being read, and after someone else in the household changed the plan (undoing would throw their change away). SHARED: the plan is shared with everyone in the household — anyone can add, remove or clear; signed out, it stays on this device. In Hebrew, a block of work is called 'יחידת עבודה' (never 'גוש'). [GO:work-planner] leads there.",
   "- 🔔 CHAT NOTIFICATIONS WHEN THE APP IS CLOSED (v40.02): at the foot of 👪 Chat with family members, and of 💬 Chats with linked kitchens, tap 🔔 Notify me of new messages when the app is closed; the phone (or computer) asks whether to allow notifications — say Allow. From then on a new message shows as a notification, with who wrote it and the text and the phone's own sound, even when the app is closed; a tap on it opens that conversation. One switch for both chats, on THIS device: turn it on on each phone or computer you use. 🔕 Turn off in the same place (signing out turns it off too). The family chat: messages to everyone and to you alone; linked kitchens: messages from kitchens linked with yours (not from one still asking). Your own messages never notify you. ON AN iPHONE OR iPAD (iOS 16.4 or later) only the app on the Home Screen can: in Safari, Share → Add to Home Screen, open the app from that icon, and turn it on there. 'Notifications are blocked'? Allow them in the phone's Settings → Notifications → the app (or in the browser's settings for the site), then tap 🔔 again. While the app is open on the screen, a message chimes and shows in the app instead. The notification makes the phone's own notification sound (the app's own kitchen sounds — ⚙️ → ♿ Accessibility → 🎵 The sound — play only while the app is open). Linked kitchens' messages stop reaching a device on which the app has not been opened for 45 days — open it once and they come again (the family chat keeps coming). ⚙️ → What leaves this device lists the device's notification service, and the Privacy Statement says what is kept for it. The message travels encrypted through the device's own notification service (Apple, Google, Mozilla or Microsoft), which cannot read it.",
-  "- ♿ ACCESSIBILITY: ⚙️ → ♿ Accessibility, on this device: 🎨 Colours for red–green colour blindness (the most common colour blindness, where reds and greens look alike, brownish): wherever a colour says something, green becomes blue and red becomes a deep orange — all right / a problem, the sync dot, Easy and Hard, the Self Test's results, delete buttons — and a notification dot turns blue inside its ring; and the recipe photos are colour-corrected, so a red tomato and a green pepper no longer look alike (they look a little different to everyone else). For the whole phone, an iPhone has its own: Settings → Accessibility → Display & Text Size → Color Filters → Red/Green Filter; Android: Settings → Accessibility → Color correction. 🟡 A yellow ring round the notification dots (on unless turned off) so a new message or request catches the eye, on ⋯ More and in ⚙️. 🌗 Theme: light, dark, or as the device. 🔔 the sound when something arrives, and 🎵 which sound.",
+  "- ♿ ACCESSIBILITY: ⚙️ → ♿ Accessibility, on this device: 🎨 Colours for red–green colour blindness (the most common colour blindness, where reds and greens look alike, brownish): wherever a colour says something, green becomes blue and red becomes a deep orange — all right / a problem, the sync dot, Easy and Hard, the Self Test's results, delete buttons — and a notification dot turns blue inside its ring; and the recipe photos are colour-corrected, so a red tomato and a green pepper no longer look alike (they look a little different to everyone else). For the whole phone, an iPhone has its own: Settings → Accessibility → Display & Text Size → Color Filters → Red/Green Filter; Android: Settings → Accessibility → Color correction. 🟡 A yellow ring round the notification dots (on unless turned off) so a new message or request catches the eye, on ⋯ More and in ⚙️. 🌗 Theme: light, dark, or as the device. 🔔 the sound when something arrives, and 🎵 which sound. ♿ Accessibility statement (v41.37; also in ? → ℹ️ About and on the sign-in screen): what the app does for people with disabilities (names for screen readers, the keyboard alone, contrast), what is not there yet, and the address to write to when something is in the way — answered within 14 days.",
   "- 👉 NOTICES THAT TAKE YOU THERE: a notice at the bottom of the screen with a › at its end is a button — tap or click it (or Enter) to go where it points: a new message opens its chat; a kitchen linked or accepted shows only that kitchen's recipes; a recipe saved, imported, copied, translated or added opens it; a note from a tester opens 👑 → 📊 Households → 💬 Feedback; someone asking to add recipes, or joining, opens 👥 Family Access; a link request sent opens 📬 Link requests; a backup opens 💾 Backups; a failed sync or the AI allowance opens Sync Health; an error opens the log. The place it leads to is marked with a yellow ring for a moment. Such a notice stays up at least 6 seconds; a notice about what is already on the screen has no › and goes nowhere. On a notice with a button (Open, ↩︎ Undo, Back up now) the button does its own thing — tapping the words of an Undo notice never undoes.",
   "- 🔔 A SOUND WHEN SOMETHING ARRIVES: a message (from a linked kitchen, from your family, an answer to your note) taps twice; a request to link kitchens taps three times. Choose the sound — 🥂 Spoon on a wine glass, 🛎️ The kitchen’s service bell, 🥄 Wooden spoon on a pot, each with ▶ to hear it — in ⚙️ → ♿ Accessibility → 🎵 The sound; untick 🔔 Sound for messages and requests to mute it. On this device only. Browsers keep a page silent until it has been touched once since opening, so a message that arrives before that is not heard. On a phone it plays at the media volume; an iPhone on silent (the switch on its side) plays no sound.",
   "- 🪪 YOUR IDENTIFIER: at the top of the main screen, at the end of the line under the buttons — 🪪 MKN-XXXX-XXXX. Click (or tap) it to copy it: it says ✅ Copied! for a moment; then paste it to whoever wants to link their kitchen with yours or send you a recipe. Rest the mouse on it to see what it is. ⚙️ → 🏠 My household → 🪪 Display my personal identifier shows it large, with Copy and Share. It names your household, not you — no e-mail address.",
@@ -42548,7 +42635,7 @@ var HELP_SYSTEM_PROMPT = [
   "- On an iPhone, if the phone puts the app away while a shared recipe is being read (and reloads the page), the app picks the shared link up again when you come back (within 20 minutes)",
   "",
   "=== ABOUT, CONTACT AND FEEDBACK ===",
-  "- ? → ℹ️ About: the version (and Update now when a newer one is out), ✨ What can this app do, ✉️ Contact us, the Privacy Statement and the Terms of Use",
+  "- ? → ℹ️ About: the version (and Update now when a newer one is out), ✨ What can this app do, ✉️ Contact us, the Privacy Statement, the Terms of Use and the ♿ Accessibility statement",
   "- ✉️ Contact us: write to us by e-mail, or leave a note inside the app",
   "- ⚙️ → 💬 Help and feedback: 🧭 Take the tour (a short tour of where things are — it changes nothing), ✉️ Send feedback (an e-mail to us with the app's version filled in), 📨 Answers to my notes, 💬 Feedback button: shown / hidden (the floating 💬 button, on this device), and in the testers' copies 👋 Welcome to the beta (what the beta is, what to try, and what it sends) (v39.43).",
   "- Where a 💬 button shows (bottom-left), it sends a note about the app with a screenshot; answers arrive in the app (⚙️ → 💬 Help and feedback → 📨 Answers to my notes)",
@@ -43312,12 +43399,14 @@ var HELP_PLACES = [
   ['explore', '··· More → 💡 Ideas → 🔭 Explore meal ideas', 'openExploreModal', 'open'],
   ['suggest', '··· More → 💡 Ideas → ✨ Suggest recipes', 'openSuggestModal', 'open'],
   ['what-can-i-make', '··· More → 💡 Ideas → 🥫 What can I make with what I have?', 'openWhatCanIMake', 'open'],
+  ['meal-plan', '··· More → 🧰 Tools → 📅 Weekly Meal Plan', 'openMeals', 'open'],   // v41.37
   ['work-planner', '··· More → 🧰 Tools → 🗓️ Work Planner', 'openPlanner', 'open'],
   ['converter', '··· More → 🧰 Tools → ⚖️ Measurement converter', 'openCalcModal', 'open'],
   ['timer', '··· More → 🧰 Tools → ⏳ Timer', 'openKitchenTimer', 'open'],   // v40.15
   ['calculator', '··· More → 🧰 Tools → 🧮 Calculator', 'openCalcPad', 'open'],
   ['timer-bell', '⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked', '#bellToggleItem', 'show'],
   ['timer-sound', '⚙️ → ♿ Accessibility → ⏲️ Timer sound', '#timerSoundItem', 'show'],   // v40.19
+  ['accessibility-statement', '⚙️ → ♿ Accessibility → ♿ Accessibility statement', '#accessDocItem', 'open'],   // v41.37
   ['connect-household', '··· More → 🏡 Kitchens and people → 🤝 Connect with another household', 'openConnectHousehold', 'open'],
   ['family-chat', '··· More → 🏡 Kitchens and people → 👪 Chat with family members', 'openFamilyChat', 'open'],
   ['kitchen-chats', '··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens', 'openKitchenChats', 'open'],
@@ -48284,10 +48373,15 @@ async function planDone(id) {
 function planOpenRecipe(id) {
   var it = _plan.items.filter(function (x) { return x.id === id; })[0];
   if (!it || it.kind !== 'recipe') return false;
-  var rid = String(it.rid || ''), m = /^L([A-Za-z0-9]{1,64}):(.+)$/.exec(rid), whole = m ? m[2] : rid, hash = whole.indexOf('#');
+  planSegTip(null);
+  return planOpenRid(it.rid);
+}
+// v41.37 — by its address in a plan (planRidOf): the weekly meal plan's dishes open the same way
+function planOpenRid(rid) {
+  rid = String(rid || '');
+  var m = /^L([A-Za-z0-9]{1,64}):(.+)$/.exec(rid), whole = m ? m[2] : rid, hash = whole.indexOf('#');
   var r = planFindRecipe(hash > 0 ? (m ? 'L' + m[1] + ':' : '') + whole.slice(0, hash) : rid);   // the recipe, or the collection it is in
   if (!r) { toast('That recipe is not in the list any more.', 5000); return false; }
-  planSegTip(null);
   if (m) openLinkedRecipeObj(r, m[1]); else openView(r.id);
   if (hash > 0) {
     var pi = -1, want = whole.slice(hash + 1);
@@ -48466,6 +48560,496 @@ window.planSave = planSave; window.planLoad = planLoad; window.planRead = planRe
 window.planReread = planReread; window.planResForm = planResForm; window.planResSave = planResSave; window.planResClose = planResClose;
 window.planMove = planMove; window.planDragStart = planDragStart; window.planDragKey = planDragKey; window.planPin = planPin; window.planDone = planDone;
 window.planSegTip = planSegTip; window.planOpenRecipe = planOpenRecipe; window.planNameKey = planNameKey; window.planPartsChoose = planPartsChoose; window.planPartsAdd = planPartsAdd; window.planPartsClose = planPartsClose; window.planPartsSync = planPartsSync; window.planFindRecipe = planFindRecipe; window.planUndo = planUndo; window.planRemember = planRemember; window.planResFound = planResFound; window.planResTell = planResTell; window.planResAddOther = planResAddOther; window.planResOtherBtn = planResOtherBtn; window.linkedCardTap = linkedCardTap; window.planResClean = planResClean;
+
+// ═══ 📅 THE WEEKLY MEAL PLAN (v41.37) ════════════════════════════════════════
+// Tony, 26 Dec 2026, of the audit's idea C1 ("A week's meal plan with one shopping list"): "OK. Put it under tools and
+// create clips for it." ··· More → 🧰 Tools → 📅 Weekly Meal Plan: seven days, the dishes of each — from this kitchen's
+// recipes and the linked kitchens', or a line of one's own ("leftovers") — with its number of servings; 📅 on an open
+// recipe puts it on a day; one shopping list for the week, the same thing to buy added up, to Bring! or as a message;
+// and a day's dishes go to the 🗓️ Work Planner in one tap.
+// The kitchen's own, like the Work Planner: everyone in it sees and changes the same plan. One document,
+// households/<hid>/planner/meals = { items: { <id>: { d, n, r, f, e, s, x, o } }, by, at }. Each change is MERGED into it by
+// the dish's id, never the whole plan written over: two people planning at the same time lose nothing. What could not be
+// sent (no network) waits on the device (`q`) and goes with the next change or the next opening. Signed out, the plan is
+// this device's alone; the first sign-in takes it into the kitchen's.
+var MEAL_KEY = 'mkn_meals_', MEAL_KEEP_DAYS = 35, MEAL_MAX = 150, MEAL_PER_DAY = 12, MEAL_X = [0.5, 1, 1.5, 2, 3, 4];
+var _meals = {}, _mealQ = {}, _mealHid = null, _mealUnsub = null, _mealWeek = 0, _mealPickDay = '', _mealPickList = [], _mealShop = null;
+// ── days ── (an ISO day is the reader's own calendar day, never UTC's)
+function mealIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function mealDate(iso) { var p = String(iso).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function mealPlus(iso, n) { var d = mealDate(iso); d.setDate(d.getDate() + n); return mealIso(d); }
+function mealToday() { return mealIso(window._mealNow ? new Date(window._mealNow) : new Date()); }
+function mealLocale() {
+  var l = i18nLang() || 'en', own = String(navigator.language || '');
+  return own.slice(0, 2).toLowerCase() === l ? own : l;
+}
+// The week's first day where the reader lives (0 = Sunday): the browser's own knowledge of it, else the known Sunday countries
+function mealFirstDay(loc) {
+  var l = String(loc || (mealLocale() === 'he' ? 'he-IL' : navigator.language || 'en'));
+  try { var L = new Intl.Locale(l), w = typeof L.getWeekInfo === 'function' ? L.getWeekInfo() : L.weekInfo; if (w && w.firstDay) return w.firstDay % 7; } catch (e) {}
+  return /^(he|iw)\b|[-_](IL|US|CA|BR|MX|JP|KR|IN|ZA|SA)\b/i.test(l) ? 0 : /^ar\b|[-_](EG|AE|JO)\b/i.test(l) ? 6 : 1;
+}
+function mealWeekDays(off) {
+  var t = mealToday(), back = (mealDate(t).getDay() - mealFirstDay() + 7) % 7, start = mealPlus(t, 7 * (off || 0) - back), out = [];
+  for (var i = 0; i < 7; i++) out.push(mealPlus(start, i));
+  return out;
+}
+function mealFmt(iso, o) { try { return mealDate(iso).toLocaleDateString(mealLocale(), o); } catch (e) { return iso; } }
+function mealDayName(iso) { return mealFmt(iso, { weekday: 'long' }); }
+function mealDayShort(iso) { return mealFmt(iso, { day: 'numeric', month: 'short' }); }
+function mealRange(days) { return mealDayShort(days[0]) + ' \u2013 ' + mealDayShort(days[days.length - 1]); }
+// ── keeping it ──
+function mealItem(x) {
+  if (!x || !/^\d{4}-\d\d-\d\d$/.test(x.d) || !x.n) return null;
+  return { d: String(x.d), n: String(x.n).slice(0, 120), r: String(x.r || '').slice(0, 200), f: String(x.f || '').slice(0, 60), e: String(x.e || '').slice(0, 16),
+    s: Math.max(0, Math.min(200, Math.round(Number(x.s) || 0))), x: Math.max(0, Math.min(20, Number(x.x) || 1)), o: Number(x.o) || 0 };
+}
+function mealClean(m) {
+  var out = {};
+  if (m && typeof m === 'object') Object.keys(m).slice(0, 400).forEach(function (id) { var it = /^m[0-9a-z]{4,24}$/.test(id) && mealItem(m[id]); if (it) out[id] = it; });
+  return out;
+}
+function mealOver(items, q) {   // what is not sent yet, on top of what the kitchen has
+  Object.keys(q || {}).forEach(function (id) { if (q[id] === null) delete items[id]; else items[id] = q[id]; });
+  return items;
+}
+function mealRead(hid) {
+  var d = null; try { d = JSON.parse(localStorage.getItem(MEAL_KEY + (hid || 'device')) || 'null'); } catch (e) {}
+  var q = {}; if (d && d.q) Object.keys(d.q).forEach(function (id) { var it = d.q[id] === null ? null : mealItem(d.q[id]); if (/^m[0-9a-z]{4,24}$/.test(id) && (it || d.q[id] === null)) q[id] = it; });
+  return { items: mealClean(d && d.items), q: q };
+}
+function mealKeep() { try { localStorage.setItem(MEAL_KEY + (_mealHid || 'device'), JSON.stringify({ items: _meals, q: _mealQ })); } catch (e) {} }
+function mealRef(hid) { return hhRef(hid).collection('planner').doc('meals'); }
+function mealLoad() {
+  var hid = planCloud() ? _household.hid : '', d = mealRead(hid);
+  _mealHid = hid; _mealQ = d.q; _meals = mealOver(d.items, d.q);
+  if (hid) {   // planned on this device before signing in: the kitchen's from now on
+    var dev = mealRead('');
+    if (Object.keys(dev.items).length) { Object.keys(dev.items).forEach(function (id) { if (!_meals[id]) { _meals[id] = _mealQ[id] = dev.items[id]; } }); try { localStorage.removeItem(MEAL_KEY + 'device'); } catch (e) {} mealKeep(); }
+  }
+  return hid ? 'cloud' : 'device';
+}
+async function mealFlush() {
+  if (!_mealHid || !planCloud() || _household.hid !== _mealHid) return 'device';
+  var hid = _mealHid, sent = Object.assign({}, _mealQ), ids = Object.keys(sent), items = {};
+  if (!ids.length) return 'cloud';
+  ids.forEach(function (id) { items[id] = sent[id] === null ? firebase.firestore.FieldValue.delete() : sent[id]; });
+  try {
+    await mealRef(hid).set({ items: items, by: _fbUser.uid, at: Date.now() }, { merge: true });
+    if (_mealHid === hid) { ids.forEach(function (id) { if (_mealQ[id] === sent[id]) delete _mealQ[id]; }); mealKeep(); }
+    return 'cloud';
+  } catch (e) {
+    syncLog('error', 'The meal plan could not be saved for the household', String((e && (e.code || e.message)) || e).slice(0, 160));
+    toast(waSay('The plan could not be shared with your household just now \u2014 it is kept on this device.'), 7000);
+    return 'device';
+  }
+}
+// ops: { id: the dish, or null to take it out }
+function mealApply(ops) {
+  Object.keys(ops).forEach(function (id) {
+    var it = ops[id] === null ? null : mealItem(ops[id]);
+    if (it) _meals[id] = it; else delete _meals[id];
+    if (_mealHid) _mealQ[id] = it;
+  });
+  mealKeep(); mealRender();
+  return mealFlush();
+}
+function mealListen() {
+  mealStopListening();
+  if (!_mealHid) return false;
+  var hid = _mealHid;
+  try {
+    _mealUnsub = mealRef(hid).onSnapshot(function (snap) {
+      if (_mealHid !== hid || !snap || !snap.exists) return;
+      _meals = mealOver(mealClean((snap.data() || {}).items), _mealQ);
+      mealKeep(); mealRender();
+    }, function (e) { syncLog('error', 'Could not listen to the meal plan', String((e && (e.code || e.message)) || e).slice(0, 120)); });
+  } catch (e) { return false; }
+  return true;
+}
+function mealStopListening() { if (_mealUnsub) { try { _mealUnsub(); } catch (e) {} } _mealUnsub = null; }
+// Five weeks back are kept (last week is there to be copied); older days go as the plan is opened
+function mealPrune() {
+  var before = mealPlus(mealToday(), -MEAL_KEEP_DAYS), ops = {};
+  Object.keys(_meals).forEach(function (id) { if (_meals[id].d < before) ops[id] = null; });
+  return Object.keys(ops).length ? mealApply(ops) : null;
+}
+// ── a dish ──
+function mealOn(iso) {
+  return Object.keys(_meals).filter(function (id) { return _meals[id].d === iso; }).sort(function (a, b) { return _meals[a].o - _meals[b].o || (a < b ? -1 : 1); })
+    .map(function (id) { return Object.assign({ id: id }, _meals[id]); });
+}
+function mealNewId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function mealBase(r) { return r && !servingsIsYield(r.servings) ? (parseServings(r.servings) || 0) : 0; }   // people, or 0: only ×N
+// How much of the recipe the plan asks for
+function mealMult(it, r) { var b = mealBase(r); return b && it.s ? it.s / b : (it.x || 1); }
+function mealMake(iso, r, opts) {
+  opts = opts || {};
+  var b = mealBase(r), m = opts.mult || 1;
+  return mealItem({ d: iso, n: r.name || '\u00b7', r: opts.rid || planRidOf(r), f: r._planFrom || '', e: r.emoji || '', s: b ? Math.max(1, Math.round(b * m)) : 0, x: b ? 1 : m, o: Date.now() });
+}
+function mealRoom(iso) {
+  if (mealOn(iso).length < MEAL_PER_DAY && Object.keys(_meals).length < MEAL_MAX) return true;
+  toast(waSay('There is no room for more on that day.'), 5000);
+  return false;
+}
+function mealStep(id, up) {
+  var it = _meals[id]; if (!it) return false;
+  var n = Object.assign({}, it), r = planFindRecipe(it.r);
+  if (mealBase(r) || it.s) n.s = Math.max(1, Math.min(200, (it.s || mealBase(r)) + (up > 0 ? 1 : -1)));
+  else { var i = MEAL_X.indexOf(it.x); if (i < 0) i = 1; n.x = MEAL_X[Math.max(0, Math.min(MEAL_X.length - 1, i + (up > 0 ? 1 : -1)))]; }
+  var ops = {}; ops[id] = n; mealApply(ops);
+  return true;
+}
+function mealRemove(id) {
+  var it = _meals[id]; if (!it) return false;
+  var ops = {}; ops[id] = null; mealApply(ops);
+  toastAction(waSay('Taken out of the plan: {1}', it.n), waSay('Undo'), function () { var b = {}; b[id] = it; mealApply(b); }, 7000);
+  return true;
+}
+function mealDayChoices(from, n, not) {
+  var out = [];
+  for (var i = 0; i < n; i++) {
+    var iso = mealPlus(from, i); if (iso === not) continue;
+    out.push({ value: iso, label: (iso === mealToday() ? waSay('Today') + ' \u00b7 ' : '') + mealFmt(iso, { weekday: 'long', day: 'numeric', month: 'short' }), hint: mealOn(iso).map(function (x) { return x.n; }).join(' \u00b7 ') });
+  }
+  return out;
+}
+async function mealMoveAsk(id) {
+  var it = _meals[id]; if (!it) return false;
+  var days = mealWeekDays(_mealWeek), from = days[0] < mealToday() && it.d >= mealToday() ? mealToday() : days[0];
+  var to = await askChoice(it.n, mealDayChoices(from, 14, it.d), { icon: '\u{1F4C5}', title: waSay('Move to which day?') });
+  if (!to || !_meals[id] || !mealRoom(to)) return false;
+  var ops = {}; ops[id] = Object.assign({}, _meals[id], { d: to, o: Date.now() }); mealApply(ops);
+  return true;
+}
+function mealOpenRecipe(id) { var it = _meals[id]; return it && it.r ? planOpenRid(it.r) : false; }
+// A day's dishes, to the 🗓️ Work Planner
+async function mealToPlanner(iso) {
+  var list = mealOn(iso).map(function (it) {
+    var r = it.r && planFindRecipe(it.r); if (!r) return null;
+    var m = /^L([A-Za-z0-9]{1,64}):(.+)$/.exec(it.r), whole = m ? m[2] : it.r, h = whole.indexOf('#');
+    return Object.assign({}, r, m ? { _planHid: m[1], _planFrom: it.f } : {}, h > 0 ? { _planPartOf: whole.slice(0, h) } : {});
+  }).filter(Boolean);
+  if (!list.length) { toast(waSay('None of that day\u2019s dishes has a recipe here.'), 5000); return 0; }
+  closeMeals();
+  await openPlanner();
+  return planAddRecipes(list);
+}
+// The same dishes, a week later
+function mealCopyWeek() {
+  var ops = {}, n = 0;
+  mealWeekDays(_mealWeek - 1).forEach(function (iso) { mealOn(iso).forEach(function (it) {
+    if (Object.keys(_meals).length + n >= MEAL_MAX) return;
+    var c = Object.assign({}, _meals[it.id], { d: mealPlus(iso, 7), o: Date.now() + n }); ops[mealNewId() + n.toString(36)] = c; n++; }); });
+  if (n) mealApply(ops);
+  return n;
+}
+// ── the window ──
+function mealSay() { return escH(waSay.apply(null, arguments)); }
+function mealPic(it, r) {
+  var src = r && r.photo ? safeUrl(r.photo) : '';
+  return '<span class="ml-pic" aria-hidden="true">' + (src ? '<img\u0020src="' + escA(src) + '" alt="" loading="lazy">' : escH((r && r.emoji) || it.e || '\u{1F37D}\uFE0F')) + '</span>';
+}
+function mealDishHtml(it) {
+  var r = it.r ? planFindRecipe(it.r) : null, b = mealBase(r), many = b || it.s, id = jsA(it.id);
+  var amount = !it.r ? '' : '<span class="ml-serv"><button type="button" class="ml-st" onclick="mealStep(' + id + ',-1)" aria-label="' + escA(waSay('Fewer')) + '">\u2212</button>'
+    + '<span class="ml-n" title="' + escA(many ? waSay('Servings') : waSay('Times the recipe')) + '">' + (many ? '\u{1F37D}\uFE0E ' + (it.s || b) : '\u00d7' + it.x) + '</span>'
+    + '<button type="button" class="ml-st" onclick="mealStep(' + id + ',1)" aria-label="' + escA(waSay('More')) + '">+</button></span>';
+  return '<li class="ml-dish">' + mealPic(it, r) + '<span class="ml-main">'
+    + (r ? '<button type="button" class="ml-name" dir="auto" onclick="mealOpenRecipe(' + id + ')">' + escH(it.n) + '</button>' : '<span class="ml-name ml-plain" dir="auto">' + escH(it.n) + '</span>')
+    + (it.f ? '<small class="ml-from" dir="auto">\u{1F91D} ' + escH(it.f) + '</small>' : '') + '</span>'
+    + '<span class="ml-tools">' + amount
+    + '<button type="button" class="ml-ic" onclick="mealMoveAsk(' + id + ')" title="' + escA(waSay('Move to another day')) + '" aria-label="' + escA(waSay('Move to another day')) + ': ' + escA(it.n) + '">\u21C4</button>'
+    + '<button type="button" class="ml-ic ml-del" onclick="mealRemove(' + id + ')" title="' + escA(waSay('Take out of the plan')) + '" aria-label="' + escA(waSay('Take out of the plan')) + ': ' + escA(it.n) + '">\u2715</button></span></li>';
+}
+function mealDayHtml(iso) {
+  var list = mealOn(iso), t = mealToday(), cook = list.filter(function (x) { return x.r; }).length;
+  return '<section class="ml-day' + (iso === t ? ' ml-today' : iso < t ? ' ml-past' : '') + '" data-day="' + iso + '" aria-label="' + escA(mealDayName(iso) + ' ' + mealDayShort(iso)) + '">'
+    + '<div class="ml-head"><span class="ml-dn">' + escH(mealDayName(iso)) + '</span> <span class="ml-dd">' + escH(mealDayShort(iso)) + '</span>'
+    + (iso === t ? '<span class="ml-now">' + mealSay('Today') + '</span>' : '')
+    + (cook > 1 ? '<button type="button" class="ml-ic ml-cook" onclick="mealToPlanner(' + jsA(iso) + ')" title="' + escA(waSay('Plan the cooking of this day in the Work Planner')) + '" aria-label="' + escA(waSay('Plan the cooking of this day in the Work Planner')) + '">\u{1F5D3}\uFE0F</button>' : '') + '</div>'
+    + (list.length ? '<ul class="ml-list">' + list.map(mealDishHtml).join('') + '</ul>' : '')
+    + '<button type="button" class="ml-add" onclick="mealPickOpen(' + jsA(iso) + ')">' + mealSay('+ Add a dish') + '</button></section>';
+}
+function mealRender() {
+  var body = document.getElementById('mealBody'); if (!body) return false;
+  var days = mealWeekDays(_mealWeek), n = days.reduce(function (k, d) { return k + mealOn(d).length; }, 0), last = mealWeekDays(_mealWeek - 1).some(function (d) { return mealOn(d).length; });
+  var f = document.activeElement, keep = f && body.contains(f) ? f.getAttribute('onclick') : '';
+  body.innerHTML = '<div class="ml-nav"><button type="button" class="pl-btn ml-go" onclick="mealGo(-1)" aria-label="' + escA(waSay('The week before')) + '"><span class="ml-prev" aria-hidden="true"></span></button>'
+    + '<div class="ml-range"><b>' + (_mealWeek === 0 ? mealSay('This week') : _mealWeek === 1 ? mealSay('Next week') : _mealWeek === -1 ? mealSay('Last week') : escH(mealFmt(days[0], { month: 'long', year: 'numeric' }))) + '</b><span>' + escH(mealRange(days)) + '</span></div>'
+    + '<button type="button" class="pl-btn ml-go" onclick="mealGo(1)" aria-label="' + escA(waSay('The week after')) + '"><span class="ml-next" aria-hidden="true"></span></button></div>'
+    + (!n ? '<div class="ml-hello">' + mealSay('Nothing is planned for this week yet. Tap + Add a dish on a day, or open a recipe and press \u{1F4C5} Meal plan.')
+        + (last ? '<br><button type="button" class="pl-btn" onclick="mealCopyWeek()">' + mealSay('\u{1F501} Copy the week before') + '</button>' : '') + '</div>' : '')
+    + '<div class="ml-days">' + days.map(mealDayHtml).join('') + '</div>'
+    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" id="mealShopBtn" onclick="mealShopOpen()"' + (days.some(function (d) { return mealOn(d).some(function (x) { return x.r; }); }) ? '' : ' disabled') + '>' + mealSay('\u{1F6D2} Shopping list for the week') + '</button></div>';
+  if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
+  return true;
+}
+function mealGo(k) { _mealWeek = Math.max(-5, Math.min(26, _mealWeek + k)); return mealRender(); }
+function mealWindow(id, cls, html, z) {
+  var ov = document.getElementById(id); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = id; ov.className = 'modal-overlay open'; ov.setAttribute('data-no-i18n', '');
+  if (z) ov.style.zIndex = z;
+  ov.innerHTML = '<div class="ask-card ' + cls + '" role="dialog" aria-modal="true" aria-labelledby="' + id + 'Title">' + html + '</div>';
+  ov.onclick = function (e) { if (e.target === ov) closeM(id); };
+  return ov;
+}
+function mealTop(id, title) {
+  return '<div class="pl-top"><div class="ask-title" id="' + id + 'Title">' + mealSay(title) + '</div><button type="button" class="modal-close" style="position:relative;top:auto;right:auto;flex:none;" aria-label="' + escA(waSay('Close')) + '" onclick="closeM(\'' + id + '\')">\u2715</button></div>';
+}
+function openMeals(iso) {
+  mealLoad();
+  _mealWeek = 0;
+  if (iso) for (var w = -5; w <= 26; w++) if (mealWeekDays(w).indexOf(iso) >= 0) { _mealWeek = w; break; }
+  var ov = mealWindow('mealOverlay', 'pl-card ml-card', mealTop('mealOverlay', '\u{1F4C5} Weekly Meal Plan') + '<div id="mealBody"></div>');
+  var vw = document.getElementById('viewOverlay');   // under the recipe windows, as the Work Planner (openPlanner)
+  if (vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
+  mealRender(); mealPrune(); mealListen(); mealFlush();
+  hhLinks().forEach(function (l) { if (!(_linkCache[l.hid] && _linkCache[l.hid].list.length)) { var p = hhFetchLinked(l.hid); if (p && p.then) p.then(function () { mealRender(); }, function () {}); } });
+  if (typeof insightCount === 'function') insightCount('meals');
+  return ov;
+}
+function closeMeals() {
+  ['mealOverlay', 'mealPickOverlay', 'mealShopOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); } });
+  mealStopListening(); _mealShop = null;
+}
+function mealCloseOne(id) {   // closeM's: each window is made when opened
+  if (id === 'mealOverlay') return closeMeals();
+  var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); }
+  if (id === 'mealShopOverlay') _mealShop = null;
+}
+// ── + Add a dish ── every recipe of ours, each one inside a collection, and the linked kitchens'; tapped: on the day, tapped again: off it
+function mealCandidates() {
+  var out = [], add = function (r, p, hid, from) {
+    var x = Object.assign({}, p || r, hid ? { _planHid: hid, _planFrom: from } : {}, p ? { _planPartOf: r.uid || r.id, emoji: r.emoji } : {});
+    out.push({ r: x, rid: planRidOf(x), name: String((p || r).name || ''), emoji: r.emoji || '\u{1F37D}\uFE0F', where: p ? String(r.name || '') : '', from: from || '' });
+  };
+  var all = function (list, hid, from) { (list || []).forEach(function (r) { if (!r) return; if (isCollection(r)) recipeParts(r).forEach(function (p) { add(r, p, hid, from); }); else if (!r.isClip || allIngredients(r).length) add(r, null, hid, from); }); };
+  all(recipes, '', '');
+  hhLinks().forEach(function (l) { if (hhShown(l.hid)) all((_linkCache[l.hid] || {}).list, l.hid, hhLinkName(l)); });
+  return out;
+}
+function mealPickOpen(iso) {
+  if (!mealRoom(iso)) return false;
+  _mealPickDay = iso; _mealPickList = mealCandidates();
+  var ov = mealWindow('mealPickOverlay', 'ml-pick', mealTop('mealPickOverlay', '\u{1F4C5} What are you making?')
+    + '<div class="ml-pickday">' + escH(mealFmt(iso, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>'
+    + '<input type="search" id="mealQ" class="form-input" dir="auto" autocomplete="off" placeholder="' + escA(waSay('Search, or write something else')) + '" aria-label="' + escA(waSay('Search, or write something else')) + '" oninput="mealPickDraw()" onkeydown="mealPickKey(event)">'
+    + '<div id="mealPickList" class="rl-pick-list"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="closeM(\'mealPickOverlay\')">' + mealSay('Done') + '</button></div>', 1250);
+  document.body.appendChild(ov);
+  mealPickDraw();
+  if (!(window.matchMedia && matchMedia('(hover: none)').matches)) setTimeout(function () { var q = document.getElementById('mealQ'); if (q) q.focus(); }, 30);
+  return ov;
+}
+function mealPickShown() {
+  var q = askSearchFold((document.getElementById('mealQ') || {}).value || ''), recent = [];
+  try { recent = JSON.parse(localStorage.getItem('recent_views') || '[]'); } catch (e) {}
+  var rank = function (c) { var i = c.from ? -1 : recent.indexOf(c.r.id); return i < 0 ? 999 : i; };
+  return _mealPickList.map(function (c, i) { return Object.assign({ i: i }, c); }).filter(function (c) { return !q || askSearchFold(c.name + ' ' + c.where + ' ' + c.from).indexOf(q) >= 0; })
+    .sort(function (a, b) { return (a.from ? 1 : 0) - (b.from ? 1 : 0) || rank(a) - rank(b) || a.name.localeCompare(b.name); }).slice(0, 200);
+}
+function mealPickDraw() {
+  var box = document.getElementById('mealPickList'); if (!box) return 0;
+  var q = String((document.getElementById('mealQ') || {}).value || '').trim(), on = {}, list = mealPickShown();
+  mealOn(_mealPickDay).forEach(function (it) { if (it.r) on[it.r] = 1; });
+  box.innerHTML = (q ? '<button type="button" class="rl-pick-item ml-own" onclick="mealPickOwn()"><span class="rl-pick-emoji" aria-hidden="true">\u270F\uFE0F</span><span class="rl-pick-name">' + mealSay('Write “{1}” on this day, without a recipe', q) + '</span></button>' : '')
+    + list.map(function (c) {
+      var where = [c.where ? '\u{1F4DA} ' + c.where : '', c.from ? '\u{1F91D} ' + c.from : ''].filter(Boolean).join(' \u00b7 '), is = on[c.rid];
+      return '<button type="button" class="rl-pick-item' + (is ? ' ml-on' : '') + '" aria-pressed="' + (is ? 'true' : 'false') + '" onclick="mealPickTap(' + c.i + ')">' + mealPic({ e: c.emoji }, c.r)
+        + '<span class="rl-pick-name"><span dir="auto">' + escH(c.name) + '</span>' + (where ? '<small dir="auto">' + escH(where) + '</small>' : '') + '</span><span class="ml-tick" aria-hidden="true">' + (is ? '\u2713' : '+') + '</span></button>';
+    }).join('') + (!list.length && !q ? '<div class="rl-pick-none">' + mealSay('There are no recipes yet. Write what you are making in the box above.') + '</div>' : '');
+  return list.length;
+}
+function mealPickTap(i) {
+  var c = _mealPickList[i]; if (!c) return false;
+  var there = mealOn(_mealPickDay).filter(function (it) { return it.r === c.rid; })[0], ops = {};
+  if (there) ops[there.id] = null;
+  else { if (!mealRoom(_mealPickDay)) return false; ops[mealNewId()] = mealMake(_mealPickDay, c.r, { rid: c.rid }); }
+  mealApply(ops); mealPickDraw();
+  return true;
+}
+function mealPickOwn() {
+  var q = document.getElementById('mealQ'), t = String((q && q.value) || '').trim().slice(0, 120);
+  if (!t || !mealRoom(_mealPickDay)) return false;
+  var ops = {}; ops[mealNewId()] = { d: _mealPickDay, n: t, e: '\u270F\uFE0F', o: Date.now() }; mealApply(ops);
+  q.value = ''; mealPickDraw();
+  toast(waSay('Added: {1}', t), 3000);
+  return true;
+}
+function mealPickKey(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  var l = mealPickShown(); if (l.length) mealPickTap(l[0].i); else mealPickOwn();
+}
+// 📅 on an open recipe (its own number, one recipe of a collection, or a linked kitchen's shown now): which day?
+async function mealFromRecipe(ref, linked) {
+  var r = null, v = typeof _linkedViewing !== 'undefined' ? _linkedViewing : null, pr = linked ? null : parsePartRef(ref);
+  if (linked) { if (!v) return false; var l = hhLinks().filter(function (x) { return x.hid === v.hid; })[0]; r = Object.assign({}, v.r, { _planHid: v.hid, _planFrom: l ? hhLinkName(l) : '' }); }
+  else { r = findRecipeRef(ref); if (r && pr) { var coll = recipes.find(function (x) { return x.id === pr.collId; }); r = Object.assign({}, r, { _planPartOf: coll.uid || coll.id, uid: pr.partUid }); } }
+  if (!r) return false;
+  if (isCollection(r)) { toast(waSay('A collection is not one dish: open one of its recipes and press \u{1F4C5} there.'), 6000); return false; }
+  var mult = !linked && ref === viewId ? viewMult : 1;
+  mealLoad();
+  if (_mealHid) { try { var s = await Promise.race([mealRef(_mealHid).get(), wait(800)]); if (s && s.exists) { _meals = mealOver(mealClean((s.data() || {}).items), _mealQ); mealKeep(); } } catch (e) {} }
+  var day = await askChoice(r.name || '', mealDayChoices(mealToday(), 14), { icon: '\u{1F4C5}', title: waSay('For which day?') });
+  if (!day || !mealRoom(day)) return false;
+  var ops = {}; ops[mealNewId()] = mealMake(day, r, { mult: mult }); mealApply(ops);
+  toastAction(waSay('In the meal plan: {1}', mealDayName(day) + ', ' + mealDayShort(day)), waSay('Open the plan'), function () { openMeals(day); }, 7000);
+  if (typeof insightCount === 'function') insightCount('meals');
+  return day;
+}
+// ── 🛒 one shopping list ──
+// "2 cups" → { n: 2, u: 'cup' … }; null when it is not a number and a measure ("a pinch", "2-3")
+function mealAmt(s) {
+  var m = /^([\d\s.,\/\u00bc-\u00be\u2150-\u215e]*[\d\u00bc-\u00be\u2150-\u215e])\s*([^\d]*)$/.exec(String(s || '').trim()); if (!m) return null;
+  var n = cvtNum(m[1].replace(/(\d),(\d{1,2})$/, '$1.$2')); if (n === null) return null;
+  var u = m[2].trim().replace(/\.$/, ''), low = u.toLowerCase(), key = low;
+  Object.keys(UNIT_ALIASES).forEach(function (c) { if (UNIT_ALIASES[c].indexOf(low) >= 0) key = c; });
+  if (/^(tbsps?|tbs|tbl|tablespoons?)$/.test(low)) key = 'tbsp'; else if (/^(tsps?|teaspoons?)$/.test(low)) key = 'tsp';
+  else Object.keys(STEP_PLURAL).forEach(function (one) { if (STEP_PLURAL[one] === low) key = one; });
+  if (key === 'kg') return { n: n * 1000, u: 'g', k: 'g' };
+  if (key === 'l') return { n: n * 1000, u: 'ml', k: 'ml' };
+  return { n: n, u: u, k: key };
+}
+// Amounts of the same thing, added up measure by measure; what cannot be added stands beside it ("300 g + a pinch")
+function mealSum(list) {
+  var by = {}, order = [], rest = [];
+  list.forEach(function (s) {
+    s = String(s || '').trim(); if (!s) return;
+    var a = mealAmt(s); if (!a) { if (rest.indexOf(s) < 0) rest.push(s); return; }
+    if (!by[a.k]) { by[a.k] = { n: 0, u: a.u, one: s, c: 0 }; order.push(a.k); }
+    by[a.k].n += a.n; by[a.k].c++; if (/[\u05D0-\u05EA]/.test(s)) by[a.k].he = true;
+  });
+  return order.map(function (k) {
+    var x = by[k]; if (x.c === 1) return x.one;                 // nothing was added to it: as the recipe writes it
+    if (k === 'g' || k === 'ml') {   // in the letters the recipes write it in
+      var big = x.n >= 1000, w = k === 'g' ? (x.he ? ['\u05D2\u05E8\u05DD', '\u05E7\u05F4\u05D2'] : ['g', 'kg']) : (x.he ? ['\u05DE\u05F4\u05DC', '\u05DC\u05D9\u05D8\u05E8'] : ['ml', 'l']);
+      return (big ? parseFloat((x.n / 1000).toFixed(2)) : fmtAmt(x.n)) + ' ' + w[big ? 1 : 0];
+    }
+    var u = x.n > 1 && STEP_PLURAL[k] ? STEP_PLURAL[k] : x.u;
+    return fmtAmt(x.n) + (u ? ' ' + u : '');
+  }).concat(rest).join(' + ');
+}
+// Every ingredient line of the chosen days, the amounts as planned: [{ name, spec, src }]
+function mealLines(days) {
+  var out = [];
+  days.forEach(function (iso) { mealOn(iso).forEach(function (it) {
+    var r = it.r && planFindRecipe(it.r); if (!r) return;
+    var m = mealMult(it, r);
+    allIngredients(r).forEach(function (i) { var n = noBold(i.n || '').trim(); if (n) out.push({ name: n, spec: scaleAmt(cvtIng(noBold(i.a || ''), viewUnit === 'imperial' ? 'imperial' : 'metric'), m), src: it.n }); });
+  }); });
+  return out;
+}
+// Nobody sells 1.25 of a cabbage: a number without a measure is rounded up, once everything is added up
+function mealWhole(e) {
+  var a = mealAmt(e.spec);
+  return a && !a.u && a.n % 1 ? Object.assign({}, e, { spec: String(Math.max(1, Math.ceil(a.n - 0.05))) }) : e;
+}
+// The same words are the same thing to buy — no AI needed
+function mealSame(lines) {
+  var by = {}, out = [];
+  lines.forEach(function (l) {
+    var k = l.name.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!by[k]) { by[k] = { name: l.name, specs: [], src: [] }; out.push(by[k]); }
+    by[k].specs.push(l.spec); if (by[k].src.indexOf(l.src) < 0) by[k].src.push(l.src);
+  });
+  return out.map(function (x) { return { name: x.name, spec: mealSum(x.specs), src: x.src }; });
+}
+// Lines that share a word with another ("onion, chopped" · "1 onion"): only they are handed to the AI to combine
+function mealAlike(lines) {
+  var seen = {}, pick = {};
+  lines.forEach(function (l, i) { bringStems(l.name).forEach(function (w) { (seen[w] = seen[w] || []).push(i); }); });
+  Object.keys(seen).forEach(function (w) { if (seen[w].length > 1) seen[w].forEach(function (i) { pick[i] = 1; }); });
+  return Object.keys(pick).map(Number).sort(function (a, b) { return a - b; });
+}
+async function mealCombine(lines) {
+  var idx = mealAlike(lines); if (idx.length < 2) return null;
+  var some = idx.slice(0, 90).map(function (i, k) { return { name: lines[i].name, spec: lines[i].spec, from: [k] }; });
+  var got = bringCombineFrom(some, extractJSON(await aiCall(bringCombinePrompt(some, true), Math.min(6000, 120 + some.length * 40), null, AI_MODEL_SMALL)));
+  if (!got) return null;
+  var used = {}, at = {};
+  got.forEach(function (g) {
+    var from = g.from.map(function (k) { return idx[k]; }), first = from[0], src = [];
+    from.forEach(function (k) { used[k] = 1; lines[k].src.forEach(function (s) { if (src.indexOf(s) < 0) src.push(s); }); });
+    at[first] = { name: g.name, spec: g.spec, src: src, parts: from.length > 1 ? from.map(function (k) { return (lines[k].spec ? lines[k].spec + ' ' : '') + lines[k].name; }) : null }; });
+  return lines.map(function (l, i) { return at[i] || (used[i] ? null : l); }).filter(Boolean);
+}
+// In 🥫 My pantry (a staple's words, whole: "salt" is not "salted butter")
+function mealAtHome(name) {
+  var words = function (t) { return askSearchFold(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean); }, have = words(name);
+  return getPantry().some(function (p) { var w = words(p); return w.length && w.every(function (x) { return have.indexOf(x) >= 0; }); });
+}
+function mealShopEntries() { return (_mealShop && ((_mealShop.show && _mealShop.combined) || _mealShop.lines)) || []; }
+function mealShopOpen() {
+  var week = mealWeekDays(_mealWeek), days = week.filter(function (d) { return mealOn(d).some(function (x) { return x.r; }); }), on = {};
+  days.forEach(function (d) { if (d >= mealToday() || _mealWeek < 0) on[d] = 1; });
+  if (!Object.keys(on).length) days.forEach(function (d) { on[d] = 1; });
+  _mealShop = { week: week, days: days, on: on, lines: [], combined: null, show: true, off: {}, gen: 0 };
+  var ov = mealWindow('mealShopOverlay', 'ml-shop', mealTop('mealShopOverlay', '\u{1F6D2} Shopping list') + '<div id="mealShopDays" class="ml-chips"></div><div id="mealShopNote" class="ml-note" role="status"></div><div id="mealShopList"></div>'
+    + '<div class="ml-foot">' + (featureOn('bring') ? '<button type="button" class="pl-btn pl-go" onclick="mealShopBring()">' + mealSay('\u{1F4F2} Open in Bring!') + '</button>' : '')
+    + '<button type="button" class="pl-btn" onclick="mealShopShare()">' + mealSay('\u{1F4E4} Send or copy the list') + '</button></div><div id="mealShopStatus" class="ml-note" role="status"></div>', 1250);
+  document.body.appendChild(ov);
+  mealShopFill();
+  if (typeof insightCount === 'function') insightCount('meals-shop');
+  return ov;
+}
+async function mealShopFill() {
+  var s = _mealShop; if (!s) return null;
+  var gen = ++s.gen;
+  var raw = mealSame(mealLines(s.days.filter(function (d) { return s.on[d]; }))); s.lines = raw.map(mealWhole); s.combined = null;
+  var ask = mealAlike(raw).length > 1;
+  mealShopDraw(ask);
+  if (!ask) return s.lines;
+  var got = null;
+  try { got = await mealCombine(raw); } catch (e) { dlog('[meals] could not combine', e && e.message); }
+  if (_mealShop !== s || s.gen !== gen) return null;           // closed, or other days chosen, meanwhile
+  s.combined = got && got.map(mealWhole); mealShopDraw(false);
+  return mealShopEntries();
+}
+function mealShopDraw(busy) {
+  var s = _mealShop, box = document.getElementById('mealShopList'); if (!s || !box) return 0;
+  document.getElementById('mealShopDays').innerHTML = s.days.map(function (d) { return '<button type="button" class="ml-chip' + (s.on[d] ? ' on' : '') + '" aria-pressed="' + (s.on[d] ? 'true' : 'false') + '" onclick="mealShopDay(' + jsA(d) + ')">' + escH(mealFmt(d, { weekday: 'short' }) + ' ' + mealDate(d).getDate()) + '</button>'; }).join('');
+  var list = mealShopEntries(), home = [], buy = [];
+  list.forEach(function (e, i) { (mealAtHome(e.name) ? home : buy).push(i); });
+  var row = function (i) {
+    var e = list[i], k = e.name.toLowerCase(), at = home.indexOf(i) >= 0, off = s.off[k] === undefined ? at : s.off[k];
+    return '<label class="bring-ing-item"><input type="checkbox" class="bring-ing-cb" data-i="' + i + '"' + (off ? '' : ' checked') + ' onchange="mealShopTick(this)"><span dir="auto">' + escH((e.spec ? e.spec + ' ' : '') + e.name)
+      + '<div class="bring-ing-from" dir="auto">' + escH((e.parts ? e.parts.join(' + ') + ' \u2014 ' : '') + e.src.join(' \u00b7 ')) + '</div></span></label>';
+  };
+  box.innerHTML = !list.length ? '<div class="rl-pick-none">' + mealSay('Choose at least one day with a recipe.') + '</div>' : buy.map(row).join('') + (home.length ? '<div class="ml-sub">' + mealSay('\u{1F96B} In your pantry') + '</div>' + home.map(row).join('') : '');
+  var note = document.getElementById('mealShopNote'), fewer = s.combined ? s.lines.length - s.combined.length : 0, gone = s.days.filter(function (d) { return s.on[d]; }).reduce(function (n, d) { return n + mealOn(d).filter(function (x) { return x.r && !planFindRecipe(x.r); }).length; }, 0);
+  note.innerHTML = (busy ? mealSay('Combining the same ingredients\u2026') : fewer ? '<button type="button" class="bring-combine-toggle" onclick="mealShopToggle()">' + (s.show ? mealSay('Show as in the recipes') : mealSay('Combine the same ingredients')) + '</button>' : '')
+    + (gone ? '<div>' + mealSay('Not on the list: a dish whose recipe is not on this device.') + '</div>' : '');
+  return list.length;
+}
+function mealShopToggle() { if (_mealShop) { _mealShop.show = !_mealShop.show; mealShopDraw(false); } }
+function mealShopDay(d) { var s = _mealShop; if (!s) return null; if (s.on[d]) delete s.on[d]; else s.on[d] = 1; return mealShopFill(); }
+function mealShopTick(cb) { var e = mealShopEntries()[+cb.getAttribute('data-i')]; if (e && _mealShop) _mealShop.off[e.name.toLowerCase()] = !cb.checked; }
+function mealShopChosen() {
+  var l = mealShopEntries();
+  return Array.prototype.map.call(document.querySelectorAll('#mealShopList .bring-ing-cb:checked'), function (cb) { var e = l[+cb.getAttribute('data-i')]; return (e.spec ? e.spec + ' ' : '') + e.name; });
+}
+function mealShopName() { var d = _mealShop.days.filter(function (x) { return _mealShop.on[x]; }); return waSay('Shopping list, {1}', d.length > 1 ? mealRange(d) : mealDayShort(d[0] || _mealShop.week[0])); }
+function mealShopBring() {
+  var lines = mealShopChosen();
+  if (!lines.length) { toast(waSay('Tick at least one thing to buy.'), 4000); return null; }
+  return bringHandOff(mealShopName(), '', lines, document.getElementById('mealShopStatus'));
+}
+function mealShopShare() {
+  var lines = mealShopChosen();
+  if (!lines.length) { toast(waSay('Tick at least one thing to buy.'), 4000); return null; }
+  return shareMessage({ title: waSay('Send the shopping list'), intro: '', subject: mealShopName(), text: '\u{1F6D2} ' + mealShopName() + '\n\n' + lines.map(function (l) { return '\u2022 ' + l; }).join('\n') });
+}
+window.mealIso = mealIso; window.mealToday = mealToday; window.mealFirstDay = mealFirstDay; window.mealWeekDays = mealWeekDays;
+window.mealApply = mealApply; window.mealOn = mealOn; window.mealStep = mealStep; window.mealRemove = mealRemove; window.mealMoveAsk = mealMoveAsk;
+window.mealOpenRecipe = mealOpenRecipe; window.mealToPlanner = mealToPlanner; window.mealCopyWeek = mealCopyWeek; window.mealRender = mealRender;
+window.mealGo = mealGo; window.openMeals = openMeals; window.closeMeals = closeMeals; window.mealPickOpen = mealPickOpen;
+window.mealPickDraw = mealPickDraw; window.mealPickTap = mealPickTap; window.mealPickOwn = mealPickOwn; window.mealPickKey = mealPickKey;
+window.mealFromRecipe = mealFromRecipe; window.mealSum = mealSum; window.mealLines = mealLines; window.mealSame = mealSame;
+window.mealCombine = mealCombine; window.mealWhole = mealWhole; window.mealShopOpen = mealShopOpen; window.mealShopFill = mealShopFill; window.mealShopToggle = mealShopToggle;
+window.mealShopDay = mealShopDay; window.mealShopTick = mealShopTick; window.mealShopBring = mealShopBring; window.mealShopShare = mealShopShare;
+window.mealShopChosen = mealShopChosen; window.mealLoad = mealLoad; window.mealFlush = mealFlush;
 
 function openCalcModal() {
   // Build category buttons
@@ -49095,18 +49679,18 @@ function bringToggleCombined() { _bringShowCombined = !_bringShowCombined; bring
 // Two lines share a word — only then can anything combine. Cheap, and wrong
 // only in the harmless direction (a call that finds nothing to combine).
 var BRING_SKIP_WORDS = /^(fresh|dried|finely|chopped|sliced|minced|large|small|medium|about|optional|with|and|for|the|into|pieces?|cups?|tbsp|tsp|טרי|טריים|יבש|יבשים|קצוץ|קצוצה|קצוצים|פרוס|פרוסה|חצוי|דק|גס|או|של|עם|כף|כפות|כפית|כפיות|כוס|כוסות)$/i;
+// A line's words as stems, each once (v41.37 — the weekly meal plan's shopping list asks by them too)
+function bringStems(name) {
+  var mine = {};
+  String(name || '').toLowerCase().split(/[^\p{L}]+/u).forEach(function(w) { if (w.length >= 3 && !BRING_SKIP_WORDS.test(w)) mine[w.length > 4 ? w.slice(0, 4) : w] = true; });
+  return Object.keys(mine);
+}
 function bringMayCombine(lines) {
   var seen = {};
   for (var i = 0; i < lines.length; i++) {
-    var words = String(lines[i].name || '').toLowerCase().split(/[^\p{L}]+/u), mine = {};
-    for (var j = 0; j < words.length; j++) {
-      var w = words[j];
-      if (w.length < 3 || BRING_SKIP_WORDS.test(w)) continue;
-      var stem = w.length > 4 ? w.slice(0, 4) : w;
-      if (mine[stem]) continue; mine[stem] = true;
-      if (seen[stem]) return true;
-      seen[stem] = true;
-    }
+    var stems = bringStems(lines[i].name);
+    if (stems.some(function(w){ return seen[w]; })) return true;
+    stems.forEach(function(w){ seen[w] = true; });
   }
   return false;
 }
@@ -49135,8 +49719,8 @@ function bringCombineFrom(lines, answer) {
   out.sort(function(a, b){ return a.from[0] - b.from[0]; });
   return out;
 }
-function bringCombinePrompt(lines) {
-  return 'These are the ingredient lines of one recipe, numbered, with the amounts already scaled. Make them a '
+function bringCombinePrompt(lines, many) {   // many: of a week's recipes (v41.37)
+  return 'These are the ingredient lines of ' + (many ? 'several recipes' : 'one recipe') + ', numbered, with the amounts already scaled. Make them a '
     + 'SHOPPING list: combine the lines that are the same thing to buy, however each one is prepared or cut '
     + '(halved, sliced, squeezed, chopped, "juice of", "zest of"...). For example 1 halved lime + 1 sliced lime '
     + '+ 2 squeezed limes = 4 limes; 2 garlic cloves + 1 finely chopped garlic clove = 3 garlic cloves.\n'
@@ -49234,18 +49818,22 @@ async function bringOpenImport() {
     if (e) lines.push((e.spec ? e.spec + ' ' : '') + e.name);
   });
   if (!lines.length) { toast('Select at least one ingredient'); return null; }
+  return bringHandOff(r.name, r.servings || '', lines, document.getElementById('bringStatus'));
+}
+// v41.37 — the hand-off itself: one recipe's list, or the weekly meal plan's. `st`: where the window says what to do next.
+async function bringHandOff(name, servings, lines, st) {
+  if (!featureOn('bring')) return featureOffNotice('bring');
   // Opened inside the tap, or a phone blocks it as a pop-up; filled in below.
   var win = null;
   if (!iosApp()) try { win = window.open('', '_blank'); } catch(e) {}
   try {
     var resp = await fetch(BRING_WORKER_URL, { method: 'POST', headers: workerHeaders(),
-      body: workerBody({ action: 'bring-recipe-page', name: r.name, ingredients: lines, servings: r.servings || '' }) });
+      body: workerBody({ action: 'bring-recipe-page', name: name, ingredients: lines, servings: servings }) });
     var data = await resp.json();
     if (!resp.ok || !data.deeplink) throw new Error(data.error || ('the server answered ' + resp.status));
     var link = bringLinkFor(data.deeplink);
     if (win) win.location.href = link; else window.open(link, '_blank');
     // v38.71 — the window stays, the ticks too: if Bring! did not get the list, one more press sends it again
-    var st = document.getElementById('bringStatus');
     if (st) st.textContent = '\u{1F4F2} Sent to Bring! \u2014 choose the list there. If Bring! opened without it, press \u{1F4F2} Open in Bring! again'
       + (bringIsSamsung() ? ' (and see the tip above).' : '.');
     toast('\u{1F4F2} Opening Bring! \u2014 choose the list there', 7000);

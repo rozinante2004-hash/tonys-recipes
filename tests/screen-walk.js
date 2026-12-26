@@ -68,6 +68,11 @@ const SCREENS = [
   ['settings-household', `toggleDrop('settingsDrop'); setTimeout(()=>{ var h=document.querySelector('.set-group[data-group="household"] > .set-head'); h && h.click(); }, 150)`],
   ['sort', `toggleDrop('sortDrop')`],
   ['calc', `openCalcModal()`],
+  // v41.37 — the weekly meal plan, its picker and its shopping list
+  ['meal-plan', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var w=mealWeekDays(0),c=mealCandidates().slice(0,4),o={};c.forEach(function(x,i){o['mwalk'+i]=Object.assign(mealMake(w[1+(i>>1)],x.r,{rid:x.rid}),{o:i});});o.mwalkz={d:w[3],n:'Leftovers',e:'✏️',o:9};mealApply(o);})()`],
+  ['meal-pick', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var w=mealWeekDays(0),c=mealCandidates().slice(0,4),o={};c.forEach(function(x,i){o['mwalk'+i]=Object.assign(mealMake(w[1+(i>>1)],x.r,{rid:x.rid}),{o:i});});o.mwalkz={d:w[3],n:'Leftovers',e:'✏️',o:9};mealApply(o);})();mealPickOpen(mealWeekDays(0)[1])`],
+  ['meal-shop', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var w=mealWeekDays(0),c=mealCandidates().slice(0,4),o={};c.forEach(function(x,i){o['mwalk'+i]=Object.assign(mealMake(w[1+(i>>1)],x.r,{rid:x.rid}),{o:i});});o.mwalkz={d:w[3],n:'Leftovers',e:'✏️',o:9};mealApply(o);})();mealShopOpen()`],
+  ['access-doc', `openLegalDoc('accessibility')`],
   ['view', `openView(700005)`],
   ['view-steps', `openView(700005); setTimeout(()=>{ var m=document.querySelector('#viewOverlay .modal'); if(m) m.scrollTop=900; var o=document.getElementById('viewOverlay'); if(o) o.scrollTop=900; }, 400)`],
   ['collection', `openView(700007)`],
