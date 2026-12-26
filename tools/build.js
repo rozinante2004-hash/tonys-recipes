@@ -133,7 +133,7 @@ if (envName === 'live') {
         + '<meta property="og:url" content="' + esc(home) + '">\n'
         + '<meta property="og:image" content="' + esc(home + 'icons/icon-512.png') + '">', 'the page title'],
      [/<div class="logo">Tony's <span>Recipes<\/span> Collection<\/div>/, '<div class="logo" data-no-i18n>' + logo + '</div>', "the header's name"],
-     [/<div class="login-logo">Tony's <span>Recipes<\/span><\/div>/, '<div class="login-logo" data-no-i18n>' + logo + '</div>', "the sign-in screen's name"]
+     [/<div class="login-logo"[^>]*>Tony's <span>Recipes<\/span><\/div>/, '<div class="login-logo" data-no-i18n>' + logo + '</div>', "the sign-in screen's name"]
     ].forEach(([re, to, what]) => {
       if (!re.test(page)) fail('could not find ' + what + " to give it the app's name");
       page = page.replace(re, () => to);
