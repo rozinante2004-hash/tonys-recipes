@@ -17736,7 +17736,7 @@ body.banner-shown .header {
       Continue offline<br>
       <span style="font-size:11px;opacity:0.7">(changes will sync to cloud when you sign in)</span>
     </button>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted);">
+    <div style="display:flex;align-items:center;gap:8px;margin:14px 0 12px;font-size:13px;color:var(--muted);">
           <input type="checkbox" id="rememberMe" checked onchange="rememberSet(this.checked)" style="accent-color:var(--terracotta);width:15px;height:15px;cursor:pointer;">
           <label for="rememberMe" style="cursor:pointer;">Remember me on this device</label>
         </div>
@@ -18270,7 +18270,7 @@ body.banner-shown .header {
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" onclick="addIngRow()" style="flex:2;font-size:13px;color:var(--terracotta);background:none;border:1.5px dashed var(--terracotta);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">+ Add ingredient</button>
-          <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('ings')" aria-label="Bold" title="Bold — the selected words of the ingredient you are in, or its word under the cursor (Ctrl+B)" style="flex:none;padding:6px 14px;font-size:14px;"><b>B</b></button>
+          <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('ings')" aria-label="Bold" title="Bold — the selected words of the ingredient you are in, or its word under the cursor (Ctrl+B)" style="flex:none;padding:6px 14px;font-size:14px;"><b data-no-i18n>B</b></button>
           <button type="button" class="step-tool-btn rl-tool-btn" style="flex:none;padding:6px 12px;font-size:14px;" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="rlTool()" aria-label="Link to a recipe" title="Link the marked words to another recipe (Ctrl+K)">🔗</button>
           <button type="button" onclick="addIngSubRow('')" title="A heading that groups the lines below it, e.g. Brine option #1" style="flex:1;font-size:13px;color:var(--muted);background:none;border:1.5px dashed var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">&#9656; Sub-title</button>
         </div>
@@ -18279,7 +18279,7 @@ body.banner-shown .header {
       <div class="form-group">
         <label class="form-label">Steps — one per line</label>
         <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('steps')" aria-label="Bold" title="Bold — the selected words, or the word the cursor is in (Ctrl+B)"><b>B</b></button>
+          <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('steps')" aria-label="Bold" title="Bold — the selected words, or the word the cursor is in (Ctrl+B)"><b data-no-i18n>B</b></button>
           <button type="button" class="step-tool-btn rl-tool-btn" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="rlTool()" aria-label="Link to a recipe" title="Link the marked words to another recipe (Ctrl+K)">🔗</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolSub()" title="Make this line — or every selected line — a sub-title (no step number)">&#9656; Sub-title</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolIndent(1)" aria-label="Indent this line, or the selected lines" title="Indent this line, or the selected lines">&#8677;</button>
