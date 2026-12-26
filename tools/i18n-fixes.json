@@ -1,0 +1,253 @@
+{
+ "about": "Reviewed corrections to translations that are already in the shared store (v41.36, the audit of 26 Dec 2026, B14: the app's name had been translated in ten languages, and the iPhone's Share menu names its line in English). tools/translate-new.mjs writes each one after a release, only where the store still holds exactly `was`; a line somebody has changed since is left alone. Hebrew has its own: tools/he-plural-overrides.json.",
+ "fixes": {
+  "ar": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "يضيف \"حفظ في ملاحظات مطبخي\" إلى قائمة مشاركة آيفون. بعدها، في أي منشور وصفة أو موقع، اضغط مشاركة ← حفظ في ملاحظات مطبخي، وتصل الوصفة إلى هنا — دون نسخ أو لصق.",
+    "now": "يضيف “Save to My Kitchen Notes” إلى قائمة المشاركة في آيفون. بعدها، في أي منشور وصفة أو موقع، اضغط مشاركة ← Save to My Kitchen Notes، وتصل الوصفة إلى هنا — دون نسخ أو لصق."
+   },
+   "My Kitchen Notes takes new members by invitation only for now. To cook together, invite the people you cook with to your kitchen: they join it with 👁 Read only, and you can let them add recipes once they are in.": {
+    "was": "حاليًا، الانضمام إلى “ملاحظات مطبخي” يكون بالدعوة فقط. للطبخ معًا، ادعُ من تطبخ معهم إلى مطبخك: سينضمون بصلاحية 👁 قراءة فقط، ويمكنك السماح لهم لاحقًا بإضافة الوصفات.",
+    "now": "حاليًا، الانضمام إلى My Kitchen Notes يكون بالدعوة فقط. للطبخ معًا، ادعُ من تطبخ معهم إلى مطبخك: سينضمون بصلاحية 👁 قراءة فقط، ويمكنك السماح لهم لاحقًا بإضافة الوصفات."
+   },
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "ضيف \"حفظ في ملاحظات مطبخي\" في زر المشاركة بآيفونك: أي وصفة في Safari أو Instagram أو Facebook تبقى على بعد لمسة وحدة.",
+    "now": "أضف “Save to My Kitchen Notes” إلى زر المشاركة في آيفون: أي وصفة في Safari أو Instagram أو Facebook تصبح على بعد لمسة واحدة."
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 احتفظ بوصفاتي الخاصة في ملاحظات مطبخي",
+    "now": "🍳 احتفظ بوصفاتي الخاصة في My Kitchen Notes"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 خذني إلى ملاحظات مطبخي (وصفاتي الخاصة)",
+    "now": "🍳 خذني إلى My Kitchen Notes (وصفاتي الخاصة)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 إرسال إلى ملاحظات مطبخي",
+    "now": "📘 إرسال إلى My Kitchen Notes"
+   }
+  },
+  "de": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "Fügt „In Meine Küchennotizen speichern“ zum Teilen-Menü deines iPhones hinzu. Tippe dann bei jedem Rezept-Post oder jeder Website auf Teilen → In Meine Küchennotizen speichern, und das Rezept landet hier — ohne Kopieren und Einfügen.",
+    "now": "Fügt „Save to My Kitchen Notes“ zum Teilen-Menü deines iPhones hinzu. Tippe dann bei jedem Rezept-Post oder jeder Website auf Teilen → Save to My Kitchen Notes, und das Rezept landet hier — ohne Kopieren und Einfügen."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "An Meine Küchennotizen senden — ein Lesezeichen für Facebook",
+    "now": "An My Kitchen Notes senden — ein Lesezeichen für Facebook"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 Eigene Rezepte in Meine Küchennotizen aufbewahren",
+    "now": "🍳 Eigene Rezepte in My Kitchen Notes aufbewahren"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Zu meinen Küchennotizen (meine eigenen Rezepte)",
+    "now": "🍳 Zu My Kitchen Notes (meine eigenen Rezepte)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 An Meine Küchennotizen senden",
+    "now": "📘 An My Kitchen Notes senden"
+   }
+  },
+  "es": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "Añade “Guardar en Mis Notas de Cocina” al menú Compartir de tu iPhone. Luego, en cualquier publicación de recetas o sitio web, toca Compartir → Guardar en Mis Notas de Cocina, y la receta llega aquí, sin copiar ni pegar.",
+    "now": "Añade “Save to My Kitchen Notes” al menú Compartir de tu iPhone. Luego, en cualquier publicación de recetas o sitio web, toca Compartir → Save to My Kitchen Notes, y la receta llega aquí, sin copiar ni pegar."
+   },
+   "My Kitchen Notes takes new members by invitation only for now. To cook together, invite the people you cook with to your kitchen: they join it with 👁 Read only, and you can let them add recipes once they are in.": {
+    "was": "Mis Notas de Cocina acepta nuevos miembros solo por invitación por ahora. Para cocinar en equipo, invita a tu cocina a quienes cocinan contigo: se unen con 👁 Solo lectura, y puedes dejarles añadir recetas una vez dentro.",
+    "now": "My Kitchen Notes acepta nuevos miembros solo por invitación por ahora. Para cocinar en equipo, invita a tu cocina a quienes cocinan contigo: se unen con 👁 Solo lectura, y puedes dejarles añadir recetas una vez dentro."
+   },
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "Añade “Guardar en Mis notas de cocina” al botón Compartir de tu iPhone: cualquier receta en Safari, Instagram o Facebook estará a un toque de distancia.",
+    "now": "Añade “Save to My Kitchen Notes” al botón Compartir de tu iPhone: cualquier receta en Safari, Instagram o Facebook estará a un toque de distancia."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "Enviar a Mis Notas de Cocina — un marcador para Facebook",
+    "now": "Enviar a My Kitchen Notes — un marcador para Facebook"
+   },
+   "Welcome to My Kitchen Notes! 👋": {
+    "was": "¡Bienvenido a Mis Notas de Cocina! 👋",
+    "now": "¡Te damos la bienvenida a My Kitchen Notes! 👋"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 Guardar mis propias recetas en Mis Notas de Cocina",
+    "now": "🍳 Guardar mis propias recetas en My Kitchen Notes"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Ir a Mis Notas de Cocina (mis propias recetas)",
+    "now": "🍳 Ir a My Kitchen Notes (mis propias recetas)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Enviar a Mis Notas de Cocina",
+    "now": "📘 Enviar a My Kitchen Notes"
+   }
+  },
+  "fr": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "Ajoute « Enregistrer dans Mes notes de cuisine » au menu Partager de votre iPhone. Ensuite, sur n'importe quelle publication ou site de recettes, appuyez sur Partager → Enregistrer dans Mes notes de cuisine, et la recette arrive ici — sans copier-coller.",
+    "now": "Ajoute « Save to My Kitchen Notes » au menu Partager de votre iPhone. Ensuite, sur n’importe quelle publication ou site de recettes, appuyez sur Partager → Save to My Kitchen Notes, et la recette arrive ici — sans copier-coller."
+   },
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "Ajoutez “Enregistrer dans Mes Notes de Cuisine” à votre bouton Partager iPhone : toute recette sur Safari, Instagram ou Facebook n’est plus qu’à un geste.",
+    "now": "Ajoutez « Save to My Kitchen Notes » au bouton Partager de votre iPhone : toute recette sur Safari, Instagram ou Facebook n’est plus qu’à un geste."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "Envoyer à Mes Notes de Cuisine — un marque-page pour Facebook",
+    "now": "Envoyer à My Kitchen Notes — un marque-page pour Facebook"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 Garder mes recettes dans Mes Notes de Cuisine",
+    "now": "🍳 Garder mes recettes dans My Kitchen Notes"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Aller à Mes notes de cuisine (mes propres recettes)",
+    "now": "🍳 Aller à My Kitchen Notes (mes propres recettes)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Envoyer vers Mes Notes de Cuisine",
+    "now": "📘 Envoyer à My Kitchen Notes"
+   },
+   "Get it on Google Play": {
+    "was": "Télécharge-le sur Google Play",
+    "now": "Télécharger sur Google Play"
+   }
+  },
+  "hu": {
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "Tedd be a „Mentés a Konyhai Jegyzeteimbe” lehetőséget az iPhone Megosztás gombjába: így bármelyik recept a Safariban, Instagramon vagy Facebookon egy koppintásra lesz.",
+    "now": "Tedd be a „Save to My Kitchen Notes” lehetőséget az iPhone Megosztás gombjába: így bármelyik recept a Safariban, Instagramon vagy Facebookon egy koppintásra lesz."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "Küldés a Konyhai Jegyzeteimbe — könyvjelző Facebookhoz",
+    "now": "Küldés a My Kitchen Notes alkalmazásba — könyvjelző Facebookhoz"
+   },
+   "Welcome to My Kitchen Notes! 👋": {
+    "was": "Üdvözlünk a Konyhai Jegyzeteimben! 👋",
+    "now": "Üdvözlünk a My Kitchen Notes alkalmazásban! 👋"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Ugrás a Konyhai jegyzeteimhez (saját receptjeim)",
+    "now": "🍳 Ugrás a My Kitchen Notes alkalmazásba (saját receptjeim)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Küldés a Konyhai Jegyzeteimbe",
+    "now": "📘 Küldés a My Kitchen Notes alkalmazásba"
+   }
+  },
+  "it": {
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 Tieni le mie ricette in Le Mie Note di Cucina",
+    "now": "🍳 Tieni le mie ricette in My Kitchen Notes"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Vai a I miei appunti di cucina (le mie ricette)",
+    "now": "🍳 Vai a My Kitchen Notes (le mie ricette)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Invia a Le mie note di cucina",
+    "now": "📘 Invia a My Kitchen Notes"
+   }
+  },
+  "ja": {
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "マイキッチンノートに送る — Facebook用のブックマーク",
+    "now": "My Kitchen Notesに送る — Facebook用のブックマーク"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 自分のレシピを「マイキッチンノート」に保存",
+    "now": "🍳 自分のレシピをMy Kitchen Notesに保存"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 マイキッチンノート（自分のレシピ）へ",
+    "now": "🍳 My Kitchen Notes（自分のレシピ）へ"
+   }
+  },
+  "pt": {
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "Adicione “Salvar nas Minhas Notas de Cozinha” ao botão Compartilhar do iPhone: qualquer receita no Safari, Instagram ou Facebook fica a um toque de distância.",
+    "now": "Adicione “Save to My Kitchen Notes” ao botão Partilhar do iPhone: qualquer receita no Safari, Instagram ou Facebook fica a um toque de distância."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "Enviar para Minhas Notas de Cozinha — um favorito para o Facebook",
+    "now": "Enviar para My Kitchen Notes — um favorito para o Facebook"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Ir para as Minhas Notas de Cozinha (as minhas receitas)",
+    "now": "🍳 Ir para My Kitchen Notes (as minhas receitas)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Enviar para Minhas Notas de Cozinha",
+    "now": "📘 Enviar para My Kitchen Notes"
+   },
+   "Get it on Google Play": {
+    "was": "Baixe no Google Play",
+    "now": "Obter no Google Play"
+   }
+  },
+  "ru": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "Добавляет «Сохранить в Мои кухонные заметки» в меню «Поделиться» на iPhone. Затем в любом посте с рецептом или на сайте нажмите «Поделиться» → «Сохранить в Мои кухонные заметки», и рецепт попадёт сюда — без копирования и вставки.",
+    "now": "Добавляет «Save to My Kitchen Notes» в меню «Поделиться» на iPhone. Затем в любом посте с рецептом или на сайте нажмите «Поделиться» → «Save to My Kitchen Notes», и рецепт попадёт сюда — без копирования и вставки."
+   },
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "Добавьте «Сохранить в Мои кулинарные заметки» в меню «Поделиться» на iPhone: любой рецепт из Safari, Instagram или Facebook будет в одно касание.",
+    "now": "Добавьте «Save to My Kitchen Notes» в меню «Поделиться» на iPhone: любой рецепт из Safari, Instagram или Facebook будет в одно касание."
+   },
+   "Send to My Kitchen Notes — a bookmark for Facebook": {
+    "was": "Отправить в «Мои кулинарные заметки» — закладка для Facebook",
+    "now": "Отправить в My Kitchen Notes — закладка для Facebook"
+   },
+   "This kitchen is invitation-only — a bit like grandma’s. 🙂 Got an invitation link? Come right in. If not, My Kitchen Notes gives you a kitchen of your own: free, and the very same app.": {
+    "was": "В эту кухню попадают только по приглашению — почти как к бабушке. 🙂 Есть ссылка-приглашение? Заходите. Если нет — в «Моих кулинарных заметках» можно завести свою кухню: бесплатно и то же самое приложение.",
+    "now": "В эту кухню попадают только по приглашению — почти как к бабушке. 🙂 Есть ссылка-приглашение? Заходите. Если нет — в My Kitchen Notes можно завести свою кухню: бесплатно и то же самое приложение."
+   },
+   "Welcome to My Kitchen Notes! 👋": {
+    "was": "Добро пожаловать в «Мои кулинарные заметки»! 👋",
+    "now": "Добро пожаловать в My Kitchen Notes! 👋"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 Хранить свои рецепты в Моих кухонных заметках",
+    "now": "🍳 Хранить свои рецепты в My Kitchen Notes"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 Перейти к моим заметкам (мои рецепты)",
+    "now": "🍳 Перейти в My Kitchen Notes (мои рецепты)"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 Отправить в «Мои кухонные заметки»",
+    "now": "📘 Отправить в My Kitchen Notes"
+   }
+  },
+  "zh": {
+   "Adds “Save to My Kitchen Notes” to your iPhone’s Share menu. Then, on any recipe post or website, tap Share → Save to My Kitchen Notes, and the recipe lands here — no copying or pasting.": {
+    "was": "将“保存到我的厨房笔记”添加到 iPhone 的分享菜单。之后在任何菜谱帖子或网站上，点击分享 → 保存到我的厨房笔记，菜谱就会出现在这里——无需复制粘贴。",
+    "now": "将“Save to My Kitchen Notes”添加到 iPhone 的分享菜单。之后在任何菜谱帖子或网站上，点击分享 → Save to My Kitchen Notes，菜谱就会出现在这里——无需复制粘贴。"
+   },
+   "My Kitchen Notes takes new members by invitation only for now. To cook together, invite the people you cook with to your kitchen: they join it with 👁 Read only, and you can let them add recipes once they are in.": {
+    "was": "我的厨房笔记目前仅限受邀加入。想一起下厨，就邀请和你一起做饭的人加入你的厨房：他们以 👁 只读身份加入，之后你可以让他们添加菜谱。",
+    "now": "My Kitchen Notes 目前仅限受邀加入。想一起下厨，就邀请和你一起做饭的人加入你的厨房：他们以 👁 只读身份加入，之后你可以让他们添加菜谱。"
+   },
+   "Put “Save to My Kitchen Notes” in your iPhone’s Share button: any recipe in Safari, Instagram or Facebook is then one tap away.": {
+    "was": "把「保存到我的厨房笔记」加到 iPhone 的分享按钮里：Safari、Instagram 或 Facebook 里的任何菜谱，一点即可保存。",
+    "now": "把“Save to My Kitchen Notes”加到 iPhone 的分享按钮里：Safari、Instagram 或 Facebook 里的任何菜谱，一点即可保存。"
+   },
+   "Welcome to My Kitchen Notes! 👋": {
+    "was": "欢迎使用我的厨房笔记！👋",
+    "now": "欢迎使用 My Kitchen Notes！👋"
+   },
+   "🍳 Keep my own recipes in My Kitchen Notes": {
+    "was": "🍳 将我自己的食谱保存在「我的厨房笔记」中",
+    "now": "🍳 将我自己的食谱保存在 My Kitchen Notes 中"
+   },
+   "🍳 Take me to My Kitchen Notes (my own recipes)": {
+    "was": "🍳 去我的厨房笔记（我自己的菜谱）",
+    "now": "🍳 去 My Kitchen Notes（我自己的菜谱）"
+   },
+   "📘 Send to My Kitchen Notes": {
+    "was": "📘 发送到我的厨房笔记",
+    "now": "📘 发送到 My Kitchen Notes"
+   }
+  }
+ }
+}

@@ -55,6 +55,8 @@ where.
   זכור אותי במכשיר הזה, 🏠 פתיחת מטבח משלי, "לכתובת עמה התחברתם", שמרו את המתכון הראשון שלכם, 🔀 סדר לי). What speaks to the reader is plural; a button
   is the person telling the app: masculine singular, or a noun. After a release that changes existing Hebrew phrases: `he-plural.yml`, with a
   list he has approved.
+- **Correcting a translation that already exists:** a change in `i18n/<lang>.json` alone is undone by the next publish (it writes the files from the shared
+  translations). Hebrew: `tools/he-plural-overrides.json` + `he-plural.yml`. The other ten: `tools/i18n-fixes.json` (`was` → `now`), written by the release.
 - **A new clip in the app:** `tools/clips/clips2/render-list.sh <n>-<lang>`, `media/`, `MENU_CLIPS` / `MENU_HE` / `HOW_TO_CLIPS` / `HOW_TO_HE`, `CLIP_LIBRARY`,
   `CLIP_LIBRARY_ABOUT` (11 languages), `CLIP_SECONDS`, the Help line; how the voices are made to say things: `docs/how-to-clips.md`.
 - **While a change is tried on Test only English and Hebrew are needed** (Tony, 10 Dec: "for testing on Test, we do not need to translate for

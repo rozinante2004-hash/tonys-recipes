@@ -36,6 +36,7 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { retiredKey } from './i18n-junk.mjs';
+import { readFixes, withFixes } from './i18n-fixes.mjs';
 const require = createRequire(import.meta.url);      // finds the packages beside the checkout, or on NODE_PATH
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -228,6 +229,24 @@ try {
     }
   }
   if (scrubbed.length) console.log('::notice::Languages: entries holding an e-mail address, a name, a date or other data (not phrases of the app) taken out — ' + scrubbed.join(', '));
+
+  // 2c. v41.36 — reviewed corrections to what is already there (tools/i18n-fixes.json), before anything new is added.
+  const fixes = readFixes(), fixed = [];
+  for (const lang of langs.filter(l => fixes[l])) {
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      const d = await readDoc(prefix + lang), had = (d && d.data && d.data.strings) || null;
+      const f = had ? withFixes(had, fixes[lang]) : { keys: [] };
+      if (!f.keys.length) break;
+      if (DRY) { fixed.push(lang + ' ' + f.keys.length + ' (dry run: not written)'); break; }
+      const at = Date.now(), n = Object.keys(f.strings).length;
+      const w = await patchDoc(prefix + lang, { strings: { mapValue: { fields: Object.fromEntries(Object.entries(f.strings).map(([k, v]) => [k, fsString(v)])) } },
+        count: fsInt(n), updatedAt: fsInt(at), by: fsString('GitHub, after ' + version + ' (reviewed corrections)') }, d.updateTime);
+      if (w === 'changed') { console.log(`  ${lang}: changed meanwhile — reading it again`); continue; }
+      await patchDoc(indexPath, { langs: { mapValue: { fields: { [lang]: { mapValue: { fields: { at: fsInt(at), count: fsInt(n) } } } } } } }, null, ['langs.' + lang]);
+      fixed.push(lang + ' ' + f.keys.length); break;
+    }
+  }
+  if (fixed.length) console.log('::notice::Languages: reviewed corrections — ' + fixed.join(', '));
 
   const plan = [];
   for (const lang of langs) {

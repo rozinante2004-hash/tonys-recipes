@@ -115,6 +115,20 @@ ok('…and out of every kept version', !fs.readdirSync(path.join(out, 'archive',
   const s = (JSON.parse(fs.readFileSync(path.join(out, 'archive', 'he', f), 'utf8')).strings) || {};
   return JUNK.some(k => k in s); }), log);
 
+// v41.36 — reviewed corrections to what the shared translations already hold (tools/i18n-fixes.mjs, put in by translate-new.mjs).
+{
+  const { readFixes, withFixes } = await import('file://' + path.join(repo, 'tools', 'i18n-fixes.mjs'));
+  const f = { Hello: { was: 'Holla', now: 'Hola' }, Gone: { was: 'x', now: 'y' }, Same: { was: 'z', now: 'z' }, Changed: { was: 'old', now: 'new' } };
+  const r = withFixes({ Hello: 'Holla', Same: 'z', Changed: 'somebody wrote this', Other: 'o' }, f);
+  ok('a correction goes in only where the words are still the ones it corrects (v41.36)', JSON.stringify(r) === JSON.stringify({ strings: { Hello: 'Hola', Same: 'z', Changed: 'somebody wrote this', Other: 'o' }, keys: ['Hello'] }), JSON.stringify(r));
+  const all = readFixes(), bad = [];
+  for (const [l, m] of Object.entries(all)) for (const [k, x] of Object.entries(m)) {
+    if (k.includes('My Kitchen Notes') && !x.now.includes('My Kitchen Notes')) bad.push(l + ': the name is lost in ' + k);
+    for (const h of k.match(/\{\d+\}/g) || []) if (!x.now.includes(h)) bad.push(l + ': ' + h + ' is lost in ' + k);
+  }
+  ok('every correction on the list keeps the app\'s name and its numbers', Object.keys(all).length >= 10 && !bad.length, bad.join('; '));
+}
+
 await env.cleanup();
 console.log(failures ? failures + ' publishing check(s) FAILED' : 'all publishing checks passed');
 process.exit(failures ? 1 : 0);
