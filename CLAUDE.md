@@ -25,6 +25,7 @@ where.
   Notes still carries the files of its own build, which have the phrase).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with
   Sonnet 5 at reading twenty made-up pages: as good, 17 times cheaper, twice as fast — on short, easy pages (`tools/ai-compare/RESULT-2026-12-26.md`).
+  Tony's answer: **"Keep Sonnet 5"** — it reads recipes on every copy, Test too; the small model keeps only its small jobs. Settled: don't propose it again unasked.
 - **Waiting for Tony:** Google's identity check, then *Create app* in Play Console and the internal test (`docs/play-store.md`; the key
   is in, the first file is made). The day the closed test opens: the key's fingerprint into `android.sha256`, the testers' page into
   `playUrl` (both `tools/environments.json`, beta), privacy.html's first line naming the Android app, one build. iPhone: `docs/app-store.md`
