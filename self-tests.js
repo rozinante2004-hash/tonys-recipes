@@ -30508,6 +30508,9 @@ window.SELF_TESTS = [
         closeM('mealPickOverlay');
         if(document.getElementById('mealPickOverlay') || !document.getElementById('mealOverlay')) throw new Error('closing the choice closed the wrong window');
         if(mealOn(t).map(function(x){ return x.n; }).join()!=='Meal stew,Meal part,Leftovers') throw new Error('the day holds '+mealOn(t).map(function(x){ return x.n; }));
+        // …in that order whatever the clock says: a dish from a phone whose clock is ahead stays before a newer one (on GitHub two were added within one millisecond)
+        var ahead={}; ahead.mahead=Object.assign({}, _meals[mealOn(t)[2].id], { o:Date.now()+9e6 }); ahead[mealOn(t)[2].id]=null; mealApply(ahead);
+        if(mealMake(t, planFindRecipe('u-meal-1'), { rid:'u-meal-1' }).o<=_meals.mahead.o) throw new Error('a new dish is not put after the last one');
         // servings; a recipe whose servings are a yield is counted in times
         var a=mealOn(t)[0].id, b=mealOn(t)[1].id;
         mealStep(a,1); mealStep(a,1); if(_meals[a].s!==6) throw new Error('two more servings give '+_meals[a].s);

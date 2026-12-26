@@ -1,0 +1,122 @@
+{
+ "28/en/s0": {
+  "say": [
+   "The weekly meal plan: one week, one shopping list."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "weekly",
+    "meal"
+   ],
+   [
+    "meal",
+    "plan"
+   ]
+  ],
+  "rise": []
+ },
+ "28/en/s1": {
+  "say": [
+   "What’s for dinner this week? Tap more, tools, and weekly meal plan."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "weekly",
+    "meal"
+   ],
+   [
+    "Tap",
+    "more"
+   ]
+  ],
+  "rise": [
+   "week"
+  ]
+ },
+ "28/en/s2": {
+  "say": [
+   "On any day, tap add a dish, and choose one of your recipes. Or just write what you’re making."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "tap",
+    "add"
+   ],
+   [
+    "add",
+    "a"
+   ],
+   [
+    "a",
+    "dish"
+   ]
+  ],
+  "rise": []
+ },
+ "28/en/s3": {
+  "say": [
+   "Set how many people are eating. Already looking at a recipe? Tap meal plan, and choose the day."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "Tap",
+    "meal"
+   ],
+   [
+    "meal",
+    "plan"
+   ]
+  ],
+  "rise": [
+   "recipe"
+  ]
+ },
+ "28/en/s4": {
+  "say": [
+   "Everyone in your kitchen sees the same plan, and can change it."
+  ],
+  "n": 3,
+  "gap": [],
+  "rise": []
+ },
+ "28/en/s5": {
+  "say": [
+   "Now tap shopping list for the week. The ingredients of all the dishes, in one list. Two dishes with minced beef? One line, added up."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "tap",
+    "shopping"
+   ],
+   [
+    "shopping",
+    "list"
+   ]
+  ],
+  "rise": [
+   "beef"
+  ]
+ },
+ "28/en/s6": {
+  "say": [
+   "What’s already in your pantry is left unticked. Open the list in Bring!, or send it to whoever’s doing the shopping."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "in",
+    "Bring"
+   ],
+   [
+    "doing",
+    "the"
+   ]
+  ],
+  "rise": []
+ }
+}

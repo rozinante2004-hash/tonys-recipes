@@ -48680,13 +48680,15 @@ function mealOn(iso) {
     .map(function (id) { return Object.assign({ id: id }, _meals[id]); });
 }
 function mealNewId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+// A new dish comes after the day's last one — also when both were added in the same moment, or on a phone whose clock is behind
+function mealNext(iso) { return mealOn(iso).reduce(function (o, x) { return Math.max(o, x.o + 1); }, Date.now()); }
 function mealBase(r) { return r && !servingsIsYield(r.servings) ? (parseServings(r.servings) || 0) : 0; }   // people, or 0: only ×N
 // How much of the recipe the plan asks for
 function mealMult(it, r) { var b = mealBase(r); return b && it.s ? it.s / b : (it.x || 1); }
 function mealMake(iso, r, opts) {
   opts = opts || {};
   var b = mealBase(r), m = opts.mult || 1;
-  return mealItem({ d: iso, n: r.name || '\u00b7', r: opts.rid || planRidOf(r), f: r._planFrom || '', e: r.emoji || '', s: b ? Math.max(1, Math.round(b * m)) : 0, x: b ? 1 : m, o: Date.now() });
+  return mealItem({ d: iso, n: r.name || '\u00b7', r: opts.rid || planRidOf(r), f: r._planFrom || '', e: r.emoji || '', s: b ? Math.max(1, Math.round(b * m)) : 0, x: b ? 1 : m, o: mealNext(iso) });
 }
 function mealRoom(iso) {
   if (mealOn(iso).length < MEAL_PER_DAY && Object.keys(_meals).length < MEAL_MAX) return true;
@@ -48720,7 +48722,7 @@ async function mealMoveAsk(id) {
   var days = mealWeekDays(_mealWeek), from = days[0] < mealToday() && it.d >= mealToday() ? mealToday() : days[0];
   var to = await askChoice(it.n, mealDayChoices(from, 14, it.d), { icon: '\u{1F4C5}', title: waSay('Move to which day?') });
   if (!to || !_meals[id] || !mealRoom(to)) return false;
-  var ops = {}; ops[id] = Object.assign({}, _meals[id], { d: to, o: Date.now() }); mealApply(ops);
+  var ops = {}; ops[id] = Object.assign({}, _meals[id], { d: to, o: mealNext(to) }); mealApply(ops);
   return true;
 }
 function mealOpenRecipe(id) { var it = _meals[id]; return it && it.r ? planOpenRid(it.r) : false; }
@@ -48872,7 +48874,7 @@ function mealPickTap(i) {
 function mealPickOwn() {
   var q = document.getElementById('mealQ'), t = String((q && q.value) || '').trim().slice(0, 120);
   if (!t || !mealRoom(_mealPickDay)) return false;
-  var ops = {}; ops[mealNewId()] = { d: _mealPickDay, n: t, e: '\u270F\uFE0F', o: Date.now() }; mealApply(ops);
+  var ops = {}; ops[mealNewId()] = { d: _mealPickDay, n: t, e: '\u270F\uFE0F', o: mealNext(_mealPickDay) }; mealApply(ops);
   q.value = ''; mealPickDraw();
   toast(waSay('Added: {1}', t), 3000);
   return true;
