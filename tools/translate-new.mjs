@@ -254,13 +254,13 @@ try {
     const strings = (d && d.data && d.data.strings) || null;
     if (!strings) { console.log(`  ${lang}: no document — skipped`); continue; }
     const gaps = await page.evaluate(([dict, cat]) => i18nGapList(dict, [], cat), [strings, catalogue]);
-    plan.push({ lang, gaps });
+    plan.push({ lang, gaps, strings });
     console.log(`  ${lang}: ${gaps.length ? gaps.length + ' new phrase' + (gaps.length === 1 ? '' : 's') : 'up to date'}`);
   }
   for (const lang of fresh.slice(0, MAX_FRESH)) {
     if (await readDoc(prefix + lang)) { console.log(`  ${lang}: a document but not in the index — left for the app`); continue; }
     const gaps = await page.evaluate(cat => i18nGapList({}, [], cat), catalogue);
-    plan.push({ lang, gaps, fresh: true });
+    plan.push({ lang, gaps, fresh: true, strings: {} });
     console.log(`  ${lang}: all ${gaps.length} phrases (a new language)`);
   }
   // v39.65 — a phrase translated BY HAND in this release is taken as it is, not asked of the AI. A hand translation
@@ -275,6 +275,10 @@ try {
     p.gaps = p.gaps.filter(g => { const v = file[g]; if (typeof v === 'string' && v.trim()) { p.hand[g] = v; return false; } return true; });
     const n = Object.keys(p.hand).length;
     if (n) console.log(`  ${p.lang}: ${n} translated by hand in the repository — taken as they are`);
+    // v41.39 — translated by hand, but the app's own collection does not find the phrase (it is only put together by code): it is never
+    // added to the shared translations, and the next publish takes it out of the files. Said here, before a release, not found after one.
+    const lost = Object.keys(file).filter(k => !(k in p.strings) && !inApp.has(k) && !retiredKey(k));
+    if (lost.length) console.log(`::warning::${p.lang}: ${lost.length} translated by hand that will be LOST at the release: the app does not list them (I18N_EXTRA) — ` + lost.slice(0, 5).map(k => JSON.stringify(k.slice(0, 60))).join(', '));
   }
   const handTotal = plan.reduce((n, p) => n + Object.keys(p.hand || {}).length, 0);
   const total = plan.reduce((n, p) => n + p.gaps.length, 0);

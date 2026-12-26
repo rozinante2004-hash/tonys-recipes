@@ -11045,17 +11045,22 @@ window.SELF_TESTS = [
         [].forEach.call(s.querySelectorAll('a[href]'), function(a){ var h=a.getAttribute('href'); if(/\.html$/.test(h)) links[h]=1; });
         var w=l==='en' ? null : (await (await fetch('i18n/'+l+'.json')).json()).strings;
         if(s.textContent.indexOf(w ? w['♿ Accessibility'] : '♿ Accessibility')<0) throw new Error(l+': the menu’s own words are not in it');
-        if(w && s.querySelector('h1').textContent!==w['Accessibility statement']) throw new Error(l+': the app calls it "'+w['Accessibility statement']+'", the page "'+s.querySelector('h1').textContent+'"');
+        if(w && '♿ '+s.querySelector('h1').textContent!==w['♿ Accessibility statement']) throw new Error(l+': the app calls it "'+w['♿ Accessibility statement']+'", the page "'+s.querySelector('h1').textContent+'"');
       }
       var bad=(await Promise.all(Object.keys(links).map(function(h){ return fetch(h,{ cache:'no-store' }).then(function(r){ return r.text().then(function(t){ return r.ok && /<h1[ >]/.test(t) && t.length<200000 ? '' : h; }); }); }))).filter(Boolean);
       if(bad.length) throw new Error('leads nowhere: '+bad.join(', '));
-      var lang=_i18nLang;
+      var lang=_i18nLang, dict=_i18nDict;
       try{
         if(!document.querySelector('#settingsDrop [data-group="access"] #accessDocItem')) throw new Error('not in ⚙️ → ♿');
         if(!document.querySelector('#loginOverlay #loginAccessLink, #loginAccessLink')) throw new Error('not on the sign-in screen');
         for(var g of ['hu','he','en']){ _i18nLang=g; openLegalDoc('accessibility'); if(document.getElementById('legalDocFrame').getAttribute('src')!=='accessibility.html?lang='+g) throw new Error('opened in another language: '+document.getElementById('legalDocFrame').getAttribute('src')); }
-        var fr=document.getElementById('legalDocFrame'); if(fr.title!=='Accessibility statement' && fr.title!==(_i18nDict||{})['Accessibility statement']) throw new Error('the window is named '+fr.title);
-      } finally { _i18nLang=lang; var o=document.getElementById('legalDocOverlay'); if(o) o.remove(); }
+        // v41.39 — each of the three windows is named in the reader's language, as the button that opens it (they were English in most)
+        for(var g2 of ['de','he','hu']){ _i18nLang=g2; _i18nDict=(await (await fetch('i18n/'+g2+'.json')).json()).strings;
+          for(var d2 of [['accessibility','♿ Accessibility statement'],['privacy','📜 Privacy statement'],['terms','⚖️ Terms of use and disclaimer']]){
+            openLegalDoc(d2[0]); var want=String(_i18nDict[d2[1]]||'none').replace(/^[^\p{L}]+/u,''), bx=document.getElementById('legalDocOverlay');
+            if(want==='none' || bx.querySelector('b').textContent!==want || document.getElementById('legalDocFrame').title!==want || bx.querySelector('[role="dialog"]').getAttribute('aria-label')!==want) throw new Error(g2+': the window is named '+bx.querySelector('b').textContent+', not '+want);
+          } }
+      } finally { _i18nLang=lang; _i18nDict=dict; var o=document.getElementById('legalDocOverlay'); if(o) o.remove(); }
       return langs.length+' languages, '+Object.keys(links).length+' pages linked';
     } },
 

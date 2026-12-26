@@ -16,13 +16,15 @@ where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.35**, released 26 Dec 2026, 14:40 Israel
-  time, on 56503a7 (Tony: "please replace what needs replacing and release to prod"): v41.33–v41.35, the 28 clips with the
-  buttons' new names; every job green; right after it the 228 Hebrew phrases he had approved (`he-plural.yml`, published 88c79f9).
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.38**, released 26 Dec 2026, 21:46 Israel
+  time, on fb8328e (Tony: "Release and compare AI"): the audit's fixes, 📅 Weekly Meal Plan with clip 28, the ♿ accessibility statement
+  (`accessibility.html`), Privacy Statement 1.23; every job green, 69 phrases published in each of nine languages, 71 in Hungarian and Portuguese.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
-- **On Test, unreleased: v41.36–v41.37 (built 26 Dec 2026, on Tony's yes) and v41.38 (clip 28; not built)** — the audit of 26 Dec 2026 (`AUDIT-2026-12-26.md`),
-  📅 Weekly Meal Plan (··· More → 🧰 Tools) and the ♿ accessibility statement (`accessibility.html`). Phrases in all eleven languages. The new
-  small AI model (Haiku 5.5) is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec).
+- **On Test's branch, unreleased and not built: v41.39** — the three document windows named in the reader's language (on the
+  Family copy the accessibility one has an English title, and its Self Test `accessibility_page` fails, until the next release; My Kitchen
+  Notes still carries the files of its own build, which have the phrase).
+- **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with
+  Sonnet 5 at reading twenty made-up pages: as good, 17 times cheaper, twice as fast — on short, easy pages (`tools/ai-compare/RESULT-2026-12-26.md`).
 - **Waiting for Tony:** Google's identity check, then *Create app* in Play Console and the internal test (`docs/play-store.md`; the key
   is in, the first file is made). The day the closed test opens: the key's fingerprint into `android.sha256`, the testers' page into
   `playUrl` (both `tools/environments.json`, beta), privacy.html's first line naming the Android app, one build. iPhone: `docs/app-store.md`
@@ -33,7 +35,7 @@ where.
 - Two sessions work on `test` at once (Tony, 19 Dec: "the Beta reports session is running in parallel"): fetch and rebase before every
   push; choose a version number only when committing (the next free one); before a release, list what the other session has on Test and
   say so — its work reaches Family and Beta only on Tony's yes. The languages bot pushes to `main` and `test` too.
-- **Cloudflare builds: 500 a month (355 used on 25 Dec; the count starts again on the 1st, 02:00 Israel time); every push to `test` is one.**
+- **Cloudflare builds: 500 a month (about 370 used on 26 Dec; the count starts again on the 1st, 02:00 Israel time); every push to `test` is one.**
   Gather changes. Until Tony says otherwise every push starts its commit message with `[CF-Pages-Skip]` — **but the commit that is built
   or released must NOT have it**: put a commit of your own without the mark on top first (the newest one is often the languages bot's, with it).
 - A push to `test` that changes the Worker is live for every copy at once — and so is a release's own push to `main`: never push a newer

@@ -4,9 +4,9 @@
 // nothing in the app: it prints a table, and what each model got wrong.
 //
 // The question is asked in the app's own words (multiRecipePrompt and its room, taken from index.html). The page is written
-// from the recipe, so the right answer is known. It runs once in GitHub Actions, on the push to `main`
-// that brings it (.github/workflows/ai-compare.yml), with the translation job's sign-in to Anthropic, which only a push to
-// `main` may use: Tony, 26 Dec 2026, asked about exactly that: "Release and compare AI".
+// from the recipe, so the right answer is known. It ran once in GitHub Actions, on the push to `main`
+// of 26 Dec 2026 (Tony, asked about exactly that: "Release and compare AI"), with the translation job's sign-in to Anthropic,
+// which only a push to `main` may use. SWITCHED OFF again: workflow.yml.txt. The result: RESULT-2026-12-26.md.
 //   FAKE=1 node tools/ai-compare/compare.mjs     the scoring alone, with made-up answers: asks nobody, costs nothing
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
 import { PAGES } from './pages.mjs';

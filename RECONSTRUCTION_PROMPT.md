@@ -1083,7 +1083,7 @@ under its plain path only (a `?url=` request goes network-first).
 - **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
   `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened
   inside the app by `openLegalDoc('accessibility')` (`legalFile`): ⚙️ → ♿ Accessibility → ♿ Accessibility statement (`#accessDocItem`), ℹ️ About (`#aboutAccessDoc`), the sign-in screen
-  (`#loginAccessLink`). **Kept true:** a change to what it promises changes the page and its date in the same commit. Self Test `accessibility_page`.
+  (`#loginAccessLink`). **Kept true:** a change to what it promises changes the page and its date in the same commit. Self Test `accessibility_page`. The window's title (all three documents) is the opening button's phrase without its sign (v41.39).
 - **The farm sayings recorded again, and in Hebrew (v39.96).** Tony rewrote the first and last English sayings in the
   farm window ("Ouch! Quit it!", "Hands off, I'm free-range!!") and asked: "Please record again so all the recorded
   sentences match what is written". `FARM_SAYINGS_DEFAULT` holds his wording; `FARM_SOUNDS` is `sounds/farm-2/` (those
