@@ -2082,6 +2082,8 @@ automatic invitations to one address in 30 days (counter by hash), then the requ
 *Look:* every "chosen" look needs its own dark rule (`:root[data-theme="dark"] .x` beats `.x.active`); `--hint` colours every placeholder (opacity 1); a
 recipe without a photo is a deep tone in dark. *Languages:* a label the code gives goes through `i18nLabel(el, english)`; `i18nAsWritten` finds a phrase
 kept with its own numbers. Filling the ingredient rows moves no cursor (`_ingsFilling`). `_headers`: Strict-Transport-Security, Permissions-Policy.
+*Filters:* each meal type and diet button (and line of the phone's panels) ends with the number of recipes it would show (`filterCounts`: your own and the
+linked kitchens' shown now, a collection once, by its own type or any of its recipes'; Omnivore = all; no numbers in an empty kitchen).
 
 **A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
 `openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →

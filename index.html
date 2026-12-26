@@ -8458,6 +8458,7 @@ function renderLinkedInAll(q) {
   });
   box.style.display = total ? '' : 'none';
   if (total) linkedPhotosObserve(box);
+  if (!q) filterNumsPaint();   // v41.36 — a kitchen's recipes arrive after the buttons are drawn
   return total;
 }
 // A photo as its card comes near the screen: one read each, only for what is looked at.
@@ -15262,6 +15263,9 @@ body:has(.modal-overlay.open) .tip-fab, body:has(#askOverlay) .tip-fab { display
 .filter-frame-select .view-toggle-btn { white-space: nowrap; }
 .filter-btn { padding: 5px 12px; border-radius: 20px; border: 1.5px solid #D4C4B0; background: #F5EFE8; font-size: 12px; font-family: 'DM Sans', 'Heebo', sans-serif; cursor: pointer; color: #6B5744; transition: all 0.15s; white-space: nowrap; font-weight: 500; }
 @media (hover: hover) { .filter-btn:hover { border-color: var(--warm-brown); color: var(--warm-brown); background: #EDE3D8; } }
+.f-n { margin-inline-start: 5px; font-size: 0.86em; font-weight: 400; font-variant-numeric: tabular-nums; }   /* v41.36 — how many */
+.f-n:empty { display: none; }
+.mobile-check-item .f-n { margin-inline-start: auto; color: var(--muted); }
 .filter-btn.active { background: var(--warm-brown); border-color: var(--warm-brown); color: white; font-weight: 600; }
 .filter-btn.all-btn { background: var(--warm-brown); border-color: var(--warm-brown); color: white; font-weight: 600; }
 .filter-btn.all-btn.inactive { background: #F5EFE8; border-color: #D4C4B0; color: #6B5744; font-weight: 500; }
@@ -19393,6 +19397,34 @@ var _bringTokenCheckInterval = null;
 // ═══════════════════════════════════
 // GRID
 // ═══════════════════════════════════
+// v41.36 (the audit of 26 Dec 2026, idea C3) — how many recipes each meal type and diet has, on its button and, on a phone,
+// at the end of its line: what the list shows when only that one is chosen — your own and the linked kitchens' shown now, a
+// collection counted once. No number while there are no recipes at all.
+var _filterNums = {};
+function filterNumHtml(k) { return '<span class="f-n" data-fn="' + escA(k) + '" data-no-i18n></span>'; }
+function filterCounts() {
+  var n = {}, all = [], own = !_household || hhShown(_household.hid);
+  if (own) all = recipes;
+  hhLinks().forEach(function(l){ var c = hhShown(l.hid) && _linkCache[l.hid]; if (c && c.list) all = all.concat(c.list); });
+  all.forEach(function(r) {
+    recipeCategories(r).filter(function(c, i, a){ return c && a.indexOf(c) === i; }).forEach(function(c){ n['c:' + c] = (n['c:' + c] || 0) + 1; });
+    recipeDiets(r).filter(function(d, i, a){ return d && d !== 'Omnivore' && a.indexOf(d) === i; }).forEach(function(d){ n['d:' + d] = (n['d:' + d] || 0) + 1; });
+  });
+  n['d:Omnivore'] = all.length;      // it leaves nothing out (see the grid's filter)
+  n.all = all.length;
+  return n;
+}
+function filterNumsPaint() {
+  document.querySelectorAll('#mobileMealPanel input[value], #mobileDietPanel input[value]').forEach(function(i) {
+    if (!i.parentNode.querySelector('.f-n')) i.parentNode.insertAdjacentHTML('beforeend', filterNumHtml((i.closest('#mobileMealPanel') ? 'c:' : 'd:') + i.value));
+  });
+  _filterNums = filterCounts();
+  document.querySelectorAll('.f-n[data-fn]').forEach(function(e) {
+    var t = _filterNums.all ? String(_filterNums[e.getAttribute('data-fn')] || 0) : '';
+    if (e.textContent !== t) e.textContent = t;
+  });
+}
+window.filterCounts = filterCounts; window.filterNumsPaint = filterNumsPaint;
 function renderFilters() {
   var hasSelection = activeCategories.size > 0 || activeDiets.size > 0 || showFavOnly || hiddenHouseholds.size > 0;
   var allInactive  = hasSelection ? ' inactive' : '';
@@ -19420,7 +19452,7 @@ function renderFilters() {
   var frame2 = '<div class="filter-frame">'
     + CATS.map(function(c) {
         var icon = catIcons[c] ? catIcons[c] + ' ' : '';
-        return '<button class="filter-btn' + (activeCategories.has(c) ? ' active' : '') + '" onclick="toggleCatFilter(\'' + c + '\')">' + icon + c + '</button>';
+        return '<button class="filter-btn' + (activeCategories.has(c) ? ' active' : '') + '" onclick="toggleCatFilter(\'' + c + '\')">' + icon + c + filterNumHtml('c:' + c) + '</button>';
       }).join('')
     + '</div>';
 
@@ -19429,7 +19461,7 @@ function renderFilters() {
   var frame3 = '<div class="filter-frame">'
     + DIETS.map(function(d) {
         var icon = dietIcons[d] ? dietIcons[d] + ' ' : '';
-        return '<button class="filter-btn diet-btn' + (activeDiets.has(d) ? ' active' : '') + '" onclick="toggleDietFilter(\'' + d + '\')">' + icon + d + '</button>';
+        return '<button class="filter-btn diet-btn' + (activeDiets.has(d) ? ' active' : '') + '" onclick="toggleDietFilter(\'' + d + '\')">' + icon + d + filterNumHtml('d:' + d) + '</button>';
       }).join('')
     + '</div>';
 
@@ -19443,6 +19475,7 @@ function renderFilters() {
     + '</div>';
 
   document.getElementById('filterBar').innerHTML = frame1 + frame2 + frame3 + frame4;
+  filterNumsPaint();
   var mob = document.getElementById('mobileLinkedBtns');
   if (mob) mob.innerHTML = (hhLinks().length && _household)          // v38.50 — the phone: a 🏠 Kitchens ▾ panel
     ? '<button class="mobile-dropdown-btn' + (hiddenHouseholds.size ? ' has-selection' : '') + '" id="mobileKitchenBtn" onclick="toggleMobilePanel(\'mobileKitchenPanel\', \'mobileKitchenBtn\')">\u{1F3E0} Kitchens' + kitchenCountHtml() + ' \u25BE</button>' : '';
@@ -42290,8 +42323,8 @@ var HELP_SYSTEM_PROMPT = [
   "- Recipes are shown in List or Grid view (toggle top-right)",
   "- Search bar in the header searches recipe names, ingredients, and steps",
   "- 🌐 SEARCH IN EVERY LANGUAGE (v39.46): when your recipes — or a linked kitchen's shown in your list — are written in more than one language, a word you search for is also looked for as recipes in those languages write it: 'Mushrooms' also finds 'פטריות', and 'פטריות' also finds 'mushrooms'. Your own-language results show at once; the others join a moment after you stop typing, and a line under the heading says '🌐 Also searching: …' with the words it added. Each word is looked up once in the app's shared kitchen dictionary — the AI translates a word only the first time anyone searches it in a language, so searching it again costs nothing. It needs to be signed in and online; signed out or offline, words already looked up on this device still work. +word and ing: searches are translated too.",
-  "- On a computer, the filter bar's first row: All, Favourites, Clips, 🕐 Recent, 📚 Collections, 📷 No photo, 🛒 One item away (recipes you could cook with one more thing); then Meal type and Diet type",
-  "- On a phone: All / Fav / Clips buttons, Meal ▾ and Diet ▾ panels, and 🗂 Show ▾ — tick 🕐 Recent, 📚 Collections, 📷 No photo or 🛒 One item away; the button then names what is on (or 'Show (2)' for two); ✦ All clears them",
+  "- On a computer, the filter bar's first row: All, Favourites, Clips, 🕐 Recent, 📚 Collections, 📷 No photo, 🛒 One item away (recipes you could cook with one more thing); then Meal type and Diet type, each with the number of recipes it has (v41.36)",
+  "- On a phone: All / Fav / Clips buttons, Meal ▾ and Diet ▾ panels (each line ends with the number of recipes it has), and 🗂 Show ▾ — tick 🕐 Recent, 📚 Collections, 📷 No photo or 🛒 One item away; the button then names what is on (or 'Show (2)' for two); ✦ All clears them",
   "- Meal filters: Breakfast, Lunch, Dinner, Snack, Dessert, Soup, Skills \u0026 Methods (multi-select)",
   "- Diet filters: Keto, Carnivore, Vegetarian, Vegan, Omnivore (multi-select)",
   "- Omnivore in the filter shows all recipes regardless of diet",

@@ -30380,6 +30380,27 @@ window.SELF_TESTS = [
         if(lb && /^Interface language/.test(lb.getAttribute('aria-label')||'')) throw new Error('the 🌐 button is still called in English'); }
     } },
 
+  { id:'filter_buttons_count', group:'UI', name:'Each meal type and diet says how many recipes it has: what the list then shows (v41.36, audit C3)',
+    test: async()=>{
+      var real=recipes, hid=new Set(hiddenHouseholds), cats=new Set(activeCategories), diets=new Set(activeDiets), realLinks=window.hhLinks;
+      var mk=function(i, o){ return normalizeRecipe(Object.assign({ id:990300+i, uid:'fn-'+i, name:'Count '+i, category:'Dinner', ingredients:[{a:'1',n:'x'}], steps:['y'] }, o)); };
+      try{
+        window.hhLinks=function(){ return []; }; hiddenHouseholds.clear(); activeCategories.clear(); activeDiets.clear();
+        recipes=[ mk(1,{ diets:['Vegan','Vegetarian'] }), mk(2,{}), mk(3,{ category:'Soup', diets:['Vegan'] }), mk(4,{ category:'Lunch', parts:[{ name:'a', category:'Soup', ingredients:[{a:'1',n:'x'}], steps:['y'] },{ name:'b', category:'Soup', ingredients:[{a:'1',n:'x'}], steps:['y'] }] }) ];
+        renderFilters();
+        var shown=function(sel, k){ var e=document.querySelector(sel+' .f-n[data-fn="'+k+'"]'); return e ? e.textContent : '(none)'; };
+        var want={ 'c:Dinner':'2', 'c:Soup':'2', 'c:Lunch':'1', 'c:Snack':'0', 'd:Vegan':'2', 'd:Keto':'0', 'd:Omnivore':'4' };
+        Object.keys(want).forEach(function(k){ [ '#filterBar', k[0]==='c'?'#mobileMealPanel':'#mobileDietPanel' ].forEach(function(sel){
+          if(shown(sel,k)!==want[k]) throw new Error(sel+' '+k+' says '+shown(sel,k)+', not '+want[k]); }); });
+        // the number is what the list shows when it is chosen
+        activeCategories.add('Soup'); renderGrid();
+        var n=recipes.filter(function(r){ return recipeCategories(r).some(function(c){ return c==='Soup'; }); }).length;
+        if(String(n)!==want['c:Soup'] || document.querySelectorAll('#recipeGrid [data-rid], #recipeGrid .recipe-card, #recipeGrid .recipe-list-item').length<n) throw new Error('the list shows something else than the number says');
+        activeCategories.clear(); recipes=[]; renderFilters();
+        if(shown('#filterBar','c:Dinner')!=='') throw new Error('an empty kitchen shows zeros');
+      } finally { recipes=real; window.hhLinks=realLinks; hiddenHouseholds.clear(); hid.forEach(function(h){ hiddenHouseholds.add(h); }); activeCategories.clear(); cats.forEach(function(c){ activeCategories.add(c); }); activeDiets.clear(); diets.forEach(function(d){ activeDiets.add(d); }); renderFilters(); renderGrid(); }
+    } },
+
   { id:'edit_rows_fill_quietly', group:'Performance', name:'Opening ✏️ Edit does not move the cursor through every ingredient (v41.36, audit B13)',
     test: async()=>{
       var tb=document.getElementById('ingsRows'); if(!tb) throw new Error('no ingredient rows');
