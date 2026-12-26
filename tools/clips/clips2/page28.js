@@ -17,8 +17,8 @@ const css = f => fs.readFileSync('../clip11he/' + f, 'utf8'); let base = css('cs
 const icon = 'data:image/png;base64,' + fs.readFileSync('/home/user/tonys-recipes/icons/icon-512.png').toString('base64');
 const old = JSON.parse(fs.readFileSync('pub/list.json', 'utf8')); fs.mkdirSync('pub28/clips', { recursive: true });
 // [key, title, the scenes whose line is new, the new name in each]
-const NEW = [['28-en', 0, {}, 'New clip. Read by Jon.', {}],
-  ['28-he', 0, {}, 'New clip. Read by Nimrod. Below are three readings of each longer line; choose the one that sounds right to you.', { s2: 'בכל יום, הקישו על הוספת מנה…', s3: 'קבעו כמה אנשים אוכלים…', s4: 'כל בני הבית רואים את אותו התפריט…', s5: 'עכשיו, הקישו על רשימת קניות לשבוע…', s6: 'מה שכבר יש לכם בבית, לא מסומן…' }]];
+const NEW = [['28-he', 0, { s1: ['ועל תפריט שבועי.'], s5: ['ברשימה אחת.', 'בשתי מנות יש בשר טחון?'] }, 'Two lines are recorded again: a clear “f” in תפריט, a clear “r” in ברשימה, and a question that rises. The rest is as you heard it.', { s1: 'הקישו על עוד, על כלים, ועל תפריט שבועי.', s5: 'המצרכים של כל המנות, ברשימה אחת.', s5q: 'בשתי מנות יש בשר טחון?' }],
+  ['28-en', 0, {}, 0, {}]];   // the English one: approved, 26 Dec
 const LIST = NEW.map(([key, title, lines, did, alts]) => { const [n, lang] = key.split('-'); fs.copyFileSync(`pub/clips/${key}.json`, `pub28/clips/${key}.json`);
   const C = JSON.parse(fs.readFileSync(`pub28/clips/${key}.json`, 'utf8'));
   const LD = { s0: .85, s1: .35 }, sec = C.order.reduce((a, k, i) => a + (LD[k] ?? .3) + C.narr[k].dur + (C.hold[k] || 0) + (i === C.order.length - 1 ? 1.45 : .25), 0); return { key, n: +n, lang, title: title || old[n][lang].title, lines, did, alts, sec: +sec.toFixed(1) }; });
@@ -74,7 +74,7 @@ ${base}
 <style id="clipcss"></style>
 <div class="page" id="page">
   <header class="top"><h1>Clip 28: Weekly Meal Plan</h1></header>
-  <p class="lead">A new clip for the new 📅 Weekly Meal Plan, in English and in Hebrew. Tap a line to hear it. When a clip is right, tick Approved; if something is wrong, write it in the box.</p>
+  <p class="lead">The Hebrew clip with your three notes. The lines with a gold frame are the ones that changed. Under the clip you can hear two more readings of each, and choose the one you like best. The English clip is approved.</p>
   <div class="cols">
     <section class="play" aria-label="The clip">
       <div class="stage" id="stage"><div class="wait">Opening the clip…</div></div>
@@ -93,7 +93,7 @@ ${e}
   const CSS11 = ${JSON.stringify(css('css_clip11.txt'))}, TAIL = ${JSON.stringify(tailCss + OWNHE)}, TAILNEW = ${JSON.stringify(OWN)};
   let cur = LIST[0], live = null, job = 0, words = {}, db = null; const kept = new Map(), waiting = {};
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), at = key => LIST.find(c => c.key === key);
-  function lists() { const row = c => '<button type="button" data-k="' + c.key + '" lang="' + c.lang + '" dir="' + (c.lang === 'he' ? 'rtl' : 'ltr') + '"' + (c === cur ? ' aria-current="true"' : '') + ' class="' + (!c.did || (words[c.key] || {}).ok ? 'done' : '') + '"><b>' + c.n + ' · ' + esc(c.title) + '</b><i>' + mmss(c.sec) + '</i></button>'; $('lists').innerHTML = '<h2>To hear</h2>' + LIST.filter(c => c.did).map(row).join('') + ''; }
+  function lists() { const row = c => '<button type="button" data-k="' + c.key + '" lang="' + c.lang + '" dir="' + (c.lang === 'he' ? 'rtl' : 'ltr') + '"' + (c === cur ? ' aria-current="true"' : '') + ' class="' + (!c.did || (words[c.key] || {}).ok ? 'done' : '') + '"><b>' + c.n + ' · ' + esc(c.title) + '</b><i>' + mmss(c.sec) + '</i></button>'; $('lists').innerHTML = '<h2>To hear</h2>' + LIST.filter(c => c.did).map(row).join('') + '<h2>Approved</h2>' + LIST.filter(c => !c.did).map(row).join(''); }
   const st0 = c => { $('stage').lang = c.lang; $('stage').dir = 'ltr'; };
   const get = key => { if (!kept.has(key)) { const p = fetch('clips/' + key + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.catch(() => kept.delete(key)); kept.set(key, p); if (kept.size > 4) kept.delete(kept.keys().next().value); } return kept.get(key); };
   function word() { const w = words[cur.key] || {}; $('word').hidden = !cur.did; $('did').textContent = cur.did || ''; alts(); $('okTick').checked = !!w.ok; if (document.activeElement !== $('okNote')) $('okNote').value = w.note || ''; }
@@ -138,15 +138,15 @@ ${e}
   }
   $('lists').onclick = ev => { const b = ev.target.closest('button'); if (b) { open(at(b.dataset.k)); $('stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
   // Tony's word on each clip: kept for this page (its database); without one, only on this device
-  const mine = () => { try { return JSON.parse(localStorage.getItem('clip28') || '{}'); } catch (e) { return {}; } };
+  const mine = () => { try { return JSON.parse(localStorage.getItem('clip28b') || '{}'); } catch (e) { return {}; } };
   let timer = 0, key = '';
   function keepNow() { if (!timer) return; clearTimeout(timer); timer = 0; save(key); }
-  function save(k) { const w = words[k]; try { localStorage.setItem('clip28', JSON.stringify(words)); } catch (e) {} if (!db) { if (k === cur.key) $('kept').textContent = 'Kept on this device only.'; return; }
-    waiting[k] = (waiting[k] || Promise.resolve()).then(() => db.doc('clip28/' + k).set({ ok: !!w.ok, note: w.note || '', pick: w.pick || {} })).then(() => { if (k === cur.key) $('kept').textContent = 'Saved.'; }, () => { if (k === cur.key) $('kept').textContent = 'Not saved. Try again.'; }); }
+  function save(k) { const w = words[k]; try { localStorage.setItem('clip28b', JSON.stringify(words)); } catch (e) {} if (!db) { if (k === cur.key) $('kept').textContent = 'Kept on this device only.'; return; }
+    waiting[k] = (waiting[k] || Promise.resolve()).then(() => db.doc('clip28b/' + k).set({ ok: !!w.ok, note: w.note || '', pick: w.pick || {} })).then(() => { if (k === cur.key) $('kept').textContent = 'Saved.'; }, () => { if (k === cur.key) $('kept').textContent = 'Not saved. Try again.'; }); }
   function change(ms) { key = cur.key; words[key] = { ok: $('okTick').checked, note: $('okNote').value.trim(), pick: picks() }; $('kept').textContent = 'Saving…'; clearTimeout(timer); timer = setTimeout(() => { timer = 0; save(key); }, ms); }
   $('okTick').onchange = () => { change(0); lists(); }; $('okNote').oninput = () => change(800); $('okNote').onblur = keepNow; addEventListener('pagehide', keepNow);
   words = mine();
-  (async () => { try { db = window.claude && await claude.use('db'); if (!db) return; db.collection('clip28').onSnapshot(s => { s.docs.forEach(d => { if (!(timer && key === d.id)) { const v = d.data(); words[d.id] = { ok: !!v.ok, note: String(v.note || ''), pick: v.pick || {} }; } }); lists(); word(); }); } catch (e) { db = null; } })();
+  (async () => { try { db = window.claude && await claude.use('db'); if (!db) return; db.collection('clip28b').onSnapshot(s => { s.docs.forEach(d => { if (!(timer && key === d.id)) { const v = d.data(); words[d.id] = { ok: !!v.ok, note: String(v.note || ''), pick: v.pick || {} }; } }); lists(); word(); }); } catch (e) { db = null; } })();
   const fromHash = () => { const m = /^#clip(\\d+-(?:en|he))$/.exec(location.hash); return m && at(m[1]); };
   addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== cur) open(h, true); });
   open(fromHash() || cur, true);
