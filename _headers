@@ -6,7 +6,12 @@
 # the sign-in screen, the translation editor's document window) in a frame of its own, and "never in any frame" refused
 # that too — on the beta and the test copy those windows stayed empty from v39.63 until Tony's installed iPhone ran the
 # Self Test (15 Nov 2026: about_and_legal, legal_corrections). Other sites still cannot frame any page of the app.
+# v41.36 (the audit of 26 Dec 2026, B9) — HTTPS only for a year on this address (this name alone, not its subdomains), and the
+# device abilities the app never uses are switched off for the page and anything shown in it. Camera, microphone, the
+# screen's wake lock, the clipboard, full screen and web sharing stay: the app uses them.
 /*
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: accelerometer=(), bluetooth=(), browsing-topics=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), midi=(), payment=(), serial=(), usb=(), xr-spatial-tracking=()
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'

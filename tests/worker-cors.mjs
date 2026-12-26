@@ -45,6 +45,15 @@ let failures = [];
 // as long as this test file does. Each request comes from its own address unless
 // a test names one, so one section's burst does not spend the next one's minute.
 let _ipN = 0;
+// v127 — an AI call is counted against the day only when it is made, so the ceilings' tests need a caller who may make one:
+// a real token (its key made here), a member of household hS (the stubs answer Firestore too).
+const signerKeys = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const SIGNED_ENV = { __testKeys: { s1: Object.assign({ kid: 's1' }, await crypto.subtle.exportKey('jwk', signerKeys.publicKey)) }, __firestoreBase: 'https://fs.signer' };
+const SIGNED = { hid: 'hS', idToken: await (async () => {
+  const now = Math.floor(Date.now() / 1000), b = x => Buffer.from(JSON.stringify(x)).toString('base64url');
+  const h = b({ alg: 'RS256', kid: 's1' }) + '.' + b({ iss: 'https://securetoken.google.com/recipes-f379d', aud: 'recipes-f379d', sub: 'uS', email: 's@example.com', email_verified: true, iat: now - 10, exp: now + 3600, auth_time: now - 10, firebase: { sign_in_provider: 'google.com' } });
+  return h + '.' + Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', signerKeys.privateKey, new TextEncoder().encode(h))).toString('base64url');
+})() };
 function post(body, origin = ORIGIN, extraHeaders = {}) {
   _ipN++;
   return new Request('https://worker.test', {
@@ -289,6 +298,22 @@ console.log('\nfetch-url: an empty page asked for again at a tidier address (v11
     asked.length = 0;
     d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://food.example.co.il/item/9?a=1?b=2', appKey: 'secret-k' }), env)).json();
     expect('v117: empty at every address → an empty text, three addresses tried', d.text === '' && !d.error && asked.length === 3, JSON.stringify([d, asked]));
+  } finally { globalThis.fetch = realFetch; }
+}
+
+console.log('\nfetch-url: a page is waited for and read within limits (v127):');
+{
+  const env = { APP_SHARED_KEY: 'secret-k' }, realFetch = globalThis.fetch; let pulled = 0, signal = null;
+  const chunk = new TextEncoder().encode('<p>' + 'word '.repeat(13000) + '</p>');
+  globalThis.fetch = async (u, init) => { signal = init && init.signal; return new Response(new ReadableStream({ pull(c) { pulled += chunk.length; c.enqueue(chunk); if (pulled > 60 * 1048576) c.close(); } }), { status: 200, headers: { 'Content-Type': 'text/html' } }); };
+  try {
+    const d = await (await worker.fetch(post({ action: 'fetch-url', url: 'https://example.com/endless', appKey: 'secret-k' }), env)).json();
+    expect('v127: an endless page is read up to 6 MB and used as far as it was read', pulled < 7 * 1048576 && /^word word/.test(d.text) && d.truncated === true, Math.round(pulled / 1048576) + ' MB ' + JSON.stringify(d).slice(0, 120));
+    expect('v127: …and waited for with a time limit', !!signal);
+    for (const u of ['httpx://a.example', 'http:/a', '', 42, 'https://e.example/' + 'a'.repeat(5000)]) {
+      const r = await worker.fetch(post({ action: 'fetch-url', url: u, appKey: 'secret-k' }), env);
+      if (r.status !== 400) failures.push('v127: not a web address, yet fetched: ' + String(u).slice(0, 40));
+    }
   } finally { globalThis.fetch = realFetch; }
 }
 
@@ -1568,8 +1593,28 @@ console.log('\nAI per household (v60):');
     const hh2 = await (await worker.fetch(post({ action: 'health' }), envM)).json();
     expect('health says notes go here (so the app sends them)', hh2.feedback === true && hh2.notesImport === true, JSON.stringify(hh2));
     expect('v68: health says answers can be asked for', hh2.replies === true, JSON.stringify(hh2));
+    // v127 (A6) — notes: a limit a day, a person and in all
+    {
+      const tN = await token({ sub: 'uN' }); let last = null;
+      for (let i = 0; i < 21; i++) last = await fb({ action: 'feedback-send', idToken: tN, note: { text: 'n' + i } });
+      expect('v127: twenty notes a day from one person, not twenty-one', last.status === 429 && last.d.rateLimited === true && db.raw.prepare("SELECT COUNT(*) AS n FROM feedback WHERE uid = 'uN'").get().n === 20, JSON.stringify(last));
+      const more = await fb({ action: 'feedback-send', idToken: await token({ sub: 'uN2' }), note: { text: 'someone else' } });
+      expect('v127: …which stops nobody else', more.status === 200, JSON.stringify(more));
+      db.raw.prepare("DELETE FROM feedback WHERE uid IN ('uN', 'uN2')").run();
+    }
+    // v127 (B3) — only the fields the app uses go on to the API; the newer models' prices
+    {
+      await ai({ idToken: tA, hid: 'hA', stream: true, metadata: { user_id: 'x' }, thinking: { type: 'adaptive' }, output_config: { effort: 'low' }, system: 's' });
+      expect('v127: an AI request goes on with the fields the app uses, no others (stream would not be counted)', sent && sent.stream === undefined && sent.metadata === undefined
+        && sent.thinking && sent.output_config && sent.system === 's' && sent.messages && sent.max_tokens === 10, JSON.stringify(Object.keys(sent || {})));
+      const cost = async (model, usage) => { const was = globalThis.fetch; globalThis.fetch = async (u, init) => String(u) === 'https://api.anthropic.com/v1/messages' ? new Response(JSON.stringify({ content: [], usage }), { status: 200 }) : was(u, init);
+        try { const q = () => db.raw.prepare("SELECT SUM(usd) AS u FROM ai_spend WHERE hid = 'hA'").get().u || 0, a = q(); await ai({ idToken: tA, hid: 'hA', model }); return +(q() - a).toFixed(5); } finally { globalThis.fetch = was; } };
+      const c1 = await cost('claude-haiku-5-5', { input_tokens: 100000, output_tokens: 10000 }), c2 = await cost('claude-haiku-5-5', { input_tokens: 90000, cache_read_input_tokens: 20000, output_tokens: 10000 });
+      expect('v127: Haiku 5.5 is priced by its two cards (up to 100,000 tokens of prompt, and past them)', c1 === 0.015 && c2 === 0.071, JSON.stringify([c1, c2]));
+    }
     // v62 — one Households page for every copy.
     expect('health says households may report themselves', hh2.reports === true, JSON.stringify(hh2.reports));
+    expect('v127: …and whether reports go on to the repository, under a name of its own', hh2.reportsRepo === false, JSON.stringify(hh2.reportsRepo));
     const report = { name: 'ignored', members: [{ uid: 'uF', email: 'f@example.com', name: 'F', role: 'owner', lastSeen: 1759600000000, extra: 'x', termsAt: 1759700000000, termsVersion: '1.1' }],
                      links: [{ hid: 'hA', name: 'Kitchen A', code: 'MKN-AAAA-2222' }, { hid: 'bad id!', name: 'x' }], recipes: ['secret'] };
     f = await fb({ action: 'household-report', idToken: fam, hid: 'hF', report }, ORIGIN);
@@ -1583,6 +1628,16 @@ console.log('\nAI per household (v60):');
     f = await fb({ action: 'household-report', idToken: fam, hid: 'hF', report: Object.assign({}, report, { recipes: 42 }) }, ORIGIN);
     expect('v76: …and how many recipes it holds, as a number', f.status === 200
       && JSON.parse(db.raw.prepare("SELECT summary FROM hh_reports WHERE hid = 'hF'").get().summary).recipes === 42);
+    // v127 (the audit of 26 Dec 2026, A3) — whoever has left a kitchen hears no more of it
+    const seat = (ep, pr, uid, hid) => db.raw.prepare('INSERT OR REPLACE INTO push_subs (endpoint, project, uid, hid, p256dh, auth, at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(ep, pr, uid, hid, 'k', 'a', Date.now());
+    const seats = () => db.raw.prepare('SELECT endpoint FROM push_subs ORDER BY endpoint').all().map(x => x.endpoint).join();
+    await fb({ action: 'household-report', idToken: fam, hid: 'hF', report }, ORIGIN);   // (the table is there)
+    seat('e-stays', 'recipes-f379d', 'uF', 'hF'); seat('e-left', 'recipes-f379d', 'uGone', 'hF'); seat('e-other', 'recipes-f379d', 'uGone', 'hElse'); seat('e-copy', 'tonys-recipes-test', 'uGone', 'hF');
+    await fb({ action: 'household-report', idToken: fam, hid: 'hF', report: { members: [{ uid: 'uX' }] } }, ORIGIN);
+    expect('v127: a list without its own sender takes nobody away', seats() === 'e-copy,e-left,e-other,e-stays', seats());
+    await fb({ action: 'household-report', idToken: fam, hid: 'hF', report }, ORIGIN);
+    expect('v127: a household\'s report takes away the devices of who is no longer in it, there only', seats() === 'e-copy,e-other,e-stays', seats());
+    db.raw.prepare('DELETE FROM push_subs').run();
     f = await fb({ action: 'household-report', idToken: tB, hid: 'hA', report });
     expect('someone not in the household cannot report it', f.status === 403, JSON.stringify(f));
     f = await fb({ action: 'household-report', idToken: tA.slice(0, -4) + 'AAAA', hid: 'hA', report });
@@ -1597,13 +1652,16 @@ console.log('\nAI per household (v60):');
     members['hG/uV'] = 'viewer';
     f = await fb({ action: 'household-report', idToken: await token({ sub: 'uV', aud: 'my-kitchen-notes-beta' }), hid: 'hG', gone: true });
     expect('only its owner may say a household is deleted', f.status === 403, JSON.stringify(f));
+    seat('e-v1', 'my-kitchen-notes-beta', 'uV', 'hG'); seat('e-v2', 'my-kitchen-notes-beta', 'uV', 'hZ'); seat('e-r', 'my-kitchen-notes-beta', 'uR', 'hG');
     f = await fb({ action: 'household-report', idToken: await token({ sub: 'uV', aud: 'my-kitchen-notes-beta', email: 'v@example.com' }), hid: 'hG', left: true });
     const gl = JSON.parse(db.raw.prepare("SELECT summary FROM hh_reports WHERE hid = 'hG'").get().summary);
+    expect('v127: …and all their devices are forgotten, nobody else\'s', seats() === 'e-r', seats());
     expect('a member who deletes their account is noted under the household', f.status === 200 && gl.left.length === 1 && gl.left[0].email === 'v@example.com' && gl.left[0].at > 0, JSON.stringify(gl));
     await fb({ action: 'household-report', idToken: tR, hid: 'hG', report: { members: [] } });
     expect('…and stays noted after the next daily report', JSON.parse(db.raw.prepare("SELECT summary FROM hh_reports WHERE hid = 'hG'").get().summary).left.length === 1);
     f = await fb({ action: 'household-report', idToken: tR, hid: 'hG', gone: true, how: 'account' });
     const gs = JSON.parse((db.raw.prepare("SELECT summary FROM hh_reports WHERE hid = 'hG'").get() || {}).summary || '{}');
+    expect('v127: a deleted household\'s devices are forgotten', seats() === '', seats());
     expect('a household deleted by its owner STAYS listed, marked: who, when, how', f.status === 200 && gs.deletedAt > 0 && gs.deletedBy === 'a@example.com' && gs.deletedHow === 'account' && gs.name === 'Kitchen A', JSON.stringify(gs));
     expect('…but its spending stays (no member can reset an allowance that way)', !!db.raw.prepare("SELECT 1 FROM ai_spend WHERE hid = 'hG'").get());
     f = await fb({ action: 'meter-admin', op: 'list', all: true, idToken: fam }, ORIGIN);
@@ -2043,6 +2101,8 @@ console.log('\nAI per household (v60):');
     'p', 'justgone', JSON.stringify({ name: 'Just Gone', deletedAt: recent, deletedBy: 'j@example.com', members: [{ email: 'j@example.com', role: 'owner' }] }), recent,
     'p', 'quiet', JSON.stringify({ name: 'Quiet Kitchen', members: [{ email: 'q@example.com', role: 'owner' }] }), old,
     'p', 'live', JSON.stringify({ name: 'Live Kitchen', members: [{ email: 'l@example.com', role: 'owner' }], left: [{ email: 'x@example.com', at: old, how: 'account' }, { email: 'y@example.com', at: recent, how: 'account' }] }), recent);
+  raw.exec('CREATE TABLE IF NOT EXISTS allowance_notices (what TEXT PRIMARY KEY, kind TEXT, scope TEXT, project TEXT, since INTEGER, until INTEGER, title TEXT, affects TEXT, detail TEXT, self INTEGER, mailed_at INTEGER)');
+  raw.prepare('INSERT INTO allowance_notices (what, until) VALUES (?, ?), (?, ?)').run('t-old', now - 8 * 864e5, 't-recent', now - 864e5);
   const waits = [];
   await worker.scheduled({ cron: '23 3 * * *', scheduledTime: now }, { METER_DB: d1 }, { waitUntil: p => waits.push(p) });
   await Promise.all(waits);
@@ -2054,6 +2114,7 @@ console.log('\nAI per household (v60):');
   expect('v75: survey answers stay', q('SELECT COUNT(*) AS n FROM survey_answers')[0].n === 2);
   expect('v75: statistics stay — spend and feature counts of every month, a deleted household\'s too',
     q('SELECT COUNT(*) AS n FROM ai_spend')[0].n === 3 && q('SELECT COUNT(*) AS n FROM usage_counts')[0].n === 3);
+  expect('v127: a notice on the owner page goes a week after it ended', q("SELECT what FROM allowance_notices WHERE what LIKE 't-%'").map(r => r.what).join() === 't-recent', JSON.stringify(q('SELECT what, until FROM allowance_notices')));
   expect('v75: error reports go 120 days after they last happened', q('SELECT message FROM app_errors').map(r => r.message).join() === 'new error');
   expect('v75: the owner\'s device records go after six months', q('SELECT device FROM owner_devices').map(r => r.device).join() === 'new-device');
   const gone = JSON.parse(q("SELECT summary FROM hh_reports WHERE hid = 'gone'")[0].summary);
@@ -2158,7 +2219,7 @@ console.log('\nA used-up allowance is said, not swallowed (v78):');
       async get(k) { return store.has(k) ? store.get(k) : null; },
       async put(k, v) { this.writes++; if (opts.putThrows) throw new Error('KV put() limit exceeded for the day.'); store.set(k, v); } };
   }
-  const ai = () => ({ model: 'claude-haiku-4-5', max_tokens: 10, messages: [], appKey: 'secret-k' });
+  const ai = () => (Object.assign({ model: 'claude-haiku-4-5', max_tokens: 10, messages: [], appKey: 'secret-k' }, SIGNED));
   const stub = async (fn) => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response('{"stub":true}', { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -2169,12 +2230,16 @@ console.log('\nA used-up allowance is said, not swallowed (v78):');
   // (a) With D1 bound, the AI day/month ceilings are counted there, exactly — KV is not touched.
   {
     const db = d1(), kv = kvStore();
-    const e = { METER_DB: db, BRING_KV: kv, APP_SHARED_KEY: 'secret-k' };
+    const e = Object.assign({ METER_DB: db, BRING_KV: kv, APP_SHARED_KEY: 'secret-k', ANTHROPIC_API_KEY: 'sk-test' }, SIGNED_ENV);
     await stub(async () => { for (let i = 0; i < 3; i++) await worker.fetch(post(ai()), e); });
     const rows = db.raw.prepare('SELECT k, n FROM counters ORDER BY k').all();
     expect('three AI calls: the day and the month each read 3, in D1', rows.length === 2 && rows.every(r => r.n === 3)
       && /^rl:day:/.test(rows[0].k) && /^rl:mon:/.test(rows[1].k), JSON.stringify(rows));
     expect('…and KV is not written at all', kv.writes === 0, kv.writes + ' KV writes');
+    // v127 (the audit of 26 Dec 2026, A0) — a stranger's refused calls used up everybody's day
+    const turned = await stub(async () => { let r; for (let i = 0; i < 5; i++) r = await worker.fetch(post({ model: 'claude-haiku-4-5', max_tokens: 10, messages: [], appKey: 'secret-k' }), e); return r; });
+    expect('v127: calls refused for want of a sign-in are not counted against the day', turned.status === 401
+      && db.raw.prepare("SELECT n FROM counters WHERE k LIKE 'rl:day:%'").get().n === 3, turned.status + ' ' + JSON.stringify(db.raw.prepare('SELECT k, n FROM counters').all()));
     for (let i = 0; i < 50; i++) await worker.fetch(post({ action: 'feedback-replies', appKey: 'secret-k' }), e);
     expect('fifty ordinary requests write nothing either', kv.writes === 0 && db.raw.prepare('SELECT SUM(n) AS t FROM counters').get().t === 6,
       kv.writes + ' KV writes');
@@ -2190,7 +2255,7 @@ console.log('\nA used-up allowance is said, not swallowed (v78):');
   // (b) D1's daily allowance used up: the AI path pauses, the notice is kept in KV until 00:00 UTC, and it is said.
   {
     const db = d1({ writesFail: true }), kv = kvStore();
-    const e = { METER_DB: db, BRING_KV: kv, APP_SHARED_KEY: 'secret-k' };
+    const e = Object.assign({ METER_DB: db, BRING_KV: kv, APP_SHARED_KEY: 'secret-k', ANTHROPIC_API_KEY: 'sk-test' }, SIGNED_ENV);
     const first = await stub(() => worker.fetch(post(ai()), e));
     expect('the call whose count failed was not refused by the guard rail', first.status !== 429, 'got ' + first.status);
     const noted = JSON.parse(kv.store.get('notice:d1') || 'null');
@@ -2206,9 +2271,6 @@ console.log('\nA used-up allowance is said, not swallowed (v78):');
     kv.writes = 0;
     await stub(() => worker.fetch(post(ai()), e));
     expect('said once, not once per request', kv.writes === 0, kv.writes + ' more KV writes');
-    // the breaker would hold for five minutes; reopen it for what follows
-    const realNow = Date.now; Date.now = () => realNow() + 6 * 60e3;
-    try { await stub(() => worker.fetch(post(ai()), { METER_DB: d1(), APP_SHARED_KEY: 'secret-k' })); } finally { Date.now = realNow; }
   }
 
   // (c) A D1 failure elsewhere (a note) is answered as what it is, not as "Worker error".
@@ -2220,6 +2282,9 @@ console.log('\nA used-up allowance is said, not swallowed (v78):');
     expect('KV used up under a Bring! page: 503 SERVER_LIMIT with its notice', thrown.status === 503 && /^SERVER_LIMIT/.test(tj.error)
       && tj.notice && tj.notice.what === 'kv' && /Bring!/.test(tj.notice.affects), JSON.stringify(tj));
     check('…with CORS', thrown);
+    // the breaker would hold for five minutes; reopen it for what follows
+    const realNow = Date.now; Date.now = () => realNow() + 6 * 60e3;
+    try { await stub(() => worker.fetch(post(ai()), Object.assign({ METER_DB: d1(), APP_SHARED_KEY: 'secret-k', ANTHROPIC_API_KEY: 'sk-test' }, SIGNED_ENV))); } finally { Date.now = realNow; }
   }
 }
 
@@ -2237,8 +2302,8 @@ console.log('\nEvery allowance, told to the owner (v79):');
   }
   class FakeEmail { constructor(from, to, raw) { this.from = from; this.to = to; this.raw = raw; } }
   const mails = [];
-  const base = () => ({ APP_SHARED_KEY: 'secret-k', ALERTS: { send: async m => { mails.push(m); } }, ALERT_TO: 'owner@example.com', __EmailMessage: FakeEmail });
-  const ai = () => ({ model: 'claude-haiku-4-5', max_tokens: 10, messages: [], appKey: 'secret-k' });
+  const base = () => Object.assign({}, SIGNED_ENV, { APP_SHARED_KEY: 'secret-k', ALERTS: { send: async m => { mails.push(m); } }, ALERT_TO: 'owner@example.com', __EmailMessage: FakeEmail });
+  const ai = () => (Object.assign({ model: 'claude-haiku-4-5', max_tokens: 10, messages: [], appKey: 'secret-k' }, SIGNED));
   const stub = async (reply, fn) => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'Content-Type': 'application/json' } });
@@ -3036,6 +3101,11 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     recordStatus = 409;
     a2 = await askA({ email: 'again@example.com' });
     expect('v118: an address invited before: it stays, and the invitation goes again', a2.d.invited === true && sentMail[sentMail.length - 1].b.to[0] === 'again@example.com', JSON.stringify(a2));
+    // v127 (the audit of 26 Dec 2026, B3) — anyone may type anyone's address: three to one address, then a person decides
+    const dayOn = () => db.raw.prepare('UPDATE feedback SET at = at - 172800000 WHERE email = ?').run('again@example.com');   // (one request a day is all it takes)
+    dayOn(); await askA({ email: 'AGAIN@example.com' }); dayOn(); a2 = await askA({ email: 'again@example.com' }); dayOn(); s0 = sentMail.length;
+    const a4 = await askA({ email: 'again@example.com' });
+    expect('v127: three automatic invitations to one address in 30 days, the fourth request waits for the owner', a2.d.invited === true && !a4.d.invited && a4.d.ok === true && sentMail.length === s0, JSON.stringify([a2, a4]));
     recordStatus = 403; s0 = sentMail.length; al0 = alerts.length;
     a2 = await askA({ email: 'refused@example.com' });
     row = rowOf('refused@example.com'); g = await admin({ op: 'auto-invite' });

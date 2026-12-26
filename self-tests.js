@@ -23572,7 +23572,8 @@ window.SELF_TESTS = [
         await _aiCallUncached('cost test '+Date.now(), 500, null, null, AI_MODEL_SMALL);
         o=aiSpendRead();
         if(o.calls!==1) throw new Error('a real answer was not counted');
-        if(!near(o.usd, 0.1+0.05)) throw new Error('100k in + 10k out on Haiku should be $0.15, got '+o.usd);
+        var due=aiCallCost(AI_MODEL_SMALL, { input_tokens:100000, output_tokens:10000 });   // v41.36 — $0.15 on Haiku 4.5, $0.015 on 5.5 (the test copy's)
+        if(!near(due, AI_MODEL_SMALL===AI_MODEL_SMALL_NEW ? 0.015 : 0.15) || !near(o.usd, due)) throw new Error('100k in + 10k out on '+AI_MODEL_SMALL+' should be $'+due+', got '+o.usd);
         window.fetch=function(u, init){
           var b={}; try{ b=JSON.parse(init && init.body || '{}'); }catch(e){}
           if(b.messages) return Promise.resolve(new Response(JSON.stringify({ content:[{ text:'{"a":' }], stop_reason:'max_tokens',
@@ -23625,7 +23626,7 @@ window.SELF_TESTS = [
         // (1) The badge says which language is on, and the button says it in full.
         i18nInstall('ru', { Hello:'Привет' });
         if(document.getElementById('langBadge').textContent!=='RU') throw new Error('the 🌐 badge reads '+document.getElementById('langBadge').textContent+', not RU');
-        if(!/Russian/.test(document.getElementById('langBtn').getAttribute('aria-label'))) throw new Error('the 🌐 button does not name the language');
+        if(!/Русский/.test(document.getElementById('langBtn').getAttribute('aria-label'))) throw new Error('the 🌐 button does not name the language');   // v41.36 — by its own name
         i18nInstall('en', null);
         if(document.getElementById('langBadge').textContent!=='EN') throw new Error('back in English the badge does not read EN');
 
@@ -30281,6 +30282,118 @@ window.SELF_TESTS = [
         try{ if(force===null) sessionStorage.removeItem('mkn_setup_force'); else sessionStorage.setItem('mkn_setup_force', force); sessionStorage.removeItem(INVITE_ME_KEY); }catch(e){}
         if(ls) ls.style.display=lsWas;
       }
+    } },
+
+  // ── the audit of 26 Dec 2026 (AUDIT-2026-12-26.md) ──
+  { id:'ui_chosen_shows_in_dark', group:'CSS', name:'A chosen button looks chosen in both themes (v41.36, audit A1)',
+    test: async()=>{
+      // In dark, eleven kinds of button looked the same chosen or not (the amount ×2, the number of columns, the diet and
+      // meal filters…): `:root[data-theme="dark"] .x` is stronger than `.x.active`. Every "chosen" rule is read from the
+      // app's own style sheets, so a new one is checked without being listed here.
+      var pairs={}, walk=function(rules){ [].forEach.call(rules, function(r){
+        if(r.cssRules && r.type!==1) return walk(r.cssRules);
+        if(r.type!==1 || !(r.style.background||r.style.backgroundColor||r.style.borderColor||r.style.borderTopColor||r.style.color)) return;
+        r.selectorText.split(',').forEach(function(x){ var m=/^\s*\.([\w-]+)\.([\w-]+)\s*$/.exec(x);
+          if(m && /^(active|on|selected|open|picked|chosen|current|active-.*|has-.*)$|(-active|-on|-selected)$/.test(m[2])) pairs[m[1]+' '+m[2]]=1; }); }); };
+      [].forEach.call(document.styleSheets, function(x){ try{ walk(x.cssRules); }catch(e){} });
+      var list=Object.keys(pairs); if(list.length<15) throw new Error('only '+list.length+' kinds of chosen button found: this check reads nothing');
+      var prev=getTheme(), box=document.createElement('div'), bad=[];
+      box.style.cssText='position:fixed;left:-9999px;top:0;'; document.body.appendChild(box);
+      try{
+        ['light','dark'].forEach(function(th){ setTheme(th); if((document.documentElement.getAttribute('data-theme')||'light')!==th) throw new Error('the '+th+' theme did not come on');
+          list.forEach(function(q){ var c=q.split(' ');
+            box.innerHTML='<button class="'+c[0]+'" style="transition:none">x</button><button class="'+c[0]+' '+c[1]+'" style="transition:none">x</button>';
+            var a=getComputedStyle(box.children[0]), d=getComputedStyle(box.children[1]);
+            if(a.backgroundColor===d.backgroundColor && a.backgroundImage===d.backgroundImage && a.color===d.color && a.display===d.display && a.opacity===d.opacity
+              && (a.borderTopColor===d.borderTopColor || d.borderTopWidth==='0px')) bad.push('.'+c.join('.')+' ('+th+')'); }); });
+      } finally { box.remove(); setTheme(prev); }
+      if(bad.length) throw new Error('chosen or not, they look the same: '+bad.join(', '));
+    } },
+
+  { id:'ui_hints_readable', group:'CSS', name:'The grey hint inside an empty box can be read in both themes (v41.36, audit A2)',
+    test: async()=>{
+      var rgb=function(c){ return (c.match(/[\d.]+/g)||[]).map(Number); }, lum=function(c){ var f=c.slice(0,3).map(function(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*f[0]+0.7152*f[1]+0.0722*f[2]; };
+      var prev=getTheme(), box=document.createElement('div'), bad=[];
+      box.style.cssText='position:fixed;left:-9999px;top:0;'; document.body.appendChild(box);
+      try{
+        ['light','dark'].forEach(function(th){ setTheme(th); if((document.documentElement.getAttribute('data-theme')||'light')!==th) throw new Error('the '+th+' theme did not come on');
+          ['--card-bg','--bg','--cream'].forEach(function(bgv){
+            box.innerHTML='<input placeholder="x" style="background:var('+bgv+');transition:none">';
+            var i=box.firstChild, bg=rgb(getComputedStyle(i).backgroundColor), ph=getComputedStyle(i,'::placeholder'), fg=rgb(ph.color);
+            if(+ph.opacity<1) bad.push(th+': the hint is faded to '+ph.opacity);
+            var a=lum(fg), b=lum(bg), r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+            if(r<4.5) bad.push(th+' on '+bgv+': '+r.toFixed(2)+':1'); }); });
+      } finally { box.remove(); setTheme(prev); }
+      if(bad.length) throw new Error('needs 4.5:1 — '+bad.join('; '));
+    } },
+
+  { id:'ai_small_model_hands_over', group:'Network', name:'What the new small AI model does not answer is asked of the old one, in the same call (v41.36, audit A4)',
+    test: async()=>{
+      var realFetch=window.fetch, sent=[], answers=[], cache=_aiCacheParkForTest(), spend=null; try{ spend=localStorage.getItem(AI_SPEND_KEY); }catch(e){}
+      var reply=function(o, st){ return new Response(JSON.stringify(o), { status:st||200 }); };
+      try{
+        window.fetch=function(u, opts){ var b={}; try{ b=JSON.parse((opts&&opts.body)||'{}'); }catch(e){}
+          if(!b.model) return realFetch.apply(window, arguments);
+          sent.push(b); return Promise.resolve(answers.shift()()); };
+        var ask=function(list){ sent=[]; answers=list; return _aiCallUncached('hand-over probe', 100, null, null, AI_MODEL_SMALL_NEW); };
+        // it answers: its thinking is no part of the answer, it is given room to think and a low effort
+        var got=await ask([function(){ return reply({ content:[{ type:'thinking', thinking:'hm', signature:'x' },{ type:'text', text:'{"a":1}' }], stop_reason:'end_turn' }); }]);
+        if(got!=='{"a":1}') throw new Error('its thinking got into the answer: '+JSON.stringify(got));
+        if(sent.length!==1 || sent[0].model!==AI_MODEL_SMALL_NEW || sent[0].max_tokens<1100 || !sent[0].output_config || sent[0].output_config.effort!=='low') throw new Error('asked wrongly: '+JSON.stringify(sent.map(function(b){ return [b.model,b.max_tokens,b.output_config]; })));
+        var old=function(){ return reply({ content:[{ type:'text', text:'old' }], stop_reason:'end_turn' }); };
+        var cases={ 'not known (404)':function(){ return reply({ error:{ type:'not_found_error' } }, 404); }, 'refused as asked (400)':function(){ return reply({ error:{ type:'invalid_request_error' } }, 400); },
+          'declined':function(){ return reply({ content:[], stop_reason:'refusal' }); }, 'no words':function(){ return reply({ content:[{ type:'thinking', thinking:'…' }], stop_reason:'end_turn' }); } };
+        for(var k in cases){
+          var r=await ask([cases[k], old]);
+          if(r!=='old' || sent.length!==2 || sent[1].model!==AI_MODEL_SMALL_WAS || sent[1].output_config || sent[1].max_tokens!==100) throw new Error(k+': not handed over as it should be: '+JSON.stringify([r, sent.map(function(b){ return [b.model,b.max_tokens]; })]));
+        }
+        // the other models are asked once, exactly as before
+        sent=[]; answers=[function(){ return reply({ error:{ type:'invalid_request_error' } }, 400); }]; var said='';
+        try{ await _aiCallUncached('hand-over probe', 100, null, null, AI_MODEL); }catch(e){ said=e.message; }
+        if(sent.length!==1 || sent[0].output_config || sent[0].max_tokens!==100 || !/400/.test(said)) throw new Error('the main model was changed too: '+sent.length+' '+said);
+      } finally { window.fetch=realFetch; _aiCacheRestoreForTest(cache); try{ if(spend===null) localStorage.removeItem(AI_SPEND_KEY); else localStorage.setItem(AI_SPEND_KEY, spend); }catch(e){} }
+      var M=1000000, near=function(a,b){ return Math.abs(a-b)<1e-9; };
+      if(!near(aiCallCost(AI_MODEL_SMALL_NEW,{ input_tokens:100000, output_tokens:M }), 0.51)) throw new Error('up to 100,000 tokens of prompt it is $0.10 / $0.50 a million');
+      if(!near(aiCallCost(AI_MODEL_SMALL_NEW,{ input_tokens:60000, cache_read_input_tokens:60000, output_tokens:M }), 0.03+0.003+2.5)) throw new Error('past 100,000 it is $0.50 / $2.50 a million, what is read from the cache counted in');
+      if(APP_CONFIG.environment!=='test' && AI_MODEL_SMALL!==AI_MODEL_SMALL_WAS) throw new Error('the new small model is on in a copy it was not tried for');
+    } },
+
+  { id:'i18n_labels_and_written_numbers', group:'UI', name:'Labels a screen reader says, and phrases with a number of their own, are in the app’s language (v41.36, audit B1, B2)',
+    test: async()=>{
+      // (1) “from Bronze at 10 recipes to Legendary at 1,000”: the files hold it as written, the screen asks with {1} and {2}
+      var d={ 'From 10 recipes to 1,000.':'Von 10 Rezepten bis 1.000.', 'Up to 5 people':'bis zu fünf Leute' };
+      var q=i18nDeriveKey('From 10 recipes to 1,000.', []), slots=q.slots.slice(), got=i18nAsWritten(d, q.key, slots);
+      if(got!=='Von {1} Rezepten bis {2}.' || slots[1]!=='1.000') throw new Error('a phrase kept with its numbers was not found: '+q.key+' → '+got+' '+JSON.stringify(slots));
+      q=i18nDeriveKey('From 12 recipes to 1,000.', []); if(i18nAsWritten(d, q.key, q.slots.slice())!==null) throw new Error('another number was answered with it');
+      q=i18nDeriveKey('Up to 5 people', []); if(i18nAsWritten(d, q.key, q.slots.slice())!==null) throw new Error('a translation without the number was used');
+      // (2) a label the code gives: said in the language at once, its English kept
+      var b=document.createElement('button'); b.textContent='✕'; var box=document.createElement('div'); box.appendChild(b);
+      labelIconButtons(box);
+      if(b.getAttribute('aria-label')!==i18nPhrase('Close') || b.getAttribute('data-i18n-aria-label')!=='Close') throw new Error('✕ is called “'+b.getAttribute('aria-label')+'”');
+      // (3) the words themselves, in every language
+      var keys=['Mark {1} as added','Mark step {1} as done','Interface language: {1}','Role for {1}','Remove {1} from this kitchen','\u{1F4DA} The whole collection: {1} recipes','No chats found in {1}.','No photos came back.','These sources were tried:','words between ** marks are bold in the recipe'];
+      for(var l of ['he','ar','de','es','fr','hu','it','ja','pt','ru','zh']){
+        var t=((await (await fetch('i18n/'+l+'.json', { cache:'no-store' })).json())||{}).strings||{};
+        keys.forEach(function(k){ if(!t[k]) throw new Error(l+' has no “'+k+'”'); if(k.indexOf('{1}')>=0 && t[k].indexOf('{1}')<0) throw new Error(l+' lost the {1} of “'+k+'”'); });
+      }
+      if(_i18nLang!=='en' && I18N_LANGS[_i18nLang]){ i18nRenderBadge(); var lb=document.getElementById('langBtn');
+        if(lb && /^Interface language/.test(lb.getAttribute('aria-label')||'')) throw new Error('the 🌐 button is still called in English'); }
+    } },
+
+  { id:'edit_rows_fill_quietly', group:'Performance', name:'Opening ✏️ Edit does not move the cursor through every ingredient (v41.36, audit B13)',
+    test: async()=>{
+      var tb=document.getElementById('ingsRows'); if(!tb) throw new Error('no ingredient rows');
+      var keep=[].slice.call(tb.childNodes), n=0, on=function(e){ if(tb.contains(e.target)) n++; };
+      var ov=document.getElementById('editOverlay'), was=ov.className, wasStyle=ov.getAttribute('style');
+      document.addEventListener('focusin', on, true);
+      try{
+        ov.classList.add('open'); ov.style.display='flex';
+        loadIngsTable([{ a:'1 cup', n:'flour' },{ sub:'For the sauce' },{ a:'2', n:'eggs' },{ a:'3 tbsp', n:'oil' }]);
+        if(tb.querySelectorAll('.ing-row').length!==4) throw new Error('not every row is there');
+        if(n) throw new Error('the cursor went through '+n+' rows while they were filled in — each one lays the whole page out again');
+        if(_ingsFilling) throw new Error('left as "filling": a new row would not get the cursor');
+      } finally { document.removeEventListener('focusin', on, true); while(tb.firstChild) tb.removeChild(tb.firstChild); keep.forEach(function(x){ tb.appendChild(x); });
+        ov.className=was; if(wasStyle===null) ov.removeAttribute('style'); else ov.setAttribute('style', wasStyle); }
     } },
 ];
 

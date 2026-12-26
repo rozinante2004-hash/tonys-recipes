@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.35 -->
+<!-- Tony's Recipes Collection v41.36 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5602,12 +5602,12 @@ function renderAccessMembers(standIns) {
       chatBtn +
       (m.asks ? '<button class="access-role-btn" style="margin-right:4px;background:var(--gold);" onclick="householdAnswerAsk(' + i + ',true)">\u2705 Allow</button>'
               + '<button class="access-remove-btn" style="margin-right:4px;" onclick="householdAnswerAsk(' + i + ',false)">Decline</button>' : '') +
-      '<select class="access-role-btn" data-i18n-skip-attrs="aria-label" aria-label="Role for ' + escA(m.email) + '" onchange="changeAccessRole(' + i + ',this.value)" style="margin-right:4px;">' +
+      '<select class="access-role-btn" data-i18n-skip-attrs="aria-label" aria-label="' + escA(waSay('Role for {1}', m.email)) + '" onchange="changeAccessRole(' + i + ',this.value)" style="margin-right:4px;">' +
         ['read','write','admin'].map(function(r){ return '<option value="'+r+'"'+(m.role===r?' selected':'')+'>'+roleLabels[r]+'</option>'; }).join('') +
       '</select>' +
       // v37.09 — send the note again whenever it is needed (Tony: one try is not enough)
       '<button class="access-role-btn" title="Send this person a note about the app" onclick="notifyAccessMember(' + i + ')" style="margin-right:4px;">✉️ Notify</button>' +
-      '<button class="access-remove-btn access-x" data-i18n-skip-attrs="aria-label" aria-label="Remove ' + escA(m.name || m.email) + '" onclick="removeAccessMember(' + i + ')">✕</button>' +
+      '<button class="access-remove-btn access-x" data-i18n-skip-attrs="aria-label" aria-label="' + escA(waSay('Remove {1} from this kitchen', m.name || m.email)) + '" onclick="removeAccessMember(' + i + ')">✕</button>' +
       '</div>';
   }).join('');
   updateAccessRules();
@@ -7687,7 +7687,7 @@ function pathDots(counts) {
   var d = document.getElementById('feedbackDot');
   if (d) { d.hidden = !any; d.className = any ? 'fb-dot-new' : ''; }
   var b = document.getElementById('settingsBtn');
-  if (b) b.setAttribute('aria-label', 'Settings' + (any ? ' — something new' : ''));
+  if (b) i18nLabel(b, any ? 'Settings — something new' : 'Settings');   // v41.36 — in the app's language
   return any;
 }
 window.pathDots = pathDots;
@@ -9836,7 +9836,7 @@ function householdMovedNotice(to) {
   ov.innerHTML = '<div style="max-width:420px;">'
     + '<div style="font-size:56px;line-height:1;">\u{1F3E0}</div>'
     + '<h2 style="font-family:\'Playfair Display\',\'Frank Ruhl Libre\',serif;color:var(--heading,#5C3D2E);margin:14px 0 10px;">Your kitchen has moved</h2>'
-    + '<p style="color:var(--ink,#1C1A18);line-height:1.55;margin:0 0 8px;">Your household\u2019s recipes, photos and everyone in it now live at <b dir="ltr">' + escH(host || 'the new address') + '</b>.</p>'
+    + '<p style="color:var(--ink,#1C1A18);line-height:1.55;margin:0 0 8px;">Your household\u2019s recipes, photos and everyone in it now live at <b dir="ltr" data-no-i18n>' + escH(host || 'the new address') + '</b>.</p>'
     + '<p style="color:var(--muted,#6F6A60);line-height:1.55;margin:0 0 20px;">Open it there and sign in with the same Google account \u2014 everything is waiting for you. '
     + 'Then add it to your home screen again, and remove this one.</p>'
     + (url ? '<a id="movedGo" href="' + escA(url) + '" style="display:inline-block;background:var(--terracotta-fill,#C1440E);color:#fff;text-decoration:none;'
@@ -10343,6 +10343,9 @@ async function householdRemoveMember(m) {
   else await hhRef().collection('members').doc(m.uid).delete();
   await householdLoadMembers(); renderAccessMembers();
   toast('✅ ' + m.email + ' removed');
+  // v41.36 (the audit of 26 Dec 2026, A3) — the server hears of it now, not within the day: it stops this kitchen's
+  // notifications to the devices of whoever is no longer in it (Worker v127), and its report has the new list.
+  if (!m.pending && !_selfTestRunning) hhReport({ now: true }).catch(function(){});
 }
 
 // ─── HANDING OVER, DELETING, AND LEAVING FOR GOOD (WP-D, v36.99) ─────────────
@@ -13527,7 +13530,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.35';
+var APP_VERSION = 'v41.36';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14421,6 +14424,7 @@ window.addEventListener('unhandledrejection', function(e) {
   --danger:     #B03030;       /* destructive TEXT; lifted in dark mode */
   --gold:       #DDB354;   /* 4.89:1 on --warm-brown; #D4A843 was 4.39 */
   --ink:        #1C1A18;
+  --hint:       #6B655C;   /* the grey words in an empty box (v41.36) */
   --muted:      #6F6A60;   /* 5.40:1 on white, 4.81 on the cream tiles; #8A8279 was 3.78 */
   --border:     #E8E0D5;
   --card-bg:    #FFFFFF;
@@ -14466,6 +14470,7 @@ window.addEventListener('unhandledrejection', function(e) {
   --gold:       #E3BC63;
   --ink:        #F2EDE6;   /* primary text */
   --muted:      #A79E93;
+  --hint:       #B7AEA3;
   --border:     #382E26;
   --card-bg:    #211B16;
   --bg:         #17140F;
@@ -14742,6 +14747,32 @@ window.addEventListener('unhandledrejection', function(e) {
   .recipe-col-steps .modal-section-title { margin-top: 0; }
 }
 :root[data-theme="dark"] .view-toggle-btn.active-select { background: #3A241A; }
+:root[data-theme="dark"] .view-toggle-btn.active-select { color: var(--terracotta); border-color: var(--terracotta); }
+/* v41.36 (the audit of 26 Dec 2026, A1) — THE CHOSEN ONE. The dark surfaces above are written `:root[data-theme="dark"] .x`,
+   which outweighs a plain `.x.active`: in the dark theme every chosen button (All, ▦ Grid, ×1, Metric, the converter's
+   tabs, an emoji, a servings step) had exactly its neighbours' colours. A new button of this kind needs a line here too;
+   the self test ui_chosen_shows_in_dark reads the style sheets and fails for one that has none. */
+:root[data-theme="dark"] .mult-btn.active,
+:root[data-theme="dark"] .gridcol-btn.active,
+:root[data-theme="dark"] .sel-chip.active,
+:root[data-theme="dark"] .calc-cat-btn.active,
+:root[data-theme="dark"] .view-toggle-btn.active-view,
+:root[data-theme="dark"] .mobile-filter-toggle.active,
+:root[data-theme="dark"] .mobile-filter-toggle.fav-active,
+:root[data-theme="dark"] .mobile-dropdown-btn.has-selection,
+:root[data-theme="dark"] .conv-opt.active,
+:root[data-theme="dark"] .pl-ck.on { background: var(--terracotta-fill); border-color: var(--terracotta-fill); color: #fff; }
+:root[data-theme="dark"] .mobile-filter-toggle.clip-active { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+:root[data-theme="dark"] .emoji-opt.selected { background: #3A241A; border-color: var(--terracotta); }
+:root[data-theme="dark"] .diet-trigger.active-dd { border-color: var(--terracotta); }
+/* v41.36 (A2) — what a box is for, readable: the browser's own grey was 1.5:1 on the brown header and under 4.5:1 in every
+   dark box. (--hint: 5.6:1 on white, 5.2 on cream; dark 6.5:1.) */
+::placeholder { color: var(--hint); opacity: 1; }
+#searchInput::placeholder { color: rgba(255,255,255,0.82); }
+/* v41.36 (B5) — a recipe with no photo: its own pastel, but deep, not a bright square on a dark page */
+:root[data-theme="dark"] .card-image:not(:has(img)),
+:root[data-theme="dark"] .recipe-list-thumb:not(:has(img)),
+:root[data-theme="dark"] .modal-hero:not(:has(img)) { background-image: linear-gradient(rgba(28,23,18,0.76), rgba(28,23,18,0.76)) !important; filter: none; }
 :root[data-theme="dark"] .modal-overlay,
 :root[data-theme="dark"] .calc-overlay { background: rgba(0,0,0,0.62); }
 /* Inputs the browser paints itself. */
@@ -17644,12 +17675,12 @@ body.banner-shown .header {
       <path d="M46 58 C42 50 43 42 47 36 C49 40 47 44 50 41 C53 36 52 28 55 24 C57 31 55 40 58 36 C60 44 57 54 51 58 Z" fill="#D4A843"/>
     </svg>
   </div>
-  <div class="login-logo">Tony's <span>Recipes</span></div>
+  <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.35</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.36</div>
   <div class="login-card">
     <h2>Sign in</h2>
-    <p>Sign in to save your recipes securely to the cloud. Your data stays in your account — nobody else can access it.</p>
+    <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
     <button class="google-signin-btn" id="googleSignInBtn" onclick="startGoogleSignIn()">
       <svg class="google-icon" viewBox="0 0 48 48">
         <path fill="#4285F4" d="M45.5 24.5c0-1.6-.1-3.2-.4-4.7H24v8.9h12.1c-.5 2.7-2.1 5-4.4 6.5v5.4h7.1c4.2-3.9 6.7-9.6 6.7-16.1z"/>
@@ -17736,7 +17767,7 @@ body.banner-shown .header {
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.35</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.36</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18249,7 +18280,7 @@ body.banner-shown .header {
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolSub()" title="Make this line — or every selected line — a sub-title (no step number)">&#9656; Sub-title</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolIndent(1)" aria-label="Indent this line, or the selected lines" title="Indent this line, or the selected lines">&#8677;</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolIndent(-1)" aria-label="Outdent this line, or the selected lines" title="Outdent this line, or the selected lines">&#8676;</button>
-          <span style="font-size:11px;color:var(--muted);">acts on the line your cursor is in, or on every line you select · <b>B</b> or Ctrl+B: **bold** here is bold in the recipe</span>
+          <span style="font-size:11px;color:var(--muted);"><span>acts on the line your cursor is in, or on every line you select</span> · <span>words between ** marks are bold in the recipe</span></span>
         </div>
         <textarea class="form-textarea method-box" id="f-steps" dir="auto" data-i18n-skip-attrs="placeholder" onkeyup="rememberStepCaret()" onclick="rememberStepCaret()" onselect="rememberStepCaret()" onfocus="rememberStepCaret()" placeholder="Boil the pasta&#10;Mix eggs and cheese&#10;Serve hot"></textarea>
       </div>
@@ -20805,8 +20836,9 @@ function labelIconButtons(root) {
     var b = btns[i];
     if (b.getAttribute('aria-label')) continue;
     var txt = (b.textContent || '').trim();
-    var label = ICON_BUTTON_LABELS[txt] || (!txt && b.title ? b.title : '');
-    if (label) { b.setAttribute('aria-label', label); n++; }
+    var known = ICON_BUTTON_LABELS[txt], label = known || (!txt && b.title ? b.title : '');
+    if (known) i18nLabel(b, known); else if (label) b.setAttribute('aria-label', label);   // v41.36 — "Close" was English in every language
+    if (label) n++;
   }
   return n;
 }
@@ -20994,6 +21026,35 @@ function i18nDeriveKey(rawSrc, kids) {
   return { key: parts.join('').replace(/\s+/g, ' ').trim(), slots: slots };
 }
 window.i18nDeriveKey = i18nDeriveKey;
+// v41.36 (the audit of 26 Dec 2026, B1) — a phrase whose number never changes ("from Bronze at 10 recipes to Legendary at
+// 1,000") is kept in the language files as written, while the screen asks with its numbers lifted out ("{1} … {2}"), so
+// it stayed English. The phrase as written is looked up too, and each number goes back where the translation has it
+// (1,000 or 1.000 or 1 000). null when there is no such phrase, or a number of it is not in the translation.
+function i18nAsWritten(dict, key, slots) {
+  if (!dict || !slots || !slots.length) return null;
+  var any = false, lit = key.replace(/\{(\d+)\}/g, function(h, d) { var v = slots[d - 1]; if (typeof v !== 'string') return h; any = true; return v; });
+  var to = any ? dict[lit] : null;
+  if (!to || typeof to !== 'string') return null;
+  for (var i = 0; i < slots.length; i++) {
+    if (typeof slots[i] !== 'string') continue;
+    var at = -1, len = 0, m, re = /\d[\d.,:/\u00a0\u202f]*\d|\d/g, want = slots[i].replace(/\D/g, '');
+    while ((m = re.exec(to)) !== null) { if (to[m.index - 1] !== '{' && m[0].replace(/\D/g, '') === want) { at = m.index; len = m[0].length; break; } }
+    if (at === -1) return null;
+    slots[i] = to.slice(at, at + len);   // the number as the language writes it
+    to = to.slice(0, at) + '{' + (i + 1) + '}' + to.slice(at + len);
+  }
+  return to;
+}
+window.i18nAsWritten = i18nAsWritten;
+// v41.36 — a label the code gives an element that is already on the screen: said in the app's language at once, its English
+// parked as i18nApply parks it (so a change of language finds it, and English comes back).
+function i18nLabel(el, en, attr) {
+  attr = attr || 'aria-label';
+  var to = (typeof _i18nDict !== 'undefined' && typeof i18nPhrase === 'function') ? i18nPhrase(en) : en;
+  if (el.getAttribute(attr) === to) return;
+  el.setAttribute(attr, to); el.setAttribute('data-i18n-' + attr, en); el.setAttribute('data-i18n-at-' + attr, to);
+}
+window.i18nLabel = i18nLabel;
 
 // `slots` says what each placeholder stands for. An ICON at the start or end is
 // not part of the sentence and is stripped; a NUMBER is — "{1} errors recorded"
@@ -22271,6 +22332,18 @@ var I18N_EXTRA = [
   '\u23f3 The photo site is busy \u2014 trying again in a second\u2026',
   '\u26A0\uFE0F {1} is busy right now. Pick another photo, or try this one again in a minute.',
   'That photo\u2019s site',
+  // v41.36 (the audit of 26 Dec 2026, B1, B2, B6) — what stayed English on 69 screens walked through in Hebrew
+  '\u{1F4DA} The whole collection: {1} recipes', 'No chats found in {1}.', 'What went wrong:',
+  'Most often this means {1} in that folder is still empty: uploading the chat file is only half of it, the file also has to be listed there. See {2}.',
+  '\u2699\uFE0F Settings \u2192 \u{1F4AC} WhatsApp Groups',
+  'No photos came back.', 'These sources were tried:', 'could not be reached', 'it gave an answer the app could not read', 'Worker',
+  'could not be reached from this device', 'the service is having trouble right now',
+  'too many searches in the last minute \u2014 it clears on its own, usually within a minute',
+  'Rate limits reset on their own. Waiting a minute and searching again usually works.',
+  'Mark {1} as added', 'Mark step {1} as done', 'Interface language: {1}', 'Role for {1}', 'Remove {1} from this kitchen', 'Button',
+  'acts on the line your cursor is in, or on every line you select', 'words between ** marks are bold in the recipe',
+  'Mark words in an ingredient, the method or the notes, then tap \uD83D\uDD17 to link them to another recipe.',
+  'Sign in to save your recipes securely to the cloud, and to find them on all your devices.',
   // v40.88 — the file import's reading toast (importFromFile, now through i18nPhrase) and a collection's count
   // (applyParsedCollection, "4 recipes" in an element of its own): found making the Hebrew clip 10
   '\u{1F4C2} Reading {1} ({2})\u2026',
@@ -22396,7 +22469,7 @@ var I18N_EXTRA = [
   // v39.53 — links between recipes: the picker, the editor's list, ← Back and what they say (drawn by code)
   '\uD83D\uDD17 Link to a recipe', 'The words:', 'Search your recipes', 'No recipe by that name', 'not among your recipes now',
   'Remove this link', '\u2190 Back', 'Back to the recipe you came from', 'Link to a recipe', 'That recipe is no longer here',
-  'Mark words in an ingredient, the method or the notes, then tap \uD83D\uDD17 (or press Ctrl+K) to link them to another recipe.',
+  'Mark words in an ingredient, the method or the notes, then tap \uD83D\uDD17 to link them to another recipe.',
   'Mark the words first \u2014 in an ingredient, the method or the notes \u2014 then tap \uD83D\uDD17',
   'Mark words on one line', 'Mark a few words, not a whole sentence', '\uD83D\uDD17 Linked to \u201C{1}\u201D',
   // v39.52 — a collection's contents (drawn only for a collection, which no harvest opens)
@@ -22986,6 +23059,7 @@ function i18nApply(root) {
       var to = _i18nDict ? _i18nDict[u.key] : null;
       // v36.37 — no exact answer? The message may have been BUILT: "Saved 12
       // recipes" is not a key and never will be, but "Saved {1} recipes" is.
+      if (!to) to = i18nAsWritten(_i18nDict, u.key, u.slots);   // v41.36
       if (!to && u.key.length < 300) to = i18nMatchPattern(u.key);
       // v36.32 — anything the dictionary cannot answer is REMEMBERED rather
       // than silently left in English. This is the only mechanism that can see
@@ -24981,7 +25055,8 @@ function i18nRenderBadge() {
   if (b && b.textContent !== code) b.textContent = code;
   if (btn) {
     var L = I18N_LANGS[_i18nLang];
-    btn.setAttribute('aria-label', 'Interface language: ' + (L ? L.en : 'English'));
+    btn.setAttribute('data-i18n-skip-attrs', 'aria-label');
+    btn.setAttribute('aria-label', waSay('Interface language: {1}', L ? L.label : 'English'));   // v41.36 — in that language
   }
 }
 window.i18nRenderBadge = i18nRenderBadge;
@@ -26097,13 +26172,14 @@ function applyAriaLabels(root) {
     if (b.getAttribute('aria-label')) return;
     var txt = (b.textContent || '').trim();
     var label = ARIA_LABELS[txt];
+    if (label) { i18nLabel(b, label); return; }   // v41.36 — in the app's language
     // v41.10 — a button with words of its own is called by them. Every title was made the name, so 75 buttons were read out
     // by their explanation alone: "The Work Planner, the timer, the calculator…", never "Tools", and to voice control
     // there was no "Tools" to tap. The explanation is still read, after the name.
     if (!label && b.title && !/\p{L}{2}|[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/u.test(txt)) label = b.title;
     // Any button whose visible text is only emoji/symbols needs a spoken name
     if (!label && txt && !hasWords(txt)) label = b.title || 'Button';
-    if (label) b.setAttribute('aria-label', label);
+    if (label === 'Button') i18nLabel(b, label); else if (label) b.setAttribute('aria-label', label);
   });
 }
 window.applyAriaLabels = applyAriaLabels;
@@ -27393,7 +27469,7 @@ function ingredientLinesHtml(lines, pfx, awkOut, lk) {   // lk: rlPrep — the r
     var key = pfx + '-' + ii;
     return '<li dir="auto"' + (lineIndented(i) ? ' class="line-indent"' : '')
       + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + ii + ')">'
-      + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="Mark ' + escA(noBold(i.n)) + ' as added" '
+      + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="' + escA(waSay('Mark {1} as added', noBold(i.n))) + '" '
       + 'onclick="toggleTick(\'' + key + '\',event)"></button>'
       + '<span class="line-text">' + rlHtml(escB(i.n), lk) + '</span><span class="ing-amount">'
       + ((viewDynamic && dynBase(cv) !== null) ? dynAmountHtml(key, cv, sc, noBold(i.n)) : (amBold ? '<strong>' + escH(sc) + '</strong>' : escH(sc))) + '</span></li>';
@@ -27557,7 +27633,7 @@ function stepLinesHtml(lines, pfx, timerPfx, ings, lk) {
     }).join('');
     return '<li dir="' + (isHeb ? 'rtl' : 'ltr') + '"' + (cls.length ? ' class="' + cls.join(' ') + '"' : '')
       + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + si + ')">'
-      + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="Mark step ' + num + ' as done" '
+      + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="' + escA(waSay('Mark step {1} as done', num)) + '" '
       + 'onclick="toggleTick(\'' + key + '\',event)"></button>'
       + '<span class="step-num">' + num + '</span>'
       + '<span class="step-text">' + rlHtml(boldHtml(ingSet ? scaleStepHtml(txt, viewMult, ingSet) : escH(txt)), lk) + (timers ? '<br>' + timers : '') + '</span></li>';
@@ -28464,7 +28540,7 @@ function drawView(){
       <div class="modal-category">${escH(r.category)}</div>
       <div class="modal-title" id="viewTitle" dir="auto">${escH(r.name)}</div>
       <div class="modal-meta">
-        ${isCollection(r) ? `<span>📚 ${recipeParts(r).length} recipes</span>` : `
+        ${isCollection(r) ? `<span class="coll-count">📚 ${recipeParts(r).length} recipes in this collection</span>` : `
         ${metaVal(r.prep) ? `<bdi data-no-i18n>⏱ ${escH(r.prep)}</bdi>` : ''}${!metaVal(r.servings) ? '' : servingsIsYield(r.servings)
           ? `<bdi>🍽 Yield: <span dir="auto" data-no-i18n>${escH(r.servings)}</span></bdi>`
           : `<bdi>🍽 <span dir="auto" data-no-i18n>${escH(r.servings)}</span> servings</bdi>`}
@@ -28561,9 +28637,8 @@ function drawView(){
       <div id="lineMarkHost">
       <div id="lineMarker"></div>
       ${isCollection(r) ? `<div class="collection-body">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-          📚 ${recipeParts(r).length} recipes in this collection
-          <button class="action-btn" style="font-size:11.5px;padding:5px 9px;margin-inline-start:8px;"
+        <div style="margin-bottom:10px;">
+          <button class="action-btn" style="font-size:11.5px;padding:5px 9px;"
             onclick="splitCollection(${r.id})" title="Turn each into its own recipe">✂️ Split them up</button>
         </div>
         ${collectionTocHtml(recipeParts(r))}
@@ -28583,7 +28658,7 @@ function drawView(){
       <p class="line-mark-hint">Tap a box to tick a line off · tap the line to mark where you are · double-tap to clear <button id="clearTicksBtn" class="voice-btn" style="display:none;" onclick="clearTicks()">Clear ticks</button>${voiceSupported()?` · <button id="voiceBtn" class="voice-btn" onclick="toggleVoice()">🎤 Voice</button>`:''}</p>
       </div>
       ${isCollection(r) ? `<div class="collection-actions-label">
-        📚 The whole collection — ${recipeParts(r).length} recipes
+        <b data-no-i18n style="font-weight:inherit;">${escH(waSay('\u{1F4DA} The whole collection: {1} recipes', recipeParts(r).length))}</b>
         <span>each recipe above has its own buttons</span>
       </div>` : ''}
       <div class="recipe-actions">
@@ -30598,7 +30673,14 @@ var AI_MODEL = 'claude-sonnet-5';
 // name, a help answer — do not need a mid-tier model. Haiku 4.5 is $1/$5, half
 // of Sonnet 5. Anything that reads a photo, a PDF or a whole web page stays on
 // AI_MODEL: those are the calls where the difference would show.
-var AI_MODEL_SMALL = 'claude-haiku-4-5';
+// v41.36 (the audit of 26 Dec 2026, A4) — Haiku 5.5: a tenth of Haiku 4.5's price ($0.10 / $0.50 per million tokens up to
+// 100,000 tokens of prompt). On the TEST copy first, until Tony has tried it there; the family and My Kitchen Notes stay on
+// AI_MODEL_SMALL_WAS. It thinks before it writes (thinking counts against max_tokens, hence aiRoomFor), takes an effort, and
+// may decline: whatever it does not answer (400, 404, a refusal, no words) is asked of AI_MODEL_SMALL_WAS in the same call.
+var AI_MODEL_SMALL_WAS = 'claude-haiku-4-5', AI_MODEL_SMALL_NEW = 'claude-haiku-5-5';
+var AI_MODEL_SMALL = window.APP_CONFIG && APP_CONFIG.environment === 'test' ? AI_MODEL_SMALL_NEW : AI_MODEL_SMALL_WAS;
+function aiRoomFor(model, maxTokens) { return model === AI_MODEL_SMALL_NEW ? Math.ceil((maxTokens || 2000) * 1.35) + 1500 : maxTokens; }   // (the same words are up to 35% more tokens to it)
+window.AI_MODEL_SMALL_WAS = AI_MODEL_SMALL_WAS; window.AI_MODEL_SMALL_NEW = AI_MODEL_SMALL_NEW; window.aiRoomFor = aiRoomFor;
 window.AI_MODEL = AI_MODEL; window.AI_MODEL_SMALL = AI_MODEL_SMALL;
 
 // ─── WHAT THE AI HAS COST THIS MONTH (v36.63, audit H1) ──────────────────────
@@ -30611,6 +30693,9 @@ window.AI_MODEL = AI_MODEL; window.AI_MODEL_SMALL = AI_MODEL_SMALL;
 // than guessing.
 var AI_PRICES = {
   'claude-sonnet-5':  { input: 2, cacheWrite: 2.5,  cacheRead: 0.2, output: 10 },
+  // v41.36 — two cards: a prompt past `over` tokens is charged by `long`
+  'claude-haiku-5-5': { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5,
+                        over: 100000, long: { input: 0.5, cacheWrite: 0.625, cacheRead: 0.05, output: 2.5 } },
   'claude-haiku-4-5': { input: 1, cacheWrite: 1.25, cacheRead: 0.1, output: 5 }
 };
 var AI_WEB_SEARCH_USD = 0.01;             // $10 per 1,000 searches
@@ -30631,6 +30716,7 @@ function aiSpendRead() {
 function aiCallCost(model, usage) {
   var p = AI_PRICES[model];
   if (!p || !usage) return null;
+  if (p.over && (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) + (usage.cache_read_input_tokens || 0) > p.over) p = p.long;
   var M = 1000000;
   var usd = (usage.input_tokens || 0) * p.input / M
           + (usage.cache_creation_input_tokens || 0) * p.cacheWrite / M
@@ -30949,7 +31035,14 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
 
   const MAX_RETRIES = 4;
   let delay = 2000;
-  let budget = aiTimeoutMs(maxTokens);
+  let ask = model || AI_MODEL;   // v41.36 — the model asked now (the new small one hands over to the old one)
+  let budget = aiTimeoutMs(aiRoomFor(ask, maxTokens));
+  const handOver = (why) => {
+    if (ask !== AI_MODEL_SMALL_NEW) return false;
+    ask = AI_MODEL_SMALL_WAS; budget = aiTimeoutMs(maxTokens);
+    syncLog('ai', AI_MODEL_SMALL_NEW + ' did not answer (' + why + ') \u2014 asking ' + ask);
+    return true;
+  };
   let grown = false;   // v40.79 — a cut-off answer is asked for once more, with twice the room
   const t0 = Date.now();
   syncLog('ai', 'AI call: ' + Math.round(prompt.length / 1000) + 'k chars in, '
@@ -30959,10 +31052,11 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
       const body = {
-        model: model || AI_MODEL,
-        max_tokens: maxTokens,
+        model: ask,
+        max_tokens: aiRoomFor(ask, maxTokens),
         messages: [{ role: 'user', content: prompt }]
       };
+      if (ask === AI_MODEL_SMALL_NEW) body.output_config = { effort: 'low' };
       if (tools) body.tools = tools;
       if (system) {
         // A cache breakpoint on the standing instructions. Whether it actually
@@ -31008,6 +31102,7 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
         // v37.57 — our Worker's word about the household's allowance (or the
         // sign-in behind it), said as it is — never "the API key is invalid".
         if (errData && errData.allowance && errData.error) throw aiAllowanceError(errData.error);
+        if ((r.status === 400 || r.status === 404) && handOver('error ' + r.status + ' ' + errText.slice(0, 120))) { attempt--; continue; }
         const errType = (errData.error && errData.error.type) || '';
         if (r.status === 402 || errType === 'billing_error') {
           throw new Error('BILLING: Your Anthropic API credits have run out.\n\nTo top up: https://console.anthropic.com/settings/billing\n\nAll AI features (translate, suggest, import, explore) will not work until credits are added.');
@@ -31019,7 +31114,7 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
       }
       const d = await r.json();
       // Counted before anything below can throw: a truncated answer is still billed.
-      if (d && d.usage) aiSpendNote(model || AI_MODEL, d.usage);
+      if (d && d.usage) aiSpendNote(ask, d.usage);
       if (d && d._meter) aiMeterNote(d._meter);                 // v37.57 — the household's month so far
       // Check for errors in the response body too
       if (d.error) {
@@ -31029,7 +31124,8 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
         }
         throw new Error('API error: ' + (d.error.message || JSON.stringify(d.error)).slice(0,100));
       }
-      var _out = (d.content || []).map(function(b){ return b.text || ''; }).join('\n');
+      var _out = (d.content || []).filter(function(b){ return b.type !== 'thinking' && b.type !== 'redacted_thinking'; }).map(function(b){ return b.text || ''; }).join('\n');   // v41.36 — what it thought is no part of the answer
+      if ((d.stop_reason === 'refusal' || (!_out.trim() && d.stop_reason !== 'max_tokens')) && handOver(d.stop_reason || 'no words')) { attempt--; continue; }
       syncLog('ai', 'AI answered in ' + Math.round((Date.now() - t0) / 1000) + 's, '
         + _out.length + ' chars'
         + (d.stop_reason ? ' (stop: ' + d.stop_reason + ')' : ''));
@@ -31041,7 +31137,7 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
         // usually whole. Asked once more so, up to AI_GROW_MAX; only the words written are billed, so the larger
         // ceiling costs nothing unless the answer is that long. Cut off again → TRUNCATED, as before.
         if (!grown && maxTokens < AI_GROW_MAX) {
-          grown = true; var was = maxTokens; maxTokens = Math.min(AI_GROW_MAX, maxTokens * 2); budget = aiTimeoutMs(maxTokens);
+          grown = true; var was = maxTokens; maxTokens = Math.min(AI_GROW_MAX, maxTokens * 2); budget = aiTimeoutMs(aiRoomFor(ask, maxTokens));
           syncLog('ai', 'The answer was cut off at the ' + was + '-token ceiling \u2014 asked once more with ' + maxTokens);
           attempt--; continue;
         }
@@ -40224,7 +40320,7 @@ function openInviteForOther() {
     +   '<button type="button" class="ask-btn ghost" id="ioCancel">Cancel</button></div>'
     + '<p style="' + small + '">Their address, and what you write, goes only to the app’s owner, to decide on the invitation.</p>'
     + '<p style="' + small + '">To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.</p>'
-    + '<p style="' + small + '">On your own other devices: open <b dir="ltr">' + escH(site) + '</b> there and sign in with the same account.</p>'
+    + '<p style="' + small + '">On your own other devices: open <b dir="ltr" data-no-i18n>' + escH(site) + '</b> there and sign in with the same account.</p>'
     + '</div>';
   function close() { ov.remove(); }
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -41315,6 +41411,7 @@ function addIngRow(amount, name, indented, before) {
   if (before && before.parentNode === tbody) tbody.insertBefore(row, before.nextSibling);
   else tbody.appendChild(row);
   syncIngsTextarea();
+  if (_ingsFilling) return row;   // v41.36
   if (amount) nameInput.focus();
   else if (before) amtInput.focus();
   return row;
@@ -41351,15 +41448,22 @@ function readIngsTable() {
 // keep in sync, but the row/drag handlers still call it.
 function syncIngsTextarea() {}
 
+// v41.36 (the audit of 26 Dec 2026, B13) — while a recipe's rows are being filled in, none of them takes the cursor: each one
+// did, and the browser laid the whole page out again for every ingredient — 12 of them took 0.6 s of the 0.85 s the Edit
+// window needed on a slow phone. The window's own first field gets it, as before.
+var _ingsFilling = false;
 function loadIngsTable(ingredients) {
   var tbody = document.getElementById('ingsRows');
   if (!tbody) return;
   tbody.innerHTML = '';
   if (!ingredients || !ingredients.length) { addIngRow(); return; }
-  ingredients.forEach(function(ing) {
-    if (isSubLine(ing)) addIngSubRow(ing.sub, null, lineIndented(ing));
-    else addIngRow(ing.a || '', ing.n || '', lineIndented(ing));
-  });
+  _ingsFilling = true;
+  try {
+    ingredients.forEach(function(ing) {
+      if (isSubLine(ing)) addIngSubRow(ing.sub, null, lineIndented(ing));
+      else addIngRow(ing.a || '', ing.n || '', lineIndented(ing));
+    });
+  } finally { _ingsFilling = false; }
 }
 
 // A heading row: one field, no amount, and visibly not an ingredient.
@@ -41403,7 +41507,7 @@ function addIngSubRow(text, before, indented) {
   row.appendChild(handle); row.appendChild(input); row.appendChild(indBtn); row.appendChild(delBtn);
   if (before && before.parentNode === tbody) tbody.insertBefore(row, before.nextSibling);
   else tbody.appendChild(row);
-  input.focus();
+  if (!_ingsFilling) input.focus();   // v41.36
   return row;
 }
 window.addIngSubRow = addIngSubRow;
@@ -41792,7 +41896,7 @@ function rlEditDraw() {
       + '<span class="rl-edit-arrow" aria-hidden="true">→</span>'
       + (at ? '<span class="rl-edit-to" dir="auto" data-no-i18n>' + escH(at.name) + '</span>' : '<span class="rl-edit-gone">not among your recipes now</span>')
       + '<button type="button" class="rl-edit-x" onclick="rlEditRemove(' + i + ')" aria-label="Remove this link" title="Remove this link">✕</button></div>';
-  }).join('') : '<div class="rl-edit-hint">Mark words in an ingredient, the method or the notes, then tap 🔗 (or press Ctrl+K) to link them to another recipe.</div>';
+  }).join('') : '<div class="rl-edit-hint">Mark words in an ingredient, the method or the notes, then tap 🔗 to link them to another recipe.</div>';
 }
 function rlEditRemove(i) { _editLinks.splice(i, 1); rlEditDraw(); }
 function rlSaveInto(r) {
@@ -41981,8 +42085,7 @@ async function doPhotoSearch() {
   // than showing whichever one happened to fail last.
   if (failures.length) {
     grid.innerHTML = '<div style="grid-column:1/-1;padding:14px;color:var(--ink);font-size:13px;line-height:1.7;">'
-      + '<strong>No photos came back.</strong> All ' + failures.length + ' source'
-      + (failures.length === 1 ? '' : 's') + ' were tried:<br>'
+      + '<strong>No photos came back.</strong> <span>These sources were tried:</span><br>'
       + failures.map(function(f){ return '• <strong data-no-i18n>' + escH(f.label) + '</strong> — <span>' + escH(f.why) + '</span>'; }).join('<br>')
       + (failures.some(function(f){ return /minute/.test(f.why); })
           ? '<br><br>Rate limits reset on their own. Waiting a minute and searching again usually works.'
@@ -42008,6 +42111,7 @@ function photoErrText(err) {
   if (/\b401\b|\b403\b|unauthor|forbidden/i.test(s))  return 'the API key was rejected (check it in ⚙️ → 👑 App owner → Deployments → Photo Sources)';
   if (/\b5\d\d\b/.test(s))                            return 'the service is having trouble right now';
   if (/failed to fetch|networkerror|load failed/i.test(s)) return 'could not be reached from this device';
+  if (/failed to execute 'json'|json input|not valid json|json parse|unexpected token/i.test(s)) return 'it gave an answer the app could not read';   // v41.36
   if (/invalid json/i.test(s))                        return 'sent something unreadable back — ' + s;
   return s;
 }
@@ -45857,11 +45961,11 @@ async function refreshWaAskState(){
     return;
   }
   none.innerHTML =
-    'No chats found in <code>' + escH(base) + '</code>.<br><br>'
-    + (_waLastFolderError ? '<strong>Reason:</strong> ' + escH(_waLastFolderError) + '<br><br>' : '')
-    + 'Most often this means <code>index.json</code> in that folder is still empty — '
-    + 'uploading the chat file is only half of it, the file also has to be listed there. '
-    + 'See <strong>⚙️ Settings → 💬 WhatsApp Groups</strong>.'
+    // v41.36 — whole sentences in the app's language (they were cut at every <code>, and stayed English)
+    '<div data-no-i18n>' + waSay('No chats found in {1}.', '<code dir="ltr">' + escH(base) + '</code>') + '<br><br>'
+    + (_waLastFolderError ? '<strong>' + escH(waSay('What went wrong:')) + '</strong> <span dir="auto">' + escH(_waLastFolderError) + '</span><br><br>' : '')
+    + waSay('Most often this means {1} in that folder is still empty: uploading the chat file is only half of it, the file also has to be listed there. See {2}.',
+        '<code dir="ltr">index.json</code>', '<strong>' + escH(waSay('⚙️ Settings → 💬 WhatsApp Groups')) + '</strong>') + '</div>'
     + '<div style="margin-top:10px;"><button class="help-btn" data-feature="whatsapp" onclick="openWaSetup()">Open WhatsApp settings</button></div>';
 }
 window.refreshWaAskState = refreshWaAskState;

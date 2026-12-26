@@ -1,4 +1,16 @@
-// Tony's Recipes — Cloudflare Worker v126
+// Tony's Recipes — Cloudflare Worker v127
+// v127: THE AUDIT OF 26 DEC 2026 (AUDIT-2026-12-26.md). (A3) A device of someone who has left a kitchen — removed, moved on,
+//   or their account deleted — went on hearing the kitchens linked with it until it was next opened (45 days at most): a
+//   linked kitchen cannot read the other's members, so nobody checked. Now every household's own report, which lists its
+//   members (household-report: daily, and at once when someone is removed), takes away the devices of whoever is not in it;
+//   a deleted account's or household's go with it. (A6) Limits a day where there were none: notes to the owner, 20 a person
+//   and 300 in all (each may carry a picture and a log); Bring! pages, 60 a connection and 700 in all (each is one of the
+//   day's 1,000 free storage writes). (B3) A page is waited for 25 s and read up to 6 MB, no more. An AI request is passed
+//   on with the fields the app uses and no others: a streamed answer, for one, could not be counted. `health` said `reports`
+//   twice, so the first (the reports repository) was never seen: now `reportsRepo`. The nightly sweep named a table that
+//   does not exist: notices over for a week now go. An address is invited automatically three times in 30 days at most.
+//   (A0) AN AI CALL IS COUNTED ONLY WHEN IT IS MADE: refused calls with no sign-in used up everybody's AI for the day (aiCounted).
+//   (A4) The prices of the models now current (Haiku 5.5, with its dearer rate past 100,000 tokens; Sonnet 5.5 and 5.6).
 // v126: WHICH PAGE IT WAS (Tony, 26 Dec 2026, minutes after v125: "I have tried again and it has managed to retrieve it this
 //   time. No idea why"). His log could not say either: a caption from the reel's watch page was answered with the same `via`
 //   as one from its own page. Now `watch-page` / `watch-page-data`; the app writes `via` in its log as it comes.
@@ -657,7 +669,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v126';
+const WORKER_VERSION = 'v127';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -912,9 +924,18 @@ async function rateLimited(request, env, action) {
         + ' in the Worker\'s variables if the use is real, or wait for it to reset (' + (daily ? '00:00 UTC' : 'the 1st, UTC') + ').' });
     return daily ? ceilingResp('daily', day.used, dayMax) : ceilingResp('monthly', mon.used, monMax);
   }
-  await day.credit();
-  await mon.credit();
+  _aiCredits.set(request, async () => { await day.credit(); await mon.credit(); });   // v127 — counted by aiCounted, once it is known who asks
   return null;
+}
+// v127 — an AI call is counted against the day's and the month's ceilings when it is really about to be made. It used to be
+// counted before anybody asked who was calling: a stranger with the app's public key, refused every time for want of a
+// sign-in, could use up the day's 1,000 in half an hour, and the AI stopped for everyone until midnight.
+const _aiCredits = new WeakMap();
+async function aiCounted(request) {
+  const f = _aiCredits.get(request);
+  if (!f) return;
+  _aiCredits.delete(request);
+  await f();
 }
 
 // What the ceilings currently read. Only shown to a caller that presented the
@@ -1357,6 +1378,7 @@ async function usageSnapshot(env) {
 
 
 // ── Bring! recipe import (v42) ────────────────────────────────────────────────
+const BRING_PER_IP = 60, BRING_ALL_DAY = 700;     // v127 — lists a day, from one connection and in all
 const BRING_PAGE_TTL = 900;                   // seconds a page lives (KV expiry)
 function htmlEsc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1533,7 +1555,7 @@ async function handleRequest(request, env, ctx) {
         taste: keyed ? await tasteOpen(env, String(body.project || '').slice(0, 64)) : undefined,   // v122 — may a visitor try one recipe in this copy?
         feedback: !!env.METER_DB,     // v61 — notes from every copy, one inbox
         mail: !!(env.RESEND_API_KEY && env.METER_DB),   // v98 — a recipe e-mailed by this server
-        reports: !!(env.REPORTS_GITHUB_TOKEN && env.METER_DB),   // v90 — and on to the private reports repository
+        reportsRepo: !!(env.REPORTS_GITHUB_TOKEN && env.METER_DB),   // v90 — and on to the private reports repository; v127 its own name
         alerts: !!(env.ALERTS && env.ALERT_TO),   // v73 — the owner hears about a new device and destructive actions
         owner: ownerEmails(env).length > 0,       // v74 — the owner's address is set (it is no longer in the code)
         retention: { days: KEEP_DAYS, db: !!env.METER_DB },   // v75 — the daily sweep (logs and names after six months)
@@ -1570,6 +1592,17 @@ async function handleRequest(request, env, ctx) {
         .map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 300)).filter(Boolean).slice(0, 200);
       if (!ingredients.length) return jsonResp({ error: 'No ingredients to send' }, 400, corsHeaders);
       const servings = body.servings ? String(body.servings).slice(0, 40) : null;
+      if (env.METER_DB) {   // v127 — each page is one of the day's 1,000 free storage writes
+        let full = false;
+        try {
+          const day = new Date().toISOString().slice(0, 10);
+          const mine = await ceilingCount(env, 'bring-ip:' + await reportsHash(day + '|' + (request.headers.get('CF-Connecting-IP') || 'unknown')), 86400, 1);
+          const all = await ceilingCount(env, 'bring-day:' + day, 86400, 1);
+          full = mine.used >= BRING_PER_IP || all.used >= BRING_ALL_DAY;
+          if (!full) { await mine.credit(); await all.credit(); }
+        } catch (e) {}   // (the counting out of order is no reason to refuse a shopping list)
+        if (full) return jsonResp({ error: 'BRING: that is enough lists for one day \u2014 try again tomorrow.', rateLimited: true }, 429, corsHeaders);
+      }
       const code = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
       await env.BRING_KV.put('bringrecipe:' + code, JSON.stringify({ name, ingredients, servings }), { expirationTtl: BRING_PAGE_TTL });
       const url = new URL(request.url).origin + '/bring-recipe/' + code;
@@ -1699,7 +1732,7 @@ async function handleRequest(request, env, ctx) {
 
     if (body.action === 'fetch-url') {
       const url = body.url;
-      if (!url || !url.startsWith('http')) return jsonResp({ error: 'Invalid URL' }, 400);
+      if (typeof url !== 'string' || url.length > 4000 || !/^https?:\/\//i.test(url)) return jsonResp({ error: 'Invalid URL' }, 400);
 
       // Check if it's a YouTube URL — use Data API instead
       const ytId = extractYouTubeId(url);
@@ -1759,6 +1792,7 @@ async function handleRequest(request, env, ctx) {
             'Accept-Language': 'he,en;q=0.9',
           },
           redirect: 'follow',
+          signal: AbortSignal.timeout(PAGE_WAIT_MS),   // v127
         });
         if (!r.ok) {
           if (ti === 0) return jsonResp({ error: 'Page returned ' + r.status, text: '' });
@@ -2093,16 +2127,15 @@ async function handleRequest(request, env, ctx) {
       // nutrition, suggest, explore, diet auto-tag. The CORS reasoning behind v35
       // was right; what went unchecked was what this path then did with the field.
       // Anything added to workerBody() in index.html must be added here too.
+      // v127 — the other way about: only what the app's requests are made of goes on (AI_FIELDS), so a field nobody meant,
+      // `stream` for one (its answer is not JSON: billed, and not counted), never reaches the API.
       const forwarded = {};
-      Object.keys(body).forEach(function(k) {
-        // Worker-only, never Anthropic's (v60: the sign-in and the household too)
-        if (k === 'appKey' || k === 'action' || k === 'idToken' || k === 'hid') return;
-        forwarded[k] = body[k];
-      });
+      AI_FIELDS.forEach(function(k) { if (body[k] !== undefined) forwarded[k] = body[k]; });
       const refused = aiRequestRefused(forwarded, env);           // v66
       if (refused) return refused;
       const metered = await meterStart(request, env, body);
       if (metered.resp) return metered.resp;
+      await aiCounted(request);   // v127
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
@@ -2177,6 +2210,7 @@ function projectCap(project, env) {
 }
 function isStrict(project, env) { return csvList(env.CAPPED_PROJECTS, CAPPED_PROJECTS_DEFAULT).includes(project); }
 function isCapped(project, env) { return isStrict(project, env) || projectCap(project, env) !== null; }
+const AI_FIELDS = ['model', 'max_tokens', 'messages', 'system', 'tools', 'tool_choice', 'thinking', 'output_config', 'stop_sequences'];   // v127
 const AI_MODELS_DEFAULT = 'claude-sonnet-,claude-haiku-';      // v66
 const BRING_RETIRED = ['bring-add', 'bring-lists', 'bring-token-status', 'bring-settoken'];   // v66
 const AI_MAX_TOKENS_DEFAULT = 32000;                             // v66
@@ -2198,6 +2232,10 @@ const AI_CAP_USD_DEFAULT = 2, AI_CAP_FIRST_USD_DEFAULT = 4;
 // under-counted.
 const AI_PRICES = {
   'claude-sonnet-5':  { input: 2, cacheWrite: 2.5,  cacheRead: 0.2, output: 10 },
+  'claude-sonnet-5-5': { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },   // v127
+  'claude-sonnet-5-6': { input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5,
+    over: 100000, long: { input: 0.5, cacheWrite: 0.625, cacheRead: 0.05, output: 2.5 } },   // its dearer card, by the prompt's length
   'claude-haiku-4-5': { input: 1, cacheWrite: 1.25, cacheRead: 0.1, output: 5 }
 };
 const AI_PRICE_UNKNOWN = { input: 5, cacheWrite: 6.25, cacheRead: 0.5, output: 25 };
@@ -2206,7 +2244,9 @@ function csvList(v, dflt) { return String(v || dflt).split(',').map(s => s.trim(
 // v74 — the owner's address(es), from the Worker's settings only (never written in this file).
 function ownerEmails(env) { return csvList(env.OWNER_EMAILS || env.OWNER_EMAIL, '').map(s => s.toLowerCase()); }
 function aiCostUsd(model, usage) {
-  const p = AI_PRICES[model] || AI_PRICE_UNKNOWN, M = 1e6, u = usage || {};
+  const u = usage || {}, M = 1e6;
+  let p = AI_PRICES[model] || AI_PRICE_UNKNOWN;
+  if (p.over && (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0) > p.over) p = p.long;
   return (u.input_tokens || 0) * p.input / M + (u.cache_creation_input_tokens || 0) * p.cacheWrite / M
        + (u.cache_read_input_tokens || 0) * p.cacheRead / M + (u.output_tokens || 0) * p.output / M
        + ((u.server_tool_use || {}).web_search_requests || 0) * AI_WEB_SEARCH_USD;
@@ -3387,6 +3427,19 @@ function reportSummary(r) {
     recipes: num(r.recipes)          // v76 — how big the collection is (a number only)
   };
 }
+// v127 (A3) — the devices of whoever is no longer in a household hear nothing more of it (its own chats ask the database who is
+// in it at each message; a linked kitchen's cannot). `keep`: the members' ids; without it every device of the household goes.
+async function pushLeft(env, project, hid, keep) {
+  if (!env.METER_DB) return 0;
+  try {
+    const db = await pushDb(env);
+    if (!keep) return ((await db.prepare('DELETE FROM push_subs WHERE project = ?1 AND hid = ?2').bind(project, hid).run()).meta || {}).changes || 0;
+    const rows = (await db.prepare('SELECT endpoint, uid FROM push_subs WHERE project = ?1 AND hid = ?2').bind(project, hid).all()).results || [];
+    let n = 0;
+    for (const r of rows) if (!keep.has(r.uid)) { await db.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(r.endpoint).run(); n++; }
+    return n;
+  } catch (e) { return 0; }
+}
 async function householdReport(request, env, body) {
   if (!env.METER_DB) return jsonResp({ error: 'REPORT: not set up on this Worker (METER_DB).', needsConfig: true }, 503);
   const hid = String(body.hid || '');
@@ -3405,6 +3458,7 @@ async function householdReport(request, env, body) {
     if (hh.role !== 'owner') return jsonResp({ error: 'REPORT: only its owner deletes a household.' }, 403);
     await markDeleted(db, claims.aud, hid, { by: String(claims.email || ''), how: body.how === 'account' ? 'account' : 'household',
       name: hh.name, code: hh.code, created: hh.created, report: body.report });
+    await pushLeft(env, claims.aud, hid, null);   // v127
     return jsonResp({ ok: true, gone: true });
   }
   const old = await reportRow(db, claims.aud, hid);
@@ -3417,6 +3471,7 @@ async function householdReport(request, env, body) {
     if (hh.name) sum0.name = hh.name;
     if (hh.code) sum0.code = hh.code;
     await putReport(db, claims.aud, hid, sum0);
+    try { await (await pushDb(env)).prepare('DELETE FROM push_subs WHERE project = ?1 AND uid = ?2').bind(claims.aud, claims.sub).run(); } catch (e) {}   // v127 — all their devices
     return jsonResp({ ok: true, left: true });
   }
   const sum = reportSummary(body.report);
@@ -3426,6 +3481,8 @@ async function householdReport(request, env, body) {
   if (hh.created) sum.createdAt = hh.created;
   if (JSON.stringify(sum).length > 65536) return jsonResp({ error: 'REPORT: too large.' }, 413);
   await putReport(db, claims.aud, hid, sum);
+  const ids = new Set(sum.members.map(m => m.uid).filter(Boolean));
+  if (ids.has(claims.sub)) await pushLeft(env, claims.aud, hid, ids);   // v127 — (a list without its own sender is not one to go by)
   return jsonResp({ ok: true });
 }
 async function reportRow(db, project, hid) {
@@ -3468,6 +3525,7 @@ async function feedbackTable(db) {
   }
 }
 let _feedbackReady = false;
+const NOTES_PER_DAY = 20, NOTES_ALL_DAY = 300;   // v127 — a note may carry a picture (750 KB) and a log (200 KB)
 async function feedbackSend(request, env, body) {
   if (!env.METER_DB) return jsonResp({ error: 'FEEDBACK: not set up on this Worker (METER_DB).', needsConfig: true }, 503);
   let claims;
@@ -3479,11 +3537,15 @@ async function feedbackSend(request, env, body) {
   const shot = str(n.shot, 750000);
   if (shot && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(shot)) return jsonResp({ error: 'FEEDBACK: the screenshot is not a picture.' }, 400);
   const db = await meterDb(env);
+  const day = new Date().toISOString().slice(0, 10);   // v127
+  const mine = await ceilingCount(env, 'note:' + day + ':' + claims.sub, 86400, 1), all = await ceilingCount(env, 'note:' + day, 86400, 1);
+  if (mine.used >= NOTES_PER_DAY || all.used >= NOTES_ALL_DAY) return jsonResp({ error: 'FEEDBACK: that is enough notes for one day \u2014 please send the rest tomorrow.', rateLimited: true }, 429);
   await feedbackTable(db);
   const r = await db.prepare('INSERT INTO feedback (project, uid, email, name, hid, household, text, shot, log, version, env, device, lang, at, status) '
     + 'VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, \'new\')')
     .bind(claims.aud, claims.sub, str(claims.email, 200), str(n.name, 120), str(n.hid, 64), str(n.household, 120), text, shot,
           str(n.log, 200000), str(n.version, 20), str(n.env, 20), str(n.device, 300), str(n.lang, 10), Date.now()).run();
+  await mine.credit(); await all.credit();
   return jsonResp({ ok: true, id: (r && r.meta && r.meta.last_row_id) || null });
 }
 // v97 — "Closed beta — Ask for an invitation": see the heading. v110 — 5 a day from one network address (was 3).
@@ -3591,6 +3653,7 @@ async function autoInviteShow(env, db, project, cfg) {
     today, perDay: MAIL_INVITES_DAY, last: cfg.last || null, remind: !!cfg.remind, waiting, reminded };   // v121
 }
 // The invitations' own daily count (40, as the owner's), under a name of their own.
+const AUTO_INVITES_ONE = 3;   // v127
 const AUTO_INVITE_SUB = 'auto-invite';
 // The helper: an ordinary account in that copy, made with its public web key (Firebase's sign-up, e-mail and password).
 // Its address is on the app's own domain, under a name nobody reads; nothing is ever sent to it.
@@ -3653,6 +3716,9 @@ async function autoInviteMaybe(env, db, project, email, lang, rowId) {
   let why = '';
   try {
     if (!t || !t.subject || !t.text) throw new Error('no wording for the invitation was sent from the app \u2014 switch automatic invitations off and on again');
+    // v127 — anyone may type anyone's address: three automatic invitations to one address in 30 days, then the request waits for the owner
+    const before = await ceilingCount(env, 'auto-invited:' + await reportsHash(project + '|' + String(email).trim().toLowerCase()), 30 * 86400, 1);
+    if (before.used >= AUTO_INVITES_ONE) throw new Error('this address was invited ' + before.used + ' times in the last 30 days');
     if (!cfg.helper || !cfg.helper.uid) throw new Error('there is no helper \u2014 switch automatic invitations off and on again');
     const tok = await autoInviteHelperToken(env, project, cfg);
     const k = await inviteKeyOf(env, project, email), keyed = await autoInviteRecord(env, project, tok, email, k ? await reportsHash(k) : '');
@@ -3661,6 +3727,7 @@ async function autoInviteMaybe(env, db, project, email, lang, rowId) {
     const sent = await mailOut(env, { sub: AUTO_INVITE_SUB, aud: project }, '', email, t.subject, () => mailInviteHtml(words, lang === 'he'), words, null,
       { kind: 'invite', perDay: MAIL_INVITES_DAY, from: '"My Kitchen Notes" <' + addr + '>', replyTo: addr });
     if (sent.status !== 200) { let d = {}; try { d = await sent.json(); } catch (e) {} throw new Error(String(d.error || ('the e-mail service answered ' + sent.status)).replace(/^MAIL:\s*/, '')); }
+    await before.credit();
   } catch (e) { why = String((e && e.message) || e).slice(0, 300); }
   if (!why) await inviteWaitNote(env, project, email, lang);   // v121
   if (!why && rowId) {
@@ -3884,6 +3951,7 @@ async function searchWords(request, env, body) {
   if (limited) return limited;
   const metered = await meterStart(request, env, body);
   if (metered.resp) return metered.resp;
+  await aiCounted(request);   // v127
   const names = missing.map(function (l) { return KITCHEN_LANG_NAMES[l] + ' (' + l + ')'; }).join(', ');
   const prompt = 'A cook typed this into the search box of a recipe app: "' + term + '".\n'
     + 'For each of these languages, give the words a recipe written in that language would use for the same thing: '
@@ -4001,7 +4069,7 @@ async function taste(request, env, body, ctx) {
   const ai = await ceilingCount(env, 'taste-ai:' + day, 86400, 1);
   if (!env.ANTHROPIC_API_KEY || ai.used >= TASTE_AI_DAY) return jsonResp({ ok: false, why: 'later' });
   if (await rateLimited(request, env, 'ai')) return jsonResp({ ok: false, why: 'later' });
-  await ai.credit();
+  await ai.credit(); await aiCounted(request);   // v127
   const one = await tasteRead(env, text.slice(0, TASTE_TEXT_MAX));
   return jsonResp(one === 'unread' ? { ok: false, why: 'unread' } : one ? { ok: true, by: 'ai', recipes: [one] } : { ok: false, why: social ? 'video' : 'none' });
 }
@@ -4715,8 +4783,24 @@ function decodePage(bytes, cs) {
   }
   return utf8;
 }
+// v127 — a page is words: past PAGE_MAX_BYTES nothing more is read (a link to a film or an endless page filled the memory
+// this server has, and the answer was "Worker error"). What was read by then is used.
+const PAGE_WAIT_MS = 25000, PAGE_MAX_BYTES = 6 * 1024 * 1024;
+async function bodyUpTo(r, max) {
+  if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); return b.length > max ? b.slice(0, max) : b; }
+  const reader = r.body.getReader(), parts = []; let n = 0;
+  while (n < max) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); n += value.length;
+  }
+  if (n >= max) { try { await reader.cancel(); } catch (e) {} }
+  const out = new Uint8Array(Math.min(n, max)); let at = 0;
+  for (const p of parts) { const q = at + p.length > out.length ? p.subarray(0, out.length - at) : p; out.set(q, at); at += q.length; }
+  return out;
+}
 async function pageText(r) {
-  const bytes = new Uint8Array(await r.arrayBuffer());
+  const bytes = await bodyUpTo(r, PAGE_MAX_BYTES);
   return decodePage(bytes, pageCharset(r.headers.get('content-type'), bytes));
 }
 
@@ -5630,7 +5714,8 @@ export default {
       // v78 — the AI ceiling counters and the allowance notices that have run their time.
       if (env.METER_DB) {
         try { await env.METER_DB.prepare('DELETE FROM counters WHERE until < ?1').bind(at).run(); } catch (e) {}
-        try { await env.METER_DB.prepare('DELETE FROM server_notices WHERE until < ?1').bind(at).run(); } catch (e) {}
+        // v127 — (it said server_notices, a table that never was) kept a week after its end: raiseNotice still asks when it last mailed
+        try { await env.METER_DB.prepare('DELETE FROM allowance_notices WHERE until < ?1').bind(at - 7 * 864e5).run(); } catch (e) {}
       }
       return done;
     });
@@ -5674,4 +5759,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v126 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v127 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

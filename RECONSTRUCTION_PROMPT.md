@@ -2070,6 +2070,19 @@ first waits for `_photosBack` (8 s at most). The index listener's first answer i
 chosen or with `?setup=1`. **Facebook (Worker v124):** the video embed's notice; `unfollowed` (a share link not followed: a short embed text is a notice);
 one try at m.facebook.com. **(Worker v125):** a reel whose own page gives nothing (a login page, no caption) is read once from `https://www.facebook.com/watch/?v=<id>`; `tried` names the post a share link led to; `via` is then `watch-page` or `watch-page-data` (v126), and the app logs `tried` on every success (v41.35).
 
+**The audit of 26 Dec 2026 (v41.36, Worker v127).** *Server:* an AI call goes through `aiCounted(request)` and is counted against the day and the
+month only after `meterStart` has proven the sign-in and the kitchen (an unsigned one is refused and costs nothing); only `AI_FIELDS` go on to the API
+(never `stream`); `fetch-url` takes a real http(s) address, waits `PAGE_WAIT_MS` (25 s) and reads `PAGE_MAX_BYTES` (6 MB, `bodyUpTo`; more → used as far
+as read); `bring-recipe-page` 60 per connection and 700 a day; `feedback-send` 20 a person and 300 a day; `household-report` calls `pushLeft`: devices in
+`push_subs` whose person is not in the reported list (which must hold its sender) are deleted, `gone` → the household's, `left` → that person's; three
+automatic invitations to one address in 30 days (counter by hash), then the request waits; prices per model may have a second card (`over`, `long`).
+*App:* `householdRemoveMember` sends that report at once (`hhReport({now:true})`). The small jobs' model is `AI_MODEL_SMALL`: `claude-haiku-5-5` where
+`APP_CONFIG.environment === 'test'`, else `claude-haiku-4-5`; the new one is sent `output_config: {effort:'low'}` and `max_tokens` × 1.35 + 1,500
+(`aiRoomFor`), its thinking blocks are left out of the answer, and a 400, a 404, a refusal or no words hand the same call to `AI_MODEL_SMALL_WAS`.
+*Look:* every "chosen" look needs its own dark rule (`:root[data-theme="dark"] .x` beats `.x.active`); `--hint` colours every placeholder (opacity 1); a
+recipe without a photo is a deep tone in dark. *Languages:* a label the code gives goes through `i18nLabel(el, english)`; `i18nAsWritten` finds a phrase
+kept with its own numbers. Filling the ingredient rows moves no cursor (`_ingsFilling`). `_headers`: Strict-Transport-Security, Permissions-Policy.
+
 **A taste before registering (v41.16, Worker v122; idea 13).** Health `taste: true` (D1 `owner_prefs` `taste:<project>`, the owner's switch
 `openTasteSwitch` → meter-admin `taste` / `taste-set`) shows `#swTaste` on the welcome: `setupTaste` (paste a link) → `setupTasteRead` →
 Worker `taste {url, project}` → `setupTasteShow`; kept in localStorage `mkn_taste {recipe, url, image, at}` (30 days, one a device), named on
