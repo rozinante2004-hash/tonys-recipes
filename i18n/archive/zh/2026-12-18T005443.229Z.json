@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1797555234186,
- "count": 3321,
+ "count": 3320,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2007,7 +2007,6 @@
   "Your request was not sent: {1}": "你的请求未发送:{1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "结果已保存到你的账户。这个多出来的 Safari 标签页现在会关闭——请回到主屏幕上的 My Kitchen Notes。",
   "Your result is saved to your account. This extra Safari tab closes now.": "结果已保存到你的账户。这个多出来的 Safari 标签页现在会关闭。",
-  "Your role: 👑 Owner": "你的角色：👑 所有者",
   "Your sign-in could not be checked. Reload the app and try again.": "无法验证您的登录。请重新加载应用后再试。",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "你的版本保留在下方的🕘版本历史中，可供你对比和恢复。",
   "_chat.zip": "_chat.zip",

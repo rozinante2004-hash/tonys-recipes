@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798173683747,
- "count": 3903,
+ "count": 3902,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2455,7 +2455,6 @@
   "Your request was not sent: {1}": "リクエストを送信できませんでした：{1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "結果はアカウントに保存されました。この余分な Safari のタブは今閉じます。ホーム画面の My Kitchen Notes に戻ってください。",
   "Your result is saved to your account. This extra Safari tab closes now.": "結果はアカウントに保存されました。この余分な Safari のタブは今閉じます。",
-  "Your role: 👑 Owner": "あなたの役割：👑 オーナー",
   "Your sign-in could not be checked. Reload the app and try again.": "サインインを確認できませんでした。アプリを再読み込みして、もう一度お試しください。",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "変更前のバージョンは下の🕘バージョン履歴に残るので、比較や復元ができます。",
   "Zipped exports are read without unpacking by hand": "ZIP形式のエクスポートは、手動で解凍しなくても読み込めます",

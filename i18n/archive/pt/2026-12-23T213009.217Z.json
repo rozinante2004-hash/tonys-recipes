@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798061328786,
- "count": 3177,
+ "count": 3176,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1927,7 +1927,6 @@
   "Your request was not sent: {1}": "Seu pedido não foi enviado: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "O seu resultado foi guardado na sua conta. Este separador extra do Safari fecha-se agora — volte ao My Kitchen Notes na sua tela inicial.",
   "Your result is saved to your account. This extra Safari tab closes now.": "O seu resultado foi guardado na sua conta. Este separador extra do Safari fecha-se agora.",
-  "Your role: 👑 Owner": "O teu papel: 👑 Proprietário",
   "Your sign-in could not be checked. Reload the app and try again.": "Não foi possível verificar o seu início de sessão. Recarregue a app e tente novamente.",
   "_chat.zip": "_chat.zip",
   "a few more seconds": "mais alguns segundos",

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1797979749847,
- "count": 3661,
+ "count": 3660,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2311,7 +2311,6 @@
   "Your request was not sent: {1}": "Запрос не отправлен: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "Результат сохранён в вашем аккаунте. Эта лишняя вкладка Safari сейчас закроется — вернитесь в My Kitchen Notes на экране «Домой».",
   "Your result is saved to your account. This extra Safari tab closes now.": "Результат сохранён в вашем аккаунте. Эта лишняя вкладка Safari сейчас закроется.",
-  "Your role: 👑 Owner": "Ваша роль: 👑 Владелец",
   "Your sign-in could not be checked. Reload the app and try again.": "Не удалось проверить ваш вход. Перезагрузите приложение и повторите попытку.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "Ваша версия сохранена в 🕘 Истории версий ниже — её можно сравнить и восстановить.",
   "Zipped exports are read without unpacking by hand": "ZIP-архивы экспорта читаются без ручной распаковки",

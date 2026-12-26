@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1797555234186,
- "count": 3224,
+ "count": 3223,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -1946,7 +1946,6 @@
   "Your request was not sent: {1}": "La tua richiesta non è stata inviata: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "Il tuo risultato è salvato nel tuo account. Questa scheda in più di Safari si chiude ora: torna a My Kitchen Notes nella schermata Home.",
   "Your result is saved to your account. This extra Safari tab closes now.": "Il tuo risultato è salvato nel tuo account. Questa scheda in più di Safari si chiude ora.",
-  "Your role: 👑 Owner": "Il tuo ruolo: 👑 Proprietario",
   "Your sign-in could not be checked. Reload the app and try again.": "Non è stato possibile verificare il tuo accesso. Ricarica l’app e riprova.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "La tua versione viene conservata in 🕘 Cronologia versioni qui sotto, così puoi confrontarla e ripristinarla.",
   "_chat.zip": "_chat.zip",

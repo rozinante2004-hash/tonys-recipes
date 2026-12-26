@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1797755289768,
- "count": 3103,
+ "count": 3102,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1863,7 +1863,6 @@
   "Your request was not sent: {1}": "A kérésed nem lett elküldve: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "Az eredményed elmentve a fiókodba. Ez a fölösleges Safari-lap most bezárul – térj vissza a My Kitchen Notes-hoz a kezdőképernyődön.",
   "Your result is saved to your account. This extra Safari tab closes now.": "Az eredményed elmentve a fiókodba. Ez a fölösleges Safari-lap most bezárul.",
-  "Your role: 👑 Owner": "A szereped: 👑 Tulajdonos",
   "Your sign-in could not be checked. Reload the app and try again.": "A bejelentkezését nem sikerült ellenőrizni. Töltse újra az alkalmazást, és próbálja újra.",
   "_chat.zip": "_chat.zip",
   "a few more seconds": "még pár másodperc",

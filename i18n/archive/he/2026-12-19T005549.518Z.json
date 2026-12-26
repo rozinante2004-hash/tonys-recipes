@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1797641696289,
- "count": 3750,
+ "count": 3749,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2345,7 +2345,6 @@
   "Your request was not sent: {1}": "הבקשה שלכם לא נשלחה: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "התוצאה נשמרה בחשבון שלכם. הלשונית הנוספת הזו ב-Safari נסגרת עכשיו — חזרו ל-My Kitchen Notes במסך הבית.",
   "Your result is saved to your account. This extra Safari tab closes now.": "התוצאה נשמרה בחשבון שלכם. הלשונית הנוספת הזו ב-Safari נסגרת עכשיו.",
-  "Your role: 👑 Owner": "התפקיד שלכם: 👑 בעלים",
   "Your sign-in could not be checked. Reload the app and try again.": "לא ניתן היה לבדוק את ההתחברות שלכם. טענו מחדש את האפליקציה ונסו שוב.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "הגרסה שלכם נשמרת ב-🕘 היסטוריית גרסאות למטה, כדי שתוכלו להשוות ולשחזר אותה.",
   "Zipped exports are read without unpacking by hand": "קבצי ייצוא דחוסים נקראים בלי צורך בחילוץ ידני",

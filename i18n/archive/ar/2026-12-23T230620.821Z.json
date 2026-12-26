@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798067117294,
- "count": 3440,
+ "count": 3439,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2092,7 +2092,6 @@
   "Your request was not sent: {1}": "لم يُرسل طلبك: {1}",
   "Your result is saved to your account. This extra Safari tab closes now — go back to My Kitchen Notes on your Home Screen.": "حُفظت النتيجة في حسابك. يُغلق تبويب Safari الإضافي هذا الآن — عد إلى My Kitchen Notes على شاشتك الرئيسية.",
   "Your result is saved to your account. This extra Safari tab closes now.": "حُفظت النتيجة في حسابك. يُغلق تبويب Safari الإضافي هذا الآن.",
-  "Your role: 👑 Owner": "دورك: 👑 المالك",
   "Your sign-in could not be checked. Reload the app and try again.": "تعذّر التحقق من تسجيل دخولك. أعد تحميل التطبيق وحاول مرة أخرى.",
   "Your version is kept in 🕘 Version history below, so you can compare and restore it.": "نسختك محفوظة في 🕘 سجل الإصدارات تحت، عشان تقدر تقارنها وترجعلها.",
   "_chat.zip": "_chat.zip",
