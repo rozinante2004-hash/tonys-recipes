@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798288932850,
- "count": 3975,
+ "count": 3976,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3977,6 +3977,7 @@
   "The 📅 Weekly Meal Plan: dishes for each day, planned by the whole kitchen, and one shopping list for the week.": "📅 Меню на неделю: блюда на каждый день, которые планирует вся кухня, и один список покупок на неделю.",
   "♿ Accessibility statement": "♿ Заявление о доступности",
   "Accessibility statement": "Заявление о доступности",
-  "What the app does for people with disabilities, what is not there yet, and where to write.": "Что приложение делает для людей с инвалидностью, чего пока нет и куда написать."
+  "What the app does for people with disabilities, what is not there yet, and where to write.": "Что приложение делает для людей с инвалидностью, чего пока нет и куда написать.",
+  "One week, one shopping list.": "Одна неделя, один список покупок."
  }
 }

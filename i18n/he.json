@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798289008846,
- "count": 4102,
+ "count": 4103,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4104,6 +4104,7 @@
   "The 📅 Weekly Meal Plan: dishes for each day, planned by the whole kitchen, and one shopping list for the week.": "📅 תפריט שבועי: מנות לכל יום, בתכנון משותף של כל המטבח, ורשימת קניות אחת לכל השבוע.",
   "♿ Accessibility statement": "♿ הצהרת נגישות",
   "Accessibility statement": "הצהרת נגישות",
-  "What the app does for people with disabilities, what is not there yet, and where to write.": "מה האפליקציה עושה למען אנשים עם מוגבלות, מה עדיין אין, ולאן לכתוב."
+  "What the app does for people with disabilities, what is not there yet, and where to write.": "מה האפליקציה עושה למען אנשים עם מוגבלות, מה עדיין אין, ולאן לכתוב.",
+  "One week, one shopping list.": "שבוע אחד, רשימת קניות אחת."
  }
 }

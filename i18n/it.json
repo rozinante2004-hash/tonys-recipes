@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798288932850,
- "count": 3585,
+ "count": 3586,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3587,6 +3587,7 @@
   "The 📅 Weekly Meal Plan: dishes for each day, planned by the whole kitchen, and one shopping list for the week.": "📅 Menù settimanale: piatti per ogni giorno, pianificati da tutta la cucina, e un’unica lista della spesa per la settimana.",
   "♿ Accessibility statement": "♿ Dichiarazione di accessibilità",
   "Accessibility statement": "Dichiarazione di accessibilità",
-  "What the app does for people with disabilities, what is not there yet, and where to write.": "Che cosa fa l’app per le persone con disabilità, che cosa manca ancora e dove scrivere."
+  "What the app does for people with disabilities, what is not there yet, and where to write.": "Che cosa fa l’app per le persone con disabilità, che cosa manca ancora e dove scrivere.",
+  "One week, one shopping list.": "Una settimana, una sola lista della spesa."
  }
 }

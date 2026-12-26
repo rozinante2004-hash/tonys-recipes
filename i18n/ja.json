@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798288932850,
- "count": 3980,
+ "count": 3981,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3982,6 +3982,7 @@
   "The 📅 Weekly Meal Plan: dishes for each day, planned by the whole kitchen, and one shopping list for the week.": "📅 週間献立：キッチンのみんなで決める毎日の料理と、1週間分をまとめた買い物リスト。",
   "♿ Accessibility statement": "♿ アクセシビリティに関する声明",
   "Accessibility statement": "アクセシビリティに関する声明",
-  "What the app does for people with disabilities, what is not there yet, and where to write.": "障害のある方のためにアプリがしていること、まだできていないこと、連絡先。"
+  "What the app does for people with disabilities, what is not there yet, and where to write.": "障害のある方のためにアプリがしていること、まだできていないこと、連絡先。",
+  "One week, one shopping list.": "1週間分を、ひとつの買い物リストに。"
  }
 }
