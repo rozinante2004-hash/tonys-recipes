@@ -1,7 +1,7 @@
 name: Compare AI models
 
 # Twenty made-up recipe pages read by today's model and by the small new one (tools/ai-compare/compare.mjs): at most $1, once,
-# when this file or the comparison reaches `main`. Remove it after the result is written down.
+# when this file or the comparison reaches `main` (Tony, 26 Dec 2026: "Release and compare AI"). Remove it after the result is written down.
 on:
   push:
     branches: ["main"]

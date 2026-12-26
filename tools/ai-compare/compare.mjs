@@ -4,9 +4,9 @@
 // nothing in the app: it prints a table, and what each model got wrong.
 //
 // The question is asked in the app's own words (multiRecipePrompt and its room, taken from index.html). The page is written
-// from the recipe, so the right answer is known. SWITCHED OFF: nothing runs it yet. It would run once
-// in GitHub Actions, on the push to `main` that brings `workflow.yml.txt` to .github/workflows/ai-compare.yml: the sign-in to
-// Anthropic is the translation job's, which only a push to `main` may use, so it waits for Tony's yes to that.
+// from the recipe, so the right answer is known. It runs once in GitHub Actions, on the push to `main`
+// that brings it (.github/workflows/ai-compare.yml), with the translation job's sign-in to Anthropic, which only a push to
+// `main` may use: Tony, 26 Dec 2026, asked about exactly that: "Release and compare AI".
 //   FAKE=1 node tools/ai-compare/compare.mjs     the scoring alone, with made-up answers: asks nobody, costs nothing
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
 import { PAGES } from './pages.mjs';
@@ -33,12 +33,20 @@ async function auth() {
     ant = { token: d.access_token, until: Date.now() + (d.expires_in || 600) * 1000 }; signing = null; return ant.token;
   })();
 }
-let spent = 0;
+let spent = 0, held = 0;   // what the answers cost, and the most that the questions still open can cost
 async function ask(arm, page, i) {
-  const prompt = app.multiRecipePrompt(page.text), max = arm.room(app.multiRecipeMaxTokens(page.text));
   if (FAKE) return fake(arm, page, i);
+  const prompt = app.multiRecipePrompt(page.text), max = arm.room(app.multiRecipeMaxTokens(page.text)), a = await once(arm, prompt, max);
+  if (a.stop !== 'max_tokens') return a;
+  const b = await once(arm, prompt, max * 2);   // as the app does (v40.79): an answer cut off is asked for once more, with twice the room
+  return { raw: b.raw, stop: b.stop, ms: a.ms + b.ms, cost: a.cost + b.cost, again: true };
+}
+async function once(arm, prompt, max) {
   const most = prompt.length / 2 / 1e6 * arm.price[0] + max / 1e6 * arm.price[1];
-  if (spent + most > LIMIT) throw new Error('not asked: the $' + LIMIT + ' limit is near');
+  if (spent + held + most > LIMIT) throw new Error('not asked: the $' + LIMIT + ' limit is near');
+  held += most; try { return await call(arm, prompt, max); } finally { held -= most; }
+}
+async function call(arm, prompt, max) {
   const body = { model: arm.model, max_tokens: max, messages: [{ role: 'user', content: prompt }] }; if (arm.effort) body.output_config = { effort: arm.effort };
   for (let n = 1; ; n++) {
     const t = Date.now(), r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'anthropic-version': '2023-06-01', 'content-type': 'application/json', authorization: 'Bearer ' + await auth() }, body: JSON.stringify(body), signal: AbortSignal.timeout(180000) });
@@ -80,7 +88,7 @@ export function score(page, raw) {
 }
 
 const results = ARMS.map(() => []), jobs = []; PAGES.forEach((p, i) => ARMS.forEach((a, k) => jobs.push([a, k, p, i])));
-await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { for (let j; (j = jobs.shift());) { const [a, k, p, i] = j; try { const r = await ask(a, p, i); results[k][i] = Object.assign(score(p, r.raw), { ms: r.ms, cost: r.cost }); if (r.stop !== 'end_turn') results[k][i].wrong.push('it stopped: ' + r.stop); } catch (e) { results[k][i] = { failed: String(e.message || e).slice(0, 200), wrong: [] }; } } }));
+await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { for (let j; (j = jobs.shift());) { const [a, k, p, i] = j; try { const r = await ask(a, p, i); results[k][i] = Object.assign(score(p, r.raw), { ms: r.ms, cost: r.cost, again: r.again }); if (r.stop !== 'end_turn') results[k][i].wrong.push('it stopped: ' + r.stop); } catch (e) { results[k][i] = { failed: String(e.message || e).slice(0, 200), wrong: [] }; } } }));
 const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '–', out = [], sum = (R, f) => R.reduce((n, r) => n + (r.failed ? 0 : r[f]), 0), all = f => PAGES.reduce((n, p) => n + p.want.reduce((m, r) => m + f(r), 0), 0);
 const N = { ing: all(r => r.ings.length), step: all(r => r.steps.length), rec: all(() => 1), grp: all(r => r.ings.filter(i => i.g).length) };
 out.push('## Twenty recipe pages, read by each model' + (FAKE ? ' (MADE-UP ANSWERS: a test of the scoring)' : ''), '', '| | ' + ARMS.map(a => a.id).join(' | ') + ' |', '|---|' + ARMS.map(() => '---|').join(''));
@@ -89,7 +97,7 @@ row('Pages read without any mistake', R => R.filter(r => r.whole).length + ' of 
 row('Recipes found', R => sum(R, 'recipes') + ' of ' + N.rec);
 row('Ingredients found', R => pc(sum(R, 'ings'), N.ing)); row('Ingredients exactly right, amount too', R => pc(sum(R, 'amounts'), N.ing)); row('Headings among the ingredients kept', R => pc(sum(R, 'groups'), N.grp));
 row('Steps copied in full', R => pc(sum(R, 'steps'), N.step)); row('Number of servings right', R => pc(sum(R, 'serves'), N.rec)); row('Things that are not on the page', R => sum(R, 'extra'));
-row('No answer', R => R.filter(r => r.failed).length); row('Seconds for a page, half of them under', R => { const t = R.filter(r => !r.failed).map(r => r.ms / 1000).sort((a, b) => a - b); return t.length ? t[t.length >> 1].toFixed(1) : '–'; });
+row('Cut off, and asked a second time', R => R.filter(r => r.again).length); row('No answer', R => R.filter(r => r.failed).length); row('Seconds for a page, half of them under', R => { const t = R.filter(r => !r.failed).map(r => r.ms / 1000).sort((a, b) => a - b); return t.length ? t[t.length >> 1].toFixed(1) : '–'; });
 row('Cost of a thousand pages', R => { const n = R.filter(r => !r.failed).length; return n ? '$' + (1000 * sum(R, 'cost') / n).toFixed(2) : '–'; });
 out.push('', 'This run cost $' + spent.toFixed(3) + '.', '');
 ARMS.forEach((a, k) => { out.push('### ' + a.id + ': what was wrong', ''); const L = results[k].flatMap((r, i) => r.failed ? ['- page ' + (i + 1) + ' (' + PAGES[i].lang + '): ' + r.failed] : r.wrong.slice(0, 6).map(w => '- page ' + (i + 1) + ' (' + PAGES[i].lang + ', ' + PAGES[i].how + '): ' + w)); out.push(...(L.length ? L : ['- nothing']), ''); });
