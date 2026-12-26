@@ -1726,5 +1726,21 @@
  "💬 Ask my WhatsApp groups{1}": {
   "from": "💬 שאלו את קבוצות ה-WhatsApp שלי{1}",
   "to": "💬 שאל בקבוצות ה-WhatsApp שלי{1}"
+ },
+ "Worker": {
+  "from": "Worker",
+  "to": "שרת האפליקציה"
+ },
+ "acts on the line your cursor is in, or on every line you select": {
+  "from": "פועל על השורה שבה נמצא הסמן, או על כל שורה שתסמן",
+  "to": "פועל על השורה שבה נמצא הסמן, או על כל השורות שסימנתם"
+ },
+ "Taken out of the plan: {1}": {
+  "from": "הוציאו מהתפריט: {1}",
+  "to": "הוצא מהתפריט: {1}"
+ },
+ "Write “{1}” on this day, without a recipe": {
+  "from": "כתבו “{1}” ביום הזה, ללא מתכון",
+  "to": "כתוב “{1}” ביום הזה, ללא מתכון"
  }
 }
