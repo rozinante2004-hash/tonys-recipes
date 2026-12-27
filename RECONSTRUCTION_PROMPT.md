@@ -244,6 +244,8 @@ Each household is its own space; nothing is guarded by e-mails typed into the ru
     `planner/current` (v40.05: the household's 🗓️ Work Planner — one document, below in 1b.8).
     `planner/meals` (v41.37: the household's 📅 Weekly Meal Plan — `{items: {<id>: {d,n,r,f,e,s,x,o,c?}}, by, at}`, merged by the
     dish's id; everyone in the household writes it, a reader too; at most 600 dishes, three months of history among them; no other key).
+    `planner/shop` (v41.42: the household's 🛒 Shopping list — `{items: {<id>: {n,a,d,t,o,k,f}}, deps: [department keys in the household's order], by, at}`, merged by the
+    thing's id, which is made of its name; everyone in the household writes it, a reader too; at most 600 things; no other key).
 - Top level: `codes/<MKN-XXXX-XXXX>` = {hid, at} (identifier; 31-letter alphabet without O/0/I/1/L;
   never changes once given; anyone signed in may look one up), `homes/<uid>` = {hid} (lets a rule
   find someone's household), `linkRequests/<id>`, `linkTalk/<a>_<b>/messages`, `invites/<code>`
@@ -1090,6 +1092,21 @@ under its plain path only (a `?url=` request goes network-first).
     and says so (`mealAtHome`, whole words). Each line says which dishes it is for. 📲 Open in Bring! (`bringHandOff`) or 📤 Send or copy the list.
   - Self Tests `meal_plan_week`, `meal_plan_history`, `meal_plan_no_recipe`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; four screens in
     `tests/screen-walk.js`. Help: 📅 WEEKLY MEAL PLAN and 🛒 SHOPPING LIST FOR THE WEEK. Privacy Statement 1.23.
+- **🛒 Shopping list (v41.42).** Tony, 27 Dec 2026: "is there a way to add a shopping list app inside the Tools menu, which could be opened independently by clicking an icon on the screen?" and "Please keep large
+  buttons, shopping history, items disappearing from the screen when clicked, or reappearing when clicked from history. Arranged by departments, draggable. 3D buttons with click indication and a clicking sound. Visible to all household members."
+  - **Where:** ··· More → 🧰 Tools → 🛒 Shopping list, first in the section (`openShop`, `#shopOverlay`, full screen, under the recipe windows); 🛒 Shopping list among a recipe's buttons, a collection recipe's and a linked kitchen's
+    (`shopFromRecipe`: its ingredients with ticks, scaled, the pantry unticked); 🛒 Put on our shopping list in the meal plan's list (`mealShopPut`). Bring! stays beside it.
+  - **The screen:** what to write in (`shopAdd`; commas, `shopParse`: "2 kg flour", "milk x2"), offers while typing (`shopOffers`: bought before, then the words of this language), departments with their things as raised keys in the department's colour (`.sh-tile`,
+    at least 106 × 112 px, white text at 4.5:1), two big keys at the bottom: To buy (with the count) and 🕘 History, by the day it was bought. A tap (`shopTap`): the key goes down, clicks, shows ✓ and shrinks away; the others close up only half a second after the last tap, so nothing
+    moves under the finger. From the history: back on the list, with its amount — unless that came with a recipe over a day ago. ↩︎ undoes up to thirty steps. ✏️ (or a long press): name, amount, department, delete.
+  - **What a thing is** (`SHOP_WORDS`, `shopKnow`): 136 kinds in twelve languages, each with a picture and a department; no AI. The interface's language counts first, then English, then the others; a word marked `!` decides wherever it stands ("frozen peas"). Unknown: 📦 Other things, until someone drags it.
+  - **Dragging** (`shopDown` … `shopDrop`): a thing held 0.38 s (a mouse just pulls) to another place, another department, or a department in the tray that comes up; a department by its ≡, or ▲▼ after a tap on it. Kept with the thing (`d`, `o`) and with the list (`deps`) for everyone. A swipe scrolls.
+  - **The click** (`shopSound`, `shopClickInto`): made in the page, two knocks 55 ms apart, higher on the way back; a small shake where the phone can; 🔊 switches it off on this device (`mkn_shop_mute`).
+  - **Shared:** as the meal plan: merged by id, taps in a row sent together after 0.35 s, what could not be sent waits in `mkn_shop_<hid>`. **Never send `items: {}`** (a new order of the departments goes alone): a merged empty map replaces the field, and the kitchen's list is gone. 500 things kept, the oldest of the history go first.
+  - **Its own icon:** `?shop=1` (`SHOP_APP`): the script `#shopHead` puts `manifest-shop.json` and `icons/shop-192.png` in place before the phone reads them; the list opens from this device's copy at once, before the sign-in is checked, and what is tapped then is sent when it is; signed out: the sign-in
+    screen. `manifest.json` has it as a shortcut (Android: hold the app's icon, drag it out). `sw.js` serves `?shop=1` from the kept copy first. 📱 An icon of its own (`shopIcon`) says what to do on each device. Icons: `tools/make-shop-icons.mjs`; the names per copy: `manifestShop` in `tools/environments.json`.
+    An iPhone keeps every icon's storage apart, so it asks to sign in there once.
+  - Self Tests `shop_words`, `shop_list`, `shop_order`, `shop_shared`, `shop_from_recipe`, `shop_icon`; `tests/shop-touch.js` (a real finger, English and Hebrew); two devices in `tests/e2e-sync.mjs`; the rules. Help: 🛒 SHOPPING LIST and 📱 AN ICON FOR THE SHOPPING LIST. Privacy Statement 1.24.
 - **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
   `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened
   inside the app by `openLegalDoc('accessibility')` (`legalFile`): ⚙️ → ♿ Accessibility → ♿ Accessibility statement (`#accessDocItem`), ℹ️ About (`#aboutAccessDoc`), the sign-in screen

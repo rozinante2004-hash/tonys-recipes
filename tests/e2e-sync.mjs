@@ -606,6 +606,24 @@ try {
     ok('a list cleared on one device is empty on the other, and kept in its history', await until(async () => await day(A) === '' && await inPage(A, () => mealHistory().map(g => g.list.map(x => x.n).sort().join('|')).join('/')) === 'Planned offline|Reader salad'), JSON.stringify([await day(A), await inPage(A, () => mealHistory())]));
     await Promise.all([A, C].map(d => inPage(d, () => { closeMeals(); })));
 
+    // v41.42 — 🛒 one shopping list: someone at home writes while someone else is in the shop
+    console.log('The shopping list');
+    const buy = d => inPage(d, () => shopOn().map(x => (x.a ? x.a + ' ' : '') + x.n).sort().join('|'));
+    await Promise.all([A, C].map(d => inPage(d, () => { openShop(); })));
+    await inPage(A, () => { document.getElementById('shopQ').value = 'milk, 2 kg flour, bread'; shopAdd(); });
+    ok('what the owner writes is on a reader\'s phone', await until(async () => await buy(C) === '2 kg Flour|Bread|Milk'), await buy(C));
+    await Promise.all([inPage(C, () => { shopTap(shopIdOf('Milk')); }), inPage(A, () => { shopAddMany([{ n: 'Eggs', a: '12' }]); })]);
+    ok('…bought in the shop while eggs are added at home: both are right on both', await until(async () => await buy(A) === '12 Eggs|2 kg Flour|Bread' && await buy(C) === '12 Eggs|2 kg Flour|Bread'), JSON.stringify([await buy(A), await buy(C)]));
+    ok('…and the milk is in the history at home', await inPage(A, () => shopPast().map(x => x.n).join() === 'Milk'));
+    await C.ctx.setOffline(true); await inPage(C, () => { _shopNoTap = 0; shopTap(shopIdOf('Bread')); }); await inPage(A, () => { shopDropDep('dry', 'produce', false); });
+    ok('…without reception it is ticked on that phone, and not yet at home', (await buy(C)) === '12 Eggs|2 kg Flour' && /Bread/.test(await buy(A)), JSON.stringify([await buy(C), await buy(A)]));
+    // Merged in Firestore's way, an empty `items` sent with the new order empties the whole list
+    ok('…a department moved at home leaves the list as it is, in the cloud too', await until(async () => ((await restDoc('households/' + HID + '/planner/shop')) || {}).deps) && Object.keys((await restDoc('households/' + HID + '/planner/shop')).items).length === 4, JSON.stringify(await restDoc('households/' + HID + '/planner/shop')));
+    await C.ctx.setOffline(false); await inPage(C, () => window.dispatchEvent(new Event('online')));
+    ok('…and back in reception, at home as well', await until(async () => await buy(A) === '12 Eggs|2 kg Flour', 30000), await buy(A));
+    ok('…the order of the departments is the same for everyone', await until(async () => await inPage(C, () => shopDepOrder()[0]) === 'dry', 30000), await inPage(C, () => shopDepOrder().slice(0, 3)));
+    await Promise.all([A, C].map(d => inPage(d, () => { closeShop(); })));
+
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });
     const nh = await inPage(N, () => householdOf());
     ok('a newcomer founds a household of their own', nh && nh.hid !== HID && nh.role === 'owner', JSON.stringify(nh));

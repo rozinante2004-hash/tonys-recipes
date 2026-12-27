@@ -83,8 +83,8 @@ async function mealTestStage(fn) {
   var names=['recipes','hhLinks','planCloud','mealRef','askChoice','askConfirm','toast','toastAction','aiCall','shareMessage','fetch','open','_mealNow','insightCount','featureOn'], real={}, keep={}, T={ writes:[], asked:[], choose:null, days:[], yes:true };
   names.forEach(function(n){ if(n!=='recipes') real[n]=window[n]; });
   var realRecipes=recipes, realHh=_household, realUser=window._fbUser, was={ m:_meals, q:_mealQ, h:_mealHid, w:_mealWeek };
-  Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner)|^tonys_pantry$|^scale_9904/.test(k)) keep[k]=localStorage.getItem(k); });
-  var clean=function(){ Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner)|^tonys_pantry$|^scale_9904/.test(k)) localStorage.removeItem(k); }); };
+  Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner|shop_)|^tonys_pantry$|^scale_9904/.test(k)) keep[k]=localStorage.getItem(k); });
+  var clean=function(){ Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner|shop_)|^tonys_pantry$|^scale_9904/.test(k)) localStorage.removeItem(k); }); };
   var mk=function(o){ return normalizeRecipe(Object.assign({ category:'Dinner', emoji:'🍲', steps:['Cook.'] }, o)); };
   try{
     clean(); setPantry(['salt']);
@@ -115,6 +115,19 @@ async function mealTestStage(fn) {
     names.forEach(function(n){ if(n!=='recipes') window[n]=real[n]; }); recipes=realRecipes; _household=realHh; window._fbUser=realUser;
     _meals=was.m; _mealQ=was.q; _mealHid=was.h; _mealWeek=was.w; clean(); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
   }
+}
+// v41.42 — and one for the 🛒 shopping list: nothing on it, no kitchen (T.cloud(hid) for one), the device's own list untouched
+async function shopTestStage(fn) {
+  return mealTestStage(async function(T){
+    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown }, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
+    window.localScopeRead=function(){ return T.scope||null; };
+    T.cloud=function(hid){ cloud(hid); window.shopRef=function(){ return window.mealRef(); }; };
+    T.names=function(){ return shopOn().map(function(x){ return x.n; }).join(); };
+    T.tile=function(n){ return [].filter.call(document.querySelectorAll('#shopBody .sh-tile'), function(x){ return x.querySelector('.sh-name').textContent===n; })[0]; };
+    T.tap=function(n){ _shopNoTap=0; var b=T.tile(n); if(!b) throw new Error('no button for '+n); b.click(); return b; };
+    try{ closeShop(); _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopKnown={}; return await fn(T); }
+    finally { closeShop(); clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; }
+  });
 }
 window.SELF_TESTS = [
   // ── THE APP'S PARTS (v40.40: twenty-two tests in one) ───────────────────────
@@ -16612,7 +16625,7 @@ window.SELF_TESTS = [
       if(heads.join('|')!=='Ideas|Tools|Kitchens and people|WhatsApp|Tidy up') throw new Error('the headings are '+heads.join(' | '));
       var where={ openExploreModal:'ideas', openSuggestModal:'ideas', openWhatCanIMake:'ideas', openCalcModal:'tools', openConnectHousehold:'people',
         openFamilyChat:'people', openKitchenChats:'people', openGiftsIn:'people', openGiftsOut:'people', openDeleteAsks:'people', openShareAppModal:'people',
-        openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools',
+        openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools', openShop:'tools',
         openKitchenTimer:'tools', openCalcPad:'tools' };
       Object.keys(where).forEach(function(f){
         var it=m.querySelectorAll('[onclick*="'+f+'("]');
@@ -16621,8 +16634,9 @@ window.SELF_TESTS = [
         if(!sec || sec.getAttribute('data-sec')!==where[f] || !it[0].closest('.set-body')) throw new Error(f+' is under "'+(sec&&sec.getAttribute('data-sec'))+'", not in "'+where[f]+'"\'s body');
       });
       // v39.55 — 15 with 🗑️ Requests to delete (shown to the owner and admins while there are requests); v40.05 — 16 with 🗓️ Work Planner;
-      // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan
-      if(m.querySelectorAll('.set-body .drop-item').length!==19) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 19');
+      // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan;
+      // v41.42 — 20 with 🛒 Shopping list
+      if(m.querySelectorAll('.set-body .drop-item').length!==20) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 20');
       // v39.30 — Tony: "the titles … to become the only menu items under More. Clicking any of them will open a sub menu
       // with whatever is under the same title right now … in the same menu, expanding downwards, pushing the next title down."
       var seen=function(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden'; };
@@ -19589,7 +19603,8 @@ window.SELF_TESTS = [
             { url:'https://x/tonys-recipes/?url=https%3A%2F%2Fwww.facebook.com%2Freel%2F1', destination:'document' },
             { url:'https://x/tonys-recipes/vendor/firebase-12.19.0/firebase-app-compat.js', destination:'script' },
             { url:'https://x/tonys-recipes/fonts/heebo-v28-x.woff2', destination:'font' },
-            { url:'https://x/tonys-recipes/fonts/fonts.css', destination:'style' }
+            { url:'https://x/tonys-recipes/fonts/fonts.css', destination:'style' },
+            { url:'https://x/tonys-recipes/?shop=1', destination:'document' }
           ]});
         });
         if(reply.loadError) throw new Error('sw.js would not load: ' + reply.loadError);
@@ -19626,6 +19641,8 @@ window.SELF_TESTS = [
         if(!r[7].responded || r[7].served!=='cached' || r[7].revalidated) throw new Error('a font file is not served from the worker\u2019s copy: '+JSON.stringify(r[7]));
         // …but the font style sheets have plain names: the network first.
         if(!r[8].responded || r[8].served!=='network') throw new Error('a font style sheet is not fetched fresh: '+JSON.stringify(r[8]));
+        // v41.42 — the shopping list's own icon, tapped in a shop with one bar of reception: the copy on the phone at once, the new one behind it
+        if(!r[9].responded || r[9].served!=='cached' || !r[9].revalidated || r[9].keys.some(function(k){ return /\?/.test(k); })) throw new Error('the shopping list waits for the network, or is kept as a copy of its own: '+JSON.stringify(r[9]));
       } finally { probe.terminate(); }
     } },
 
@@ -21698,7 +21715,10 @@ window.SELF_TESTS = [
       // the iPhone app, the short first visit with its key, reminder and taste, whole sentences for every language, the
       // photos that never reached the cloud, the menu's clips) and the page reached 2,604 KB. (The clips themselves are files.)
       kb = Math.round(lean.length/1024);
-      if(kb > 2700) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
+      // Raised to 2900 in v41.42, on purpose: v41.21–v41.41 brought the page close to 2,700 KB (the weekly meal plan with its history,
+      // the Android trial, the taste before registering), and v41.42 adds ~90 KB: 🛒 the shopping list, half of it the names of
+      // 136 kinds of groceries in 12 languages, which must be there with no signal in the shop → 2,773 KB.
+      if(kb > 2900) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
         + 'checked above — so this is the app growing. Either something large went in that should not '
         + 'have, or the budget needs raising on purpose rather than by accident.');
 
@@ -30583,6 +30603,156 @@ window.SELF_TESTS = [
         type('stew'); document.querySelector('#mealPickList .rl-pick-item:not(.ml-on)').click(); if(go.textContent!==done) throw new Error('after a recipe was tapped it still offers to add “stew”'); go.click();
         if(document.getElementById('mealPickOverlay') || names()!=='Sushi,Takeaway,Meal soup,Meal stew') throw new Error('at the end the day holds '+names());
       });
+    } },
+
+  // ── 🛒 the shopping list (v41.42) ──
+  { id:'shop_words', group:'Features', name:'🛒 Shopping list: things find their department and picture, in twelve languages (v41.42)',
+    test: async()=>{
+      var rows=SHOP_WORDS.trim().split('\n'), keys=SHOP_DEPS.map(function(d){ return d[0]; });
+      if(rows.length<130 || SHOP_LANGS.length!==12) throw new Error(rows.length+' kinds of things in '+SHOP_LANGS.length+' languages');
+      rows.forEach(function(r){ var c=r.split('|'), k=c[0].split(' ')[0]; if(c.length!==13 || keys.indexOf(k)<0 || c.some(function(x){ return !x.trim(); })) throw new Error('a broken line: '+r.slice(0,80)); });
+      [ ['Milk','dairy'], ['2% milk','dairy'], ['frozen peas','frozen'], ['Orange juice','drink'], ['oranges','produce'], ['tomato paste','cans'], ['cherry tomatoes','produce'], ['peanut butter','cans'], ['butter','dairy'], ['toilet paper','clean'], ['a thing nobody knows','other'],
+        ['חלב','dairy'], ['החלב','dairy'], ['אפונה קפואה','frozen'], ['מיץ תפוזים','drink'], ['קוטג׳ 5%','dairy'], ['פלפל שחור גרוס','spice'], ['פלפל אדום','produce'], ['נייר טואלט','clean'], ['חלבון','other'], ['Vollkornbrot','bakery'], ['Kirschtomaten','produce'],
+        ['leche entera','dairy'], ['pommes de terre','produce'], ['tejföl','dairy'], ['carta igienica','clean'], ['冷凍えび','frozen'], ['azeite','spice'], ['молоко','dairy'], ['冷冻虾仁','frozen'], ['الحليب','dairy'] ].forEach(function(x){ var k=shopKnow(x[0]).d; if(k!==x[1]) throw new Error('“'+x[0]+'” goes to '+k+', not '+x[1]); });
+      if(shopKnow('Tomatoes').e!=='\u{1F345}') throw new Error('tomatoes look like '+shopKnow('Tomatoes').e);
+      // amounts, however they are written
+      [ ['2 kg flour','2 kg','flour'], ['12 eggs','12','eggs'], ['milk x2','2','milk'], ['1/2 cup sugar','1/2 cup','sugar'], ['2 bottles of water','2 bottles','water'], ['2 חבילות פסטה','2 חבילות','פסטה'], ['1.5 ק״ג תפוחי אדמה','1.5 ק״ג','תפוחי אדמה'], ['- bread','','bread'], ['7up','','7up'] ].forEach(function(x){ var p=shopParse(x[0]); if(p.a!==x[1] || p.n!==x[2]) throw new Error('“'+x[0]+'” is read as '+JSON.stringify(p)); });
+      if(shopSplit('milk, 1,5 kg flour; eggs\nbread').join('|')!=='milk|1,5 kg flour|eggs|bread') throw new Error('several at once: '+shopSplit('milk, 1,5 kg flour; eggs\nbread'));
+      if(shopIdOf('Milk')!==shopIdOf(' milk ') || shopIdOf('milk')===shopIdOf('mild') || !SHOP_ID.test(shopIdOf('קוטג׳'))) throw new Error('the same thing is not the same thing');
+      // white on every department's colour can be read (4.5:1), at the lit edge too
+      var lum=function(h){ var v=[1,3,5].map(function(i){ var x=parseInt(h.slice(i,i+2),16)/255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; };
+      SHOP_DEPS.forEach(function(d){ [d[3], shopShade(d[3],0.06)].forEach(function(c){ var r=1.05/(lum(c)+0.05); if(r<4.5) throw new Error('white on '+d[0]+' ('+c+') is only '+r.toFixed(2)); }); });
+    } },
+
+  { id:'shop_list', group:'Features', name:'🛒 Shopping list: written, tapped away, back from the history, changed, undone, cleared (v41.42)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        openShop(); var q=document.getElementById('shopQ'), add=function(t){ q.value=t; return shopAdd(); };
+        // what to write is asked on the reader's side (an empty dir="auto" is left to right by itself), and no button starts with a ring around it
+        var de=document.documentElement, dr=de.dir; try{ de.dir='rtl'; if(getComputedStyle(q).direction!=='rtl') throw new Error('in Hebrew the hint stands on the left'); q.value='Milk'; if(getComputedStyle(q).direction!=='ltr') throw new Error('an English word is written from the right'); } finally { de.dir=dr; q.value=''; }
+        if(!document.getElementById('shopOverlay').contains(document.activeElement) || document.activeElement.tagName==='BUTTON') throw new Error('the window starts at '+(document.activeElement&&(document.activeElement.id||document.activeElement.tagName)));
+        if(!add('milk, 12 eggs, 2 kg flour') || q.value) throw new Error('writing three things did not work'); if(T.names()!=='Milk,Eggs,Flour') throw new Error('on the list: '+T.names());
+        var deps=[].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(x){ return x.getAttribute('data-dep'); }).join(); if(deps!=='dairy,dry') throw new Error('the departments are '+deps);
+        if(T.tile('Eggs').querySelector('.sh-amt').textContent!=='12') throw new Error('the amount is not on the button');
+        var big=T.tile('Milk'); if(big.offsetWidth<90 || big.offsetHeight<100) throw new Error('the buttons are '+big.offsetWidth+' × '+big.offsetHeight); if(!/inset|rgb/.test(getComputedStyle(T.tile('Milk')).boxShadow)) throw new Error('the button is flat');
+        // the same thing again: one button, the amounts added up
+        add('1 kg flour'); if(shopOn().length!==3 || shopOn().filter(function(x){ return x.n==='Flour'; })[0].a!=='3 kg') throw new Error('flour twice: '+JSON.stringify(shopOn()));
+        // tapped: marked and going at once, off the list, the count with it; the others move only when the tapping stops
+        var b=T.tap('Milk'), eggs=T.tile('Eggs').getBoundingClientRect().left; if(!b.classList.contains('sh-gone')) throw new Error('a tap is not seen'); if(document.getElementById('shopN').textContent!=='2') throw new Error('the count is '+document.getElementById('shopN').textContent);
+        if(T.names()!=='Eggs,Flour') throw new Error('still on the list: '+T.names()); if(T.tile('Eggs').getBoundingClientRect().left!==eggs) throw new Error('the next thing moved under the finger');
+        T.tap('Eggs'); await wait(650); if(T.tile('Milk') || T.tile('Eggs')) throw new Error('tapped things are still on the screen');
+        if(!/Milk|Eggs/.test(document.getElementById('shopSay').textContent)) throw new Error('a screen reader is not told');
+        // the history: there with its amount, one tap back
+        shopShow('past'); if(!T.tile('Milk') || !T.tile('Eggs') || T.tile('Flour')) throw new Error('the history does not hold what was bought'); T.tap('Eggs'); if(shopOn().filter(function(x){ return x.n==='Eggs'; })[0].a!=='12') throw new Error('it came back without its amount');
+        await wait(650); if(T.tile('Eggs')) throw new Error('back on the list, it is still in the history'); shopShow('buy'); if(!T.tile('Eggs')) throw new Error('it is not back on the screen');
+        // undo, step by step
+        shopUndo(); if(T.names()!=='Flour') throw new Error('Undo of “back”: '+T.names()); shopUndo(); shopUndo(); if(T.names()!=='Milk,Eggs,Flour') throw new Error('Undo of two taps: '+T.names());
+        // what came with a recipe comes back without that recipe's amount, a day later
+        shopAddMany([{ n:'Cumin', a:'1 tsp', f:'Stew' }]); var cid=shopIdOf('Cumin'); _shop[cid].t=shopNow()-2*86400000; _shopNoTap=0; shopTap(cid); if(_shop[cid].a || _shop[cid].t) throw new Error('back with a recipe’s amount: '+JSON.stringify(_shop[cid])); shopForget(cid);
+        // ✏️ change: another name keeps its place in the kitchen's memory, another department is remembered, its own is not
+        var fid=shopIdOf('Flour'); shopEditing(); T.tap('Flour'); if(!document.getElementById('shopChangeOverlay')) throw new Error('✏️ and a tap do not open it');
+        document.getElementById('shopCN').value='Rye flour'; document.getElementById('shopCA').value='1 kg'; shopChangeDep(document.querySelector('#shopChangeOverlay [data-drop="bakery"]')); shopChangeSave(fid);
+        var rye=_shop[shopIdOf('Rye flour')]; if(_shop[fid] || !rye || rye.a!=='1 kg' || rye.d!=='bakery') throw new Error('changed: '+JSON.stringify(rye)); shopEditing();
+        // ✕ for good, and back
+        shopForget(shopIdOf('Rye flour')); if(_shop[shopIdOf('Rye flour')]) throw new Error('not deleted'); T.toastAction(); if(!_shop[shopIdOf('Rye flour')]) throw new Error('Undo did not bring it back');
+        // while typing: what was bought before first, each kind once
+        var o=shopOffers('mil').map(function(x){ return x.n; }); if(o[0]!=='Milk' || o.length>7) throw new Error('offered: '+o); if(shopOffers('to').filter(function(x){ return /^Tomato(es)?$/.test(x.n); }).length>1) throw new Error('tomatoes are offered twice');
+        q.value='bread, 2 ch'; shopTake('Cheese'); if(T.names().indexOf('Bread')<0 || !_shop[shopIdOf('Cheese')] || _shop[shopIdOf('Cheese')].a!=='2') throw new Error('an offered word lost what was before it: '+T.names());
+        // cleared: asked, all of it in the history
+        T.yes=false; await shopClear(); if(!shopOn().length) throw new Error('cleared without a yes'); T.yes=true; var n=shopOn().length; await shopClear(); if(shopOn().length || shopPast().length<n) throw new Error('not cleared into the history'); if(!document.querySelector('#shopBody .sh-empty')) throw new Error('an empty list says nothing');
+        // sent as a message, by department
+        add('milk, bread'); shopShare(); if(!T.shared || T.shared.text.indexOf('\u2022 Milk')<0 || T.shared.text.indexOf('Bread')>T.shared.text.indexOf('Milk')) throw new Error('the message: '+JSON.stringify(T.shared));
+        var mute=[].filter.call(document.querySelectorAll('#shopOverlay button'), function(x){ return !(x.getAttribute('aria-label')||x.textContent.replace(/[^\p{L}\p{N}]/gu,'')); }); if(mute.length) throw new Error(mute.length+' buttons have no name');
+        // the oldest of the history goes when there is too much
+        for(var i=0;i<520;i++) _shop['ilots'+i.toString(36)]={ n:'x'+i, a:'', d:'', t:1000+i, o:i, k:0, f:'' }; shopPrune(); if(Object.keys(_shop).length!==SHOP_MAX || _shop.ilots0 || !_shop[shopIdOf('Milk')]) throw new Error('kept: '+Object.keys(_shop).length);
+        closeM('shopOverlay'); if(document.getElementById('shopOverlay') && !SHOP_APP) throw new Error('✕ leaves the window behind');
+      });
+    } },
+
+  { id:'shop_order', group:'Features', name:'🛒 Shopping list: things and departments put in one’s own order, and it is remembered (v41.42)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        openShop(); shopAddMany(['Apples','Bananas','Carrots','Milk','Bread'].map(function(n){ return { n:n, a:'' }; }));
+        var id=shopIdOf, order=function(){ return [].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(s){ return s.getAttribute('data-dep')+':'+[].map.call(s.querySelectorAll('.sh-name'), function(x){ return x.textContent; }).join('+'); }).join(' '); };
+        if(order()!=='produce:Apples+Bananas+Carrots bakery:Bread dairy:Milk') throw new Error('to begin with: '+order());
+        shopDrop(id('Carrots'),'produce',id('Apples'),false); shopDrop(id('Apples'),'produce',id('Bananas'),true); if(order().indexOf('produce:Carrots+Bananas+Apples')!==0) throw new Error('moved: '+order());
+        // to another department: there next time too, bought and back
+        shopDrop(id('Bananas'),'sweet'); if(order().indexOf('sweet:Bananas')<0) throw new Error('to the sweets: '+order()); T.tap('Bananas'); await wait(620); shopShow('past'); T.tap('Bananas'); await wait(620); shopShow('buy'); if(order().indexOf('sweet:Bananas')<0) throw new Error('it did not go back to where it was put: '+order());
+        shopDrop(id('Bananas'),'produce'); if(_shop[id('Bananas')].d) throw new Error('back where it belongs, that need not be kept');
+        // a department before another; and with ▲ ▼
+        shopDropDep('dairy','produce',false); if(order().indexOf('dairy:')!==0) throw new Error('milk first: '+order()); if(!_shopDepsQ && _shopHid) throw new Error('the order is not sent');
+        _shopNoTap=0; shopOrder(); var rows=document.querySelectorAll('#shopOrderList .sh-orow'); if(rows.length!==SHOP_DEPS.length) throw new Error(rows.length+' departments to order'); if(!rows[0].querySelector('button').disabled) throw new Error('the first can go higher');
+        shopDepStep('dairy',1); if(shopDepOrder().slice(0,2).join()!=='produce,dairy') throw new Error('▼: '+shopDepOrder()); shopUndo(); if(shopDepOrder()[0]!=='dairy') throw new Error('Undo of the order: '+shopDepOrder()); closeM('shopOrderOverlay');
+        if(!document.getElementById('shopOverlay')) throw new Error('closing the order closed the list');
+        // a list from a newer app with a department this one does not know: nothing is lost
+        _shopDeps=shopCleanDeps(['dairy','space','dairy']); if(shopDepOrder().length!==SHOP_DEPS.length || shopDepOf(shopItem({ n:'Moon dust', d:'space' }))!=='other') throw new Error('an unknown department');
+      });
+    } },
+
+  { id:'shop_shared', group:'Sharing', name:'🛒 The shopping list is the kitchen’s: each thing merged on its own, kept while it cannot be sent, gone with the account (v41.42)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        T.cloud('hshop1'); openShop(); await wait(5); var id=shopIdOf;
+        var it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l,deps){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { items:o, deps:deps||[] }; };
+        T.server(doc([it('Milk'), it('Bread')], ['bakery'])); if(!T.tile('Milk') || !T.tile('Bread')) throw new Error('the other phone’s things are not shown'); if(document.querySelector('#shopBody .sh-dep').getAttribute('data-dep')!=='bakery') throw new Error('nor its order');
+        // two taps in a row: sent once, only those two, merged
+        T.writes.length=0; T.tap('Milk'); T.tap('Bread'); await wait(450); if(T.writes.length!==1) throw new Error(T.writes.length+' writes for two quick taps');
+        var w=T.writes[0]; if(!w.opts || w.opts.merge!==true || Object.keys(w.data.items).sort().join()!==[id('Milk'),id('Bread')].sort().join() || !w.data.items[id('Milk')].t || w.data.by!=='u-meal' || 'deps' in w.data) throw new Error('sent: '+JSON.stringify(w));
+        // someone at home adds while we are in the shop; what we ticked stays ticked
+        T.fail=true; shopAddMany([{ n:'Eggs' }]); await shopFlush(); T.fail=false; if(!_shopQ[id('Eggs')]) throw new Error('what was not sent is not remembered');
+        T.server(doc([it('Milk',5), it('Bread',5), it('Coffee')])); if(T.names().split(',').sort().join()!=='Coffee,Eggs') throw new Error('after the news from home: '+T.names());
+        await shopFlush(); w=T.writes[T.writes.length-1]; if(!w.data.items[id('Eggs')] || Object.keys(_shopQ).length) throw new Error('it was not sent afterwards');
+        shopSetDeps(['drink','dairy']); await shopFlush(); w=T.writes[T.writes.length-1]; if((w.data.deps||[]).join()!=='drink,dairy' || _shopDepsQ) throw new Error('the order was not sent: '+JSON.stringify(w.data));
+        if('items' in w.data) throw new Error('the order alone was sent with an empty list, which empties the kitchen’s');
+        closeShop(); if(_shopUnsub) throw new Error('still listening after closing');
+        // from its icon, before the account is checked: this phone's copy of that kitchen's list; ticked then, sent when it is known
+        window.planCloud=function(){ return false; }; var settled=window._fbAuthSettled; try{ window._fbAuthSettled=false; T.scope={ uid:'u-meal', hid:'hshop1' }; openShop(); if(!T.tile('Coffee') || _shopHid!=='hshop1') throw new Error('nothing to see before the sign-in is checked');
+          T.writes.length=0; T.tap('Coffee'); await shopFlush(); if(T.writes.length || !_shopQ[id('Coffee')]) throw new Error('sent, or lost, before the account is known'); } finally { window._fbAuthSettled=settled; }
+        window.planCloud=function(){ return true; }; shopAfterLive(); await wait(5); if(T.writes.length!==1 || !T.writes[0].data.items[id('Coffee')].t || !_shopUnsub) throw new Error('it did not go to the kitchen once known: '+JSON.stringify(T.writes));
+        // another account on this device meets none of it; the sound's switch is the device's
+        localStorage.setItem(SHOP_MUTE_KEY,'1'); var gone=T.clearedKeys(); if(gone.indexOf('mkn_shop_hshop1')<0) throw new Error('the next account on this device would meet the list'); if(gone.indexOf(SHOP_MUTE_KEY)>=0) throw new Error('the sound’s switch goes with the account'); localStorage.removeItem(SHOP_MUTE_KEY);
+        // written signed out, then signed in: the kitchen's from now on
+        closeShop(); window.planCloud=function(){ return false; }; T.scope=null; var u=window._fbUser; window._fbAuthSettled=true; try{ openShop(); if(_shopHid) throw new Error('signed out, whose list is it?'); shopAddMany([{ n:'Tea' }]); closeShop(); } finally { window._fbAuthSettled=settled; }
+        window.planCloud=function(){ return true; }; openShop(); if(!_shop[id('Tea')] || !_shopQ[id('Tea')]) throw new Error('the list written before signing in is lost');
+      });
+    } },
+
+  { id:'shop_from_recipe', group:'Features', name:'🛒 Shopping list: from a recipe and from the meal plan, scaled, the pantry left out; “Open the list” is seen (v41.42)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        openView(990401); var btn=[].filter.call(document.querySelectorAll('#viewOverlay .action-btn'), function(b){ return /shopFromRecipe/.test(b.getAttribute('onclick')||''); }); if(btn.length!==1) throw new Error('the recipe has '+btn.length+' 🛒 Shopping list buttons');
+        setMult(2); shopFromRecipe(990401); var ticks=document.querySelectorAll('#shopPickList .bring-ing-cb'); if(ticks.length!==3 || document.querySelectorAll('#shopPickList .bring-ing-cb:checked').length!==2) throw new Error('salt is in the pantry, and '+document.querySelectorAll('#shopPickList .bring-ing-cb:checked').length+' of '+ticks.length+' are ticked');
+        if(!shopPickAdd() || document.getElementById('shopPickOverlay')) throw new Error('not put on the list'); shopLoad();
+        var on=shopOn().map(function(x){ return x.a+' '+x.n; }).join(); if(on!=='4 Onion,500 g Flour') throw new Error('for twice as many: '+on); if(shopOn()[0].f!=='Meal stew') throw new Error('it does not say what for');
+        // “Open the list”, the recipe still open: the list is what is on the screen
+        T.toastAction(); var ov=document.getElementById('shopOverlay'); if(!ov || document.getElementById('viewOverlay').classList.contains('open')) throw new Error('the list opened behind the recipe'); closeShop(); setMult(1);
+        // the week's list: added to what is there
+        openMeals(); var o={}; o.mshop1=mealMake('2026-12-28', planFindRecipe('u-meal-3'), { rid:'u-meal-3' }); mealApply(o); mealShopOpen(); await wait(20); if(!/mealShopPut/.test(document.getElementById('mealShopOverlay').innerHTML)) throw new Error('the week’s list has no button for ours'); mealShopPut(); shopLoad();
+        var flour=shopOn().filter(function(x){ return x.n==='Flour'; })[0]; if(!flour || flour.a!=='700 g' || flour.f!=='Meal stew \u00b7 Meal soup') throw new Error('added up: '+JSON.stringify(flour));
+        // “onion, chopped” is bought as an onion
+        [['onion, chopped','onion'],['flour (all purpose)','flour'],['בצל, קצוץ','בצל'],['7 (seven)','7 (seven)']].forEach(function(x){ if(shopPlain(x[0])!==x[1]) throw new Error(x[0]+' is bought as '+shopPlain(x[0])); });
+      });
+    } },
+
+  { id:'shop_icon', group:'Features', name:'🛒 Shopping list: its own icon — manifest, shortcut and pictures — and the click that is really heard (v41.42)',
+    test: async()=>{
+      var get=async function(f){ var r=await fetch(f,{ cache:'no-store' }); if(!r.ok) throw new Error(f+' is not there ('+r.status+')'); return r; };
+      var mine=await (await get('manifest-shop.json')).json(), app=await (await get('manifest.json')).json(), sc=(app.shortcuts||[])[0];
+      if(mine.start_url!=='./?shop=1' || !mine.id || mine.id===app.id || mine.display!=='standalone' || !mine.name || mine.name===app.name) throw new Error('its manifest: '+JSON.stringify(mine));
+      if(!sc || sc.url!==mine.start_url) throw new Error('Android’s menu on the app’s icon does not lead to it');
+      for(var i of mine.icons.concat(sc.icons)){ var im=new Image(), size=+i.sizes.split('x')[0]; im.src=i.src; await im.decode(); if(im.naturalWidth!==size) throw new Error(i.src+' is '+im.naturalWidth+' wide, not '+size); }
+      if(!/id="shopHead"/.test(document.documentElement.outerHTML) || !/manifest-shop\.json/.test(document.getElementById('shopHead').textContent)) throw new Error('opened from its icon, the page would still name the app’s manifest');
+      if(!SHOP_APP && (document.documentElement.classList.contains('shop-app') || !/(^|\/)manifest\.json$/.test(document.querySelector('link[rel="manifest"]').getAttribute('href')))) throw new Error('the app itself took on the list’s icon');
+      await shopTestStage(async function(T){
+        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length!==3) throw new Error('it does not say what to do here'); closeM('shopIconOverlay');
+        // from its own icon the list is the app: Escape does not close it, 📖 does
+        document.documentElement.classList.add('shop-app'); try{ closeM('shopOverlay'); if(!document.getElementById('shopOverlay')) throw new Error('Escape closed the list’s own app'); closeShop(); if(document.getElementById('shopOverlay') || document.documentElement.classList.contains('shop-app')) throw new Error('the way to the recipes does not work'); } finally { if(!SHOP_APP) document.documentElement.classList.remove('shop-app'); }
+      });
+      // the click: heard, short, and not the same coming and going
+      var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!OC) return;
+      var hear=async function(kind){ var c=new OC(1, 22050, 44100); shopClickInto(c, c.destination, 0.01, kind); var d=(await c.startRendering()).getChannelData(0), top=0, last=0, zero=0; for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>top) top=a; if(a>0.01) last=i/44100; if(i && (d[i]>=0)!==(d[i-1]>=0)) zero++; } return { top:top, last:last, zero:zero }; };
+      var tick=await hear('tick'), back=await hear('back'); [tick,back].forEach(function(x){ if(x.top<0.15) throw new Error('hardly to be heard: '+x.top.toFixed(3)); if(x.last>0.2) throw new Error('not a click: '+x.last.toFixed(2)+' s'); }); if(Math.abs(tick.zero-back.zero)<5) throw new Error('bought and put back sound the same');
+      var was=localStorage.getItem(SHOP_MUTE_KEY); try{ localStorage.removeItem(SHOP_MUTE_KEY); if(shopMuted()) throw new Error('silent from the start'); if(!shopMute() || !shopMuted() || shopMute()) throw new Error('🔊 does not switch it'); } finally { if(was===null) localStorage.removeItem(SHOP_MUTE_KEY); else localStorage.setItem(SHOP_MUTE_KEY, was); }
     } },
 
   { id:'meal_plan_history', group:'Features', name:'📅 Meal plan: 🗑️ Clear the list, and 🕘 History, three months back, planned again (v41.40)',

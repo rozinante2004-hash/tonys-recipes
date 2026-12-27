@@ -1,0 +1,15 @@
+{
+  "id": "shopping-list",
+  "name": "Shopping list",
+  "short_name": "Shopping",
+  "start_url": "./?shop=1",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#5C3D2E",
+  "background_color": "#FAF7F2",
+  "icons": [
+    { "src": "icons/shop-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/shop-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/shop-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

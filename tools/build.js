@@ -69,7 +69,7 @@ const live = vm.runInNewContext('(' + literal + ')', { Object });
 function merge(base, over) {
   const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
   Object.keys(over).forEach(k => {
-    if (k.charAt(0) === '_' || k === 'manifest' || k === 'brand' || k === 'homeScreen' || k === 'android' || k === 'ios') return;   // notes, and what is not app config
+    if (k.charAt(0) === '_' || k === 'manifest' || k === 'manifestShop' || k === 'brand' || k === 'homeScreen' || k === 'android' || k === 'ios') return;   // notes, and what is not app config
     const v = over[k];
     out[k] = (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object')
       ? merge(base[k], v) : v;
@@ -247,6 +247,15 @@ if (overrides.manifest) {
   const mf = JSON.parse(fs.readFileSync(path.join(repo, 'manifest.json'), 'utf8'));
   Object.assign(mf, overrides.manifest);
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(mf, null, 2) + '\n');
+}
+// v41.42 — the 🛒 shopping list's own icon: its manifest, the pictures both manifests name, and the name on this copy
+{
+  const f = path.join(outDir, 'manifest-shop.json'); if (!fs.existsSync(f)) fail('manifest-shop.json is missing: the shopping list could not have an icon of its own');
+  const mf = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (overrides.manifestShop) { Object.assign(mf, overrides.manifestShop); fs.writeFileSync(f, JSON.stringify(mf, null, 2) + '\n'); }
+  const main = JSON.parse(fs.readFileSync(path.join(outDir, 'manifest.json'), 'utf8')), sc = (main.shortcuts || [])[0];
+  if (mf.start_url !== './?shop=1' || !sc || sc.url !== mf.start_url) fail('the shopping list’s icon and the app’s shortcut must open ./?shop=1');
+  mf.icons.concat(sc.icons).forEach(i => { if (!fs.existsSync(path.join(outDir, i.src))) fail(i.src + ' is missing: the shopping list’s icon would be blank'); });
 }
 // …and its own home-screen icons, drawn by tools/make-test-icons.mjs (v36.73).
 if (overrides.brand && overrides.brand.icons) {

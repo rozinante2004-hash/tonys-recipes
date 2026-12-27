@@ -65,7 +65,7 @@ const axeSrc = fs.readFileSync(axePath, 'utf8');
     }
     // v41.37 — windows made when they are opened: the weekly meal plan (a dish on a day), its picker and its shopping list, and the accessibility statement
     // (which promises what this scan looks for)
-    const made = ['mealOverlay', 'mealPickOverlay', 'mealShopOverlay', 'aboutOverlay', 'legalDocOverlay', 'mealHistOverlay'];
+    const made = ['mealOverlay', 'mealPickOverlay', 'mealShopOverlay', 'aboutOverlay', 'legalDocOverlay', 'mealHistOverlay', 'shopOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopIconOverlay', 'shopPickOverlay'];
     openMeals(); const t = mealToday(), r = recipes.find(x => !isCollection(x) && (x.ingredients || []).length);
     mealApply(Object.assign({ mscan01: { d: t, n: 'A line without a recipe', o: 1 } }, r ? { mscan02: mealMake(t, r) } : {})); await wait(150);
     keep(made[0], await axe.run(document.getElementById(made[0]), opts));
@@ -73,6 +73,10 @@ const axeSrc = fs.readFileSync(axePath, 'utf8');
     mealShopOpen(); await wait(150); keep(made[2], await axe.run(document.getElementById(made[2]), opts)); closeM(made[2]);
     mealApply(Object.assign({ hscan03: { d: t, n: 'A line of a cleared list', o: 1, c: Date.now() } }, r ? { hscan04: Object.assign(mealMake(t, r), { c: Date.now() }) } : {})); mealHistOpen(); await wait(150);
     keep(made[5], await axe.run(document.getElementById(made[5]), opts)); closeMeals(); mealApply({ hscan03: null, hscan04: null }); mealApply({ mscan01: null, mscan02: null });
+    // v41.42 — the shopping list and its windows
+    openShop(); shopAddMany([{ n: 'Milk', a: '2 l' }, { n: 'Bread', a: '' }, { n: 'Eggs', a: '12' }]); await wait(500); keep(made[6], await axe.run(document.getElementById(made[6]), opts)); shopTap(shopIdOf('Milk')); await wait(650); shopShow('past'); await wait(120); keep(made[6] + ' (history)', await axe.run(document.getElementById(made[6]), opts));
+    shopChange(shopIdOf('Eggs')); await wait(120); keep(made[7], await axe.run(document.getElementById(made[7]), opts)); closeM(made[7]); await wait(300); shopOrder(); await wait(120); keep(made[8], await axe.run(document.getElementById(made[8]), opts)); closeM(made[8]);
+    shopIcon(); await wait(120); keep(made[9], await axe.run(document.getElementById(made[9]), opts)); closeM(made[9]); if (r) { shopFromRecipe(r.id); await wait(120); keep(made[10], await axe.run(document.getElementById(made[10]), opts)); } closeShop(); localStorage.removeItem('mkn_shop_device');
     openAbout(); await wait(150); keep(made[3], await axe.run(document.getElementById(made[3]), opts)); document.getElementById(made[3]).remove();
     openLegalDoc('accessibility'); await wait(600); keep(made[4], await axe.run(document.getElementById(made[4]), opts)); document.getElementById(made[4]).remove();
     return { out, dialogs: ids.length + made.length };

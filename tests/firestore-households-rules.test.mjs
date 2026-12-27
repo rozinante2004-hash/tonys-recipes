@@ -531,6 +531,20 @@ await check('…not with anything else in it',                     setDoc(doc(no
 await check('v41.40: three months of history fit',               setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 600 }, (x, i) => [(i % 2 ? 'h' : 'm') + 'cccc' + i.toString(36), Object.assign(dish('2026-10-01', 'A dish with quite a long name, as people do write them'), i % 2 ? { c: 1798400000000 } : {})])), by: 'nora', at: 4 }), true);
 await check('…not more than 600 dishes',                         setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['mcccc' + i.toString(36), dish('2026-12-29', 'x')])), by: 'nora', at: 4 }), false);
 await check('…the Work Planner\'s document takes no meal plan',   setDoc(doc(nora, 'households/L5/planner/current'), { items: {}, by: 'nora', at: 4 }), false);
+// v41.42 — 🛒 the shopping list: households/<hid>/planner/shop, by anyone in the household, each thing merged in by its id.
+const thing = (n, t = 0) => ({ n, a: '', d: '', t, o: 1, k: 0, f: '' });
+await check('v41.42: otto (a reader) puts milk on the list',     setDoc(doc(otto, 'households/L5/planner/shop'), { items: { iaaaa1: thing('Milk') }, by: 'otto', at: 1 }, { merge: true }), true);
+await check('…nora bread, and the order of the departments',     setDoc(doc(nora, 'households/L5/planner/shop'), { items: { ibbbb1: thing('Bread') }, deps: ['dairy', 'bakery'], by: 'nora', at: 2 }, { merge: true }), true);
+await check('…otto buys the bread: the milk is still there',     setDoc(doc(otto, 'households/L5/planner/shop'), { items: { ibbbb1: thing('Bread', 1798400000000) }, by: 'otto', at: 3 }, { merge: true })
+  .then(() => getDoc(doc(max, 'households/L5/planner/shop'))).then(d => { const x = d.data(); if (Object.keys(x.items).sort().join() !== 'iaaaa1,ibbbb1' || !x.items.ibbbb1.t || x.deps.length !== 2) throw new Error(JSON.stringify(x)); }), true);
+await check('…the order alone: every thing is still there',      setDoc(doc(nora, 'households/L5/planner/shop'), { deps: ['bakery', 'dairy'], by: 'nora', at: 4 }, { merge: true })
+  .then(() => getDoc(doc(max, 'households/L5/planner/shop'))).then(d => { const x = d.data(); if (Object.keys(x.items).length !== 2 || x.deps[0] !== 'bakery') throw new Error(JSON.stringify(x)); }), true);
+await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, by: 'max', at: 4 }, { merge: true }), false);
+await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, by: 'nora', at: 4, phone: '1' }, { merge: true }), false);
+await check('…not more than 600 things',                         setDoc(doc(nora, 'households/L5/planner/shop'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])), by: 'nora', at: 4 }), false);
+await check('…no list of departments longer than twenty',        setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, deps: Array.from({ length: 21 }, (x, i) => 'd' + i), by: 'nora', at: 4 }, { merge: true }), false);
+await check('a stranger does not read the shopping list',        getDoc(doc(carol, 'households/L5/planner/shop')), false);
+await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/shop'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 await check('a stranger does not read the meal plan',            getDoc(doc(carol, 'households/L5/planner/meals')), false);
 await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/meals'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 

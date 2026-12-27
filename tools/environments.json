@@ -65,6 +65,10 @@
       "name": "Tony's Recipes (test)",
       "short_name": "Recipes TEST"
     },
+    "manifestShop": {
+      "name": "Shopping list (test)",
+      "short_name": "Shopping TEST"
+    },
     "homeScreen": { "title": "Recipes TEST", "statusBar": "black-translucent" },
     "brand": {
       "iconFrom": "#5C3D2E",
@@ -136,6 +140,10 @@
     "manifest": {
       "name": "My Kitchen Notes",
       "short_name": "Kitchen Notes"
+    },
+    "manifestShop": {
+      "name": "Shopping list — My Kitchen Notes",
+      "short_name": "Shopping"
     },
     "homeScreen": {
       "title": "Kitchen Notes",

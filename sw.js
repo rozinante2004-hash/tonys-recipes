@@ -18,6 +18,9 @@ const URLS_TO_CACHE = [
   BASE + 'manifest.json',
   BASE + 'icons/icon-192.png',
   BASE + 'icons/icon-512.png',
+  BASE + 'manifest-shop.json',      // v41.42 — the shopping list's own icon
+  BASE + 'icons/shop-192.png',
+  BASE + 'icons/shop-512.png',
 ];
 
 // This worker caches THE APP SHELL AND NOTHING ELSE. Everything above is listed
@@ -125,7 +128,9 @@ self.addEventListener('fetch', function(event) {
   // import is always the newest app.
   if (isAppDocument(event.request.url)) {
     var key = swPath(event.request.url);
-    var shared = /\?./.test(event.request.url);
+    // v41.42 — ?shop=1 is no link shared into the app: it is the shopping list's own icon, tapped in a shop with one bar of
+    // reception. The copy on the phone at once, as for the app's own icon.
+    var shared = /\?./.test(event.request.url) && !/\?shop=1(#|$)/.test(event.request.url);
     event.respondWith(
       caches.match(key).then(function(cached) {
         var network = fetch(event.request)

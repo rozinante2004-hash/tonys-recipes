@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/**
+ * 🛒 The shopping list under a real finger (v41.42): python3 -m http.server 8137 & node tests/shop-touch.js --port 8137
+ *
+ * The Self Tests call the functions; dragging, the long press and the swipe are made of the browser's own touch events, and of
+ * what is on the screen under the finger — so here a phone is touched (Chrome's own input, not made-up events), in English and
+ * in Hebrew, and the page is asked what became of it. Also: started from its own icon (?shop=1), as a phone does.
+ */
+const { chromium } = require('playwright');
+const at = n => { const i = process.argv.indexOf('--' + n); return i > -1 ? process.argv[i + 1] : ''; };
+const base = 'http://127.0.0.1:' + (at('port') || 8137) + '/';
+let bad = 0; const ok = (what, good, more) => { console.log((good ? '  ok   ' : '  FAIL ') + what + (good || more === undefined ? '' : ' — ' + JSON.stringify(more))); if (!good) bad++; };
+async function phone(b, lang, url, more) {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, ...more }), p = await c.newPage();
+  p.on('pageerror', e => ok('no error on the page', false, e.message.slice(0, 200)));
+  await p.addInitScript(l => { try { localStorage.setItem('tonys_ui_lang', l); } catch (e) {} }, lang);
+  await p.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), r => r.abort());
+  await p.goto(base + url, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof openShop === 'function' && document.readyState === 'complete');
+  return { c, p };
+}
+async function run(b, lang) {
+  console.log(lang === 'he' ? 'In Hebrew (right to left)' : 'In English');
+  const { c, p } = await phone(b, lang, 'index.html'); if (lang === 'he') await p.waitForFunction(() => document.documentElement.dir === 'rtl', null, { timeout: 15000 });
+  await p.evaluate(() => { document.getElementById('loginScreen').style.display = 'none'; const w = document.getElementById('setupWiz'); if (w) w.remove(); openShop(); shopAddMany(['Milk', 'Eggs', 'Tomatoes', 'Cucumbers', 'Potatoes', 'Basil', 'Bread', 'Toilet paper', 'Shampoo', 'Rice'].map(n => ({ n, a: '' }))); });
+  await p.waitForTimeout(450);
+  const cdp = await c.newCDPSession(p), T = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q.x, y: q.y, id: 1 }] : [] });
+  const mid = async s => { const r = await p.locator(s).first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }; };
+  const tile = n => `#shopBody .sh-tile:has-text("${n}")`, list = () => p.evaluate(() => [...document.querySelectorAll('#shopBody .sh-dep')].map(s => s.dataset.dep + ':' + [...s.querySelectorAll('.sh-name')].map(x => x.textContent).join('+')).join(' '));
+  const drag = async (from, to, hold, then) => { await T('touchStart', from); await p.waitForTimeout(hold); for (let i = 1; i <= 10; i++) { await T('touchMove', { x: from.x + (to.x - from.x) * i / 10, y: from.y + (to.y - from.y) * i / 10 }); await p.waitForTimeout(16); } if (then) await T('touchMove', await then()); await p.waitForTimeout(120); await T('touchEnd'); await p.waitForTimeout(450); };
+  // a tap: down under the finger, gone when it lifts
+  let q = await mid(tile('Cucumbers')); await T('touchStart', q); await p.waitForTimeout(90); ok('a button goes down under the finger', await p.locator(tile('Cucumbers')).evaluate(e => new DOMMatrix(getComputedStyle(e).transform).f > 3)); await T('touchEnd'); await p.waitForTimeout(900);
+  ok('…and is gone when it lifts', !(await list()).includes('Cucumbers'), await list());
+  // a swipe scrolls and buys nothing
+  let was = await list(); await drag({ x: 195, y: 620 }, { x: 195, y: 260 }, 10); ok('a swipe over the buttons scrolls, and buys nothing', await p.evaluate(() => shopBody.scrollTop > 60) && was === await list(), await list()); await p.evaluate(() => { shopBody.scrollTop = 0; }); await p.waitForTimeout(100);
+  // held and dragged: before the first one
+  const first = await mid(tile('Tomatoes')); await drag(await mid(tile('Potatoes')), { x: first.x + (lang === 'he' ? 1 : -1) * first.w * 0.3, y: first.y }, 470); ok('held and dragged before another', (await list()).startsWith('produce:Potatoes+Tomatoes'), await list());
+  // held and dropped on a department in the tray
+  await drag(await mid(tile('Basil')), { x: 195, y: 480 }, 470, () => mid('#shopTray [data-drop="spice"]')); ok('dropped on a department in the tray', (await list()).includes('spice:Basil') && !(await p.locator('#shopTray').count()), await list());
+  // a department by its ≡, above all of them
+  const head = await mid('#shopBody .sh-dep[data-dep="produce"] .sh-dhead'); await drag(await mid('#shopBody .sh-dep[data-dep="dairy"] .sh-grip'), { x: head.x, y: head.y - 6 }, 20); ok('a department dragged above the others', (await list()).startsWith('dairy:'), await list());
+  // held and let go: it can be changed, and is not bought
+  q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(300); ok('held and let go: it opens to be changed, and stays on the list', await p.locator('#shopChangeOverlay').count() === 1 && (await list()).includes('Bread'), await list());
+  await p.evaluate(() => closeM('shopChangeOverlay')); await p.waitForTimeout(450); await p.locator('#shopBody .sh-grip').first().tap(); await p.waitForTimeout(200); ok('≡ tapped: the order of the departments', await p.locator('#shopOrderOverlay').count() === 1);
+  await c.close();
+}
+async function icon(b) {
+  console.log('From its own icon');
+  const { c, p } = await phone(b, 'en', 'index.html', { serviceWorkers: 'block' });   // (its kept copy of Firebase's files would answer in place of the network)
+  await p.evaluate(() => { const items = {}; ['Milk', 'Bread'].forEach(n => { items[shopIdOf(n)] = { n, a: '', d: '', t: 0, o: 1, k: 0, f: '' }; }); localStorage.setItem('mkn_local_scope', JSON.stringify({ uid: 'u1', hid: 'hh1', at: 1 })); localStorage.setItem('mkn_shop_hh1', JSON.stringify({ items, q: {}, deps: [] })); });
+  // Who is signed in is not known yet, for as long as this check takes: Firebase's files do not come
+  await p.route(/vendor\/firebase/, r => r.abort());
+  await p.goto(base + '?shop=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.querySelectorAll('#shopBody .sh-tile').length === 2, null, { timeout: 15000 });
+  const seen = await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { top: !!(e && e.closest('#shopOverlay')), manifest: document.querySelector('link[rel=manifest]').getAttribute('href'), icon: document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'), title: document.title }; });
+  ok('the list is there, over everything', seen.top, seen); ok('…and the page names the list’s own manifest, icon and title', seen.manifest === 'manifest-shop.json' && seen.icon === 'icons/shop-192.png' && seen.title === 'Shopping list', seen);
+  await p.waitForTimeout(1500); const over = await p.evaluate(() => { const r = document.querySelector('#shopBody .sh-tile').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && e.closest('.sh-tile') ? '' : (e && (e.closest('[id]') || e).id) || 'nothing'; });
+  ok('nothing comes up over the list while the app starts', !over, over); if (over) { await c.close(); return; }
+  await p.locator('#shopBody .sh-tile').first().tap({ timeout: 5000 }); await p.waitForTimeout(700); ok('what is ticked before the sign-in is known waits for that kitchen', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('mkn_shop_hh1')).q).length === 1));
+  // …and when it turns out that nobody is, the sign-in screen is what there is to see: behind the list there is no other way to it
+  await p.unroute(/vendor\/firebase/); await p.goto(base + '?shop=1', { waitUntil: 'domcontentloaded' }); ok('nobody signed in after all: the sign-in screen', await p.waitForFunction(() => window._fbAuthSettled && getComputedStyle(document.getElementById('loginScreen')).display !== 'none', null, { timeout: 15000 }).then(() => true, () => false));
+  await p.evaluate(() => { document.getElementById('loginScreen').style.display = 'none'; });
+  await p.locator('#shopRecipes').tap(); await p.waitForTimeout(200); ok('📖 leads to the recipes', await p.locator('#shopOverlay').count() === 0);
+  await c.close();
+}
+(async () => { const b = await chromium.launch(); try { await Promise.all([run(b, 'en'), icon(b)]); await run(b, 'he'); } catch (e) { ok('the run itself', false, String(e && e.message || e).slice(0, 400)); } await b.close(); console.log(bad ? bad + ' failed' : 'all shopping list checks passed'); process.exit(bad ? 1 : 0); })();

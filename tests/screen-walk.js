@@ -74,6 +74,13 @@ const SCREENS = [
   ['meal-shop', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var w=mealWeekDays(0),c=mealCandidates().slice(0,4),o={};c.forEach(function(x,i){o['mwalk'+i]=Object.assign(mealMake(w[1+(i>>1)],x.r,{rid:x.rid}),{o:i});});o.mwalkz={d:w[3],n:'Leftovers',e:'✏️',o:9};mealApply(o);})();mealShopOpen()`],
   // v41.40 — its history: two weeks that have passed and a list that was cleared
   ['meal-history', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var c=mealCandidates().slice(0,4),o={};[-1,-1,-3,0].forEach(function(w,i){var d=mealWeekDays(w);o['mwalk'+i]=Object.assign(mealMake(d[1+i],c[i].r,{rid:c[i].rid}),{o:i});});o.mwalkz={d:mealWeekDays(-3)[3],n:'Leftovers',e:'✏️',o:9};o.hwalk3=Object.assign({},o.mwalk3,{c:window._mealNow});delete o.mwalk3;mealApply(o);})();mealHistOpen()`],
+  // v41.42 — the shopping list, its history, one thing opened to be changed, the order of its departments, its icon, and a recipe's ingredients for it
+  ['shop', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,cucumbers,2 kg potatoes,bread,chicken breast,toilet paper x2,frozen peas,orange juice'.split(',').map(shopParse))`],
+  ['shop-history', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,bread'.split(',').map(shopParse));['milk','bread','tomatoes'].forEach(function(n){shopTap(shopIdOf(n))});shopShow('past')`],
+  ['shop-change', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'))`],
+  ['shop-order', `openShop();shopOrder()`],
+  ['shop-icon', `openShop();shopIcon()`],
+  ['shop-pick', `openView(700005);shopFromRecipe(700005)`],
   ['access-doc', `openLegalDoc('accessibility')`],
   ['view', `openView(700005)`],
   ['view-steps', `openView(700005); setTimeout(()=>{ var m=document.querySelector('#viewOverlay .modal'); if(m) m.scrollTop=900; var o=document.getElementById('viewOverlay'); if(o) o.scrollTop=900; }, 400)`],

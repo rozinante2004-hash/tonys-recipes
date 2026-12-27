@@ -431,6 +431,15 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int
           && request.resource.data.items is map && request.resource.data.items.size() <= 600;
+        // v41.42 — 🛒 the shopping list (Tony, 27 Dec 2026: "Visible to all household members"), `planner/shop` = { items: { <id>:
+        // a thing to buy, or bought and when }, deps (the order of the departments), by (the writer), at }: everyone in the
+        // kitchen writes it, readers too, each change merged in by the thing's id. The app keeps at most 500.
+        allow create, update: if isMember(hid) && doc == 'shop'
+          && request.resource.data.keys().hasOnly(['items', 'deps', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is int
+          && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
+          && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
       }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);
