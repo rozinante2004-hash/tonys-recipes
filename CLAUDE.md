@@ -27,7 +27,8 @@ where.
 - **Waiting for Tony:** Google's identity check, then *Create app* in Play Console and the internal test (`docs/play-store.md`; the key
   is in, the first file is made). The day the closed test opens: the key's fingerprint into `android.sha256`, the testers' page into
   `playUrl` (both `tools/environments.json`, beta), privacy.html's first line naming the Android app, one build. iPhone: `docs/app-store.md`
-  (Apple's program not yet). Two switches stay off until he turns them on: the invitation reminder and the taste before registering.
+  (Apple's program not yet). The two switches (the invitation reminder, the taste before
+  registering) are ON: he turned them on himself (told 27 Dec). The older items under *Still open, Tony's side*: when he is back at a computer; don't ask before.
 - The story of every release before this, the clips and the earlier audits: `docs/history/live-now-until-2026-12-26.md` (search it by version).
 
 **Rules these releases left**
