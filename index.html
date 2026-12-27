@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.44 -->
+<!-- Tony's Recipes Collection v41.45 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13551,7 +13551,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.44';
+var APP_VERSION = 'v41.45';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17809,7 +17809,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.44</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.45</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17901,7 +17901,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.44</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.45</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -49935,18 +49935,19 @@ function shopImgLoad(pid) {
 // What waits: photos to be sent (before the list that names them: Firestore keeps the order), and — once nothing can be undone any more — those to be deleted
 function shopImgFlush(leaving) {
   var hid = _shopHid, q = _shopImgQ, cloud = !!(hid && planCloud() && _household.hid === hid);
+  var done = function (pid, v) { if (_shopHid === hid && _shopImgQ[pid] === v) { delete _shopImgQ[pid]; shopKeep(); } };
+  var failed = function (what) { return function (e) { syncLog('error', what, String((e && (e.code || e.message)) || e).slice(0, 160)); }; };   // it stays in the queue, for the next time
   Object.keys(q).forEach(function (pid) {
     var m = _shopImg[pid];
     if (q[pid] === 1) {
       if (!cloud || _shopImgBusy[pid]) return; _shopImgBusy[pid] = 1;
       var go = function (d) { if (!SHOP_JPEG.test(d || '')) return; return shopImgRef(hid, pid).set({ d: d, by: _fbUser.uid, at: Date.now() }); };
-      (m && m.data ? Promise.resolve(go(m.data)) : kvGet(SHOP_KV + pid).then(go)).then(function () { if (q === _shopImgQ && q[pid] === 1) { delete q[pid]; shopKeep(); } if (m) delete m.data; }, function (e) {
-        syncLog('error', 'A photo of the shopping list could not be saved for the household', String((e && (e.code || e.message)) || e).slice(0, 160)); }).then(function () { delete _shopImgBusy[pid]; });
-    } else if (leaving && (!hid || cloud)) {
-      delete q[pid]; shopImgForget(pid); if (cloud) shopImgRef(hid, pid).delete().catch(function () {});
+      (m && m.data ? Promise.resolve(go(m.data)) : kvGet(SHOP_KV + pid).then(go)).then(function () { done(pid, 1); if (m) delete m.data; }, failed('A photo of the shopping list could not be saved for the household')).then(function () { delete _shopImgBusy[pid]; });
+    } else if (leaving && (!hid || cloud) && !_shopImgBusy[pid]) {
+      shopImgForget(pid); if (!cloud) { done(pid, 0); return; }
+      _shopImgBusy[pid] = 1; shopImgRef(hid, pid).delete().then(function () { done(pid, 0); }, failed('A photo taken off the shopping list could not be deleted')).then(function () { delete _shopImgBusy[pid]; });
     }
   });
-  if (leaving) shopKeep();
 }
 function shopImgForget(pid) { var m = _shopImg[pid]; delete _shopImg[pid]; if (m) { clearTimeout(m.t); if (m.url) try { URL.revokeObjectURL(m.url); } catch (e) {} } return kvDel(SHOP_KV + pid).catch(function () {}); }
 // Another account signs in here: none of the last one's photos stay

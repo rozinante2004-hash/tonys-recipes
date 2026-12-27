@@ -20,7 +20,7 @@ where.
   time, on 139ff55 (Tony: "Yes, release v41.41"): 📅 Weekly Meal Plan with 🗑️ Clear the list, 🕘 History (three months) and ✏️ Something without a
   recipe; "Open the plan" in front of the recipe; the document windows' titles in every language; the rules with 600 dishes (both projects). Every job
   green, 16 phrases published in each of the eleven languages, none lost.
-- **On Test, not released: v41.42–v41.44** — 🛒 Shopping list under Tools, shared by the kitchen, with 📝 Details for each thing (a long press), another picture or a photo of it (`planner/shop-<x…>`), with an icon of its own (`?shop=1`); `firestore.rules` changed (`planner/shop`): they go live with the release. To be tried on real phones:
+- **On Test, not released: v41.42–v41.45 (Test is built at v41.44)** — 🛒 Shopping list under Tools, shared by the kitchen, with 📝 Details for each thing (a long press), another picture or a photo of it (`planner/shop-<x…>`), with an icon of its own (`?shop=1`); `firestore.rules` changed (`planner/shop`): they go live with the release. To be tried on real phones:
   the icon on an iPhone, the shortcut on Android's app icon, the click. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with
@@ -117,7 +117,8 @@ today's network plus cdn.sheetjs.com). The "Default" one works too, without that
    - Builds: `node tools/build.js live && cmp dist/index.html index.html`, then
      `SKIP_AUTH_HELPERS=1 node tools/build.js test` (writes dist/; the test and community copies are built WITHOUT
      comments — tools/strip-comments.js, proved by `ACORN_PATH=/opt/node22/lib/node_modules/eslint/node_modules/acorn
-     node tools/check-strip.js index.html dist/index.html`).
+     node tools/check-strip.js index.html dist/index.html`). The guard against silently dropped errors runs here too:
+     `ACORN_PATH=/opt/node-tools/node_modules/acorn node tools/empty-catches.mjs index.html --max-writes 25` (it stopped v41.44 on GitHub).
    - Self tests: serve with `python3 -m http.server 8137 --bind 127.0.0.1` (the source) and, from dist/, 8139 (the
      build); then `node tests/run-self-tests.js --port <port>`. Playwright is found at
      /opt/node22/lib/node_modules/playwright; Chromium is preinstalled — never run `playwright install`.
