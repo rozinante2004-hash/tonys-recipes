@@ -601,6 +601,9 @@ try {
     ok('…planned without a connection: on that device at once, and not yet on the other', (await day(C)) === 'Planned offline|Reader salad' && (await day(A)) === 'Reader salad', JSON.stringify([await day(C), await day(A)]));
     await C.ctx.setOffline(false); await inPage(C, () => window.dispatchEvent(new Event('online')));
     ok('…and back online, on the other as well', await until(async () => await day(A) === 'Planned offline|Reader salad', 30000), await day(A));
+    // v41.40 — 🗑️ cleared on one device: empty on the other too, and in its 🕘 History
+    await inPage(C, () => { mealClear(); }); await until(() => inPage(C, () => !!document.getElementById('askOk'))); await inPage(C, () => { document.getElementById('askOk').click(); });
+    ok('a list cleared on one device is empty on the other, and kept in its history', await until(async () => await day(A) === '' && await inPage(A, () => mealHistory().map(g => g.list.map(x => x.n).sort().join('|')).join('/')) === 'Planned offline|Reader salad'), JSON.stringify([await day(A), await inPage(A, () => mealHistory())]));
     await Promise.all([A, C].map(d => inPage(d, () => { closeMeals(); })));
 
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });

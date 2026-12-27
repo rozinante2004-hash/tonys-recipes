@@ -242,8 +242,8 @@ Each household is its own space; nothing is guarded by e-mails typed into the ru
   - `recipes/`, `photos/`, `chats/`, `state/` (e.g. `state/move`), `requests/<uid>` (a viewer asks to
     write), `requestLog/<otherHid>` (link history: accepted|rejected|blocked|revoked), `links/<otherHid>`,
     `planner/current` (v40.05: the household's 🗓️ Work Planner — one document, below in 1b.8).
-    `planner/meals` (v41.37: the household's 📅 Weekly Meal Plan — `{items: {<id>: {d,n,r,f,e,s,x,o}}, by, at}`, merged by the
-    dish's id; everyone in the household writes it, a reader too; at most 200 dishes; no other key).
+    `planner/meals` (v41.37: the household's 📅 Weekly Meal Plan — `{items: {<id>: {d,n,r,f,e,s,x,o,c?}}, by, at}`, merged by the
+    dish's id; everyone in the household writes it, a reader too; at most 600 dishes, three months of history among them; no other key).
 - Top level: `codes/<MKN-XXXX-XXXX>` = {hid, at} (identifier; 31-letter alphabet without O/0/I/1/L;
   never changes once given; anyone signed in may look one up), `homes/<uid>` = {hid} (lets a rule
   find someone's household), `linkRequests/<id>`, `linkTalk/<a>_<b>/messages`, `invites/<code>`
@@ -1066,10 +1066,16 @@ under its plain path only (a `?url=` request goes network-first).
     opened and removed when closed (`mealCloseOne` from `closeM`): `#mealOverlay` (full screen, under the recipe windows like the Work Planner, so a dish's recipe
     opens over it), `#mealPickOverlay` (+ Add a dish), `#mealShopOverlay`. All `data-no-i18n`; every word through `waSay`/`mealSay` and listed in `I18N_EXTRA`.
   - **The week:** seven days from the reader's own first day of the week (`mealFirstDay`: the browser's `Intl.Locale` week info, else the known countries; Hebrew:
-    Sunday), ‹ › from five weeks back to half a year on; today has a frame. A dish: photo or emoji, its name (opens the recipe), its number of servings − + (a recipe
+    Sunday), ‹ › from three months (thirteen weeks) back to half a year on; today has a frame. A dish: photo or emoji, its name (opens the recipe), its number of servings − + (a recipe
     whose servings are a yield, "24 cookies", or has none: ×½ … ×4), ⇄ another day, ✕ with Undo. A line without a recipe ("Leftovers"). 🗓️ on a day with two dishes or more
-    hands them to the Work Planner (`mealToPlanner` → `planAddRecipes`). An empty week offers 🔁 Copy the week before. At most 12 dishes a day, 150 in all; days
-    more than 35 days back go as the plan is opened.
+    hands them to the Work Planner (`mealToPlanner` → `planAddRecipes`). An empty week offers 🔁 Copy the week before. At most 12 dishes a day, 150 from this week on.
+  - **🗑️ Clear the list and 🕘 History (v41.40).** Tony, 27 Dec 2026: "In the weekly planner, please add a Clear list button and a way to save history for 3 months back." Two
+    buttons under the week's name (`.ml-bar`). 🗑️ (`mealClear`; only on a week from this one on that has dishes) asks, then empties the week on the screen, with Undo; what it takes out is
+    not deleted but goes into the history: the same dish under the same id with `h` for its `m`, and `c`, when it was cleared (an older version of the app passes over
+    such ids; two people clearing at once write the same ones). 🕘 (`#mealHistOverlay`, `mealHistory`): the weeks that have passed and the cleared lists, newest first, with their dishes by day; a name opens its
+    recipe; 🔁 Plan it again (`mealAgain`) puts them on the same weekdays of this week or one of the next three, nothing twice; ✕ takes one out, with Undo. Kept thirteen weeks (`MEAL_BACK`; a cleared list from the day it
+    was cleared), at most 500 dishes with everything (`MEAL_ALL`, the oldest go first); `mealPrune` as the plan is opened. The rules allow 600.
+  - **Open the plan** in the message after 📅 on a recipe closes the recipe windows first (`mealFromToast`): the plan stands under them, so it used to open unseen (Tony, 27 Dec).
   - **Shared:** `households/<hid>/planner/meals`. **Each change is merged by the dish's id** (`set({items:{<id>: dish | deleteField()}, by, at}, {merge:true})`), never the
     whole plan written over, so two people planning at once lose nothing. What could not be sent waits on the device (`q` in `mkn_meals_<hid>`) and goes with the next
     change or opening. Signed out: this device's alone (`mkn_meals_device`), taken into the kitchen's at the first sign-in. The local copy goes with the others when
@@ -1078,7 +1084,7 @@ under its plain path only (a `?url=` request goes network-first).
     the device (`mealSame`: the same name; `mealAmt`/`mealSum`: weights and volumes in one unit), then, for lines that share a word (`mealAlike`), by the small AI model
     (`mealCombine`, the same instructions as the Bring! window: `bringCombinePrompt`); no connection or no AI: the device's own sum stays. A number without a measure is bought whole (`mealWhole`: 1.25 cabbages → 2, rounded up only after everything is added up); weights and volumes are written in the recipes' own letters (גרם, ק״ג). What the pantry holds is unticked
     and says so (`mealAtHome`, whole words). Each line says which dishes it is for. 📲 Open in Bring! (`bringHandOff`) or 📤 Send or copy the list.
-  - Self Tests `meal_plan_week`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; three screens in
+  - Self Tests `meal_plan_week`, `meal_plan_history`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; four screens in
     `tests/screen-walk.js`. Help: 📅 WEEKLY MEAL PLAN and 🛒 SHOPPING LIST FOR THE WEEK. Privacy Statement 1.23.
 - **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
   `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened

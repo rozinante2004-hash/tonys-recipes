@@ -80,7 +80,7 @@ function stAsOwner(){ var was=APP_OWNER_KEYS; APP_OWNER_KEYS=[ownerKeyOf(ST_OWNE
 // nothing sent. T.choose: what the next choice window answers; T.cloud(hid): signed in, its document stood in for (T.server
 // says what the other devices wrote, T.writes what this one sent, T.fail refuses).
 async function mealTestStage(fn) {
-  var names=['recipes','hhLinks','planCloud','mealRef','askChoice','toast','toastAction','aiCall','shareMessage','fetch','open','_mealNow','insightCount','featureOn'], real={}, keep={}, T={ writes:[], asked:[], choose:null, days:[] };
+  var names=['recipes','hhLinks','planCloud','mealRef','askChoice','askConfirm','toast','toastAction','aiCall','shareMessage','fetch','open','_mealNow','insightCount','featureOn'], real={}, keep={}, T={ writes:[], asked:[], choose:null, days:[], yes:true };
   names.forEach(function(n){ if(n!=='recipes') real[n]=window[n]; });
   var realRecipes=recipes, realHh=_household, realUser=window._fbUser, was={ m:_meals, q:_mealQ, h:_mealHid, w:_mealWeek };
   Object.keys(localStorage).forEach(function(k){ if(/^mkn_(meals_|planner)|^tonys_pantry$|^scale_9904/.test(k)) keep[k]=localStorage.getItem(k); });
@@ -94,6 +94,7 @@ async function mealTestStage(fn) {
     window._mealNow=new Date(2026,11,28,10).getTime(); window.hhLinks=function(){ return []; }; window.planCloud=function(){ return false; };
     window.insightCount=function(){}; window.toast=function(m){ T.said=m; }; window.toastAction=function(m, l, f){ T.said=m; T.toastAction=f; };
     window.askChoice=function(m, o){ T.days=o; return Promise.resolve(T.choose); };
+    window.askConfirm=function(o){ T.confirm=o; return Promise.resolve(T.yes); };
     window.aiCall=function(q){ T.asked.push(q); return Promise.resolve(T.ai); };
     window.shareMessage=function(o){ T.shared=o; return Promise.resolve('copy'); };
     window.featureOn=function(f){ return f==='bring' ? true : real.featureOn(f); };
@@ -30526,8 +30527,10 @@ window.SELF_TESTS = [
         // next week is empty: the week before is offered, copied day for day
         mealGo(1); if(!/mealCopyWeek/.test(document.getElementById('mealBody').innerHTML)) throw new Error('an empty week does not offer the one before');
         if(mealCopyWeek()!==3 || mealOn(mealPlus(days[5],7)).length!==1) throw new Error('the week was not copied day for day');
-        // what is over five weeks old goes
-        _meals.mold1={ d:'2026-11-01', n:'Old', r:'', f:'', e:'', s:0, x:1, o:1 }; mealPrune(); if(_meals.mold1) throw new Error('a dish of eight weeks ago is still kept');
+        // three months back are kept, what is older goes (v41.40), and ‹ goes that far
+        _meals.mold1={ d:'2026-09-20', n:'Old', r:'', f:'', e:'', s:0, x:1, o:1 }; _meals.mold2={ d:'2026-10-01', n:'Kept', r:'', f:'', e:'', s:0, x:1, o:1 }; mealPrune();
+        if(_meals.mold1) throw new Error('a dish of over three months ago is still kept'); if(!_meals.mold2) throw new Error('a dish of under three months ago is gone');
+        for(var back=0;back<30;back++) mealGo(-1); if(mealWeekDays(_mealWeek)[0]>'2026-10-01') throw new Error('‹ does not go three months back: '+mealWeekDays(_mealWeek)[0]);
         // every button on the plan has a name to be read out
         var mute=[].filter.call(document.querySelectorAll('#mealOverlay button'), function(x){ return !(x.getAttribute('aria-label')||x.textContent.replace(/[^\p{L}\p{N}]/gu,'')); }); if(mute.length) throw new Error(mute.length+' buttons have no name');
         closeM('mealOverlay'); if(document.getElementById('mealOverlay')) throw new Error('✕ leaves the window behind');
@@ -30547,6 +30550,55 @@ window.SELF_TESTS = [
         var part='c990402:mp1'; if(await mealFromRecipe(part)!=='2026-12-30') throw new Error('a recipe of a collection was not added');
         var it=mealOn('2026-12-30')[1]; if(!planFindRecipe(it.r) || planFindRecipe(it.r).name!=='Meal part') throw new Error('its address leads nowhere: '+it.r);
         if(await mealFromRecipe(990402)!==false) throw new Error('a whole collection went in as one dish');
+        // v41.40 — "Open the plan", tapped while the recipe is still open: the plan is what is on the screen (it opened behind the recipe)
+        openView(990401); T.choose='2027-01-05'; await mealFromRecipe(990401); T.toastAction();
+        var plan=document.getElementById('mealOverlay'), vw=document.getElementById('viewOverlay'); if(!plan) throw new Error('“Open the plan” opens nothing');
+        if(vw.classList.contains('open')) throw new Error('the recipe is still open over the plan');
+        var see=document.elementFromPoint(Math.round(innerWidth/2), Math.round(innerHeight/2)), win=see && see.closest('.modal-overlay');   // (the Self Test's own window may cover it)
+        if(win && win!==plan && win.id!=='selfTestOverlay') throw new Error('the plan is hidden behind '+win.id);
+        if(!plan.querySelector('.ml-day[data-day="2027-01-05"] .ml-dish')) throw new Error('it does not open at the week of the dish');
+      });
+    } },
+
+  { id:'meal_plan_history', group:'Features', name:'📅 Meal plan: 🗑️ Clear the list, and 🕘 History, three months back, planned again (v41.40)',
+    test: async()=>{
+      await mealTestStage(async function(T){
+        openMeals(); var w=mealWeekDays(0), last=mealWeekDays(-1), o={};
+        o.mhist1=Object.assign(mealMake(w[2], planFindRecipe('u-meal-1'), { rid:'u-meal-1' }), { s:6 }); o.mhist2={ d:w[4], n:'Leftovers', o:2 };
+        o.mhist3=Object.assign(mealMake(last[1], planFindRecipe('u-meal-3'), { rid:'u-meal-3' }), {}); mealApply(o);
+        // No: nothing happens. Yes: the week is empty, the week before is not touched, Undo brings it back as it was
+        T.yes=false; await mealClear(); if(mealOn(w[2]).length!==1) throw new Error('cleared without a yes');
+        T.yes=true; await mealClear();
+        if(w.some(function(d){ return mealOn(d).length; })) throw new Error('the week is not empty after 🗑️'); if(mealOn(last[1]).length!==1) throw new Error('another week was cleared too');
+        if(/mealClear\(/.test(document.getElementById('mealBody').innerHTML)) throw new Error('an empty week still offers 🗑️');
+        T.toastAction(); if(mealOn(w[2]).length!==1 || _meals.mhist1.s!==6 || _meals.mhist1.c || _meals.hhist1) throw new Error('Undo did not bring the list back as it was');
+        await mealClear();
+        // the history: the cleared list first (its week is later), then the week that has passed
+        mealHistOpen(); var all=mealHistory(), box=document.getElementById('mealHist');
+        if(all.length!==2 || !all[0].c || all[1].c || all[0].list.length!==2 || all[1].w!==last[0]) throw new Error('the history holds '+JSON.stringify(all));
+        ['Meal stew','Leftovers','Meal soup'].forEach(function(n){ if(box.textContent.indexOf(n)<0) throw new Error(n+' is not in the history'); });
+        var mute=[].filter.call(box.querySelectorAll('button'), function(x){ return !(x.getAttribute('aria-label')||x.textContent.replace(/[^\p{L}\p{N}]/gu,'')); }); if(mute.length) throw new Error(mute.length+' buttons have no name');
+        // planned again, on the same weekdays, for as many people; the history keeps it; a second time adds nothing twice
+        T.choose='1'; var next=mealWeekDays(1); if(await mealAgain(all[0].k)!==2) throw new Error('not both dishes were planned again');
+        if(_mealWeek!==1 || document.getElementById('mealHistOverlay')) throw new Error('the week they went to is not what is shown');
+        if(mealOn(next[2]).length!==1 || mealOn(next[2])[0].s!==6 || mealOn(next[2])[0].c || mealOn(next[4])[0].n!=='Leftovers') throw new Error('planned again as '+JSON.stringify(next.map(mealOn)));
+        if(mealHistory().length!==2) throw new Error('planned again, it left the history'); if(await mealAgain(all[0].k)!==0 || mealOn(next[2]).length!==1) throw new Error('the same dishes went in twice');
+        // a dish's name opens its recipe, on top
+        mealHistOpen(); mealHistRecipe('hhist1'); if(document.getElementById('mealHistOverlay') || !document.getElementById('viewOverlay').classList.contains('open')) throw new Error('the recipe does not open from the history'); closeM('viewOverlay');
+        // ✕ on a list, and Undo
+        mealHistOpen(); mealHistDrop(all[1].k); if(mealHistory().length!==1) throw new Error('✕ did not take it out'); T.toastAction(); if(mealHistory().length!==2) throw new Error('Undo did not bring it back');
+        closeM('mealHistOverlay'); if(!document.getElementById('mealOverlay')) throw new Error('closing the history closed the plan');
+        // cleared over three months ago: gone; history takes no room from what is planned; too much of it: the oldest goes first
+        _meals.hold01={ d:'2026-09-01', n:'x', r:'', f:'', e:'', s:0, x:1, o:1, c:new Date(2026,8,5).getTime() }; mealPrune(); if(_meals.hold01) throw new Error('a list cleared in September is still kept');
+        for(var i=0;i<520;i++) _meals['mlots'+i.toString(36)]={ d:mealPlus('2026-12-20', -(i%60)), n:'x'+i, r:'', f:'', e:'', s:0, x:1, o:i };
+        if(!mealRoom(w[0])) throw new Error('the history takes the room of what is planned'); mealPrune();
+        if(Object.keys(_meals).length!==MEAL_ALL || !_meals.mlots0 || mealOn(next[2]).length!==1) throw new Error('kept: '+Object.keys(_meals).length);
+        // what another device cleared is not on the plan here; the clearing itself is sent dish by dish
+        closeMeals(); T.cloud('hmeal2'); openMeals(); await wait(5);
+        T.server({ items:{ mfar001:{ d:w[1], n:'Far', o:1 }, hfar002:{ d:w[1], n:'Cleared far', o:2, c:window._mealNow } } });
+        if(mealOn(w[1]).length!==1 || mealHistory()[0].list[0].n!=='Cleared far') throw new Error('a list cleared on another phone is still on the plan'); T.confirm=null; await mealClear();
+        var sent=T.writes[T.writes.length-1].data.items; if(Object.keys(sent).sort().join()!=='hfar001,mfar001' || !sent.hfar001.c || sent.hfar001.n!=='Far') throw new Error('sent: '+JSON.stringify(sent));
+        if(!/household|בית|Haushalt/.test(T.confirm.message) && i18nLang()==='en') throw new Error('it does not say the others lose it too: '+T.confirm.message);
       });
     } },
 

@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798324182036,
- "count": 4102,
+ "count": 4114,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4104,6 +4104,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "🕘 History": "🕘 היסטוריה",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "כל המנות שתוכננו לשבוע {1} יוצאו מהתפריט, אצל כל בני הבית. הרשימה תישמר תחת 🕘 היסטוריה למשך שלושה חודשים.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "כל המנות שתוכננו לשבוע {1} יוצאו מהתפריט. הרשימה תישמר תחת 🕘 היסטוריה למשך שלושה חודשים.",
+  "The list is cleared.": "הרשימה נוקתה.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "שבועות שעברו ורשימות שניקיתם נשמרים כאן שלושה חודשים.",
+  "There is nothing here yet.": "אין כאן עדיין כלום.",
+  "Cleared on {1}": "נוקתה ב-{1}",
+  "Take out of the history": "מחק מההיסטוריה",
+  "Taken out of the history: {1}": "נמחק מההיסטוריה: {1}",
+  "🔁 Plan it again": "🔁 תכנן שוב",
+  "For which week?": "לאיזה שבוע?",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "לא נוסף כלום: המנות האלה כבר נמצאות באותו שבוע, או שהימים שלו מלאים."
  }
 }

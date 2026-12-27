@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798314562394,
- "count": 3451,
+ "count": 3463,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3453,6 +3453,18 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "🕘 History": "🕘 Histórico",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "Todos os pratos previstos para {1} são retirados, para todos da sua casa. A lista fica três meses no 🕘 Histórico.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "Todos os pratos previstos para {1} são retirados. A lista fica três meses no 🕘 Histórico.",
+  "The list is cleared.": "A lista foi limpa.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "As semanas passadas e as listas que limpou ficam aqui durante três meses.",
+  "There is nothing here yet.": "Ainda não há nada aqui.",
+  "Cleared on {1}": "Limpa a {1}",
+  "Take out of the history": "Retirar do histórico",
+  "Taken out of the history: {1}": "Retirado do histórico: {1}",
+  "🔁 Plan it again": "🔁 Planear de novo",
+  "For which week?": "Para que semana?",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Nada foi adicionado: esses pratos já estão nessa semana, ou os dias dela estão cheios."
  }
 }

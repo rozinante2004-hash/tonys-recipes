@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798314562394,
- "count": 3585,
+ "count": 3597,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3587,6 +3587,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "🕘 History": "🕘 Cronologia",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "Tutti i piatti previsti per {1} vengono tolti, per tutti nella tua famiglia. La lista resta tre mesi in 🕘 Cronologia.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "Tutti i piatti previsti per {1} vengono tolti. La lista resta tre mesi in 🕘 Cronologia.",
+  "The list is cleared.": "La lista è stata svuotata.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "Le settimane passate e le liste che hai svuotato restano qui per tre mesi.",
+  "There is nothing here yet.": "Qui non c’è ancora niente.",
+  "Cleared on {1}": "Svuotata il {1}",
+  "Take out of the history": "Togli dalla cronologia",
+  "Taken out of the history: {1}": "Tolto dalla cronologia: {1}",
+  "🔁 Plan it again": "🔁 Pianifica di nuovo",
+  "For which week?": "Per quale settimana?",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Non è stato aggiunto niente: quei piatti sono già in quella settimana, o i suoi giorni sono pieni."
  }
 }

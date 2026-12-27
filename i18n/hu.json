@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798314562394,
- "count": 3464,
+ "count": 3476,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3466,6 +3466,18 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "🕘 History": "🕘 Előzmények",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "Az erre a hétre tervezett összes étel kikerül az étrendből ({1}), a háztartásod minden tagjánál. A lista három hónapig megmarad itt: 🕘 Előzmények.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "Az erre a hétre tervezett összes étel kikerül az étrendből ({1}). A lista három hónapig megmarad itt: 🕘 Előzmények.",
+  "The list is cleared.": "A lista kiürítve.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "Az elmúlt hetek és a kiürített listák három hónapig itt maradnak.",
+  "There is nothing here yet.": "Itt még nincs semmi.",
+  "Cleared on {1}": "Kiürítve: {1}",
+  "Take out of the history": "Kivétel az előzményekből",
+  "Taken out of the history: {1}": "Kivéve az előzményekből: {1}",
+  "🔁 Plan it again": "🔁 Tervezés újra",
+  "For which week?": "Melyik hétre?",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Semmi sem került be: ezek az ételek már szerepelnek azon a héten, vagy a napjai megteltek."
  }
 }

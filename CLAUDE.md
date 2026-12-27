@@ -20,7 +20,8 @@ where.
   time, on fb8328e (Tony: "Release and compare AI"): the audit's fixes, 📅 Weekly Meal Plan with clip 28, the ♿ accessibility statement
   (`accessibility.html`), Privacy Statement 1.23; every job green, 69 phrases published in each of nine languages, 71 in Hungarian and Portuguese.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
-- **On Test's branch, unreleased and not built: v41.39** — the three document windows named in the reader's language (on the
+- **On Test's branch, unreleased and not built: v41.40** — 📅 Weekly Meal Plan: 🗑️ Clear the list, 🕘 History (three months), "Open the plan" from a recipe no longer hidden
+  behind it; `firestore.rules` changed (600 dishes): they go live with the release. **v41.39** — the three document windows named in the reader's language (on the
   Family copy the accessibility one has an English title, and its Self Test `accessibility_page` fails, until the next release; My Kitchen
   Notes still carries the files of its own build, which have the phrase).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with

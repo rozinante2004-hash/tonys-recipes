@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798314562394,
- "count": 3975,
+ "count": 3987,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3977,6 +3977,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "🕘 History": "🕘 История",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "Все блюда, запланированные на {1}, будут убраны — для всех в вашей семье. Список хранится в разделе «🕘 История» три месяца.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "Все блюда, запланированные на {1}, будут убраны. Список хранится в разделе «🕘 История» три месяца.",
+  "The list is cleared.": "Список очищен.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "Прошедшие недели и очищенные списки хранятся здесь три месяца.",
+  "There is nothing here yet.": "Здесь пока ничего нет.",
+  "Cleared on {1}": "Очищено {1}",
+  "Take out of the history": "Убрать из истории",
+  "Taken out of the history: {1}": "Убрано из истории: {1}",
+  "🔁 Plan it again": "🔁 Запланировать снова",
+  "For which week?": "На какую неделю?",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Ничего не добавлено: эти блюда уже есть на той неделе или её дни заполнены."
  }
 }

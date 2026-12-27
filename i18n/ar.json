@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798314562394,
- "count": 3678,
+ "count": 3690,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3680,6 +3680,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "🕘 History": "🕘 السجل",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "ستُزال كل الأطباق المخططة لـ {1}، لكل من في منزلك. تبقى القائمة في 🕘 السجل لمدة ثلاثة أشهر.",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "ستُزال كل الأطباق المخططة لـ {1}. تبقى القائمة في 🕘 السجل لمدة ثلاثة أشهر.",
+  "The list is cleared.": "تم مسح القائمة.",
+  "Past weeks, and lists you cleared, are kept here for three months.": "تُحفظ هنا الأسابيع الماضية والقوائم التي مسحتها لمدة ثلاثة أشهر.",
+  "There is nothing here yet.": "لا يوجد شيء هنا بعد.",
+  "Cleared on {1}": "مُسحت في {1}",
+  "Take out of the history": "إزالة من السجل",
+  "Taken out of the history: {1}": "أُزيل من السجل: {1}",
+  "🔁 Plan it again": "🔁 إضافتها إلى الخطة مجددًا",
+  "For which week?": "لأي أسبوع؟",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "لم يُضف شيء: هذه الأطباق موجودة في ذلك الأسبوع بالفعل، أو أن أيامه ممتلئة."
  }
 }

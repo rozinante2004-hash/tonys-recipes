@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798314562394,
- "count": 3980,
+ "count": 3992,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3982,6 +3982,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "🕘 History": "🕘 履歴",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "{1}の献立の料理がすべて外されます。世帯の全員に反映されます。リストは「🕘 履歴」に3か月間残ります。",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "{1}の献立の料理がすべて外されます。リストは「🕘 履歴」に3か月間残ります。",
+  "The list is cleared.": "リストを空にしました。",
+  "Past weeks, and lists you cleared, are kept here for three months.": "過ぎた週と、空にしたリストは、ここに3か月間残ります。",
+  "There is nothing here yet.": "ここにはまだ何もありません。",
+  "Cleared on {1}": "{1}に空にしました",
+  "Take out of the history": "履歴から外す",
+  "Taken out of the history: {1}": "履歴から外しました：{1}",
+  "🔁 Plan it again": "🔁 もう一度献立に入れる",
+  "For which week?": "どの週にしますか？",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "何も追加されませんでした。その料理はすでにその週にあるか、その週の日がいっぱいです。"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798314562394,
- "count": 3680,
+ "count": 3692,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3682,6 +3682,18 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "🕘 History": "🕘 历史",
+  "Every dish planned for {1} is taken out, for everyone in your household. The list is kept in 🕘 History for three months.": "{1} 安排的所有菜都会移除，对你家庭中的每个人都是如此。列表会在“🕘 历史”中保留三个月。",
+  "Every dish planned for {1} is taken out. The list is kept in 🕘 History for three months.": "{1} 安排的所有菜都会移除。列表会在“🕘 历史”中保留三个月。",
+  "The list is cleared.": "列表已清空。",
+  "Past weeks, and lists you cleared, are kept here for three months.": "过去的几周和你清空的列表会在这里保留三个月。",
+  "There is nothing here yet.": "这里还没有内容。",
+  "Cleared on {1}": "已于 {1} 清空",
+  "Take out of the history": "从历史中移除",
+  "Taken out of the history: {1}": "已从历史中移除：{1}",
+  "🔁 Plan it again": "🔁 再次安排",
+  "For which week?": "安排在哪一周？",
+  "Nothing was added: those dishes are in that week already, or its days are full.": "没有添加任何菜：这些菜已在那一周，或者那几天已经满了。"
  }
 }
