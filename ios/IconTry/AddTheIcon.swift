@@ -55,11 +55,16 @@ final class AddTheIcon: XCTestCase {
         // the sheet is empty until Safari has looked at the page: its button is grey till then
         for _ in 0..<20 { let b = safari.buttons["Add"]; if b.exists && b.isEnabled { break }; sleep(1) }
         sleep(3); picture("\(n)-4-add")
-        let field = safari.textFields.firstMatch; let label = field.exists ? (field.value as? String ?? "") : ""
-        print("ICON \(name): called “\(label)”; on the sheet: " + safari.staticTexts.allElementsBoundByIndex.filter(\.isHittable).prefix(12).map(\.label).joined(separator: " | "))
+        let names: () -> Set<String> = { Set(self.home.icons.allElementsBoundByIndex.map(\.label)) }
+        let before = names()
+        print("ICON \(name): on the sheet: " + safari.staticTexts.allElementsBoundByIndex.filter(\.isHittable).prefix(12).map(\.label).joined(separator: " | "))
         guard let ok = first(safari, ["Add"], wait: 5) else { tell(safari, "Add"); XCTFail("\(name): no Add"); return }
         ok.tap(); sleep(4); picture("\(n)-5-home")
-        let bare = label.trimmingCharacters(in: CharacterSet(charactersIn: "\u{200E}\u{200F}\u{202A}\u{202C}\u{2068}\u{2069} "))
+        // the name Safari gave it: the list's, or else whatever is new there
+        let after = names()
+        let bare: String = after.first(where: { $0.hasPrefix("Shopping") }) ?? after.subtracting(before).first ?? ""
+        print("THE ICON \(name) IS CALLED: \(bare)")
+        XCTAssertTrue(bare.hasPrefix("Shopping"), "\(name): the icon is not the list's, but “\(bare)”")
         for time in 1...2 {
             XCUIDevice.shared.press(.home); sleep(2)
             let find = { self.home.icons.matching(NSPredicate(format: "label ==[c] %@", bare)).allElementsBoundByIndex.last }

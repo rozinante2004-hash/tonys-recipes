@@ -14922,10 +14922,14 @@ body.banner-shown #envRibbon.env-beta { padding-top: 2px; }
   .header-actions .drop-group { flex: 1 1 auto; }
 }
 /* v41.47 — 🛒 the shopping list, beside + Add Recipe, whose words are shorter where the line would break without it (headerFit) */
-.header-actions .btn.hdr-shop { width: 46px; flex: 0 0 46px; padding: 0; font-size: 18px; line-height: 1; }
+.header-actions .btn { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }   /* never the width: it is measured */
+/* a colour of its own (Tony: "They should not have the same color"): green, as nothing else in the row */
+.header-actions .btn.hdr-shop { width: 46px; flex: 0 0 46px; padding: 0; font-size: 18px; line-height: 1; background: var(--btn-ok); color: #fff; border: 1px solid transparent; }
+@media (hover: hover) { .header-actions .btn.hdr-shop:hover { background: #256628; } }
 .add-short { display: none; }
 .header-actions.hdr-tight .add-full { display: none; }
 .header-actions.hdr-tight .add-short { display: inline; }
+@media (max-width: 340px) { .header-actions.hdr-tight { gap: 4px; } .header-actions.hdr-tight .btn { padding: 0 3px; } .header-actions.hdr-tight .btn.hdr-shop { width: 40px; flex-basis: 40px; padding: 0; } }
 .btn { border: none; padding: 8px 13px; border-radius: 6px; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; box-sizing: border-box; }
 .btn-primary { background: var(--terracotta-fill); color: white; border: 1px solid transparent; }
 @media (hover: hover) { .btn-primary:hover { background: #a83a0c; } }
@@ -18199,7 +18203,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </div>
       <!-- v41.47 — Tony, 28 Dec 2026: "As I believe the shopping list will be a much used feature, please compress the + Add recipe
            button to make space for an additional button with the shopping cart icon on it." (headerFit: the words give way) -->
-      <button type="button" class="btn btn-primary hdr-shop" id="hdrShopBtn" title="Shopping list" aria-label="Shopping list" onclick="openShop()"><span aria-hidden="true">🛒</span></button>
+      <button type="button" class="btn hdr-shop" id="hdrShopBtn" title="Shopping list" aria-label="Shopping list" onclick="openShop()"><span aria-hidden="true">🛒</span></button>
     </div>
   </div>
   <div class="header-status" style="padding:0 1.5rem 8px;display:flex;align-items:center;gap:8px;">

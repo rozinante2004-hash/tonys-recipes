@@ -184,7 +184,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
                 '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (p === '/') p = '/index.html';
+  if (p.endsWith('/')) p += 'index.html';   // the app, and shopping/
   const file = path.join(repo, path.normalize(p));
   if (!file.startsWith(repo) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
   let body = readFileSync(file);

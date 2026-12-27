@@ -43,7 +43,7 @@ jobs:
           export TEST_RUNNER_PLACES="icon=http://localhost:8137/shopping/?k=$(printf 'd%.0s' $(seq 1 40))
           before=http://localhost:8137/?shop=$(printf 'd%.0s' $(seq 1 40))"
           TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
-          grep -E "^(ICON|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
+          grep -E "^(ICON|THE ICON|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
           grep -A60 "^NOT FOUND" ui.log | cut -c1-220 | head -150 || true
           exit $code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

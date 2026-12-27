@@ -30834,13 +30834,14 @@ window.SELF_TESTS = [
   { id:'shop_header_button', group:'Features', name:'🛒 beside + Add Recipe opens the shopping list; the row stays on one line, the words giving way (v41.47)',
     test: async()=>{
       var b=document.getElementById('hdrShopBtn'), row=document.querySelector('.header-actions'), add=document.querySelector('.drop-group .btn-primary'); if(!b || row.lastElementChild!==b) throw new Error('🛒 is not beside + Add Recipe'); if(b.getAttribute('aria-label')!==i18nAsk('Shopping list')) throw new Error('a screen reader calls it '+b.getAttribute('aria-label'));
-      if(b.closest('.drop-group') || add.getAttribute('onclick')!=="toggleDrop('addDrop')") throw new Error('+ Add Recipe is no longer the first main button');
+      if(b.closest('.drop-group') || add.getAttribute('onclick')!=="toggleDrop('addDrop')") throw new Error('+ Add Recipe is no longer the first main button'); if(getComputedStyle(b).backgroundColor===getComputedStyle(add).backgroundColor) throw new Error('the two have the same colour');
       await shopTestStage(async function(){ b.click(); if(!document.getElementById('shopOverlay')) throw new Error('it does not open the list'); });
+      if(matchMedia('(max-width: 600px)').matches) return;   // on a phone the buttons share the line: tests/phone-fit.js looks at 320 to 412 px, in every language (a row made wider here would zoom the page out)
       // made too narrow for the words, it says less; with room it says them again; never cut, never a second line while the short words fit
       var was=row.style.cssText, full=add.querySelector('.add-full'), short=add.querySelector('.add-short'), kids=Array.prototype.filter.call(row.children,function(c){ return c.offsetWidth>0; });
       try{
         row.style.flex='none'; row.style.flexWrap='wrap'; row.style.width='1200px'; if(headerFit() || !full.offsetWidth || short.offsetWidth) throw new Error('with room to spare it does not say + Add Recipe');
-        var need=kids.reduce(function(n,c){ return n+c.offsetWidth; },0)+6*(kids.length-1); row.style.width=(need-12)+'px'; if(window.innerWidth<=600) return;   // (on a phone the buttons share the line; tests/phone-fit.js looks at 320 to 412 px)
+        var need=kids.reduce(function(n,c){ return n+c.offsetWidth; },0)+6*(kids.length-1); row.style.width=(need-12)+'px';
         if(!headerFit() || full.offsetWidth || !short.offsetWidth) throw new Error('without room it does not say + Recipe');
       } finally { row.style.cssText=was; headerFit(); }
     } },
