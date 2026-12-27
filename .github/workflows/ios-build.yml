@@ -7,7 +7,7 @@ name: iPhone app — build and try
 on:
   push:
     branches: ["test"]
-    paths: ["ios/**", ".github/workflows/ios-build.yml", "!ios/**/*.md", "!ios/store/**"]
+    paths: ["ios/**", ".github/workflows/ios-build.yml", "!ios/**/*.md", "!ios/store/**", "!ios/IconTry/**"]
   workflow_dispatch:
 
 permissions:
