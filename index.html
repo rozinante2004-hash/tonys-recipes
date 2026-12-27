@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.43 -->
+<!-- Tony's Recipes Collection v41.44 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10276,6 +10276,7 @@ async function localCopyClear(why) {
     localCopyKeys().forEach(function(k){ localStorage.removeItem(k); });
   } catch(e) {}
   try { await idbClearAll(); } catch(e) {}
+  if (typeof shopImgClear === 'function') await shopImgClear();   // v41.44 — the shopping list's photos too
   recipes = []; nextId = 10; _offlineQueue = false; _pendingCloudDeletes = {};
   _cloudRecipeBase = {}; _cloudRecipeStamp = {}; _lastCloudMetaAt = null;
   _cloudPhotoStamps = {}; _cloudPhotoIds = {}; _cloudPhotoSums = {}; _photoAwaited = {};   // v40.38 — kept between openings now: another account's go too
@@ -13550,7 +13551,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.43';
+var APP_VERSION = 'v41.44';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17176,7 +17177,7 @@ button.ml-name { cursor: pointer; text-decoration: underline dotted; text-decora
 #shopOverlay { padding: 0 !important; align-items: stretch; justify-content: stretch; }
 /* v41.42 — an empty dir="auto" field is left to right in every language: its hint stood on the wrong side in Hebrew and Arabic, its "?" before the words */
 html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
-#shopOverlay > .sh-card:focus, #shopChangeOverlay > .ask-card:focus { outline: none; }
+#shopOverlay > .sh-card:focus, #shopChangeOverlay > .ask-card:focus, #shopLookOverlay > .ask-card:focus { outline: none; }
 #shopOverlay > .sh-card { width: 100%; max-width: none; height: 100%; max-height: 100% !important; margin: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; overflow: hidden; text-align: start; position: relative; }
 .sh-top, .sh-add, .sh-sugs, .sh-tabs { padding-inline: max(14px, calc((100% - 1100px) / 2)); }
 .sh-top { display: flex; align-items: center; gap: 6px; padding-top: max(10px, var(--top-safe, 0px)); padding-bottom: 6px; } .sh-top .ask-title { flex: 1; margin: 0; text-align: start; min-width: 0; }
@@ -17199,7 +17200,11 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
 .sh-pic { font-size: 36px; line-height: 1.12; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); } .sh-name { font-size: 15.5px; font-weight: 700; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .sh-amt { font-size: 13px; font-weight: 600; line-height: 1.2; background: rgba(0,0,0,.26); border-radius: 20px; padding: 2px 9px; max-width: 100%; overflow-wrap: anywhere; }
 .sh-kind { font-size: 13.5px; font-weight: 600; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .sh-memo { font-size: 12.5px; line-height: 1.25; font-weight: 400; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .sh-amt + .sh-memo { margin-top: 2px; }
-.sh-det { display: flex; gap: 16px; align-items: center; margin: 4px 0 14px; } #shopCP { flex: none; width: 116px; } #shopCP .sh-tile { cursor: default; margin-bottom: 7px; } .sh-many { flex: 1; min-width: 0; } .sh-many .sh-lab { margin-top: 0; }
+.sh-det { display: flex; gap: 16px; align-items: center; margin: 4px 0 14px; } #shopCP { flex: none; width: 116px; border: none; background: none; padding: 0; font: inherit; cursor: pointer; } #shopCP .sh-tile { width: 100%; box-sizing: border-box; margin-bottom: 7px; } .sh-look { width: 100%; margin: 12px 0 0; }
+.sh-photo { display: block; width: 100%; height: 80px; object-fit: cover; border-radius: 10px; background: #fff; pointer-events: none; margin-bottom: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.4); } @media (min-width: 700px) { .sh-photo { height: 98px; } }
+.sh-lookp { display: flex; justify-content: center; align-items: center; min-height: 120px; margin: 4px 0 14px; } .sh-lookp .sh-tile { width: 122px; } .sh-lookp .sh-pic { font-size: 62px; } .sh-big { display: block; max-width: 100%; max-height: 46vh; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); } .sh-wait { font-size: 40px; }
+.sh-files { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .sh-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; } .sh-file input { position: absolute; width: 1px; height: 1px; opacity: 0; } .sh-file:focus-within { outline: 3px solid var(--terracotta); outline-offset: 2px; } .sh-lookn { text-align: center; margin: 10px 0 2px; }
+.sh-emos { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; padding: 8px 2px 16px; } .sh-emos .ml-note { grid-column: 1 / -1; } .sh-emo { min-height: 50px; padding: 0; font-size: 28px; line-height: 1; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); cursor: pointer; } .sh-emo.on { outline: 3px solid var(--terracotta); outline-offset: 1px; } .sh-many { flex: 1; min-width: 0; } .sh-many .sh-lab { margin-top: 0; }
 .sh-count { display: flex; align-items: center; gap: 7px; } .sh-count .form-input { flex: 1; min-width: 0; height: 52px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; border-radius: 14px; padding-inline: 4px; } .sh-pm { flex: none; width: 48px; height: 48px; border-radius: 14px; font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 5px; }
 .sh-units { display: flex; flex-wrap: wrap; gap: 11px 7px; padding-bottom: 8px; } .sh-unit { --c: #7A6A5E; --l: #857569; --k: #4A3E36; flex: 1 0 auto; min-width: 58px; min-height: 42px; border-radius: 11px; padding: 4px 10px; font-size: 14px; font-weight: 600; } .sh-unit.on { --c: var(--terracotta-fill); --l: var(--terracotta-fill); --k: #7A2A08; }
 .sh-fold { margin: 12px 0 14px; border-top: 1px dashed var(--border); } .sh-fold summary { padding: 13px 2px; font-size: 14px; font-weight: 600; color: var(--heading); cursor: pointer; }
@@ -17804,7 +17809,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.43</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.44</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17896,7 +17901,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.43</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.44</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22522,7 +22527,7 @@ var I18N_EXTRA = [
   'There is nothing to buy. Write what you need in the box above, or bring things back from \u{1F558} History.',
   'What you buy is kept here: one tap puts it back on the list.', 'Bought: {1}', 'Back on the list: {1}', 'Change things', 'The recipes', 'The clicking sound is on',
   'The clicking sound is off', 'Everything is taken off the list, for everyone in your household. It stays in \u{1F558} History.',
-  'Everything is taken off the list. It stays in \u{1F558} History.', '\u{1F4DD} Details', 'Type or brand', 'For example: 3%, whole wheat, sliced', 'Note for whoever is shopping', 'For example: only if it is on sale', 'Name and department', 'Unit of measure', 'One more', 'One less', 'Department', '\u{1F5D1}\uFE0F Delete for good', 'Deleted: {1}',
+  'Everything is taken off the list. It stays in \u{1F558} History.', '\u{1F4DD} Details', 'Type or brand', 'For example: 3%, whole wheat, sliced', 'Note for whoever is shopping', 'For example: only if it is on sale', 'Name and department', '\u{1F5BC}\uFE0F Picture or photo', '\u{1F5BC}\uFE0F Choose a photo', '\u{1F5D1}\uFE0F Remove the photo', 'Everyone in your household sees the photo.', 'Another picture', 'A word, or an emoji of your own', 'That photo could not be read. Please try another one.', 'Unit of measure', 'One more', 'One less', 'Department', '\u{1F5D1}\uFE0F Delete for good', 'Deleted: {1}',
   'The order of the departments', 'Put them in the order you walk through your shop.', 'Move up', 'Move down', 'Fruit and vegetables', 'Bread and bakery',
   'Milk, cheese and eggs', 'Meat and poultry', 'Fish', 'Frozen food', 'Pasta, rice and baking', 'Cans, jars and spreads', 'Oils, spices and sauces', 'Sweets and snacks',
   'Drinks', 'Cleaning and home', 'Hygiene and pharmacy', 'Babies and pets', 'Other things', '\u{1F6D2} Put on our shopping list', 'On the shopping list: {1}',
@@ -31025,7 +31030,19 @@ function kvPut(id, v) {
     r.onerror = function(){ rej(r.error); };
   }); });
 }
-window.kvGet = kvGet; window.kvPut = kvPut;
+function kvDel(id) {
+  return kvOpen().then(function(db) { return new Promise(function(res, rej) {
+    var r = db.transaction(KV_STORE, 'readwrite').objectStore(KV_STORE).delete(id);
+    r.onsuccess = function(){ res(); }; r.onerror = function(){ rej(r.error); };
+  }); });
+}
+function kvKeys(prefix) {
+  return kvOpen().then(function(db) { return new Promise(function(res, rej) {
+    var r = db.transaction(KV_STORE, 'readonly').objectStore(KV_STORE).getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+    r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ rej(r.error); };
+  }); });
+}
+window.kvGet = kvGet; window.kvPut = kvPut; window.kvDel = kvDel; window.kvKeys = kvKeys;
 
 var _aiCacheHits = 0, _aiCacheMisses = 0;
 
@@ -31849,7 +31866,7 @@ function closeM(id){
   if (id === 'planPartsOverlay' && typeof planPartsClose === 'function') { planPartsClose(); return; }
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
   if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay' || id === 'mealHistOverlay') { mealCloseOne(id); return; }   // v41.37
-  if (/^shop(Change|Order|Pick|Icon)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
+  if (/^shop(Change|Order|Pick|Icon|Look)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -42715,7 +42732,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
   "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
-  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): ··· More → 🧰 Tools → 🛒 Shopping list — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too. Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. Name and department, at the bottom of that window, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception: what you tap is sent when there is a connection again.",
+  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): ··· More → 🧰 Tools → 🛒 Shopping list — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too. Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception: what you tap is sent when there is a connection again.",
   "- 📱 AN ICON FOR THE SHOPPING LIST (v41.42; also asked as 'open the shopping list directly', 'shopping list on my home screen'): 📱 An icon of its own, at the end of the list, says what to do on this device and gives the address to open. iPhone: that address in Safari, Share, Add to Home Screen; the first time, sign in there once (an iPhone keeps every icon separate). Android: hold the app's icon until its small menu opens and drag Shopping list out of it onto the screen. Computer: the address in Chrome or Edge, then Install at the end of the address bar. From its own icon the list opens at once, without the recipes; 📖 at the top goes to them.",
   "- 🛒 SHOPPING LIST FOR THE WEEK (v41.37): in 📅 Weekly Meal Plan, at the bottom. One list from all the planned dishes, the amounts for the servings you planned, the same thing to buy added up ('1 onion' and '2 onions, chopped' too; Show as in the recipes undoes that). Under each line: which dishes need it. The days at the top choose what is on it (days already past are left out at first). What is in 🥫 My pantry stands last, not ticked. Then 🛒 Put on our shopping list (the kitchen's own list, above), 📲 Open in Bring!, or 📤 Send or copy the list — WhatsApp, e-mail, any app, or copied. Dishes without a recipe have no ingredients to list.",
   "- 🗓️ WORK PLANNER (v40.05–v40.12): ··· More → 🧰 Tools → 🗓️ Work Planner — for cooking several dishes at once: it shows each dish's work and quiet time on one chart and proposes the order that finishes soonest. THE WINDOW fills the screen; its top bar — 🗓️ Work Planner, ↩︎ Undo and ✕ — stays while you scroll. Under it: + Add recipe, 🍳 Your kitchen, and 👩‍🍳 Cooks: 1 or 2. YOUR KITCHEN'S EQUIPMENT: the first time, the planner asks once how many 🔥 stove burners, ♨️ ovens, 🌡️ sous vide devices, 🍲 pressure or slow cookers, 🍟 air fryers, ⚡ microwaves, 🍖 grills and 🥣 stand mixers the kitchen has, and + Add other equipment for up to six of its own (a name and how many, e.g. Thermomix); Save (Close keeps the usual numbers — 4 burners, 1 oven, 1 microwave). It is kept for the whole household and not asked again. To see it or change it later: the 🍳 Your kitchen button (it opens that window, each piece by name and number). When the AI reads a recipe that needs equipment the kitchen has not listed — a sous vide at 0, or something outside the list such as a food dehydrator — it is added (one of it; equipment outside the list as one of your own, six at most) and a message says what was added: correct it in 🍳 Your kitchen. What you take away yourself there (a number set to 0, one of your own removed) is not added back; a dish that needs it then shows ⚠️ (your kitchen has none — counted as one). ADDING DISHES: + Add recipe → 📖 Add from the recipe list (the recipe list opens in select mode with its search box held at the top: tap several — your own and, if your kitchen is linked with others, the linked kitchens' recipes too; ticks stay while you search — then 🗓️ Add to the Work Planner at the bottom; ✕ Cancel goes back) or ✏️ Fill in manually (a name and the overall time — 45, or 1:30 — planned as one block of work). Or, in the recipe list: ☑ Select, tick recipes, then 🗓️ Add to the Work Planner among the select bar's actions. A COLLECTION is never added as one dish: a window, 📚 Which recipes from the collection?, lists its recipes to tick — one or several (a recipe already in the plan cannot be ticked) — and 🗓️ Add to the Work Planner brings each ticked recipe in as a dish of its own; Cancel adds none of them. Up to 12 dishes. THE AI READS each recipe once (what it found is kept for the household and used again): its steps become WORK (the cook is busy — a solid block) and QUIET time (simmering, baking, resting — a thin line), and which equipment each step occupies (a small 🔥, ♨️… above it; the legend under the chart names each icon shown). A recipe without quiet time, or one filled in by hand, is one block. A MULTI-DAY RECIPE (marinating, brining or curing overnight or for days, an overnight rise…) is planned only up to its first step that waits for another day: its chart, its ⏱ time (with 🌙), the scale every dish is drawn on, 'Until here', ⏱ Everything and 🔀 Propose order count only that part; under its chart '🌙 Then, on another day: …' says what comes after (the waiting step and how long — in days when it is a day or more, '8 days' — + the time of the rest) — not planned here. The AI leaves out the time a finished dish only keeps (a week in the fridge). (A quiet step the AI marks as waiting until another day, or any quiet step of 12 hours or more; a slow cooker on low for 8 hours the same day is not one.) ≈ beside a time: the AI could not read that recipe, so it is one block of its stated time. ↻ reads a recipe again (if it was misread). EACH DISH'S ROW: its full name on a line of its own (two lines at most — tap the name to open that recipe on top of the planner; close it and you are back in the planner, as you left it; a dish filled in by hand has no recipe to open), 🤝 if it comes from a linked kitchen, ✏️ if filled in by hand, ⏱ its own time; then its chart (every dish on the same scale; before 🔀 Propose order the dishes are drawn one after another in the list's order, as one cook would make them); then 📌 ✓ ↻ ✕ and 'Until here' (the time used by then; before proposing, as if cooked one after another). Tap a block or a line in the chart to see that step's name and how long it takes (and its equipment), above it; tap again, or elsewhere, to hide it. THE ORDER of the list is the order the dishes are started in: drag a dish by its ⠿ handle (or ↑ ↓ on the keyboard) to change it — the times show how long that order takes. 🔀 Propose order arranges the dishes for the shortest total time, fitting one dish's work into another's quiet time and never using more of a piece of equipment at once than the kitchen has (two pots and one burner: the second waits; a dotted line is a dish waiting for a free cook or equipment). 📌 pins a dish: 🔀 Propose order keeps it at its place and arranges the others around it (tap 📌 again to unpin). ✓ marks a dish done: it stays greyed in the chart and the others' times do not change; the next 🔀 Propose order leaves it out (it goes last, without a chart, and the rest is planned without it); ✓ again puts it back. 👩‍🍳 Cooks: with two, two blocks of work can run at once (the second cook's are green). ⏱ Everything: the total, and beside it how long one after another would take. ✕ removes one dish; 🗑️ Clear the list removes them all (the kitchen's equipment stays). FOLDED WAITING: a stretch of 20 minutes or more in which nobody has anything to do (everything simmering, baking or resting) is folded into a narrow striped band, with its length written above it ('≈ 1:55') and the time after it on the axis — so a soup that simmers for hours does not shrink the other dishes to slivers; the rest of the chart keeps one true scale, and every dish keeps its place in time. 👩‍🍳 YOU: the row above the dishes holds all the work in one line — it shows you do one thing at a time (with two cooks, after 🔀 Propose order, a row for the second cook too); tap a block to see the dish and the step. 📋 RUN SHEET (the button beside 🔀 Propose order): the plan as a list of steps in the order to do them, at clock times from 'Start at' (now, or a time you choose; 'Now' sets it again) — each step's dish, how long and its equipment, '⏳ Nothing to do until …' where there is a break, '✓ … is ready' when a dish is, a multi-day dish's '— the rest on another day', and '✓ Everything is ready'; tick each step as you go (the ticks are kept on this device); tap a dish's name to open its recipe on top of the run sheet — close it and you are back in the run sheet; it follows the plan when the plan changes. ↩︎ UNDO puts back the plan as it was before your last change — a dish added, removed, moved, pinned or marked done, the order proposed, the list cleared, the cooks or the equipment changed, a recipe read again; tap it again for the change before, up to 20 changes. It is greyed when there is nothing to undo, while a recipe is being read, and after someone else in the household changed the plan (undoing would throw their change away). SHARED: the plan is shared with everyone in the household — anyone can add, remove or clear; signed out, it stays on this device. In Hebrew, a block of work is called 'יחידת עבודה' (never 'גוש'). [GO:work-planner] leads there.",
@@ -49499,7 +49516,7 @@ function shopKnow(name) {
   return (_shopKnown[key] = best ? { d: best.d, e: best.e } : { d: 'other', e: '' });
 }
 function shopDepOf(it) { return it.d || shopKnow(it.n).d; }
-function shopPicOf(it) { return shopKnow(it.n).e || shopDepInfo(shopDepOf(it))[1]; }
+function shopPicOf(it) { return it.g || shopKnow(it.n).e || shopDepInfo(shopDepOf(it))[1]; }
 // ── keeping it ──
 function shopIdOf(name) {
   var s = shopFold(name), a = 0x811c9dc5, b = 0x1000193;
@@ -49510,7 +49527,8 @@ function shopItem(x) {
   var n = String((x && x.n) || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!n) return null;
   return { n: n, a: String(x.a || '').trim().slice(0, 40), d: SHOP_DEPS.some(function (d) { return d[0] === x.d; }) ? x.d : '', t: Math.max(0, Number(x.t) || 0), o: Number(x.o) || 0,
     k: Math.max(0, Math.min(9999, Math.round(Number(x.k) || 0))), f: String(x.f || '').slice(0, 120),
-    y: String(x.y || '').replace(/\s+/g, ' ').trim().slice(0, 60), m: String(x.m || '').replace(/\s+/g, ' ').trim().slice(0, 120) };   // y: which kind; m: a note (v41.43)
+    y: String(x.y || '').replace(/\s+/g, ' ').trim().slice(0, 60), m: String(x.m || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+    g: shopEmoji(x.g), i: SHOP_PID.test(x.i || '') ? x.i : '' };   // y: which kind; m: a note (v41.43); g: another picture; i: a photo's name (v41.44)
 }
 function shopClean(m) { var out = {}; if (m && typeof m === 'object') Object.keys(m).slice(0, 700).forEach(function (id) { var it = SHOP_ID.test(id) && shopItem(m[id]); if (it) out[id] = it; }); return out; }
 function shopCleanDeps(l) { var seen = {}; return (Array.isArray(l) ? l : []).filter(function (k) { var ok = !seen[k] && SHOP_DEPS.some(function (d) { return d[0] === k; }); seen[k] = 1; return ok; }); }
@@ -49518,9 +49536,10 @@ function shopDepOrder() { var l = _shopDeps.slice(); SHOP_DEPS.forEach(function 
 function shopRead(hid) {
   var d = null; try { d = JSON.parse(localStorage.getItem(SHOP_KEY + (hid || 'device')) || 'null'); } catch (e) {}
   var q = {}; if (d && d.q) Object.keys(d.q).forEach(function (id) { var it = d.q[id] === null ? null : shopItem(d.q[id]); if (SHOP_ID.test(id) && (it || d.q[id] === null)) q[id] = it; });
-  return { items: shopClean(d && d.items), q: q, deps: shopCleanDeps(d && d.deps), dq: !!(d && d.dq) };
+  var iq = {}; if (d && d.iq) Object.keys(d.iq).forEach(function (p) { if (SHOP_PID.test(p)) iq[p] = d.iq[p] ? 1 : 0; });
+  return { items: shopClean(d && d.items), q: q, deps: shopCleanDeps(d && d.deps), dq: !!(d && d.dq), iq: iq };
 }
-function shopKeep() { try { localStorage.setItem(SHOP_KEY + (_shopHid || 'device'), JSON.stringify({ items: _shop, q: _shopQ, deps: _shopDeps, dq: _shopDepsQ })); } catch (e) {} }
+function shopKeep() { try { localStorage.setItem(SHOP_KEY + (_shopHid || 'device'), JSON.stringify({ items: _shop, q: _shopQ, deps: _shopDeps, dq: _shopDepsQ, iq: _shopImgQ })); } catch (e) {} }
 function shopRef(hid) { return hhRef(hid).collection('planner').doc('shop'); }
 // Which kitchen's: the one signed in to; while the app is still starting, the one this device's copy belongs to (from its own icon
 // the list is there at once, and what is ticked meanwhile goes to the kitchen as soon as it can)
@@ -49531,16 +49550,17 @@ function shopHidNow() {
 }
 function shopLoad() {
   var hid = shopHidNow(), d = shopRead(hid);
-  _shopHid = hid; _shopQ = d.q; _shop = mealOver(d.items, d.q); _shopDeps = d.deps; _shopDepsQ = d.dq;
+  _shopHid = hid; _shopQ = d.q; _shop = mealOver(d.items, d.q); _shopDeps = d.deps; _shopDepsQ = d.dq; _shopImgQ = d.iq;
   if (hid && planCloud()) {   // written on this device before signing in: the kitchen's from now on
     var dev = shopRead('');
-    if (Object.keys(dev.items).length) { Object.keys(dev.items).forEach(function (id) { if (!_shop[id]) _shop[id] = _shopQ[id] = dev.items[id]; }); try { localStorage.removeItem(SHOP_KEY + 'device'); } catch (e) {} shopKeep(); }
+    if (Object.keys(dev.items).length) { Object.keys(dev.items).forEach(function (id) { if (!_shop[id]) { _shop[id] = _shopQ[id] = dev.items[id]; if (dev.items[id].i) _shopImgQ[dev.items[id].i] = 1; } }); try { localStorage.removeItem(SHOP_KEY + 'device'); } catch (e) {} shopKeep(); }
   }
   return hid ? 'cloud' : 'device';
 }
 async function shopFlush() {
   clearTimeout(_shopSendT); _shopSendT = null;
   if (!_shopHid || !planCloud() || _household.hid !== _shopHid) return 'device';
+  shopImgFlush();
   var hid = _shopHid, sent = Object.assign({}, _shopQ), ids = Object.keys(sent), items = {}, deps = _shopDepsQ ? _shopDeps.slice() : null;
   if (!ids.length && !deps) return 'cloud';
   ids.forEach(function (id) { items[id] = sent[id] === null ? firebase.firestore.FieldValue.delete() : sent[id]; });
@@ -49558,11 +49578,13 @@ async function shopFlush() {
 }
 // ops: { id: the thing, or null to forget it }. Several taps in a row are sent together.
 function shopApply(ops, soon) {
+  var pics = [];
   Object.keys(ops).forEach(function (id) {
-    var it = ops[id] === null ? null : shopItem(ops[id]);
+    var it = ops[id] === null ? null : shopItem(ops[id]); [_shop[id], it].forEach(function (x) { if (x && x.i) pics.push(x.i); });
     if (it) _shop[id] = it; else delete _shop[id];
     if (_shopHid) _shopQ[id] = it;
   });
+  if (pics.length) shopImgMind(pics);
   shopKeep(); shopCounts();
   if (!soon) shopRender();
   clearTimeout(_shopSendT); _shopSendT = setTimeout(shopFlush, 350);
@@ -49597,7 +49619,8 @@ function shopStopListening() { if (_shopUnsub) { try { _shopUnsub(); } catch (e)
 function shopAfterLive() {
   var open = document.getElementById('shopOverlay');
   if (!open && !SHOP_APP && !localStorage.getItem(SHOP_KEY + ((_household && _household.hid) || 'device')) && !localStorage.getItem(SHOP_KEY + 'device')) return false;
-  shopLoad(); if (Object.keys(_shopQ).length || _shopDepsQ) shopFlush();
+  shopLoad(); if (Object.keys(_shopQ).length || _shopDepsQ || Object.keys(_shopImgQ).length) shopFlush();
+  Object.keys(_shopImg).forEach(function (p) { var m = _shopImg[p]; if (m.t) { clearTimeout(m.t); m.t = null; m.miss = 0; } });   // photos that could not be asked for before
   if (open) { shopRender(); shopListen(); }
   return true;
 }
@@ -49775,7 +49798,8 @@ function shopTile(it) {
 // What stands on a button: the picture, the name, which kind, how much, the note
 function shopTileIn(it) {
   var a = shopAmount(it), line = function (cls, s) { return s ? '<span class="' + cls + '" dir="auto">' + escH(s) + '</span>' : ''; };
-  return '<span class="sh-pic" aria-hidden="true">' + shopPicOf(it) + '</span>' + line('sh-name', it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
+  var m = it.i && _shopImg[it.i], pic = m && m.url ? shopImgTag(m.url, 'sh-photo') : '<span class="sh-pic" aria-hidden="true"' + (it.i ? ' data-img="' + it.i + '"' : '') + '>' + escH(shopPicOf(it)) + '</span>'; if (it.i && !(m && m.url)) shopImgLoad(it.i);
+  return pic + line('sh-name', it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
 }
 function shopDepHtml(k, list) {
   var d = shopDepInfo(k), name = shopDepName(k);
@@ -49834,21 +49858,23 @@ function openShop() {
     var up = function () { b.classList.remove('sh-down'); ['pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, up); }); }; ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, up); }); });
   body.addEventListener('pointerdown', shopDown); body.addEventListener('contextmenu', function (e) { var b = e.target.closest && e.target.closest('.sh-tile'); if (!b) return; e.preventDefault(); if (!_shopDrag && !document.getElementById('shopChangeOverlay')) shopChange(b.getAttribute('data-id')); });   // (under a finger it is the long press's own, and a drag is on)
   body.addEventListener('touchmove', function (e) { if (_shopDrag && _shopDrag.on && e.cancelable) e.preventDefault(); }, { passive: false });
-  shopTools(); shopRender(); shopPrune(); shopListen(); shopFlush();
+  shopTools(); shopRender(); shopPrune(); shopListen(); shopFlush(); shopImgFlush(true);
   var fine = shopFine();   // a computer: ready to type; a phone: no keyboard over the list, and no ring around a button nobody touched
   ov.firstChild.setAttribute('tabindex', '-1'); focusQuietly(fine ? document.getElementById('shopQ') : ov.firstChild);
   if (typeof insightCount === 'function') insightCount('shop');
   return ov;
 }
 function closeShop() {
-  shopFlush(); shopDragEnd(); clearTimeout(_shopSettleT); _shopSettleT = null;
-  ['shopOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopPickOverlay', 'shopIconOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); } });
+  shopFlush(); shopImgFlush(true); shopDragEnd(); clearTimeout(_shopSettleT); _shopSettleT = null;
+  ['shopOverlay', 'shopLookOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopPickOverlay', 'shopIconOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); } });
   shopStopListening(); _shopPick = null; document.documentElement.classList.remove('shop-app');
 }
 function shopFine() { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return false; } }
 function shopCloseOne(id) {   // closeM's (also Escape's)
   if (id === 'shopOverlay') { if (!document.documentElement.classList.contains('shop-app')) closeShop(); return; }   // from its own icon the list is the app
   var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); }
+  if (id === 'shopLookOverlay') { var c = document.querySelector(shopFine() ? '#shopCP' : '#shopChangeOverlay > .ask-card'); if (c) focusQuietly(c); }
+  if (id === 'shopChangeOverlay' && _shopDet && _shopDet.i && !(_shop[_shopDet.id] && _shop[_shopDet.id].i === _shopDet.i) && !_shopDet.kept) shopImgForget(_shopDet.i);   // a photo that was not saved
   if (id === 'shopChangeOverlay') { var b = _shopDet && document.querySelector('#shopBody .sh-tile[data-id="' + _shopDet.id + '"]'); if (b && !shopFine()) b = document.querySelector('#shopOverlay > .sh-card'); if (b) focusQuietly(b); _shopDet = null; }   // back to the thing, not to the first button of the window (a phone: no ring around anything)
   if (id === 'shopPickOverlay') _shopPick = null;
 }
@@ -49875,17 +49901,121 @@ function shopShare() {
   shopDepOrder().forEach(function (k) { if (by[k]) t.push(shopDepInfo(k)[1] + ' ' + shopDepName(k) + '\n' + by[k].join('\n')); });
   return t.length ? shareMessage({ title: waSay('Send the shopping list'), intro: '', subject: waSay('Shopping list'), text: '\u{1F6D2} ' + waSay('Shopping list') + '\n\n' + t.join('\n\n') }) : null;
 }
+// ── 🖼️ the picture on a button ── (v41.44; Tony: "add an option to change the picture and also to include a photo")
+// The app's own (by the name), another one (`g`), or a photo of the thing itself (`i`, the photo's name). A photo is a document of its
+// own beside the list, planner/shop-<name> = { d: a small JPEG, by, at }, never changed: another photo is another name. So the list stays
+// small, and a device reads each photo once and keeps it (in tonys_kv). _shopImg: what this page holds, name → { url, data until it is sent }.
+var SHOP_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/, SHOP_PID = /^x[0-9a-z]{7,20}$/, SHOP_KV = 'shopimg:';
+var SHOP_EMOJI = /\p{Extended_Pictographic}(\uFE0F|\p{Emoji_Modifier})?(\u200D\p{Extended_Pictographic}(\uFE0F|\p{Emoji_Modifier})?)*/u;
+var SHOP_MORE_PICS = '\u{1F950} \u{1F96F} \u{1F95E} \u{1F9C7} \u{1F96A} \u{1F354} \u{1F32E} \u{1F959} \u{1F9C6} \u{1F958} \u{1F372} \u{1F35C} \u{1F363} \u{1F371} \u{1F991} \u{1F980} \u{1F382} \u{1F370} \u{1F369} \u{1F36D} \u{1F37F} \u{1F9C9} \u{1F942} \u{1F943} \u{1F378} \u{1F95C} \u{1F4A1} \u{1F56F}\uFE0F \u{1F50C} \u{1F9F9} \u{1F9F4} \u{1F9F7} \u{1F48A} \u{1F9E6} \u{1F455} \u{1F381} \u{1F388} \u{1F490} \u{1F33B} \u{1F4DA} \u270F\uFE0F \u{1F4CE} \u{1F9F8} \u{1F41F} \u{1F426} \u{1F527} \u{1F528} \u{1F6D2} \u2B50 \u2764\uFE0F'.split(' ');
+var _shopImg = {}, _shopImgQ = {}, _shopImgBusy = {};   // _shopImgQ: name → 1 to be sent, 0 to be deleted (kept with the list)
+function shopEmoji(s) { var m = SHOP_EMOJI.exec(String(s || '').slice(0, 40)); return m && m[0].length <= 16 ? m[0] : ''; }
+function shopImgRef(hid, pid) { return hhRef(hid).collection('planner').doc('shop-' + pid); }
+function shopImgUrl(d) {
+  try { var b = atob(d.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); }
+  catch (e) { return d; }
+}
+function shopImgTag(url, cls, alt) { return '<img\u0020class="' + cls + '" src="' + escA(url) + '" alt="' + escA(alt || '') + '" draggable="false" decoding="sync">'; }
+// On this page, on this device, in the kitchen's cloud — in this order. Not there yet (its sender is still in the shop's cellar): asked for again a few times.
+function shopImgLoad(pid) {
+  var m = _shopImg[pid] || (_shopImg[pid] = {}), hid = _shopHid; if (m.url) return Promise.resolve(m.url); if (m.p) return m.p; if (m.t) return Promise.resolve('');
+  m.p = kvGet(SHOP_KV + pid).catch(function () { return ''; }).then(function (d) {
+    if (SHOP_JPEG.test(d || '')) return d;
+    if (!hid || !planCloud() || _household.hid !== hid) return '';
+    return shopImgRef(hid, pid).get().then(function (s) { d = (s && s.exists && (s.data() || {}).d) || ''; if (!SHOP_JPEG.test(d)) return ''; kvPut(SHOP_KV + pid, d).catch(function () {}); return d; });
+  }).catch(function () { return ''; }).then(function (d) {
+    m.p = null; if (_shopImg[pid] !== m) return '';
+    if (d) { m.url = shopImgUrl(d); Array.prototype.forEach.call(document.querySelectorAll('[data-img="' + pid + '"]'), function (n) { n.outerHTML = shopImgTag(m.url, 'sh-photo'); }); return m.url; }
+    var again = [4000, 15000, 60000, 240000][m.miss = m.miss || 0]; m.miss++;
+    if (again && !window._selfTestRunning) m.t = setTimeout(function () { m.t = null; if (_shopImg[pid] === m && document.querySelector('[data-img="' + pid + '"]')) shopImgLoad(pid); }, again);
+    return '';
+  });
+  return m.p;
+}
+// What waits: photos to be sent (before the list that names them: Firestore keeps the order), and — once nothing can be undone any more — those to be deleted
+function shopImgFlush(leaving) {
+  var hid = _shopHid, q = _shopImgQ, cloud = !!(hid && planCloud() && _household.hid === hid);
+  Object.keys(q).forEach(function (pid) {
+    var m = _shopImg[pid];
+    if (q[pid] === 1) {
+      if (!cloud || _shopImgBusy[pid]) return; _shopImgBusy[pid] = 1;
+      var go = function (d) { if (!SHOP_JPEG.test(d || '')) return; return shopImgRef(hid, pid).set({ d: d, by: _fbUser.uid, at: Date.now() }); };
+      (m && m.data ? Promise.resolve(go(m.data)) : kvGet(SHOP_KV + pid).then(go)).then(function () { if (q === _shopImgQ && q[pid] === 1) { delete q[pid]; shopKeep(); } if (m) delete m.data; }, function (e) {
+        syncLog('error', 'A photo of the shopping list could not be saved for the household', String((e && (e.code || e.message)) || e).slice(0, 160)); }).then(function () { delete _shopImgBusy[pid]; });
+    } else if (leaving && (!hid || cloud)) {
+      delete q[pid]; shopImgForget(pid); if (cloud) shopImgRef(hid, pid).delete().catch(function () {});
+    }
+  });
+  if (leaving) shopKeep();
+}
+function shopImgForget(pid) { var m = _shopImg[pid]; delete _shopImg[pid]; if (m) { clearTimeout(m.t); if (m.url) try { URL.revokeObjectURL(m.url); } catch (e) {} } return kvDel(SHOP_KV + pid).catch(function () {}); }
+// Another account signs in here: none of the last one's photos stay
+function shopImgClear() { Object.keys(_shopImg).forEach(shopImgForget); _shopImgQ = {}; return kvKeys(SHOP_KV).then(function (l) { return Promise.all(l.map(kvDel)); }).catch(function () {}); }
+// Photos something no longer has: to be deleted; those it has again (Undo, another name for the thing): not
+function shopImgMind(pids) {
+  var used = {}; Object.keys(_shop).forEach(function (id) { if (_shop[id].i) used[_shop[id].i] = 1; });
+  pids.forEach(function (p) { if (!used[p]) _shopImgQ[p] = 0; else if (_shopImgQ[p] === 0) delete _shopImgQ[p]; });
+}
+// A picked or taken photo → a JPEG of at most 600 px and about 60 KB (what the camera wrote beside it, the place too, is not in it)
+function shopPhotoMake(file) {
+  return new Promise(function (ok, no) {
+    var im = new Image(), u = URL.createObjectURL(file), end = function (f, x) { URL.revokeObjectURL(u); clearTimeout(t); f(x); }, t = setTimeout(function () { end(no, new Error('slow')); }, 20000);
+    im.onerror = function () { end(no, new Error('not a picture')); }; im.onload = function () { end(ok); }; im.src = u;
+  }).then(function () { return compressPhotoToDataUrl(file); }).then(function (d) { if (!SHOP_JPEG.test(d || '') || d.length > 190000) throw new Error('not a picture'); return d; });
+}
+// The window: the picture large (in the shop: this very one), a photo taken or chosen, or another picture
+function shopLook() {
+  if (!_shopDet || document.getElementById('shopLookOverlay')) return false;
+  var file = function (say, cam) { return '<label class="pl-btn sh-file">' + mealSay(say) + '<input type="file" accept="image/*"' + (cam ? ' capture="environment"' : '') + ' onchange="shopLookFile(this)"></label>'; };
+  var ov = mealWindow('shopLookOverlay', 'ml-shop', mealTop('shopLookOverlay', '\u{1F5BC}\uFE0F Picture or photo') + '<div id="shopLP" class="sh-lookp"></div><div class="sh-files">'
+    + (shopFine() ? '' : file('\u{1F4F8} Take a photo', true)) + file('\u{1F5BC}\uFE0F Choose a photo') + '<button type="button" class="pl-btn" id="shopLX" onclick="shopLookDrop()">' + mealSay('\u{1F5D1}\uFE0F Remove the photo') + '</button></div>'
+    + (_shopHid ? '<div class="ml-note sh-lookn">' + mealSay('Everyone in your household sees the photo.') + '</div>' : '')
+    + '<label class="sh-lab">' + mealSay('Another picture') + '<input type="text" id="shopLQ" class="form-input" dir="auto" autocomplete="off" maxlength="40" placeholder="' + escA(waSay('A word, or an emoji of your own')) + '" oninput="shopLookPics()"></label><div id="shopLG" class="sh-emos" role="group" aria-label="' + escA(waSay('Another picture')) + '"></div>'
+    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="closeM(\'shopLookOverlay\')">' + mealSay('Done') + '</button></div>', 1260);
+  document.body.appendChild(ov); ov.firstChild.setAttribute('tabindex', '-1'); focusQuietly(ov.firstChild);
+  shopLookDraw(); shopLookPics();
+  return true;
+}
+function shopLookAuto() { var x = shopDetItem(); return x ? shopPicOf(Object.assign({}, x, { g: '' })) : ''; }
+function shopLookDraw(busy) {
+  var box = document.getElementById('shopLP'), x = shopDetItem(); shopDetDraw(); if (!box || !x) return false;
+  var m = x.i && _shopImg[x.i], k = shopDepOf(x);
+  box.innerHTML = busy ? '<span class="sh-wait" role="status">\u23F3</span>' : m && m.url ? shopImgTag(m.url, 'sh-big', x.n) : '<span class="sh-tile" style="' + shopPaint(k) + '"><span class="sh-pic">' + escH(shopPicOf(x)) + '</span></span>';
+  if (x.i && !(m && m.url)) shopImgLoad(x.i).then(function (u) { if (u && _shopDet && _shopDet.i === x.i) shopLookDraw(); });
+  document.getElementById('shopLX').hidden = !x.i;
+  Array.prototype.forEach.call(document.querySelectorAll('#shopLG .sh-emo'), function (b) { var on = !x.i && b.textContent === shopPicOf(x); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  return true;
+}
+function shopLookPics() {
+  var box = document.getElementById('shopLG'), q = document.getElementById('shopLQ').value, f = shopFold(q), own = shopEmoji(q), ui = i18nLang() || 'en', say = {}, list = [], add = function (e) { if (e && list.indexOf(e) < 0) list.push(e); };
+  shopWords().forEach(function (x) { if ((x.l === ui || x.l === 'en') && (!say[x.e] || (x.l === ui && say[x.e].l !== ui))) say[x.e] = x; });
+  if (own) add(own); else if (!f) { add(_shopDet.g); add(shopLookAuto()); }
+  if (!own) shopWords().forEach(function (x) { if (!f || x.f.indexOf(f) === 0 || x.f.indexOf(' ' + f) > 0 || (x.f.indexOf(f) > 0 && /ja|zh|de/.test(x.l))) add(x.e); });
+  if (!own && !f) { SHOP_DEPS.forEach(function (d) { add(d[1]); }); SHOP_MORE_PICS.forEach(add); }
+  box.innerHTML = list.length ? list.map(function (e) { var w = say[e] ? say[e].w : ''; return '<button type="button" class="sh-emo"' + (w ? ' title="' + escA(w) + '" aria-label="' + escA(e + ' ' + w) + '"' : '') + ' onclick="shopLookPick(this.textContent)">' + escH(e) + '</button>'; }).join('') : '<div class="ml-note">' + mealSay('Nothing matches.') + '</div>';
+  return shopLookDraw() && list.length;
+}
+function shopLookPick(e) { e = shopEmoji(e); if (!e || !_shopDet) return false; _shopDet.g = e === shopLookAuto() ? '' : e; _shopDet.i = ''; shopSound('tick'); return shopLookDraw(); }
+function shopLookDrop() { if (!_shopDet) return false; _shopDet.i = ''; shopSound('back'); return shopLookDraw(); }
+async function shopLookFile(input) {
+  var f = input.files && input.files[0], d = _shopDet; if (!f || !d) return false; input.value = '';
+  shopLookDraw(true);
+  var pic = ''; try { pic = await shopPhotoMake(f); } catch (e) { toast(waSay('That photo could not be read. Please try another one.'), 6000); }
+  if (_shopDet !== d) return false;                       // the details were closed meanwhile
+  if (pic) { var pid = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); _shopImg[pid] = { url: shopImgUrl(pic), data: pic }; d.i = pid; shopSound('tick'); }
+  shopLookDraw(); return d.i;
+}
 // ── 📝 one thing's details ── (a long press; a computer: also the right button; or ✏️ and a tap): how much, which kind, a note for whoever
 // is in the shop. They stand on its button, under its name; the picture of it at the top of the window shows them as they are written.
 var _shopDet = null;   // { id, num, k, l, u } the amount being changed: k null = a measure of their own, kept as it is
 function shopChange(id) {
   var it = _shop[id]; if (!it) return false;
-  var now = shopDepOf(it), a = shopAmt(shopAmount(it)), ui = i18nLang() || 'en'; _shopDet = Object.assign({ id: id, was: shopAmount(it) }, a);
+  var now = shopDepOf(it), a = shopAmt(shopAmount(it)), ui = i18nLang() || 'en'; _shopDet = Object.assign({ id: id, was: shopAmount(it), g: it.g || '', i: it.i || '' }, a);
   var field = function (el, label, val, max, eg) { return '<label class="sh-lab">' + mealSay(label) + '<input type="text" id="' + el + '" class="form-input" dir="auto" autocomplete="off" enterkeyhint="done" maxlength="' + max + '" value="' + escA(val) + '"' + (eg ? ' placeholder="' + escA(waSay(eg)) + '"' : '') + ' oninput="shopDetDraw()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopChangeSave();}"></label>'; };
   var step = function (by, sign, say) { return '<button type="button" class="sh-b sh-pm" onclick="shopDetStep(' + by + ')" aria-label="' + escA(waSay(say)) + '">' + sign + '</button>'; };
   var ov = mealWindow('shopChangeOverlay', 'ml-shop', mealTop('shopChangeOverlay', '\u{1F4DD} Details')
-    + '<div class="sh-det"><div id="shopCP" aria-hidden="true"></div><div class="sh-many"><div class="sh-lab" id="shopCAL">' + mealSay('Amount') + '</div><div class="sh-count" dir="ltr">' + step(-1, '\u2212', 'One less')
-    + '<input type="text" id="shopCA" class="form-input" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="40" aria-labelledby="shopCAL" value="' + escA(a.num) + '" oninput="shopDetNum(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopChangeSave();}">' + step(1, '+', 'One more') + '</div></div></div>'
+    + '<div class="sh-det"><button type="button" id="shopCP" onclick="shopLook()" aria-label="' + escA(waSay('\u{1F5BC}\uFE0F Picture or photo')) + '"></button><div class="sh-many"><div class="sh-lab" id="shopCAL">' + mealSay('Amount') + '</div><div class="sh-count" dir="ltr">' + step(-1, '\u2212', 'One less')
+    + '<input type="text" id="shopCA" class="form-input" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="40" aria-labelledby="shopCAL" value="' + escA(a.num) + '" oninput="shopDetNum(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopChangeSave();}">' + step(1, '+', 'One more') + '</div><button type="button" class="pl-btn sh-look" onclick="shopLook()">' + mealSay('\u{1F5BC}\uFE0F Picture or photo') + '</button></div></div>'
     + '<div class="sh-units" role="group" aria-label="' + escA(waSay('Unit of measure')) + '">' + shopMeasures().filter(function (m) { return m.w[ui] || (!SHOP_LANGS.includes(ui) && m.w.en); }).map(function (m) { return '<button type="button" class="sh-b sh-unit" data-k="' + m.k + '" onclick="shopDetUnit(' + jsA(m.k) + ')"></button>'; }).join('')
     + (a.k === null && a.u ? '<button type="button" class="sh-b sh-unit" data-k="own" dir="auto" onclick="shopDetUnit(null)">' + escH(a.u) + '</button>' : '') + '</div>'
     + field('shopCY', 'Type or brand', it.y, 60, 'For example: 3%, whole wheat, sliced') + field('shopCM', 'Note for whoever is shopping', it.m, 120, 'For example: only if it is on sale')
@@ -49908,14 +50038,14 @@ function shopDetAmt() {
 }
 function shopDetItem() {
   var v = function (x) { var e = document.getElementById(x); return e ? e.value : ''; }, it = _shopDet && _shop[_shopDet.id], on = document.querySelector('#shopChangeOverlay .sh-chip.on'); if (!it) return null;
-  var a = shopDetAmt(), x = shopItem(Object.assign({}, it, { n: v('shopCN'), a: a, y: v('shopCY'), m: v('shopCM') })); if (!x) return null;
+  var a = shopDetAmt(), x = shopItem(Object.assign({}, it, { n: v('shopCN'), a: a, y: v('shopCY'), m: v('shopCM'), g: _shopDet.g, i: _shopDet.i })); if (!x) return null;
   if (a !== it.a) x.f = '';                                              // no longer the recipe's amount
   var d = on ? on.getAttribute('data-drop') : ''; x.d = d === shopKnow(x.n).d ? '' : d;   // where it belongs anyway need not be kept
   return x;
 }
 function shopDetDraw() {
   var d = _shopDet, x = shopDetItem(), box = document.getElementById('shopCP'); if (!d || !box) return false;
-  if (x) box.innerHTML = '<div class="sh-tile" style="' + shopPaint(shopDepOf(x)) + '">' + shopTileIn(Object.assign(x, { t: 0 })) + '</div>';
+  if (x) box.innerHTML = '<span class="sh-tile" style="' + shopPaint(shopDepOf(x)) + '">' + shopTileIn(Object.assign(x, { t: 0 })) + '</span>';
   var n = cvtNum(d.num.replace(/(\d),(\d{1,2})$/, '$1.$2')), ui = i18nLang() || 'en';
   Array.prototype.forEach.call(document.querySelectorAll('#shopChangeOverlay .sh-unit'), function (b) {
     var k = b.getAttribute('data-k'), on = k === 'own' ? d.k === null : d.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -49949,6 +50079,8 @@ function shopChangeSave() {
   var to = shopIdOf(x.n), ops = {}, back = {}; if (_shopDet.was !== it.a && x.a === _shopDet.was) { x.a = it.a; x.f = it.f; }   // an old recipe amount that was not shown stays as it was
   if (to === id && JSON.stringify(x) === JSON.stringify(shopItem(it))) { closeM('shopChangeOverlay'); return true; }
   back[id] = it; if (to !== id) { back[to] = _shop[to] || null; ops[id] = null; }
+  if (x.i && x.i !== it.i) { var m = _shopImg[x.i]; if (m && m.data) kvPut(SHOP_KV + x.i, m.data).catch(function () {}); if (_shopHid) _shopImgQ[x.i] = 1; }
+  _shopDet.kept = true;
   ops[to] = x; shopRemember({ items: back }); closeM('shopChangeOverlay'); shopApply(ops);
   return true;
 }
@@ -50098,7 +50230,7 @@ async function shopCopyAddress() { var ok = false; try { await navigator.clipboa
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && _shopSendT) shopFlush(); });
 window.openShop = openShop; window.closeShop = closeShop; window.shopAdd = shopAdd; window.shopKey = shopKey; window.shopSuggest = shopSuggest; window.shopTake = shopTake; window.shopTap = shopTap;
 window.shopShow = shopShow; window.shopEditing = shopEditing; window.shopMute = shopMute; window.shopUndo = shopUndo; window.shopClear = shopClear; window.shopShare = shopShare; window.shopChange = shopChange;
-window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;
+window.shopLook = shopLook; window.shopLookPics = shopLookPics; window.shopLookPick = shopLookPick; window.shopLookDrop = shopLookDrop; window.shopLookFile = shopLookFile; window.shopImgRef = shopImgRef; window.shopImgClear = shopImgClear; window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;
 window.shopPickAdd = shopPickAdd; window.shopPickTick = shopPickTick; window.mealShopPut = mealShopPut; window.shopIcon = shopIcon; window.shopCopyAddress = shopCopyAddress; window.shopRender = shopRender;
 window.shopRef = shopRef; window.shopAfterLive = shopAfterLive; window.shopSound = shopSound;
 

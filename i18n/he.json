@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798385261093,
- "count": 4187,
+ "count": 4194,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4189,6 +4189,13 @@
   "Name and department": "שם ומחלקה",
   "Unit of measure": "יחידת מידה",
   "One more": "עוד אחד",
-  "One less": "אחד פחות"
+  "One less": "אחד פחות",
+  "🖼️ Picture or photo": "🖼️ ציור או תמונה",
+  "🖼️ Choose a photo": "🖼️ בחר תמונה",
+  "🗑️ Remove the photo": "🗑️ הסר את התמונה",
+  "Everyone in your household sees the photo.": "כל בני הבית רואים את התמונה.",
+  "Another picture": "ציור אחר",
+  "A word, or an emoji of your own": "מילה, או אימוג׳י משלכם",
+  "That photo could not be read. Please try another one.": "לא ניתן היה לקרוא את התמונה. נסו תמונה אחרת."
  }
 }

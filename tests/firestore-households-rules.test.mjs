@@ -543,6 +543,20 @@ await check('…not in someone else\'s name',                       setDoc(doc(n
 await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, by: 'nora', at: 4, phone: '1' }, { merge: true }), false);
 await check('…not more than 600 things',                         setDoc(doc(nora, 'households/L5/planner/shop'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])), by: 'nora', at: 4 }), false);
 await check('…no list of departments longer than twenty',        setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, deps: Array.from({ length: 21 }, (x, i) => 'd' + i), by: 'nora', at: 4 }, { merge: true }), false);
+// v41.44 — a photo of a thing on it: planner/shop-<name>
+const pic = (by, more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), by, at: 5, ...more });
+await check('v41.44: otto (a reader) adds a photo of the milk',   setDoc(doc(otto, 'households/L5/planner/shop-xabc12345'), pic('otto')), true);
+await check('…nora sees it',                                    getDoc(doc(nora, 'households/L5/planner/shop-xabc12345')), true);
+await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('max')), false);
+await check('…not larger than a small photo',                    setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(50001) })), false);
+await check('…not anything but a JPEG',                          setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:text/html;base64,QUJD' })), false);
+await check('…not with a tag at its end',                        setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:image/jpeg;base64,QUJD"><b>' })), false);
+await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { where: 'x' })), false);
+await check('…not under another name',                           setDoc(doc(nora, 'households/L5/planner/photo1'), pic('nora')), false);
+await check('…a stranger does not see it',                       getDoc(doc(carol, 'households/L5/planner/shop-xabc12345')), false);
+await check('…nor take it away',                                 deleteDoc(doc(carol, 'households/L5/planner/shop-xabc12345')), false);
+await check('…nora takes it away (hers or not: it is the kitchen\'s)', deleteDoc(doc(nora, 'households/L5/planner/shop-xabc12345')), true);
+await check('…but not the list',                                 deleteDoc(doc(nora, 'households/L5/planner/shop')), false);
 await check('a stranger does not read the shopping list',        getDoc(doc(carol, 'households/L5/planner/shop')), false);
 await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/shop'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 await check('a stranger does not read the meal plan',            getDoc(doc(carol, 'households/L5/planner/meals')), false);

@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798385261093,
- "count": 3760,
+ "count": 3767,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3762,6 +3762,13 @@
   "Name and department": "Name und Abteilung",
   "Unit of measure": "Maßeinheit",
   "One more": "Eins mehr",
-  "One less": "Eins weniger"
+  "One less": "Eins weniger",
+  "🖼️ Picture or photo": "🖼️ Bild oder Foto",
+  "🖼️ Choose a photo": "🖼️ Foto auswählen",
+  "🗑️ Remove the photo": "🗑️ Foto entfernen",
+  "Everyone in your household sees the photo.": "Alle in deinem Haushalt sehen das Foto.",
+  "Another picture": "Ein anderes Bild",
+  "A word, or an emoji of your own": "Ein Wort oder ein eigenes Emoji",
+  "That photo could not be read. Please try another one.": "Dieses Foto ließ sich nicht lesen. Bitte versuch es mit einem anderen."
  }
 }

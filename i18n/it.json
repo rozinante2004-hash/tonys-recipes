@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798385261093,
- "count": 3670,
+ "count": 3677,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3672,6 +3672,13 @@
   "Name and department": "Nome e reparto",
   "Unit of measure": "Unità di misura",
   "One more": "Uno in più",
-  "One less": "Uno in meno"
+  "One less": "Uno in meno",
+  "🖼️ Picture or photo": "🖼️ Disegno o foto",
+  "🖼️ Choose a photo": "🖼️ Scegli una foto",
+  "🗑️ Remove the photo": "🗑️ Togli la foto",
+  "Everyone in your household sees the photo.": "Tutti nella tua famiglia vedono la foto.",
+  "Another picture": "Un altro disegno",
+  "A word, or an emoji of your own": "Una parola, o un’emoji tua",
+  "That photo could not be read. Please try another one.": "Non è stato possibile leggere questa foto. Prova con un’altra."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798385261093,
- "count": 4065,
+ "count": 4072,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4067,6 +4067,13 @@
   "Name and department": "名前と売り場",
   "Unit of measure": "単位",
   "One more": "1つ増やす",
-  "One less": "1つ減らす"
+  "One less": "1つ減らす",
+  "🖼️ Picture or photo": "🖼️ 絵または写真",
+  "🖼️ Choose a photo": "🖼️ 写真を選ぶ",
+  "🗑️ Remove the photo": "🗑️ 写真を外す",
+  "Everyone in your household sees the photo.": "写真は同じ世帯の全員に見えます。",
+  "Another picture": "別の絵",
+  "A word, or an emoji of your own": "言葉、または好きな絵文字",
+  "That photo could not be read. Please try another one.": "この写真を読み込めませんでした。別の写真でお試しください。"
  }
 }

@@ -119,14 +119,15 @@ async function mealTestStage(fn) {
 // v41.42 — and one for the 🛒 shopping list: nothing on it, no kitchen (T.cloud(hid) for one), the device's own list untouched
 async function shopTestStage(fn) {
   return mealTestStage(async function(T){
-    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown }, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
+    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown, i:_shopImg, iq:_shopImgQ }, iref=window.shopImgRef, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
     window.localScopeRead=function(){ return T.scope||null; };
+    T.photos={}; T.gone=[]; window.shopImgRef=function(hid, pid){ return { set:function(d){ if(T.fail) return Promise.reject(new Error('no network')); T.photos[pid]=d; T.writes.push({ photo:pid }); return Promise.resolve(); }, get:function(){ return Promise.resolve({ exists:!!T.photos[pid], data:function(){ return T.photos[pid]; } }); }, delete:function(){ delete T.photos[pid]; T.gone.push(pid); return Promise.resolve(); } }; };
     T.cloud=function(hid){ cloud(hid); window.shopRef=function(){ return window.mealRef(); }; };
     T.names=function(){ return shopOn().map(function(x){ return x.n; }).join(); };
     T.tile=function(n){ return [].filter.call(document.querySelectorAll('#shopBody .sh-tile'), function(x){ return x.querySelector('.sh-name').textContent===n; })[0]; };
     T.tap=function(n){ _shopNoTap=0; var b=T.tile(n); if(!b) throw new Error('no button for '+n); b.click(); return b; };
-    try{ closeShop(); _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopKnown={}; return await fn(T); }
-    finally { closeShop(); clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; }
+    try{ closeShop(); _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopKnown={}; _shopImg={}; _shopImgQ={}; return await fn(T); }
+    finally { closeShop(); Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; }
   });
 }
 window.SELF_TESTS = [
@@ -30700,6 +30701,35 @@ window.SELF_TESTS = [
         var said='', sm=window.shareMessage; try{ window.shareMessage=function(o){ said=o.text; }; shopShare(); } finally { window.shareMessage=sm; } if(said.indexOf('3 bottles Milk (3%) \u2014 Only if it is on sale')<0) throw new Error('the message says '+said);
         // in Hebrew the same tap writes a Hebrew word, and one bottle written in English stays English when it becomes two
         window.i18nLang=function(){ return 'he'; }; shopChange(id); unit('jar'); if(!/3 צנצנות/.test(prev())) throw new Error('in Hebrew: '+prev()); shopChangeSave(); window.i18nLang=function(){ return 'en'; }; shopChange(id); pm=document.querySelectorAll('#shopChangeOverlay .sh-pm'); pm[0].click(); pm[0].click(); if(!/1 צנצנת/.test(prev())) throw new Error('one, in the words it was written in: '+prev()); closeM('shopChangeOverlay');
+      });
+      } finally { window.i18nLang=lang; }
+    } },
+
+  { id:'shop_pictures', group:'Features', name:'🛒 Shopping list: another picture, or a photo of the thing itself — small, seen by everyone, sent before the list, gone when nothing has it (v41.44)',
+    test: async()=>{
+      if(shopEmoji('x🧀y')!=='🧀' || shopEmoji('Milk 3') || shopEmoji('<b>') || shopItem({ n:'A', g:'"><img src=x>' }).g || shopItem({ n:'A', i:'../x' }).i) throw new Error('something else than one emoji is taken for a picture');
+      // a "photo" of 1600 × 900, as a camera makes it
+      var cv=document.createElement('canvas'); cv.width=1600; cv.height=900; var cx=cv.getContext('2d'); for(var i=0;i<400;i++){ cx.fillStyle='hsl('+(i*37%360)+',70%,55%)'; cx.fillRect((i*131)%1600,(i*77)%900,90,60); } var blob=await new Promise(function(r){ cv.toBlob(r,'image/png'); }), pick=function(b){ var given={ files:[b], value:'' }; return shopLookFile(given); };
+      var lang=window.i18nLang; try{ window.i18nLang=function(){ return 'en'; };
+      await shopTestStage(async function(T){
+        T.cloud('hshop2'); openShop(); shopAddMany([{ n:'Milk' }, { n:'Bread' }]); await shopFlush(); var id=shopIdOf('Milk'), el=function(x){ return document.getElementById(x); }, emo=function(e){ return [].filter.call(document.querySelectorAll('#shopLG .sh-emo'), function(b){ return b.textContent===e; })[0]; };
+        // another picture: the app's own first, looked for by a word, or typed
+        shopChange(id); el('shopCP').click(); if(!el('shopLookOverlay') || !el('shopLX').hidden) throw new Error('the picture on the button does not open the pictures'); if(!emo('🥛') || !emo('🥛').classList.contains('on') || document.querySelectorAll('#shopLG .sh-emo').length<120) throw new Error('the pictures: '+document.querySelectorAll('#shopLG .sh-emo').length);
+        el('shopLQ').value='chee'; shopLookPics(); if(!emo('🧀') || emo('🥛')) throw new Error('“chee” finds '+el('shopLG').textContent); emo('🧀').click(); if(el('shopLP').textContent!=='🧀' || el('shopCP').textContent.indexOf('🧀')<0) throw new Error('not on the button: '+el('shopCP').textContent); el('shopLQ').value='my 🦊'; shopLookPics(); if(el('shopLG').textContent!=='🦊') throw new Error('an emoji of one’s own: '+el('shopLG').textContent); emo('🦊').click(); closeM('shopLookOverlay'); if(!el('shopChangeOverlay')) throw new Error('Done closes the details too'); shopChangeSave();
+        if(_shop[id].g!=='🦊' || T.tile('Milk').querySelector('.sh-pic').textContent!=='🦊') throw new Error('kept: '+JSON.stringify(_shop[id])); shopChange(id); shopLook(); emo('🥛').click(); shopChangeSave(); if(_shop[id].g) throw new Error('the app’s own picture is kept as another one'); await shopFlush();
+        // a photo: made small, on the button at once, sent before the list that names it
+        T.writes.length=0; shopChange(id); shopLook(); var pid=await pick(blob); if(!SHOP_PID.test(pid||'')) throw new Error('the photo was not taken: '+pid); if(!document.querySelector('#shopLP img.sh-big') || !document.querySelector('#shopCP img.sh-photo') || el('shopLX').hidden) throw new Error('the photo is not shown'); if(Object.keys(T.photos).length) throw new Error('sent before Save');
+        closeM('shopLookOverlay'); shopChangeSave(); await shopFlush(); await wait(10); var sent=T.photos[pid]; if(!sent || !SHOP_JPEG.test(sent.d) || sent.d.length>120000 || sent.by!=='u-meal') throw new Error('sent: '+(sent && sent.d.length)); if(T.writes[0].photo!==pid || T.writes.length!==2 || T.writes[1].data.items[id].i!==pid || /data:/.test(JSON.stringify(T.writes[1]))) throw new Error('the order of sending: '+JSON.stringify(T.writes).slice(0,300)); if(Object.keys(_shopImgQ).length) throw new Error('still waiting: '+JSON.stringify(_shopImgQ));
+        var img=T.tile('Milk').querySelector('img.sh-photo'); if(!img) throw new Error('no photo on the button'); await img.decode(); if(img.naturalWidth!==600 || T.tile('Milk').scrollHeight>T.tile('Milk').clientHeight+1) throw new Error('the photo is '+img.naturalWidth+' px wide'); if(!SHOP_JPEG.test(await kvGet('shopimg:'+pid)||'')) throw new Error('not kept on this device');
+        // the same list on another phone: read from the cloud, once
+        closeShop(); await shopImgForget(pid); openShop(); if(!T.tile('Milk').querySelector('.sh-pic[data-img]')) throw new Error('nothing stands there until the photo is read'); for(i=0;i<100 && !T.tile('Milk').querySelector('img');i++) await wait(10); if(!T.tile('Milk').querySelector('img.sh-photo')) throw new Error('the other phone does not show it');
+        // bought, back and under another name: the photo stays; ✕ forgets one that was not saved; what is no picture is refused
+        shopChange(id); el('shopCN').value='Goat milk'; shopChangeSave(); id=shopIdOf('Goat milk'); if(_shop[id].i!==pid || pid in _shopImgQ) throw new Error('another name lost the photo'); T.tap('Goat milk'); await wait(650); shopShow('past'); if(!T.tile('Goat milk').querySelector('img')) throw new Error('not in the history'); T.tap('Goat milk'); await wait(650); shopShow('buy');
+        shopChange(id); shopLook(); var p2=await pick(blob); closeM('shopLookOverlay'); closeM('shopChangeOverlay'); if(_shop[id].i!==pid || _shopImg[p2]) throw new Error('✕ kept the other photo'); shopChange(id); shopLook(); T.said=''; await pick(new Blob(['no picture'],{ type:'image/jpeg' })); if(_shopDet.i!==pid || !T.said) throw new Error('a broken file: '+_shopDet.i+' '+T.said);
+        // taken away: Undo has it back, and only when the list is closed is it deleted, here and in the cloud
+        shopLookDrop(); closeM('shopLookOverlay'); shopChangeSave(); if(_shop[id].i || _shopImgQ[pid]!==0 || T.gone.length) throw new Error('taken away: '+JSON.stringify(_shopImgQ)); shopUndo(); if(_shop[id].i!==pid || pid in _shopImgQ) throw new Error('Undo did not bring it back'); shopForget(id); await shopFlush(); closeShop(); await wait(30); if(T.gone.join()!==pid || await kvGet('shopimg:'+pid)) throw new Error('a photo nothing has any more stays: '+T.gone);
+        // not sent (no reception): it waits, and goes later; another account on this device meets none of it
+        openShop(); T.fail=true; shopChange(shopIdOf('Bread')); shopLook(); var p3=await pick(blob); shopChangeSave(); await shopFlush(); await wait(10); if(_shopImgQ[p3]!==1) throw new Error('what was not sent is forgotten'); T.fail=false; closeShop(); delete _shopImg[p3]; openShop(); await shopFlush(); for(i=0;i<50 && !T.photos[p3];i++) await wait(10); if(!T.photos[p3]) throw new Error('it did not go afterwards'); await shopImgClear(); if((await kvKeys('shopimg:')).indexOf('shopimg:'+p3)>=0) throw new Error('the next account would meet the photo');
       });
       } finally { window.i18nLang=lang; }
     } },

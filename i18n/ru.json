@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798385261093,
- "count": 4060,
+ "count": 4067,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4062,6 +4062,13 @@
   "Name and department": "Название и отдел",
   "Unit of measure": "Единица измерения",
   "One more": "На один больше",
-  "One less": "На один меньше"
+  "One less": "На один меньше",
+  "🖼️ Picture or photo": "🖼️ Рисунок или фото",
+  "🖼️ Choose a photo": "🖼️ Выбрать фото",
+  "🗑️ Remove the photo": "🗑️ Убрать фото",
+  "Everyone in your household sees the photo.": "Фото видят все в вашей семье.",
+  "Another picture": "Другой рисунок",
+  "A word, or an emoji of your own": "Слово или свой эмодзи",
+  "That photo could not be read. Please try another one.": "Не удалось прочитать это фото. Попробуйте другое."
  }
 }

@@ -440,6 +440,15 @@ service cloud.firestore {
           && request.resource.data.at is int
           && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
           && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
+        // v41.44 — a photo of a thing on it (Tony, 27 Dec 2026: "also to include a photo"), `planner/shop-<its name>` = { d: a small
+        // JPEG, by, at }: from anyone in the kitchen, and taken away by anyone in it, as everything on the list.
+        allow create, update: if isMember(hid) && doc.matches('shop-x[0-9a-z]{7,20}')
+          && request.resource.data.keys().hasOnly(['d', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is int
+          && request.resource.data.d is string && request.resource.data.d.size() <= 200000
+          && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+        allow delete: if isMember(hid) && doc.matches('shop-x[0-9a-z]{7,20}');
       }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);

@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798385261093,
- "count": 3765,
+ "count": 3772,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3767,6 +3767,13 @@
   "Name and department": "名称和区域",
   "Unit of measure": "计量单位",
   "One more": "加一",
-  "One less": "减一"
+  "One less": "减一",
+  "🖼️ Picture or photo": "🖼️ 图标或照片",
+  "🖼️ Choose a photo": "🖼️ 选择照片",
+  "🗑️ Remove the photo": "🗑️ 移除照片",
+  "Everyone in your household sees the photo.": "你家庭中的每个人都能看到这张照片。",
+  "Another picture": "换个图标",
+  "A word, or an emoji of your own": "一个词，或你自己的表情符号",
+  "That photo could not be read. Please try another one.": "无法读取这张照片。请换一张试试。"
  }
 }

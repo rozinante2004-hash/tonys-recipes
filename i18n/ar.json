@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798385261093,
- "count": 3763,
+ "count": 3770,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3765,6 +3765,13 @@
   "Name and department": "الاسم والقسم",
   "Unit of measure": "وحدة القياس",
   "One more": "واحد أكثر",
-  "One less": "واحد أقل"
+  "One less": "واحد أقل",
+  "🖼️ Picture or photo": "🖼️ رسم أو صورة",
+  "🖼️ Choose a photo": "🖼️ اختر صورة",
+  "🗑️ Remove the photo": "🗑️ إزالة الصورة",
+  "Everyone in your household sees the photo.": "يرى الصورة كل من في منزلك.",
+  "Another picture": "رسم آخر",
+  "A word, or an emoji of your own": "كلمة، أو رمز تعبيري من عندك",
+  "That photo could not be read. Please try another one.": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى."
  }
 }

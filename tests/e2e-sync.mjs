@@ -621,6 +621,13 @@ try {
     ok('…a department moved at home leaves the list as it is, in the cloud too', await until(async () => ((await restDoc('households/' + HID + '/planner/shop')) || {}).deps) && Object.keys((await restDoc('households/' + HID + '/planner/shop')).items).length === 4, JSON.stringify(await restDoc('households/' + HID + '/planner/shop')));
     await C.ctx.setOffline(false); await inPage(C, () => window.dispatchEvent(new Event('online')));
     ok('…and back in reception, at home as well', await until(async () => await buy(A) === '12 Eggs|2 kg Flour', 30000), await buy(A));
+    // v41.44 — a photo of the thing, taken at home, seen in the shop
+    const pid = await inPage(A, async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 700; const x = c.getContext('2d'); x.fillStyle = '#2C7A33'; x.fillRect(0, 0, 900, 700); x.fillStyle = '#fff'; x.fillRect(200, 200, 400, 200);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg')); shopChange(shopIdOf('Eggs')); shopLook(); const p = await shopLookFile({ files: [b], value: '' }); shopChangeSave(); return p; });
+    ok('…a photo of the eggs, taken at home, is on the button in the shop', await until(() => inPage(C, () => { const i = [...document.querySelectorAll('#shopBody .sh-tile')].find(t => /Eggs/.test(t.textContent))?.querySelector('img.sh-photo'); return !!(i && i.complete && i.naturalWidth === 600); }), 20000), pid);
+    ok('…a document of its own, the list only names it', !!((await restDoc('households/' + HID + '/planner/shop-' + pid)) || {}).d && !/base64/.test(JSON.stringify(await restDoc('households/' + HID + '/planner/shop'))));
+    await inPage(C, () => { shopChange(shopIdOf('Eggs')); shopLook(); shopLookDrop(); shopChangeSave(); }); ok('…taken away in the shop: gone at home', await until(() => inPage(A, () => !document.querySelector('#shopBody img.sh-photo'))));
+    await inPage(C, () => { closeShop(); openShop(); }); ok('…and from the cloud, once the list is closed', await until(async () => !(await restDoc('households/' + HID + '/planner/shop-' + pid)), 20000));
     ok('…the order of the departments is the same for everyone', await until(async () => await inPage(C, () => shopDepOrder()[0]) === 'dry', 30000), await inPage(C, () => shopDepOrder().slice(0, 3)));
     await Promise.all([A, C].map(d => inPage(d, () => { closeShop(); })));
 

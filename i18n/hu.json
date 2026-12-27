@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798385261093,
- "count": 3549,
+ "count": 3556,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3551,6 +3551,13 @@
   "Name and department": "Név és részleg",
   "Unit of measure": "Mértékegység",
   "One more": "Eggyel több",
-  "One less": "Eggyel kevesebb"
+  "One less": "Eggyel kevesebb",
+  "🖼️ Picture or photo": "🖼️ Kép vagy fotó",
+  "🖼️ Choose a photo": "🖼️ Fotó kiválasztása",
+  "🗑️ Remove the photo": "🗑️ Fotó eltávolítása",
+  "Everyone in your household sees the photo.": "A háztartásodban mindenki látja a fotót.",
+  "Another picture": "Másik kép",
+  "A word, or an emoji of your own": "Egy szó, vagy egy saját emoji",
+  "That photo could not be read. Please try another one.": "Ezt a fotót nem sikerült beolvasni. Próbálj egy másikat."
  }
 }
