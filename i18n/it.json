@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798314562394,
- "count": 3597,
+ "count": 3601,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3599,6 +3599,10 @@
   "Taken out of the history: {1}": "Tolto dalla cronologia: {1}",
   "🔁 Plan it again": "🔁 Pianifica di nuovo",
   "For which week?": "Per quale settimana?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "Non è stato aggiunto niente: quei piatti sono già in quella settimana, o i suoi giorni sono pieni."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Non è stato aggiunto niente: quei piatti sono già in quella settimana, o i suoi giorni sono pieni.",
+  "✏️ Something without a recipe": "✏️ Qualcosa senza ricetta",
+  "Something without a recipe": "Qualcosa senza ricetta",
+  "Add “{1}”": "Aggiungi “{1}”",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "Avanzi, una cena fuori, un piatto che sai a memoria: va nel giorno così come lo scrivi."
  }
 }

@@ -30510,7 +30510,7 @@ window.SELF_TESTS = [
         pick('Meal stew'); if(mealOn(t).length) throw new Error('a second tap did not take it off');
         pick('Meal stew'); pick('Meal part');   // a recipe inside a collection
         if(mealOn(t)[1].r.indexOf('#')<0) throw new Error('the recipe of a collection lost its place: '+mealOn(t)[1].r);
-        document.getElementById('mealQ').value='Leftovers'; mealPickDraw(); document.querySelector('#mealPickList .ml-own').click();
+        document.getElementById('mealQ').value='Leftovers'; mealPickDraw(); document.getElementById('mealOwn').click();
         closeM('mealPickOverlay');
         if(document.getElementById('mealPickOverlay') || !document.getElementById('mealOverlay')) throw new Error('closing the choice closed the wrong window');
         if(mealOn(t).map(function(x){ return x.n; }).join()!=='Meal stew,Meal part,Leftovers') throw new Error('the day holds '+mealOn(t).map(function(x){ return x.n; }));
@@ -30557,6 +30557,31 @@ window.SELF_TESTS = [
         var see=document.elementFromPoint(Math.round(innerWidth/2), Math.round(innerHeight/2)), win=see && see.closest('.modal-overlay');   // (the Self Test's own window may cover it)
         if(win && win!==plan && win.id!=='selfTestOverlay') throw new Error('the plan is hidden behind '+win.id);
         if(!plan.querySelector('.ml-day[data-day="2027-01-05"] .ml-dish')) throw new Error('it does not open at the week of the dish');
+      });
+    } },
+
+  { id:'meal_plan_no_recipe', group:'Features', name:'📅 Meal plan: a dish that is not in the collection — its own button, and nothing typed is ever lost (v41.41)',
+    test: async()=>{
+      await mealTestStage(async function(T){
+        openMeals(); var t=mealToday(); mealPickOpen(t);
+        var own=document.getElementById('mealOwn'), go=document.getElementById('mealPickGo'), q=document.getElementById('mealQ'), names=function(){ return mealOn(t).map(function(x){ return x.n; }).join(); };
+        var type=function(w){ q.value=w; q.dispatchEvent(new Event('input')); }, enter=function(){ q.dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', bubbles:true, cancelable:true })); };
+        // the button is there before anything is typed, and asks
+        if(!own || !own.offsetWidth || !/\p{L}/u.test(own.textContent)) throw new Error('nothing offers a dish without a recipe');
+        T.yes='Pizza'; own.click(); await wait(5); if(names()!=='Pizza' || mealOn(t)[0].r) throw new Error('asked for, “Pizza” is planned as '+JSON.stringify(mealOn(t)));
+        T.yes=null; own.click(); await wait(5); if(names()!=='Pizza') throw new Error('Cancel added something: '+names());
+        // it stands in the list, ticked; a tap takes it off again
+        var on=document.querySelector('#mealPickList .ml-on'); if(!on || on.textContent.indexOf('Pizza')<0) throw new Error('it is not shown as on the day'); on.click(); if(names()) throw new Error('a tap did not take it off');
+        // typed, and the button at the bottom pressed: it said Add, it adds, and only then says Done and closes
+        var done=go.textContent; type('Sushi'); if(go.textContent===done || go.textContent.indexOf('Sushi')<0) throw new Error('with words in the box the button says “'+go.textContent+'”');
+        go.click(); if(names()!=='Sushi') throw new Error('what was typed is lost: '+names()); if(!document.getElementById('mealPickOverlay')) throw new Error('it closed'); if(q.value || go.textContent!==done) throw new Error('it does not go back to Done');
+        // Enter: nothing fits → as written; a recipe of that very name → the recipe; several fit → none of them is added unasked
+        type('Takeaway'); enter(); if(names()!=='Sushi,Takeaway') throw new Error('Enter: '+names());
+        type('meal'); enter(); if(names()!=='Sushi,Takeaway') throw new Error('Enter put a dish on the day that nobody chose: '+names());
+        type('meal SOUP'); enter(); if(mealOn(t).length!==3 || !mealOn(t)[2].r) throw new Error('the recipe’s own name did not find it: '+names());
+        // searched for and tapped: the words in the box have done their work
+        type('stew'); document.querySelector('#mealPickList .rl-pick-item:not(.ml-on)').click(); if(go.textContent!==done) throw new Error('after a recipe was tapped it still offers to add “stew”'); go.click();
+        if(document.getElementById('mealPickOverlay') || names()!=='Sushi,Takeaway,Meal soup,Meal stew') throw new Error('at the end the day holds '+names());
       });
     } },
 

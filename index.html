@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.40 -->
+<!-- Tony's Recipes Collection v41.41 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13537,7 +13537,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.40';
+var APP_VERSION = 'v41.41';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17118,6 +17118,7 @@ body.banner-shown .header {
 .ml-prev::before { content: '\2039'; } .ml-next::before { content: '\203A'; }   /* right to left, the browser turns both round itself */
 .ml-range { text-align: center; line-height: 1.3; } .ml-range b { display: block; color: var(--heading); font-size: 16px; } .ml-range span { font-size: 13px; color: var(--muted); }
 .ml-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; }
+.ml-pick .ml-own { margin-top: 8px; padding: 6px 10px; overflow-wrap: anywhere; } #mealPickGo { max-width: 100%; overflow-wrap: anywhere; } #mealPickList:empty { display: none; }
 .ml-hist { margin-bottom: 10px; } .ml-hist > .pl-btn { margin-top: 8px; } .ml-hday { display: flex; gap: 8px; padding: 3px 0; } .ml-hday > b { flex: none; min-width: 3.2em; font-size: 13px; line-height: 1.3; padding-top: 4px; color: var(--muted); } .ml-hday > span { flex: 1; min-width: 0; } .ml-hday .ml-name { text-align: -webkit-match-parent; text-align: match-parent; }
 .ml-hello { text-align: center; font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 520px; margin: 0 auto 12px; } .ml-hello .pl-btn { margin-top: 8px; }
 .ml-days { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: start; padding-bottom: 12px; flex: 1; align-content: start; }
@@ -17742,7 +17743,7 @@ button.ml-name { cursor: pointer; text-decoration: underline dotted; text-decora
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.40</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.41</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17834,7 +17835,7 @@ button.ml-name { cursor: pointer; text-decoration: underline dotted; text-decora
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.40</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.41</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22449,6 +22450,7 @@ var I18N_EXTRA = [
   '\u{1F558} History', 'Every dish planned for {1} is taken out, for everyone in your household. The list is kept in \u{1F558} History for three months.',
   'Every dish planned for {1} is taken out. The list is kept in \u{1F558} History for three months.', 'The list is cleared.',
   'Past weeks, and lists you cleared, are kept here for three months.', 'There is nothing here yet.', 'Cleared on {1}', 'Take out of the history',
+  '\u270F\uFE0F Something without a recipe', 'Something without a recipe', 'Add “{1}”', 'Add', 'Cancel', 'Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.',   // v41.41
   'Taken out of the history: {1}', '\u{1F501} Plan it again', 'For which week?', 'Nothing was added: those dishes are in that week already, or its days are full.',
   // v41.36 (the audit of 26 Dec 2026, B1, B2, B6) — what stayed English on 69 screens walked through in Hebrew
   '\u{1F4DA} The whole collection: {1} recipes', 'No chats found in {1}.', 'What went wrong:',
@@ -42623,7 +42625,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🔄 RELOAD A LINKED KITCHEN: beside a linked kitchen's name in your recipe list, 🔄 Reload reads its recipes and photos again from the start — for when something looks missing or out of date.",
   "- 🚩 REPORT (v41.00): something insulting, threatening, sexual, violent, spam or a scam — tap 🚩 Report beside the message (💬 Chats with linked kitchens, 👪 Chat with family members, 📬 Link requests), or on a recipe another kitchen sent (··· More → 🏡 Kitchens and people → 📨 Recipes sent to me), and say what is wrong with it. The app's team then sees the message (or the recipe's name and its note) and who sent it, and looks at it. Whoever wrote it is not told. 🚫 BLOCK ONE PERSON (v41.01): in 👪 Chat with family members, open the chat with them alone → 🚫 Block (also offered after 🚩 Report): what they write to you alone is hidden and not notified, on all your devices; they are not told; what they write to everyone still shows; Unblock in the same place. After reporting a kitchen, your kitchen's owner or an admin may block it in the same go: nothing more from it reaches you; if your kitchens were linked, the link ends. Unblock in ⚙️ → 🏠 My household → 📬 Link requests.",
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
-  "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe ('leftovers', 'eating out') is written in the search box and added as it is. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
+  "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
   "- 🛒 SHOPPING LIST FOR THE WEEK (v41.37): in 📅 Weekly Meal Plan, at the bottom. One list from all the planned dishes, the amounts for the servings you planned, the same thing to buy added up ('1 onion' and '2 onions, chopped' too; Show as in the recipes undoes that). Under each line: which dishes need it. The days at the top choose what is on it (days already past are left out at first). What is in 🥫 My pantry stands last, not ticked. Then 📲 Open in Bring!, or 📤 Send or copy the list — WhatsApp, e-mail, any app, or copied. Dishes without a recipe have no ingredients to list.",
   "- 🗓️ WORK PLANNER (v40.05–v40.12): ··· More → 🧰 Tools → 🗓️ Work Planner — for cooking several dishes at once: it shows each dish's work and quiet time on one chart and proposes the order that finishes soonest. THE WINDOW fills the screen; its top bar — 🗓️ Work Planner, ↩︎ Undo and ✕ — stays while you scroll. Under it: + Add recipe, 🍳 Your kitchen, and 👩‍🍳 Cooks: 1 or 2. YOUR KITCHEN'S EQUIPMENT: the first time, the planner asks once how many 🔥 stove burners, ♨️ ovens, 🌡️ sous vide devices, 🍲 pressure or slow cookers, 🍟 air fryers, ⚡ microwaves, 🍖 grills and 🥣 stand mixers the kitchen has, and + Add other equipment for up to six of its own (a name and how many, e.g. Thermomix); Save (Close keeps the usual numbers — 4 burners, 1 oven, 1 microwave). It is kept for the whole household and not asked again. To see it or change it later: the 🍳 Your kitchen button (it opens that window, each piece by name and number). When the AI reads a recipe that needs equipment the kitchen has not listed — a sous vide at 0, or something outside the list such as a food dehydrator — it is added (one of it; equipment outside the list as one of your own, six at most) and a message says what was added: correct it in 🍳 Your kitchen. What you take away yourself there (a number set to 0, one of your own removed) is not added back; a dish that needs it then shows ⚠️ (your kitchen has none — counted as one). ADDING DISHES: + Add recipe → 📖 Add from the recipe list (the recipe list opens in select mode with its search box held at the top: tap several — your own and, if your kitchen is linked with others, the linked kitchens' recipes too; ticks stay while you search — then 🗓️ Add to the Work Planner at the bottom; ✕ Cancel goes back) or ✏️ Fill in manually (a name and the overall time — 45, or 1:30 — planned as one block of work). Or, in the recipe list: ☑ Select, tick recipes, then 🗓️ Add to the Work Planner among the select bar's actions. A COLLECTION is never added as one dish: a window, 📚 Which recipes from the collection?, lists its recipes to tick — one or several (a recipe already in the plan cannot be ticked) — and 🗓️ Add to the Work Planner brings each ticked recipe in as a dish of its own; Cancel adds none of them. Up to 12 dishes. THE AI READS each recipe once (what it found is kept for the household and used again): its steps become WORK (the cook is busy — a solid block) and QUIET time (simmering, baking, resting — a thin line), and which equipment each step occupies (a small 🔥, ♨️… above it; the legend under the chart names each icon shown). A recipe without quiet time, or one filled in by hand, is one block. A MULTI-DAY RECIPE (marinating, brining or curing overnight or for days, an overnight rise…) is planned only up to its first step that waits for another day: its chart, its ⏱ time (with 🌙), the scale every dish is drawn on, 'Until here', ⏱ Everything and 🔀 Propose order count only that part; under its chart '🌙 Then, on another day: …' says what comes after (the waiting step and how long — in days when it is a day or more, '8 days' — + the time of the rest) — not planned here. The AI leaves out the time a finished dish only keeps (a week in the fridge). (A quiet step the AI marks as waiting until another day, or any quiet step of 12 hours or more; a slow cooker on low for 8 hours the same day is not one.) ≈ beside a time: the AI could not read that recipe, so it is one block of its stated time. ↻ reads a recipe again (if it was misread). EACH DISH'S ROW: its full name on a line of its own (two lines at most — tap the name to open that recipe on top of the planner; close it and you are back in the planner, as you left it; a dish filled in by hand has no recipe to open), 🤝 if it comes from a linked kitchen, ✏️ if filled in by hand, ⏱ its own time; then its chart (every dish on the same scale; before 🔀 Propose order the dishes are drawn one after another in the list's order, as one cook would make them); then 📌 ✓ ↻ ✕ and 'Until here' (the time used by then; before proposing, as if cooked one after another). Tap a block or a line in the chart to see that step's name and how long it takes (and its equipment), above it; tap again, or elsewhere, to hide it. THE ORDER of the list is the order the dishes are started in: drag a dish by its ⠿ handle (or ↑ ↓ on the keyboard) to change it — the times show how long that order takes. 🔀 Propose order arranges the dishes for the shortest total time, fitting one dish's work into another's quiet time and never using more of a piece of equipment at once than the kitchen has (two pots and one burner: the second waits; a dotted line is a dish waiting for a free cook or equipment). 📌 pins a dish: 🔀 Propose order keeps it at its place and arranges the others around it (tap 📌 again to unpin). ✓ marks a dish done: it stays greyed in the chart and the others' times do not change; the next 🔀 Propose order leaves it out (it goes last, without a chart, and the rest is planned without it); ✓ again puts it back. 👩‍🍳 Cooks: with two, two blocks of work can run at once (the second cook's are green). ⏱ Everything: the total, and beside it how long one after another would take. ✕ removes one dish; 🗑️ Clear the list removes them all (the kitchen's equipment stays). FOLDED WAITING: a stretch of 20 minutes or more in which nobody has anything to do (everything simmering, baking or resting) is folded into a narrow striped band, with its length written above it ('≈ 1:55') and the time after it on the axis — so a soup that simmers for hours does not shrink the other dishes to slivers; the rest of the chart keeps one true scale, and every dish keeps its place in time. 👩‍🍳 YOU: the row above the dishes holds all the work in one line — it shows you do one thing at a time (with two cooks, after 🔀 Propose order, a row for the second cook too); tap a block to see the dish and the step. 📋 RUN SHEET (the button beside 🔀 Propose order): the plan as a list of steps in the order to do them, at clock times from 'Start at' (now, or a time you choose; 'Now' sets it again) — each step's dish, how long and its equipment, '⏳ Nothing to do until …' where there is a break, '✓ … is ready' when a dish is, a multi-day dish's '— the rest on another day', and '✓ Everything is ready'; tick each step as you go (the ticks are kept on this device); tap a dish's name to open its recipe on top of the run sheet — close it and you are back in the run sheet; it follows the plan when the plan changes. ↩︎ UNDO puts back the plan as it was before your last change — a dish added, removed, moved, pinned or marked done, the order proposed, the list cleared, the cooks or the equipment changed, a recipe read again; tap it again for the change before, up to 20 changes. It is greyed when there is nothing to undo, while a recipe is being read, and after someone else in the household changed the plan (undoing would throw their change away). SHARED: the plan is shared with everyone in the household — anyone can add, remove or clear; signed out, it stays on this device. In Hebrew, a block of work is called 'יחידת עבודה' (never 'גוש'). [GO:work-planner] leads there.",
@@ -48590,7 +48592,7 @@ window.planSegTip = planSegTip; window.planOpenRecipe = planOpenRecipe; window.p
 // back." Thirteen past weeks are kept and are 🕘 History; 🗑️ Clear the list empties the week on the screen, and what it took
 // out goes into the history too: the same dish under the same id with `h` for its `m`, and `c`: when it was cleared.
 var MEAL_KEY = 'mkn_meals_', MEAL_ID = /^[mh][0-9a-z]{4,24}$/, MEAL_BACK = 13, MEAL_ALL = 500, MEAL_MAX = 150, MEAL_PER_DAY = 12, MEAL_X = [0.5, 1, 1.5, 2, 3, 4];
-var _meals = {}, _mealQ = {}, _mealHid = null, _mealUnsub = null, _mealWeek = 0, _mealPickDay = '', _mealPickList = [], _mealShop = null;
+var _meals = {}, _mealQ = {}, _mealHid = null, _mealUnsub = null, _mealWeek = 0, _mealPickDay = '', _mealPickList = [], _mealPickUsed = '', _mealShop = null;
 // ── days ── (an ISO day is the reader's own calendar day, never UTC's)
 function mealIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function mealDate(iso) { var p = String(iso).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
@@ -48945,11 +48947,12 @@ function mealCandidates() {
 }
 function mealPickOpen(iso) {
   if (!mealRoom(iso)) return false;
-  _mealPickDay = iso; _mealPickList = mealCandidates();
+  _mealPickDay = iso; _mealPickList = mealCandidates(); _mealPickUsed = '';
   var ov = mealWindow('mealPickOverlay', 'ml-pick', mealTop('mealPickOverlay', '\u{1F4C5} What are you making?')
     + '<div class="ml-pickday">' + escH(mealFmt(iso, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>'
     + '<input type="search" id="mealQ" class="form-input" dir="auto" autocomplete="off" placeholder="' + escA(waSay('Search, or write something else')) + '" aria-label="' + escA(waSay('Search, or write something else')) + '" oninput="mealPickDraw()" onkeydown="mealPickKey(event)">'
-    + '<div id="mealPickList" class="rl-pick-list"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="closeM(\'mealPickOverlay\')">' + mealSay('Done') + '</button></div>', 1250);
+    + '<button type="button" id="mealOwn" class="ml-add ml-own" onclick="mealPickOwn()"></button>'
+    + '<div id="mealPickList" class="rl-pick-list"></div><div class="ml-foot"><button type="button" id="mealPickGo" class="pl-btn pl-go" onclick="mealPickDone()"></button></div>', 1250);
   document.body.appendChild(ov);
   mealPickDraw();
   if (!(window.matchMedia && matchMedia('(hover: none)').matches)) setTimeout(function () { var q = document.getElementById('mealQ'); if (q) q.focus(); }, 30);
@@ -48966,12 +48969,19 @@ function mealPickDraw() {
   var box = document.getElementById('mealPickList'); if (!box) return 0;
   var q = String((document.getElementById('mealQ') || {}).value || '').trim(), on = {}, list = mealPickShown();
   mealOn(_mealPickDay).forEach(function (it) { if (it.r) on[it.r] = 1; });
-  box.innerHTML = (q ? '<button type="button" class="rl-pick-item ml-own" onclick="mealPickOwn()"><span class="rl-pick-emoji" aria-hidden="true">\u270F\uFE0F</span><span class="rl-pick-name">' + mealSay('Write “{1}” on this day, without a recipe', q) + '</span></button>' : '')
+  // v41.41 — Tony, 27 Dec: "Adding a meal that isn't in my collection is not supported." It was, under a line that came only once something
+  // was typed; and Done threw the typed words away. The button is always there now, and says what will go in; so does the one at the bottom.
+  document.getElementById('mealOwn').textContent = q ? '\u270F\uFE0F ' + waSay('Write “{1}” on this day, without a recipe', q) : waSay('\u270F\uFE0F Something without a recipe');
+  document.getElementById('mealPickGo').textContent = mealPickTyped() ? waSay('Add “{1}”', q.length > 24 ? q.slice(0, 23) + '\u2026' : q) : waSay('Done');
+  var own = mealOn(_mealPickDay).filter(function (it) { return !it.r && (!q || askSearchFold(it.n).indexOf(askSearchFold(q)) >= 0); });
+  box.innerHTML = own.map(function (it) {
+      return '<button type="button" class="rl-pick-item ml-on" aria-pressed="true" onclick="mealPickOff(' + jsA(it.id) + ')">' + mealPic({ e: '\u270F\uFE0F' }) + '<span class="rl-pick-name"><span dir="auto">' + escH(it.n) + '</span></span><span class="ml-tick" aria-hidden="true">\u2713</span></button>';
+    }).join('')
     + list.map(function (c) {
       var where = [c.where ? '\u{1F4DA} ' + c.where : '', c.from ? '\u{1F91D} ' + c.from : ''].filter(Boolean).join(' \u00b7 '), is = on[c.rid];
       return '<button type="button" class="rl-pick-item' + (is ? ' ml-on' : '') + '" aria-pressed="' + (is ? 'true' : 'false') + '" onclick="mealPickTap(' + c.i + ')">' + mealPic({ e: c.emoji }, c.r)
         + '<span class="rl-pick-name"><span dir="auto">' + escH(c.name) + '</span>' + (where ? '<small dir="auto">' + escH(where) + '</small>' : '') + '</span><span class="ml-tick" aria-hidden="true">' + (is ? '\u2713' : '+') + '</span></button>';
-    }).join('') + (!list.length && !q ? '<div class="rl-pick-none">' + mealSay('There are no recipes yet. Write what you are making in the box above.') + '</div>' : '');
+    }).join('') + (!list.length && !q && !own.length ? '<div class="rl-pick-none">' + mealSay('There are no recipes yet. Write what you are making in the box above.') + '</div>' : '');
   return list.length;
 }
 function mealPickTap(i) {
@@ -48979,12 +48989,22 @@ function mealPickTap(i) {
   var there = mealOn(_mealPickDay).filter(function (it) { return it.r === c.rid; })[0], ops = {};
   if (there) ops[there.id] = null;
   else { if (!mealRoom(_mealPickDay)) return false; ops[mealNewId()] = mealMake(_mealPickDay, c.r, { rid: c.rid }); }
+  _mealPickUsed = mealPickText();   // what was typed has found its recipe: it is not a dish of its own
   mealApply(ops); mealPickDraw();
   return true;
 }
-function mealPickOwn() {
-  var q = document.getElementById('mealQ'), t = String((q && q.value) || '').trim().slice(0, 120);
-  if (!t || !mealRoom(_mealPickDay)) return false;
+function mealPickText() { return String((document.getElementById('mealQ') || {}).value || '').trim(); }
+function mealPickTyped() { var t = mealPickText(); return t && t !== _mealPickUsed ? t : ''; }   // typed, and not on the day yet
+function mealPickOff(id) { var ops = {}; ops[id] = null; mealApply(ops); mealPickDraw(); }
+// ✏️ with words in the box: they go on the day as they are; with none: asked for
+async function mealPickOwn() {
+  var q = document.getElementById('mealQ'), t = mealPickText();
+  if (!t) {
+    t = await askConfirm({ icon: '\u270F\uFE0F', title: waSay('Something without a recipe'), message: waSay('Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.'), input: '', okLabel: waSay('Add'), cancelLabel: waSay('Cancel') });
+    t = String(t || '').trim(); q = document.getElementById('mealQ');
+  }
+  t = t.slice(0, 120);
+  if (!t || !q || !mealRoom(_mealPickDay)) return false;
   var ops = {}; ops[mealNewId()] = { d: _mealPickDay, n: t, e: '\u270F\uFE0F', o: mealNext(_mealPickDay) }; mealApply(ops);
   q.value = ''; mealPickDraw();
   toast(waSay('Added: {1}', t), 3000);
@@ -48993,8 +49013,19 @@ function mealPickOwn() {
 function mealPickKey(e) {
   if (e.key !== 'Enter') return;
   e.preventDefault();
-  var l = mealPickShown(); if (l.length) mealPickTap(l[0].i); else mealPickOwn();
+  if (!mealPickShown().length || mealPickSame()) mealPickTake(); else if (e.target && e.target.blur) e.target.blur();   // several fit: the keyboard goes, and they can be seen
 }
+// The recipe called exactly what was typed
+function mealPickSame() { var t = askSearchFold(mealPickText()); return t ? mealPickShown().filter(function (c) { return askSearchFold(c.name) === t; })[0] || null : null; }
+function mealPickTake() {
+  if (!mealPickTyped()) return false;
+  var c = mealPickSame(); if (!c) return mealPickOwn();
+  if (!mealOn(_mealPickDay).some(function (it) { return it.r === c.rid; })) mealPickTap(c.i);
+  document.getElementById('mealQ').value = ''; mealPickDraw();
+  toast(waSay('Added: {1}', c.name), 3000);
+  return true;
+}
+function mealPickDone() { return mealPickTyped() ? mealPickTake() : closeM('mealPickOverlay'); }
 // 📅 on an open recipe (its own number, one recipe of a collection, or a linked kitchen's shown now): which day?
 async function mealFromRecipe(ref, linked) {
   var r = null, v = typeof _linkedViewing !== 'undefined' ? _linkedViewing : null, pr = linked ? null : parsePartRef(ref);
@@ -49171,7 +49202,7 @@ window.mealFromRecipe = mealFromRecipe; window.mealSum = mealSum; window.mealLin
 window.mealCombine = mealCombine; window.mealWhole = mealWhole; window.mealShopOpen = mealShopOpen; window.mealShopFill = mealShopFill; window.mealShopToggle = mealShopToggle;
 window.mealShopDay = mealShopDay; window.mealShopTick = mealShopTick; window.mealShopBring = mealShopBring; window.mealShopShare = mealShopShare;
 window.mealShopChosen = mealShopChosen; window.mealLoad = mealLoad; window.mealFlush = mealFlush;
-window.mealClear = mealClear; window.mealHistOpen = mealHistOpen; window.mealHistDrop = mealHistDrop; window.mealHistRecipe = mealHistRecipe; window.mealAgain = mealAgain; window.mealHistory = mealHistory; window.mealFromToast = mealFromToast;
+window.mealPickDone = mealPickDone; window.mealPickOff = mealPickOff; window.mealClear = mealClear; window.mealHistOpen = mealHistOpen; window.mealHistDrop = mealHistDrop; window.mealHistRecipe = mealHistRecipe; window.mealAgain = mealAgain; window.mealHistory = mealHistory; window.mealFromToast = mealFromToast;
 
 function openCalcModal() {
   // Build category buttons

@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798314562394,
- "count": 3992,
+ "count": 3996,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -3994,6 +3994,10 @@
   "Taken out of the history: {1}": "履歴から外しました：{1}",
   "🔁 Plan it again": "🔁 もう一度献立に入れる",
   "For which week?": "どの週にしますか？",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "何も追加されませんでした。その料理はすでにその週にあるか、その週の日がいっぱいです。"
+  "Nothing was added: those dishes are in that week already, or its days are full.": "何も追加されませんでした。その料理はすでにその週にあるか、その週の日がいっぱいです。",
+  "✏️ Something without a recipe": "✏️ レシピのないもの",
+  "Something without a recipe": "レシピのないもの",
+  "Add “{1}”": "「{1}」を追加",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "残り物、外食、作り慣れた料理など、書いたとおりにその日に入ります。"
  }
 }

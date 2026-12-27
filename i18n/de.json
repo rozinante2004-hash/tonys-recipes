@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798314562394,
- "count": 3687,
+ "count": 3691,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3689,6 +3689,10 @@
   "Taken out of the history: {1}": "Aus dem Verlauf genommen: {1}",
   "🔁 Plan it again": "🔁 Noch einmal planen",
   "For which week?": "Für welche Woche?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "Nichts hinzugefügt: Diese Gerichte stehen in der Woche schon, oder ihre Tage sind voll."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Nichts hinzugefügt: Diese Gerichte stehen in der Woche schon, oder ihre Tage sind voll.",
+  "✏️ Something without a recipe": "✏️ Etwas ohne Rezept",
+  "Something without a recipe": "Etwas ohne Rezept",
+  "Add “{1}”": "„{1}“ hinzufügen",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "Reste, auswärts essen, ein Gericht, das du auswendig kannst: Es kommt genau so auf den Tag, wie du es schreibst."
  }
 }

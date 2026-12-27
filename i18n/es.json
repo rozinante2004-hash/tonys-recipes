@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798314562394,
- "count": 3687,
+ "count": 3691,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3689,6 +3689,10 @@
   "Taken out of the history: {1}": "Quitado del historial: {1}",
   "🔁 Plan it again": "🔁 Volver a planificar",
   "For which week?": "¿Para qué semana?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "No se añadió nada: esos platos ya están en esa semana o sus días están llenos."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "No se añadió nada: esos platos ya están en esa semana o sus días están llenos.",
+  "✏️ Something without a recipe": "✏️ Algo sin receta",
+  "Something without a recipe": "Algo sin receta",
+  "Add “{1}”": "Añadir “{1}”",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "Sobras, comer fuera, un plato que te sabes de memoria: queda en el día tal como lo escribas."
  }
 }

@@ -8,7 +8,7 @@ const K = require('./kit.js'); const lang = process.argv[2] || 'en', he = lang =
   await p.evaluate(() => openMeals()); await k.snap('week0', 700); await k.box('add', '#mealBody .ml-add');
   await p.evaluate(() => mealPickOpen(mealToday())); await k.snap('pick0', 600); await k.box('row', '#mealPickList .rl-pick-item', T('Stuffed cabbage', 'גלילי כרוב'));
   await p.evaluate(t => { const i = _mealPickList.findIndex(c => c.name.indexOf(t) >= 0); mealPickTap(i); }, T('Stuffed cabbage', 'גלילי כרוב')); await k.snap('pick1');
-  await p.evaluate(t => { document.getElementById('mealQ').value = t; mealPickDraw(); }, T('Green salad', 'סלט ירוק')); await k.snap('own'); await k.box('ownRow', '#mealPickList .ml-own');
+  await p.evaluate(t => { document.getElementById('mealQ').value = t; mealPickDraw(); }, T('Green salad', 'סלט ירוק')); await k.snap('own'); await k.box('ownRow', '#mealOwn');
   await p.evaluate(() => { mealPickOwn(); closeM('mealPickOverlay'); }); await k.snap('week1', 600); await k.box('plus', '#mealBody .ml-serv .ml-st:last-child'); await k.box('serv', '#mealBody .ml-serv');
   await p.evaluate(() => { const it = mealOn(mealToday()).find(x => x.r); mealStep(it.id, 1); }); await k.snap('week2');
   await p.evaluate(() => { closeMeals(); openView(800019); }); await k.snap('view', 900); await k.scrollTo('#viewOverlay button[onclick*="mealFromRecipe"]', 480); await k.snap('view', 300); await k.box('planBtn', '#viewOverlay button[onclick*="mealFromRecipe"]');

@@ -1075,6 +1075,10 @@ under its plain path only (a `?url=` request goes network-first).
     such ids; two people clearing at once write the same ones). 🕘 (`#mealHistOverlay`, `mealHistory`): the weeks that have passed and the cleared lists, newest first, with their dishes by day; a name opens its
     recipe; 🔁 Plan it again (`mealAgain`) puts them on the same weekdays of this week or one of the next three, nothing twice; ✕ takes one out, with Undo. Kept thirteen weeks (`MEAL_BACK`; a cleared list from the day it
     was cleared), at most 500 dishes with everything (`MEAL_ALL`, the oldest go first); `mealPrune` as the plan is opened. The rules allow 600.
+  - **A dish that is not in the collection (v41.41).** Tony, 27 Dec: "Adding a meal that isn't in my collection is not supported." It was, but only as a line that came once something was typed,
+    and Done threw the typed words away. In `#mealPickOverlay`, always under the search box: `#mealOwn`, ✏️ Something without a recipe (asks what; with words in the box it adds them). The button at the
+    bottom (`#mealPickGo`, `mealPickDone`) says Add “…” while the box holds words that are not on the day yet, and adds them (a recipe of exactly that name: the recipe), then Done. Enter does the same when nothing or
+    exactly one name fits; when several recipes fit it only puts the keyboard away. Lines without a recipe stand in the list, ticked; a tap takes them off.
   - **Open the plan** in the message after 📅 on a recipe closes the recipe windows first (`mealFromToast`): the plan stands under them, so it used to open unseen (Tony, 27 Dec).
   - **Shared:** `households/<hid>/planner/meals`. **Each change is merged by the dish's id** (`set({items:{<id>: dish | deleteField()}, by, at}, {merge:true})`), never the
     whole plan written over, so two people planning at once lose nothing. What could not be sent waits on the device (`q` in `mkn_meals_<hid>`) and goes with the next
@@ -1084,7 +1088,7 @@ under its plain path only (a `?url=` request goes network-first).
     the device (`mealSame`: the same name; `mealAmt`/`mealSum`: weights and volumes in one unit), then, for lines that share a word (`mealAlike`), by the small AI model
     (`mealCombine`, the same instructions as the Bring! window: `bringCombinePrompt`); no connection or no AI: the device's own sum stays. A number without a measure is bought whole (`mealWhole`: 1.25 cabbages → 2, rounded up only after everything is added up); weights and volumes are written in the recipes' own letters (גרם, ק״ג). What the pantry holds is unticked
     and says so (`mealAtHome`, whole words). Each line says which dishes it is for. 📲 Open in Bring! (`bringHandOff`) or 📤 Send or copy the list.
-  - Self Tests `meal_plan_week`, `meal_plan_history`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; four screens in
+  - Self Tests `meal_plan_week`, `meal_plan_history`, `meal_plan_no_recipe`, `meal_plan_from_recipe`, `meal_shopping_list`, `meal_plan_shared`; rules checks in `tests/firestore-households-rules.test.mjs`; two devices at once in `tests/e2e-sync.mjs`; four screens in
     `tests/screen-walk.js`. Help: 📅 WEEKLY MEAL PLAN and 🛒 SHOPPING LIST FOR THE WEEK. Privacy Statement 1.23.
 - **♿ Accessibility statement (v41.37).** Tony: "Yes. Please translate it to all supported languages as well." `accessibility.html`, one page with all twelve languages (as
   `delete-account.html`; `?lang=`, English without a script): what is in place, what is not there yet, contact@ with an answer within 14 days, the date it was last checked. Opened

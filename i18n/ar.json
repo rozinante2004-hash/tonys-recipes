@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798314562394,
- "count": 3690,
+ "count": 3694,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3692,6 +3692,10 @@
   "Taken out of the history: {1}": "أُزيل من السجل: {1}",
   "🔁 Plan it again": "🔁 إضافتها إلى الخطة مجددًا",
   "For which week?": "لأي أسبوع؟",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "لم يُضف شيء: هذه الأطباق موجودة في ذلك الأسبوع بالفعل، أو أن أيامه ممتلئة."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "لم يُضف شيء: هذه الأطباق موجودة في ذلك الأسبوع بالفعل، أو أن أيامه ممتلئة.",
+  "✏️ Something without a recipe": "✏️ شيء من دون وصفة",
+  "Something without a recipe": "شيء من دون وصفة",
+  "Add “{1}”": "إضافة “{1}”",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "بقايا طعام، أو الأكل خارج المنزل، أو طبق تحفظه عن ظهر قلب: يُضاف إلى اليوم كما تكتبه تمامًا."
  }
 }

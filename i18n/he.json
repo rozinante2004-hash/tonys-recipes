@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798324182036,
- "count": 4114,
+ "count": 4118,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4116,6 +4116,10 @@
   "Taken out of the history: {1}": "נמחק מההיסטוריה: {1}",
   "🔁 Plan it again": "🔁 תכנן שוב",
   "For which week?": "לאיזה שבוע?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "לא נוסף כלום: המנות האלה כבר נמצאות באותו שבוע, או שהימים שלו מלאים."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "לא נוסף כלום: המנות האלה כבר נמצאות באותו שבוע, או שהימים שלו מלאים.",
+  "✏️ Something without a recipe": "✏️ משהו ללא מתכון",
+  "Something without a recipe": "משהו ללא מתכון",
+  "Add “{1}”": "הוסף “{1}”",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "שאריות, ארוחה בחוץ, או מנה שאתם יודעים בעל פה: ייכנס לתפריט בדיוק כפי שתכתבו."
  }
 }

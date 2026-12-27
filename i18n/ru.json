@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798314562394,
- "count": 3987,
+ "count": 3991,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -3989,6 +3989,10 @@
   "Taken out of the history: {1}": "Убрано из истории: {1}",
   "🔁 Plan it again": "🔁 Запланировать снова",
   "For which week?": "На какую неделю?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "Ничего не добавлено: эти блюда уже есть на той неделе или её дни заполнены."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Ничего не добавлено: эти блюда уже есть на той неделе или её дни заполнены.",
+  "✏️ Something without a recipe": "✏️ Что-то без рецепта",
+  "Something without a recipe": "Что-то без рецепта",
+  "Add “{1}”": "Добавить «{1}»",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "Остатки, ужин в кафе, блюдо, которое вы знаете наизусть: попадёт в этот день так, как вы напишете."
  }
 }

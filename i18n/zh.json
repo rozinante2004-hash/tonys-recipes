@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798314562394,
- "count": 3692,
+ "count": 3696,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3694,6 +3694,10 @@
   "Taken out of the history: {1}": "已从历史中移除：{1}",
   "🔁 Plan it again": "🔁 再次安排",
   "For which week?": "安排在哪一周？",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "没有添加任何菜：这些菜已在那一周，或者那几天已经满了。"
+  "Nothing was added: those dishes are in that week already, or its days are full.": "没有添加任何菜：这些菜已在那一周，或者那几天已经满了。",
+  "✏️ Something without a recipe": "✏️ 没有食谱的菜",
+  "Something without a recipe": "没有食谱的菜",
+  "Add “{1}”": "添加“{1}”",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "剩菜、外出用餐，或你熟记于心的菜：会照你写的内容记在这一天。"
  }
 }

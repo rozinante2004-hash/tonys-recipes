@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798314562394,
- "count": 3476,
+ "count": 3480,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3478,6 +3478,10 @@
   "Taken out of the history: {1}": "Kivéve az előzményekből: {1}",
   "🔁 Plan it again": "🔁 Tervezés újra",
   "For which week?": "Melyik hétre?",
-  "Nothing was added: those dishes are in that week already, or its days are full.": "Semmi sem került be: ezek az ételek már szerepelnek azon a héten, vagy a napjai megteltek."
+  "Nothing was added: those dishes are in that week already, or its days are full.": "Semmi sem került be: ezek az ételek már szerepelnek azon a héten, vagy a napjai megteltek.",
+  "✏️ Something without a recipe": "✏️ Valami recept nélkül",
+  "Something without a recipe": "Valami recept nélkül",
+  "Add “{1}”": "„{1}” hozzáadása",
+  "Leftovers, eating out, a dish you know by heart: it goes on the day just as you write it.": "Maradék, étterem, egy fejből tudott étel: pontosan úgy kerül a napra, ahogy leírod."
  }
 }
