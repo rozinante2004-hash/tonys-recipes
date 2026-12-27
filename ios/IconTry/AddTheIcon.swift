@@ -77,7 +77,9 @@ final class AddTheIcon: XCTestCase {
             let seen = [web, home, safari].flatMap { $0.exists ? $0.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label) + $0.buttons.allElementsBoundByIndex.prefix(40).map(\.label) : [] }
             print("OPENED \(name) (\(time)): " + seen.prefix(60).joined(separator: " | "))
             XCTAssertFalse(seen.contains { $0.contains("Continue with Google") || $0.contains("Welcome to") }, "\(name) (\(time)): it asks who is there")
-            XCTAssertTrue(seen.contains { $0.contains("To buy") }, "\(name) (\(time)): the list is not on the screen")
+            XCTAssertTrue(seen.contains("🛒 Shopping list"), "\(name) (\(time)): the list is not on the screen")
+            // an address outside the icon's own folder opens with Safari's bars around it: a page, not an app
+            XCTAssertFalse(seen.contains("Open in Safari"), "\(name) (\(time)): Safari's bars are around it")
         }
     }
 }

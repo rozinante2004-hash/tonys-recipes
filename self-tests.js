@@ -19609,7 +19609,7 @@ window.SELF_TESTS = [
             { url:'https://x/tonys-recipes/fonts/heebo-v28-x.woff2', destination:'font' },
             { url:'https://x/tonys-recipes/fonts/fonts.css', destination:'style' },
             { url:'https://x/tonys-recipes/?shop=1', destination:'document' },
-            { url:'https://x/tonys-recipes/shopping/?k=1', destination:'document' }
+            { url:'https://x/tonys-recipes/shopping-list.html?k=1', destination:'document' }
           ]});
         });
         if(reply.loadError) throw new Error('sw.js would not load: ' + reply.loadError);
@@ -30820,7 +30820,7 @@ window.SELF_TESTS = [
       if(!/id="shopHead"/.test(document.documentElement.outerHTML) || !/manifest-shop\.json/.test(document.getElementById('shopHead').textContent)) throw new Error('opened from its icon, the page would still name the app’s manifest');
       if(!SHOP_APP && (document.documentElement.classList.contains('shop-app') || !/(^|\/)manifest\.json$/.test(document.querySelector('link[rel="manifest"]').getAttribute('href')))) throw new Error('the app itself took on the list’s icon');
       await shopTestStage(async function(T){
-        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(5); if(!/\/shopping\/\?k=1$/.test(document.getElementById('shopAddr').textContent) || document.getElementById('shopAddrNote')) throw new Error('signed out, the address is '+document.getElementById('shopAddr').textContent); closeM('shopIconOverlay');
+        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(5); if(!/\/shopping-list\.html\?k=1$/.test(document.getElementById('shopAddr').textContent) || document.getElementById('shopAddrNote')) throw new Error('signed out, the address is '+document.getElementById('shopAddr').textContent); closeM('shopIconOverlay');
         // from its own icon the list is the app: Escape does not close it, 📖 does
         document.documentElement.classList.add('shop-app'); try{ closeM('shopOverlay'); if(!document.getElementById('shopOverlay')) throw new Error('Escape closed the list’s own app'); closeShop(); if(document.getElementById('shopOverlay') || document.documentElement.classList.contains('shop-app')) throw new Error('the way to the recipes does not work'); } finally { if(!SHOP_APP) document.documentElement.classList.remove('shop-app'); }
       });
@@ -30848,9 +30848,9 @@ window.SELF_TESTS = [
 
   { id:'shop_icon_page', group:'Features', name:'🛒 Shopping list: the page an iPhone’s icon is made from — no manifest, its own name and picture, and it leads to the list (v41.47)',
     test: async()=>{
-      var r=await fetch('shopping/?k='+'d'.repeat(40),{ cache:'no-store' }); if(!r.ok) throw new Error('shopping/ is not there ('+r.status+')');
+      var r=await fetch('shopping-list.html?k='+'d'.repeat(40),{ cache:'no-store' }); if(!r.ok) throw new Error('shopping-list.html is not there ('+r.status+')');
       var src=await r.text(), d=new DOMParser().parseFromString(src,'text/html'), meta=function(n){ var e=d.querySelector('meta[name="'+n+'"]'); return e ? e.content : ''; };
-      if(d.querySelector('link[rel="manifest"]')) throw new Error('it names a manifest: Safari would keep that address, not the list’s'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='../icons/shop-192.png') throw new Error('the icon’s name or picture');
+      if(d.querySelector('link[rel="manifest"]')) throw new Error('it names a manifest: Safari would keep that address, not the list’s'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='icons/shop-192.png') throw new Error('the icon’s name or picture');
       // its words are the app's own, in every language (the way in and out of it are tried in a browser: tests/shop-touch.js)
       var say=/var SAY = (\{[\s\S]*?\n  \});/.exec(src); if(!say) throw new Error('its words cannot be found'); say=JSON.parse(say[1].replace(/^    ([a-z]{2}): /gm,'"$1": '));
       var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');
@@ -30861,7 +30861,7 @@ window.SELF_TESTS = [
   { id:'shop_no_login', group:'Sharing', name:'🛒 Shopping list: from its own icon it opens without signing in — a door to that one list, kept, moved and closed (v41.46)',
     test: async()=>{
       if(!SHOP_KEY_RE.test(shopNewKey()) || shopNewKey()===shopNewKey()) throw new Error('a key is '+shopNewKey());
-      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\('shopping\/\?k='/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
+      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\('shopping-list\.html\?k='/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
       await shopTestStage(async function(T){
         var id=shopIdOf, it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { hid:'hx', items:o, deps:[] }; }, bar=function(){ return document.getElementById('shopBar'); }, settled=window._fbAuthSettled, auth=window._fbAuth, de=document.documentElement, mine=de.classList.contains('shop-app');
         try{

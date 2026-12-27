@@ -5,7 +5,7 @@ name: iPhone — the shopping list's icon
 on:
   push:
     branches: ["test"]
-    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "shopping/**"]
+    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "shopping-list.html"]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - name: The test copy, on this machine
         run: |
           SKIP_AUTH_HELPERS=1 node tools/build.js test --out "$RUNNER_TEMP/site"
-          (cd "$RUNNER_TEMP/site" && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/shopping/?k=1" | head -1
+          (cd "$RUNNER_TEMP/site" && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/shopping-list.html?k=1" | head -1
       - name: The phone
         run: |
           xcodebuild -version; xcrun simctl list runtimes | tail -n +2
@@ -40,7 +40,7 @@ jobs:
       - name: Added to the Home Screen, and tapped
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry
-          export TEST_RUNNER_PLACES="icon=http://localhost:8137/shopping/?k=$(printf 'd%.0s' $(seq 1 40))
+          export TEST_RUNNER_PLACES="icon=http://localhost:8137/shopping-list.html?k=$(printf 'd%.0s' $(seq 1 40))
           before=http://localhost:8137/?shop=$(printf 'd%.0s' $(seq 1 40))"
           TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
           grep -E "^(ICON|THE ICON|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
