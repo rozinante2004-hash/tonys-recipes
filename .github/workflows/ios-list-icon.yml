@@ -17,8 +17,12 @@ concurrency:
 
 jobs:
   icon:
-    runs-on: macos-26
+    name: ${{ matrix.mac }}
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15, macos-26] }     # iOS 18 and iOS 26: Safari's buttons are in other places
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The test copy, on this machine
@@ -44,7 +48,7 @@ jobs:
           exit $code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: list-icon, path: out/*.png, retention-days: 7 }
+        with: { name: 'list-icon-${{ matrix.mac }}', path: out/*.png, retention-days: 7 }
       - name: The pictures, small, in this log
         if: always()
         run: |
