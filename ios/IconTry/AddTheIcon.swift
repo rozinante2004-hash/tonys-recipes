@@ -40,28 +40,39 @@ final class AddTheIcon: XCTestCase {
         for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }     // Safari's own welcome
         sleep(8); picture("\(n)-1-safari")
         // Share: a button of its own, or in the ••• menu (iOS 26)
-        if let share = first(safari, ["ShareButton", "Share"], wait: 3) { share.tap() }
-        else if let more = first(safari, ["MoreMenuButton", "More", "PageFormatMenuButton", "Page Menu"], wait: 3) { more.tap(); sleep(1); picture("\(n)-2-menu"); if let share = first(safari, ["Share", "ShareButton", "Share…"]) { share.tap() } else { tell(safari, "Share in the menu") } }
-        else { tell(safari, "Share") }
+        // …whose first tap may only close Safari's own tip about it
+        var shared = false
+        for _ in 0..<5 where !shared {
+            if let share = first(safari, ["ShareButton", "Share", "Share…"], wait: 2) { share.tap(); shared = true }
+            else if let more = first(safari, ["MoreMenuButton", "More", "PageFormatMenuButton", "Page Menu"], wait: 2) { more.tap(); sleep(1) }
+        }
+        if !shared { tell(safari, "Share") }
         sleep(2); picture("\(n)-3-share")
         var add = first(safari, ["Add to Home Screen"], wait: 3)
         for _ in 0..<4 where add == nil { safari.swipeUp(); add = first(safari, ["Add to Home Screen", "View More", "Edit Actions…"], wait: 2); if let v = add, v.label == "View More" { v.tap(); add = nil } }
         guard let go = add else { tell(safari, "Add to Home Screen"); XCTFail("\(name): no Add to Home Screen"); return }
-        go.tap(); sleep(3); picture("\(n)-4-add")
+        go.tap()
+        // the sheet is empty until Safari has looked at the page: its button is grey till then
+        for _ in 0..<20 { let b = safari.buttons["Add"]; if b.exists && b.isEnabled { break }; sleep(1) }
+        sleep(3); picture("\(n)-4-add")
         let field = safari.textFields.firstMatch; let label = field.exists ? (field.value as? String ?? "") : ""
         print("ICON \(name): called “\(label)”; on the sheet: " + safari.staticTexts.allElementsBoundByIndex.filter(\.isHittable).prefix(12).map(\.label).joined(separator: " | "))
         guard let ok = first(safari, ["Add"], wait: 5) else { tell(safari, "Add"); XCTFail("\(name): no Add"); return }
         ok.tap(); sleep(4); picture("\(n)-5-home")
+        let bare = label.trimmingCharacters(in: CharacterSet(charactersIn: "\u{200E}\u{200F}\u{202A}\u{202C}\u{2068}\u{2069} "))
         for time in 1...2 {
             XCUIDevice.shared.press(.home); sleep(2)
-            var icon = home.icons[label]
-            for _ in 0..<4 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(1); icon = home.icons[label] }
-            guard icon.exists else { tell(home, "the icon " + label); XCTFail("\(name): no icon"); return }
-            icon.tap(); sleep(10); picture("\(n)-6-opened-\(time)")
+            let find = { self.home.icons.matching(NSPredicate(format: "label ==[c] %@", bare)).allElementsBoundByIndex.last }
+            var icon = find()
+            for _ in 0..<4 where !(icon?.isHittable ?? false) { home.swipeLeft(); sleep(1); icon = find() }
+            guard let there = icon, there.exists else { print("ON THE HOME SCREEN: " + home.icons.allElementsBoundByIndex.map(\.label).joined(separator: " | ")); XCTFail("\(name): no icon called \(bare)"); return }
+            there.tap(); sleep(10); picture("\(n)-6-opened-\(time)")
             // whatever app the icon runs in: what is on the screen
             let web = XCUIApplication(bundleIdentifier: "com.apple.webapp").exists ? XCUIApplication(bundleIdentifier: "com.apple.webapp") : home
             let seen = [web, home, safari].flatMap { $0.exists ? $0.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label) + $0.buttons.allElementsBoundByIndex.prefix(40).map(\.label) : [] }
             print("OPENED \(name) (\(time)): " + seen.prefix(60).joined(separator: " | "))
+            XCTAssertFalse(seen.contains { $0.contains("Continue with Google") || $0.contains("Welcome to") }, "\(name) (\(time)): it asks who is there")
+            XCTAssertTrue(seen.contains { $0.contains("To buy") }, "\(name) (\(time)): the list is not on the screen")
         }
     }
 }

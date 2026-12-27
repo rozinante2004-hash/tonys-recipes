@@ -255,6 +255,11 @@ if (overrides.manifest) {
   if (overrides.manifestShop) { Object.assign(mf, overrides.manifestShop); fs.writeFileSync(f, JSON.stringify(mf, null, 2) + '\n'); }
   const main = JSON.parse(fs.readFileSync(path.join(outDir, 'manifest.json'), 'utf8')), sc = (main.shortcuts || [])[0];
   if (mf.start_url !== './?shop=1' || !sc || sc.url !== mf.start_url) fail('the shopping list’s icon and the app’s shortcut must open ./?shop=1');
+  // v41.47 — an iPhone's icon is made from shopping/: no manifest there (Safari would keep the manifest's address), this copy's name
+  const sf = path.join(outDir, 'shopping', 'index.html'); if (!fs.existsSync(sf)) fail('shopping/index.html is missing: on an iPhone the shopping list could have no icon of its own');
+  let sp = fs.readFileSync(sf, 'utf8'); const nm = '<meta name="apple-mobile-web-app-title" content="Shopping">';
+  if (/<link[^>]*rel="?manifest/i.test(sp) || sp.indexOf(nm) === -1 || sp.indexOf('href="../icons/shop-192.png"') === -1) fail('shopping/index.html must name the icon and its title, and no manifest');
+  if (overrides.manifestShop && overrides.manifestShop.short_name !== 'Shopping') { sp = sp.replace(nm, () => nm.replace('Shopping', overrides.manifestShop.short_name)).replace('<title>Shopping</title>', () => '<title>' + overrides.manifestShop.short_name + '</title>'); fs.writeFileSync(sf, sp); }
   mf.icons.concat(sc.icons).forEach(i => { if (!fs.existsSync(path.join(outDir, i.src))) fail(i.src + ' is missing: the shopping list’s icon would be blank'); });
 }
 // …and its own home-screen icons, drawn by tools/make-test-icons.mjs (v36.73).

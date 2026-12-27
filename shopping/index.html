@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- v41.47 — the page an iPhone's or iPad's icon of the shopping list is made from: shopping/?k=<the list's address> (shopAddress()).
+     Tony, 28 Dec 2026: "Clicking the shortcut still asks for identification". Tried in Apple's simulator (ios/IconTry): Safari keeps
+     the manifest the page came with, not the one a script puts in its place, so an icon added from the app's own page was always
+     the APP's icon, and opened the app and its welcome. This page names no manifest, so what Safari keeps is this address, this
+     name and this picture. Opened from its icon it goes to the list at once (../?shop=…); in Safari it says how to add it. Any
+     other browser goes straight to the list, where manifest-shop.json does the same work.
+     A plain page: no app code, nothing stored, nothing loaded from anywhere else. Its words are the app's own (i18n/*.json):
+     the Self Test shop_icon_page compares them. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Shopping</title>
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5C3D2E">
+<link rel="apple-touch-icon" href="../icons/shop-192.png">
+<link rel="icon" type="image/png" href="../icons/shop-192.png">
+<script>
+  (function () {
+    var m = /[?&]k=([a-z0-9]{40})(?=&|$)/.exec(location.search), ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var icon = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    window.LIST = '../?shop=' + (m ? m[1] : '1');
+    if (icon || !ios) { window.GOING = true; location.replace(window.LIST); }
+  })();
+</script>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+  :root { --bg: #FAF7F2; --ink: #1C1A18; --heading: #5C3D2E; --accent: #B03A0C; --muted: #6F6A60; --card: #FFFFFF; --border: #E5DCCF; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1B1714; --ink: #F1EAE0; --heading: #F1EAE0; --accent: #F08A5B; --muted: #B5AA9C; --card: #26201B; --border: #3A322B; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'DM Sans', 'Heebo', system-ui, -apple-system, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 18px; }
+  main[hidden] { display: none; }
+  header { display: flex; align-items: center; gap: 14px; }
+  header img { width: 72px; height: 72px; border-radius: 16px; flex: none; }
+  h1 { margin: 0; font-family: 'Playfair Display', 'Frank Ruhl Libre', Georgia, serif; font-size: 27px; line-height: 1.15; color: var(--heading); }
+  p { margin: 0; line-height: 1.5; }
+  #note { margin-top: 4px; font-size: 15px; color: var(--muted); }
+  .how { padding: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
+  #step { font-size: 19px; font-weight: 600; }
+  #more { font-size: 16px; color: var(--muted); }
+  a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border: 1.5px solid var(--accent); border-radius: 12px; color: var(--accent); font-weight: 700; text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main hidden>
+  <header><img src="../icons/shop-192.png" alt="" width="72" height="72"><div><h1 id="list">Shopping list</h1><p id="note">The shopping list opens straight from it, at once and without signing in.</p></div></header>
+  <div class="how"><p id="step">Tap Share (the square with the arrow), then “Add to Home Screen”.</p><p id="more">No square with an arrow? Tap the ••• button first: it is in there.</p></div>
+  <a id="open" href="../?shop=1#here">Open the list</a>
+</main>
+<script>
+  var SAY = {
+    he: {"list": "רשימת קניות", "name": "קניות", "step": "הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".", "note": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.", "open": "פתח את הרשימה", "more": "לא רואים ריבוע עם חץ? הקישו קודם על הכפתור •••: הוא שם."},
+    ar: {"list": "قائمة المشتريات", "name": "مشتريات", "step": "اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».", "note": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.", "open": "فتح القائمة", "more": "لا ترى مربعًا ذا سهم؟ اضغط أولًا على زر •••: ستجده هناك."},
+    de: {"list": "Einkaufsliste", "name": "Einkauf", "step": "Tippe auf „Teilen“ (das Quadrat mit dem Pfeil) und dann auf „Zum Home-Bildschirm“.", "note": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.", "open": "Liste öffnen", "more": "Kein Quadrat mit Pfeil zu sehen? Tippe zuerst auf •••: Dort ist es."},
+    es: {"list": "Lista de la compra", "name": "Compra", "step": "Toca «Compartir» (el cuadrado con la flecha) y luego «Añadir a pantalla de inicio».", "note": "La lista de la compra se abre directamente desde él, al instante y sin iniciar sesión.", "open": "Abrir la lista", "more": "¿No ves el cuadrado con la flecha? Toca primero el botón •••: está ahí."},
+    fr: {"list": "Liste de courses", "name": "Courses", "step": "Touchez « Partager » (le carré avec la flèche), puis « Sur l’écran d’accueil ».", "note": "La liste de courses s’ouvre directement avec elle, tout de suite et sans se connecter.", "open": "Ouvrir la liste", "more": "Pas de carré avec une flèche ? Touchez d’abord le bouton ••• : il est dedans."},
+    hu: {"list": "Bevásárlólista", "name": "Bevásárlás", "step": "Koppints a „Megosztás” gombra (a négyzet a nyíllal), majd a „Hozzáadás a kezdőképernyőhöz” lehetőségre.", "note": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.", "open": "A lista megnyitása", "more": "Nem látsz nyilas négyzetet? Koppints előbb a ••• gombra: ott van."},
+    it: {"list": "Lista della spesa", "name": "Spesa", "step": "Tocca «Condividi» (il quadrato con la freccia), poi «Aggiungi alla schermata Home».", "note": "La lista della spesa si apre direttamente da qui, subito e senza accedere.", "open": "Apri la lista", "more": "Non vedi il quadrato con la freccia? Tocca prima il pulsante •••: è lì dentro."},
+    ja: {"list": "買い物リスト", "name": "買い物", "step": "「共有」（矢印の付いた四角）をタップし、「ホーム画面に追加」を選んでください。", "note": "買い物リストがここから直接、すぐに、サインインなしで開きます。", "open": "リストを開く", "more": "矢印付きの四角が見当たらない場合は、先に「•••」ボタンをタップしてください。その中にあります。"},
+    pt: {"list": "Lista de compras", "name": "Compras", "step": "Toque em “Partilhar” (o quadrado com a seta) e em seguida em “Adicionar ao ecrã principal”.", "note": "A lista de compras abre diretamente a partir dele, de imediato e sem iniciar sessão.", "open": "Abrir a lista", "more": "Não vê o quadrado com a seta? Toque primeiro no botão •••: está lá dentro."},
+    ru: {"list": "Список покупок", "name": "Покупки", "step": "Нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».", "note": "Список покупок открывается прямо с него — сразу и без входа.", "open": "Открыть список", "more": "Не видите квадрат со стрелкой? Сначала нажмите кнопку •••: он там."},
+    zh: {"list": "购物清单", "name": "购物", "step": "点按“分享”（带箭头的方框），然后选择“添加到主屏幕”。", "note": "从这个图标可直接打开购物清单，立即打开，无需登录。", "open": "打开清单", "more": "没看到带箭头的方框？请先点按“•••”按钮，它就在里面。"}
+  };
+  (function () {
+    if (window.GOING) return;
+    var lang = ''; try { lang = localStorage.getItem('tonys_ui_lang') || ''; } catch (e) { lang = ''; }
+    if (!lang) lang = (navigator.language || 'en').slice(0, 2).toLowerCase().replace('iw', 'he');
+    var say = SAY[lang];
+    if (say) {
+      document.documentElement.lang = lang; if (lang === 'he' || lang === 'ar') document.documentElement.dir = 'rtl';
+      ['list', 'note', 'step', 'more', 'open'].forEach(function (k) { document.getElementById(k).textContent = say[k]; });
+      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      t.content = document.title = say.name + (/ TEST$/.test(t.content) ? ' TEST' : '');
+    }
+    document.getElementById('open').href = window.LIST + '#here';
+    document.querySelector('main').hidden = false;
+  })();
+</script>
+</body>
+</html>

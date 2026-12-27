@@ -3548,7 +3548,6 @@
   "Press “Open the list’s page” below.": "Toque em baixo em «Abrir a página da lista».",
   "Open the list’s page": "Abrir a página da lista",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Aí, toque em Partilhar (o quadrado com a seta) e depois em «Adicionar ao ecrã principal».",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Agora toque em Partilhar (o quadrado com a seta) e depois em «Adicionar ao ecrã principal».",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Quem tiver este endereço pode ver e alterar a lista de compras, e mais nada do que é seu: guarde-o dentro de casa.",
   "🔄 Make a new address": "🔄 Criar um novo endereço",
   "Make a new address?": "Criar um novo endereço?",
@@ -3558,6 +3557,7 @@
   "This list is only on this device.": "Esta lista está só neste dispositivo.",
   "Open my household’s list": "Abrir a lista da minha casa",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Este ícone já não abre a sua lista. Crie um novo na aplicação: 🛒 Lista de compras → 📱 Um ícone próprio.",
-  "Fetching the list…": "A buscar a lista…"
+  "Fetching the list…": "A buscar a lista…",
+  "+ Recipe ▾": "+ Receita ▾"
  }
 }

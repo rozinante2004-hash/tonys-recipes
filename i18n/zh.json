@@ -3777,7 +3777,6 @@
   "Press “Open the list’s page” below.": "点按下面的“打开清单页面”。",
   "Open the list’s page": "打开清单页面",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "在那里点按“共享”（带箭头的方框），然后选“添加到主屏幕”。",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "现在点按“共享”（带箭头的方框），然后选“添加到主屏幕”。",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "有这个地址的人可以查看和修改购物清单，但看不到你的其他任何内容：请只在家人之间使用。",
   "🔄 Make a new address": "🔄 生成新地址",
   "Make a new address?": "生成新地址吗？",
@@ -3787,6 +3786,7 @@
   "This list is only on this device.": "这份清单只在这台设备上。",
   "Open my household’s list": "打开我家的清单",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "这个图标已无法打开你的清单。请在应用中重新创建：🛒 购物清单 → 📱 单独的图标。",
-  "Fetching the list…": "正在获取清单…"
+  "Fetching the list…": "正在获取清单…",
+  "+ Recipe ▾": "+ 食谱 ▾"
  }
 }

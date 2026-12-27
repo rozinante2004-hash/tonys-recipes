@@ -3773,7 +3773,6 @@
   "Press “Open the list’s page” below.": "Touchez « Ouvrir la page de la liste » ci-dessous.",
   "Open the list’s page": "Ouvrir la page de la liste",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Là, touchez Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ».",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Maintenant, touchez Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ».",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Toute personne qui a cette adresse peut voir et modifier la liste de courses, et rien d’autre de ce qui est à vous : gardez-la au sein de votre foyer.",
   "🔄 Make a new address": "🔄 Créer une nouvelle adresse",
   "Make a new address?": "Créer une nouvelle adresse ?",
@@ -3783,6 +3782,7 @@
   "This list is only on this device.": "Cette liste n’est que sur cet appareil.",
   "Open my household’s list": "Ouvrir la liste de mon foyer",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Cette icône n’ouvre plus votre liste. Créez-en une nouvelle dans l’application : 🛒 Liste de courses → 📱 Sa propre icône.",
-  "Fetching the list…": "Récupération de la liste…"
+  "Fetching the list…": "Récupération de la liste…",
+  "+ Recipe ▾": "+ Recette ▾"
  }
 }

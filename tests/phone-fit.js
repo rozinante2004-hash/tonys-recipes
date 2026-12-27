@@ -339,8 +339,8 @@ async function windowsFit(page) {
     await ctx.close();
   });
   // v41.17 — ··· More, 📁 Files and + Add Recipe: inside the screen in every language (Tony, 25 Dec 2026, on Android: "The
-  // '+Add Recipe' button is cut off … I can drag the buttons' line right and left")
-  console.log('\nthe header\u2019s three buttons:');
+  // '+Add Recipe' button is cut off … I can drag the buttons' line right and left"); v41.47 — and 🛒 beside them, on one line at 320 px too
+  console.log('\nthe header\u2019s four buttons:');
   await sideBySide(['en', ...fs.readdirSync(path.join(__dirname, '..', 'i18n')).map(f => (/^([a-z]{2})\.json$/.exec(f) || [])[1]).filter(Boolean)], async lang => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
     if (lang !== 'en') { const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', lang + '.json'), 'utf8')).strings;
@@ -349,10 +349,10 @@ async function windowsFit(page) {
     if (lang !== 'en') await page.waitForFunction(() => !/More/.test(document.querySelector('.header-actions .drop-group > .btn').textContent), null, { timeout: 15000 }).catch(() => {});
     await page.evaluate(() => { document.getElementById('loginScreen').style.display = 'none'; }); const wrong = [];
     for (const w of [320, 360, 390, 412]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(80);
-      const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.header-actions .drop-group > .btn')], R = b.map(x => x.getBoundingClientRect());
+      const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.header-actions .drop-group > .btn, .header-actions > .hdr-shop')], R = b.map(x => x.getBoundingClientRect());
         return { n: b.length, out: R.some(x => x.right > innerWidth - 2 || x.left < 2), cut: b.some(x => x.scrollWidth > x.clientWidth + 1), lines: new Set(R.map(x => Math.round(x.top))).size, side: document.documentElement.scrollWidth - innerWidth }; });
-      if (r.n !== 3 || r.out || r.cut || r.side > 0 || (w >= 360 && r.lines > 1)) wrong.push(w + ' px: ' + JSON.stringify(r)); }
-    expect(`${lang}: all three inside the screen, on one line from 360 px`, !wrong.length, wrong.join('; ')); await ctx.close();
+      if (r.n !== 4 || r.out || r.cut || r.side > 0 || r.lines > 1) wrong.push(w + ' px: ' + JSON.stringify(r)); }
+    expect(`${lang}: all four inside the screen, on one line`, !wrong.length, wrong.join('; ')); await ctx.close();
   });
   // v41.23 — the welcome's title: the app's name in one piece, its wave beside it (Tony, 25 Dec 2026, in Hebrew: "My kitchen
   // notes is broken into 2 lines")

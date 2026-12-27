@@ -4,7 +4,7 @@
  *
  * The Self Tests call the functions; dragging, the long press and the swipe are made of the browser's own touch events, and of
  * what is on the screen under the finger — so here a phone is touched (Chrome's own input, not made-up events), in English and
- * in Hebrew, and the page is asked what became of it. Also: started from its own icon (?shop=1), as a phone does.
+ * in Hebrew, and the page is asked what became of it. Also: started from its own icon, as a phone does.
  */
 const { chromium } = require('playwright');
 const at = n => { const i = process.argv.indexOf('--' + n); return i > -1 ? process.argv[i + 1] : ''; };
@@ -69,10 +69,17 @@ async function icon(b) {
   const o2 = await over(); ok('nobody signed in: the list, no sign-in screen', !o2 && await p.locator('#shopBody .sh-tile').count() === 1 && await p.evaluate(() => getComputedStyle(document.getElementById('loginScreen')).display === 'none'), o2);
   await p.locator('#shopRecipes').tap(); await p.waitForTimeout(200); ok('📖 leads to the recipes, and there is the sign-in', await p.locator('#shopOverlay').count() === 0 && await p.evaluate(() => getComputedStyle(document.getElementById('loginScreen')).display !== 'none'));
   await c.close();
-  // An iPhone keeps the address it stands on, unless a manifest says another
-  const i = await phone(b, 'en', '?shop=' + door, { serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
-  const ip = await i.p.evaluate(() => ({ manifests: document.querySelectorAll('link[rel=manifest]').length, title: document.querySelector('meta[name=apple-mobile-web-app-title]').content, capable: document.querySelector('meta[name=apple-mobile-web-app-capable]').content, line: document.getElementById('shopBar').textContent }));
-  ok('an iPhone keeps this very address, under the list’s name, and is told what to tap', ip.manifests === 0 && /^Shopping/.test(ip.title) && ip.capable === 'yes' && /Add to Home Screen/.test(ip.line), ip);
-  await i.c.close();
+  // An iPhone's icon is made from a page of its own (shopping/): there it is told what to tap; from the icon it is the list, at once
+  const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+  const i = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', userAgent: UA, locale: 'he-IL' }), ip = await i.newPage();
+  ip.on('pageerror', e => ok('no error on the icon’s page', false, e.message.slice(0, 200))); await ip.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), r => r.abort());
+  await ip.goto(base + '?shop=' + door, { waitUntil: 'domcontentloaded' }); await ip.waitForURL(/\/shopping\/\?k=d{40}$/, { timeout: 8000 }).catch(() => {}); await ip.waitForSelector('main:not([hidden])', { timeout: 8000 }).catch(() => {});
+  const pg = await ip.evaluate(() => ({ at: location.pathname + location.search, manifests: document.querySelectorAll('link[rel=manifest]').length, icon: document.querySelector('link[rel=apple-touch-icon]').href, title: document.title, dir: document.documentElement.dir, step: document.getElementById('step').textContent, side: document.documentElement.scrollWidth - innerWidth }));
+  ok('an iPhone, in Hebrew: a page that names no manifest, says what to tap, and is the address the icon keeps', pg.at === '/shopping/?k=' + door && !pg.manifests && /icons\/shop-192\.png$/.test(pg.icon) && pg.title === 'קניות' && pg.dir === 'rtl' && /הוספה למסך הבית/.test(pg.step) && pg.side <= 0, pg);
+  await ip.locator('#open').tap(); await ip.waitForFunction(() => document.getElementById('shopOverlay'), null, { timeout: 15000 }).catch(() => {}); ok('…and whoever only wants to look gets the list there', /\?shop=d{40}#here$/.test(ip.url()) && await ip.locator('#shopOverlay').count() === 1, ip.url());
+  await i.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true })); await i.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));   // from the Home Screen, and as for a person: the welcome comes to those only
+  await ip.goto(base + 'shopping/?k=' + door, { waitUntil: 'domcontentloaded' }).catch(() => {}); await ip.waitForFunction(() => document.getElementById('shopOverlay'), null, { timeout: 15000 }).catch(() => {}); await ip.waitForTimeout(3500);
+  const on = await ip.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { at: location.search, top: !!(e && e.closest('#shopOverlay')), welcome: !!document.getElementById('setupWiz') }; }); ok('from its icon: the list, at once, and nothing over it', on.at === '?shop=' + door && on.top && !on.welcome, on);
+  await i.close();
 }
 (async () => { const b = await chromium.launch(); try { await Promise.all([run(b, 'en'), icon(b)]); await run(b, 'he'); } catch (e) { ok('the run itself', false, String(e && e.message || e).slice(0, 400)); } await b.close(); console.log(bad ? bad + ' failed' : 'all shopping list checks passed'); process.exit(bad ? 1 : 0); })();

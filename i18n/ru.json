@@ -4072,7 +4072,6 @@
   "Press “Open the list’s page” below.": "Нажмите внизу «Открыть страницу списка».",
   "Open the list’s page": "Открыть страницу списка",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Там нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Теперь нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "У кого есть этот адрес, тот может видеть и менять список покупок, и больше ничего вашего: не передавайте его за пределы семьи.",
   "🔄 Make a new address": "🔄 Создать новый адрес",
   "Make a new address?": "Создать новый адрес?",
@@ -4082,6 +4081,7 @@
   "This list is only on this device.": "Этот список есть только на этом устройстве.",
   "Open my household’s list": "Открыть список моей семьи",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок больше не открывает ваш список. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
-  "Fetching the list…": "Загружаем список…"
+  "Fetching the list…": "Загружаем список…",
+  "+ Recipe ▾": "+ Рецепт ▾"
  }
 }

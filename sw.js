@@ -21,6 +21,7 @@ const URLS_TO_CACHE = [
   BASE + 'manifest-shop.json',      // v41.42 — the shopping list's own icon
   BASE + 'icons/shop-192.png',
   BASE + 'icons/shop-512.png',
+  BASE + 'shopping/',               // v41.47 — the page the iPhone's icon of the list starts from
 ];
 
 // This worker caches THE APP SHELL AND NOTHING ELSE. Everything above is listed
@@ -41,6 +42,10 @@ function swPath(url) {
 function isAppDocument(url) {
   const p = swPath(url);
   return p === BASE || p === BASE + 'index.html';
+}
+// v41.47 — shopping/?k=<the list's address>: one copy, filed under its plain address like the app's own page
+function isShopPage(url) {
+  return swPath(url) === BASE + 'shopping/';
 }
 function isPrecachedAsset(url) {
   return URLS_TO_CACHE.indexOf(swPath(url)) !== -1;
@@ -126,11 +131,11 @@ self.addEventListener('fetch', function(event) {
   // shared before it. And a shared link is a fresh action, not a re-open: it
   // goes to the network FIRST (the cache only when offline), so what runs the
   // import is always the newest app.
-  if (isAppDocument(event.request.url)) {
+  if (isAppDocument(event.request.url) || isShopPage(event.request.url)) {
     var key = swPath(event.request.url);
     // v41.42 — ?shop=1 is no link shared into the app: it is the shopping list's own icon, tapped in a shop with one bar of
     // reception. The copy on the phone at once, as for the app's own icon.
-    var shared = /\?./.test(event.request.url) && !/\?shop=(1|[a-z0-9]{40})(#|$)/.test(event.request.url);
+    var shared = /\?./.test(event.request.url) && !isShopPage(event.request.url) && !/\?shop=(1|[a-z0-9]{40})(#|$)/.test(event.request.url);
     event.respondWith(
       caches.match(key).then(function(cached) {
         var network = fetch(event.request)

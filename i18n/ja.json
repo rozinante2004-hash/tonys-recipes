@@ -4077,7 +4077,6 @@
   "Press “Open the list’s page” below.": "下の「リストのページを開く」を押します。",
   "Open the list’s page": "リストのページを開く",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "そこで共有（矢印の付いた四角）をタップし、「ホーム画面に追加」を選びます。",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "共有（矢印の付いた四角）をタップし、「ホーム画面に追加」を選びます。",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "このアドレスを知っている人は、買い物リストだけを見て変更できます。ほかのものには触れられません。世帯の中だけで使ってください。",
   "🔄 Make a new address": "🔄 新しいアドレスを作る",
   "Make a new address?": "新しいアドレスを作りますか？",
@@ -4087,6 +4086,7 @@
   "This list is only on this device.": "このリストはこの端末にだけあります。",
   "Open my household’s list": "世帯のリストを開く",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "このアイコンではリストが開かなくなりました。アプリで新しく作ってください：🛒 買い物リスト → 📱 専用アイコン。",
-  "Fetching the list…": "リストを取得しています…"
+  "Fetching the list…": "リストを取得しています…",
+  "+ Recipe ▾": "+ レシピ ▾"
  }
 }

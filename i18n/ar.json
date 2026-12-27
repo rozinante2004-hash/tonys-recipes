@@ -3775,7 +3775,6 @@
   "Press “Open the list’s page” below.": "اضغط أدناه على «افتح صفحة القائمة».",
   "Open the list’s page": "افتح صفحة القائمة",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "هناك اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "الآن اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "من لديه هذا العنوان يمكنه رؤية قائمة التسوق وتغييرها، ولا شيء آخر يخصّك: احتفظ به داخل بيتك.",
   "🔄 Make a new address": "🔄 أنشئ عنوانًا جديدًا",
   "Make a new address?": "إنشاء عنوان جديد؟",
@@ -3785,6 +3784,7 @@
   "This list is only on this device.": "هذه القائمة على هذا الجهاز فقط.",
   "Open my household’s list": "افتح قائمة بيتي",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "هذه الأيقونة لم تعد تفتح قائمتك. أنشئ أيقونة جديدة في التطبيق: 🛒 قائمة المشتريات ← 📱 أيقونة خاصة بها.",
-  "Fetching the list…": "جارٍ جلب القائمة…"
+  "Fetching the list…": "جارٍ جلب القائمة…",
+  "+ Recipe ▾": "+ وصفة ▾"
  }
 }

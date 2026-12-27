@@ -19608,7 +19608,8 @@ window.SELF_TESTS = [
             { url:'https://x/tonys-recipes/vendor/firebase-12.19.0/firebase-app-compat.js', destination:'script' },
             { url:'https://x/tonys-recipes/fonts/heebo-v28-x.woff2', destination:'font' },
             { url:'https://x/tonys-recipes/fonts/fonts.css', destination:'style' },
-            { url:'https://x/tonys-recipes/?shop=1', destination:'document' }
+            { url:'https://x/tonys-recipes/?shop=1', destination:'document' },
+            { url:'https://x/tonys-recipes/shopping/?k=1', destination:'document' }
           ]});
         });
         if(reply.loadError) throw new Error('sw.js would not load: ' + reply.loadError);
@@ -30819,7 +30820,7 @@ window.SELF_TESTS = [
       if(!/id="shopHead"/.test(document.documentElement.outerHTML) || !/manifest-shop\.json/.test(document.getElementById('shopHead').textContent)) throw new Error('opened from its icon, the page would still name the app’s manifest');
       if(!SHOP_APP && (document.documentElement.classList.contains('shop-app') || !/(^|\/)manifest\.json$/.test(document.querySelector('link[rel="manifest"]').getAttribute('href')))) throw new Error('the app itself took on the list’s icon');
       await shopTestStage(async function(T){
-        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(5); if(!/\?shop=1$/.test(document.getElementById('shopAddr').textContent) || document.getElementById('shopAddrNote')) throw new Error('signed out, the address is '+document.getElementById('shopAddr').textContent); closeM('shopIconOverlay');
+        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(5); if(!/\/shopping\/\?k=1$/.test(document.getElementById('shopAddr').textContent) || document.getElementById('shopAddrNote')) throw new Error('signed out, the address is '+document.getElementById('shopAddr').textContent); closeM('shopIconOverlay');
         // from its own icon the list is the app: Escape does not close it, 📖 does
         document.documentElement.classList.add('shop-app'); try{ closeM('shopOverlay'); if(!document.getElementById('shopOverlay')) throw new Error('Escape closed the list’s own app'); closeShop(); if(document.getElementById('shopOverlay') || document.documentElement.classList.contains('shop-app')) throw new Error('the way to the recipes does not work'); } finally { if(!SHOP_APP) document.documentElement.classList.remove('shop-app'); }
       });
@@ -30830,10 +30831,36 @@ window.SELF_TESTS = [
       var was=localStorage.getItem(SHOP_MUTE_KEY); try{ localStorage.removeItem(SHOP_MUTE_KEY); if(shopMuted()) throw new Error('silent from the start'); if(!shopMute() || !shopMuted() || shopMute()) throw new Error('🔊 does not switch it'); } finally { if(was===null) localStorage.removeItem(SHOP_MUTE_KEY); else localStorage.setItem(SHOP_MUTE_KEY, was); }
     } },
 
+  { id:'shop_header_button', group:'Features', name:'🛒 beside + Add Recipe opens the shopping list; the row stays on one line, the words giving way (v41.47)',
+    test: async()=>{
+      var b=document.getElementById('hdrShopBtn'), row=document.querySelector('.header-actions'), add=document.querySelector('.drop-group .btn-primary'); if(!b || row.lastElementChild!==b) throw new Error('🛒 is not beside + Add Recipe'); if(b.getAttribute('aria-label')!==i18nAsk('Shopping list')) throw new Error('a screen reader calls it '+b.getAttribute('aria-label'));
+      if(b.closest('.drop-group') || add.getAttribute('onclick')!=="toggleDrop('addDrop')") throw new Error('+ Add Recipe is no longer the first main button');
+      await shopTestStage(async function(){ b.click(); if(!document.getElementById('shopOverlay')) throw new Error('it does not open the list'); });
+      // made too narrow for the words, it says less; with room it says them again; never cut, never a second line while the short words fit
+      var was=row.style.cssText, full=add.querySelector('.add-full'), short=add.querySelector('.add-short'), kids=Array.prototype.filter.call(row.children,function(c){ return c.offsetWidth>0; });
+      try{
+        row.style.flex='none'; row.style.flexWrap='wrap'; row.style.width='1200px'; if(headerFit() || !full.offsetWidth || short.offsetWidth) throw new Error('with room to spare it does not say + Add Recipe');
+        var need=kids.reduce(function(n,c){ return n+c.offsetWidth; },0)+6*(kids.length-1); row.style.width=(need-12)+'px'; if(window.innerWidth<=600) return;   // (on a phone the buttons share the line; tests/phone-fit.js looks at 320 to 412 px)
+        if(!headerFit() || full.offsetWidth || !short.offsetWidth) throw new Error('without room it does not say + Recipe');
+      } finally { row.style.cssText=was; headerFit(); }
+    } },
+
+  { id:'shop_icon_page', group:'Features', name:'🛒 Shopping list: the page an iPhone’s icon is made from — no manifest, its own name and picture, and it leads to the list (v41.47)',
+    test: async()=>{
+      var r=await fetch('shopping/?k='+'d'.repeat(40),{ cache:'no-store' }); if(!r.ok) throw new Error('shopping/ is not there ('+r.status+')');
+      var src=await r.text(), d=new DOMParser().parseFromString(src,'text/html'), meta=function(n){ var e=d.querySelector('meta[name="'+n+'"]'); return e ? e.content : ''; };
+      if(d.querySelector('link[rel="manifest"]')) throw new Error('it names a manifest: Safari would keep that address, not the list’s'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='../icons/shop-192.png') throw new Error('the icon’s name or picture');
+      // its words are the app's own, in every language (the way in and out of it are tried in a browser: tests/shop-touch.js)
+      var say=/var SAY = (\{[\s\S]*?\n  \});/.exec(src); if(!say) throw new Error('its words cannot be found'); say=JSON.parse(say[1].replace(/^    ([a-z]{2}): /gm,'"$1": '));
+      var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');
+      if(!en.step || !en.note || en.open!=='Open the list' || !d.getElementById('more').textContent) throw new Error('its English is not there');
+      await Promise.all(langs.map(async function(l){ var a=await fetch('i18n/'+l+'.json',{ cache:'no-store' }); if(!a.ok) return; var t=(await a.json()).strings; Object.keys(en).forEach(function(k){ if(t[en[k]] && t[en[k]]!==say[l][k]) throw new Error(l+' says “'+say[l][k]+'”, the app “'+t[en[k]]+'”'); }); if(!say[l].more || say[l].more.indexOf('•••')<0) throw new Error(l+' does not say where Share hides'); }));
+    } },
+
   { id:'shop_no_login', group:'Sharing', name:'🛒 Shopping list: from its own icon it opens without signing in — a door to that one list, kept, moved and closed (v41.46)',
     test: async()=>{
       if(!SHOP_KEY_RE.test(shopNewKey()) || shopNewKey()===shopNewKey()) throw new Error('a key is '+shopNewKey());
-      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/shopMf\.remove\(\)/.test(head)) throw new Error('an iPhone would keep the address of the manifest, not the one that opens the list');
+      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\('shopping\/\?k='/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
       await shopTestStage(async function(T){
         var id=shopIdOf, it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { hid:'hx', items:o, deps:[] }; }, bar=function(){ return document.getElementById('shopBar'); }, settled=window._fbAuthSettled, auth=window._fbAuth, de=document.documentElement, mine=de.classList.contains('shop-app');
         try{

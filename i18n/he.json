@@ -4199,7 +4199,6 @@
   "Press “Open the list’s page” below.": "הקישו למטה על \"פתח את דף הרשימה\".",
   "Open the list’s page": "פתח את דף הרשימה",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "שם הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "עכשיו הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "מי שהכתובת הזו בידיו יכול לראות ולשנות את רשימת הקניות, ושום דבר אחר שלכם: שמרו אותה בתוך הבית.",
   "🔄 Make a new address": "🔄 צור כתובת חדשה",
   "Make a new address?": "ליצור כתובת חדשה?",
@@ -4209,6 +4208,7 @@
   "This list is only on this device.": "הרשימה הזו נמצאת רק במכשיר הזה.",
   "Open my household’s list": "פתח את רשימת הבית שלי",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "הסמל הזה כבר לא פותח את הרשימה שלכם. צרו חדש באפליקציה: 🛒 רשימת קניות ← 📱 סמל משלה במסך הבית.",
-  "Fetching the list…": "מביאים את הרשימה…"
+  "Fetching the list…": "מביאים את הרשימה…",
+  "+ Recipe ▾": "+ מתכון ▾"
  }
 }

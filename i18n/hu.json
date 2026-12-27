@@ -3561,7 +3561,6 @@
   "Press “Open the list’s page” below.": "Koppints lent erre: „A lista oldalának megnyitása”.",
   "Open the list’s page": "A lista oldalának megnyitása",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Ott koppints a Megosztásra (a négyzet a nyíllal), majd a „Főképernyőhöz adás” pontra.",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Most koppints a Megosztásra (a négyzet a nyíllal), majd a „Főképernyőhöz adás” pontra.",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Akinél ez a cím megvan, láthatja és módosíthatja a bevásárlólistát, mást viszont semmit: maradjon a háztartásodban.",
   "🔄 Make a new address": "🔄 Új cím készítése",
   "Make a new address?": "Új cím készüljön?",
@@ -3571,6 +3570,7 @@
   "This list is only on this device.": "Ez a lista csak ezen az eszközön van.",
   "Open my household’s list": "A háztartásom listájának megnyitása",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Ez az ikon már nem nyitja meg a listádat. Készíts újat az alkalmazásban: 🛒 Bevásárlólista → 📱 Saját ikon.",
-  "Fetching the list…": "A lista betöltése…"
+  "Fetching the list…": "A lista betöltése…",
+  "+ Recipe ▾": "+ Recept ▾"
  }
 }

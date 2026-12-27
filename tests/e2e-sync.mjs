@@ -216,13 +216,13 @@ const devices = [];
 // One device: its own browser profile (so its own localStorage and IndexedDB,
 // exactly like a second phone), signed in as `email`.
 // v41.46 — a phone with the shopping list's own icon: the page at its address, and nobody signs in
-async function iconPhone(query) {
+async function iconPhone(address) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(String(e.message)));
   await ctx.route(/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z-]+\.js)$/, r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: readFileSync(path.join(sdkDir, r.request().url().split('/').pop())) }));
   await ctx.route(/workers\.dev|accounts\.google\.com/, r => r.fulfill({ status: 503, body: '' }));
   await ctx.addInitScript(emu => { window.__FIREBASE_EMULATOR__ = emu; }, EMU);
-  await page.goto(`http://127.0.0.1:${PORT}/index.html${query}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${PORT}/${address}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!document.getElementById('shopOverlay'), null, { timeout: 20000 });
   return { ctx, page, errors, label: 'P (icon)' };
 }
@@ -645,7 +645,7 @@ try {
     console.log('The shopping list from its own icon, nobody signed in');
     ok('one list for the kitchen, wherever it was opened first', /^[a-z0-9]{40}$/.test(await theKey() || '') && Object.keys(await restDoc('households/' + HID + '/planner/shop')).sort().join() === 'at,by,key', JSON.stringify(await restDoc('households/' + HID + '/planner/shop')));
     const door = await inPage(C, () => shopDoorMine()), again = await inPage(C, () => shopDoorMine()); ok('the reader has one address for the icon, the same each time', /^[a-z0-9]{40}$/.test(door) && door === again && door !== await theKey(), [door, again]);
-    const P = await iconPhone('?shop=' + door), seen = () => inPage(P, () => ({ who: !!(window._fbAuth && _fbAuth.currentUser), wall: ['loginScreen', 'setupWiz', 'termsGate'].filter(i => { const e = document.getElementById(i); return e && getComputedStyle(e).display !== 'none'; }).join(), app: recipes.length }));
+    const P = await iconPhone('shopping/?k=' + door), seen = () => inPage(P, () => ({ who: !!(window._fbAuth && _fbAuth.currentUser), wall: ['loginScreen', 'setupWiz', 'termsGate'].filter(i => { const e = document.getElementById(i); return e && getComputedStyle(e).display !== 'none'; }).join(), app: recipes.length }));
     ok('…the list is there, no sign-in, nothing over it', await until(async () => await buy(P) === await buy(A)), JSON.stringify([await buy(P), await buy(A)])); const s0 = await seen(); ok('…and nothing else of the family\'s', !s0.who && !s0.wall && !s0.app, JSON.stringify(s0));
     await inPage(P, () => { _shopNoTap = 0; shopTap(shopIdOf('Eggs')); shopAddMany([{ n: 'Salt' }]); }); ok('…what is bought and written there is on the others\'', await until(async () => await buy(A) === '2 kg Flour|Salt' && await buy(C) === '2 kg Flour|Salt'), JSON.stringify([await buy(A), await buy(C)]));
     ok('…it cannot read a recipe or the members', await inPage(P, async h => { const no = async p => { try { await p.get(); return false; } catch (e) { return e.code === 'permission-denied'; } }; const k = _fbDb.collection('households').doc(h); return await no(k.collection('recipes')) && await no(k.collection('members')) && await no(k.collection('planner').doc('shop')) && await no(_fbDb.collection('shopDoors')) && await no(_fbDb.collection('shopLists')); }, HID));

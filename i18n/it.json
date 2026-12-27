@@ -3682,7 +3682,6 @@
   "Press “Open the list’s page” below.": "Tocca «Apri la pagina della lista» qui sotto.",
   "Open the list’s page": "Apri la pagina della lista",
   "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Lì tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home».",
-  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Ora tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home».",
   "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Chi ha questo indirizzo può vedere e cambiare la lista della spesa, e nient’altro di tuo: tienilo in famiglia.",
   "🔄 Make a new address": "🔄 Crea un nuovo indirizzo",
   "Make a new address?": "Creare un nuovo indirizzo?",
@@ -3692,6 +3691,7 @@
   "This list is only on this device.": "Questa lista è solo su questo dispositivo.",
   "Open my household’s list": "Apri la lista della mia famiglia",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non apre più la tua lista. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
-  "Fetching the list…": "Recupero la lista…"
+  "Fetching the list…": "Recupero la lista…",
+  "+ Recipe ▾": "+ Ricetta ▾"
  }
 }
