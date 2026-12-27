@@ -20,7 +20,7 @@ where.
   time, on 139ff55 (Tony: "Yes, release v41.41"): 📅 Weekly Meal Plan with 🗑️ Clear the list, 🕘 History (three months) and ✏️ Something without a
   recipe; "Open the plan" in front of the recipe; the document windows' titles in every language; the rules with 600 dishes (both projects). Every job
   green, 16 phrases published in each of the eleven languages, none lost.
-- **On Test, not released: v41.42** — 🛒 Shopping list under Tools, shared by the kitchen, with an icon of its own (`?shop=1`); `firestore.rules` changed (`planner/shop`): they go live with the release. To be tried on real phones:
+- **On Test, not released: v41.42–v41.43** — 🛒 Shopping list under Tools, shared by the kitchen, with 📝 Details for each thing (a long press), with an icon of its own (`?shop=1`); `firestore.rules` changed (`planner/shop`): they go live with the release. To be tried on real phones:
   the icon on an iPhone, the shortcut on Android's app icon, the click. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with

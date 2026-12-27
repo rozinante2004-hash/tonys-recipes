@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798385261093,
- "count": 3752,
+ "count": 3760,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3700,9 +3700,7 @@
   "Shopping": "Einkauf",
   "🛒 To buy": "🛒 Zu kaufen",
   "What do you need?": "Was brauchst du?",
-  "Tap: bought. Hold and drag: to another place or department.": "Tippen: gekauft. Halten und ziehen: an eine andere Stelle oder in eine andere Abteilung.",
   "Tap something to change it.": "Tippe auf etwas, um es zu ändern.",
-  "Tap something to put it back on the list.": "Tippe auf etwas, um es wieder auf die Liste zu setzen.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "Es gibt nichts zu kaufen. Schreib oben ins Feld, was du brauchst, oder hol etwas aus dem 🕘 Verlauf zurück.",
   "What you buy is kept here: one tap puts it back on the list.": "Was du kaufst, bleibt hier: Einmal tippen setzt es wieder auf die Liste.",
   "Bought: {1}": "Gekauft: {1}",
@@ -3713,7 +3711,6 @@
   "The clicking sound is off": "Das Klickgeräusch ist aus",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "Alles kommt von der Liste – für alle in deinem Haushalt. Es bleibt im 🕘 Verlauf.",
   "Everything is taken off the list. It stays in 🕘 History.": "Alles kommt von der Liste. Es bleibt im 🕘 Verlauf.",
-  "✏️ Change it": "✏️ Ändern",
   "Department": "Abteilung",
   "🗑️ Delete for good": "🗑️ Endgültig löschen",
   "Deleted: {1}": "Gelöscht: {1}",
@@ -3754,6 +3751,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "Klicke am Ende der Adressleiste auf den kleinen Bildschirm mit dem Pfeil, oder wähle im Browsermenü „Installieren“.",
   "The list then has its own window and icon.": "Die Liste hat dann ein eigenes Fenster und Symbol.",
   "Copy the address": "Adresse kopieren",
-  "It could not be copied: hold the address and copy it by hand.": "Kopieren ging nicht: Halte die Adresse gedrückt und kopiere sie von Hand."
+  "It could not be copied: hold the address and copy it by hand.": "Kopieren ging nicht: Halte die Adresse gedrückt und kopiere sie von Hand.",
+  "📝 Details": "📝 Einzelheiten",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "Antippen: gekauft. Gedrückt halten: Einzelheiten. Halten und ziehen: verschieben.",
+  "Tap: back on the list. Hold: details.": "Antippen: zurück auf die Liste. Gedrückt halten: Einzelheiten.",
+  "Type or brand": "Sorte oder Marke",
+  "For example: 3%, whole wheat, sliced": "Zum Beispiel: 3%, Vollkorn, in Scheiben",
+  "Note for whoever is shopping": "Notiz für den Einkauf",
+  "For example: only if it is on sale": "Zum Beispiel: nur im Angebot",
+  "Name and department": "Name und Abteilung",
+  "Unit of measure": "Maßeinheit",
+  "One more": "Eins mehr",
+  "One less": "Eins weniger"
  }
 }

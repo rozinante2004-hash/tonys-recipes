@@ -77,7 +77,7 @@ const SCREENS = [
   // v41.42 — the shopping list, its history, one thing opened to be changed, the order of its departments, its icon, and a recipe's ingredients for it
   ['shop', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,cucumbers,2 kg potatoes,bread,chicken breast,toilet paper x2,frozen peas,orange juice'.split(',').map(shopParse))`],
   ['shop-history', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,bread'.split(',').map(shopParse));['milk','bread','tomatoes'].forEach(function(n){shopTap(shopIdOf(n))});shopShow('past')`],
-  ['shop-change', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'))`],
+  ['shop-change', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'));document.querySelector('#shopChangeOverlay .sh-fold').open=true`],
   ['shop-order', `openShop();shopOrder()`],
   ['shop-icon', `openShop();shopIcon()`],
   ['shop-pick', `openView(700005);shopFromRecipe(700005)`],

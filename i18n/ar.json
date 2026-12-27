@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798385261093,
- "count": 3755,
+ "count": 3763,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3703,9 +3703,7 @@
   "Shopping": "مشتريات",
   "🛒 To buy": "🛒 للشراء",
   "What do you need?": "ماذا تحتاج؟",
-  "Tap: bought. Hold and drag: to another place or department.": "ضغطة: تم الشراء. ضغطة مطوّلة وسحب: إلى مكان أو قسم آخر.",
   "Tap something to change it.": "اضغط على شيء لتغييره.",
-  "Tap something to put it back on the list.": "اضغط على شيء لإعادته إلى القائمة.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "لا يوجد ما تشتريه. اكتب ما تحتاجه في المربع أعلاه، أو أعد أشياء من 🕘 السجل.",
   "What you buy is kept here: one tap puts it back on the list.": "يُحفظ هنا ما تشتريه: ضغطة واحدة تعيده إلى القائمة.",
   "Bought: {1}": "تم شراء: {1}",
@@ -3716,7 +3714,6 @@
   "The clicking sound is off": "صوت النقر متوقف",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "يُزال كل شيء من القائمة، لكل من في منزلك. ويبقى في 🕘 السجل.",
   "Everything is taken off the list. It stays in 🕘 History.": "يُزال كل شيء من القائمة. ويبقى في 🕘 السجل.",
-  "✏️ Change it": "✏️ تغييره",
   "Department": "القسم",
   "🗑️ Delete for good": "🗑️ حذف نهائي",
   "Deleted: {1}": "حُذف: {1}",
@@ -3757,6 +3754,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "في نهاية شريط العنوان، اضغط على الشاشة الصغيرة ذات السهم، أو اختر «تثبيت» من قائمة المتصفح.",
   "The list then has its own window and icon.": "عندها يكون للقائمة نافذتها وأيقونتها الخاصة.",
   "Copy the address": "نسخ العنوان",
-  "It could not be copied: hold the address and copy it by hand.": "تعذّر النسخ: اضغط مطوّلًا على العنوان وانسخه يدويًا."
+  "It could not be copied: hold the address and copy it by hand.": "تعذّر النسخ: اضغط مطوّلًا على العنوان وانسخه يدويًا.",
+  "📝 Details": "📝 التفاصيل",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "نقرة: تم الشراء. ضغطة مطوّلة: التفاصيل. ضغطة مطوّلة مع السحب: النقل.",
+  "Tap: back on the list. Hold: details.": "نقرة: العودة إلى القائمة. ضغطة مطوّلة: التفاصيل.",
+  "Type or brand": "النوع أو العلامة التجارية",
+  "For example: 3%, whole wheat, sliced": "مثلًا: 3%، قمح كامل، شرائح",
+  "Note for whoever is shopping": "ملاحظة لمن يتسوّق",
+  "For example: only if it is on sale": "مثلًا: فقط إذا كان عليه عرض",
+  "Name and department": "الاسم والقسم",
+  "Unit of measure": "وحدة القياس",
+  "One more": "واحد أكثر",
+  "One less": "واحد أقل"
  }
 }

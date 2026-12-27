@@ -30616,7 +30616,7 @@ window.SELF_TESTS = [
         ['leche entera','dairy'], ['pommes de terre','produce'], ['tejföl','dairy'], ['carta igienica','clean'], ['冷凍えび','frozen'], ['azeite','spice'], ['молоко','dairy'], ['冷冻虾仁','frozen'], ['الحليب','dairy'] ].forEach(function(x){ var k=shopKnow(x[0]).d; if(k!==x[1]) throw new Error('“'+x[0]+'” goes to '+k+', not '+x[1]); });
       if(shopKnow('Tomatoes').e!=='\u{1F345}') throw new Error('tomatoes look like '+shopKnow('Tomatoes').e);
       // amounts, however they are written
-      [ ['2 kg flour','2 kg','flour'], ['12 eggs','12','eggs'], ['milk x2','2','milk'], ['1/2 cup sugar','1/2 cup','sugar'], ['2 bottles of water','2 bottles','water'], ['2 חבילות פסטה','2 חבילות','פסטה'], ['1.5 ק״ג תפוחי אדמה','1.5 ק״ג','תפוחי אדמה'], ['- bread','','bread'], ['7up','','7up'] ].forEach(function(x){ var p=shopParse(x[0]); if(p.a!==x[1] || p.n!==x[2]) throw new Error('“'+x[0]+'” is read as '+JSON.stringify(p)); });
+      [ ['2 kg flour','2 kg','flour'], ['12 eggs','12','eggs'], ['milk x2','2','milk'], ['1/2 cup sugar','1/2 cup','sugar'], ['2 bottles of water','2 bottles','water'], ['2 חבילות פסטה','2 חבילות','פסטה'], ['1.5 ק״ג תפוחי אדמה','1.5 ק״ג','תפוחי אדמה'], ['- bread','','bread'], ['7up','','7up'], ['flour 2 kg','2 kg','flour'], ['חלב 2 בקבוקים','2 בקבוקים','חלב'], ['vitamin B 12','','vitamin B 12'], ['2 pot roast','2','pot roast'] ].forEach(function(x){ var p=shopParse(x[0]); if(p.a!==x[1] || p.n!==x[2]) throw new Error('“'+x[0]+'” is read as '+JSON.stringify(p)); });
       if(shopSplit('milk, 1,5 kg flour; eggs\nbread').join('|')!=='milk|1,5 kg flour|eggs|bread') throw new Error('several at once: '+shopSplit('milk, 1,5 kg flour; eggs\nbread'));
       if(shopIdOf('Milk')!==shopIdOf(' milk ') || shopIdOf('milk')===shopIdOf('mild') || !SHOP_ID.test(shopIdOf('קוטג׳'))) throw new Error('the same thing is not the same thing');
       // white on every department's colour can be read (4.5:1), at the lit edge too
@@ -30651,7 +30651,7 @@ window.SELF_TESTS = [
         shopAddMany([{ n:'Cumin', a:'1 tsp', f:'Stew' }]); var cid=shopIdOf('Cumin'); _shop[cid].t=shopNow()-2*86400000; _shopNoTap=0; shopTap(cid); if(_shop[cid].a || _shop[cid].t) throw new Error('back with a recipe’s amount: '+JSON.stringify(_shop[cid])); shopForget(cid);
         // ✏️ change: another name keeps its place in the kitchen's memory, another department is remembered, its own is not
         var fid=shopIdOf('Flour'); shopEditing(); T.tap('Flour'); if(!document.getElementById('shopChangeOverlay')) throw new Error('✏️ and a tap do not open it');
-        document.getElementById('shopCN').value='Rye flour'; document.getElementById('shopCA').value='1 kg'; shopChangeDep(document.querySelector('#shopChangeOverlay [data-drop="bakery"]')); shopChangeSave(fid);
+        document.getElementById('shopCN').value='Rye flour'; document.getElementById('shopCA').value='1 kg'; shopDetNum('1 kg'); shopChangeDep(document.querySelector('#shopChangeOverlay [data-drop="bakery"]')); shopChangeSave();
         var rye=_shop[shopIdOf('Rye flour')]; if(_shop[fid] || !rye || rye.a!=='1 kg' || rye.d!=='bakery') throw new Error('changed: '+JSON.stringify(rye)); shopEditing();
         // ✕ for good, and back
         shopForget(shopIdOf('Rye flour')); if(_shop[shopIdOf('Rye flour')]) throw new Error('not deleted'); T.toastAction(); if(!_shop[shopIdOf('Rye flour')]) throw new Error('Undo did not bring it back');
@@ -30667,6 +30667,41 @@ window.SELF_TESTS = [
         for(var i=0;i<520;i++) _shop['ilots'+i.toString(36)]={ n:'x'+i, a:'', d:'', t:1000+i, o:i, k:0, f:'' }; shopPrune(); if(Object.keys(_shop).length!==SHOP_MAX || _shop.ilots0 || !_shop[shopIdOf('Milk')]) throw new Error('kept: '+Object.keys(_shop).length);
         closeM('shopOverlay'); if(document.getElementById('shopOverlay') && !SHOP_APP) throw new Error('✕ leaves the window behind');
       });
+    } },
+
+  { id:'shop_details', group:'Features', name:'🛒 Shopping list: 📝 Details — how many and of what, which kind, a note; on the button, under the name (v41.43)',
+    test: async()=>{
+      // the measures: fourteen, each language's own words, one and more than one
+      var ms=shopMeasures(); if(ms.length!==14) throw new Error(ms.length+' measures');
+      ms.forEach(function(m){ SHOP_LANGS.forEach(function(l){ if(!m.w[l] && !(m.k==='carton' && /hu|ja|pt|ru|zh/.test(l)) && !(m.k==='can' && l==='ru') && !(m.k==='jar' && l==='zh')) throw new Error(m.k+' has no word in '+l); if((m.w[l]||[]).some(function(w){ return !w; })) throw new Error(m.k+' in '+l+': '+m.w[l]); }); });
+      [ ['bottle',1,'en','bottle'], ['bottle',2,'en','bottles'], ['bottle',1,'he','בקבוק'], ['bottle',3,'he','בקבוקים'], ['bottle',1,'ru','бутылка'], ['bottle',3,'ru','бутылки'], ['bottle',5,'ru','бутылок'], ['can',4,'ar','علب'], ['can',12,'ar','علبة'], ['can',0.5,'fr','conserve'], ['pack',2,'hu','csomag'] ].forEach(function(x){ var w=shopMeasureWord(x[0],x[1],x[2]); if(w!==x[3]) throw new Error(x[1]+' '+x[0]+' in '+x[2]+': '+w); });
+      [ [['1 bottle','2 bottles'],'3 bottles'], [['1 בקבוק','2 בקבוקים'],'3 בקבוקים'], [['2','1'],'3'], [['2 kg','500 g'],'2.5 kg'], [['2 packs','1 bottle'],'2 packs + 1 bottle'], [['','2 jars'],'2 jars'] ].forEach(function(x){ var s=shopSum(x[0]); if(s!==x[1]) throw new Error(x[0].join(' and ')+' are '+s); });
+      var lang=window.i18nLang; try{ window.i18nLang=function(){ return 'en'; };   // the measures' words, whatever language the app is in
+      await shopTestStage(async function(T){
+        openShop(); shopAddMany([{ n:'Milk', a:'2' }, { n:'Bread' }]); var id=shopIdOf('Milk'), el=function(x){ return document.getElementById(x); }, put=function(x,v){ el(x).value=v; el(x).dispatchEvent(new Event('input',{ bubbles:true })); }, unit=function(k){ document.querySelector('#shopChangeOverlay .sh-unit[data-k="'+k+'"]').click(); }, prev=function(){ return el('shopCP').textContent; };
+        // the right button of a mouse opens it too; the name and the department are folded away, and open when it came from ✏️
+        T.tile('Milk').dispatchEvent(new MouseEvent('contextmenu',{ bubbles:true, cancelable:true })); if(!el('shopChangeOverlay')) throw new Error('the right button does not open the details'); if(document.querySelector('#shopChangeOverlay .sh-fold').open) throw new Error('the departments cover the details');
+        if(el('shopCA').value!=='2' || !document.querySelector('#shopChangeOverlay .sh-unit[data-k=""]').classList.contains('on')) throw new Error('two of it are shown as '+el('shopCA').value);
+        // − and +, and the measures with one tap; the picture of the button follows
+        var pm=document.querySelectorAll('#shopChangeOverlay .sh-pm'); pm[1].click(); if(el('shopCA').value!=='3') throw new Error('+ made it '+el('shopCA').value); unit('bottle'); if(!/3 bottles/.test(prev())) throw new Error('the button would say '+prev()); pm[0].click(); pm[0].click(); if(!/1 bottle(?!s)/.test(prev())) throw new Error('one: '+prev()); pm[0].click(); if(el('shopCA').value!=='' || /bottle/.test(prev())) throw new Error('none: '+prev()); pm[1].click();
+        unit('g'); if(el('shopCA').value!=='100') throw new Error('one bottle became '+el('shopCA').value+' g'); pm[1].click(); if(el('shopCA').value!=='150') throw new Error('+ of 100 g: '+el('shopCA').value); put('shopCA','500'); unit('kg'); if(el('shopCA').value!=='0.5') throw new Error('500 g are '+el('shopCA').value+' kg'); put('shopCA','2'); unit('bottle');
+        put('shopCY','3%'); put('shopCM','Only if it is on sale'); if(!/3%/.test(prev()) || !/on sale/.test(prev())) throw new Error('not seen while written: '+prev());
+        // a tap beside the window keeps it; on the button: name, kind, how much, note, in this order, all of it inside
+        el('shopChangeOverlay').click(); if(el('shopChangeOverlay')) throw new Error('a tap beside it does not close it'); var it=_shop[id]; if(it.a!=='2 bottles' || it.y!=='3%' || it.m!=='Only if it is on sale' || it.n!=='Milk' || it.d) throw new Error('kept: '+JSON.stringify(it));
+        var b=T.tile('Milk'), parts=[].map.call(b.children, function(x){ return x.className.split(' ')[0]; }).join(); if(parts!=='sh-pic,sh-name,sh-kind,sh-amt,sh-memo') throw new Error('on the button: '+parts); if(b.scrollHeight>b.clientHeight+1 || b.scrollWidth>b.clientWidth+1) throw new Error('the details do not fit on the button'); if(T.tile('Bread').children.length!==2) throw new Error('empty details take room');
+        // bought and back: the kind and the note are still there; more of it adds up
+        T.tap('Milk'); await wait(650); shopShow('past'); if(!T.tile('Milk').querySelector('.sh-kind')) throw new Error('the history does not say which kind'); T.tap('Milk'); await wait(650); shopShow('buy'); if(_shop[id].y!=='3%' || _shop[id].a!=='2 bottles') throw new Error('back: '+JSON.stringify(_shop[id])); shopAddMany([{ n:'milk', a:'1 bottle' }]); if(_shop[id].a!=='3 bottles' || _shop[id].y!=='3%') throw new Error('one more: '+JSON.stringify(_shop[id]));
+        // ✕ leaves it as it was; Undo takes a change back; without a name it is not kept
+        shopChange(id); put('shopCY','1%'); closeM('shopChangeOverlay'); if(_shop[id].y!=='3%') throw new Error('✕ kept the change'); shopChange(id); put('shopCY','1%'); shopChangeSave(); if(_shop[id].y!=='1%') throw new Error('Save did not'); shopUndo(); if(_shop[id].y!=='3%') throw new Error('Undo did not');
+        shopChange(id); put('shopCN',''); if(shopChangeSave() || !el('shopChangeOverlay') || !document.querySelector('#shopChangeOverlay .sh-fold').open) throw new Error('a thing without a name'); closeM('shopChangeOverlay');
+        // a measure of one's own stays as it is
+        shopAddMany([{ n:'Salt', a:'a little' }]); shopChange(shopIdOf('Salt')); if(!document.querySelector('#shopChangeOverlay .sh-unit[data-k="own"].on')) throw new Error('“a little” is not offered'); shopChangeSave(); if(_shop[shopIdOf('Salt')].a!=='a little') throw new Error('it became '+_shop[shopIdOf('Salt')].a);
+        // sent as a message with all of it
+        var said='', sm=window.shareMessage; try{ window.shareMessage=function(o){ said=o.text; }; shopShare(); } finally { window.shareMessage=sm; } if(said.indexOf('3 bottles Milk (3%) \u2014 Only if it is on sale')<0) throw new Error('the message says '+said);
+        // in Hebrew the same tap writes a Hebrew word, and one bottle written in English stays English when it becomes two
+        window.i18nLang=function(){ return 'he'; }; shopChange(id); unit('jar'); if(!/3 צנצנות/.test(prev())) throw new Error('in Hebrew: '+prev()); shopChangeSave(); window.i18nLang=function(){ return 'en'; }; shopChange(id); pm=document.querySelectorAll('#shopChangeOverlay .sh-pm'); pm[0].click(); pm[0].click(); if(!/1 צנצנת/.test(prev())) throw new Error('one, in the words it was written in: '+prev()); closeM('shopChangeOverlay');
+      });
+      } finally { window.i18nLang=lang; }
     } },
 
   { id:'shop_order', group:'Features', name:'🛒 Shopping list: things and departments put in one’s own order, and it is remembered (v41.42)',

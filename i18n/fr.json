@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798385261093,
- "count": 3753,
+ "count": 3761,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3701,9 +3701,7 @@
   "Shopping": "Courses",
   "🛒 To buy": "🛒 À acheter",
   "What do you need?": "De quoi avez-vous besoin ?",
-  "Tap: bought. Hold and drag: to another place or department.": "Une touche : acheté. Maintenez et faites glisser : à une autre place ou un autre rayon.",
   "Tap something to change it.": "Touchez un article pour le modifier.",
-  "Tap something to put it back on the list.": "Touchez un article pour le remettre sur la liste.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "Il n’y a rien à acheter. Écrivez ci-dessus ce qu’il vous faut, ou reprenez des articles dans 🕘 Historique.",
   "What you buy is kept here: one tap puts it back on the list.": "Ce que vous achetez reste ici : une touche le remet sur la liste.",
   "Bought: {1}": "Acheté : {1}",
@@ -3714,7 +3712,6 @@
   "The clicking sound is off": "Le son de clic est coupé",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "Tout est retiré de la liste, pour tout votre foyer. Cela reste dans 🕘 Historique.",
   "Everything is taken off the list. It stays in 🕘 History.": "Tout est retiré de la liste. Cela reste dans 🕘 Historique.",
-  "✏️ Change it": "✏️ Modifier",
   "Department": "Rayon",
   "🗑️ Delete for good": "🗑️ Supprimer définitivement",
   "Deleted: {1}": "Supprimé : {1}",
@@ -3755,6 +3752,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "Au bout de la barre d’adresse, cliquez sur le petit écran avec la flèche, ou choisissez Installer dans le menu du navigateur.",
   "The list then has its own window and icon.": "La liste a alors sa propre fenêtre et son icône.",
   "Copy the address": "Copier l’adresse",
-  "It could not be copied: hold the address and copy it by hand.": "La copie n’a pas marché : maintenez l’adresse et copiez-la à la main."
+  "It could not be copied: hold the address and copy it by hand.": "La copie n’a pas marché : maintenez l’adresse et copiez-la à la main.",
+  "📝 Details": "📝 Détails",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "Toucher : acheté. Appui long : détails. Appui long et glisser : déplacer.",
+  "Tap: back on the list. Hold: details.": "Toucher : retour sur la liste. Appui long : détails.",
+  "Type or brand": "Type ou marque",
+  "For example: 3%, whole wheat, sliced": "Par exemple : 3%, complet, en tranches",
+  "Note for whoever is shopping": "Note pour la personne qui fait les courses",
+  "For example: only if it is on sale": "Par exemple : seulement en promotion",
+  "Name and department": "Nom et rayon",
+  "Unit of measure": "Unité de mesure",
+  "One more": "Un de plus",
+  "One less": "Un de moins"
  }
 }

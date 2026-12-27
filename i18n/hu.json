@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798385261093,
- "count": 3541,
+ "count": 3549,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3489,9 +3489,7 @@
   "Shopping": "Bevásárlás",
   "🛒 To buy": "🛒 Megvenni",
   "What do you need?": "Mire van szükséged?",
-  "Tap: bought. Hold and drag: to another place or department.": "Koppintás: megvéve. Hosszan nyomva és húzva: másik helyre vagy részlegre.",
   "Tap something to change it.": "Koppints valamire a módosításhoz.",
-  "Tap something to put it back on the list.": "Koppints valamire, hogy visszakerüljön a listára.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "Nincs mit venni. Írd be fent, mire van szükséged, vagy hozz vissza valamit innen: 🕘 Előzmények.",
   "What you buy is kept here: one tap puts it back on the list.": "Amit megveszel, itt marad: egy koppintással visszakerül a listára.",
   "Bought: {1}": "Megvéve: {1}",
@@ -3502,7 +3500,6 @@
   "The clicking sound is off": "A kattanás hangja ki van kapcsolva",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "Minden lekerül a listáról, a háztartásod minden tagjánál. Itt megmarad: 🕘 Előzmények.",
   "Everything is taken off the list. It stays in 🕘 History.": "Minden lekerül a listáról. Itt megmarad: 🕘 Előzmények.",
-  "✏️ Change it": "✏️ Módosítás",
   "Department": "Részleg",
   "🗑️ Delete for good": "🗑️ Végleges törlés",
   "Deleted: {1}": "Törölve: {1}",
@@ -3543,6 +3540,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "A címsor végén kattints a nyilas kis képernyőre, vagy válaszd a Telepítés pontot a böngésző menüjében.",
   "The list then has its own window and icon.": "A listának ezután saját ablaka és ikonja lesz.",
   "Copy the address": "Cím másolása",
-  "It could not be copied: hold the address and copy it by hand.": "Nem sikerült másolni: tartsd nyomva a címet, és másold ki kézzel."
+  "It could not be copied: hold the address and copy it by hand.": "Nem sikerült másolni: tartsd nyomva a címet, és másold ki kézzel.",
+  "📝 Details": "📝 Részletek",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "Koppintás: megvéve. Hosszú nyomás: részletek. Nyomva tartás és húzás: áthelyezés.",
+  "Tap: back on the list. Hold: details.": "Koppintás: vissza a listára. Hosszú nyomás: részletek.",
+  "Type or brand": "Fajta vagy márka",
+  "For example: 3%, whole wheat, sliced": "Például: 3%, teljes kiőrlésű, szeletelt",
+  "Note for whoever is shopping": "Megjegyzés a bevásárlónak",
+  "For example: only if it is on sale": "Például: csak ha akciós",
+  "Name and department": "Név és részleg",
+  "Unit of measure": "Mértékegység",
+  "One more": "Eggyel több",
+  "One less": "Eggyel kevesebb"
  }
 }

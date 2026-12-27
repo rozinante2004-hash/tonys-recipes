@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798385261093,
- "count": 4057,
+ "count": 4065,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4005,9 +4005,7 @@
   "Shopping": "買い物",
   "🛒 To buy": "🛒 買うもの",
   "What do you need?": "何が必要ですか？",
-  "Tap: bought. Hold and drag: to another place or department.": "タップ：購入済み。長押しして動かす：別の場所や売り場へ。",
   "Tap something to change it.": "変えたいものをタップしてください。",
-  "Tap something to put it back on the list.": "タップするとリストに戻ります。",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "買うものはありません。上の欄に必要なものを書くか、「🕘 履歴」から戻してください。",
   "What you buy is kept here: one tap puts it back on the list.": "買ったものはここに残ります。タップすればリストに戻ります。",
   "Bought: {1}": "購入済み：{1}",
@@ -4018,7 +4016,6 @@
   "The clicking sound is off": "クリック音：オフ",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "リストからすべて外されます。世帯の全員に反映されます。「🕘 履歴」には残ります。",
   "Everything is taken off the list. It stays in 🕘 History.": "リストからすべて外されます。「🕘 履歴」には残ります。",
-  "✏️ Change it": "✏️ 変更",
   "Department": "売り場",
   "🗑️ Delete for good": "🗑️ 完全に削除",
   "Deleted: {1}": "削除しました：{1}",
@@ -4059,6 +4056,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "アドレスバーの端にある矢印付きの小さな画面を押すか、ブラウザのメニューで「インストール」を選んでください。",
   "The list then has its own window and icon.": "リスト専用のウィンドウとアイコンができます。",
   "Copy the address": "アドレスをコピー",
-  "It could not be copied: hold the address and copy it by hand.": "コピーできませんでした。アドレスを長押しして手動でコピーしてください。"
+  "It could not be copied: hold the address and copy it by hand.": "コピーできませんでした。アドレスを長押しして手動でコピーしてください。",
+  "📝 Details": "📝 詳細",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "タップ：購入済み。長押し：詳細。長押ししてドラッグ：移動。",
+  "Tap: back on the list. Hold: details.": "タップ：リストに戻す。長押し：詳細。",
+  "Type or brand": "種類・ブランド",
+  "For example: 3%, whole wheat, sliced": "例：3%、全粒粉、スライス",
+  "Note for whoever is shopping": "買い物をする人へのメモ",
+  "For example: only if it is on sale": "例：特売のときだけ",
+  "Name and department": "名前と売り場",
+  "Unit of measure": "単位",
+  "One more": "1つ増やす",
+  "One less": "1つ減らす"
  }
 }

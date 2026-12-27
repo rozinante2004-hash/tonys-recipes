@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798385261093,
- "count": 4052,
+ "count": 4060,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4000,9 +4000,7 @@
   "Shopping": "Покупки",
   "🛒 To buy": "🛒 Купить",
   "What do you need?": "Что нужно?",
-  "Tap: bought. Hold and drag: to another place or department.": "Нажатие: куплено. Удерживайте и тяните: на другое место или в другой отдел.",
   "Tap something to change it.": "Нажмите на что-нибудь, чтобы изменить.",
-  "Tap something to put it back on the list.": "Нажмите, чтобы вернуть в список.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "Покупать нечего. Напишите выше, что нужно, или верните что-нибудь из раздела «🕘 История».",
   "What you buy is kept here: one tap puts it back on the list.": "Купленное хранится здесь: одно нажатие возвращает его в список.",
   "Bought: {1}": "Куплено: {1}",
@@ -4013,7 +4011,6 @@
   "The clicking sound is off": "Звук щелчка выключен",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "Всё будет убрано из списка — для всех в вашей семье. В разделе «🕘 История» всё останется.",
   "Everything is taken off the list. It stays in 🕘 History.": "Всё будет убрано из списка. В разделе «🕘 История» всё останется.",
-  "✏️ Change it": "✏️ Изменить",
   "Department": "Отдел",
   "🗑️ Delete for good": "🗑️ Удалить насовсем",
   "Deleted: {1}": "Удалено: {1}",
@@ -4054,6 +4051,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "В конце адресной строки нажмите на маленький экран со стрелкой или выберите «Установить» в меню браузера.",
   "The list then has its own window and icon.": "У списка появятся своё окно и значок.",
   "Copy the address": "Скопировать адрес",
-  "It could not be copied: hold the address and copy it by hand.": "Не удалось скопировать: удерживайте адрес и скопируйте его вручную."
+  "It could not be copied: hold the address and copy it by hand.": "Не удалось скопировать: удерживайте адрес и скопируйте его вручную.",
+  "📝 Details": "📝 Подробности",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "Касание: куплено. Долгое нажатие: подробности. Удержать и перетащить: переместить.",
+  "Tap: back on the list. Hold: details.": "Касание: вернуть в список. Долгое нажатие: подробности.",
+  "Type or brand": "Вид или марка",
+  "For example: 3%, whole wheat, sliced": "Например: 3%, цельнозерновой, в нарезке",
+  "Note for whoever is shopping": "Заметка для того, кто покупает",
+  "For example: only if it is on sale": "Например: только по акции",
+  "Name and department": "Название и отдел",
+  "Unit of measure": "Единица измерения",
+  "One more": "На один больше",
+  "One less": "На один меньше"
  }
 }

@@ -39,7 +39,11 @@ async function run(b, lang) {
   // a department by its ≡, above all of them
   const head = await mid('#shopBody .sh-dep[data-dep="produce"] .sh-dhead'); await drag(await mid('#shopBody .sh-dep[data-dep="dairy"] .sh-grip'), { x: head.x, y: head.y - 6 }, 20); ok('a department dragged above the others', (await list()).startsWith('dairy:'), await list());
   // held and let go: it can be changed, and is not bought
-  q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(300); ok('held and let go: it opens to be changed, and stays on the list', await p.locator('#shopChangeOverlay').count() === 1 && (await list()).includes('Bread'), await list());
+  q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(300); ok('held and let go: its details open, and it stays on the list', await p.locator('#shopChangeOverlay').count() === 1 && (await list()).includes('Bread'), await list());
+  // written there under a finger, and on the button afterwards
+  for (let i = 0; i < 2; i++) await p.locator('#shopChangeOverlay .sh-pm').nth(1).tap(); await p.locator('#shopChangeOverlay .sh-unit[data-k="pack"]').tap(); await p.locator('#shopCY').fill('Whole wheat'); await p.locator('#shopChangeOverlay .pl-go').tap(); await p.waitForTimeout(500);
+  const said = await p.locator(tile('Bread')).first().innerText(); ok('…two packs of one kind, on its button', /2/.test(said) && /Whole wheat/.test(said) && await p.locator('#shopChangeOverlay').count() === 0, said);
+  q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(1150); ok('held on without letting go: the details come by themselves', await p.locator('#shopChangeOverlay').count() === 1); await T('touchEnd'); await p.waitForTimeout(500); ok('…and lifting the finger neither closes them nor buys the thing', await p.locator('#shopChangeOverlay').count() === 1 && (await list()).includes('Bread'), await list());
   await p.evaluate(() => closeM('shopChangeOverlay')); await p.waitForTimeout(450); await p.locator('#shopBody .sh-grip').first().tap(); await p.waitForTimeout(200); ok('≡ tapped: the order of the departments', await p.locator('#shopOrderOverlay').count() === 1);
   await c.close();
 }

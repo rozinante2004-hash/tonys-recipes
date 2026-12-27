@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798385261093,
- "count": 4179,
+ "count": 4187,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4127,9 +4127,7 @@
   "Shopping": "קניות",
   "🛒 To buy": "🛒 לקנות",
   "What do you need?": "מה צריך?",
-  "Tap: bought. Hold and drag: to another place or department.": "הקשה: נקנה. החזקה וגרירה: למקום אחר או למחלקה אחרת.",
   "Tap something to change it.": "הקישו על פריט כדי לשנות אותו.",
-  "Tap something to put it back on the list.": "הקישו על פריט כדי להחזיר אותו לרשימה.",
   "There is nothing to buy. Write what you need in the box above, or bring things back from 🕘 History.": "אין מה לקנות. כתבו למעלה מה צריך, או החזירו פריטים מתוך 🕘 היסטוריה.",
   "What you buy is kept here: one tap puts it back on the list.": "מה שקניתם נשמר כאן: הקשה אחת מחזירה אותו לרשימה.",
   "Bought: {1}": "נקנה: {1}",
@@ -4140,7 +4138,6 @@
   "The clicking sound is off": "צליל ההקשה כבוי",
   "Everything is taken off the list, for everyone in your household. It stays in 🕘 History.": "הכול יורד מהרשימה, אצל כל בני הבית, ונשמר תחת 🕘 היסטוריה.",
   "Everything is taken off the list. It stays in 🕘 History.": "הכול יורד מהרשימה, ונשמר תחת 🕘 היסטוריה.",
-  "✏️ Change it": "✏️ עריכת הפריט",
   "Department": "מחלקה",
   "🗑️ Delete for good": "🗑️ מחק לתמיד",
   "Deleted: {1}": "נמחק: {1}",
@@ -4181,6 +4178,17 @@
   "At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.": "בקצה שורת הכתובת לחצו על המסך הקטן עם החץ, או בחרו בהתקנה בתפריט הדפדפן.",
   "The list then has its own window and icon.": "לרשימה יהיו חלון וסמל משלה.",
   "Copy the address": "העתק את הכתובת",
-  "It could not be copied: hold the address and copy it by hand.": "לא ניתן היה להעתיק: לחצו לחיצה ארוכה על הכתובת והעתיקו אותה ידנית."
+  "It could not be copied: hold the address and copy it by hand.": "לא ניתן היה להעתיק: לחצו לחיצה ארוכה על הכתובת והעתיקו אותה ידנית.",
+  "📝 Details": "📝 פרטים",
+  "Tap: bought. Hold: details. Hold and drag: move it.": "הקשה: נקנה. לחיצה ארוכה: פרטים. לחיצה ארוכה וגרירה: העברה.",
+  "Tap: back on the list. Hold: details.": "הקשה: חזרה לרשימה. לחיצה ארוכה: פרטים.",
+  "Type or brand": "סוג או מותג",
+  "For example: 3%, whole wheat, sliced": "למשל: 3%, מחיטה מלאה, פרוס",
+  "Note for whoever is shopping": "הערה למי שקונה",
+  "For example: only if it is on sale": "למשל: רק אם זה במבצע",
+  "Name and department": "שם ומחלקה",
+  "Unit of measure": "יחידת מידה",
+  "One more": "עוד אחד",
+  "One less": "אחד פחות"
  }
 }
