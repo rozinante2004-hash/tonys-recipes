@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798385261093,
- "count": 4194,
+ "count": 4207,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4167,10 +4167,8 @@
   "There is no room for more on the list.": "אין מקום לעוד פריטים ברשימה.",
   "The list could not be shared with your household just now — it is kept on this device.": "לא ניתן היה לשתף את הרשימה עם משק הבית שלכם כרגע — היא נשמרת במכשיר הזה.",
   "📱 An icon of its own": "📱 סמל משלה במסך הבית",
-  "The shopping list opens straight from it, without going through the recipes.": "רשימת הקניות נפתחת ממנו ישר, ללא מעבר דרך המתכונים.",
   "Copy the address below, open Safari and paste it there.": "העתיקו את הכתובת שלמטה, פתחו את Safari והדביקו אותה שם.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "פתחו את הרשימה מהסמל החדש והתחברו שם פעם אחת: באייפון כל סמל עומד בפני עצמו.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "לחצו לחיצה ארוכה על סמל האפליקציה במסך הבית, עד שנפתח תפריט קטן.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "גררו את “Shopping list” מהתפריט הקטן למקום פנוי במסך.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "אם היא עדיין לא מופיעה בתפריט, פתחו את האפליקציה שוב מחר: הטלפון מעדכן את הסמלים בעצמו.",
@@ -4196,6 +4194,21 @@
   "Everyone in your household sees the photo.": "כל בני הבית רואים את התמונה.",
   "Another picture": "ציור אחר",
   "A word, or an emoji of your own": "מילה, או אימוג׳י משלכם",
-  "That photo could not be read. Please try another one.": "לא ניתן היה לקרוא את התמונה. נסו תמונה אחרת."
+  "That photo could not be read. Please try another one.": "לא ניתן היה לקרוא את התמונה. נסו תמונה אחרת.",
+  "The shopping list opens straight from it, at once and without signing in.": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.",
+  "Press “Open the list’s page” below.": "הקישו למטה על \"פתח את דף הרשימה\".",
+  "Open the list’s page": "פתח את דף הרשימה",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "שם הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "עכשיו הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "מי שהכתובת הזו בידיו יכול לראות ולשנות את רשימת הקניות, ושום דבר אחר שלכם: שמרו אותה בתוך הבית.",
+  "🔄 Make a new address": "🔄 צור כתובת חדשה",
+  "Make a new address?": "ליצור כתובת חדשה?",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "סמלים שיצרתם עם הכתובת הישנה לא יפתחו יותר את הרשימה. הוסיפו אותם מחדש עם הכתובת החדשה.",
+  "The old address no longer works.": "הכתובת הישנה כבר לא פועלת.",
+  "Not now: there is no connection. Try again in a moment.": "לא עכשיו: אין חיבור. נסו שוב בעוד רגע.",
+  "This list is only on this device.": "הרשימה הזו נמצאת רק במכשיר הזה.",
+  "Open my household’s list": "פתח את רשימת הבית שלי",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "הסמל הזה כבר לא פותח את הרשימה שלכם. צרו חדש באפליקציה: 🛒 רשימת קניות ← 📱 סמל משלה במסך הבית.",
+  "Fetching the list…": "מביאים את הרשימה…"
  }
 }

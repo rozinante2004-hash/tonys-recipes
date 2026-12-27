@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.45 -->
+<!-- Tony's Recipes Collection v41.46 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,9 +75,12 @@
 <script id="shopHead">
   // v41.42 — 🛒 the shopping list opened from an icon of its own (?shop=1): added to a home screen from here, it is that icon,
   // name and address the phone keeps — so the manifest is changed before the phone reads it (openShop: SHOP_APP)
-  if (/[?&]shop=1(&|$)/.test(location.search)) {
+  // v41.46 — ?shop=<40 characters>: the address that opens the list without signing in. Safari keeps the address it stands on only when
+  // there is no manifest to say another; the other browsers keep the address in this browser, and the manifest's is enough.
+  if (/[?&]shop=(1|[a-z0-9]{40})(&|$)/.test(location.search)) {
     document.documentElement.classList.add('shop-app');
-    document.querySelector('link[rel="manifest"]').href = 'manifest-shop.json';
+    var shopMf = document.querySelector('link[rel="manifest"]');
+    if (!/[?&]shop=1(&|$)/.test(location.search) && !/Chrom(e|ium)\//.test(navigator.userAgent)) shopMf.remove(); else shopMf.href = 'manifest-shop.json';
     document.querySelector('link[rel="apple-touch-icon"]').href = 'icons/shop-192.png';
   }
 </script>
@@ -702,6 +705,8 @@
         });
       }
 
+      if (window.shopConnect) try { window.shopConnect(); } catch (e) {}   // v41.46 — the shopping list's own icon does not wait for a sign-in
+
       // v37.57 — the sign-in token the Worker checks for AI per household,
       // kept fresh (Firebase renews it hourly and says so here).
       if (_fbAuth.onIdTokenChanged) _fbAuth.onIdTokenChanged(function(u) {
@@ -781,8 +786,7 @@
           window._pendingRemoteData = null;
           var banner = document.getElementById('refreshBanner');
           if (banner) banner.style.display = 'none';
-          // v41.42 — opened from the shopping list's own icon, there is no header with a Sign in button behind it
-          if (document.documentElement.classList.contains('shop-app')) { var lsShop = document.getElementById('loginScreen'); if (lsShop) lsShop.style.display = 'flex'; }
+          if (window.shopSettled) try { window.shopSettled(); } catch (e) {}   // v41.46 — the shopping list's own icon: no sign-in screen over it
         }
       });
     }
@@ -10190,6 +10194,7 @@ async function householdLeave() {
   if (await askConfirm({ icon: '\u{1F6AA}', title: 'Leave ' + (_household.name || 'this household') + '?',
       message: 'You will no longer see its recipes. Someone in it can invite you back.', okLabel: 'Leave', danger: true }) !== true) return;
   try { await hhRef().collection('requests').doc(window._fbUser.uid).delete(); } catch(e) {}
+  await shopLeaving(_household.hid);   // v41.46
   await hhRef().collection('members').doc(window._fbUser.uid).delete();
   try { localStorage.removeItem(HOUSEHOLD_KEY); } catch(e) {}
   householdReopen();
@@ -10361,7 +10366,7 @@ async function householdRemoveMember(m) {
     try { var nt = await hhDb().collection('pendingNotice').doc(m.email).get();
           if (nt.exists && (nt.data() || {}).hid === _cloudHid) await nt.ref.delete(); } catch(e) {}
   }
-  else await hhRef().collection('members').doc(m.uid).delete();
+  else { await hhRef().collection('members').doc(m.uid).delete(); shopTurnKey(_cloudHid, m.uid).catch(shopLog('The shopping list could not be moved after somebody left')); }   // v41.46 — their icon no longer opens the list; the others' do
   await householdLoadMembers(); renderAccessMembers();
   toast('✅ ' + m.email + ' removed');
   // v41.36 (the audit of 26 Dec 2026, A3) — the server hears of it now, not within the day: it stops this kitchen's
@@ -10422,6 +10427,7 @@ async function householdWipe(hid, onStep) {
       await b.commit(); n += Math.min(400, refs.length - i);
     }
   }
+  try { await shopWipe(hid, inBatches); } catch (e) { shopLog('The household’s shopping list could not be deleted')(e); }   // v41.46 — before the page that says where it is
   var kinds = ['recipes', 'photos', 'secretRecipes', 'secretPhotos', 'chats', 'state', 'planner'];   // v38.96 — 🔒 the secret ones too; v40.05 — the Work Planner
   for (var k = 0; k < kinds.length; k++) {
     if (onStep) onStep(k, 'Deleting the ' + kinds[k] + '…');
@@ -10629,6 +10635,7 @@ async function accountDelete(opts) {
     for (var l = 0; l < leave.length; l++) {
       try { await hhReport({ hid: leave[l].hid, left: true }); } catch(e) {}
       try { await hhRef(leave[l].hid).collection('requests').doc(user.uid).delete(); } catch(e) {}
+      await shopLeaving(leave[l].hid);   // v41.46
       await hhRef(leave[l].hid).collection('members').doc(user.uid).delete();
     }
     progressStep(1, 'Places kept for you…');
@@ -11658,6 +11665,7 @@ async function setupWizMaybe() {
   return shown;
 }
 async function setupWizMaybeNow() {
+  if (document.documentElement.classList.contains('shop-app')) return false;   // v41.46 — the shopping list's own icon: nothing comes before the list
   if (!setupWizAllowed()) return false;
   var forced = setupForced() || !!invitedHere();   // v41.15 — or the link of an invitation, also on a browser already used
   // v40.22 — a visit from …/?invite-me came for an invitation: the welcome ("Ready? Let's go!") followed the request
@@ -13551,7 +13559,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.45';
+var APP_VERSION = 'v41.46';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -17192,6 +17200,8 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
 .sh-plus { flex: none; width: 58px; height: 50px; border-radius: 14px; font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
 .sh-sugs { display: flex; flex-wrap: wrap; gap: 10px 8px; } .sh-sugs:not(:empty) { padding-bottom: 12px; } .sh-sug { --c: #6B4A3E; --l: #7A584B; --k: #3E2A22; min-height: 40px; padding: 6px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; } .sh-sug.on { opacity: .62; }
 .sh-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px max(14px, calc((100% - 1100px) / 2)) 26px; border-top: 1px solid var(--border); background: var(--bg); }
+html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the list's own icon asks nobody who they are */
+.sh-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px max(14px, calc((100% - 1100px) / 2)); font-size: 13.5px; line-height: 1.45; color: var(--ink); background: var(--bg); border-top: 1px solid var(--border); } .sh-bar[hidden] { display: none; }
 .sh-hint { font-size: 12.5px; color: var(--muted); padding: 6px 0 2px; line-height: 1.45; }
 .sh-dep { padding: 2px 0 7px; border-radius: 14px; position: relative; } .sh-dhead { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; color: var(--heading); font-weight: 700; } .sh-dname { flex: 1; min-width: 0; } .sh-day { font-size: 15px; }
 .sh-grip { flex: none; width: 46px; height: 40px; border: none; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: grab; touch-action: none; border-radius: 10px; }
@@ -17202,9 +17212,9 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
 .sh-kind { font-size: 13.5px; font-weight: 600; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .sh-memo { font-size: 12.5px; line-height: 1.25; font-weight: 400; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .sh-amt + .sh-memo { margin-top: 2px; }
 .sh-det { display: flex; gap: 16px; align-items: center; margin: 4px 0 14px; } #shopCP { flex: none; width: 116px; border: none; background: none; padding: 0; font: inherit; cursor: pointer; } #shopCP .sh-tile { width: 100%; box-sizing: border-box; margin-bottom: 7px; } .sh-look { width: 100%; margin: 12px 0 0; }
 .sh-photo { display: block; width: 100%; height: 80px; object-fit: cover; border-radius: 10px; background: #fff; pointer-events: none; margin-bottom: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.4); } @media (min-width: 700px) { .sh-photo { height: 98px; } }
-.sh-lookp { display: flex; justify-content: center; align-items: center; min-height: 120px; margin: 4px 0 14px; } .sh-lookp .sh-tile { width: 122px; } .sh-lookp .sh-pic { font-size: 62px; } .sh-big { display: block; max-width: 100%; max-height: 46vh; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); } .sh-wait { font-size: 40px; }
+.sh-lookp { display: flex; justify-content: center; align-items: center; min-height: 120px; margin: 4px 0 14px; } .sh-lookp .sh-tile { width: 122px; } .sh-lookp .sh-pic { font-size: 62px; } .sh-art { display: inline-block; width: 1.45em; height: 1.45em; margin: -.12em 0; vertical-align: middle; } .sh-big { display: block; max-width: 100%; max-height: 46vh; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); } .sh-wait { font-size: 40px; }
 .sh-files { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .sh-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; } .sh-file input { position: absolute; width: 1px; height: 1px; opacity: 0; } .sh-file:focus-within { outline: 3px solid var(--terracotta); outline-offset: 2px; } .sh-lookn { text-align: center; margin: 10px 0 2px; }
-.sh-emos { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; padding: 8px 2px 16px; } .sh-emos .ml-note { grid-column: 1 / -1; } .sh-emo { min-height: 50px; padding: 0; font-size: 28px; line-height: 1; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); cursor: pointer; } .sh-emo.on { outline: 3px solid var(--terracotta); outline-offset: 1px; } .sh-many { flex: 1; min-width: 0; } .sh-many .sh-lab { margin-top: 0; }
+.sh-emos { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; padding: 8px 2px 16px; } .sh-emos .ml-note, .sh-emoh { grid-column: 1 / -1; } .sh-emoh { font-size: 13.5px; font-weight: 700; color: var(--heading); margin-top: 8px; } .sh-emo { min-height: 50px; padding: 0; font-size: 28px; line-height: 1; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); cursor: pointer; } .sh-emo.on { outline: 3px solid var(--terracotta); outline-offset: 1px; } .sh-many { flex: 1; min-width: 0; } .sh-many .sh-lab { margin-top: 0; }
 .sh-count { display: flex; align-items: center; gap: 7px; } .sh-count .form-input { flex: 1; min-width: 0; height: 52px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; border-radius: 14px; padding-inline: 4px; } .sh-pm { flex: none; width: 48px; height: 48px; border-radius: 14px; font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 5px; }
 .sh-units { display: flex; flex-wrap: wrap; gap: 11px 7px; padding-bottom: 8px; } .sh-unit { --c: #7A6A5E; --l: #857569; --k: #4A3E36; flex: 1 0 auto; min-width: 58px; min-height: 42px; border-radius: 11px; padding: 4px 10px; font-size: 14px; font-weight: 600; } .sh-unit.on { --c: var(--terracotta-fill); --l: var(--terracotta-fill); --k: #7A2A08; }
 .sh-fold { margin: 12px 0 14px; border-top: 1px dashed var(--border); } .sh-fold summary { padding: 13px 2px; font-size: 14px; font-weight: 600; color: var(--heading); cursor: pointer; }
@@ -17779,7 +17789,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
   // setupWizClose — or 15 seconds, whatever happens — shows it again.
   (function () {
     try {
-      if (window.APP_CONFIG.dataLayout !== 'households' || navigator.webdriver) return;
+      if (window.APP_CONFIG.dataLayout !== 'households' || navigator.webdriver || document.documentElement.classList.contains('shop-app')) return;
       var forced = /[?&]setup=1(&|$)/.test(location.search), used = false;
       if (!forced) {
         if (localStorage.getItem('mkn_setup_seen') || localStorage.getItem('tonys_tour_done') || localStorage.getItem('mkn_tester_welcome')
@@ -17809,7 +17819,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.45</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.46</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17901,7 +17911,7 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown { direction: 
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.45</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.46</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22533,8 +22543,9 @@ var I18N_EXTRA = [
   'Drinks', 'Cleaning and home', 'Hygiene and pharmacy', 'Babies and pets', 'Other things', '\u{1F6D2} Put on our shopping list', 'On the shopping list: {1}',
   'Open the list', 'This recipe has no ingredients to buy.', 'There is no room for more on the list.',
   'The list could not be shared with your household just now — it is kept on this device.', '\u{1F4F1} An icon of its own',
-  'The shopping list opens straight from it, without going through the recipes.', 'Copy the address below, open Safari and paste it there.',
-  'Tap Share (the square with the arrow), then “Add to Home Screen”.', 'Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.',
+  'The shopping list opens straight from it, at once and without signing in.', 'Press “Open the list’s page” below.', 'Open the list’s page', 'There, tap Share (the square with the arrow), then “Add to Home Screen”.', 'Now tap Share (the square with the arrow), then “Add to Home Screen”.', 'Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.', '\u{1F504} Make a new address', 'Make a new address?', 'Your icons made with the old address stop opening the list. Add them again with the new one.', 'The old address no longer works.', 'Not now: there is no connection. Try again in a moment.', 'This list is only on this device.', 'Open my household’s list', 'This icon no longer opens your list. Make a new one in the app: \u{1F6D2} Shopping list → \u{1F4F1} An icon of its own.', 'Fetching the list…',
+  'Copy the address below, open Safari and paste it there.',
+  'Tap Share (the square with the arrow), then “Add to Home Screen”.',
   'Hold the app’s icon on the Home Screen until its small menu opens.', 'Drag “Shopping list” from the menu to an empty place on the screen.',
   'If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.', 'Open the address below in Chrome or Edge.',
   'At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.', 'The list then has its own window and icon.',
@@ -42732,8 +42743,8 @@ var HELP_SYSTEM_PROMPT = [
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
   "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
-  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): ··· More → 🧰 Tools → 🛒 Shopping list — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too. Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception: what you tap is sent when there is a connection again.",
-  "- 📱 AN ICON FOR THE SHOPPING LIST (v41.42; also asked as 'open the shopping list directly', 'shopping list on my home screen'): 📱 An icon of its own, at the end of the list, says what to do on this device and gives the address to open. iPhone: that address in Safari, Share, Add to Home Screen; the first time, sign in there once (an iPhone keeps every icon separate). Android: hold the app's icon until its small menu opens and drag Shopping list out of it onto the screen. Computer: the address in Chrome or Edge, then Install at the end of the address bar. From its own icon the list opens at once, without the recipes; 📖 at the top goes to them.",
+  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): ··· More → 🧰 Tools → 🛒 Shopping list — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too. Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception: what you tap is sent when there is a connection again.",
+  "- 📱 AN ICON FOR THE SHOPPING LIST (v41.42; also asked as 'open the shopping list directly', 'shopping list on my home screen'): 📱 An icon of its own, at the end of the list, says what to do on this device and gives the address to open. NO SIGN-IN (v41.46): the icon opens the household's list at once; nobody is asked who they are. iPhone: Open the list's page (from the installed app: copy the address and open it in Safari), Share, Add to Home Screen. An icon made before v41.46 has the old address: delete it and add the new one. Android: hold the app's icon until its small menu opens and drag Shopping list out of it onto the screen. Computer: the address in Chrome or Edge, then Install at the end of the address bar. From its own icon the list opens at once, without the recipes; 📖 at the top goes to them (and there one signs in). Whoever has the address can see and change the shopping list, and nothing else of yours: keep it within the household; it can be given to somebody at home who has no account. 🔄 Make a new address closes the old one. Whoever leaves the household, or is removed, loses the list with it; the others' icons go on working. 'This list is only on this device' under the box means that the icon has the plain address and nobody is signed in: Open my household's list signs in.",
   "- 🛒 SHOPPING LIST FOR THE WEEK (v41.37): in 📅 Weekly Meal Plan, at the bottom. One list from all the planned dishes, the amounts for the servings you planned, the same thing to buy added up ('1 onion' and '2 onions, chopped' too; Show as in the recipes undoes that). Under each line: which dishes need it. The days at the top choose what is on it (days already past are left out at first). What is in 🥫 My pantry stands last, not ticked. Then 🛒 Put on our shopping list (the kitchen's own list, above), 📲 Open in Bring!, or 📤 Send or copy the list — WhatsApp, e-mail, any app, or copied. Dishes without a recipe have no ingredients to list.",
   "- 🗓️ WORK PLANNER (v40.05–v40.12): ··· More → 🧰 Tools → 🗓️ Work Planner — for cooking several dishes at once: it shows each dish's work and quiet time on one chart and proposes the order that finishes soonest. THE WINDOW fills the screen; its top bar — 🗓️ Work Planner, ↩︎ Undo and ✕ — stays while you scroll. Under it: + Add recipe, 🍳 Your kitchen, and 👩‍🍳 Cooks: 1 or 2. YOUR KITCHEN'S EQUIPMENT: the first time, the planner asks once how many 🔥 stove burners, ♨️ ovens, 🌡️ sous vide devices, 🍲 pressure or slow cookers, 🍟 air fryers, ⚡ microwaves, 🍖 grills and 🥣 stand mixers the kitchen has, and + Add other equipment for up to six of its own (a name and how many, e.g. Thermomix); Save (Close keeps the usual numbers — 4 burners, 1 oven, 1 microwave). It is kept for the whole household and not asked again. To see it or change it later: the 🍳 Your kitchen button (it opens that window, each piece by name and number). When the AI reads a recipe that needs equipment the kitchen has not listed — a sous vide at 0, or something outside the list such as a food dehydrator — it is added (one of it; equipment outside the list as one of your own, six at most) and a message says what was added: correct it in 🍳 Your kitchen. What you take away yourself there (a number set to 0, one of your own removed) is not added back; a dish that needs it then shows ⚠️ (your kitchen has none — counted as one). ADDING DISHES: + Add recipe → 📖 Add from the recipe list (the recipe list opens in select mode with its search box held at the top: tap several — your own and, if your kitchen is linked with others, the linked kitchens' recipes too; ticks stay while you search — then 🗓️ Add to the Work Planner at the bottom; ✕ Cancel goes back) or ✏️ Fill in manually (a name and the overall time — 45, or 1:30 — planned as one block of work). Or, in the recipe list: ☑ Select, tick recipes, then 🗓️ Add to the Work Planner among the select bar's actions. A COLLECTION is never added as one dish: a window, 📚 Which recipes from the collection?, lists its recipes to tick — one or several (a recipe already in the plan cannot be ticked) — and 🗓️ Add to the Work Planner brings each ticked recipe in as a dish of its own; Cancel adds none of them. Up to 12 dishes. THE AI READS each recipe once (what it found is kept for the household and used again): its steps become WORK (the cook is busy — a solid block) and QUIET time (simmering, baking, resting — a thin line), and which equipment each step occupies (a small 🔥, ♨️… above it; the legend under the chart names each icon shown). A recipe without quiet time, or one filled in by hand, is one block. A MULTI-DAY RECIPE (marinating, brining or curing overnight or for days, an overnight rise…) is planned only up to its first step that waits for another day: its chart, its ⏱ time (with 🌙), the scale every dish is drawn on, 'Until here', ⏱ Everything and 🔀 Propose order count only that part; under its chart '🌙 Then, on another day: …' says what comes after (the waiting step and how long — in days when it is a day or more, '8 days' — + the time of the rest) — not planned here. The AI leaves out the time a finished dish only keeps (a week in the fridge). (A quiet step the AI marks as waiting until another day, or any quiet step of 12 hours or more; a slow cooker on low for 8 hours the same day is not one.) ≈ beside a time: the AI could not read that recipe, so it is one block of its stated time. ↻ reads a recipe again (if it was misread). EACH DISH'S ROW: its full name on a line of its own (two lines at most — tap the name to open that recipe on top of the planner; close it and you are back in the planner, as you left it; a dish filled in by hand has no recipe to open), 🤝 if it comes from a linked kitchen, ✏️ if filled in by hand, ⏱ its own time; then its chart (every dish on the same scale; before 🔀 Propose order the dishes are drawn one after another in the list's order, as one cook would make them); then 📌 ✓ ↻ ✕ and 'Until here' (the time used by then; before proposing, as if cooked one after another). Tap a block or a line in the chart to see that step's name and how long it takes (and its equipment), above it; tap again, or elsewhere, to hide it. THE ORDER of the list is the order the dishes are started in: drag a dish by its ⠿ handle (or ↑ ↓ on the keyboard) to change it — the times show how long that order takes. 🔀 Propose order arranges the dishes for the shortest total time, fitting one dish's work into another's quiet time and never using more of a piece of equipment at once than the kitchen has (two pots and one burner: the second waits; a dotted line is a dish waiting for a free cook or equipment). 📌 pins a dish: 🔀 Propose order keeps it at its place and arranges the others around it (tap 📌 again to unpin). ✓ marks a dish done: it stays greyed in the chart and the others' times do not change; the next 🔀 Propose order leaves it out (it goes last, without a chart, and the rest is planned without it); ✓ again puts it back. 👩‍🍳 Cooks: with two, two blocks of work can run at once (the second cook's are green). ⏱ Everything: the total, and beside it how long one after another would take. ✕ removes one dish; 🗑️ Clear the list removes them all (the kitchen's equipment stays). FOLDED WAITING: a stretch of 20 minutes or more in which nobody has anything to do (everything simmering, baking or resting) is folded into a narrow striped band, with its length written above it ('≈ 1:55') and the time after it on the axis — so a soup that simmers for hours does not shrink the other dishes to slivers; the rest of the chart keeps one true scale, and every dish keeps its place in time. 👩‍🍳 YOU: the row above the dishes holds all the work in one line — it shows you do one thing at a time (with two cooks, after 🔀 Propose order, a row for the second cook too); tap a block to see the dish and the step. 📋 RUN SHEET (the button beside 🔀 Propose order): the plan as a list of steps in the order to do them, at clock times from 'Start at' (now, or a time you choose; 'Now' sets it again) — each step's dish, how long and its equipment, '⏳ Nothing to do until …' where there is a break, '✓ … is ready' when a dish is, a multi-day dish's '— the rest on another day', and '✓ Everything is ready'; tick each step as you go (the ticks are kept on this device); tap a dish's name to open its recipe on top of the run sheet — close it and you are back in the run sheet; it follows the plan when the plan changes. ↩︎ UNDO puts back the plan as it was before your last change — a dish added, removed, moved, pinned or marked done, the order proposed, the list cleared, the cooks or the equipment changed, a recipe read again; tap it again for the change before, up to 20 changes. It is greyed when there is nothing to undo, while a recipe is being read, and after someone else in the household changed the plan (undoing would throw their change away). SHARED: the plan is shared with everyone in the household — anyone can add, remove or clear; signed out, it stays on this device. In Hebrew, a block of work is called 'יחידת עבודה' (never 'גוש'). [GO:work-planner] leads there.",
   "- 🔔 CHAT NOTIFICATIONS WHEN THE APP IS CLOSED (v40.02): at the foot of 👪 Chat with family members, and of 💬 Chats with linked kitchens, tap 🔔 Notify me of new messages when the app is closed; the phone (or computer) asks whether to allow notifications — say Allow. From then on a new message shows as a notification, with who wrote it and the text and the phone's own sound, even when the app is closed; a tap on it opens that conversation. One switch for both chats, on THIS device: turn it on on each phone or computer you use. 🔕 Turn off in the same place (signing out turns it off too). The family chat: messages to everyone and to you alone; linked kitchens: messages from kitchens linked with yours (not from one still asking). Your own messages never notify you. ON AN iPHONE OR iPAD (iOS 16.4 or later) only the app on the Home Screen can: in Safari, Share → Add to Home Screen, open the app from that icon, and turn it on there. 'Notifications are blocked'? Allow them in the phone's Settings → Notifications → the app (or in the browser's settings for the site), then tap 🔔 again. While the app is open on the screen, a message chimes and shows in the app instead. The notification makes the phone's own notification sound (the app's own kitchen sounds — ⚙️ → ♿ Accessibility → 🎵 The sound — play only while the app is open). Linked kitchens' messages stop reaching a device on which the app has not been opened for 45 days — open it once and they come again (the family chat keeps coming). ⚙️ → What leaves this device lists the device's notification service, and the Privacy Statement says what is kept for it. The message travels encrypted through the device's own notification service (Apple, Google, Mozilla or Microsoft), which cannot read it.",
@@ -48783,6 +48794,11 @@ function mealApply(ops) {
   mealKeep(); mealRender();
   return mealFlush();
 }
+// Without a connection the database answers from what this device holds — and when that is nothing yet but the change just made here, its
+// answer is that one change, not the list (v41.46: one thing ticked in the shop's cellar, and the others were gone from the screen until
+// there was reception). So what does not come from the server is added to what is here; the server's word replaces it.
+function mealCached(snap) { return !!(snap.metadata && snap.metadata.fromCache); }
+function mealSeen(snap, here, items) { return mealCached(snap) ? Object.assign({}, here, items) : items; }
 function mealListen() {
   mealStopListening();
   if (!_mealHid) return false;
@@ -48790,7 +48806,7 @@ function mealListen() {
   try {
     _mealUnsub = mealRef(hid).onSnapshot(function (snap) {
       if (_mealHid !== hid || !snap || !snap.exists) return;
-      _meals = mealOver(mealClean((snap.data() || {}).items), _mealQ);
+      _meals = mealOver(mealSeen(snap, _meals, mealClean((snap.data() || {}).items)), _mealQ);
       mealKeep(); mealRender();
     }, function (e) { syncLog('error', 'Could not listen to the meal plan', String((e && (e.code || e.message)) || e).slice(0, 120)); });
   } catch (e) { return false; }
@@ -49147,7 +49163,7 @@ async function mealFromRecipe(ref, linked) {
   if (isCollection(r)) { toast(waSay('A collection is not one dish: open one of its recipes and press \u{1F4C5} there.'), 6000); return false; }
   var mult = got.mult;
   mealLoad();
-  if (_mealHid) { try { var s = await Promise.race([mealRef(_mealHid).get(), wait(800)]); if (s && s.exists) { _meals = mealOver(mealClean((s.data() || {}).items), _mealQ); mealKeep(); } } catch (e) {} }
+  if (_mealHid) { try { var s = await Promise.race([mealRef(_mealHid).get(), wait(800)]); if (s && s.exists) { _meals = mealOver(mealSeen(s, _meals, mealClean((s.data() || {}).items)), _mealQ); mealKeep(); } } catch (e) {} }
   var day = await askChoice(r.name || '', mealDayChoices(mealToday(), 14), { icon: '\u{1F4C5}', title: waSay('For which day?') });
   if (!day || !mealRoom(day)) return false;
   var ops = {}; ops[mealNewId()] = mealMake(day, r, { mult: mult }); mealApply(ops);
@@ -49322,11 +49338,12 @@ window.mealPickDone = mealPickDone; window.mealPickOff = mealPickOff; window.mea
 // from the screen when clicked, or reappearing when clicked from history. Arranged by departments, draggable. 3D buttons with
 // click indication and a clicking sound. Visible to all household members."
 // ··· More → 🧰 Tools → 🛒 Shopping list, and an icon of its own (?shop=1: SHOP_APP, manifest-shop.json, the manifest's shortcut).
-// One list for the kitchen, one document: households/<hid>/planner/shop = { items: { <id>: { n, a, d, t, o, k, f } }, deps, by, at }:
+// One list for the kitchen, one document: shopLists/<key> = { hid, items: { <id>: { n, a, d, t, o, k, f, y, m, g, i } }, deps, at } (whose, and how it is found: shopWatch):
 // n name, a amount, d its department when a person chose one ('' = known from SHOP_WORDS), t 0 = to buy, else when it left the list
 // (🕘 History), o its place, k how often it was bought, f the recipe it came from. The id is made of the name, so milk is one
 // milk whoever writes it. As the meal plan: each change is MERGED by the item's id; what could not be sent waits here (`q`).
-var SHOP_APP = /[?&]shop=1(&|$)/.test(location.search);
+var SHOP_DOOR = (/[?&]shop=([a-z0-9]{40})(?=&|$)/.exec(location.search) || [])[1] || '';   // v41.46 — the address that opens the kitchen's list (shopDoorRef)
+var SHOP_APP = !!SHOP_DOOR || /[?&]shop=1(&|$)/.test(location.search);
 var SHOP_KEY = 'mkn_shop_', SHOP_ID = /^i[0-9a-z]{4,24}$/, SHOP_MAX = 500, SHOP_ON_MAX = 200, SHOP_MUTE_KEY = 'mkn_shop_mute';
 // key, picture, name, colour (white on it reads at 4.5:1 or more), in the order of an ordinary walk through a shop
 var SHOP_DEPS = [
@@ -49339,6 +49356,22 @@ var SHOP_DEPS = [
 // word is what is offered while typing; ! = wherever it stands, it decides ("frozen peas" are frozen, "orange juice" is a drink).
 var SHOP_LANGS = 'en he ar de es fr hu it ja pt ru zh'.split(' ');
 var SHOP_WORDS = `
+produce ~redpepper|red peppers,red pepper,red bell pepper|פלפל אדום,פלפלים אדומים,גמבה,גמבות|فلفل أحمر حلو,فلفل أحمر|rote Paprika|pimiento rojo,pimientos rojos|poivrons rouges,poivron rouge|piros paprika,kaliforniai paprika|peperoni rossi,peperone rosso|赤パプリカ,パプリカ|pimento vermelho|красный перец,красный болгарский перец|红椒,红甜椒
+produce ~yellowpepper|yellow peppers,yellow pepper|פלפל צהוב,פלפלים צהובים|فلفل أصفر|gelbe Paprika|pimiento amarillo|poivrons jaunes,poivron jaune|sárga paprika|peperoni gialli,peperone giallo|黄パプリカ|pimento amarelo|жёлтый перец,желтый перец|黄椒
+produce ~orangepepper|orange peppers,orange pepper|פלפל כתום,פלפלים כתומים|فلفل برتقالي|orange Paprika|pimiento naranja|poivron orange|narancssárga paprika|peperone arancione|オレンジパプリカ|pimento laranja|оранжевый перец|橙椒
+produce ~redonion|red onions,red onion|בצל סגול,בצל אדום|بصل أحمر|rote Zwiebeln,rote Zwiebel|cebolla roja,cebolla morada|oignons rouges,oignon rouge|lilahagyma|cipolle rosse,cipolla rossa|赤玉ねぎ,紫玉ねぎ|cebola roxa|красный лук|紫洋葱,红洋葱
+produce ~redcabbage|red cabbage|כרוב סגול,כרוב אדום|ملفوف أحمر|Rotkohl,Blaukraut|lombarda,col lombarda|chou rouge|lilakáposzta|cavolo rosso|紫キャベツ|couve roxa|красная капуста,краснокочанная капуста|紫甘蓝
+produce ~squash|butternut squash,butternut|דלורית|قرع عسلي|Butternutkürbis,Butternut|calabaza cacahuete|courge butternut,butternut|sütőtök|zucca butternut|バターナッツかぼちゃ|abóbora-manteiga|мускатная тыква|奶油南瓜
+produce ~peas|peas,snap peas,edamame|אפונה,אפונת שלג,אדממה|بازلاء|Erbsen|guisantes|petits pois|zöldborsó|piselli|えんどう豆,枝豆|ervilhas|зелёный горошек,горошек|豌豆,毛豆
+produce ~artichoke|artichokes,artichoke|ארטישוק,ארטישוקים|أرضي شوكي,خرشوف|Artischocken,Artischocke|alcachofas,alcachofa|artichauts,artichaut|articsóka|carciofi,carciofo|アーティチョーク|alcachofras|артишоки,артишок|洋蓟
+produce ~grapefruit|grapefruits,grapefruit,pomelo|אשכוליות,אשכולית,פומלה|جريب فروت|Grapefruit,Pampelmuse|pomelo,toronja|pamplemousses,pamplemousse|grapefruit|pompelmo|グレープフルーツ|toranja|грейпфруты,грейпфрут|西柚,柚子
+produce ~pomegranate|pomegranates,pomegranate|רימונים,רימון|رمان|Granatapfel,Granatäpfel|granadas,granada|grenades,grenade|gránátalma|melograno|ざくろ|romãs,romã|гранаты,гранат|石榴
+produce ~plum|plums,plum|שזיפים,שזיף|برقوق|Pflaumen,Zwetschgen|ciruelas,ciruela|prunes,prune|szilva|prugne,susine|プラム|ameixas,ameixa|сливы,слива|李子
+produce ~apricot|apricots,apricot|משמשים,משמש|مشمش|Aprikosen,Aprikose|albaricoques,albaricoque|abricots,abricot|sárgabarack|albicocche|アプリコット,あんず|alperces,damascos|абрикосы,абрикос|杏子,杏
+produce ~fig|figs,fig|תאנים,תאנה|تين|Feigen,Feige|higos,higo|figues,figue|füge|fichi|いちじく|figos,figo|инжир|无花果
+produce ~persimmon|persimmons,persimmon|אפרסמון,אפרסמונים|كاكي|Kaki,Kakis|caquis,caqui|kakis,kaki|kaki,datolyaszilva|cachi|柿|dióspiros,dióspiro|хурма|柿子
+produce ~blueberry|blueberries,blueberry|אוכמניות|توت أزرق|Heidelbeeren,Blaubeeren|arándanos|myrtilles|áfonya|mirtilli|ブルーベリー|mirtilos|голубика,черника|蓝莓
+produce ~raspberry|raspberries,raspberry|פטל|توت العليق|Himbeeren|frambuesas|framboises|málna|lamponi|ラズベリー|framboesas|малина|树莓,覆盆子
 produce 🍅|tomatoes,tomato|עגבניות,עגבנייה,עגבניה,עגבניות שרי|طماطم,بندورة|Tomaten,Tomate|tomates,tomate|tomates,tomate|paradicsom|pomodori,pomodoro|トマト|tomates,tomate|помидоры,помидор,томаты|番茄,西红柿
 produce 🥒|cucumbers,cucumber|מלפפונים,מלפפון|خيار|Gurken,Gurke|pepinos,pepino|concombres,concombre|uborka|cetrioli,cetriolo|きゅうり|pepinos,pepino|огурцы,огурец|黄瓜
 produce 🧅|onions,onion,shallots,shallot|בצל,בצלים,בצל סגול,שאלוט|بصل|Zwiebeln,Zwiebel,Schalotten|cebollas,cebolla,chalotas|oignons,oignon,échalotes|hagyma,vöröshagyma,lilahagyma|cipolle,cipolla,scalogno|玉ねぎ,たまねぎ|cebolas,cebola|лук,луковица|洋葱
@@ -49350,30 +49383,30 @@ produce 🍠|sweet potatoes,sweet potato|בטטות,בטטה|بطاطا حلوة
 produce 🫑|bell peppers,bell pepper,red pepper,green pepper,yellow pepper,peppers|פלפלים,פלפל,גמבה,גמבות|فلفل حلو,فليفلة|Paprika,Paprikaschoten|pimientos,pimiento|poivrons,poivron|paprika,kaliforniai paprika|peperoni,peperone|ピーマン,パプリカ|pimentos,pimento|болгарский перец,перец|甜椒,青椒,彩椒
 produce 🌶️|chili,chilli,chillies,jalapeño,chili pepper|פלפל חריף,צ'ילי,ג'לפניו,שיפקה|فلفل حار|Chilischoten,Chili,Peperoni|guindillas,guindilla,chile,chiles|piments,piment|csili,chilipaprika|peperoncini,peperoncino|唐辛子|malaguetas,malagueta,piri-piri|чили,острый перец|辣椒
 produce 🥬|lettuce,salad leaves,kale|חסה,חסות,קייל|خس|Kopfsalat,Salat,Grünkohl|lechuga,kale|laitue,salade|fejes saláta,saláta|lattuga,insalata|レタス|alface|салат|生菜
-produce 🥬|cabbage|כרוב|ملفوف,كرنب|Kohl,Weißkohl,Rotkohl|col,repollo|chou|káposzta|cavolo|キャベツ|couve,repolho|капуста|卷心菜,白菜
+produce ~cabbage|cabbage|כרוב|ملفوف,كرنب|Kohl,Weißkohl,Rotkohl|col,repollo|chou|káposzta|cavolo|キャベツ|couve,repolho|капуста|卷心菜,白菜
 produce 🥦|broccoli|ברוקולי|بروكلي|Brokkoli|brócoli|brocoli,brocolis|brokkoli|broccoli|ブロッコリー|brócolos|брокколи|西兰花
-produce 🥦|cauliflower|כרובית|قرنبيط|Blumenkohl|coliflor|chou-fleur|karfiol|cavolfiore|カリフラワー|couve-flor|цветная капуста|花菜
+produce ~cauliflower|cauliflower|כרובית|قرنبيط|Blumenkohl|coliflor|chou-fleur|karfiol|cavolfiore|カリフラワー|couve-flor|цветная капуста|花菜
 produce 🍃|spinach,chard|תרד,מנגולד|سبانخ|Spinat,Mangold|espinacas,acelgas|épinards,blettes|spenót|spinaci,bietola|ほうれん草|espinafres|шпинат|菠菜
-produce 🥒|zucchini,courgettes,courgette|קישואים,קישוא,זוקיני|كوسا|Zucchini|calabacines,calabacín|courgettes,courgette|cukkini|zucchine,zucchina|ズッキーニ|curgetes,curgete|кабачки,кабачок,цукини|西葫芦
+produce ~zucchini|zucchini,courgettes,courgette|קישואים,קישוא,זוקיני|كوسا|Zucchini|calabacines,calabacín|courgettes,courgette|cukkini|zucchine,zucchina|ズッキーニ|curgetes,curgete|кабачки,кабачок,цукини|西葫芦
 produce 🍆|eggplants,eggplant,aubergines,aubergine|חצילים,חציל|باذنجان|Auberginen,Aubergine|berenjenas,berenjena|aubergines,aubergine|padlizsán|melanzane,melanzana|なす|beringelas,beringela|баклажаны,баклажан|茄子
 produce 🎃|pumpkin,squash,butternut|דלעת,דלורית|قرع,يقطين|Kürbis|calabaza|courge,potiron,butternut|tök,sütőtök|zucca|かぼちゃ|abóbora|тыква|南瓜
 produce 🌽|corn on the cob,corn|תירס|ذرة|Mais|maíz|maïs|kukorica|mais|とうもろこし,コーン|milho|кукуруза|玉米
 produce 🍄|mushrooms,mushroom|פטריות,פטרייה,שמפיניון|فطر|Pilze,Champignons|champiñones,setas|champignons|gomba|funghi|きのこ,マッシュルーム|cogumelos|грибы,шампиньоны|蘑菇
-produce 🥬|celery,celeriac|סלרי,שורש סלרי|كرفس|Sellerie|apio|céleri|zeller|sedano|セロリ|aipo|сельдерей|芹菜
-produce 🥬|leeks,leek|כרישה|كراث|Lauch,Porree|puerros,puerro|poireaux,poireau|póréhagyma|porri,porro|リーキ|alho-francês|лук-порей|韭葱
-produce 🥬|beetroot,beets|סלק|شمندر|Rote Bete|remolacha|betterave,betteraves|cékla|barbabietole,barbabietola|ビーツ|beterraba|свёкла,свекла|甜菜根
-produce 🥬|radishes,radish,fennel,kohlrabi,artichokes|צנוניות,צנונית,שומר,קולורבי,ארטישוק|فجل,شمر|Radieschen,Fenchel,Kohlrabi|rábanos,hinojo,alcachofas|radis,fenouil,artichauts|retek,karalábé|ravanelli,finocchio,carciofi|大根,ラディッシュ|rabanetes,funcho,alcachofras|редис,редиска|萝卜
-produce 🌱|green beans,peas,edamame|שעועית ירוקה,אפונה|فاصوليا خضراء,بازلاء|grüne Bohnen,Erbsen|judías verdes,guisantes|haricots verts,petits pois|zöldbab,zöldborsó|fagiolini,piselli|いんげん,えだまめ,枝豆|feijão-verde,ervilhas|стручковая фасоль,зелёный горошек|四季豆,豌豆
-produce 🥬|asparagus|אספרגוס|هليون|Spargel|espárragos|asperges|spárga|asparagi|アスパラガス|espargos|спаржа|芦笋
+produce ~celery|celery,celeriac|סלרי,שורש סלרי|كرفس|Sellerie|apio|céleri|zeller|sedano|セロリ|aipo|сельдерей|芹菜
+produce ~leek|leeks,leek|כרישה|كراث|Lauch,Porree|puerros,puerro|poireaux,poireau|póréhagyma|porri,porro|リーキ|alho-francês|лук-порей|韭葱
+produce ~beet|beetroot,beets|סלק|شمندر|Rote Bete|remolacha|betterave,betteraves|cékla|barbabietole,barbabietola|ビーツ|beterraba|свёкла,свекла|甜菜根
+produce ~radish|radishes,radish,fennel,kohlrabi,artichokes|צנוניות,צנונית,שומר,קולורבי,ארטישוק|فجل,شمر|Radieschen,Fenchel,Kohlrabi|rábanos,hinojo,alcachofas|radis,fenouil,artichauts|retek,karalábé|ravanelli,finocchio,carciofi|大根,ラディッシュ|rabanetes,funcho,alcachofras|редис,редиска|萝卜
+produce ~beans|green beans,peas,edamame|שעועית ירוקה,אפונה|فاصوليا خضراء,بازلاء|grüne Bohnen,Erbsen|judías verdes,guisantes|haricots verts,petits pois|zöldbab,zöldborsó|fagiolini,piselli|いんげん,えだまめ,枝豆|feijão-verde,ervilhas|стручковая фасоль,зелёный горошек|四季豆,豌豆
+produce ~asparagus|asparagus|אספרגוס|هليون|Spargel|espárragos|asperges|spárga|asparagi|アスパラガス|espargos|спаржа|芦笋
 produce 🌿|rocket,arugula|רוקט,ארוגולה|جرجير|Rucola|rúcula|roquette|rukkola|rucola|ルッコラ|rúcula|руккола|芝麻菜
-produce 🌿|ginger|ג'ינג'ר,זנגביל|زنجبيل|Ingwer|jengibre|gingembre|gyömbér|zenzero|しょうが,生姜|gengibre|имбирь|生姜,姜
+produce ~ginger|ginger|ג'ינג'ר,זנגביל|زنجبيل|Ingwer|jengibre|gingembre|gyömbér|zenzero|しょうが,生姜|gengibre|имбирь|生姜,姜
 produce 🌿|parsley|פטרוזיליה|بقدونس|Petersilie|perejil|persil|petrezselyem|prezzemolo|パセリ|salsa|петрушка|欧芹
 produce 🌿|coriander,cilantro|כוסברה|كزبرة|Koriander|cilantro|coriandre|koriander|coriandolo|パクチー|coentros|кинза|香菜
 produce 🌿|dill|שמיר|شبت|Dill|eneldo|aneth|kapor|aneto|ディル|endro|укроп|莳萝
 produce 🌿|mint|נענע,מנטה|نعناع|Minze|hierbabuena,menta|menthe|menta|menta|ミント|hortelã|мята|薄荷
 produce 🌿|basil,rosemary,thyme,sage,fresh herbs|בזיליקום,ריחן,רוזמרין,טימין,מרווה,עשבי תיבול|ريحان,إكليل الجبل|Basilikum,Rosmarin,Thymian,Salbei|albahaca,romero,tomillo|basilic,romarin,thym|bazsalikom,rozmaring,kakukkfű|basilico,rosmarino,timo,salvia|バジル,ローズマリー|manjericão,alecrim,tomilho|базилик,розмарин,тимьян|罗勒,迷迭香
 produce 🍋|lemons,lemon|לימונים,לימון|ليمون|Zitronen,Zitrone|limones,limón|citrons,citron|citrom|limoni,limone|レモン|limões,limão|лимоны,лимон|柠檬
-produce 🍋|limes,lime|ליים|لايم|Limetten,Limette|limas,lima|citrons verts,citron vert|lime|lime|ライム|limas,lima|лайм|青柠
+produce ~lime|limes,lime|ליים|لايم|Limetten,Limette|limas,lima|citrons verts,citron vert|lime|lime|ライム|limas,lima|лайм|青柠
 produce 🥑|avocados,avocado|אבוקדו|أفوكادو|Avocados,Avocado|aguacates,aguacate|avocats,avocat|avokádó|avocado|アボカド|abacates,abacate|авокадо|牛油果
 produce 🍎|apples,apple|תפוחים,תפוח,תפוחי עץ|تفاح|Äpfel,Apfel|manzanas,manzana|pommes,pomme|alma|mele,mela|りんご|maçãs,maçã|яблоки,яблоко|苹果
 produce 🍌|bananas,banana|בננות,בננה|موز|Bananen,Banane|plátanos,plátano|bananes,banane|banán|banane,banana|バナナ|bananas,banana|бананы,банан|香蕉
@@ -49395,86 +49428,139 @@ bakery 🥖|rolls,buns,baguette|לחמניות,לחמנייה,לחמניה,בא�
 bakery 🥐|croissants,croissant,pastries|קרואסונים,קרואסון,מאפים,רוגלך|كرواسون,معجنات|Croissants,Gebäck|cruasanes,cruasán,bollería|croissants,viennoiseries|croissant,péksütemény|cornetti,cornetto,brioche|クロワッサン|croissants,croissant|круассаны,выпечка|可颂
 bakery 🍰|cake,cakes|עוגה,עוגות|كيك,كعك|Kuchen,Torte|tarta,bizcocho|gâteau,gâteaux|torta,sütemény|torta,dolci|ケーキ|bolo,bolos|торт,пирог|蛋糕
 bakery 🌯|tortillas,wraps|טורטיות,טורטייה,טורטיה|تورتيلا|Tortillas,Wraps|tortillas de trigo,tortillas|tortillas,wraps|tortilla|tortillas,wraps|トルティーヤ|tortilhas,wraps|тортильи|玉米饼
+dairy ~cottage|cottage cheese|קוטג'|جبن قريش|Hüttenkäse|queso cottage,requesón|cottage cheese|cottage cheese|fiocchi di latte|カッテージチーズ|queijo cottage|зернёный творог,творог|农家干酪
+dairy ~sourcream|sour cream|שמנת חמוצה|كريمة حامضة|saure Sahne,Schmand|crema agria,nata agria|crème fraîche|tejföl|panna acida|サワークリーム|natas azedas|сметана|酸奶油
+dairy ~feta|feta,halloumi|פטה,צפתית,בולגרית,חלומי|فيتا,حلوم,جبنة بيضاء|Feta,Halloumi|queso feta,feta|feta,halloumi|feta sajt,feta|feta|フェタチーズ,フェタ|queijo feta|фета,брынза|菲达奶酪
+dairy ~gratedcheese|grated cheese,shredded cheese|גבינה מגורדת|جبنة مبشورة|geriebener Käse,Reibekäse|queso rallado|fromage râpé|reszelt sajt|formaggio grattugiato|シュレッドチーズ,粉チーズ|queijo ralado|тёртый сыр,тертый сыр|奶酪碎
 dairy 🥛|milk|חלב|حليب|Milch,Vollmilch|leche|lait|tej|latte|牛乳|leite|молоко|牛奶
-dairy 🥛|soy milk,oat milk,almond milk|חלב סויה,חלב שקדים,חלב שיבולת שועל|حليب الصويا,حليب اللوز|Hafermilch,Sojamilch,Mandelmilch|leche de avena,leche de soja,leche de almendras|lait d'avoine,lait de soja,lait d'amande|zabtej,szójatej,mandulatej|latte di avena,latte di soia,latte di mandorla|豆乳,オーツミルク|leite de aveia,leite de soja|овсяное молоко,соевое молоко|豆奶,燕麦奶
+dairy ~oatmilk|soy milk,oat milk,almond milk|חלב סויה,חלב שקדים,חלב שיבולת שועל|حليب الصويا,حليب اللوز|Hafermilch,Sojamilch,Mandelmilch|leche de avena,leche de soja,leche de almendras|lait d'avoine,lait de soja,lait d'amande|zabtej,szójatej,mandulatej|latte di avena,latte di soia,latte di mandorla|豆乳,オーツミルク|leite de aveia,leite de soja|овсяное молоко,соевое молоко|豆奶,燕麦奶
 dairy 🥚|eggs,egg|ביצים,ביצה|بيض|Eier,Ei|huevos,huevo|œufs,oeufs,œuf|tojás|uova,uovo|卵,たまご|ovos,ovo|яйца,яйцо|鸡蛋
 dairy 🧈|butter,margarine|חמאה,מרגרינה|زبدة|Butter,Margarine|mantequilla,margarina|beurre,margarine|vaj,margarin|burro,margarina|バター|manteiga,margarina|сливочное масло|黄油
 dairy 🧀|cheese,cheddar,mozzarella,parmesan,feta,halloumi|גבינה,גבינות,גבינה צהובה,מוצרלה,פרמזן,פטה,צפתית,חלומי,בולגרית|جبنة,جبن,حلوم|Käse,Mozzarella,Parmesan,Feta|queso,mozzarella,parmesano|fromage,mozzarella,parmesan,comté|sajt,mozzarella,parmezán|formaggio,mozzarella,parmigiano|チーズ|queijo,mozarela|сыр,моцарелла|奶酪,芝士
-dairy 🥣|cottage cheese,cream cheese,ricotta,labneh|קוטג',גבינה לבנה,גבינת שמנת,ריקוטה,לאבנה|لبنة,جبن قريش|Frischkäse,Quark,Hüttenkäse|requesón,queso crema|fromage blanc,fromage frais,ricotta|túró,krémsajt|ricotta,philadelphia|クリームチーズ,カッテージチーズ|requeijão,queijo-creme|творог|奶油奶酪
-dairy 🥛|yogurt,yoghurt,kefir|יוגורט,יוגורטים,מעדנים,מעדן|زبادي,لبن|Joghurt,Kefir|yogures,yogur|yaourts,yaourt|joghurt,kefir|yogurt|ヨーグルト|iogurtes,iogurte|йогурт,кефир|酸奶
-dairy 🥛|cream,sour cream,whipping cream,heavy cream|שמנת,שמנת מתוקה,שמנת חמוצה,שמנת לבישול|كريمة,قشطة|Sahne,Schmand,Schlagsahne|nata,crema agria|crème fraîche,crème,crème liquide|tejszín,tejföl|panna,panna acida|生クリーム|natas|сливки,сметана|淡奶油,奶油
-dairy 🥡|tofu|טופו|توفو|Tofu|tofu|tofu|tofu|tofu|豆腐|tofu|тофу|豆腐
-dairy 🥣|hummus|חומוס,סלטים,חצילים במיונז|حمص|Hummus|hummus|houmous|hummusz|hummus|フムス|húmus|хумус|鹰嘴豆泥
+dairy ~creamcheese|cream cheese,cottage cheese,ricotta,labneh|גבינה לבנה,גבינת שמנת,ריקוטה,לאבנה|لبنة,جبن قريش|Frischkäse,Quark,Hüttenkäse|requesón,queso crema|fromage blanc,fromage frais,ricotta|túró,krémsajt|ricotta,philadelphia|クリームチーズ,カッテージチーズ|requeijão,queijo-creme|творог|奶油奶酪
+dairy ~yogurt|yogurt,yoghurt,kefir|יוגורט,יוגורטים,מעדנים,מעדן|زبادي,لبن|Joghurt,Kefir|yogures,yogur|yaourts,yaourt|joghurt,kefir|yogurt|ヨーグルト|iogurtes,iogurte|йогурт,кефир|酸奶
+dairy ~cream|cream,sour cream,whipping cream,heavy cream|שמנת,שמנת מתוקה,שמנת חמוצה,שמנת לבישול|كريمة,قشطة|Sahne,Schmand,Schlagsahne|nata,crema agria|crème fraîche,crème,crème liquide|tejszín,tejföl|panna,panna acida|生クリーム|natas|сливки,сметана|淡奶油,奶油
+dairy ~tofu|tofu|טופו|توفو|Tofu|tofu|tofu|tofu|tofu|豆腐|tofu|тофу|豆腐
+dairy ~hummus|hummus|חומוס,סלטים,חצילים במיונז|حمص|Hummus|hummus|houmous|hummusz|hummus|フムス|húmus|хумус|鹰嘴豆泥
+meat ~chickenbreast|chicken breasts,chicken breast,schnitzel|חזה עוף,שניצל,שניצלים|صدور دجاج|Hähnchenbrust,Schnitzel|pechuga de pollo,pechugas|blancs de poulet,blanc de poulet|csirkemell|petto di pollo|鶏むね肉|peito de frango|куриное филе,куриная грудка|鸡胸肉
+meat ~ham|ham,cold cuts,pastrami|פסטרמה,נקניק|مرتديلا,لحم بارد|Schinken,Aufschnitt|jamón,fiambre|jambon,charcuterie|sonka,felvágott|prosciutto,affettati|ハム|fiambre,presunto|ветчина,колбаса|火腿
 meat 🍗|chicken,chicken breast,chicken thighs,drumsticks,wings|עוף,חזה עוף,פרגיות,כרעיים,שוקיים,כנפיים,שניצל,שניצלים|دجاج,صدور دجاج|Hähnchen,Hähnchenbrust,Huhn|pollo,pechuga de pollo|poulet,blancs de poulet|csirke,csirkemell|pollo,petto di pollo|鶏肉,鶏もも肉,鶏むね肉|frango,peito de frango|курица,куриное филе|鸡肉,鸡胸肉
 meat 🦃|turkey|הודו,שווארמה|ديك رومي|Pute,Putenbrust|pavo|dinde|pulyka|tacchino|七面鳥|peru|индейка|火鸡
 meat 🥩|beef,steak,steaks,meat,brisket|בקר,בשר,סטייק,סטייקים,אנטריקוט,צלי,אסאדו|لحم بقر,لحم,ستيك|Rindfleisch,Steak,Fleisch|ternera,bistec,carne|bœuf,boeuf,steak,viande|marhahús,steak,hús|manzo,bistecca,carne|牛肉,ステーキ,肉|carne de vaca,bife,carne|говядина,стейк,мясо|牛肉,牛排,肉
-meat 🍖|ground beef,minced meat,minced beef,mince,ground meat|בשר טחון,בקר טחון,עוף טחון|لحم مفروم|Hackfleisch|carne picada|viande hachée|darált hús|carne macinata,macinato|ひき肉,挽き肉|carne picada|фарш|肉末,肉馅
+meat ~mince|ground beef,minced meat,minced beef,mince,ground meat|בשר טחון,בקר טחון,עוף טחון|لحم مفروم|Hackfleisch|carne picada|viande hachée|darált hús|carne macinata,macinato|ひき肉,挽き肉|carne picada|фарш|肉末,肉馅
 meat 🐑|lamb|כבש,טלה,בשר כבש|لحم خروف,خروف|Lammfleisch,Lamm|cordero|agneau|bárány|agnello|ラム肉|borrego|баранина|羊肉
 meat 🥓|pork,ham,bacon|בייקון,חזיר|لحم مقدد|Schweinefleisch,Schinken,Speck|cerdo,jamón,beicon|porc,jambon,lardons|sertéshús,sonka,szalonna|maiale,prosciutto,pancetta|豚肉,ハム,ベーコン|porco,fiambre,bacon|свинина,ветчина,бекон|猪肉,火腿,培根
 meat 🌭|sausages,sausage,hot dogs,salami,pastrami|נקניקיות,נקניקייה,נקניק,סלמי,פסטרמה|نقانق,سجق|Würstchen,Wurst,Salami|salchichas,chorizo,salami|saucisses,saucisson|kolbász,virsli,szalámi|salsicce,salame|ソーセージ|salsichas,chouriço|сосиски,колбаса|香肠
 fish 🐟|fish,cod,tilapia,sea bass|דג,דגים,דניס,לברק,אמנון,בקלה,מושט,דג לבן|سمك|Fisch,Kabeljau|pescado,merluza,bacalao|poisson,cabillaud|hal,tőkehal|pesce,merluzzo,branzino|魚,たら|peixe,pescada,bacalhau|рыба,треска|鱼
-fish 🍣|salmon,smoked salmon|סלמון,סלמון מעושן|سلمون|Lachs,Räucherlachs|salmón,salmón ahumado|saumon,saumon fumé|lazac,füstölt lazac|salmone|鮭,サーモン|salmão|лосось,сёмга,семга|三文鱼
+fish ~salmon|salmon,smoked salmon|סלמון,סלמון מעושן|سلمون|Lachs,Räucherlachs|salmón,salmón ahumado|saumon,saumon fumé|lazac,füstölt lazac|salmone|鮭,サーモン|salmão|лосось,сёмга,семга|三文鱼
 fish 🦐|shrimp,prawns,seafood|שרימפס,פירות ים|جمبري,روبيان|Garnelen,Meeresfrüchte|gambas,langostinos,marisco|crevettes,fruits de mer|garnélarák,garnéla|gamberi,frutti di mare|えび,海老|camarões,camarão,marisco|креветки|虾,虾仁
 frozen ❄️|!frozen|!קפוא,!קפואה,!קפואים,!קפואות|!مجمد,!مجمدة|!tiefgekühlt,!tiefgekühlte,!TK|!congelado,!congelada,!congelados,!congeladas|!surgelé,!surgelée,!surgelés,!surgelées|!fagyasztott,!mirelit|!surgelato,!surgelata,!surgelati,!surgelate|!冷凍|!congelado,!congelada,!congelados,!congeladas|!замороженный,!замороженная,!замороженные|!冷冻
 frozen 🍨|ice cream,popsicles|גלידה,גלידות,ארטיקים,קרטיבים|آيس كريم,بوظة|Eiscreme,Eis|helado,helados|glace,glaces|fagylalt,jégkrém|gelato,ghiaccioli|アイスクリーム,アイス|gelado,gelados|мороженое|冰淇淋
 frozen 🍕|pizza|פיצה,פיצות|بيتزا|Pizza|pizza|pizza|pizza|pizza|ピザ|piza,pizza|пицца|披萨
 frozen 🍟|french fries,fries|צ'יפס|بطاطا مقلية|Pommes frites,Pommes|patatas para freír|frites|hasábburgonya|patatine da friggere|フライドポテト|batatas para fritar|картофель фри|薯条
 frozen 🥟|puff pastry,filo pastry,phyllo|בצק עלים,בצק פילו,בורקסים,בורקס,מלוואח,ג'חנון|عجينة مورقة,رقائق فيلو|Blätterteig|hojaldre,masa filo|pâte feuilletée|leveles tészta|pasta sfoglia|パイシート|massa folhada|слоёное тесто,слоеное тесто|酥皮
+dry ~brownsugar|brown sugar|סוכר חום|سكر بني|brauner Zucker|azúcar moreno|sucre roux,cassonade|barna cukor|zucchero di canna|ブラウンシュガー,きび砂糖|açúcar mascavado|коричневый сахар|红糖
+dry ~yeast|yeast,dry yeast|שמרים|خميرة|Hefe,Trockenhefe|levadura|levure de boulanger,levure|élesztő|lievito di birra,lievito|ドライイースト,イースト|fermento de padeiro|дрожжи|酵母
+dry ~vanilla|vanilla extract,vanilla|תמצית וניל,וניל|فانيليا|Vanille,Vanilleextrakt,Vanillezucker|vainilla|extrait de vanille,vanille|vanília|vaniglia|バニラエッセンス,バニラ|baunilha|ваниль,ванилин|香草精
+dry ~cocoa|cocoa powder,cocoa|קקאו|كاكاو|Kakao,Kakaopulver|cacao en polvo,cacao|cacao en poudre,cacao|kakaópor,kakaó|cacao in polvere,cacao|ココア|cacau|какао|可可粉
+dry ~starch|cornstarch,cornflour|קורנפלור|نشا|Speisestärke|maicena|maïzena,fécule|kukoricakeményítő|amido di mais|片栗粉,コーンスターチ|amido de milho|крахмал|玉米淀粉,淀粉
+dry ~oats|oats,oatmeal,rolled oats|שיבולת שועל,קוואקר|شوفان|Haferflocken|copos de avena,avena|flocons d'avoine|zabpehely|fiocchi d'avena|オートミール|flocos de aveia,aveia|овсянка,овсяные хлопья|燕麦
+dry ~lentils|lentils|עדשים|عدس|Linsen|lentejas|lentilles|lencse|lenticchie|レンズ豆|lentilhas|чечевица|扁豆
+dry ~chickpeas|chickpeas|גרגרי חומוס|حمص حب|Kichererbsen|garbanzos|pois chiches|csicseriborsó|ceci|ひよこ豆|grão-de-bico|нут|鹰嘴豆
 dry 🍝|pasta,spaghetti,noodles,macaroni,penne,lasagna|פסטה,ספגטי,אטריות,נודלס,פתיתים,לזניה|معكرونة,سباغيتي,شعيرية|Nudeln,Spaghetti,Pasta|pasta,espaguetis,macarrones,fideos|pâtes,spaghettis,nouilles|tészta,spagetti,makaróni|pasta,spaghetti,penne|パスタ,スパゲッティ,麺|massa,esparguete,macarrão|макароны,спагетти,лапша|意大利面,面条
 dry 🍚|rice,basmati rice|אורז,אורז בסמטי|أرز|Reis|arroz|riz|rizs|riso|米,お米|arroz|рис|大米,米
-dry 🌾|flour|קמח,קמח מלא,קמח לבן|طحين,دقيق|Mehl|harina|farine|liszt|farina|小麦粉,薄力粉,強力粉|farinha|мука|面粉
-dry 🥄|sugar,brown sugar,powdered sugar,icing sugar|סוכר,סוכר חום,אבקת סוכר|سكر|Zucker,Puderzucker|azúcar,azúcar moreno|sucre,sucre glace|cukor,porcukor|zucchero,zucchero a velo|砂糖|açúcar|сахар,сахарная пудра|白糖,糖
-dry 🥣|cereal,oats,oatmeal,granola,cornflakes|קורנפלקס,דגני בוקר,שיבולת שועל,קוואקר,גרנולה|شوفان,حبوب الفطور|Müsli,Haferflocken,Cornflakes|cereales,avena,copos de avena|céréales,flocons d'avoine,muesli|müzli,zabpehely,gabonapehely|cereali,fiocchi d'avena|シリアル,オートミール|cereais,aveia,flocos de aveia|хлопья,овсянка,овсяные хлопья|麦片,燕麦
+dry ~flour|flour|קמח,קמח מלא,קמח לבן|طحين,دقيق|Mehl|harina|farine|liszt|farina|小麦粉,薄力粉,強力粉|farinha|мука|面粉
+dry ~sugar|sugar,brown sugar,powdered sugar,icing sugar|סוכר,סוכר חום,אבקת סוכר|سكر|Zucker,Puderzucker|azúcar,azúcar moreno|sucre,sucre glace|cukor,porcukor|zucchero,zucchero a velo|砂糖|açúcar|сахар,сахарная пудра|白糖,糖
+dry ~cereal|cereal,oats,oatmeal,granola,cornflakes|קורנפלקס,דגני בוקר,שיבולת שועל,קוואקר,גרנולה|شوفان,حبوب الفطور|Müsli,Haferflocken,Cornflakes|cereales,avena,copos de avena|céréales,flocons d'avoine,muesli|müzli,zabpehely,gabonapehely|cereali,fiocchi d'avena|シリアル,オートミール|cereais,aveia,flocos de aveia|хлопья,овсянка,овсяные хлопья|麦片,燕麦
 dry 🫘|lentils,beans,chickpeas,black beans,kidney beans|עדשים,שעועית,גרגרי חומוס,שעועית לבנה|عدس,فاصوليا,حمص حب|Linsen,Bohnen,Kichererbsen|lentejas,alubias,garbanzos|lentilles,haricots,pois chiches|lencse,bab,csicseriborsó|lenticchie,fagioli,ceci|レンズ豆,ひよこ豆,豆|lentilhas,feijão,grão-de-bico|чечевица,фасоль,нут|扁豆,鹰嘴豆,豆子
-dry 🌾|couscous,bulgur,quinoa,semolina,buckwheat|קוסקוס,בורגול,קינואה,סולת,כוסמת|كسكس,برغل,كينوا,سميد|Couscous,Bulgur,Quinoa,Grieß|cuscús,quinoa,sémola,bulgur|couscous,boulgour,quinoa,semoule|kuszkusz,bulgur,quinoa,búzadara|couscous,bulgur,quinoa,semolino|クスクス,キヌア|cuscuz,quinoa,sêmola|гречка,булгур,киноа,кускус,манка|藜麦,古斯米
-dry 🧁|baking powder,baking soda,yeast,vanilla,vanilla extract,cornstarch,cornflour,cocoa,cocoa powder,gelatin|אבקת אפייה,סודה לשתייה,שמרים,תמצית וניל,וניל,קורנפלור,קקאו,ג'לטין|بيكنغ باودر,خميرة,فانيليا,نشا,كاكاو|Backpulver,Natron,Hefe,Vanillezucker,Speisestärke,Kakao|levadura,bicarbonato,vainilla,maicena,cacao|levure,bicarbonate,vanille,maïzena,cacao|sütőpor,szódabikarbóna,élesztő,vaníliás cukor,kakaó|lievito,bicarbonato,vaniglia,amido di mais,cacao|ベーキングパウダー,重曹,イースト,片栗粉,ココア|fermento,bicarbonato,baunilha,amido de milho,cacau|разрыхлитель,сода,дрожжи,ваниль,крахмал,какао|泡打粉,小苏打,酵母,香草精,淀粉,可可粉
-dry 🍞|breadcrumbs|פירורי לחם|بقسماط|Paniermehl,Semmelbrösel|pan rallado|chapelure|zsemlemorzsa|pangrattato|パン粉|pão ralado|панировочные сухари|面包糠
+dry ~couscous|couscous,bulgur,quinoa,semolina,buckwheat|קוסקוס,בורגול,קינואה,סולת,כוסמת|كسكس,برغل,كينوا,سميد|Couscous,Bulgur,Quinoa,Grieß|cuscús,quinoa,sémola,bulgur|couscous,boulgour,quinoa,semoule|kuszkusz,bulgur,quinoa,búzadara|couscous,bulgur,quinoa,semolino|クスクス,キヌア|cuscuz,quinoa,sêmola|гречка,булгур,киноа,кускус,манка|藜麦,古斯米
+dry ~bakingpowder|baking powder,baking soda,yeast,vanilla,vanilla extract,cornstarch,cornflour,cocoa,cocoa powder,gelatin|אבקת אפייה,סודה לשתייה,שמרים,תמצית וניל,וניל,קורנפלור,קקאו,ג'לטין|بيكنغ باودر,خميرة,فانيليا,نشا,كاكاو|Backpulver,Natron,Hefe,Vanillezucker,Speisestärke,Kakao|levadura,bicarbonato,vainilla,maicena,cacao|levure,bicarbonate,vanille,maïzena,cacao|sütőpor,szódabikarbóna,élesztő,vaníliás cukor,kakaó|lievito,bicarbonato,vaniglia,amido di mais,cacao|ベーキングパウダー,重曹,イースト,片栗粉,ココア|fermento,bicarbonato,baunilha,amido de milho,cacau|разрыхлитель,сода,дрожжи,ваниль,крахмал,какао|泡打粉,小苏打,酵母,香草精,淀粉,可可粉
+dry ~breadcrumbs|breadcrumbs|פירורי לחם|بقسماط|Paniermehl,Semmelbrösel|pan rallado|chapelure|zsemlemorzsa|pangrattato|パン粉|pão ralado|панировочные сухари|面包糠
 dry 🌰|nuts,almonds,walnuts,cashews,pecans,pine nuts,peanuts,sesame,sesame seeds|אגוזים,אגוזי מלך,שקדים,קשיו,פקאנים,צנוברים,בוטנים,שומשום,גרעינים|مكسرات,لوز,جوز,كاجو,صنوبر,سمسم|Nüsse,Mandeln,Walnüsse,Cashewkerne,Pinienkerne,Sesam|nueces,almendras,anacardos,piñones,sésamo|noix,amandes,noix de cajou,pignons,sésame|dió,mandula,kesudió,mogyoró,szezámmag|noci,mandorle,anacardi,pinoli,sesamo|ナッツ,アーモンド,くるみ,ごま|nozes,amêndoas,cajus,pinhões,sésamo|орехи,миндаль,грецкие орехи,кунжут|坚果,杏仁,核桃,腰果,芝麻
-cans 🥫|tomato paste,canned tomatoes,crushed tomatoes,tomato puree,tomato sauce|רסק עגבניות,רסק,עגבניות מרוסקות,רוטב עגבניות|معجون طماطم,صلصة طماطم|Tomatenmark,passierte Tomaten,gehackte Tomaten|tomate triturado,concentrado de tomate,tomate frito|concentré de tomate,coulis de tomate,tomates pelées|sűrített paradicsom,paradicsompüré|passata,passata di pomodoro,concentrato di pomodoro,pelati|トマトペースト,トマト缶|polpa de tomate,concentrado de tomate|томатная паста|番茄膏,番茄罐头
-cans 🥫|tuna,canned tuna,sardines|טונה,סרדינים|تونة,سردين|Thunfisch,Sardinen|atún,sardinas|thon,sardines|tonhal,szardínia|tonno,sardine|ツナ缶,ツナ|atum,sardinhas|тунец,сардины|金枪鱼
+cans ~tomatopaste|tomato paste|רסק עגבניות,רסק|معجون طماطم|Tomatenmark|concentrado de tomate|concentré de tomate|sűrített paradicsom|concentrato di pomodoro|トマトペースト|concentrado de tomate|томатная паста|番茄膏
+cans ~corncan|canned corn,sweetcorn|קופסת תירס,תירס שימורים,תירס מתוק|ذرة معلبة|Dosenmais|maíz en lata,maíz dulce|maïs en boîte|csemegekukorica|mais in scatola|コーン缶|milho em lata,milho doce|консервированная кукуруза|玉米罐头
+cans ~jam|jam,marmalade|ריבה,ריבות|مربى|Marmelade,Konfitüre|mermelada|confiture|lekvár|marmellata|ジャム|compota,doce|варенье,джем|果酱
+cans ~maple|maple syrup,date syrup|סירופ מייפל,מייפל,סילאן|شراب القيقب,دبس|Ahornsirup|jarabe de arce|sirop d'érable|juharszirup|sciroppo d'acero|メープルシロップ|xarope de ácer|кленовый сироп|枫糖浆
+cans ~chocospread|chocolate spread|ממרח שוקולד|شوكولاتة للدهن|Nussnougatcreme,Schokocreme|crema de cacao|pâte à tartiner|mogyorókrém|crema di nocciole|チョコスプレッド|creme de chocolate|шоколадная паста|巧克力酱
+cans ~stock|stock cubes,bouillon,stock|אבקת מרק,קוביות מרק|مكعبات مرق,مرقة|Brühwürfel,Brühe|cubitos de caldo,caldo|bouillon cube,bouillon|leveskocka|dado da brodo,dado|コンソメ,だし|cubos de caldo,caldo|бульонные кубики,бульон|高汤块,高汤
+cans ~tomatocan|canned tomatoes,crushed tomatoes,tomato puree,tomato sauce|עגבניות מרוסקות,רוטב עגבניות|طماطم معلبة,صلصة طماطم|gehackte Tomaten,passierte Tomaten|tomate triturado,tomate frito|tomates pelées,coulis de tomate|paradicsomkonzerv,paradicsompüré|passata,passata di pomodoro,pelati|トマト缶|polpa de tomate|консервированные помидоры,томаты в собственном соку|番茄罐头
+cans ~tuna|tuna,canned tuna,sardines|טונה,סרדינים|تونة,سردين|Thunfisch,Sardinen|atún,sardinas|thon,sardines|tonhal,szardínia|tonno,sardine|ツナ缶,ツナ|atum,sardinhas|тунец,сардины|金枪鱼
 cans 🫒|olives|זיתים|زيتون|Oliven|aceitunas|olives|olívabogyó|olive|オリーブ|azeitonas|оливки,маслины|橄榄
-cans 🥒|pickles,capers|מלפפונים חמוצים,חמוצים,צלפים|مخللات,مخلل|Gewürzgurken,Essiggurken,Kapern|pepinillos,alcaparras|cornichons,câpres|savanyú uborka,kapribogyó|cetriolini,capperi|ピクルス|pickles,alcaparras|солёные огурцы,каперсы|酸黄瓜
-cans 🥥|coconut milk,coconut cream|חלב קוקוס,קרם קוקוס|حليب جوز الهند|Kokosmilch|leche de coco|lait de coco|kókusztej|latte di cocco|ココナッツミルク|leite de coco|кокосовое молоко|椰奶,椰浆
+cans ~pickles|pickles,capers|מלפפונים חמוצים,חמוצים,צלפים|مخللات,مخلل|Gewürzgurken,Essiggurken,Kapern|pepinillos,alcaparras|cornichons,câpres|savanyú uborka,kapribogyó|cetriolini,capperi|ピクルス|pickles,alcaparras|солёные огурцы,каперсы|酸黄瓜
+cans ~coconutmilk|coconut milk,coconut cream|חלב קוקוס,קרם קוקוס|حليب جوز الهند|Kokosmilch|leche de coco|lait de coco|kókusztej|latte di cocco|ココナッツミルク|leite de coco|кокосовое молоко|椰奶,椰浆
 cans 🍯|honey,jam,maple syrup|דבש,ריבה,סילאן,מייפל,סירופ מייפל|عسل,مربى,دبس|Honig,Marmelade,Konfitüre,Ahornsirup|miel,mermelada|miel,confiture,sirop d'érable|méz,lekvár,juharszirup|miele,marmellata|はちみつ,蜂蜜,ジャム|mel,compota,doce|мёд,мед,варенье,джем|蜂蜜,果酱
-cans 🥜|peanut butter,chocolate spread|חמאת בוטנים,ממרח שוקולד,ממרח,נוטלה|زبدة الفول السوداني|Erdnussbutter,Nussnougatcreme|crema de cacahuete,crema de cacao|beurre de cacahuète,pâte à tartiner|mogyoróvaj,mogyorókrém|burro di arachidi,crema di nocciole|ピーナッツバター|manteiga de amendoim|арахисовая паста|花生酱
+cans ~peanutbutter|peanut butter,chocolate spread|חמאת בוטנים,ממרח שוקולד,ממרח,נוטלה|زبدة الفول السوداني|Erdnussbutter,Nussnougatcreme|crema de cacahuete,crema de cacao|beurre de cacahuète,pâte à tartiner|mogyoróvaj,mogyorókrém|burro di arachidi,crema di nocciole|ピーナッツバター|manteiga de amendoim|арахисовая паста|花生酱
 cans 🥣|!soup,stock,broth,bouillon,stock cubes|!מרק,אבקת מרק,ציר|!شوربة,مرقة|!Suppe,Brühe,Brühwürfel|!sopa,caldo|!soupe,bouillon|!leves,leveskocka|!zuppa,brodo,dado|!スープ,コンソメ,だし|!sopa,caldo|!суп,бульон|高汤,!汤
-spice 🫒|olive oil,oil,sunflower oil,canola oil,sesame oil|שמן זית,שמן,שמן קנולה,שמן חמניות,שמן שומשום|زيت زيتون,زيت|Olivenöl,Öl,Sonnenblumenöl,Rapsöl|aceite de oliva,aceite,aceite de girasol|huile d'olive,huile,huile de tournesol|olívaolaj,olaj,napraforgóolaj|olio d'oliva,olio di oliva,olio,olio di semi|オリーブオイル,サラダ油,ごま油,油|azeite,óleo,óleo de girassol|оливковое масло,растительное масло,подсолнечное масло,масло|橄榄油,食用油,香油,油
+spice ~oliveoil|olive oil|שמן זית|زيت زيتون|Olivenöl|aceite de oliva|huile d'olive|olívaolaj|olio d'oliva,olio di oliva|オリーブオイル|azeite|оливковое масло|橄榄油
+spice ~sesameoil|sesame oil|שמן שומשום|زيت سمسم|Sesamöl|aceite de sésamo|huile de sésame|szezámolaj|olio di sesamo|ごま油|óleo de sésamo|кунжутное масло|芝麻油,香油
+spice ~blackpepper|black pepper,pepper,ground pepper|פלפל שחור|فلفل أسود|Pfeffer|pimienta negra,pimienta|poivre noir,poivre|fekete bors,bors|pepe nero,pepe|こしょう,胡椒|pimenta-preta,pimenta|чёрный перец,черный перец|黑胡椒,胡椒
+spice ~paprika|paprika powder,paprika|פפריקה|بابريكا|Paprikapulver|pimentón|paprika en poudre,paprika|őrölt paprika|paprika in polvere|パプリカパウダー|colorau,pimentão-doce|паприка|红椒粉
+spice ~turmeric|turmeric,curry powder,curry|כורכום,קארי|كركم,كاري|Kurkuma,Currypulver,Curry|cúrcuma,curri|curcuma,curry|kurkuma,curry|curcuma,curry|ターメリック,カレー粉|curcuma,caril|куркума,карри|姜黄,咖喱粉
+spice ~cinnamon|cinnamon sticks,cinnamon|קינמון,מקלות קינמון|قرفة|Zimt,Zimtstangen|canela en rama,canela|cannelle|fahéj|cannella|シナモン|paus de canela,canela|корица|肉桂
+spice ~mustard|mustard|חרדל|خردل|Senf|mostaza|moutarde|mustár|senape|マスタード,からし|mostarda|горчица|芥末酱,芥末
+spice ~hotsauce|hot sauce,chili sauce,sriracha|רוטב חריף,צ'ילי מתוק,סחוג|صلصة حارة,شطة|scharfe Soße,Chilisauce|salsa picante|sauce piquante|csípős szósz|salsa piccante|チリソース,ホットソース|molho picante|острый соус|辣椒酱,辣酱
+spice ~pesto|pesto|פסטו|بيستو|Pesto|pesto|pesto|pesto|pesto|バジルソース,ペスト|pesto|песто|青酱
+spice ~oil|oil,vegetable oil,sunflower oil,canola oil,cooking oil|שמן,שמן קנולה,שמן חמניות,שמן לטיגון|زيت,زيت نباتي,زيت دوار الشمس|Öl,Sonnenblumenöl,Rapsöl|aceite,aceite de girasol|huile,huile de tournesol|olaj,napraforgóolaj|olio,olio di semi|サラダ油,油|óleo,óleo de girassol|растительное масло,подсолнечное масло,масло|食用油,油
 spice 🧂|salt|מלח|ملح|Salz|sal|sel|só|sale|塩|sal|соль|盐
-spice 🌶️|black pepper,pepper,paprika,cumin,turmeric,cinnamon,oregano,spices,curry|פלפל שחור,פפריקה,כמון,כורכום,קינמון,אורגנו,תבלינים,תבלין,זעתר,קארי|فلفل أسود,كمون,كركم,قرفة,بهارات,زعتر|Pfeffer,Paprikapulver,Kreuzkümmel,Kurkuma,Zimt,Oregano,Gewürze|pimienta,pimentón,comino,cúrcuma,canela,orégano,especias|poivre,cumin,curcuma,cannelle,origan,épices|bors,fekete bors,őrölt paprika,kömény,kurkuma,fahéj,oregánó,fűszerek|pepe,cumino,curcuma,cannella,origano,spezie|こしょう,胡椒,クミン,シナモン,スパイス|pimenta,colorau,cominhos,canela,orégãos,especiarias|чёрный перец,черный перец,паприка,зира,куркума,корица,орегано,специи|黑胡椒,胡椒,孜然,姜黄,肉桂,香料
-spice 🍶|vinegar,balsamic vinegar|חומץ,בלסמי,חומץ בלסמי|خل|Essig,Balsamico|vinagre,vinagre balsámico|vinaigre,vinaigre balsamique|ecet,balzsamecet|aceto,aceto balsamico|酢|vinagre,vinagre balsâmico|уксус|醋
-spice 🍅|ketchup|קטשופ|كاتشب|Ketchup|kétchup,ketchup|ketchup|ketchup|ketchup|ケチャップ|ketchup|кетчуп|番茄酱
-spice 🥫|mayonnaise,mayo,mustard|מיונז,חרדל|مايونيز,خردل|Mayonnaise,Senf|mayonesa,mostaza|mayonnaise,moutarde|majonéz,mustár|maionese,senape|マヨネーズ,マスタード|maionese,mostarda|майонез,горчица|蛋黄酱,芥末
-spice 🥢|soy sauce,sauce,teriyaki,fish sauce,hot sauce,pesto|רוטב סויה,סויה,רוטב,צ'ילי מתוק,פסטו,עמבה,סחוג|صلصة صويا,صلصة|Sojasauce,Sojasoße,Soße,Pesto|salsa de soja,salsa|sauce soja,sauce,pesto|szójaszósz,szósz,pesto|salsa di soia,salsa,pesto|醤油,ソース|molho de soja,molho|соевый соус,соус|酱油,酱
-spice 🥣|tahini|טחינה,טחינה גולמית|طحينة|Tahin,Tahini|tahini|tahini,tahin|tahini|tahina,tahini|練りごま,タヒニ|tahini|тахини|芝麻酱
+spice ~cumin|cumin,oregano,spices|כמון,אורגנו,תבלינים,תבלין,זעתר|كمون,بهارات,زعتر|Kreuzkümmel,Oregano,Gewürze|comino,orégano,especias|cumin,origan,épices|kömény,oregánó,fűszerek|cumino,origano,spezie|クミン,スパイス|cominhos,orégãos,especiarias|зира,орегано,специи|孜然,香料
+spice ~vinegar|vinegar,balsamic vinegar|חומץ,בלסמי,חומץ בלסמי|خل|Essig,Balsamico|vinagre,vinagre balsámico|vinaigre,vinaigre balsamique|ecet,balzsamecet|aceto,aceto balsamico|酢|vinagre,vinagre balsâmico|уксус|醋
+spice ~ketchup|ketchup|קטשופ|كاتشب|Ketchup|kétchup,ketchup|ketchup|ketchup|ketchup|ケチャップ|ketchup|кетчуп|番茄酱
+spice ~mayo|mayonnaise,mayo,mustard|מיונז,חרדל|مايونيز,خردل|Mayonnaise,Senf|mayonesa,mostaza|mayonnaise,moutarde|majonéz,mustár|maionese,senape|マヨネーズ,マスタード|maionese,mostarda|майонез,горчица|蛋黄酱,芥末
+spice ~soysauce|soy sauce,sauce,teriyaki,fish sauce,hot sauce,pesto|רוטב סויה,סויה,רוטב,צ'ילי מתוק,פסטו,עמבה,סחוג|صلصة صويا,صلصة|Sojasauce,Sojasoße,Soße,Pesto|salsa de soja,salsa|sauce soja,sauce,pesto|szójaszósz,szósz,pesto|salsa di soia,salsa,pesto|醤油,ソース|molho de soja,molho|соевый соус,соус|酱油,酱
+spice ~tahini|tahini|טחינה,טחינה גולמית|طحينة|Tahin,Tahini|tahini|tahini,tahin|tahini|tahina,tahini|練りごま,タヒニ|tahini|тахини|芝麻酱
+sweet ~raisins|raisins|צימוקים|زبيب|Rosinen|pasas|raisins secs|mazsola|uvetta|レーズン|passas|изюм|葡萄干
 sweet 🍫|chocolate,chocolate chips|שוקולד,שוקולד צ'יפס|شوكولاتة|Schokolade|chocolate|chocolat|csokoládé,csoki|cioccolato,cioccolata|チョコレート,チョコ|chocolate|шоколад|巧克力
 sweet 🍪|cookies,biscuits,crackers,wafers|עוגיות,ביסקוויטים,קרקרים,ופלים,פתי בר|بسكويت,كوكيز|Kekse,Cracker|galletas|biscuits,crackers|keksz|biscotti,cracker|クッキー,ビスケット|bolachas,biscoitos|печенье,крекеры|饼干
 sweet 🍬|candy,sweets,chewing gum|סוכריות,ממתקים,מסטיק,גומי|حلوى,علكة|Süßigkeiten,Bonbons,Kaugummi|caramelos,chicles|bonbons,chewing-gum|cukorka,rágógumi|caramelle,gomme da masticare|あめ,ガム|rebuçados,pastilhas|конфеты,жвачка|糖果,口香糖
 sweet 🥨|chips,crisps,snacks,pretzels,popcorn|חטיפים,במבה,ביסלי,תפוצ'יפס,בייגלה,פופקורן|شيبس,فشار|Chips,Salzstangen,Popcorn|patatas fritas,palomitas|chips,pop-corn|chips,ropi,pattogatott kukorica|patatine,popcorn|ポテトチップス,ポップコーン|batatas fritas,pipocas|чипсы,попкорн|薯片,爆米花
-sweet 🌴|dates,raisins,dried fruit,cranberries|תמרים,צימוקים,פירות יבשים,חמוציות|تمر,زبيب|Datteln,Rosinen,Trockenfrüchte|dátiles,pasas,frutos secos|dattes,raisins secs,fruits secs|datolya,mazsola,aszalt gyümölcs|datteri,uvetta,frutta secca|デーツ,レーズン,ドライフルーツ|tâmaras,passas,frutos secos|финики,изюм,сухофрукты|椰枣,葡萄干
+sweet ~dates|dates,raisins,dried fruit,cranberries|תמרים,צימוקים,פירות יבשים,חמוציות|تمر,زبيب|Datteln,Rosinen,Trockenfrüchte|dátiles,pasas,frutos secos|dattes,raisins secs,fruits secs|datolya,mazsola,aszalt gyümölcs|datteri,uvetta,frutta secca|デーツ,レーズン,ドライフルーツ|tâmaras,passas,frutos secos|финики,изюм,сухофрукты|椰枣,葡萄干
+drink ~sparkling|sparkling water,club soda|סודה,מים מוגזים|مياه غازية|Sprudel,Sprudelwasser|agua con gas|eau gazeuse|szódavíz,szénsavas víz|acqua frizzante|炭酸水|água com gás|газированная вода|气泡水,苏打水
 drink 💧|water,mineral water|מים,מים מינרליים|ماء,مياه|Wasser,Mineralwasser|agua,agua mineral|eau,eau minérale|víz,ásványvíz|acqua,acqua minerale|ミネラルウォーター,水|água|вода,минеральная вода|矿泉水,水
-drink 🥤|soda,cola,coke,sparkling water,lemonade,soft drinks|קולה,סודה,שתייה קלה,משקאות,ספרייט|كولا,صودا,مشروبات|Cola,Limonade,Sprudel,Limo|refrescos,refresco,cola,gaseosa|soda,coca,limonade,eau gazeuse|kóla,üdítő,szódavíz|cola,bibite,aranciata,acqua frizzante|コーラ,炭酸水,サイダー|cola,refrigerantes,refrigerante|кола,газировка,лимонад|可乐,苏打水
+drink ~cola|soda,cola,coke,sparkling water,lemonade,soft drinks|קולה,סודה,שתייה קלה,משקאות,ספרייט|كولا,صودا,مشروبات|Cola,Limonade,Sprudel,Limo|refrescos,refresco,cola,gaseosa|soda,coca,limonade,eau gazeuse|kóla,üdítő,szódavíz|cola,bibite,aranciata,acqua frizzante|コーラ,炭酸水,サイダー|cola,refrigerantes,refrigerante|кола,газировка,лимонад|可乐,苏打水
 drink 🧃|!juice,orange juice,apple juice|!מיץ,מיץ תפוזים,מיץ ענבים|!عصير|!Saft,Orangensaft,Apfelsaft|!zumo,zumo de naranja|!jus,jus d'orange|!gyümölcslé,narancslé|!succo,succo d'arancia|!ジュース|!sumo,sumo de laranja|!сок,апельсиновый сок|!果汁
-drink ☕|coffee,espresso,coffee capsules|קפה,קפה שחור,נס קפה,קפסולות|قهوة|Kaffee,Espresso,Kaffeekapseln|café,cápsulas de café|café,capsules de café|kávé,kávékapszula|caffè,capsule caffè|コーヒー|café,cápsulas de café|кофе|咖啡
-drink 🍵|tea,green tea|תה,תה ירוק|شاي|Tee|té|thé|tea|tè|お茶,紅茶,緑茶|chá|чай|茶叶,茶
+drink ~coffee|coffee,espresso,coffee capsules|קפה,קפה שחור,נס קפה,קפסולות|قهوة|Kaffee,Espresso,Kaffeekapseln|café,cápsulas de café|café,capsules de café|kávé,kávékapszula|caffè,capsule caffè|コーヒー|café,cápsulas de café|кофе|咖啡
+drink ~teabox|tea,green tea|תה,תה ירוק|شاي|Tee|té|thé|tea|tè|お茶,紅茶,緑茶|chá|чай|茶叶,茶
 drink 🍷|wine,red wine,white wine|יין,יין אדום,יין לבן|نبيذ|Wein,Rotwein,Weißwein|vino,vino tinto|vin,vin rouge|bor,vörösbor|vino,vino rosso|ワイン|vinho|вино|葡萄酒
 drink 🍺|beer,beers|בירה,בירות|بيرة|Bier|cerveza,cervezas|bière,bières|sör|birra,birre|ビール|cerveja,cervejas|пиво|啤酒
+clean ~softener|fabric softener|מרכך כביסה|منعم أقمشة|Weichspüler|suavizante|adoucissant|öblítő|ammorbidente|柔軟剤|amaciador|кондиционер для белья|柔顺剂
+clean ~dishtabs|dishwasher tablets|טבליות למדיח|أقراص غسالة الصحون|Spülmaschinentabs|pastillas para lavavajillas|pastilles lave-vaisselle|mosogatógép tabletta|pastiglie per lavastoviglie|食洗機用洗剤|pastilhas para a máquina|таблетки для посудомойки|洗碗块
+clean ~spray|cleaning spray,all-purpose cleaner,window cleaner|ספריי ניקוי,תרסיס ניקוי,נוזל רצפות|بخاخ تنظيف,منظف|Reiniger,Allzweckreiniger|limpiacristales,limpiador|spray nettoyant,nettoyant|tisztítószer|spray detergente,sgrassatore|洗浄スプレー|limpa-vidros,limpa-tudo|чистящее средство|清洁剂
+clean ~bleach|bleach|אקונומיקה|مبيض,كلور|Bleichmittel|lejía|eau de Javel,javel|hipó|candeggina|漂白剤|lixívia|отбеливатель|漂白剂
+clean 🧽|sponges,sponge|ספוגים,ספוג,סקוטש|إسفنج|Schwämme,Schwamm|estropajos,esponjas|éponges,éponge|szivacs|spugne,spugna|スポンジ|esponjas,esponja|губки,губка|海绵
+clean ~kitchenroll|paper towels,kitchen roll|מגבות נייר,נייר סופג|ورق مطبخ,مناشف ورقية|Küchenrolle|papel de cocina|essuie-tout|papírtörlő|carta da cucina|キッチンペーパー|rolo de cozinha|бумажные полотенца|厨房纸
+clean ~tissues|tissues,napkins|טישו,ממחטות,מפיות|مناديل|Taschentücher,Servietten|pañuelos,servilletas|mouchoirs,serviettes en papier|zsebkendő,szalvéta|fazzoletti,tovaglioli|ティッシュ|lenços,guardanapos|салфетки|纸巾,餐巾纸
+clean ~clingfilm|cling film,plastic wrap|ניילון נצמד|غلاف بلاستيكي|Frischhaltefolie|film transparente|film alimentaire|folpack|pellicola|ラップ|película aderente|пищевая плёнка|保鲜膜
+clean ~bakingpaper|baking paper,parchment paper|נייר אפייה|ورق زبدة|Backpapier|papel de horno|papier cuisson|sütőpapír|carta da forno|クッキングシート|papel vegetal|пергамент|烘焙纸
+clean ~zipbags|freezer bags,sandwich bags,zip bags|שקיות סנדוויץ',שקיות הקפאה,שקיות|أكياس تجميد|Gefrierbeutel|bolsas de congelación|sacs de congélation|fagyasztózacskó|sacchetti per alimenti|フリーザーバッグ,保存袋|sacos de congelação|пакеты для заморозки|保鲜袋
+clean 💡|light bulbs,light bulb|נורות,נורה|مصابيح|Glühbirnen|bombillas|ampoules|villanykörte|lampadine|電球|lâmpadas|лампочки|灯泡
+clean 🕯️|candles,candle|נרות,נר|شموع|Kerzen|velas|bougies|gyertya|candele|ろうそく|velas|свечи|蜡烛
+clean ~matches|matches|גפרורים|كبريت|Streichhölzer|cerillas|allumettes|gyufa|fiammiferi|マッチ|fósforos|спички|火柴
 clean 🧻|toilet paper,paper towels,kitchen roll,tissues,napkins|נייר טואלט,מגבות נייר,טישו,ממחטות,מפיות|ورق تواليت,مناديل|Toilettenpapier,Klopapier,Küchenrolle,Taschentücher,Servietten|papel higiénico,papel de cocina,pañuelos,servilletas|papier toilette,essuie-tout,mouchoirs,serviettes en papier|vécépapír,papírtörlő,zsebkendő,szalvéta|carta igienica,carta da cucina,fazzoletti,tovaglioli|トイレットペーパー,キッチンペーパー,ティッシュ|papel higiénico,rolo de cozinha,lenços,guardanapos|туалетная бумага,бумажные полотенца,салфетки|卫生纸,厨房纸,纸巾
-clean 🧺|laundry detergent,fabric softener,washing powder|אבקת כביסה,ג'ל כביסה,מרכך כביסה,קפסולות כביסה|مسحوق غسيل,منعم أقمشة|Waschmittel,Weichspüler|detergente,suavizante|lessive,adoucissant|mosószer,öblítő|detersivo per bucato,ammorbidente|洗濯洗剤,柔軟剤|detergente da roupa,amaciador|стиральный порошок,кондиционер для белья|洗衣液,柔顺剂
-clean 🧽|dish soap,sponges,dishwasher tablets,cleaning spray,bleach|סבון כלים,ספוגים,ספוג,טבליות למדיח,נוזל רצפות,אקונומיקה,סקוטש|سائل جلي,إسفنج|Spülmittel,Schwämme,Spülmaschinentabs,Reiniger|lavavajillas,estropajos,lejía|liquide vaisselle,éponges,pastilles lave-vaisselle,javel|mosogatószer,szivacs,tisztítószer|detersivo piatti,spugne,candeggina|食器用洗剤,スポンジ,漂白剤|detergente da loiça,esponjas,lixívia|средство для посуды,губки,отбеливатель|洗洁精,海绵,漂白剂
-clean 🗑️|trash bags,garbage bags,bin bags|שקיות אשפה,שקיות זבל|أكياس قمامة|Müllbeutel|bolsas de basura|sacs poubelle|szemeteszsák|sacchi della spazzatura|ゴミ袋|sacos do lixo|мешки для мусора|垃圾袋
-clean 📜|aluminum foil,baking paper,cling film,freezer bags|נייר כסף,נייר אפייה,ניילון נצמד,שקיות סנדוויץ',שקיות|ورق قصدير,ورق زبدة|Alufolie,Backpapier,Frischhaltefolie,Gefrierbeutel|papel de aluminio,papel de horno,film transparente|papier aluminium,papier cuisson,film alimentaire|alufólia,sütőpapír,folpack|carta stagnola,carta da forno,pellicola|アルミホイル,クッキングシート,ラップ|papel de alumínio,papel vegetal,película aderente|фольга,пергамент,пищевая плёнка|锡纸,烘焙纸,保鲜膜
+clean ~detergent|laundry detergent,fabric softener,washing powder|אבקת כביסה,ג'ל כביסה,מרכך כביסה,קפסולות כביסה|مسحوق غسيل,منعم أقمشة|Waschmittel,Weichspüler|detergente,suavizante|lessive,adoucissant|mosószer,öblítő|detersivo per bucato,ammorbidente|洗濯洗剤,柔軟剤|detergente da roupa,amaciador|стиральный порошок,кондиционер для белья|洗衣液,柔顺剂
+clean ~dishsoap|dish soap,sponges,dishwasher tablets,cleaning spray,bleach|סבון כלים,ספוגים,ספוג,טבליות למדיח,נוזל רצפות,אקונומיקה,סקוטש|سائل جلي,إسفنج|Spülmittel,Schwämme,Spülmaschinentabs,Reiniger|lavavajillas,estropajos,lejía|liquide vaisselle,éponges,pastilles lave-vaisselle,javel|mosogatószer,szivacs,tisztítószer|detersivo piatti,spugne,candeggina|食器用洗剤,スポンジ,漂白剤|detergente da loiça,esponjas,lixívia|средство для посуды,губки,отбеливатель|洗洁精,海绵,漂白剂
+clean ~trashbags|trash bags,garbage bags,bin bags|שקיות אשפה,שקיות זבל|أكياس قمامة|Müllbeutel|bolsas de basura|sacs poubelle|szemeteszsák|sacchi della spazzatura|ゴミ袋|sacos do lixo|мешки для мусора|垃圾袋
+clean ~foil|aluminum foil,baking paper,cling film,freezer bags|נייר כסף,נייר אפייה,ניילון נצמד,שקיות סנדוויץ',שקיות|ورق قصدير,ورق زبدة|Alufolie,Backpapier,Frischhaltefolie,Gefrierbeutel|papel de aluminio,papel de horno,film transparente|papier aluminium,papier cuisson,film alimentaire|alufólia,sütőpapír,folpack|carta stagnola,carta da forno,pellicola|アルミホイル,クッキングシート,ラップ|papel de alumínio,papel vegetal,película aderente|фольга,пергамент,пищевая плёнка|锡纸,烘焙纸,保鲜膜
 clean 🔋|batteries,light bulbs,candles,matches|סוללות,נורות,נרות,גפרורים|بطاريات,مصابيح,شموع|Batterien,Glühbirnen,Kerzen|pilas,bombillas,velas|piles,ampoules,bougies|elem,villanykörte,gyertya|pile,lampadine,candele|電池,電球,ろうそく|pilhas,lâmpadas,velas|батарейки,лампочки,свечи|电池,灯泡,蜡烛
 clean 🍽️|paper plates,paper cups,disposable plates|חד פעמי,צלחות חד פעמיות,כוסות חד פעמיות,סכו"ם חד פעמי|أطباق ورقية,أكواب ورقية|Pappteller,Pappbecher|platos desechables,vasos desechables|assiettes jetables,gobelets|papírtányér,papírpohár|piatti di carta,bicchieri di carta|紙皿,紙コップ|pratos descartáveis,copos descartáveis|одноразовая посуда|一次性餐具,纸杯
 clean 💐|flowers|פרחים|زهور,ورد|Blumen|flores|fleurs|virág|fiori|花|flores|цветы|鲜花
-care 🧴|shampoo,conditioner,shower gel,body lotion,sunscreen|שמפו,מרכך שיער,סבון גוף,קרם גוף,קרם הגנה|شامبو,بلسم,واقي شمس|Shampoo,Duschgel,Spülung,Sonnencreme|champú,gel de ducha,acondicionador,crema solar|shampoing,gel douche,après-shampoing,crème solaire|sampon,tusfürdő,naptej|shampoo,bagnoschiuma,balsamo,crema solare|シャンプー,コンディショナー,日焼け止め|champô,gel de banho,protetor solar|шампунь,гель для душа,крем|洗发水,沐浴露,护发素,防晒霜
+care ~toothpaste|toothpaste|משחת שיניים|معجون أسنان|Zahnpasta|pasta de dientes|dentifrice|fogkrém|dentifricio|歯磨き粉|pasta de dentes|зубная паста|牙膏
+care ~deodorant|deodorant|דאודורנט|مزيل عرق|Deodorant,Deo|desodorante|déodorant|dezodor|deodorante|デオドラント|desodorizante|дезодорант|除臭剂
+care ~sunscreen|sunscreen|קרם הגנה|واقي شمس|Sonnencreme|crema solar,protector solar|crème solaire|naptej|crema solare|日焼け止め|protetor solar|солнцезащитный крем|防晒霜
+care 💊|medicine,painkillers,vitamins|תרופות,אקמול,אדוויל,ויטמינים|دواء,مسكن,فيتامينات|Medikamente,Vitamine|medicinas,vitaminas|médicaments,vitamines|gyógyszer,vitamin|medicine,vitamine|薬,ビタミン|medicamentos,vitaminas|лекарства,витамины|药,维生素
+care ~shampoo|shampoo,conditioner,shower gel,body lotion,sunscreen|שמפו,מרכך שיער,סבון גוף,קרם גוף,קרם הגנה|شامبو,بلسم,واقي شمس|Shampoo,Duschgel,Spülung,Sonnencreme|champú,gel de ducha,acondicionador,crema solar|shampoing,gel douche,après-shampoing,crème solaire|sampon,tusfürdő,naptej|shampoo,bagnoschiuma,balsamo,crema solare|シャンプー,コンディショナー,日焼け止め|champô,gel de banho,protetor solar|шампунь,гель для душа,крем|洗发水,沐浴露,护发素,防晒霜
 care 🧼|soap,hand soap|סבון,סבון ידיים|صابون|Seife,Handseife|jabón,jabón de manos|savon,savon pour les mains|szappan,folyékony szappan|sapone,sapone per le mani|ハンドソープ,石鹸|sabonete,sabão|мыло|洗手液,肥皂
 care 🪥|toothpaste,toothbrush,dental floss|משחת שיניים,מברשת שיניים,חוט דנטלי|معجون أسنان,فرشاة أسنان|Zahnpasta,Zahnbürste,Zahnseide|pasta de dientes,cepillo de dientes,hilo dental|dentifrice,brosse à dents,fil dentaire|fogkrém,fogkefe|dentifricio,spazzolino,filo interdentale|歯磨き粉,歯ブラシ|pasta de dentes,escova de dentes|зубная паста,зубная щётка|牙膏,牙刷
 care 🪒|razors,shaving foam,deodorant|סכיני גילוח,קצף גילוח,דאודורנט|شفرات حلاقة,مزيل عرق|Rasierklingen,Rasierschaum,Deo|cuchillas de afeitar,espuma de afeitar,desodorante|rasoirs,mousse à raser,déodorant|borotva,borotvahab,dezodor|rasoi,schiuma da barba,deodorante|カミソリ,デオドラント|lâminas de barbear,desodorizante|бритвы,пена для бритья,дезодорант|剃须刀,除臭剂
 care 🩹|medicine,painkillers,plasters,band-aids,vitamins|תרופות,אקמול,אדוויל,פלסטרים,ויטמינים|دواء,مسكن,فيتامينات|Medikamente,Pflaster,Vitamine|medicinas,tiritas,vitaminas|médicaments,pansements,vitamines|gyógyszer,sebtapasz,vitamin|medicine,cerotti,vitamine|薬,絆創膏,ビタミン|medicamentos,pensos,vitaminas|лекарства,пластырь,витамины|药,创可贴,维生素
 care 🌸|pads,tampons|תחבושות היגייניות,טמפונים|فوط صحية|Binden,Tampons|compresas,tampones|serviettes hygiéniques,tampons|betét,tampon|assorbenti,tamponi|生理用品,ナプキン|pensos higiénicos,tampões|прокладки,тампоны|卫生巾
-baby 🍼|diapers,nappies,baby wipes,wet wipes,baby formula,baby food|חיתולים,מגבונים,תחליף חלב,מטרנה,סימילאק,מזון לתינוקות|حفاضات,مناديل مبللة,حليب أطفال|Windeln,Feuchttücher,Babynahrung|pañales,toallitas,potitos|couches,lingettes,petits pots|pelenka,törlőkendő,bébiétel|pannolini,salviettine,omogeneizzati|おむつ,おしりふき,離乳食|fraldas,toalhitas,papas de bebé|подгузники,влажные салфетки,детское питание|尿布,纸尿裤,湿巾,奶粉
+baby ~wipes|baby wipes,wet wipes|מגבונים,מגבונים לחים|مناديل مبللة|Feuchttücher|toallitas|lingettes|törlőkendő|salviettine|おしりふき,ウェットティッシュ|toalhitas|влажные салфетки|湿巾
+baby ~formula|baby formula|תחליף חלב,מטרנה,סימילאק|حليب أطفال|Babymilch|leche de fórmula|lait infantile|tápszer|latte in polvere|粉ミルク|leite de fórmula|детская смесь|奶粉
+baby 🍼|baby food,baby bottles|מזון לתינוקות,בקבוקים לתינוק|طعام أطفال|Babynahrung,Babybrei|potitos|petits pots|bébiétel|omogeneizzati|離乳食|papas de bebé|детское питание|婴儿食品
+baby ~litter|cat litter|חול לחתולים|رمل قطط|Katzenstreu|arena para gatos|litière|macskaalom|lettiera|猫砂|areia de gato|наполнитель|猫砂
+baby ~diapers|diapers,nappies,baby wipes,wet wipes,baby formula,baby food|חיתולים,מגבונים,תחליף חלב,מטרנה,סימילאק,מזון לתינוקות|حفاضات,مناديل مبللة,حليب أطفال|Windeln,Feuchttücher,Babynahrung|pañales,toallitas,potitos|couches,lingettes,petits pots|pelenka,törlőkendő,bébiétel|pannolini,salviettine,omogeneizzati|おむつ,おしりふき,離乳食|fraldas,toalhitas,papas de bebé|подгузники,влажные салфетки,детское питание|尿布,纸尿裤,湿巾,奶粉
 baby 🐶|dog food|אוכל לכלבים,אוכל לכלב|طعام كلاب|Hundefutter|comida para perros,pienso|croquettes,nourriture pour chien|kutyaeledel,kutyatáp|cibo per cani,crocchette|ドッグフード|comida de cão,ração|корм для собак|狗粮
-baby 🐱|cat food,cat litter|אוכל לחתולים,אוכל לחתול,חול לחתולים|طعام قطط|Katzenfutter,Katzenstreu|comida para gatos,arena para gatos|nourriture pour chat,litière|macskaeledel,macskaalom|cibo per gatti,lettiera|キャットフード,猫砂|comida de gato,areia de gato|корм для кошек,наполнитель|猫粮,猫砂`;
+baby 🐱|cat food,cat litter|אוכל לחתולים,אוכל לחתול,חול לחתולים|طعام قطط|Katzenfutter,Katzenstreu|comida para gatos,arena para gatos|nourriture pour chat,litière|macskaeledel,macskaalom|cibo per gatti,lettiera|キャットフード,猫砂|comida de gato,areia de gato|корм для кошек,наполнитель|猫粮,猫砂
+`;
 var _shop = {}, _shopQ = {}, _shopDeps = [], _shopDepsQ = false, _shopHid = null, _shopUnsub = null, _shopView = 'buy', _shopEdit = false, _shopUndo = [], _shopNew = {};
 var _shopSettleT = null, _shopSendT = null, _shopNoTap = 0, _shopDrag = null, _shopPick = null, _shopWordList = null, _shopKnown = {};
 function shopNow() { return window._mealNow || Date.now(); }
@@ -49540,18 +49626,120 @@ function shopRead(hid) {
   return { items: shopClean(d && d.items), q: q, deps: shopCleanDeps(d && d.deps), dq: !!(d && d.dq), iq: iq };
 }
 function shopKeep() { try { localStorage.setItem(SHOP_KEY + (_shopHid || 'device'), JSON.stringify({ items: _shop, q: _shopQ, deps: _shopDeps, dq: _shopDepsQ, iq: _shopImgQ })); } catch (e) {} }
-function shopRef(hid) { return hhRef(hid).collection('planner').doc('shop'); }
-// Which kitchen's: the one signed in to; while the app is still starting, the one this device's copy belongs to (from its own icon
-// the list is there at once, and what is ticked meanwhile goes to the kitchen as soon as it can)
+// ── whose list, and how it is reached ── (v41.46; Tony: "Signing in to the shopping list should not require any login. It should open
+// immediately when clicked") An icon on an iPhone keeps everything apart, also who is signed in: so it is the address that opens the list.
+//   shopLists/<key> — the list, with its photos under it: whoever has the key reads and writes it, signed in or not. The key is 40 random
+//     characters, on no screen and in no address.
+//   households/<hid>/planner/shop = { key }: the kitchen's own people find it here.
+//   shopDoors/<door> = { hid, uid, key }: one for each person who made an icon; ?shop=<door> is that icon's address. A door opens while its
+//     person is in the kitchen. When somebody leaves, the list moves to a new key and the other doors are told (shopTurnKey): their icons go on working.
+// _shopHid is the key of the list on the screen; '' = this device's own list.
+var SHOP_KEY_RE = /^[a-z0-9]{40}$/, SHOP_AT = SHOP_KEY + 'at', SHOP_DOOR_AT = SHOP_KEY + 'door', _shopWatchU = null, _shopState = '', _shopCome = false;
+function shopNewKey() { var out = ''; while (out.length < 40) Array.prototype.forEach.call(crypto.getRandomValues(new Uint8Array(64)), function (n) { if (n < 252 && out.length < 40) out += (n % 36).toString(36); }); return out; }
+function shopDb() { return window._fbDb || null; }
+function shopRef(key) { return shopDb().collection('shopLists').doc(key); }
+function shopImgRef(key, pid) { return shopRef(key).collection('photos').doc(pid); }
+function shopDoorRef(door) { return shopDb().collection('shopDoors').doc(door); }
+function shopPointerRef(hid) { return hhRef(hid).collection('planner').doc('shop'); }
+function shopLive(key) { return !!(key && key === _shopHid && shopDb()); }
+function shopKept(name) { try { var v = JSON.parse(localStorage.getItem(name) || 'null'); return v && SHOP_KEY_RE.test(v.key || '') ? v : null; } catch (e) { return null; } }
+// The door this page came through: the address's; or, from an icon without one, the last this browser came through
+function shopDoorNow() { if (SHOP_DOOR) return SHOP_DOOR; var d = SHOP_APP && !planCloud() && !shopKept(SHOP_AT) && shopKept(SHOP_DOOR_AT); return d && SHOP_KEY_RE.test(d.door || '') ? d.door : ''; }
+// The key, as far as this device knows it: the list is on the screen before anybody is asked who they are
 function shopHidNow() {
-  if (planCloud()) return _household.hid;
+  var door = shopDoorNow(), d = door && shopKept(SHOP_DOOR_AT), at = shopKept(SHOP_AT);
+  if (door) return d && d.door === door ? d.key : '';
+  if (planCloud()) return at && at.hid === _household.hid ? at.key : '';
   var s = !window._fbAuthSettled || (window._fbAuth && _fbAuth.currentUser) ? localScopeRead() : null;
-  return (s && s.hid) || '';
+  return at && (SHOP_APP || (s && s.hid === at.hid)) ? at.key : '';
+}
+// The door or the kitchen says which key, now and whenever it changes
+function shopWatch() {
+  if (_shopWatchU || !shopDb()) return !!_shopWatchU;
+  var door = shopDoorNow(), hid = !door && planCloud() ? _household.hid : ''; if (!door && !hid) return false;
+  var admin = hid && /^(owner|admin)$/.test(_household.role || '');
+  if (!_shopHid) { _shopState = 'wait'; _shopCome = true; }
+  try {
+    _shopWatchU = (door ? shopDoorRef(door) : shopPointerRef(hid)).onSnapshot(function (s) {
+      var d = (s && s.exists && s.data()) || {}, sure = !(s && s.metadata && s.metadata.fromCache);
+      if (SHOP_KEY_RE.test(d.key || '')) { shopArrive(d.key, door, hid); if (d.turn && admin && sure) shopTurnKey(hid).catch(shopLog('The shopping list could not be moved after somebody left')); }
+      else if (sure && door) shopGone();
+      else if (sure && hid) shopCreate(hid).catch(shopLog('The household’s shopping list could not be made'));
+    }, function (e) { _shopWatchU = null; if (door && e && e.code === 'permission-denied') shopGone(); else shopLog('Could not find the shopping list')(e); });
+  } catch (e) { shopLog('Could not find the shopping list')(e); return false; }
+  return true;
+}
+function shopLog(what) { return function (e) { syncLog('error', what, String((e && (e.code || e.message)) || e).slice(0, 160)); }; }
+function shopArrive(key, door, hid) {
+  var name = door ? SHOP_DOOR_AT : SHOP_AT, was = shopKept(name), same = was && (door ? was.door === door : was.hid === hid);
+  if (!same || was.key !== key) {
+    try {
+      if (same) { var old = localStorage.getItem(SHOP_KEY + was.key); if (old && !localStorage.getItem(SHOP_KEY + key)) localStorage.setItem(SHOP_KEY + key, old); localStorage.removeItem(SHOP_KEY + was.key); }   // moved: what was not sent goes along
+      localStorage.setItem(name, JSON.stringify(door ? { door: door, key: key } : { hid: hid, key: key }));
+    } catch (e) {}
+  }
+  _shopState = ''; if (_shopHid === key && !_shopCome) { shopBar(); return false; }
+  shopLoad(); _shopCome = false;
+  if (document.getElementById('shopOverlay')) { shopRender(); shopListen(); shopFlush(); } else { shopFlush(); shopStopListening(); }
+  return true;
+}
+// The kitchen's first list. Two people at once: the second finds the first one's key
+function shopCreate(hid) {
+  var key = shopNewKey(), ptr = shopPointerRef(hid);
+  return shopDb().runTransaction(function (tx) { return tx.get(ptr).then(function (s) {
+    var d = (s.exists && s.data()) || {}; if (SHOP_KEY_RE.test(d.key || '')) return d.key;
+    tx.set(shopRef(key), { hid: hid, items: shopClean(d.items), deps: shopCleanDeps(d.deps), at: Date.now() });   // (what v41.42 to v41.45 kept here, on the Test copy, goes along)
+    tx.set(ptr, { key: key, by: _fbUser.uid, at: Date.now() }); return key;
+  }); });
+}
+// Somebody left (`gone`), or wants a new address: the list gets another key, and the doors of those who stay lead to it
+async function shopTurnKey(hid, gone) {
+  var db = shopDb(), ptr = shopPointerRef(hid), key = shopNewKey(), doors = await db.collection('shopDoors').where('hid', '==', hid).get(), refs = [], pics = [], old = '';
+  doors.forEach(function (d) { refs.push({ ref: d.ref, uid: (d.data() || {}).uid }); });
+  var here = {}; (await hhRef(hid).collection('members').get()).forEach(function (m) { here[m.id] = 1; });
+  await db.runTransaction(async function (tx) {
+    var p = await tx.get(ptr); old = (p.exists && (p.data() || {}).key) || ''; pics = []; if (!SHOP_KEY_RE.test(old)) return;
+    var s = await tx.get(shopRef(old)), d = (s.exists && s.data()) || {}, items = d.items || {};
+    Object.keys(items).forEach(function (id) { if (SHOP_PID.test((items[id] || {}).i || '')) pics.push(items[id].i); });
+    tx.set(shopRef(key), { hid: hid, items: items, deps: d.deps || [], at: Date.now() }); tx.set(ptr, { key: key, by: _fbUser.uid, at: Date.now() }); tx.delete(shopRef(old));
+    refs.forEach(function (r) { if (r.uid === gone || !here[r.uid]) tx.delete(r.ref); else tx.update(r.ref, { key: key, at: Date.now() }); });
+  });
+  if (!old) return false;
+  for (var i = 0; i < pics.length; i++) try { var f = shopImgRef(old, pics[i]), g = await f.get(); if (g.exists) { await shopImgRef(key, pics[i]).set(g.data()); await f.delete(); } } catch (e) { shopLog('A photo of the shopping list did not move with it')(e); }
+  return true;
+}
+// This person's own door, made the first time an address is asked for (`fresh`: the old one is closed first)
+async function shopDoorMine(fresh) {
+  var hid = _household.hid, uid = _fbUser.uid, db = shopDb(), got = await db.collection('shopDoors').where('hid', '==', hid).where('uid', '==', uid).get(), mine = [];
+  got.forEach(function (d) { mine.push(d.ref); });
+  if (mine.length && !fresh) return mine[0].id;
+  for (var i = 0; i < mine.length; i++) await mine[i].delete();
+  var p = await shopPointerRef(hid).get(), key = p.exists && (p.data() || {}).key; if (!SHOP_KEY_RE.test(key || '')) key = await shopCreate(hid);
+  var door = shopNewKey(); await shopDoorRef(door).set({ hid: hid, uid: uid, key: key, at: Date.now() });
+  return door;
+}
+// The door is closed (its person left the kitchen, or made a new address): nothing of the kitchen's stays behind it
+function shopGone() {
+  var d = shopKept(SHOP_DOOR_AT); try { if (d) localStorage.removeItem(SHOP_KEY + d.key); localStorage.removeItem(SHOP_DOOR_AT); } catch (e) {}
+  shopStopListening(); _shopState = 'gone'; _shopCome = false; shopLoad(); return shopRender();
+}
+// The household is deleted: its list, its photos and its doors with it (householdWipe)
+async function shopWipe(hid, inBatches) {
+  var p = await shopPointerRef(hid).get(), key = p.exists && (p.data() || {}).key, refs = [];
+  if (SHOP_KEY_RE.test(key || '')) { (await shopRef(key).collection('photos').get()).forEach(function (d) { refs.push(d.ref); }); await inBatches(refs); await inBatches([shopRef(key)]); }
+  refs = []; (await shopDb().collection('shopDoors').where('hid', '==', hid).get()).forEach(function (d) { refs.push(d.ref); }); await inBatches(refs);
+}
+// Leaving a kitchen: one's own doors are closed, and whoever runs it is told to move the list
+async function shopLeaving(hid) {
+  try {
+    (await shopDb().collection('shopDoors').where('hid', '==', hid).where('uid', '==', _fbUser.uid).get()).forEach(function (d) { d.ref.delete().catch(shopLog('An icon’s address could not be closed')); });
+    var p = await shopPointerRef(hid).get(); if (p.exists && (p.data() || {}).key) await shopPointerRef(hid).set({ turn: true, by: _fbUser.uid, at: Date.now() }, { merge: true });
+  } catch (e) { shopLog('The shopping list was not told that somebody left')(e); }
 }
 function shopLoad() {
   var hid = shopHidNow(), d = shopRead(hid);
   _shopHid = hid; _shopQ = d.q; _shop = mealOver(d.items, d.q); _shopDeps = d.deps; _shopDepsQ = d.dq; _shopImgQ = d.iq;
-  if (hid && planCloud()) {   // written on this device before signing in: the kitchen's from now on
+  if (hid && (planCloud() || _shopCome)) {   // written on this device before the kitchen's list was found: the kitchen's from now on
     var dev = shopRead('');
     if (Object.keys(dev.items).length) { Object.keys(dev.items).forEach(function (id) { if (!_shop[id]) { _shop[id] = _shopQ[id] = dev.items[id]; if (dev.items[id].i) _shopImgQ[dev.items[id].i] = 1; } }); try { localStorage.removeItem(SHOP_KEY + 'device'); } catch (e) {} shopKeep(); }
   }
@@ -49559,12 +49747,12 @@ function shopLoad() {
 }
 async function shopFlush() {
   clearTimeout(_shopSendT); _shopSendT = null;
-  if (!_shopHid || !planCloud() || _household.hid !== _shopHid) return 'device';
+  if (!shopLive(_shopHid)) { if (!_shopHid && planCloud() && Object.keys(_shop).length) shopWatch(); return 'device'; }
   shopImgFlush();
   var hid = _shopHid, sent = Object.assign({}, _shopQ), ids = Object.keys(sent), items = {}, deps = _shopDepsQ ? _shopDeps.slice() : null;
   if (!ids.length && !deps) return 'cloud';
   ids.forEach(function (id) { items[id] = sent[id] === null ? firebase.firestore.FieldValue.delete() : sent[id]; });
-  var doc = { by: _fbUser.uid, at: Date.now() }; if (deps) doc.deps = deps;
+  var doc = { at: Date.now() }; if (deps) doc.deps = deps;
   if (ids.length) doc.items = items;   // never an empty map: merged, it does not mean "nothing changed" but "nothing is left", and the whole list is gone
   try {
     await shopRef(hid).set(doc, { merge: true });
@@ -49599,14 +49787,14 @@ function shopUndo() {
   return true;
 }
 function shopListen() {
-  shopStopListening();
-  if (!_shopHid || !planCloud() || _household.hid !== _shopHid) return false;
+  if (_shopUnsub) { try { _shopUnsub(); } catch (e) {} _shopUnsub = null; }
+  if (!shopLive(_shopHid)) return false;
   var hid = _shopHid;
   try {
     _shopUnsub = shopRef(hid).onSnapshot(function (snap) {
       if (_shopHid !== hid || !snap || !snap.exists) return;
       var d = snap.data() || {}, was = _shop;
-      _shop = mealOver(shopClean(d.items), _shopQ); if (!_shopDepsQ) _shopDeps = shopCleanDeps(d.deps);
+      _shop = mealOver(mealSeen(snap, _shop, shopClean(d.items)), _shopQ); if (!_shopDepsQ && (d.deps || !mealCached(snap))) _shopDeps = shopCleanDeps(d.deps);
       Object.keys(_shop).forEach(function (id) { if (!_shop[id].t && (!was[id] || was[id].t)) _shopNew[id] = 1; });
       shopKeep(); shopCounts();
       if (!_shopSettleT && !_shopDrag) shopRender();   // not under a finger: it is drawn when the tapping stops
@@ -49614,14 +49802,18 @@ function shopListen() {
   } catch (e) { return false; }
   return true;
 }
-function shopStopListening() { if (_shopUnsub) { try { _shopUnsub(); } catch (e) {} } _shopUnsub = null; }
+function shopStopListening() { [_shopUnsub, _shopWatchU].forEach(function (f) { if (f) try { f(); } catch (e) {} }); _shopUnsub = _shopWatchU = null; }
+// The database is there (window._fbDb): the list listens, and asks which key; from its own icon that is before, and without, any sign-in
+function shopConnect() { if (!document.getElementById('shopOverlay') || !shopDb()) return false; shopListen(); shopWatch(); shopFlush(); shopBar(); return true; }
+function shopSettled() { if (!SHOP_APP || !document.getElementById('shopOverlay')) return false; if (!_shopHid && !_shopWatchU) shopLoad(); shopConnect(); return shopRender(); }
 // The kitchen is known (signed in, or another one now): what waited goes, and an open list listens
 function shopAfterLive() {
   var open = document.getElementById('shopOverlay');
-  if (!open && !SHOP_APP && !localStorage.getItem(SHOP_KEY + ((_household && _household.hid) || 'device')) && !localStorage.getItem(SHOP_KEY + 'device')) return false;
-  shopLoad(); if (Object.keys(_shopQ).length || _shopDepsQ || Object.keys(_shopImgQ).length) shopFlush();
+  if (_shopBack && !open) { _shopBack = false; document.documentElement.classList.add('shop-app'); openShop(); return true; }   // “Open my household’s list”, and now signed in
+  if (!open && !SHOP_APP && !shopHidNow() && !localStorage.getItem(SHOP_KEY + 'device')) return false;
+  shopStopListening(); shopLoad(); if (Object.keys(_shopQ).length || _shopDepsQ || Object.keys(_shopImgQ).length) shopFlush();
   Object.keys(_shopImg).forEach(function (p) { var m = _shopImg[p]; if (m.t) { clearTimeout(m.t); m.t = null; m.miss = 0; } });   // photos that could not be asked for before
-  if (open) { shopRender(); shopListen(); }
+  if (open) { shopConnect(); shopRender(); }
   return true;
 }
 function shopPrune() {
@@ -49743,7 +49935,7 @@ function shopOffers(text) {
 function shopSuggest() {
   var box = document.getElementById('shopSug'), q = document.getElementById('shopQ'); if (!box || !q) return 0;
   var l = shopOffers(q.value);
-  box.innerHTML = l.map(function (x) { return '<button type="button" class="sh-b sh-sug' + (x.on ? ' on' : '') + '" onclick="shopTake(' + jsA(x.n) + ')"><span aria-hidden="true">' + x.e + '</span> <span dir="auto">' + escH(x.n) + '</span>' + (x.on ? ' \u2713' : '') + '</button>'; }).join('');
+  box.innerHTML = l.map(function (x) { return '<button type="button" class="sh-b sh-sug' + (x.on ? ' on' : '') + '" onclick="shopTake(' + jsA(x.n) + ')"><span aria-hidden="true">' + shopPicHtml(x.e) + '</span> <span dir="auto">' + escH(x.n) + '</span>' + (x.on ? ' \u2713' : '') + '</button>'; }).join('');
   return l.length;
 }
 function shopTake(name) {   // the word being written becomes this one; what stands before it, and its amount, stay
@@ -49798,7 +49990,7 @@ function shopTile(it) {
 // What stands on a button: the picture, the name, which kind, how much, the note
 function shopTileIn(it) {
   var a = shopAmount(it), line = function (cls, s) { return s ? '<span class="' + cls + '" dir="auto">' + escH(s) + '</span>' : ''; };
-  var m = it.i && _shopImg[it.i], pic = m && m.url ? shopImgTag(m.url, 'sh-photo') : '<span class="sh-pic" aria-hidden="true"' + (it.i ? ' data-img="' + it.i + '"' : '') + '>' + escH(shopPicOf(it)) + '</span>'; if (it.i && !(m && m.url)) shopImgLoad(it.i);
+  var m = it.i && _shopImg[it.i], pic = m && m.url ? shopImgTag(m.url, 'sh-photo') : '<span class="sh-pic" aria-hidden="true"' + (it.i ? ' data-img="' + it.i + '"' : '') + '>' + shopPicHtml(shopPicOf(it)) + '</span>'; if (it.i && !(m && m.url)) shopImgLoad(it.i);
   return pic + line('sh-name', it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
 }
 function shopDepHtml(k, list) {
@@ -49816,6 +50008,7 @@ function shopRender() {
   if (_shopView === 'buy') {
     var by = {}, on = shopOn(); on.forEach(function (it) { var k = shopDepOf(it); (by[k] = by[k] || []).push(it); });
     html = on.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: bought. Hold: details. Hold and drag: move it.') + '</div>' + shopDepOrder().filter(function (k) { return by[k]; }).map(function (k) { return shopDepHtml(k, by[k]); }).join('')
+      : _shopState === 'wait' ? '<div class="sh-empty"><div aria-hidden="true">\u23F3</div>' + mealSay('Fetching the list\u2026') + '</div>'
       : '<div class="sh-empty"><div aria-hidden="true">\u{1F9FA}</div>' + mealSay('There is nothing to buy. Write what you need in the box above, or bring things back from \u{1F558} History.') + '</div>';
     html += shopFootHtml(on.length);
   } else {
@@ -49828,7 +50021,7 @@ function shopRender() {
   }
   body.innerHTML = html; body.scrollTop = top; _shopNew = {};
   if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('data-id') === keep || b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
-  shopCounts();
+  shopCounts(); shopBar();
   return true;
 }
 function shopCounts() { var n = document.getElementById('shopN'); if (n) n.textContent = String(Object.keys(_shop).filter(function (id) { return !_shop[id].t; }).length); }
@@ -49848,7 +50041,7 @@ function openShop() {
     + ic('shopUndo', '\u21A9\uFE0E', waSay('Undo'), 'shopUndo()') + ic('shopMuteBtn', '\u{1F50A}', '', 'shopMute()') + ic('shopEditBtn', '\u270F\uFE0F', waSay('Change things'), 'shopEditing()')
     + (SHOP_APP ? ic('shopRecipes', '\u{1F4D6}', waSay('The recipes'), 'closeShop()') : ic('shopX', '\u2715', waSay('Close'), 'closeShop()')) + '</div>'
     + '<div class="sh-add"><input type="text" id="shopQ" class="form-input" dir="auto" autocomplete="off" enterkeyhint="done" placeholder="' + escA(waSay('What do you need?')) + '" aria-label="' + escA(waSay('What do you need?')) + '" oninput="shopSuggest()" onkeydown="shopKey(event)">'
-    + '<button type="button" class="sh-b sh-plus" onclick="shopAdd()" aria-label="' + escA(waSay('Add')) + '">+</button></div><div id="shopSug" class="sh-sugs"></div>'
+    + '<button type="button" class="sh-b sh-plus" onclick="shopAdd()" aria-label="' + escA(waSay('Add')) + '">+</button></div><div id="shopBar" class="sh-bar" hidden></div><div id="shopSug" class="sh-sugs"></div>'
     + '<div id="shopBody" class="sh-body"></div><div id="shopSay" class="sr-only" role="status" aria-live="polite"></div>'
     + '<div class="sh-tabs"><button type="button" class="sh-b" id="shopTab_buy" onclick="shopShow(\'buy\')">' + mealSay('\u{1F6D2} To buy') + ' <span class="sh-n" id="shopN">0</span></button><button type="button" class="sh-b" id="shopTab_past" onclick="shopShow(\'past\')">' + mealSay('\u{1F558} History') + '</button></div>');
   ov.onclick = null;
@@ -49858,7 +50051,7 @@ function openShop() {
     var up = function () { b.classList.remove('sh-down'); ['pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, up); }); }; ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, up); }); });
   body.addEventListener('pointerdown', shopDown); body.addEventListener('contextmenu', function (e) { var b = e.target.closest && e.target.closest('.sh-tile'); if (!b) return; e.preventDefault(); if (!_shopDrag && !document.getElementById('shopChangeOverlay')) shopChange(b.getAttribute('data-id')); });   // (under a finger it is the long press's own, and a drag is on)
   body.addEventListener('touchmove', function (e) { if (_shopDrag && _shopDrag.on && e.cancelable) e.preventDefault(); }, { passive: false });
-  shopTools(); shopRender(); shopPrune(); shopListen(); shopFlush(); shopImgFlush(true);
+  shopTools(); shopConnect(); shopRender(); shopPrune(); shopImgFlush(true);
   var fine = shopFine();   // a computer: ready to type; a phone: no keyboard over the list, and no ring around a button nobody touched
   ov.firstChild.setAttribute('tabindex', '-1'); focusQuietly(fine ? document.getElementById('shopQ') : ov.firstChild);
   if (typeof insightCount === 'function') insightCount('shop');
@@ -49867,7 +50060,7 @@ function openShop() {
 function closeShop() {
   shopFlush(); shopImgFlush(true); shopDragEnd(); clearTimeout(_shopSettleT); _shopSettleT = null;
   ['shopOverlay', 'shopLookOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopPickOverlay', 'shopIconOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); } });
-  shopStopListening(); _shopPick = null; document.documentElement.classList.remove('shop-app');
+  shopStopListening(); _shopPick = null; _shopState = ''; document.documentElement.classList.remove('shop-app');
 }
 function shopFine() { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return false; } }
 function shopCloseOne(id) {   // closeM's (also Escape's)
@@ -49878,13 +50071,23 @@ function shopCloseOne(id) {   // closeM's (also Escape's)
   if (id === 'shopChangeOverlay') { var b = _shopDet && document.querySelector('#shopBody .sh-tile[data-id="' + _shopDet.id + '"]'); if (b && !shopFine()) b = document.querySelector('#shopOverlay > .sh-card'); if (b) focusQuietly(b); _shopDet = null; }   // back to the thing, not to the first button of the window (a phone: no ring around anything)
   if (id === 'shopPickOverlay') _shopPick = null;
 }
-// Opened from its own icon: over everything but the sign-in screen, before the account is even checked
+// The line under the box to write in: from its own icon only, and only when there is something to say
+var _shopBack = false;
+function shopBar() {
+  var b = document.getElementById('shopBar'); if (!b) return false;
+  var btn = '<button type="button" class="pl-btn" onclick="shopSignIn()">' + mealSay('Open my household\u2019s list') + '</button>', safari = !/Chrom(e|ium)\//.test(navigator.userAgent || '') && /Safari\//.test(navigator.userAgent || '');
+  var html = _shopState === 'gone' ? mealSay('This icon no longer opens your list. Make a new one in the app: \u{1F6D2} Shopping list \u2192 \u{1F4F1} An icon of its own.') + btn
+    : SHOP_APP && !_shopHid && !shopDoorNow() && window._fbAuthSettled && !planCloud() && !(window._fbAuth && _fbAuth.currentUser) ? mealSay('This list is only on this device.') + btn
+    : SHOP_DOOR && safari && !setupStandalone() ? mealSay('Now tap Share (the square with the arrow), then \u201CAdd to Home Screen\u201D.') : '';
+  b.innerHTML = html; b.hidden = !html;
+  return !!html;
+}
+function shopSignIn() { _shopBack = true; closeShop(); var ls = document.getElementById('loginScreen'); if (ls) ls.style.display = 'flex'; return true; }
+// Opened from its own icon: the list at once, whoever it is; the sign-in screen is not shown over it (html.shop-app #loginScreen)
 function shopAppStart() {
   if (!SHOP_APP) return false;
   document.title = waSay('Shopping list');
   var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = waSay('Shopping') + (APP_CONFIG.environment === 'test' ? ' TEST' : '');
-  // This phone keeps a kitchen's list: shown at once, as the app shows its recipes, whether or not any recipe is kept beside it
-  var ls = document.getElementById('loginScreen'); if (ls && shopHidNow() && localStorage.getItem(SHOP_KEY + shopHidNow())) ls.style.display = 'none';
   return openShop();
 }
 async function shopClear() {
@@ -49901,16 +50104,101 @@ function shopShare() {
   shopDepOrder().forEach(function (k) { if (by[k]) t.push(shopDepInfo(k)[1] + ' ' + shopDepName(k) + '\n' + by[k].join('\n')); });
   return t.length ? shareMessage({ title: waSay('Send the shopping list'), intro: '', subject: waSay('Shopping list'), text: '\u{1F6D2} ' + waSay('Shopping list') + '\n\n' + t.join('\n\n') }) : null;
 }
+// ── 🎨 the pictures the phones have none for ── (v41.46; Tony: "I could not find some basic items … like oil, red bell peppers") An emoji set has no
+// oil, no flour and only a green pepper. These are drawn here, 64 × 64, from a few shapes; `~oil` in the word list, or as somebody's choice (g), names one.
+var _shopArt = null;
+function shopArts() {
+  if (_shopArt) return _shopArt;
+  var P = function (d, f) { return '<path d="' + d + '" fill="' + f + '"/>'; }, L = function (d, s, w) { return '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; },
+    R = function (x, y, w, h, r, f) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"/>'; }, O = function (x, y, a, b, f) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '"/>'; },
+    T = function (s, y, z) { return s ? '<text x="32" y="' + y + '" font-size="' + z + '" text-anchor="middle">' + s + '</text>' : ''; }, Z = function (s, by) { return '<g transform="rotate(' + by + ' 32 32)">' + s + '</g>'; }, W = 'rgba(255,255,255,.35)', D = 'rgba(0,0,0,.16)';
+  var bottle = function (b, cap, lab, m) { return P('M27 15h10v6c0 5 8 6 8 15v19a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5V36c0-9 8-10 8-15z', b) + R(26, 5, 12, 11, 2.5, cap) + R(19, 36, 26, 16, 0, lab) + T(m, 49, 13) + P('M22 35c0-4 2-6 4-8v30h-4z', W); },
+    tall = function (b, cap, lab, m) { return P('M28 15h8v8c0 6 7 7 7 15v17a5 5 0 0 1-5 5H26a5 5 0 0 1-5-5V38c0-8 7-9 7-15z', b) + R(27, 4, 10, 12, 2, cap) + R(21, 39, 22, 15, 0, lab) + T(m, 51, 12) + P('M24 38c0-4 2-6 4-8v28h-4z', W); },
+    jar = function (c, lid, lab, m) { return R(13, 17, 38, 42, 8, c) + R(15, 7, 34, 12, 3, lid) + R(13, 30, 38, 19, 0, lab) + T(m, 46, 16) + R(17, 21, 4, 35, 2, W); },
+    bag = function (c, lab, m, top) { return P('M15 15l5-8h24l5 8-2 4 2 36a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5l2-36z', c) + P('M15 15l5-8h24l5 8z', top || D) + O(32, 38, 14, 14, lab) + T(m, 45, 19); },
+    tub = function (c, lid, m) { return P('M13 21h38l-4 34a5 5 0 0 1-5 4H22a5 5 0 0 1-5-4z', c) + R(9, 12, 46, 10, 4, lid) + T(m, 48, 20) + P('M18 26h4l2 28h-3z', W); },
+    carton = function (c, roof, m) { return P('M16 25h32v31a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z', c) + P('M16 25l7-13h18l7 13z', roof) + R(22, 5, 20, 8, 1.5, roof) + P('M42 25h6v31a4 4 0 0 1-4 4h-2z', D) + T(m, 50, 20); },
+    box = function (c, band, m) { return R(11, 9, 42, 51, 3, c) + R(11, 9, 42, 12, 3, band) + R(47, 9, 6, 51, 3, D) + T(m, 48, 23); },
+    can = function (c, m) { return P('M13 14v38c0 4 9 7 19 7s19-3 19-7V14z', '#B9C0C6') + P('M13 20c0 4 9 6 19 6s19-2 19-6v28c0 4-9 6-19 6s-19-2-19-6z', c) + O(32, 14, 19, 6, '#D9DEE2') + O(32, 14, 14, 4, '#B9C0C6') + T(m, 46, 17); },
+    spice = function (c, m) { return R(19, 20, 26, 40, 6, c) + R(20, 7, 24, 15, 3, '#3B3B3B') + O(27, 11, 1.4, 1.2, '#888') + O(32, 11, 1.4, 1.2, '#888') + O(37, 11, 1.4, 1.2, '#888') + R(19, 32, 26, 15, 0, '#FFF9EC') + T(m, 44, 12) + R(22, 23, 3, 34, 1.5, W); },
+    squeeze = function (c, cap, m) { return P('M23 21h18l6 8v26a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5V29z', c) + P('M29 5h6l5 16H24z', cap) + T(m, 50, 18) + P('M21 31l3-3v28h-3z', W); },
+    jug = function (c, cap, lab, m) { return P('M17 19h20c9 0 12 6 12 13v23a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V23a4 4 0 0 1 3-4z', c) + R(38, 26, 6, 15, 3, 'rgba(0,0,0,.3)') + R(18, 7, 15, 13, 2.5, cap) + O(26, 43, 10, 10, lab) + T('', 0, 0) + (m ? '<text x="26" y="48" font-size="13" text-anchor="middle">' + m + '</text>' : ''); },
+    sheet = function (c, edge, back) { return P('M12 34h36v22l-6-3-6 3-6-3-6 3-6-3-6 3z', back) + R(7, 17, 50, 21, 10, c) + O(49, 27.5, 8, 10.5, edge) + O(49, 27.5, 3, 4, '#8A6A4A') + R(14, 20, 28, 3, 1.5, W); },
+    pepper = function (c, d) { return P('M32 21c-4-5-18-6-21 5-3 11 3 26 10 32 3 2 7 0 11 1 4-1 8 1 11-1 7-6 13-21 10-32-3-11-17-10-21-5z', c) + L('M24 23c-4 9-3 23 2 33M40 23c4 9 3 23-2 33', d, 2.4) + P('M22 21c4-4 16-4 20 0-3 3-7 2-10 2s-7 1-10-2z', '#3F7D2B') + P('M30 20c0-6-1-9-4-12l5-3c4 4 5 9 4 15z', '#3F7D2B') + P('M15 28c1-3 3-4 5-4-3 5-4 11-3 17-3-4-3-9-2-13z', W); },
+    onion = function (c, d) { return P('M32 9c1 10 21 13 21 30 0 12-10 18-21 18S11 51 11 39C11 22 31 19 32 9z', c) + L('M32 20c-9 8-11 24-5 36M32 20c9 8 11 24 5 36M27 22c-9 6-13 16-9 28M37 22c9 6 13 16 9 28', d, 1.6) + L('M29 57l-2 4M32 57v5M35 57l2 4', '#B79A72', 1.6); },
+    leaf = function (c, d) { return O(32, 34, 25, 24, c) + P('M32 58C14 52 8 34 18 16c10 4 14 18 14 42zM32 58c18-6 24-24 14-42-10 4-14 18-14 42z', d) + L('M32 58V20M32 44L20 30M32 44l12-14M32 34l-7-10M32 34l7-10', '#F4F1E6', 2); },
+    round = function (c, d, stem) { return O(32, 36, 23, 22, c) + P('M32 14c-3 12-3 30 0 44-14 0-23-9-23-22s9-22 23-22z', d) + (stem || L('M32 15c0-4 2-7 5-9', '#6B4A2B', 3)) + O(22, 27, 4, 6, W); },
+    dots = function (l, c, d) { return l.map(function (q) { return O(q[0], q[1], q[2], q[3] || q[2], c) + O(q[0] - q[2] / 3, q[1] - q[2] / 3, q[2] / 4, q[2] / 4, d); }).join(''); },
+    tray = function (c, inner) { return R(6, 16, 52, 34, 7, '#2C3942') + R(10, 20, 44, 26, 5, c) + inner; };
+  _shopArt = {
+    redpepper: pepper('#D62F2A', '#A51D1B'), yellowpepper: pepper('#F4C020', '#CC9508'), orangepepper: pepper('#F0801E', '#C45D0A'), redonion: onion('#8E2C62', '#C77BA5'),
+    redcabbage: leaf('#6E3277', '#8B4A95'), cabbage: leaf('#8DBB62', '#A9CF80'),
+    cauliflower: P('M7 34c4-6 10-2 14 2l22 0c4-4 10-8 14-2-1 14-12 25-25 25S8 48 7 34z', '#6FA54A') + dots([[20, 27, 9], [44, 27, 9], [32, 20, 11], [26, 34, 9], [38, 34, 9]], '#FAF4E3', '#E8DEC2'),
+    zucchini: Z(R(8, 24, 45, 17, 8.5, '#3F7F35') + L('M16 29h30M14 35h32', '#8FBF6B', 1.8) + R(51, 28, 8, 8, 2, '#A9C77E'), -35),
+    squash: P('M32 9c7 0 9 8 9 15 0 5 11 9 11 20 0 10-9 16-20 16S12 54 12 44c0-11 11-15 11-20 0-7 2-15 9-15z', '#E9A24A') + P('M29 4h6l1 7h-8z', '#7B6A3A') + P('M26 18c1-4 3-6 5-6-2 8-2 14-4 19-4 5-8 7-9 14-2-13 8-14 8-27z', W),
+    celery: L('M24 58C22 42 22 30 18 20M32 59V22M40 58c2-16 2-28 6-38', '#A9D272', 8) + L('M24 56C22 42 22 32 19 22M32 57V24M40 56c2-14 2-24 5-34', '#C9E69A', 2) + dots([[14, 13, 7], [23, 10, 6], [32, 13, 8], [42, 10, 6], [50, 13, 7]], '#4E9A38', '#74BA57'),
+    leek: P('M26 34h12l1 22a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z', '#F7F6EC') + P('M26 36C24 24 18 12 11 6c10 2 16 8 19 15-1-7 0-12 2-17 2 5 3 10 2 17 3-7 9-13 19-15-7 6-13 18-15 30z', '#4C8F3E') + P('M26 36c1-8 3-14 6-20 3 6 5 12 6 20z', '#9CC973') + L('M27 60l-1 3M32 60v3M37 60l1 3', '#C8BFA0', 1.4),
+    beet: P('M32 24c13 0 19 7 19 15 0 9-9 13-15 16-2 1-3 4-4 7-1-3-2-6-4-7-6-3-15-7-15-16 0-8 6-15 19-15z', '#8A1F4F') + L('M32 25V10M29 25L21 9M35 25l8-16', '#B63A6B', 2.6) + P('M21 14c-6-2-8-7-7-11 6 1 10 5 9 11zM43 14c6-2 8-7 7-11-6 1-10 5-9 11zM32 13c-4-3-4-8 0-11 4 3 4 8 0 11z', '#4F9340') + P('M18 34c2-4 5-6 9-6-4 4-6 8-6 14-3-2-4-5-3-8z', W),
+    radish: P('M32 24c10 0 15 6 15 13 0 9-9 12-13 16-1 2-1 5-2 8-1-3-1-6-2-8-4-4-13-7-13-16 0-7 5-13 15-13z', '#D8315B') + P('M23 48c4 3 7 5 7 7l2 7 2-7c0-2 3-4 7-7z', '#FBEFF2') + P('M31 25C21 22 16 13 18 5c8 3 14 9 14 19zM33 25c10-3 15-12 13-20-8 3-14 9-14 19z', '#55A03C') + O(25, 33, 3, 4, W),
+    beans: L('M10 20c14 24 30 30 44 28', '#4F9A3A', 7) + L('M14 10c10 22 26 32 42 28', '#6BB650', 7) + L('M10 34c8 16 22 24 36 24', '#3E8230', 7) + L('M14 12c10 20 26 30 40 26', '#A8DC8C', 1.5),
+    peas: Z(P('M4 32c8-14 48-14 56 0-8 14-48 14-56 0z', '#4E9A3A') + P('M9 32c8-8 38-8 46 0-8 8-38 8-46 0z', '#2F6F25') + dots([[17, 32, 5], [27, 32, 6], [38, 32, 6], [48, 32, 5]], '#8FD25F', '#C9F0A6'), -30),
+    asparagus: [[-9, 0], [0, -4], [9, 0]].map(function (q) { return P('M' + (28 + q[0]) + ' ' + (60) + 'V' + (22 + q[1]) + 'c0-8 2-13 4-17 2 4 4 9 4 17V60z', '#79AE4E') + P('M' + (28 + q[0]) + ' ' + (22 + q[1]) + 'c0-8 2-13 4-17 2 4 4 9 4 17-2 3-6 3-8 0z', '#5E7F4B') + L('M' + (30 + q[0]) + ' ' + (32 + q[1]) + 'l2 3 2-3M' + (30 + q[0]) + ' ' + (43 + q[1]) + 'l2 3 2-3', '#4E7D33', 1.4); }).join('') + R(17, 47, 30, 5, 2, '#C9A24B'),
+    artichoke: P('M29 50h6v11h-6z', '#6F9A52') + P('M32 6c12 8 20 18 20 30 0 10-9 16-20 16s-20-6-20-16C12 24 20 14 32 6z', '#6C9655') + P('M32 6c6 8 6 16 0 24-6-8-6-16 0-24zM19 22c7 3 11 9 11 17-7-2-12-8-11-17zM45 22c-7 3-11 9-11 17 7-2 12-8 11-17zM32 28c5 6 5 14 0 22-5-8-5-16 0-22zM15 34c6 2 10 7 11 15-7-1-11-7-11-15zM49 34c-6 2-10 7-11 15 7-1 11-7 11-15z', '#8FB873'),
+    ginger: P('M8 40c-2-7 5-11 11-9 1-8 8-10 13-6 3-9 13-10 15-2 7-1 11 5 9 11 3 6-1 12-8 11-3 7-11 8-15 4-6 5-13 3-15-2-5 2-9-1-10-7z', '#D6AE72') + L('M18 34c2 3 2 6 0 9M31 27c3 4 3 9 0 14M45 26c-2 4-1 8 2 11', '#A97F45', 1.8) + O(13, 38, 3, 4, '#F0D9A8') + O(52, 32, 3, 4, '#F0D9A8'),
+    lime: O(32, 33, 26, 24, '#4E9B2F') + O(32, 33, 21, 19, '#EEF7D6') + [0, 60, 120, 180, 240, 300].map(function (a) { return '<path d="M32 31l-6-14c4-2 8-2 12 0z" fill="#A6D65A" transform="rotate(' + a + ' 32 33)"/>'; }).join(''),
+    grapefruit: O(32, 33, 26, 25, '#F2A33A') + O(32, 33, 21.5, 20.5, '#FCEFD9') + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<path d="M32 31l-5-15c3-2 7-2 10 0z" fill="#F0685F" transform="rotate(' + a + ' 32 33)"/>'; }).join(''),
+    pomegranate: P('M25 14l-3-9 6 4 4-5 4 5 6-4-3 9z', '#A8232F') + O(32, 37, 23, 22, '#C8303B') + P('M34 24c9-1 15 5 15 13s-7 14-15 13c4-8 4-18 0-26z', '#FBE3C8') + dots([[41, 31, 3], [44, 38, 3], [40, 44, 3], [38, 37, 3]], '#B3162B', '#F08A94') + O(20, 29, 4, 6, W),
+    plum: round('#5B2A78', '#6E3A8D'), apricot: round('#F5A63C', '#F8BC63'), persimmon: round('#EE7A22', '#F28F3F', P('M32 12c6 0 12 1 16 6-6 0-8 3-10 6-2-2-4-3-6-3s-4 1-6 3c-2-3-4-6-10-6 4-5 10-6 16-6z', '#5C8A3A')),
+    fig: P('M34 5c2 8 20 16 20 34 0 13-10 20-22 20S10 52 10 39C10 23 28 17 30 5z', '#5A2F66') + L('M32 14c-8 8-14 20-10 42M32 14c8 8 14 20 10 42', '#7D4F8B', 1.8) + O(20, 36, 3.5, 7, W),
+    blueberry: dots([[22, 24, 11], [43, 25, 11], [16, 44, 11], [36, 45, 13], [53, 45, 9]], '#3F5AA6', '#8CA2DC') + [[22, 22], [43, 23], [36, 43]].map(function (q) { return L('M' + (q[0] - 3) + ' ' + q[1] + 'l3 2 3-2M' + q[0] + ' ' + (q[1] - 2) + 'v5', '#22346E', 1.6); }).join(''),
+    raspberry: P('M20 16c4-6 8-8 12-8s8 2 12 8c-4 3-8 4-12 4s-8-1-12-4z', '#57983C') + dots([[22, 25, 7], [32, 24, 7], [42, 25, 7], [19, 35, 7], [29, 35, 7], [39, 35, 7], [46, 34, 6], [24, 45, 7], [34, 45, 7], [42, 43, 6], [31, 54, 6]], '#D93A5E', '#F59AB0'),
+    oatmilk: carton('#EADFC8', '#7FA36B', '🌾'), yogurt: tub('#FFFFFF', '#4F8FD0', '🍓'), cottage: tub('#EAF4FB', '#2F9A6A', '🥛'), creamcheese: tub('#F7F7F2', '#C94A4A', '🧀'), sourcream: tub('#FFFFFF', '#6BB34E', '🥄'), cream: carton('#FBF3E2', '#C8443F', '🍦'),
+    feta: P('M8 28l26-12 22 9v20L32 58 8 47z', '#F3EFE2') + P('M8 28l24 10 24-13v20L32 58 8 47z', '#FFFDF5') + P('M32 38l24-13v20L32 58z', '#E4DEC9') + dots([[17, 38, 2], [24, 45, 2.4], [15, 45, 1.6], [42, 42, 2], [48, 36, 1.8]], '#D5CDB2', '#EDE7D2'),
+    gratedcheese: bag('#4A86C5', '#FFF6D8', '🧀'), tofu: P('M8 24l24-10 24 10v22L32 58 8 46z', '#EFE6D0') + P('M8 24l24-10 24 10-24 11z', '#FFFBEF') + P('M32 35l24-11v22L32 58z', '#DDD1B4'),
+    hummus: O(32, 40, 27, 16, '#7A4B2C') + O(32, 35, 27, 14, '#A56A40') + O(32, 34, 23, 11, '#EBCF97') + O(33, 34, 13, 5.5, '#D9A83A') + O(33, 33, 5, 2.4, '#C23A2B') + L('M15 32c4-5 10-7 16-7', '#F8E7C2', 2),
+    chickenbreast: tray('#F3C2B4', P('M14 34c0-9 9-12 18-11 9 1 19 4 18 12-1 7-9 9-17 8-9-1-19 0-19-9z', '#F0A79A') + L('M20 34c6-5 14-6 22-3', '#FBD9CF', 2)),
+    mince: tray('#D8564E', L('M13 27c4-3 6 3 10 0s6 3 10 0 6 3 10 0 5 2 8 0M13 34c4-3 6 3 10 0s6 3 10 0 6 3 10 0 5 2 8 0M13 41c4-3 6 3 10 0s6 3 10 0 6 3 10 0 5 2 8 0', '#F2958C', 3)),
+    ham: O(30, 36, 23, 20, '#C9605F') + O(30, 36, 19, 16, '#F2A7A4') + O(30, 36, 5, 4, '#FBE9E2') + O(38, 28, 22, 18, '#B95250') + O(38, 28, 18, 14, '#F6B8B3') + O(38, 28, 4.5, 3.5, '#FFF3EC'),
+    salmon: P('M6 40C10 22 30 12 54 14c4 10 2 22-6 30-12 8-32 8-42-4z', '#F08A5C') + L('M18 26c4 6 4 14 0 20M28 20c5 8 5 20 0 29M39 17c5 8 5 21-1 30', '#FCD3BC', 2.6) + P('M6 40c10 12 30 12 42 4 3-3 5-6 6-10 2 10-1 16-8 20-14 6-32 2-40-14z', '#B9C4CB'),
+    tuna: P('M8 28v16c0 6 11 11 24 11s24-5 24-11V28z', '#2E7FB8') + O(32, 28, 24, 10, '#D9DEE2') + O(32, 28, 19, 7.5, '#B9C0C6') + O(32, 27, 6, 2.4, '#8E979E') + T('🐟', 50, 15),
+    flour: bag('#F2E9D8', '#FFFFFF', '🌾', '#D9C9A8'), sugar: bag('#FFFFFF', '#5E9BD6', '', '#8DB9E4') + R(23, 38, 10, 10, 1.5, '#FFFFFF') + R(33, 38, 10, 10, 1.5, '#E3EEF8') + R(28, 28, 10, 10, 1.5, '#FFFFFF'), brownsugar: bag('#C28A52', '#F3DEC0', '', '#9A6A38') + R(23, 38, 10, 10, 1.5, '#A8662E') + R(33, 38, 10, 10, 1.5, '#8C5222') + R(28, 28, 10, 10, 1.5, '#A8662E'), cocoa: bag('#6B4028', '#EFD9BF', '🍫', '#4E2C1A'), oats: bag('#D9B77A', '#FFF7E4', '🥣', '#B58E4C'), lentils: bag('#E7D9BF', '#C96F3B', '', '#C9B58E') + dots([[27, 34, 3], [34, 33, 3], [38, 39, 3], [30, 41, 3], [35, 45, 3], [25, 40, 2.6]], '#8A4420', '#D98A58'),
+    chickpeas: bag('#CFE0C2', '#FFFDF2', '', '#9DBB85') + dots([[27, 34, 4], [36, 34, 4], [39, 42, 4], [31, 42, 4.4], [24, 42, 3.4]], '#E2B868', '#F6DDA6'), couscous: bag('#F6D98A', '#FFFFFF', '🥣', '#E0B64A'), breadcrumbs: bag('#E9C79A', '#FFFFFF', '🍞', '#C79A5C'),
+    yeast: P('M12 16h40v36H12z', '#E9C24B') + R(12, 12, 40, 6, 1, '#C79A22') + R(12, 50, 40, 6, 1, '#C79A22') + O(32, 34, 13, 12, '#FFFFFF') + T('🍞', 40, 17), bakingpowder: P('M12 16h40v36H12z', '#5E9BD6') + R(12, 12, 40, 6, 1, '#3F78B0') + R(12, 50, 40, 6, 1, '#3F78B0') + O(32, 34, 13, 12, '#FFFFFF') + T('🧁', 40, 17),
+    vanilla: tall('#5A3420', '#2B1A10', '#F6E9C9', '🌼'), starch: box('#F4C83A', '#3F78B0', '🌽'), cereal: box('#E8762C', '#C9531A', '🥣'),
+    tomatopaste: P('M20 12h24v34l-7 7H27l-7-7z', '#C9352B') + R(18, 6, 28, 8, 2, '#D9DEE2') + R(27, 52, 10, 8, 2, '#FFFFFF') + T('🍅', 38, 18), tomatocan: can('#C9352B', '🍅'), corncan: can('#3F8F46', '🌽'), coconutmilk: can('#6FB7C9', '🥥'),
+    pickles: jar('#A9C46A', '#3F7F35', 'rgba(255,255,255,.0)', '') + Z(R(18, 30, 8, 24, 4, '#5E8F2E') + R(28, 28, 8, 27, 4, '#739F3A') + R(38, 30, 8, 24, 4, '#5E8F2E'), 6), jam: jar('#B3203A', '#D9A441', '#FFF7E8', '🍓'), maple: bottle('#A5561E', '#5A2C10', '#FBEFD6', '🍁'), peanutbutter: jar('#C98A45', '#C9352B', '#FFF3DC', '🥜'), chocospread: jar('#4E2A18', '#FFFFFF', '#F7E7D2', '🌰'), stock: box('#F1D06B', '#C9352B', '🍲'),
+    oil: tall('#F2C230', '#D9A017', '#FFF8E0', '🌻'), oliveoil: tall('#5F7A2A', '#2F3B14', '#F4F0DC', '🫒'), sesameoil: tall('#A86A2A', '#C9352B', '#FFF3DC', '🥢'), vinegar: tall('#D9E3D2', '#4C7A3E', '#FFFFFF', '🍎'), soysauce: bottle('#3A1D12', '#C9352B', '#F9E9D0', '🍣'), hotsauce: bottle('#D43A1E', '#3F8F46', '#FFF3DC', '🌶️'),
+    blackpepper: spice('#4A4541', '⚫'), paprika: spice('#C23A24', '🔴'), turmeric: spice('#E2A21B', '🟡'), cumin: spice('#A9793F', '🟤'),
+    cinnamon: Z(R(8, 20, 48, 10, 5, '#9A5A2C') + R(8, 33, 48, 10, 5, '#B06B38') + L('M14 23h34M14 36h34', '#D79A66', 1.8) + O(54, 25, 2.4, 5, '#6E3C1A') + O(54, 38, 2.4, 5, '#6E3C1A') + R(28, 17, 6, 29, 2, '#D9C08A'), -25),
+    ketchup: squeeze('#C9271E', '#FFFFFF', '🍅'), mayo: squeeze('#FBF6E4', '#2F6FB0', '🥚'), mustard: squeeze('#E8B518', '#C98A08', '🌭'), pesto: jar('#5C8A34', '#2F5A1E', '#FBF7E6', '🌿'), tahini: jar('#E2C99A', '#8A5A2B', '#FFFDF4', '🥣'),
+    dates: [[20, 24, -20], [42, 22, 25], [31, 42, 5]].map(function (q) { return '<g transform="rotate(' + q[2] + ' ' + q[0] + ' ' + q[1] + ')">' + O(q[0], q[1], 9, 15, '#6B3A1E') + L('M' + (q[0] - 3) + ' ' + (q[1] - 9) + 'c-2 6-2 12 0 18M' + (q[0] + 3) + ' ' + (q[1] - 9) + 'c2 6 2 12 0 18', '#9A6238', 1.6) + '</g>'; }).join(''),
+    raisins: dots([[18, 24, 7, 6], [32, 20, 7, 6], [46, 25, 7, 6], [13, 38, 7, 6], [27, 36, 7, 6], [41, 39, 7, 6], [53, 39, 6, 5], [22, 50, 7, 6], [36, 52, 7, 6]], '#4A2A44', '#8A6484'),
+    cola: bottle('#3A1A10', '#C9271E', '#C9271E', ''), sparkling: bottle('#BFE3EE', '#2F7FB0', '#FFFFFF', '') + dots([[27, 44, 3], [34, 41, 2.4], [36, 48, 2.8], [29, 30, 2], [36, 28, 2.4]], '#6FB7D6', '#FFFFFF'), coffee: bag('#5A3A26', '#F3E3CC', '☕', '#3E2616'), teabox: box('#5E9A4E', '#3F7434', '🍵'),
+    detergent: jug('#2F7FC9', '#F2C230', '#FFFFFF', '👕'), softener: jug('#F0A9C4', '#FFFFFF', '#FFF5F9', '🌸'), bleach: jug('#F7F7F7', '#2F6FB0', '#D8E8F7', '💧'), dishsoap: squeeze('#6CC04A', '#FFFFFF', '🍽️'), dishtabs: box('#3F78B0', '#22496F', '🍽️'),
+    spray: P('M24 24h14l4 9v22a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V33z', '#58B7D9') + P('M20 8h22a4 4 0 0 1 4 4v3H36l1 9H25l-1-8-7 6-4-3z', '#E4572E') + R(20, 37, 22, 14, 0, '#FFFFFF') + '<text x="31" y="49" font-size="12" text-anchor="middle">✨</text>',
+    kitchenroll: P('M44 20h11v34l-5-3-6 3z', '#EAEFF3') + R(14, 12, 32, 46, 3, '#FFFFFF') + O(30, 12, 16, 5.5, '#E6EBEF') + O(30, 12, 5, 2, '#B48A5C') + L('M14 28h32M14 43h32', '#C9D6E0', 1.4) + dots([[22, 36, 1.6], [30, 36, 1.6], [38, 36, 1.6], [22, 51, 1.6], [30, 51, 1.6], [38, 51, 1.6]], '#8DB9E4', '#8DB9E4'),
+    tissues: P('M22 28c-2-8 3-10 2-18 6 2 6 6 9 7 2-3 6-4 10-3-3 5 0 8-1 14z', '#FFFFFF') + R(7, 27, 50, 27, 4, '#7FB4DF') + O(32, 28, 14, 3.4, '#4F86B5') + P('M23 28c-1-6 2-9 2-14 4 2 5 5 8 6 2-2 4-3 7-3-2 4 0 7-1 11z', '#F4F7FA'),
+    trashbags: P('M20 20c-8 8-12 18-11 28 1 8 9 11 23 11s22-3 23-11c1-10-3-20-11-28z', '#3A444C') + P('M21 20c2-5-1-9-3-13 6 2 9 4 14 4s8-2 14-4c-2 4-5 8-3 13-7 3-15 3-22 0z', '#55626C') + L('M20 20c8 3 16 3 24 0', '#F2C230', 3) + L('M20 32c-3 6-4 12-3 18', '#6A7882', 2),
+    foil: sheet('#C4CBD1', '#A9B2BA', '#E3E8EC'), clingfilm: sheet('#9FD3EA', '#7DB9D6', 'rgba(210,238,250,.85)'), bakingpaper: sheet('#D9B98A', '#BF9A66', '#F1DFC2'),
+    zipbags: R(10, 12, 44, 48, 4, '#CFE8F4') + R(10, 12, 44, 7, 3, '#2F7FC9') + L('M13 24h38', '#8FBBD3', 1.6) + T('🥪', 50, 24), matches: R(9, 24, 46, 30, 3, '#C9352B') + R(9, 24, 46, 9, 3, '#8A2018') + L('M18 24V10M27 24V7M36 24V10M45 24V8', '#E9CF9C', 3) + dots([[18, 9, 3], [27, 6, 3], [36, 9, 3], [45, 7, 3]], '#7A1E14', '#C2564A') + T('🔥', 50, 15),
+    shampoo: bottle('#8A5FC0', '#FFFFFF', '#F3ECFB', '💇'), toothpaste: Z(P('M6 22h36l6 6v8l-6 6H6z', '#FFFFFF') + R(48, 26, 10, 12, 2, '#2F7FC9') + P('M6 26h34l5 4H6z', '#D8315B') + P('M6 34h39l-5 4H6z', '#2F7FC9') + R(3, 20, 5, 24, 1.5, '#D5DCE2'), -28),
+    deodorant: R(20, 26, 24, 34, 5, '#3F78B0') + P('M22 26V15c0-7 20-7 20 0v11z', '#E6EBEF') + R(20, 38, 24, 12, 0, '#FFFFFF') + T('🌿', 48, 11), sunscreen: bottle('#F39A2B', '#FFFFFF', '#FFF3DC', '☀️'),
+    wipes: R(7, 22, 50, 32, 6, '#7FC4B8') + R(19, 28, 26, 13, 4, '#FFFFFF') + P('M24 30c0-8 3-12 8-14 1 4 4 6 9 7-2 3-1 5-1 8z', '#F4FAF9') + T('👶', 53, 11), diapers: P('M8 20h48c0 6-4 9-7 11-4 4-5 12-9 18H24c-4-6-5-14-9-18-3-2-7-5-7-11z', '#FFFFFF') + R(8, 20, 48, 7, 2, '#BFE0F2') + L('M17 30c5 4 7 10 8 18M47 30c-5 4-7 10-8 18', '#CBD9E2', 2) + T('⭐', 43, 13),
+    formula: can('#7FB4DF', '🍼'), litter: bag('#6FA8A0', '#FFFFFF', '🐱', '#4C827B')
+  };
+  return _shopArt;
+}
+// A picture as it is drawn: an emoji, or one of ours
+function shopPicHtml(e) { return String(e || '').charAt(0) === '~' ? (shopArts()[e.slice(1)] ? '<svg class="sh-art" viewBox="0 0 64 64" aria-hidden="true">' + shopArts()[e.slice(1)] + '</svg>' : '') : escH(e); }
 // ── 🖼️ the picture on a button ── (v41.44; Tony: "add an option to change the picture and also to include a photo")
 // The app's own (by the name), another one (`g`), or a photo of the thing itself (`i`, the photo's name). A photo is a document of its
-// own beside the list, planner/shop-<name> = { d: a small JPEG, by, at }, never changed: another photo is another name. So the list stays
+// own under the list, photos/<name> = { d: a small JPEG, at }, never changed: another photo is another name. So the list stays
 // small, and a device reads each photo once and keeps it (in tonys_kv). _shopImg: what this page holds, name → { url, data until it is sent }.
 var SHOP_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/, SHOP_PID = /^x[0-9a-z]{7,20}$/, SHOP_KV = 'shopimg:';
 var SHOP_EMOJI = /\p{Extended_Pictographic}(\uFE0F|\p{Emoji_Modifier})?(\u200D\p{Extended_Pictographic}(\uFE0F|\p{Emoji_Modifier})?)*/u;
-var SHOP_MORE_PICS = '\u{1F950} \u{1F96F} \u{1F95E} \u{1F9C7} \u{1F96A} \u{1F354} \u{1F32E} \u{1F959} \u{1F9C6} \u{1F958} \u{1F372} \u{1F35C} \u{1F363} \u{1F371} \u{1F991} \u{1F980} \u{1F382} \u{1F370} \u{1F369} \u{1F36D} \u{1F37F} \u{1F9C9} \u{1F942} \u{1F943} \u{1F378} \u{1F95C} \u{1F4A1} \u{1F56F}\uFE0F \u{1F50C} \u{1F9F9} \u{1F9F4} \u{1F9F7} \u{1F48A} \u{1F9E6} \u{1F455} \u{1F381} \u{1F388} \u{1F490} \u{1F33B} \u{1F4DA} \u270F\uFE0F \u{1F4CE} \u{1F9F8} \u{1F41F} \u{1F426} \u{1F527} \u{1F528} \u{1F6D2} \u2B50 \u2764\uFE0F'.split(' ');
+var SHOP_MORE_PICS = '\u{1F950} \u{1F96F} \u{1F95E} \u{1F9C7} \u{1F96A} \u{1F354} \u{1F32E} \u{1F959} \u{1F9C6} \u{1F958} \u{1F372} \u{1F35C} \u{1F363} \u{1F371} \u{1F991} \u{1F980} \u{1F382} \u{1F370} \u{1F369} \u{1F36D} \u{1F37F} \u{1F9C9} \u{1F942} \u{1F943} \u{1F378} \u{1F95C} \u{1F4A1} \u{1F56F}\uFE0F \u{1F50C} \u{1F9F9} \u{1F9F4} \u{1F9F7} \u{1F48A} \u{1F9E6} \u{1F455} \u{1F381} \u{1F388} \u{1F490} \u{1F33B} \u{1F4DA} \u270F\uFE0F \u{1F4CE} \u{1F9F8} \u{1F41F} \u{1F426} \u{1F527} \u{1F528} \u{1F6D2} \u2B50 \u2764\uFE0F \u2615 \u{1F952} \u{1F96C} \u{1F96B} \u{1F963}'.split(' ');
 var _shopImg = {}, _shopImgQ = {}, _shopImgBusy = {};   // _shopImgQ: name → 1 to be sent, 0 to be deleted (kept with the list)
-function shopEmoji(s) { var m = SHOP_EMOJI.exec(String(s || '').slice(0, 40)); return m && m[0].length <= 16 ? m[0] : ''; }
-function shopImgRef(hid, pid) { return hhRef(hid).collection('planner').doc('shop-' + pid); }
+function shopEmoji(s) { if (/^~[a-z]{2,16}$/.test(s || '')) return shopArts()[s.slice(1)] ? s : ''; var m = SHOP_EMOJI.exec(String(s || '').slice(0, 40)); return m && m[0].length <= 16 ? m[0] : ''; }
 function shopImgUrl(d) {
   try { var b = atob(d.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); }
   catch (e) { return d; }
@@ -49921,7 +50209,7 @@ function shopImgLoad(pid) {
   var m = _shopImg[pid] || (_shopImg[pid] = {}), hid = _shopHid; if (m.url) return Promise.resolve(m.url); if (m.p) return m.p; if (m.t) return Promise.resolve('');
   m.p = kvGet(SHOP_KV + pid).catch(function () { return ''; }).then(function (d) {
     if (SHOP_JPEG.test(d || '')) return d;
-    if (!hid || !planCloud() || _household.hid !== hid) return '';
+    if (!shopLive(hid)) return '';
     return shopImgRef(hid, pid).get().then(function (s) { d = (s && s.exists && (s.data() || {}).d) || ''; if (!SHOP_JPEG.test(d)) return ''; kvPut(SHOP_KV + pid, d).catch(function () {}); return d; });
   }).catch(function () { return ''; }).then(function (d) {
     m.p = null; if (_shopImg[pid] !== m) return '';
@@ -49934,14 +50222,14 @@ function shopImgLoad(pid) {
 }
 // What waits: photos to be sent (before the list that names them: Firestore keeps the order), and — once nothing can be undone any more — those to be deleted
 function shopImgFlush(leaving) {
-  var hid = _shopHid, q = _shopImgQ, cloud = !!(hid && planCloud() && _household.hid === hid);
+  var hid = _shopHid, q = _shopImgQ, cloud = shopLive(hid);
   var done = function (pid, v) { if (_shopHid === hid && _shopImgQ[pid] === v) { delete _shopImgQ[pid]; shopKeep(); } };
   var failed = function (what) { return function (e) { syncLog('error', what, String((e && (e.code || e.message)) || e).slice(0, 160)); }; };   // it stays in the queue, for the next time
   Object.keys(q).forEach(function (pid) {
     var m = _shopImg[pid];
     if (q[pid] === 1) {
       if (!cloud || _shopImgBusy[pid]) return; _shopImgBusy[pid] = 1;
-      var go = function (d) { if (!SHOP_JPEG.test(d || '')) return; return shopImgRef(hid, pid).set({ d: d, by: _fbUser.uid, at: Date.now() }); };
+      var go = function (d) { if (!SHOP_JPEG.test(d || '')) return; return shopImgRef(hid, pid).set({ d: d, at: Date.now() }); };
       (m && m.data ? Promise.resolve(go(m.data)) : kvGet(SHOP_KV + pid).then(go)).then(function () { done(pid, 1); if (m) delete m.data; }, failed('A photo of the shopping list could not be saved for the household')).then(function () { delete _shopImgBusy[pid]; });
     } else if (leaving && (!hid || cloud) && !_shopImgBusy[pid]) {
       shopImgForget(pid); if (!cloud) { done(pid, 0); return; }
@@ -49981,19 +50269,25 @@ function shopLookAuto() { var x = shopDetItem(); return x ? shopPicOf(Object.ass
 function shopLookDraw(busy) {
   var box = document.getElementById('shopLP'), x = shopDetItem(); shopDetDraw(); if (!box || !x) return false;
   var m = x.i && _shopImg[x.i], k = shopDepOf(x);
-  box.innerHTML = busy ? '<span class="sh-wait" role="status">\u23F3</span>' : m && m.url ? shopImgTag(m.url, 'sh-big', x.n) : '<span class="sh-tile" style="' + shopPaint(k) + '"><span class="sh-pic">' + escH(shopPicOf(x)) + '</span></span>';
+  box.innerHTML = busy ? '<span class="sh-wait" role="status">\u23F3</span>' : m && m.url ? shopImgTag(m.url, 'sh-big', x.n) : '<span class="sh-tile" style="' + shopPaint(k) + '"><span class="sh-pic">' + shopPicHtml(shopPicOf(x)) + '</span></span>';
   if (x.i && !(m && m.url)) shopImgLoad(x.i).then(function (u) { if (u && _shopDet && _shopDet.i === x.i) shopLookDraw(); });
   document.getElementById('shopLX').hidden = !x.i;
-  Array.prototype.forEach.call(document.querySelectorAll('#shopLG .sh-emo'), function (b) { var on = !x.i && b.textContent === shopPicOf(x); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#shopLG .sh-emo'), function (b) { var on = !x.i && b.getAttribute('data-e') === shopPicOf(x); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   return true;
 }
 function shopLookPics() {
   var box = document.getElementById('shopLG'), q = document.getElementById('shopLQ').value, f = shopFold(q), own = shopEmoji(q), ui = i18nLang() || 'en', say = {}, list = [], add = function (e) { if (e && list.indexOf(e) < 0) list.push(e); };
   shopWords().forEach(function (x) { if ((x.l === ui || x.l === 'en') && (!say[x.e] || (x.l === ui && say[x.e].l !== ui))) say[x.e] = x; });
-  if (own) add(own); else if (!f) { add(_shopDet.g); add(shopLookAuto()); }
-  if (!own) shopWords().forEach(function (x) { if (!f || x.f.indexOf(f) === 0 || x.f.indexOf(' ' + f) > 0 || (x.f.indexOf(f) > 0 && /ja|zh|de/.test(x.l))) add(x.e); });
-  if (!own && !f) { SHOP_DEPS.forEach(function (d) { add(d[1]); }); SHOP_MORE_PICS.forEach(add); }
-  box.innerHTML = list.length ? list.map(function (e) { var w = say[e] ? say[e].w : ''; return '<button type="button" class="sh-emo"' + (w ? ' title="' + escA(w) + '" aria-label="' + escA(e + ' ' + w) + '"' : '') + ' onclick="shopLookPick(this.textContent)">' + escH(e) + '</button>'; }).join('') : '<div class="ml-note">' + mealSay('Nothing matches.') + '</div>';
+  var key = function (e) { var w = say[e] ? say[e].w : ''; return '<button type="button" class="sh-emo" data-e="' + escA(e) + '"' + (w ? ' title="' + escA(w) + '" aria-label="' + escA(w) + '"' : '') + ' onclick="shopLookPick(this.getAttribute(\'data-e\'))">' + shopPicHtml(e) + '</button>'; }, html = '';
+  if (own) add(own); else if (f) shopWords().forEach(function (x) { if (x.f.indexOf(f) === 0 || x.f.indexOf(' ' + f) > 0 || (x.f.indexOf(f) > 0 && /ja|zh|de/.test(x.l))) add(x.e); });
+  if (own || f) html = list.map(key).join('');
+  else {   // all of them, by department: the thing's own first, and before everything the one it has and the app's
+    var mine = shopDepOf(shopDetItem() || { n: '' }), deps = shopDepOrder(); deps.splice(deps.indexOf(mine), 1); deps.unshift(mine);
+    add(_shopDet.g); add(shopLookAuto()); html = list.map(key).join('');
+    deps.forEach(function (d) { var from = list.length; shopWords().forEach(function (x) { if (x.d === d) add(x.e); }); add(shopDepInfo(d)[1]); if (d === 'other') SHOP_MORE_PICS.forEach(add);
+      if (list.length > from) html += '<div class="sh-emoh">' + escH(shopDepName(d)) + '</div>' + list.slice(from).map(key).join(''); });
+  }
+  box.innerHTML = html || '<div class="ml-note">' + mealSay('Nothing matches.') + '</div>';
   return shopLookDraw() && list.length;
 }
 function shopLookPick(e) { e = shopEmoji(e); if (!e || !_shopDet) return false; _shopDet.g = e === shopLookAuto() ? '' : e; _shopDet.i = ''; shopSound('tick'); return shopLookDraw(); }
@@ -50216,24 +50510,48 @@ function mealShopPut() { var got = shopPutOn(shopTicked('#mealShopList', mealSho
 // The list stands under the recipe windows, as the meal plan does (mealFromToast)
 function shopFromToast() { ['viewOverlay', 'linkedViewOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o && o.classList.contains('open')) closeM(id); }); closeMeals(); return openShop(); }
 // ── 📱 an icon of its own ── what to do on this device
-function shopAddress() { return location.origin + location.pathname.replace(/index\.html$/, '') + '?shop=1'; }
+function shopAddress(door) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?shop=' + (door || '1'); }
+var _shopIconAt = '';
 function shopIcon() {
-  var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), droid = /Android/i.test(ua), app = setupStandalone();
-  var steps = ios ? ['Copy the address below, open Safari and paste it there.', 'Tap Share (the square with the arrow), then “Add to Home Screen”.', 'Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.']
+  var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), droid = /Android/i.test(ua), app = setupStandalone(), here = ios && !app, mine = planCloud() && shopDb();
+  var steps = here ? ['Press “Open the list’s page” below.', 'There, tap Share (the square with the arrow), then “Add to Home Screen”.']
+    : ios ? ['Copy the address below, open Safari and paste it there.', 'Tap Share (the square with the arrow), then “Add to Home Screen”.']
     : droid ? ['Hold the app’s icon on the Home Screen until its small menu opens.', 'Drag “Shopping list” from the menu to an empty place on the screen.', 'If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.']
     : ['Open the address below in Chrome or Edge.', 'At the end of the address bar, press the small screen with the arrow, or choose Install in the browser’s menu.', 'The list then has its own window and icon.'];
-  document.body.appendChild(mealWindow('shopIconOverlay', 'ml-shop', mealTop('shopIconOverlay', '\u{1F4F1} An icon of its own') + '<div class="sh-icon"><img\u0020src="icons/shop-192.png" alt="" width="72" height="72"><div>' + mealSay('The shopping list opens straight from it, without going through the recipes.') + '</div></div>'
-    + '<ol class="sh-steps">' + steps.map(function (s) { return '<li>' + mealSay(s) + '</li>'; }).join('') + '</ol>' + (droid && app ? '' : '<div class="sh-addr" dir="ltr">' + escH(shopAddress()) + '</div>')
-    + '<div class="ml-foot">' + (droid && app ? '' : '<button type="button" class="pl-btn pl-go" onclick="shopCopyAddress()">' + mealSay('Copy the address') + '</button>') + '<button type="button" class="pl-btn" onclick="closeM(\'shopIconOverlay\')">' + mealSay('Done') + '</button></div>', 1250));
+  var btn = function (cls, fn, say, id) { return '<button type="button" class="pl-btn' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + fn + '">' + mealSay(say) + '</button>'; };
+  document.body.appendChild(mealWindow('shopIconOverlay', 'ml-shop', mealTop('shopIconOverlay', '\u{1F4F1} An icon of its own') + '<div class="sh-icon"><img\u0020src="icons/shop-192.png" alt="" width="72" height="72"><div>' + mealSay('The shopping list opens straight from it, at once and without signing in.') + '</div></div>'
+    + '<ol class="sh-steps">' + steps.map(function (s) { return '<li>' + mealSay(s) + '</li>'; }).join('') + '</ol><div class="sh-addr" dir="ltr" id="shopAddr"' + (droid && app ? ' hidden' : '') + '>\u23F3</div>'
+    + (mine ? '<div class="ml-note" id="shopAddrNote">' + mealSay('Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.') + '</div>' : '')
+    + '<div class="ml-foot">' + (here ? btn(' pl-go', 'shopIconOpen()', 'Open the list’s page', 'shopIconGo') : '') + (droid && app ? '' : btn(here ? '' : ' pl-go', 'shopCopyAddress()', 'Copy the address')) + (mine && !(droid && app) ? btn('', 'shopIconNew()', '\u{1F504} Make a new address') : '') + btn('', "closeM('shopIconOverlay')", 'Done') + '</div>', 1250));
+  if (droid && app) { var n = document.getElementById('shopAddrNote'); if (n) n.hidden = true; }
+  shopIconFill(false);
   return ios ? 'ios' : droid ? 'android' : 'computer';
 }
-async function shopCopyAddress() { var ok = false; try { await navigator.clipboard.writeText(shopAddress()); ok = true; } catch (e) {} toast(waSay(ok ? 'The address is copied.' : 'It could not be copied: hold the address and copy it by hand.'), 5000); return ok; }
+// The address: this person's own door to the kitchen's list; signed out, or without a connection, the plain one
+async function shopIconFill(fresh) {
+  _shopIconAt = ''; var door = planCloud() ? '' : SHOP_DOOR, say = function () { var e = document.getElementById('shopAddr'); if (e) e.textContent = _shopIconAt; };
+  if (planCloud() && shopDb()) try { door = await Promise.race([shopDoorMine(fresh), new Promise(function (ok, no) { setTimeout(function () { no(new Error('no answer in 12 s')); }, 12000); })]); } catch (e) { shopLog('No address could be made for the shopping list’s icon')(e); }
+  _shopIconAt = shopAddress(door); say();
+  var n = document.getElementById('shopAddrNote'); if (n && !door) n.hidden = true;
+  return door;
+}
+function shopIconOpen() { if (!_shopIconAt) return false; location.href = _shopIconAt; return true; }
+async function shopIconNew() {
+  if (await askConfirm({ icon: '\u{1F504}', title: waSay('Make a new address?'), message: waSay('Your icons made with the old address stop opening the list. Add them again with the new one.'), okLabel: waSay('\u{1F504} Make a new address') }) !== true) return false;
+  var e = document.getElementById('shopAddr'); if (e) e.textContent = '\u23F3';
+  if (!await shopIconFill(true)) { toast(waSay('Not now: there is no connection. Try again in a moment.'), 5000); return false; }
+  // whoever had the old address may know the list's key as well: it moves, by whoever may do that
+  var hid = _household.hid, admin = /^(owner|admin)$/.test(_household.role || '');
+  try { if (admin) await shopTurnKey(hid); else await shopPointerRef(hid).set({ turn: true, by: _fbUser.uid, at: Date.now() }, { merge: true }); } catch (x) { shopLog('The shopping list could not be moved')(x); }
+  toast(waSay('The old address no longer works.'), 5000); return true;
+}
+async function shopCopyAddress() { var ok = false; if (!_shopIconAt) return false; try { await navigator.clipboard.writeText(_shopIconAt); ok = true; } catch (e) {} toast(waSay(ok ? 'The address is copied.' : 'It could not be copied: hold the address and copy it by hand.'), 5000); return ok; }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && _shopSendT) shopFlush(); });
 window.openShop = openShop; window.closeShop = closeShop; window.shopAdd = shopAdd; window.shopKey = shopKey; window.shopSuggest = shopSuggest; window.shopTake = shopTake; window.shopTap = shopTap;
 window.shopShow = shopShow; window.shopEditing = shopEditing; window.shopMute = shopMute; window.shopUndo = shopUndo; window.shopClear = shopClear; window.shopShare = shopShare; window.shopChange = shopChange;
 window.shopLook = shopLook; window.shopLookPics = shopLookPics; window.shopLookPick = shopLookPick; window.shopLookDrop = shopLookDrop; window.shopLookFile = shopLookFile; window.shopImgRef = shopImgRef; window.shopImgClear = shopImgClear; window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;
 window.shopPickAdd = shopPickAdd; window.shopPickTick = shopPickTick; window.mealShopPut = mealShopPut; window.shopIcon = shopIcon; window.shopCopyAddress = shopCopyAddress; window.shopRender = shopRender;
-window.shopRef = shopRef; window.shopAfterLive = shopAfterLive; window.shopSound = shopSound;
+window.shopRef = shopRef; window.shopDb = shopDb; window.shopDoorRef = shopDoorRef; window.shopPointerRef = shopPointerRef; window.shopConnect = shopConnect; window.shopSettled = shopSettled; window.shopSignIn = shopSignIn; window.shopIconOpen = shopIconOpen; window.shopIconNew = shopIconNew; window.shopAfterLive = shopAfterLive; window.shopSound = shopSound;
 
 function openCalcModal() {
   // Build category buttons

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798385261093,
- "count": 4067,
+ "count": 4080,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4040,10 +4040,8 @@
   "There is no room for more on the list.": "В списке больше нет места.",
   "The list could not be shared with your household just now — it is kept on this device.": "Сейчас не удалось поделиться списком с семьёй — он сохранён на этом устройстве.",
   "📱 An icon of its own": "📱 Свой значок",
-  "The shopping list opens straight from it, without going through the recipes.": "Список покупок открывается прямо с него, минуя рецепты.",
   "Copy the address below, open Safari and paste it there.": "Скопируйте адрес ниже, откройте Safari и вставьте его там.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "Нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "Откройте список с нового значка и войдите там один раз: iPhone хранит каждый значок отдельно.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "Удерживайте значок приложения на главном экране, пока не откроется маленькое меню.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "Перетащите «Shopping list» из меню на свободное место экрана.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "Если её ещё нет в меню, откройте приложение завтра ещё раз: телефон сам обновляет значки.",
@@ -4069,6 +4067,21 @@
   "Everyone in your household sees the photo.": "Фото видят все в вашей семье.",
   "Another picture": "Другой рисунок",
   "A word, or an emoji of your own": "Слово или свой эмодзи",
-  "That photo could not be read. Please try another one.": "Не удалось прочитать это фото. Попробуйте другое."
+  "That photo could not be read. Please try another one.": "Не удалось прочитать это фото. Попробуйте другое.",
+  "The shopping list opens straight from it, at once and without signing in.": "Список покупок открывается прямо с него — сразу и без входа.",
+  "Press “Open the list’s page” below.": "Нажмите внизу «Открыть страницу списка».",
+  "Open the list’s page": "Открыть страницу списка",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Там нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Теперь нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "У кого есть этот адрес, тот может видеть и менять список покупок, и больше ничего вашего: не передавайте его за пределы семьи.",
+  "🔄 Make a new address": "🔄 Создать новый адрес",
+  "Make a new address?": "Создать новый адрес?",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "Ваши значки со старым адресом перестанут открывать список. Добавьте их заново с новым.",
+  "The old address no longer works.": "Старый адрес больше не работает.",
+  "Not now: there is no connection. Try again in a moment.": "Сейчас нельзя: нет соединения. Попробуйте ещё раз чуть позже.",
+  "This list is only on this device.": "Этот список есть только на этом устройстве.",
+  "Open my household’s list": "Открыть список моей семьи",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок больше не открывает ваш список. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
+  "Fetching the list…": "Загружаем список…"
  }
 }

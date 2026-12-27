@@ -130,7 +130,7 @@ self.addEventListener('fetch', function(event) {
     var key = swPath(event.request.url);
     // v41.42 — ?shop=1 is no link shared into the app: it is the shopping list's own icon, tapped in a shop with one bar of
     // reception. The copy on the phone at once, as for the app's own icon.
-    var shared = /\?./.test(event.request.url) && !/\?shop=1(#|$)/.test(event.request.url);
+    var shared = /\?./.test(event.request.url) && !/\?shop=(1|[a-z0-9]{40})(#|$)/.test(event.request.url);
     event.respondWith(
       caches.match(key).then(function(cached) {
         var network = fetch(event.request)

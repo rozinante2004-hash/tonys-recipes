@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798385261093,
- "count": 3768,
+ "count": 3781,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3741,10 +3741,8 @@
   "There is no room for more on the list.": "Il n’y a plus de place sur la liste.",
   "The list could not be shared with your household just now — it is kept on this device.": "La liste n’a pas pu être partagée avec votre foyer pour l’instant — elle est conservée sur cet appareil.",
   "📱 An icon of its own": "📱 Sa propre icône",
-  "The shopping list opens straight from it, without going through the recipes.": "La liste de courses s’ouvre directement depuis elle, sans passer par les recettes.",
   "Copy the address below, open Safari and paste it there.": "Copiez l’adresse ci-dessous, ouvrez Safari et collez-la.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "Touchez « Partager » (le carré avec la flèche), puis « Sur l’écran d’accueil ».",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "Ouvrez la liste depuis sa nouvelle icône et connectez-vous-y une fois : un iPhone garde chaque icône séparée.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "Maintenez l’icône de l’app sur l’écran d’accueil jusqu’à ce que son petit menu s’ouvre.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "Faites glisser « Shopping list » du menu vers un endroit libre de l’écran.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "Si elle n’est pas encore dans le menu, rouvrez l’app demain : le téléphone met les icônes à jour tout seul.",
@@ -3770,6 +3768,21 @@
   "Everyone in your household sees the photo.": "Tout votre foyer voit la photo.",
   "Another picture": "Un autre dessin",
   "A word, or an emoji of your own": "Un mot, ou un emoji à vous",
-  "That photo could not be read. Please try another one.": "Cette photo n’a pas pu être lue. Essayez-en une autre."
+  "That photo could not be read. Please try another one.": "Cette photo n’a pas pu être lue. Essayez-en une autre.",
+  "The shopping list opens straight from it, at once and without signing in.": "La liste de courses s’ouvre directement avec elle, tout de suite et sans se connecter.",
+  "Press “Open the list’s page” below.": "Touchez « Ouvrir la page de la liste » ci-dessous.",
+  "Open the list’s page": "Ouvrir la page de la liste",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Là, touchez Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ».",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Maintenant, touchez Partager (le carré avec la flèche), puis « Sur l’écran d’accueil ».",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Toute personne qui a cette adresse peut voir et modifier la liste de courses, et rien d’autre de ce qui est à vous : gardez-la au sein de votre foyer.",
+  "🔄 Make a new address": "🔄 Créer une nouvelle adresse",
+  "Make a new address?": "Créer une nouvelle adresse ?",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "Vos icônes créées avec l’ancienne adresse n’ouvriront plus la liste. Ajoutez-les à nouveau avec la nouvelle.",
+  "The old address no longer works.": "L’ancienne adresse ne fonctionne plus.",
+  "Not now: there is no connection. Try again in a moment.": "Pas maintenant : pas de connexion. Réessayez dans un instant.",
+  "This list is only on this device.": "Cette liste n’est que sur cet appareil.",
+  "Open my household’s list": "Ouvrir la liste de mon foyer",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Cette icône n’ouvre plus votre liste. Créez-en une nouvelle dans l’application : 🛒 Liste de courses → 📱 Sa propre icône.",
+  "Fetching the list…": "Récupération de la liste…"
  }
 }

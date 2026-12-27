@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798385261093,
- "count": 3677,
+ "count": 3690,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3650,10 +3650,8 @@
   "There is no room for more on the list.": "Nella lista non c’è più posto.",
   "The list could not be shared with your household just now — it is kept on this device.": "Non è stato possibile condividere la lista con la tua famiglia in questo momento: resta salvata su questo dispositivo.",
   "📱 An icon of its own": "📱 Una sua icona",
-  "The shopping list opens straight from it, without going through the recipes.": "La lista della spesa si apre direttamente da lì, senza passare dalle ricette.",
   "Copy the address below, open Safari and paste it there.": "Copia l’indirizzo qui sotto, apri Safari e incollalo lì.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "Tocca «Condividi» (il quadrato con la freccia), poi «Aggiungi alla schermata Home».",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "Apri la lista dalla sua nuova icona e accedi lì una volta: un iPhone tiene ogni icona separata.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "Tieni premuta l’icona dell’app nella schermata Home finché si apre il suo piccolo menu.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "Trascina «Shopping list» dal menu in un punto libero dello schermo.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "Se nel menu non c’è ancora, riapri l’app domani: il telefono aggiorna le icone da solo.",
@@ -3679,6 +3677,21 @@
   "Everyone in your household sees the photo.": "Tutti nella tua famiglia vedono la foto.",
   "Another picture": "Un altro disegno",
   "A word, or an emoji of your own": "Una parola, o un’emoji tua",
-  "That photo could not be read. Please try another one.": "Non è stato possibile leggere questa foto. Prova con un’altra."
+  "That photo could not be read. Please try another one.": "Non è stato possibile leggere questa foto. Prova con un’altra.",
+  "The shopping list opens straight from it, at once and without signing in.": "La lista della spesa si apre direttamente da qui, subito e senza accedere.",
+  "Press “Open the list’s page” below.": "Tocca «Apri la pagina della lista» qui sotto.",
+  "Open the list’s page": "Apri la pagina della lista",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Lì tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home».",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Ora tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home».",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Chi ha questo indirizzo può vedere e cambiare la lista della spesa, e nient’altro di tuo: tienilo in famiglia.",
+  "🔄 Make a new address": "🔄 Crea un nuovo indirizzo",
+  "Make a new address?": "Creare un nuovo indirizzo?",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "Le tue icone create con il vecchio indirizzo non apriranno più la lista. Aggiungile di nuovo con quello nuovo.",
+  "The old address no longer works.": "Il vecchio indirizzo non funziona più.",
+  "Not now: there is no connection. Try again in a moment.": "Non ora: manca la connessione. Riprova tra un momento.",
+  "This list is only on this device.": "Questa lista è solo su questo dispositivo.",
+  "Open my household’s list": "Apri la lista della mia famiglia",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non apre più la tua lista. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
+  "Fetching the list…": "Recupero la lista…"
  }
 }

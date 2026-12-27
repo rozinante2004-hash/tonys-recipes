@@ -53,20 +53,26 @@ async function run(b, lang) {
 }
 async function icon(b) {
   console.log('From its own icon');
+  const door = 'd'.repeat(40), key = 'k'.repeat(40);
   const { c, p } = await phone(b, 'en', 'index.html', { serviceWorkers: 'block' });   // (its kept copy of Firebase's files would answer in place of the network)
-  await p.evaluate(() => { const items = {}; ['Milk', 'Bread'].forEach(n => { items[shopIdOf(n)] = { n, a: '', d: '', t: 0, o: 1, k: 0, f: '' }; }); localStorage.setItem('mkn_local_scope', JSON.stringify({ uid: 'u1', hid: 'hh1', at: 1 })); localStorage.setItem('mkn_shop_hh1', JSON.stringify({ items, q: {}, deps: [] })); });
-  // Who is signed in is not known yet, for as long as this check takes: Firebase's files do not come
+  await p.evaluate(([d, k]) => { const items = {}; ['Milk', 'Bread'].forEach(n => { items[shopIdOf(n)] = { n, a: '', d: '', t: 0, o: 1, k: 0, f: '' }; }); localStorage.setItem('mkn_shop_door', JSON.stringify({ door: d, key: k })); localStorage.setItem('mkn_shop_' + k, JSON.stringify({ items, q: {}, deps: [] })); }, [door, key]);
+  // Nobody has signed in and nobody will; and the net does not answer for as long as this check takes: Firebase's files do not come
   await p.route(/vendor\/firebase/, r => r.abort());
-  await p.goto(base + '?shop=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.querySelectorAll('#shopBody .sh-tile').length === 2, null, { timeout: 15000 });
+  await p.goto(base + '?shop=' + door, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.querySelectorAll('#shopBody .sh-tile').length === 2, null, { timeout: 15000 });
   const seen = await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { top: !!(e && e.closest('#shopOverlay')), manifest: document.querySelector('link[rel=manifest]').getAttribute('href'), icon: document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'), title: document.title }; });
   ok('the list is there, over everything', seen.top, seen); ok('…and the page names the list’s own manifest, icon and title', seen.manifest === 'manifest-shop.json' && seen.icon === 'icons/shop-192.png' && seen.title === 'Shopping list', seen);
-  await p.waitForTimeout(1500); const over = await p.evaluate(() => { const r = document.querySelector('#shopBody .sh-tile').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && e.closest('.sh-tile') ? '' : (e && (e.closest('[id]') || e).id) || 'nothing'; });
-  ok('nothing comes up over the list while the app starts', !over, over); if (over) { await c.close(); return; }
-  await p.locator('#shopBody .sh-tile').first().tap({ timeout: 5000 }); await p.waitForTimeout(700); ok('what is ticked before the sign-in is known waits for that kitchen', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('mkn_shop_hh1')).q).length === 1));
-  // …and when it turns out that nobody is, the sign-in screen is what there is to see: behind the list there is no other way to it
-  await p.unroute(/vendor\/firebase/); await p.goto(base + '?shop=1', { waitUntil: 'domcontentloaded' }); ok('nobody signed in after all: the sign-in screen', await p.waitForFunction(() => window._fbAuthSettled && getComputedStyle(document.getElementById('loginScreen')).display !== 'none', null, { timeout: 15000 }).then(() => true, () => false));
-  await p.evaluate(() => { document.getElementById('loginScreen').style.display = 'none'; });
-  await p.locator('#shopRecipes').tap(); await p.waitForTimeout(200); ok('📖 leads to the recipes', await p.locator('#shopOverlay').count() === 0);
+  const over = () => p.evaluate(() => { const r = document.querySelector('#shopBody .sh-tile').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && e.closest('.sh-tile') ? '' : (e && (e.closest('[id]') || e).id) || 'nothing'; });
+  await p.waitForTimeout(1500); const o1 = await over(); ok('nothing comes up over the list while the app starts', !o1, o1); if (o1) { await c.close(); return; }
+  await p.locator('#shopBody .sh-tile').first().tap({ timeout: 5000 }); await p.waitForTimeout(700); ok('what is ticked without a connection waits for that list', await p.evaluate(k => Object.keys(JSON.parse(localStorage.getItem('mkn_shop_' + k)).q).length === 1, key));
+  // …and when it is known that nobody is signed in: still the list. Only the way to the recipes asks who it is
+  await p.unroute(/vendor\/firebase/); await p.goto(base + '?shop=' + door, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window._fbAuthSettled && document.querySelector('#shopBody .sh-tile'), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
+  const o2 = await over(); ok('nobody signed in: the list, no sign-in screen', !o2 && await p.locator('#shopBody .sh-tile').count() === 1 && await p.evaluate(() => getComputedStyle(document.getElementById('loginScreen')).display === 'none'), o2);
+  await p.locator('#shopRecipes').tap(); await p.waitForTimeout(200); ok('📖 leads to the recipes, and there is the sign-in', await p.locator('#shopOverlay').count() === 0 && await p.evaluate(() => getComputedStyle(document.getElementById('loginScreen')).display !== 'none'));
   await c.close();
+  // An iPhone keeps the address it stands on, unless a manifest says another
+  const i = await phone(b, 'en', '?shop=' + door, { serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
+  const ip = await i.p.evaluate(() => ({ manifests: document.querySelectorAll('link[rel=manifest]').length, title: document.querySelector('meta[name=apple-mobile-web-app-title]').content, capable: document.querySelector('meta[name=apple-mobile-web-app-capable]').content, line: document.getElementById('shopBar').textContent }));
+  ok('an iPhone keeps this very address, under the list’s name, and is told what to tap', ip.manifests === 0 && /^Shopping/.test(ip.title) && ip.capable === 'yes' && /Add to Home Screen/.test(ip.line), ip);
+  await i.c.close();
 }
 (async () => { const b = await chromium.launch(); try { await Promise.all([run(b, 'en'), icon(b)]); await run(b, 'he'); } catch (e) { ok('the run itself', false, String(e && e.message || e).slice(0, 400)); } await b.close(); console.log(bad ? bad + ' failed' : 'all shopping list checks passed'); process.exit(bad ? 1 : 0); })();

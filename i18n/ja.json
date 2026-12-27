@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798385261093,
- "count": 4072,
+ "count": 4085,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4045,10 +4045,8 @@
   "There is no room for more on the list.": "リストにはもう追加できません。",
   "The list could not be shared with your household just now — it is kept on this device.": "今はリストを世帯と共有できませんでした。この端末に保存されています。",
   "📱 An icon of its own": "📱 専用アイコン",
-  "The shopping list opens straight from it, without going through the recipes.": "レシピを通らずに、買い物リストが直接開きます。",
   "Copy the address below, open Safari and paste it there.": "下のアドレスをコピーし、Safari を開いて貼り付けてください。",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "「共有」（矢印の付いた四角）をタップし、「ホーム画面に追加」を選んでください。",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "新しいアイコンからリストを開き、そこで一度だけサインインしてください。iPhone はアイコンごとに別々に扱います。",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "ホーム画面のアプリのアイコンを、小さなメニューが開くまで長押ししてください。",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "メニューの「Shopping list」を、画面の空いている場所へドラッグしてください。",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "まだメニューに出ない場合は、明日もう一度アプリを開いてください。アイコンは電話が自動で更新します。",
@@ -4074,6 +4072,21 @@
   "Everyone in your household sees the photo.": "写真は同じ世帯の全員に見えます。",
   "Another picture": "別の絵",
   "A word, or an emoji of your own": "言葉、または好きな絵文字",
-  "That photo could not be read. Please try another one.": "この写真を読み込めませんでした。別の写真でお試しください。"
+  "That photo could not be read. Please try another one.": "この写真を読み込めませんでした。別の写真でお試しください。",
+  "The shopping list opens straight from it, at once and without signing in.": "買い物リストがここから直接、すぐに、サインインなしで開きます。",
+  "Press “Open the list’s page” below.": "下の「リストのページを開く」を押します。",
+  "Open the list’s page": "リストのページを開く",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "そこで共有（矢印の付いた四角）をタップし、「ホーム画面に追加」を選びます。",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "共有（矢印の付いた四角）をタップし、「ホーム画面に追加」を選びます。",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "このアドレスを知っている人は、買い物リストだけを見て変更できます。ほかのものには触れられません。世帯の中だけで使ってください。",
+  "🔄 Make a new address": "🔄 新しいアドレスを作る",
+  "Make a new address?": "新しいアドレスを作りますか？",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "古いアドレスで作ったアイコンではリストが開かなくなります。新しいアドレスで追加し直してください。",
+  "The old address no longer works.": "古いアドレスはもう使えません。",
+  "Not now: there is no connection. Try again in a moment.": "今はできません。接続がありません。少ししてからもう一度お試しください。",
+  "This list is only on this device.": "このリストはこの端末にだけあります。",
+  "Open my household’s list": "世帯のリストを開く",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "このアイコンではリストが開かなくなりました。アプリで新しく作ってください：🛒 買い物リスト → 📱 専用アイコン。",
+  "Fetching the list…": "リストを取得しています…"
  }
 }

@@ -215,6 +215,17 @@ const devices = [];
 
 // One device: its own browser profile (so its own localStorage and IndexedDB,
 // exactly like a second phone), signed in as `email`.
+// v41.46 — a phone with the shopping list's own icon: the page at its address, and nobody signs in
+async function iconPhone(query) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(String(e.message)));
+  await ctx.route(/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z-]+\.js)$/, r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: readFileSync(path.join(sdkDir, r.request().url().split('/').pop())) }));
+  await ctx.route(/workers\.dev|accounts\.google\.com/, r => r.fulfill({ status: 503, body: '' }));
+  await ctx.addInitScript(emu => { window.__FIREBASE_EMULATOR__ = emu; }, EMU);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html${query}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!document.getElementById('shopOverlay'), null, { timeout: 20000 });
+  return { ctx, page, errors, label: 'P (icon)' };
+}
 async function device(label, email, opts = {}) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1100, height: 900 } });
   const page = await ctx.newPage();
@@ -608,6 +619,7 @@ try {
 
     // v41.42 — 🛒 one shopping list: someone at home writes while someone else is in the shop
     console.log('The shopping list');
+    const theKey = async () => ((await restDoc('households/' + HID + '/planner/shop')) || {}).key, theList = async () => restDoc('shopLists/' + (await theKey()));
     const buy = d => inPage(d, () => shopOn().map(x => (x.a ? x.a + ' ' : '') + x.n).sort().join('|'));
     await Promise.all([A, C].map(d => inPage(d, () => { openShop(); })));
     await inPage(A, () => { document.getElementById('shopQ').value = 'milk, 2 kg flour, bread'; shopAdd(); });
@@ -618,17 +630,30 @@ try {
     await C.ctx.setOffline(true); await inPage(C, () => { _shopNoTap = 0; shopTap(shopIdOf('Bread')); }); await inPage(A, () => { shopDropDep('dry', 'produce', false); });
     ok('…without reception it is ticked on that phone, and not yet at home', (await buy(C)) === '12 Eggs|2 kg Flour' && /Bread/.test(await buy(A)), JSON.stringify([await buy(C), await buy(A)]));
     // Merged in Firestore's way, an empty `items` sent with the new order empties the whole list
-    ok('…a department moved at home leaves the list as it is, in the cloud too', await until(async () => ((await restDoc('households/' + HID + '/planner/shop')) || {}).deps) && Object.keys((await restDoc('households/' + HID + '/planner/shop')).items).length === 4, JSON.stringify(await restDoc('households/' + HID + '/planner/shop')));
+    ok('…a department moved at home leaves the list as it is, in the cloud too', await until(async () => (((await theList()) || {}).deps || []).length) && Object.keys((await theList()).items).length === 4, JSON.stringify(await theList()));
     await C.ctx.setOffline(false); await inPage(C, () => window.dispatchEvent(new Event('online')));
     ok('…and back in reception, at home as well', await until(async () => await buy(A) === '12 Eggs|2 kg Flour', 30000), await buy(A));
     // v41.44 — a photo of the thing, taken at home, seen in the shop
     const pid = await inPage(A, async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 700; const x = c.getContext('2d'); x.fillStyle = '#2C7A33'; x.fillRect(0, 0, 900, 700); x.fillStyle = '#fff'; x.fillRect(200, 200, 400, 200);
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg')); shopChange(shopIdOf('Eggs')); shopLook(); const p = await shopLookFile({ files: [b], value: '' }); shopChangeSave(); return p; });
     ok('…a photo of the eggs, taken at home, is on the button in the shop', await until(() => inPage(C, () => { const i = [...document.querySelectorAll('#shopBody .sh-tile')].find(t => /Eggs/.test(t.textContent))?.querySelector('img.sh-photo'); return !!(i && i.complete && i.naturalWidth === 600); }), 20000), pid);
-    ok('…a document of its own, the list only names it', !!((await restDoc('households/' + HID + '/planner/shop-' + pid)) || {}).d && !/base64/.test(JSON.stringify(await restDoc('households/' + HID + '/planner/shop'))));
+    ok('…a document of its own, the list only names it', !!((await restDoc('shopLists/' + (await theKey()) + '/photos/' + pid)) || {}).d && !/base64/.test(JSON.stringify(await theList())));
     await inPage(C, () => { shopChange(shopIdOf('Eggs')); shopLook(); shopLookDrop(); shopChangeSave(); }); ok('…taken away in the shop: gone at home', await until(() => inPage(A, () => !document.querySelector('#shopBody img.sh-photo'))));
-    await inPage(C, () => { closeShop(); openShop(); }); ok('…and from the cloud, once the list is closed', await until(async () => !(await restDoc('households/' + HID + '/planner/shop-' + pid)), 20000));
+    await inPage(C, () => { closeShop(); openShop(); }); ok('…and from the cloud, once the list is closed', await until(async () => !(await restDoc('shopLists/' + (await theKey()) + '/photos/' + pid)), 20000));
     ok('…the order of the departments is the same for everyone', await until(async () => await inPage(C, () => shopDepOrder()[0]) === 'dry', 30000), await inPage(C, () => shopDepOrder().slice(0, 3)));
+    // v41.46 — a phone on which nobody ever signed in: the icon's address opens the list, and only the list
+    console.log('The shopping list from its own icon, nobody signed in');
+    ok('one list for the kitchen, wherever it was opened first', /^[a-z0-9]{40}$/.test(await theKey() || '') && Object.keys(await restDoc('households/' + HID + '/planner/shop')).sort().join() === 'at,by,key', JSON.stringify(await restDoc('households/' + HID + '/planner/shop')));
+    const door = await inPage(C, () => shopDoorMine()), again = await inPage(C, () => shopDoorMine()); ok('the reader has one address for the icon, the same each time', /^[a-z0-9]{40}$/.test(door) && door === again && door !== await theKey(), [door, again]);
+    const P = await iconPhone('?shop=' + door), seen = () => inPage(P, () => ({ who: !!(window._fbAuth && _fbAuth.currentUser), wall: ['loginScreen', 'setupWiz', 'termsGate'].filter(i => { const e = document.getElementById(i); return e && getComputedStyle(e).display !== 'none'; }).join(), app: recipes.length }));
+    ok('…the list is there, no sign-in, nothing over it', await until(async () => await buy(P) === await buy(A)), JSON.stringify([await buy(P), await buy(A)])); const s0 = await seen(); ok('…and nothing else of the family\'s', !s0.who && !s0.wall && !s0.app, JSON.stringify(s0));
+    await inPage(P, () => { _shopNoTap = 0; shopTap(shopIdOf('Eggs')); shopAddMany([{ n: 'Salt' }]); }); ok('…what is bought and written there is on the others\'', await until(async () => await buy(A) === '2 kg Flour|Salt' && await buy(C) === '2 kg Flour|Salt'), JSON.stringify([await buy(A), await buy(C)]));
+    ok('…it cannot read a recipe or the members', await inPage(P, async h => { const no = async p => { try { await p.get(); return false; } catch (e) { return e.code === 'permission-denied'; } }; const k = _fbDb.collection('households').doc(h); return await no(k.collection('recipes')) && await no(k.collection('members')) && await no(k.collection('planner').doc('shop')) && await no(_fbDb.collection('shopDoors')) && await no(_fbDb.collection('shopLists')); }, HID));
+    const k1 = await theKey(); await inPage(A, h => shopTurnKey(h), HID); const k2 = await theKey();
+    ok('somebody leaves: the list has another key, the old place is empty', /^[a-z0-9]{40}$/.test(k2) && k2 !== k1 && !(await restDoc('shopLists/' + k1)));
+    await inPage(A, () => { shopAddMany([{ n: 'Tea' }]); }); ok('…and the icon goes on working, as do the others', await until(async () => await buy(P) === '2 kg Flour|Salt|Tea' && await buy(C) === '2 kg Flour|Salt|Tea'), JSON.stringify([await buy(P), await buy(C)]));
+    const fresh = await inPage(C, () => shopDoorMine(true)); ok('a new address: the old icon stops at once, and keeps nothing', fresh !== door && await until(() => inPage(P, () => _shopState === 'gone' && !_shopHid && !Object.keys(_shop).length && !document.getElementById('shopBar').hidden && !Object.keys(localStorage).some(k => /^mkn_shop_[a-z0-9]{40}$/.test(k)))), await inPage(P, () => [_shopState, _shopHid, Object.keys(localStorage).filter(k => /shop/.test(k)).length]));
+    ok('no error on that phone', P.errors.length === 0, P.errors.slice(0, 3)); await P.ctx.close();
     await Promise.all([A, C].map(d => inPage(d, () => { closeShop(); })));
 
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });

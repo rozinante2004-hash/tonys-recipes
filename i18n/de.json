@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798385261093,
- "count": 3767,
+ "count": 3780,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3740,10 +3740,8 @@
   "There is no room for more on the list.": "Auf der Liste ist kein Platz mehr.",
   "The list could not be shared with your household just now — it is kept on this device.": "Die Liste konnte gerade nicht mit deinem Haushalt geteilt werden – sie ist auf diesem Gerät gespeichert.",
   "📱 An icon of its own": "📱 Ein eigenes Symbol",
-  "The shopping list opens straight from it, without going through the recipes.": "Die Einkaufsliste öffnet sich direkt darüber, ohne den Weg über die Rezepte.",
   "Copy the address below, open Safari and paste it there.": "Kopiere die Adresse unten, öffne Safari und füge sie dort ein.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "Tippe auf „Teilen“ (das Quadrat mit dem Pfeil) und dann auf „Zum Home-Bildschirm“.",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "Öffne die Liste über ihr neues Symbol und melde dich dort einmal an: Ein iPhone hält jedes Symbol getrennt.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "Halte das App-Symbol auf dem Startbildschirm gedrückt, bis sich sein kleines Menü öffnet.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "Ziehe „Shopping list“ aus dem Menü an eine freie Stelle auf dem Bildschirm.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "Steht sie noch nicht im Menü, öffne die App morgen noch einmal: Das Handy aktualisiert App-Symbole von selbst.",
@@ -3769,6 +3767,21 @@
   "Everyone in your household sees the photo.": "Alle in deinem Haushalt sehen das Foto.",
   "Another picture": "Ein anderes Bild",
   "A word, or an emoji of your own": "Ein Wort oder ein eigenes Emoji",
-  "That photo could not be read. Please try another one.": "Dieses Foto ließ sich nicht lesen. Bitte versuch es mit einem anderen."
+  "That photo could not be read. Please try another one.": "Dieses Foto ließ sich nicht lesen. Bitte versuch es mit einem anderen.",
+  "The shopping list opens straight from it, at once and without signing in.": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.",
+  "Press “Open the list’s page” below.": "Tippe unten auf „Seite der Liste öffnen“.",
+  "Open the list’s page": "Seite der Liste öffnen",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "Tippe dort auf „Teilen“ (das Quadrat mit dem Pfeil), dann auf „Zum Home-Bildschirm“.",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "Tippe jetzt auf „Teilen“ (das Quadrat mit dem Pfeil), dann auf „Zum Home-Bildschirm“.",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "Wer diese Adresse hat, kann die Einkaufsliste sehen und ändern, sonst nichts von dir: Behalte sie in deinem Haushalt.",
+  "🔄 Make a new address": "🔄 Neue Adresse erstellen",
+  "Make a new address?": "Neue Adresse erstellen?",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "Deine Symbole mit der alten Adresse öffnen die Liste dann nicht mehr. Füge sie mit der neuen noch einmal hinzu.",
+  "The old address no longer works.": "Die alte Adresse funktioniert nicht mehr.",
+  "Not now: there is no connection. Try again in a moment.": "Gerade nicht: keine Verbindung. Versuch es gleich noch einmal.",
+  "This list is only on this device.": "Diese Liste gibt es nur auf diesem Gerät.",
+  "Open my household’s list": "Liste meines Haushalts öffnen",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Dieses Symbol öffnet deine Liste nicht mehr. Erstelle in der App ein neues: 🛒 Einkaufsliste → 📱 Ein eigenes Symbol.",
+  "Fetching the list…": "Die Liste wird geholt…"
  }
 }

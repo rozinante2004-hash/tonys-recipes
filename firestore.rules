@@ -431,24 +431,14 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int
           && request.resource.data.items is map && request.resource.data.items.size() <= 600;
-        // v41.42 — 🛒 the shopping list (Tony, 27 Dec 2026: "Visible to all household members"), `planner/shop` = { items: { <id>:
-        // a thing to buy, or bought and when }, deps (the order of the departments), by (the writer), at }: everyone in the
-        // kitchen writes it, readers too, each change merged in by the thing's id. The app keeps at most 500.
+        // v41.46 — 🛒 where the kitchen's shopping list is: `planner/shop` = { key (shopLists/<key>, below), turn (somebody left:
+        // the app of whoever runs the kitchen moves the list), by, at }. Everyone in the kitchen reads it; the first one makes it.
         allow create, update: if isMember(hid) && doc == 'shop'
-          && request.resource.data.keys().hasOnly(['items', 'deps', 'by', 'at'])
+          && request.resource.data.keys().hasOnly(['key', 'turn', 'by', 'at'])
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int
-          && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
-          && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
-        // v41.44 — a photo of a thing on it (Tony, 27 Dec 2026: "also to include a photo"), `planner/shop-<its name>` = { d: a small
-        // JPEG, by, at }: from anyone in the kitchen, and taken away by anyone in it, as everything on the list.
-        allow create, update: if isMember(hid) && doc.matches('shop-x[0-9a-z]{7,20}')
-          && request.resource.data.keys().hasOnly(['d', 'by', 'at'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.at is int
-          && request.resource.data.d is string && request.resource.data.d.size() <= 200000
-          && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
-        allow delete: if isMember(hid) && doc.matches('shop-x[0-9a-z]{7,20}');
+          && shopKeyOk(request.resource.data.key)
+          && (!('turn' in request.resource.data) || request.resource.data.turn is bool);
       }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);
@@ -738,6 +728,49 @@ service cloud.firestore {
         // v40.21 — a small copy for the link's preview card (WhatsApp shows a picture only when it is small)
         && (!('thumb' in request.resource.data) || (request.resource.data.thumb is string && request.resource.data.thumb.size() <= 200000));
       allow delete: if signedIn() && (memberOf(resource.data.get('from', '')) || appAdmin());
+    }
+
+    // v41.46 — 🛒 THE SHOPPING LIST, WITHOUT SIGNING IN (Tony, 27 Dec 2026: "Signing in to the shopping list should not require any
+    // login. It should open immediately when clicked"). `shopLists/<key>` = { hid, items: { <id>: a thing to buy, or bought and when },
+    // deps (the order of the departments), at }: whoever knows its key, 40 random characters, reads and changes this one list, and nothing
+    // else. No list of lists; only somebody in the kitchen makes one, and it stays that kitchen's. Its photos are under it.
+    function shopKeyOk(k) { return k is string && k.matches('[a-z0-9]{40}'); }
+    function shopListPath(key) { return /databases/$(database)/documents/shopLists/$(key); }
+    function shopListOk() {
+      return request.resource.data.keys().hasOnly(['hid', 'items', 'deps', 'at'])
+        && request.resource.data.at is int
+        && request.resource.data.items is map && request.resource.data.items.size() <= 600
+        && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
+    }
+    match /shopLists/{key} {
+      allow get: if shopKeyOk(key);
+      allow create: if shopKeyOk(key) && isMember(request.resource.data.hid) && shopListOk();
+      allow update: if shopKeyOk(key) && request.resource.data.hid == resource.data.hid && shopListOk();
+      allow delete: if isMember(resource.data.hid) || beingDeleted(resource.data.hid);
+      // A photo of a thing on it (v41.44), named by the thing: a small JPEG and nothing else
+      match /photos/{pid} {
+        allow get, delete: if shopKeyOk(key);
+        allow list: if isMember(get(shopListPath(key)).data.hid) || beingDeleted(get(shopListPath(key)).data.hid);
+        allow create, update: if shopKeyOk(key) && exists(shopListPath(key)) && pid.matches('x[0-9a-z]{7,20}')
+          && request.resource.data.keys().hasOnly(['d', 'at'])
+          && request.resource.data.at is int
+          && request.resource.data.d is string && request.resource.data.d.size() <= 200000
+          && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+      }
+    }
+    // `shopDoors/<door>` = { hid, uid, key, at }: the address of one person's icon (?shop=<door>), which leads to the list's key as long
+    // as that person is in the kitchen. Each makes and closes their own; whoever runs the kitchen closes any, and leads them to a new key.
+    match /shopDoors/{door} {
+      allow get: if shopKeyOk(door) && exists(memberPath(resource.data.hid, resource.data.uid));
+      allow list: if signedIn() && (resource.data.uid == request.auth.uid || atLeast(resource.data.hid, 'admin') || beingDeleted(resource.data.hid));
+      allow create: if shopKeyOk(door) && isMember(request.resource.data.hid)
+        && request.resource.data.keys().hasOnly(['hid', 'uid', 'key', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && shopKeyOk(request.resource.data.key) && request.resource.data.at is int;
+      allow update: if atLeast(resource.data.hid, 'admin')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['key', 'at'])
+        && shopKeyOk(request.resource.data.key) && request.resource.data.at is int;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || atLeast(resource.data.hid, 'admin') || beingDeleted(resource.data.hid));
     }
 
     // A member finding their own memberships across households — the app asks

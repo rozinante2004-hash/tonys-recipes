@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798385261093,
- "count": 3770,
+ "count": 3783,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3743,10 +3743,8 @@
   "There is no room for more on the list.": "لا يوجد متسع للمزيد في القائمة.",
   "The list could not be shared with your household just now — it is kept on this device.": "تعذّرت مشاركة القائمة مع منزلك الآن — إنها محفوظة على هذا الجهاز.",
   "📱 An icon of its own": "📱 أيقونة خاصة بها",
-  "The shopping list opens straight from it, without going through the recipes.": "تُفتح منها قائمة المشتريات مباشرة، من دون المرور بالوصفات.",
   "Copy the address below, open Safari and paste it there.": "انسخ العنوان أدناه، وافتح Safari والصقه هناك.",
   "Tap Share (the square with the arrow), then “Add to Home Screen”.": "اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».",
-  "Open the list from its new icon and sign in there once: an iPhone keeps every icon separate.": "افتح القائمة من أيقونتها الجديدة وسجّل الدخول هناك مرة واحدة: فالآيفون يُبقي كل أيقونة منفصلة.",
   "Hold the app’s icon on the Home Screen until its small menu opens.": "اضغط مطوّلًا على أيقونة التطبيق في الشاشة الرئيسية حتى تُفتح قائمتها الصغيرة.",
   "Drag “Shopping list” from the menu to an empty place on the screen.": "اسحب “Shopping list” من القائمة إلى مكان فارغ على الشاشة.",
   "If the menu does not show it yet, open the app once more tomorrow: the phone brings app icons up to date by itself.": "إن لم تظهر في القائمة بعد، فافتح التطبيق مرة أخرى غدًا: يحدّث الهاتف أيقونات التطبيقات بنفسه.",
@@ -3772,6 +3770,21 @@
   "Everyone in your household sees the photo.": "يرى الصورة كل من في منزلك.",
   "Another picture": "رسم آخر",
   "A word, or an emoji of your own": "كلمة، أو رمز تعبيري من عندك",
-  "That photo could not be read. Please try another one.": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى."
+  "That photo could not be read. Please try another one.": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.",
+  "The shopping list opens straight from it, at once and without signing in.": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.",
+  "Press “Open the list’s page” below.": "اضغط أدناه على «افتح صفحة القائمة».",
+  "Open the list’s page": "افتح صفحة القائمة",
+  "There, tap Share (the square with the arrow), then “Add to Home Screen”.": "هناك اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».",
+  "Now tap Share (the square with the arrow), then “Add to Home Screen”.": "الآن اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».",
+  "Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.": "من لديه هذا العنوان يمكنه رؤية قائمة التسوق وتغييرها، ولا شيء آخر يخصّك: احتفظ به داخل بيتك.",
+  "🔄 Make a new address": "🔄 أنشئ عنوانًا جديدًا",
+  "Make a new address?": "إنشاء عنوان جديد؟",
+  "Your icons made with the old address stop opening the list. Add them again with the new one.": "الأيقونات التي أنشأتها بالعنوان القديم لن تفتح القائمة بعد الآن. أضفها من جديد بالعنوان الجديد.",
+  "The old address no longer works.": "العنوان القديم لم يعد يعمل.",
+  "Not now: there is no connection. Try again in a moment.": "ليس الآن: لا يوجد اتصال. حاول مجددًا بعد لحظة.",
+  "This list is only on this device.": "هذه القائمة على هذا الجهاز فقط.",
+  "Open my household’s list": "افتح قائمة بيتي",
+  "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "هذه الأيقونة لم تعد تفتح قائمتك. أنشئ أيقونة جديدة في التطبيق: 🛒 قائمة المشتريات ← 📱 أيقونة خاصة بها.",
+  "Fetching the list…": "جارٍ جلب القائمة…"
  }
 }

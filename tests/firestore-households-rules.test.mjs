@@ -531,34 +531,65 @@ await check('…not with anything else in it',                     setDoc(doc(no
 await check('v41.40: three months of history fit',               setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 600 }, (x, i) => [(i % 2 ? 'h' : 'm') + 'cccc' + i.toString(36), Object.assign(dish('2026-10-01', 'A dish with quite a long name, as people do write them'), i % 2 ? { c: 1798400000000 } : {})])), by: 'nora', at: 4 }), true);
 await check('…not more than 600 dishes',                         setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['mcccc' + i.toString(36), dish('2026-12-29', 'x')])), by: 'nora', at: 4 }), false);
 await check('…the Work Planner\'s document takes no meal plan',   setDoc(doc(nora, 'households/L5/planner/current'), { items: {}, by: 'nora', at: 4 }), false);
-// v41.42 — 🛒 the shopping list: households/<hid>/planner/shop, by anyone in the household, each thing merged in by its id.
-const thing = (n, t = 0) => ({ n, a: '', d: '', t, o: 1, k: 0, f: '' });
-await check('v41.42: otto (a reader) puts milk on the list',     setDoc(doc(otto, 'households/L5/planner/shop'), { items: { iaaaa1: thing('Milk') }, by: 'otto', at: 1 }, { merge: true }), true);
-await check('…nora bread, and the order of the departments',     setDoc(doc(nora, 'households/L5/planner/shop'), { items: { ibbbb1: thing('Bread') }, deps: ['dairy', 'bakery'], by: 'nora', at: 2 }, { merge: true }), true);
-await check('…otto buys the bread: the milk is still there',     setDoc(doc(otto, 'households/L5/planner/shop'), { items: { ibbbb1: thing('Bread', 1798400000000) }, by: 'otto', at: 3 }, { merge: true })
-  .then(() => getDoc(doc(max, 'households/L5/planner/shop'))).then(d => { const x = d.data(); if (Object.keys(x.items).sort().join() !== 'iaaaa1,ibbbb1' || !x.items.ibbbb1.t || x.deps.length !== 2) throw new Error(JSON.stringify(x)); }), true);
-await check('…the order alone: every thing is still there',      setDoc(doc(nora, 'households/L5/planner/shop'), { deps: ['bakery', 'dairy'], by: 'nora', at: 4 }, { merge: true })
-  .then(() => getDoc(doc(max, 'households/L5/planner/shop'))).then(d => { const x = d.data(); if (Object.keys(x.items).length !== 2 || x.deps[0] !== 'bakery') throw new Error(JSON.stringify(x)); }), true);
-await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, by: 'max', at: 4 }, { merge: true }), false);
-await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, by: 'nora', at: 4, phone: '1' }, { merge: true }), false);
-await check('…not more than 600 things',                         setDoc(doc(nora, 'households/L5/planner/shop'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])), by: 'nora', at: 4 }), false);
-await check('…no list of departments longer than twenty',        setDoc(doc(nora, 'households/L5/planner/shop'), { items: {}, deps: Array.from({ length: 21 }, (x, i) => 'd' + i), by: 'nora', at: 4 }, { merge: true }), false);
-// v41.44 — a photo of a thing on it: planner/shop-<name>
-const pic = (by, more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), by, at: 5, ...more });
-await check('v41.44: otto (a reader) adds a photo of the milk',   setDoc(doc(otto, 'households/L5/planner/shop-xabc12345'), pic('otto')), true);
-await check('…nora sees it',                                    getDoc(doc(nora, 'households/L5/planner/shop-xabc12345')), true);
-await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('max')), false);
-await check('…not larger than a small photo',                    setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(50001) })), false);
-await check('…not anything but a JPEG',                          setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:text/html;base64,QUJD' })), false);
-await check('…not with a tag at its end',                        setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { d: 'data:image/jpeg;base64,QUJD"><b>' })), false);
-await check('…not with anything else in it',                     setDoc(doc(nora, 'households/L5/planner/shop-xabc12346'), pic('nora', { where: 'x' })), false);
-await check('…not under another name',                           setDoc(doc(nora, 'households/L5/planner/photo1'), pic('nora')), false);
-await check('…a stranger does not see it',                       getDoc(doc(carol, 'households/L5/planner/shop-xabc12345')), false);
-await check('…nor take it away',                                 deleteDoc(doc(carol, 'households/L5/planner/shop-xabc12345')), false);
-await check('…nora takes it away (hers or not: it is the kitchen\'s)', deleteDoc(doc(nora, 'households/L5/planner/shop-xabc12345')), true);
-await check('…but not the list',                                 deleteDoc(doc(nora, 'households/L5/planner/shop')), false);
-await check('a stranger does not read the shopping list',        getDoc(doc(carol, 'households/L5/planner/shop')), false);
-await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/shop'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
+// v41.46 — 🛒 the shopping list: planner/shop says where it is; shopLists/<key> is read and changed by whoever has the key, signed in or not.
+const thing = (n, t) => ({ n, a: '', d: '', t: t || 0, o: 1, k: 0, f: '' }), K1 = 'k'.repeat(40), K2 = 'm'.repeat(40), D1 = 'd'.repeat(40), D2 = 'e'.repeat(40);
+const at5 = (by, more) => ({ key: K1, by, at: 5, ...more }), list5 = (more) => ({ hid: 'L5', items: { iaaaa1: thing('Milk') }, at: 1, ...more });
+await check('v41.46: otto (a reader) makes the kitchen\'s list',     setDoc(doc(otto, 'shopLists/' + K1), list5()), true);
+await check('…and says where it is',                             setDoc(doc(otto, 'households/L5/planner/shop'), at5('otto')), true);
+await check('…nora finds it there',                              getDoc(doc(nora, 'households/L5/planner/shop')), true);
+await check('…not in someone else\'s name',                       setDoc(doc(nora, 'households/L5/planner/shop'), at5('max')), false);
+await check('…not a key that could be guessed',                  setDoc(doc(nora, 'households/L5/planner/shop'), at5('nora', { key: 'milk' })), false);
+await check('…not with the list itself in it',                   setDoc(doc(nora, 'households/L5/planner/shop'), at5('nora', { items: {} })), false);
+await check('…a stranger does not learn where it is',            getDoc(doc(carol, 'households/L5/planner/shop')), false);
+await check('…nor does somebody who is not signed in',           getDoc(doc(nobody, 'households/L5/planner/shop')), false);
+await check('with the key, nobody signed in: the list is read',  getDoc(doc(nobody, 'shopLists/' + K1)), true);
+await check('…bread is put on it, the milk is still there',      setDoc(doc(nobody, 'shopLists/' + K1), { items: { ibbbb1: thing('Bread') }, at: 2 }, { merge: true })
+  .then(() => getDoc(doc(max, 'shopLists/' + K1))).then(d => { if (Object.keys(d.data().items).sort().join() !== 'iaaaa1,ibbbb1' || d.data().hid !== 'L5') throw new Error(JSON.stringify(d.data())); }), true);
+await check('…the order alone: every thing is still there',      setDoc(doc(nobody, 'shopLists/' + K1), { deps: ['bakery', 'dairy'], at: 4 }, { merge: true })
+  .then(() => getDoc(doc(max, 'shopLists/' + K1))).then(d => { const x = d.data(); if (Object.keys(x.items).length !== 2 || x.deps[0] !== 'bakery') throw new Error(JSON.stringify(x)); }), true);
+await check('…it stays that kitchen\'s',                          setDoc(doc(nobody, 'shopLists/' + K1), { hid: 'L6', at: 4 }, { merge: true }), false);
+await check('…not with anything else in it',                     setDoc(doc(nobody, 'shopLists/' + K1), { at: 4, phone: '1' }, { merge: true }), false);
+await check('…not more than 600 things',                         setDoc(doc(nobody, 'shopLists/' + K1), list5({ items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])) })), false);
+await check('…no list of departments longer than twenty',        setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 21 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), false);
+await check('…not deleted by whoever has the key',               deleteDoc(doc(nobody, 'shopLists/' + K1)), false);
+await check('nobody signed in makes no list of their own',       setDoc(doc(nobody, 'shopLists/' + K2), list5()), false);
+await check('…nor a stranger one for this kitchen',              setDoc(doc(carol, 'shopLists/' + K2), list5()), false);
+await check('…nor anyone under a short name',                    setDoc(doc(nora, 'shopLists/milk'), list5()), false);
+await check('the lists cannot be listed',                        getDocs(collection(nora, 'shopLists')), false);
+await check('…not even one\'s own kitchen\'s',                     getDocs(query(collection(nora, 'shopLists'), where('hid', '==', 'L5'))), false);
+// a photo of a thing on it
+const pic = (more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), at: 5, ...more }), PH = 'shopLists/' + K1 + '/photos/';
+await check('a photo of the milk, with the key alone',           setDoc(doc(nobody, PH + 'xabc12345'), pic()), true);
+await check('…it is seen',                                       getDoc(doc(nobody, PH + 'xabc12345')), true);
+await check('…not larger than a small photo',                    setDoc(doc(nobody, PH + 'xabc12346'), pic({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(50001) })), false);
+await check('…not anything but a JPEG',                          setDoc(doc(nobody, PH + 'xabc12346'), pic({ d: 'data:text/html;base64,QUJD' })), false);
+await check('…not with a tag at its end',                        setDoc(doc(nobody, PH + 'xabc12346'), pic({ d: 'data:image/jpeg;base64,QUJD"><b>' })), false);
+await check('…not with anything else in it',                     setDoc(doc(nobody, PH + 'xabc12346'), pic({ where: 'x' })), false);
+await check('…not under another name',                           setDoc(doc(nobody, PH + 'photo1'), pic()), false);
+await check('…not under a list that is not there',               setDoc(doc(nobody, 'shopLists/' + K2 + '/photos/xabc12345'), pic()), false);
+await check('…the photos are listed for the kitchen\'s people',   getDocs(collection(nora, PH.slice(0, -1))), true);
+await check('…and for nobody else',                              getDocs(collection(nobody, PH.slice(0, -1))), false);
+await check('…and taken away',                                   deleteDoc(doc(nobody, PH + 'xabc12345')), true);
+// the doors: one person's icon, open while that person is in the kitchen
+const door = (uid, more) => ({ hid: 'L5', uid, key: K1, at: 6, ...more });
+await check('nora makes the address of her icon',                setDoc(doc(nora, 'shopDoors/' + D1), door('nora')), true);
+await check('…not one for otto',                                 setDoc(doc(nora, 'shopDoors/' + D2), door('otto')), false);
+await check('…a stranger none for this kitchen',                 setDoc(doc(carol, 'shopDoors/' + D2), door('carol')), false);
+await check('otto makes his',                                    setDoc(doc(otto, 'shopDoors/' + D2), door('otto')), true);
+await check('through it, nobody signed in: the key',             getDoc(doc(nobody, 'shopDoors/' + D1)).then(d => { if (d.data().key !== K1) throw new Error('no key'); }), true);
+await check('…a door that is not there does not open',           getDoc(doc(nobody, 'shopDoors/' + 'f'.repeat(40))), false);
+await check('…nobody without an account leads it elsewhere',     setDoc(doc(nobody, 'shopDoors/' + D1), { key: K2, at: 7 }, { merge: true }), false);
+await check('nora finds her own doors',                          getDocs(query(collection(nora, 'shopDoors'), where('hid', '==', 'L5'), where('uid', '==', 'nora'))), true);
+await check('…not the others\'',                                  getDocs(query(collection(nora, 'shopDoors'), where('hid', '==', 'L5'))), false);
+await check('max (the owner) finds all of them',                 getDocs(query(collection(max, 'shopDoors'), where('hid', '==', 'L5'))).then(s => { if (s.size !== 2) throw new Error(s.size + ' doors'); }), true);
+await check('…leads one to the list\'s new key',                  setDoc(doc(max, 'shopDoors/' + D1), { key: K2, at: 8 }, { merge: true }), true);
+await check('…but not to another person',                        setDoc(doc(max, 'shopDoors/' + D1), { uid: 'max', at: 8 }, { merge: true }), false);
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'shopDoors/' + 'g'.repeat(40)), door('gone')); });
+await check('the door of somebody who left does not open',       getDoc(doc(nobody, 'shopDoors/' + 'g'.repeat(40))), false);
+await check('…and max closes it',                                deleteDoc(doc(max, 'shopDoors/' + 'g'.repeat(40))), true);
+await check('otto closes his own',                               deleteDoc(doc(otto, 'shopDoors/' + D2)), true);
+await check('…not nora\'s',                                       deleteDoc(doc(otto, 'shopDoors/' + D1)), false);
+await check('nora moves the list (deletes the old one)',         deleteDoc(doc(nora, 'shopLists/' + K1)), true);
 await check('a stranger does not read the meal plan',            getDoc(doc(carol, 'households/L5/planner/meals')), false);
 await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/meals'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 
