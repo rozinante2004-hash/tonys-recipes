@@ -1,0 +1,15 @@
+# v41.47 — one question, asked of Apple's own Safari and Home Screen: does the shopping list's icon open the list? (AddTheIcon.swift)
+# No app of ours in it, so it is quick: .github/workflows/ios-list-icon.yml
+name: IconTry
+options: { deploymentTarget: { iOS: "17.0" } }
+settings: { SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1,2", GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO }
+targets:
+  IconTry:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AddTheIcon.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: community.mykitchennotes.icontry }
+schemes:
+  IconTry:
+    build: { targets: { IconTry: [test] } }
+    test: { targets: [IconTry] }

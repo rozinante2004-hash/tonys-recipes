@@ -1,0 +1,52 @@
+name: iPhone — the shopping list's icon
+
+# 28 Dec 2026 — Tony, twice: the shopping list's icon asked who is there. The page's own tests cannot add an icon to a Home Screen; Apple's
+# simulator can. The test copy is built here and served to it on this machine (localhost); Safari, Share, Add to Home Screen, a tap.
+on:
+  push:
+    branches: ["test"]
+    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "manifest-shop.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-list-icon
+  cancel-in-progress: true
+
+jobs:
+  icon:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The test copy, on this machine
+        run: |
+          SKIP_AUTH_HELPERS=1 node tools/build.js test --out "$RUNNER_TEMP/site"
+          (cd "$RUNNER_TEMP/site" && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/?shop=1" | head -1
+      - name: The phone
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes | tail -n +2
+          brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          phone=$(xcrun simctl list devices available | grep -E "iPhone 1[678] Pro" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "PHONE=$phone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone" || true
+          cd ios/IconTry && xcodegen -q && xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/icon" -quiet build-for-testing 2>&1 | grep -vE "^\s*$|note: " | tail -40
+          exit "${PIPESTATUS[0]}"
+      - name: Added to the Home Screen, and tapped
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry
+          export TEST_RUNNER_PLACES="door=http://localhost:8137/?shop=$(printf 'd%.0s' $(seq 1 40))
+          plain=http://localhost:8137/?shop=1"
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
+          grep -E "^(ICON|OPENED|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
+          grep -A60 "^NOT FOUND" ui.log | cut -c1-220 | head -150 || true
+          exit $code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: list-icon, path: out/*.png, retention-days: 7 }
+      - name: The pictures, small, in this log
+        if: always()
+        run: |
+          cd out 2>/dev/null || exit 0
+          shopt -s nullglob; for f in *.png; do sips -Z 700 -s format jpeg -s formatOptions 50 "$f" --out "${f%.png}.jpg" >/dev/null; echo "PICTURE ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "END"; done

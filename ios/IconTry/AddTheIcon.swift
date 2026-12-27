@@ -1,0 +1,67 @@
+import XCTest
+
+/// 🛒 The shopping list's own icon, as a person makes it: the address in Safari, Share, Add to Home Screen, and a tap on the icon.
+/// On an iPhone the icon keeps its storage apart and nobody is signed in there: what opens has to be the list, not the welcome.
+/// PLACES: "name=address" lines; each gets an icon and is opened from it, twice (the second time from the copy the phone kept).
+final class AddTheIcon: XCTestCase {
+    private let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+    private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() { continueAfterFailure = true }
+
+    private func picture(_ name: String) {
+        if let folder = ProcessInfo.processInfo.environment["SHOTS"] {
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+        }
+    }
+
+    private func first(_ app: XCUIApplication, _ words: [String], wait: TimeInterval = 6) -> XCUIElement? {
+        let end = Date(timeIntervalSinceNow: wait)
+        repeat {
+            for w in words {
+                let all = app.descendants(matching: .any).matching(NSPredicate(format: "(label ==[c] %@ OR identifier ==[c] %@) AND elementType IN %@", w, w, [XCUIElement.ElementType.button, .cell, .menuItem, .staticText, .icon].map(\.rawValue)))
+                if let one = all.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return one }
+            }
+            usleep(400_000)
+        } while Date() < end
+        return nil
+    }
+
+    private func tell(_ app: XCUIApplication, _ why: String) { print("NOT FOUND: " + why + "\n" + String(app.debugDescription.prefix(9000))) }
+
+    func testTheIconOpensTheList() {
+        let lines = (ProcessInfo.processInfo.environment["PLACES"] ?? "").split(separator: "\n").map { $0.split(separator: "=", maxSplits: 1).map(String.init) }.filter { $0.count == 2 }
+        XCTAssertFalse(lines.isEmpty, "no addresses")
+        for (n, place) in lines.enumerated() { XCTContext.runActivity(named: place[0]) { _ in try? one(n + 1, place[0], URL(string: place[1])!) } }
+    }
+
+    private func one(_ n: Int, _ name: String, _ url: URL) throws {
+        safari.launch(); safari.open(url)
+        for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }     // Safari's own welcome
+        sleep(8); picture("\(n)-1-safari")
+        // Share: a button of its own, or in the ••• menu (iOS 26)
+        if let share = first(safari, ["ShareButton", "Share"], wait: 3) { share.tap() }
+        else if let more = first(safari, ["MoreMenuButton", "More", "PageFormatMenuButton", "Page Menu"], wait: 3) { more.tap(); sleep(1); picture("\(n)-2-menu"); if let share = first(safari, ["Share", "ShareButton", "Share…"]) { share.tap() } else { tell(safari, "Share in the menu") } }
+        else { tell(safari, "Share") }
+        sleep(2); picture("\(n)-3-share")
+        var add = first(safari, ["Add to Home Screen"], wait: 3)
+        for _ in 0..<4 where add == nil { safari.swipeUp(); add = first(safari, ["Add to Home Screen", "View More", "Edit Actions…"], wait: 2); if let v = add, v.label == "View More" { v.tap(); add = nil } }
+        guard let go = add else { tell(safari, "Add to Home Screen"); XCTFail("\(name): no Add to Home Screen"); return }
+        go.tap(); sleep(3); picture("\(n)-4-add")
+        let field = safari.textFields.firstMatch; let label = field.exists ? (field.value as? String ?? "") : ""
+        print("ICON \(name): called “\(label)”; on the sheet: " + safari.staticTexts.allElementsBoundByIndex.filter(\.isHittable).prefix(12).map(\.label).joined(separator: " | "))
+        guard let ok = first(safari, ["Add"], wait: 5) else { tell(safari, "Add"); XCTFail("\(name): no Add"); return }
+        ok.tap(); sleep(4); picture("\(n)-5-home")
+        for time in 1...2 {
+            XCUIDevice.shared.press(.home); sleep(2)
+            var icon = home.icons[label]
+            for _ in 0..<4 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(1); icon = home.icons[label] }
+            guard icon.exists else { tell(home, "the icon " + label); XCTFail("\(name): no icon"); return }
+            icon.tap(); sleep(10); picture("\(n)-6-opened-\(time)")
+            // whatever app the icon runs in: what is on the screen
+            let web = XCUIApplication(bundleIdentifier: "com.apple.webapp").exists ? XCUIApplication(bundleIdentifier: "com.apple.webapp") : home
+            let seen = [web, home, safari].flatMap { $0.exists ? $0.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label) + $0.buttons.allElementsBoundByIndex.prefix(40).map(\.label) : [] }
+            print("OPENED \(name) (\(time)): " + seen.prefix(60).joined(separator: " | "))
+        }
+    }
+}
