@@ -63,7 +63,7 @@ final class AddTheIcon: XCTestCase {
         ok.tap(); sleep(4); picture("\(n)-5-home")
         // the name Safari gave it: the list's, or else whatever is new there
         let after = names()
-        let bare: String = (name == "app" ? nil : after.first(where: { $0.hasPrefix("Shopping") })) ?? after.subtracting(before).first ?? ""
+        let bare: String = after.first(where: { $0.hasPrefix(name == "app" ? "Recipes" : "Shopping") }) ?? after.subtracting(before).first ?? ""
         print("THE ICON \(name) IS CALLED: \(bare)")
         if name == "app" {      // the app itself, there before the list's icon: opened once, as its owner does
             XCTAssertFalse(bare.isEmpty, "the app has no icon")

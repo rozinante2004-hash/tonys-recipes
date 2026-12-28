@@ -1,0 +1,246 @@
+{
+ "29/en/s0": {
+  "say": [
+   "The shopping list: one list for the whole household."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "shopping",
+    "list"
+   ]
+  ],
+  "rise": []
+ },
+ "29/en/s1": {
+  "say": [
+   "Out of milk? Tap the green cart, at the top."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "cart",
+    "at"
+   ]
+  ],
+  "rise": [
+   "milk"
+  ]
+ },
+ "29/en/s2": {
+  "say": [
+   "Write what you need, with commas in between, and tap plus. Everything gets its picture, and goes to its department."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "need",
+    "with"
+   ],
+   [
+    "tap",
+    "plus"
+   ]
+  ],
+  "rise": []
+ },
+ "29/en/s3": {
+  "say": [
+   "Hold a button for a moment to add details: how many, what kind, and a note for whoever’s shopping."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "details",
+    "how"
+   ],
+   [
+    "many",
+    "what"
+   ],
+   [
+    "kind",
+    "and"
+   ]
+  ],
+  "rise": []
+ },
+ "29/en/s4": {
+  "say": [
+   "Everyone at home sees the same list. In the store, tap whatever’s in your cart. A click, and it’s off the list."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "click",
+    "and"
+   ],
+   [
+    "in",
+    "your"
+   ]
+  ],
+  "rise": []
+ },
+ "29/en/s5": {
+  "say": [
+   "Tapped by mistake? Tap the arrow, at the top. And in history, one tap puts a thing back on the list."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "in",
+    "history"
+   ],
+   [
+    "history",
+    "one"
+   ]
+  ],
+  "rise": [
+   "mistake"
+  ]
+ },
+ "29/en/s6": {
+  "say": [
+   "Cooking something? In the recipe, tap shopping list, choose what’s missing, and put it on the list."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "tap",
+    "shopping"
+   ],
+   [
+    "list",
+    "choose"
+   ]
+  ],
+  "rise": [
+   "something"
+  ]
+ },
+ "30/en/s0": {
+  "say": [
+   "The shopping list, with an icon of its own: one tap, and it’s open."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "own",
+    "one"
+   ],
+   [
+    "tap",
+    "and"
+   ]
+  ],
+  "rise": []
+ },
+ "30/en/s1": {
+  "say": [
+   "Going shopping? Open the shopping list, and at the end of it, tap an icon of its own."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "tap",
+    "an"
+   ],
+   [
+    "an",
+    "icon"
+   ]
+  ],
+  "rise": [
+   "shopping"
+  ]
+ },
+ "30/en/s2": {
+  "say": [
+   "On an iPhone, tap copy the address, open Safari, and paste it there."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "tap",
+    "copy"
+   ],
+   [
+    "address",
+    "open"
+   ],
+   [
+    "Safari",
+    "and"
+   ]
+  ],
+  "rise": []
+ },
+ "30/en/s3": {
+  "say": [
+   "Tap the three dots, and share. Then the small arrow, and add to home screen. Now, tap add."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "and",
+    "share"
+   ],
+   [
+    "and",
+    "add"
+   ],
+   [
+    "tap",
+    "add"
+   ]
+  ],
+  "rise": []
+ },
+ "30/en/s4": {
+  "say": [
+   "From now on, one tap opens the list, at once, and without signing in. Even with no reception."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "on",
+    "one"
+   ],
+   [
+    "in",
+    "even"
+   ]
+  ],
+  "rise": []
+ },
+ "30/en/s5": {
+  "say": [
+   "On an Android phone, or a computer? The same window tells you what to do."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "computer",
+    "The"
+   ]
+  ],
+  "rise": [
+   "computer"
+  ]
+ },
+ "30/en/s6": {
+  "say": [
+   "Whoever has the address can change the list, so keep it within your household."
+  ],
+  "n": 3,
+  "gap": [
+   [
+    "list",
+    "so"
+   ]
+  ],
+  "rise": []
+ }
+}

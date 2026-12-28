@@ -5,6 +5,7 @@ fs.mkdirSync('pub/clips', { recursive: true }); fs.mkdirSync('webp', { recursive
 const webp = f => { const o = 'webp/' + f.replace(/\//g, '_') + '.webp'; if (!fs.existsSync(o) || fs.statSync(o).mtimeMs < fs.statSync(f).mtimeMs) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-c:v', 'libwebp', '-quality', '80', o]); return 'data:image/webp;base64,' + fs.readFileSync(o).toString('base64'); };
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 for (const n in C) { if (only.length && !only.includes(n)) continue; for (const [Li, lang] of [[0, 'en'], [1, 'he']]) {
+  { const miss = C[n].scenes.map((x, i) => i).filter(i => !fs.existsSync(`voice/${n}/${lang}/clean/s${i}.json`)); if (miss.length) { console.log(n, lang, 'NOT BUILT, no voice yet for scenes', miss.join(', ')); continue; } }
   const S = C[n], dir = `${n}/${lang}/shots/`, R = JSON.parse(fs.readFileSync(dir + 'rects.json', 'utf8')), imgs = new Set(), narr = {}, sfx = {}, hold = {}, order = []; let html = '', cur = null;
   const box = ([x, y, w, h], pad) => `left:${pct(x - pad, PW)};top:${pct(y - pad, PH)};width:${pct(w + 2 * pad, PW)};height:${pct(h + 2 * pad, PH)}`;
   const need = r => { if (!R[r]) throw new Error(`${n}/${lang}: no box ${r}`); return R[r]; };

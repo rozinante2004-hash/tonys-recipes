@@ -16,11 +16,12 @@ where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.51**, released 28 Dec 2026, 23:25 Israel
-  time, on 2b7063f (Tony: "Yes, release v41.51"; v41.50 the same day at 16:44): 🛒 the Shopping list (v41.42–v41.51), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.53**, released 29 Dec 2026, 00:47 Israel
+  time, on 2859cdf (Tony: "Once you are done, please release it to prod"): 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
-- **On Test, not released: v41.52–v41.53**: on Tony's iPhone (iOS 27) the live copy's icon opens the app's welcome, not the list (after v41.51 too). The server now describes the icon in full (`share/list-icon.mjs`, `my-list?k=…`); **tried by Tony on the Test copy, 29 Dec: the list opens, no login.** With it: a red pepper is drawn red when "red" is its type (`shopKnowIt`); the list connects by itself after a start without a connection; the icon's window says what it is waiting for.
+- **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
+- **Clips 29 and 30** (the shopping list; its icon): sketched, waiting for Tony's approval (https://claude.ai/artifact/LrWNQRrCxMHpkXbmWDL6Zb) and, for three Hebrew lines of 30, for credits on the voice key. Then into the clip library and Help: `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
