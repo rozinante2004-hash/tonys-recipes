@@ -16,12 +16,12 @@ where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.41**, released 27 Dec 2026, 17:26 Israel
-  time, on 139ff55 (Tony: "Yes, release v41.41"): 📅 Weekly Meal Plan with 🗑️ Clear the list, 🕘 History (three months) and ✏️ Something without a
-  recipe; "Open the plan" in front of the recipe; the document windows' titles in every language; the rules with 600 dishes (both projects). Every job
-  green, 16 phrases published in each of the eleven languages, none lost.
-- **On Test, not released: v41.42–v41.50** — 🛒 Shopping list under Tools, shared by the kitchen, with 📝 Details for each thing (a long press), another picture (110 drawn ones, `shopArts`) or a photo of it, opened from its icon without signing in (`shopLists`, `shopDoors`), an iPhone's icon made from `shopping-list.html` (with the release `shopping/`, a forwarder for one night's icons, can go; Safari ignores a manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator), 🛒 beside + Add Recipe; `firestore.rules` changed (`planner/shop`, `shopLists`, `shopDoors`): they go live with the release. To be tried on real phones:
-  the icon on Tony's iPhone opens the list without a login (28 Dec); still to try: the shortcut on Android's app icon. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.50**, released 28 Dec 2026, 16:44 Israel
+  time, on 39b5d18 (Tony: "Yes, release v41.50"): 🛒 the Shopping list (v41.42–v41.50), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
+  photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
+  manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
+- **Nothing on Test that is not released.** Tony's iPhone opened the list from its icon without a login on the Test copy (28 Dec). Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
+  forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with
   Sonnet 5 at reading twenty made-up pages: as good, 17 times cheaper, twice as fast — on short, easy pages (`tools/ai-compare/RESULT-2026-12-26.md`).
@@ -42,7 +42,7 @@ where.
   or released must NOT have it**: put a commit of your own without the mark on top first (the newest one is often the languages bot's, with it).
 - A push to `test` that changes the Worker is live for every copy at once — and so is a release's own push to `main`: never push a newer
   Worker while a release of an older commit is on its way (the release would put the older one back).
-- `firestore.rules` pushed to `test` go to the test project only; the live copies get theirs with the release (last: v41.32, 25 Dec).
+- `firestore.rules` pushed to `test` go to the test project only; the live copies get theirs with the release (last: v41.50, 28 Dec).
 - **Each change:** Self Tests and a knock-out of each new one, the local checks, Help and `RECONSTRUCTION_PROMPT.md`, its phrases, a note in
   `docs/history/2026-12.md` (newest on top), then a push to `test`.
 - A sentence drawn by `waSay` must be in `I18N_EXTRA`, or the release job takes it out of every language; a listed shape must be narrow
