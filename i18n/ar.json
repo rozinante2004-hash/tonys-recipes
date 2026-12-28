@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 3787,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -609,6 +609,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "ابحث عن الوصفات المختبئة في محادثات واتساب الجماعية — الروابط والوصفات المكتوبة — باستثناء ما لديك منها بالفعل.",
   "Find the recipes hiding in your WhatsApp group chats.": "اكتشف الوصفات المختبئة في محادثات WhatsApp الجماعية.",
   "Finding meal ideas…": "نبحث عن أفكار للوجبات…",
+  "Finding your household’s list. This usually takes a few seconds.": "جارٍ البحث عن قائمة بيتك. يستغرق ذلك عادةً بضع ثوانٍ.",
   "Finish": "إنهاء",
   "Finish the {1} translation?": "إنهاء ترجمة {1}؟",
   "Finishing the {1} translation": "جارٍ إنهاء ترجمة {1}",
@@ -3788,7 +3789,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Finding your household’s list. This usually takes a few seconds.": "جارٍ البحث عن قائمة بيتك. يستغرق ذلك عادةً بضع ثوانٍ."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

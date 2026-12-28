@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 4089,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -719,6 +719,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "WhatsAppのグループチャットに埋もれたレシピを見つける — リンクも書き出されたレシピも、すでに持っているものは除いて。",
   "Find the recipes hiding in your WhatsApp group chats.": "WhatsAppのグループチャットに埋もれたレシピを見つけます。",
   "Finding meal ideas…": "献立のアイデアを探しています…",
+  "Finding your household’s list. This usually takes a few seconds.": "世帯のリストを探しています。通常は数秒で終わります。",
   "Finish": "完了",
   "Finish the {1} translation?": "{1}の翻訳を完了しますか?",
   "Finishing the {1} translation": "{1}の翻訳を完了しています",
@@ -4090,7 +4091,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Finding your household’s list. This usually takes a few seconds.": "世帯のリストを探しています。通常は数秒で終わります。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

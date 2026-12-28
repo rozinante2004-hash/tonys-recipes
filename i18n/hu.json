@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 3573,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -572,6 +572,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "Találd meg a WhatsApp csoportjaidban rejtőző recepteket — a linkeket és a kiírt recepteket is —, kihagyva azokat, amelyek már megvannak.",
   "Find the recipes hiding in your WhatsApp group chats.": "Találd meg a recepteket a WhatsApp csoportos beszélgetéseidben.",
   "Finding meal ideas…": "Ételötletek keresése…",
+  "Finding your household’s list. This usually takes a few seconds.": "A háztartásod listájának keresése. Ez általában néhány másodperc.",
   "Finish": "Befejezés",
   "Finish the {1} translation?": "Befejezed a(z) {1} fordítást?",
   "Finishing the {1} translation": "A(z) {1} fordítás befejezése",
@@ -3574,7 +3575,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Finding your household’s list. This usually takes a few seconds.": "A háztartásod listájának keresése. Ez általában néhány másodperc."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

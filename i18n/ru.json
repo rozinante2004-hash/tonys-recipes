@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 4084,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -718,6 +718,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "Найдите рецепты, спрятанные в групповых чатах WhatsApp — ссылки и рецепты, написанные текстом — пропуская те, что у вас уже есть.",
   "Find the recipes hiding in your WhatsApp group chats.": "Найдите рецепты, спрятанные в переписке WhatsApp.",
   "Finding meal ideas…": "Ищем идеи блюд…",
+  "Finding your household’s list. This usually takes a few seconds.": "Ищем список вашей семьи. Обычно это занимает несколько секунд.",
   "Finish": "Готово",
   "Finish the {1} translation?": "Завершить перевод на {1}?",
   "Finishing the {1} translation": "Завершение перевода на {1}",
@@ -4085,7 +4086,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Finding your household’s list. This usually takes a few seconds.": "Ищем список вашей семьи. Обычно это занимает несколько секунд."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

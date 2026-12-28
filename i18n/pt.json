@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 3560,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -569,6 +569,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "Encontre as receitas escondidas nos seus grupos do WhatsApp — os links e as receitas escritas por extenso — deixando de fora as que você já tem.",
   "Find the recipes hiding in your WhatsApp group chats.": "Encontra as receitas escondidas nas tuas conversas de grupo do WhatsApp.",
   "Finding meal ideas…": "A procurar ideias de refeições…",
+  "Finding your household’s list. This usually takes a few seconds.": "A procurar a lista da sua casa. Costuma demorar alguns segundos.",
   "Finish": "Concluir",
   "Finish the {1} translation?": "Terminar a tradução de {1}?",
   "Finishing the {1} translation": "A terminar a tradução de {1}",
@@ -3561,7 +3562,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "Finding your household’s list. This usually takes a few seconds.": "A procurar a lista da sua casa. Costuma demorar alguns segundos."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

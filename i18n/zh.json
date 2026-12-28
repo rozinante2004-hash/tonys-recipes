@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1798493206605,
+ "updatedAt": 1798498112846,
  "count": 3789,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -609,6 +609,7 @@
   "Find the recipes hiding in your WhatsApp group chats — the links and the recipes written out — leaving out the ones you already have.": "从你的 WhatsApp 群聊里找出藏着的菜谱——链接和手打的菜谱都算——已有的会自动跳过。",
   "Find the recipes hiding in your WhatsApp group chats.": "从你的WhatsApp群聊里挖出藏着的食谱。",
   "Finding meal ideas…": "正在寻找餐点灵感…",
+  "Finding your household’s list. This usually takes a few seconds.": "正在查找你家的清单，通常只需几秒钟。",
   "Finish": "完成",
   "Finish the {1} translation?": "完成{1}翻译？",
   "Finishing the {1} translation": "完成{1}翻译",
@@ -3790,7 +3791,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "Finding your household’s list. This usually takes a few seconds.": "正在查找你家的清单，通常只需几秒钟。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }
