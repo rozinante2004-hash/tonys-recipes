@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 4210,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -1214,6 +1214,7 @@
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "אף אחד עוד לא תרגם את הממשק הזה ל{1}, אז צריך לעשות את זה עכשיו — {2} קטעי טקסט ב-{3} אצוות, {4}. השאירו את האפליקציה פתוחה בזמן שזה רץ. אפשר לעצור באמצע והתוצאות שכבר התקבלו נשמרות — תפריט 🌐 ישלים את השאר אחר כך. זה נשמר פעם אחת ומשותף לכולם, כך שזה קורה רק פעם אחת: כל מכשיר אחר, וכל אחד אחר במשפחה, מקבל את זה מיד מאותו רגע. המתכונים שלכם לא נפגעים — רק הכפתורים, התפריטים והתוויות.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "עדיין אף אחד לא תרגם את הממשק ל{1}, אז צריך לעשות את זה עכשיו — {2} קטעי טקסט ב-{3} מנות, {4}. אפשר להשאיר את האפליקציה פתוחה בזמן שזה רץ. אפשר לעצור באמצע ומה שכבר חזר נשמר — תפריט 🌐 יסיים את השאר אחר כך. זה נשמר פעם אחת ומשותף לכולם, אז זה קורה רק פעם אחת בסך הכל: כל מכשיר אחר, וכל בן משפחה אחר, מקבל את זה מיד משם והלאה. המתכונים שלכם לא נגעים בהם — רק הכפתורים, התפריטים והתוויות.{5}",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text, about half a minute. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "עדיין אף אחד לא תרגם את המסך הזה ל{1}, אז זה צריך לקרות עכשיו — {2} קטעי טקסט, כחצי דקה. זה נשמר פעם אחת ומשותף, כך שזה קורה רק פעם אחת אי פעם: כל מכשיר אחר, וכל אחד אחר במשפחה, מקבל את זה מיד מכאן ואילך. המתכונים שלכם לא נוגעים בהם — רק הכפתורים, התפריטים והתוויות.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "אף אחד לא מחובר כאן. התחברו קודם, והסמל יפתח את רשימת הבית שלכם.",
   "Nobody to hand it to yet": "אין עדיין למי להעביר",
   "None of that day’s dishes has a recipe here.": "לאף אחת מהמנות של היום הזה אין כאן מתכון.",
   "None.": "אין.",
@@ -2314,6 +2315,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "לא הצלחנו לקרוא את מאגר התמונות של המכשיר הזה, אז אין דרך בטוחה לדעת אילו מתכונים חסרים תמונה. שום דבר לא השתנה. רעננו ונסו שוב.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "התמונות שבמכשיר הזה הן אלה שנשמרות. שום דבר במכשיר הזה לא משתנה.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "ההתחברות במכשיר הזה בוצעה בלי הקוד מאפליקציית האימות (ייתכן שהיא מלפני השימוש באפליקציית האימות), וכלי מנהל האפליקציה דורשים אותו.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "הסמל הזה לא מחובר לרשימת הבית שלכם. צרו חדש באפליקציה: 🛒 רשימת קניות ← 📱 סמל משלה במסך הבית.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "הסמל הזה כבר לא פותח את הרשימה שלכם. צרו חדש באפליקציה: 🛒 רשימת קניות ← 📱 סמל משלה במסך הבית.",
   "This is a computer, with {1}.": "זהו מחשב, עם {1}.",
   "This is an Android phone or tablet.": "זהו טלפון או טאבלט אנדרואיד.",
@@ -4210,8 +4212,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "הסמל הזה לא מחובר לרשימת הבית שלכם. צרו חדש באפליקציה: 🛒 רשימת קניות ← 📱 סמל משלה במסך הבית.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "אף אחד לא מחובר כאן. התחברו קודם, והסמל יפתח את רשימת הבית שלכם."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3788,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -1033,6 +1033,7 @@
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "你的家庭中还没有其他人。邀请家人——⚙️ → 🏠 我的家庭 → 👥 家庭访问 → 🔗 邀请链接——然后你就可以在这里给他们写消息了：发给所有人，或者单独发给一个人。",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "还没有人把这个界面翻译成{1}，所以现在需要翻译——{2}段文字，分{3}批，{4}。翻译期间请让应用保持打开。可以中途停止，已完成的部分会保留——之后可以在🌐菜单里完成剩余部分。翻译结果只需保存并共享一次，所以这只会发生一次：从那以后，其他设备和家里的其他人都会立即获得它。你的食谱不会受影响——只有按钮、菜单和标签会被翻译。",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "还没有人把这个界面翻译成{1}，所以现在需要翻译一下 —— 共{2}条文本，分{3}批，{4}。运行期间请让应用保持打开。可以中途停止，已经翻译好的内容会被保留 —— 剩下的部分可以稍后在🌐菜单里完成。翻译结果只保存一次并共享给所有人，所以这个过程只会发生一次：从那以后，其他所有设备和家里的每个人都会立刻用上。你的菜谱不会被改动 —— 只有按钮、菜单和标签会被翻译。{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "这里没有人登录。请先登录，图标就会打开你家的清单。",
   "Nobody to hand it to yet": "还没有人可以移交",
   "None of that day’s dishes has a recipe here.": "那一天的菜在这里都没有食谱。",
   "None.": "无。",
@@ -2005,6 +2006,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "无法读取本设备的照片存储，因此无法确认哪些菜谱缺少照片。未做任何更改。请重新加载后再试一次。",
   "This device’s photos are the ones kept. Nothing on this device changes.": "保留的是这台设备上的照片。此设备上的内容不会改变。",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "此设备登录时未使用身份验证器的验证码（可能是在启用身份验证器之前登录的），而管理工具需要它。",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "这个图标没有连接到你家的清单。请在应用中重新创建：🛒 购物清单 → 📱 单独的图标。",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "这个图标已无法打开你的清单。请在应用中重新创建：🛒 购物清单 → 📱 单独的图标。",
   "This is a computer, with {1}.": "这是一台电脑，使用 {1}。",
   "This is an Android phone or tablet.": "这是一部 Android 手机或平板。",
@@ -3788,8 +3790,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "这个图标没有连接到你家的清单。请在应用中重新创建：🛒 购物清单 → 📱 单独的图标。",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "这里没有人登录。请先登录，图标就会打开你家的清单。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

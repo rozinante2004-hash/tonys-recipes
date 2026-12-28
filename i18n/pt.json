@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3559,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -966,6 +966,7 @@
   "Nobody else has joined yet.": "Ainda ninguém mais entrou.",
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "Ainda não há mais ninguém no teu agregado. Convida a tua família — ⚙️ → 🏠 O meu agregado → 👥 Acesso da família → 🔗 Link de convite — e podes escrever-lhes aqui: a todos de uma vez, ou a uma pessoa.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "Ainda ninguém traduziu esta interface para {1}, por isso tem de ser feito agora — {2} textos em {3} lotes, {4}. Deixa a app aberta enquanto corre. Pode ser interrompida a meio e o que já voltou fica guardado — o menu 🌐 termina o resto mais tarde. É guardada uma vez e partilhada, por isso isto só acontece uma única vez: todos os outros dispositivos, e todos os outros na família, recebem-na instantaneamente a partir daí. As tuas receitas não são tocadas — só os botões, menus e etiquetas.{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Ninguém iniciou sessão aqui. Inicie sessão primeiro e o ícone abrirá a lista da sua casa.",
   "Nobody to hand it to yet": "Ainda não há ninguém a quem entregar",
   "None of that day’s dishes has a recipe here.": "Nenhum prato desse dia tem receita aqui.",
   "None.": "Nenhum.",
@@ -1882,6 +1883,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "Não foi possível ler o armazenamento de fotos deste dispositivo, então não há como saber com segurança quais receitas estão sem foto. Nada foi alterado. Recarregue e tente novamente.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "As fotos deste dispositivo são as que ficam guardadas. Nada neste dispositivo muda.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "O login deste dispositivo foi feito sem o código do seu aplicativo autenticador (ele pode ser anterior ao autenticador), e as ferramentas do proprietário exigem esse código.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Este ícone não está ligado à lista da sua casa. Crie um novo na aplicação: 🛒 Lista de compras → 📱 Um ícone próprio.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Este ícone já não abre a sua lista. Crie um novo na aplicação: 🛒 Lista de compras → 📱 Um ícone próprio.",
   "This is a computer, with {1}.": "Este é um computador, com {1}.",
   "This is an Android phone or tablet.": "Este é um telemóvel ou tablet Android.",
@@ -3559,8 +3561,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Este ícone não está ligado à lista da sua casa. Crie um novo na aplicação: 🛒 Lista de compras → 📱 Um ícone próprio.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Ninguém iniciou sessão aqui. Inicie sessão primeiro e o ícone abrirá a lista da sua casa."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

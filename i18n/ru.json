@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 4083,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1185,6 +1185,7 @@
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "Пока никто не перевёл интерфейс на {1}, так что это нужно сделать сейчас — {2} фраз(ы) в {3} партиях, {4}. Не закрывайте приложение, пока идёт перевод. Его можно прервать на середине — то, что уже пришло, сохранится, а остальное потом доделает меню 🌐. Перевод сохраняется один раз и становится общим, так что это происходит только однажды: все остальные устройства и все члены семьи получат его сразу же. Ваши рецепты не затрагиваются — только кнопки, меню и подписи.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "Никто ещё не переводил этот интерфейс на {1}, так что придётся сделать это сейчас — {2} фрагментов текста в {3} партиях, {4}. Не закрывайте приложение, пока идёт процесс. Его можно остановить на середине — то, что уже получено, сохранится, а меню 🌐 закончит остальное позже. Перевод сохраняется один раз и становится общим, так что это происходит только один раз: все остальные устройства и все члены семьи получат его сразу после этого. Ваши рецепты не затрагиваются — только кнопки, меню и подписи.{5}",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text, about half a minute. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "Пока никто не переводил интерфейс на {1}, поэтому это нужно сделать сейчас — {2} фрагментов текста, примерно полминуты. Перевод сохраняется один раз и становится общим, так что это происходит только однажды: все остальные устройства и все члены семьи сразу получают его. Ваши рецепты не затрагиваются — только кнопки, меню и подписи.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Здесь никто не вошёл в аккаунт. Сначала войдите, и значок откроет список вашей семьи.",
   "Nobody to hand it to yet": "Пока некому передать",
   "None of that day’s dishes has a recipe here.": "Ни у одного блюда этого дня здесь нет рецепта.",
   "None.": "Нет.",
@@ -2253,6 +2254,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "Не удалось прочитать хранилище фото на этом устройстве, поэтому нет надёжного способа определить, каким рецептам не хватает фото. Ничего не изменено. Перезагрузите страницу и попробуйте снова.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "Сохраняются фото с этого устройства. На этом устройстве ничего не меняется.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "Вход на этом устройстве был выполнен без кода из приложения-аутентификатора (возможно, он старше самого аутентификатора), а инструментам владельца он нужен.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок не связан со списком вашей семьи. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок больше не открывает ваш список. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
   "This is a computer, with {1}.": "Это компьютер, браузер {1}.",
   "This is an Android phone or tablet.": "Это телефон или планшет на Android.",
@@ -4083,8 +4085,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок не связан со списком вашей семьи. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Здесь никто не вошёл в аккаунт. Сначала войдите, и значок откроет список вашей семьи."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

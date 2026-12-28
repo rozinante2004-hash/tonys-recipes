@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3572,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -969,6 +969,7 @@
   "Nobody else has joined yet.": "Még senki más nem csatlakozott.",
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "Még senki más nincs a háztartásodban. Hívd meg a családodat — ⚙️ → 🏠 Háztartásom → 👥 Családi hozzáférés → 🔗 Meghívó link — utána itt tudsz nekik írni: mindenkinek egyszerre, vagy csak egy személynek.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "Még senki nem fordította le ezt a felületet {1} nyelvre, úgyhogy most meg kell csinálni — {2} szövegrészlet {3} kötegben, {4}. Hagyd nyitva az appot, amíg fut. Félbe is szakítható, ami addig elkészült, az megmarad — a 🌐 menü később befejezi a többit. Egyszer mentődik el és oszlik meg mindenkivel, úgyhogy ez csak egyszer történik meg: minden más eszköz és mindenki más a családban onnantól azonnal megkapja. A recepteket nem érinti — csak a gombokat, menüket és feliratokat.{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Itt senki sincs bejelentkezve. Jelentkezz be először, és az ikon a háztartásod listáját nyitja meg.",
   "Nobody to hand it to yet": "Még nincs kinek átadni",
   "None of that day’s dishes has a recipe here.": "Annak a napnak egyik ételéhez sincs itt recept.",
   "None.": "Nincs.",
@@ -1886,6 +1887,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "A készülék fotótára nem olvasható, így nem állapítható meg biztonságosan, mely receptekről hiányzik a fotó. Semmi sem változott. Tölts be újra, és próbáld meg ismét.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "Ennek a készüléknek a fotói maradnak meg. Ezen a készüléken semmi nem változik.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "Ez az eszköz a hitelesítő alkalmazásod kódja nélkül jelentkezett be (lehet, hogy régebbi, mint a hitelesítő), a tulajdonosi eszközökhöz viszont szükség van rá.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Ez az ikon nincs összekapcsolva a háztartásod listájával. Készíts újat az alkalmazásban: 🛒 Bevásárlólista → 📱 Saját ikon.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Ez az ikon már nem nyitja meg a listádat. Készíts újat az alkalmazásban: 🛒 Bevásárlólista → 📱 Saját ikon.",
   "This is a computer, with {1}.": "Ez egy számítógép, {1} böngészővel.",
   "This is an Android phone or tablet.": "Ez egy androidos telefon vagy táblagép.",
@@ -3572,8 +3574,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Ez az ikon nincs összekapcsolva a háztartásod listájával. Készíts újat az alkalmazásban: 🛒 Bevásárlólista → 📱 Saját ikon.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Itt senki sincs bejelentkezve. Jelentkezz be először, és az ikon a háztartásod listáját nyitja meg."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

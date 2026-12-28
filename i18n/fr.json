@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3784,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -1033,6 +1033,7 @@
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "Personne d'autre dans votre foyer pour l'instant. Invitez votre famille — ⚙️ → 🏠 Mon foyer → 👥 Accès famille → 🔗 Lien d'invitation — puis écrivez-leur ici : à tout le monde à la fois, ou à une seule personne.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "Personne n'a encore traduit cette interface en {1}, il faut donc le faire maintenant — {2} textes en {3} lots, {4}. Laissez l'app ouverte pendant l'opération. Elle peut être interrompue en cours de route et ce qui a été reçu est conservé — le menu 🌐 termine le reste plus tard. C'est enregistré une fois pour toutes et partagé, donc cela n'arrive qu'une seule fois : tous les autres appareils, et tous les autres membres de la famille, en profitent instantanément dès lors. Vos recettes ne sont pas touchées — seuls les boutons, menus et libellés le sont.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "Personne n'a encore traduit cette interface en {1}, il faut donc le faire maintenant — {2} textes en {3} lots, {4}. Laissez l'application ouverte pendant l'opération. Elle peut être arrêtée en cours de route, ce qui a déjà été reçu est conservé — le menu 🌐 termine le reste plus tard. C'est enregistré une fois pour toutes et partagé, donc cela n'arrive qu'une seule fois : tous les autres appareils, et tout le reste de la famille, l'obtiennent instantanément ensuite. Vos recettes ne sont pas touchées — seuls les boutons, menus et étiquettes le sont.{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Personne n’est connecté ici. Connectez-vous d’abord, et l’icône ouvrira la liste de votre foyer.",
   "Nobody to hand it to yet": "Personne à qui le transférer pour l'instant",
   "None of that day’s dishes has a recipe here.": "Aucun plat de ce jour n’a de recette ici.",
   "None.": "Aucun.",
@@ -2005,6 +2006,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "Le stockage photo de cet appareil n'a pas pu être lu, impossible donc de savoir quelles recettes n'ont pas de photo en toute sécurité. Rien n'a été modifié. Rechargez et réessayez.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "Les photos de cet appareil sont conservées. Rien ne change sur cet appareil.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "La connexion de cet appareil a été faite sans le code de votre application d'authentification (elle est peut-être antérieure à l'authentification), et les outils du propriétaire en ont besoin.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Cette icône n’est pas reliée à la liste de votre foyer. Créez-en une nouvelle dans l’application : 🛒 Liste de courses → 📱 Sa propre icône.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Cette icône n’ouvre plus votre liste. Créez-en une nouvelle dans l’application : 🛒 Liste de courses → 📱 Sa propre icône.",
   "This is a computer, with {1}.": "C’est un ordinateur, avec {1}.",
   "This is an Android phone or tablet.": "C’est un téléphone ou une tablette Android.",
@@ -3784,8 +3786,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Cette icône n’est pas reliée à la liste de votre foyer. Créez-en une nouvelle dans l’application : 🛒 Liste de courses → 📱 Sa propre icône.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Personne n’est connecté ici. Connectez-vous d’abord, et l’icône ouvrira la liste de votre foyer."
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

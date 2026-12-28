@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3693,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
@@ -1006,6 +1006,7 @@
   "Nobody else has joined yet.": "Non si è ancora unito nessun altro.",
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "Non c'è ancora nessun altro nella tua famiglia. Invita i tuoi — ⚙️ → 🏠 La mia famiglia → 👥 Accesso famiglia → 🔗 Link d'invito — e da qui potrai scrivere a tutti insieme, o a uno alla volta.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "Nessuno ha ancora tradotto questa interfaccia in {1}, quindi va fatto ora — {2} testi in {3} gruppi, {4}. Lascia l'app aperta mentre procede. Puoi interromperla a metà: quello che è tornato viene mantenuto — il menu 🌐 completerà il resto più tardi. Viene salvata una volta sola e condivisa, quindi succede solo questa volta: ogni altro dispositivo, e chiunque altro in famiglia, la riceve subito da quel momento in poi. Le tue ricette non vengono toccate — solo i pulsanti, i menu e le etichette.{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Qui nessuno ha effettuato l’accesso. Accedi prima, e l’icona aprirà la lista della tua famiglia.",
   "Nobody to hand it to yet": "Nessuno a cui passarla, per ora",
   "None of that day’s dishes has a recipe here.": "Nessun piatto di quel giorno ha qui una ricetta.",
   "None.": "Nessuno.",
@@ -1954,6 +1955,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "Non è stato possibile leggere l'archivio foto del dispositivo, quindi non c'è un modo sicuro per capire a quali ricette manca una foto. Non è stato modificato nulla. Ricarica e riprova.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "Le foto di questo dispositivo sono quelle mantenute. Niente cambia su questo dispositivo.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "L'accesso su questo dispositivo è stato eseguito senza il codice della tua app di autenticazione (potrebbe essere precedente all'autenticazione), e gli strumenti del proprietario ne hanno bisogno.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non è collegata alla lista della tua famiglia. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non apre più la tua lista. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
   "This is a computer, with {1}.": "Questo è un computer, con {1}.",
   "This is an Android phone or tablet.": "Questo è un telefono o tablet Android.",
@@ -3693,8 +3695,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non è collegata alla lista della tua famiglia. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Qui nessuno ha effettuato l’accesso. Accedi prima, e l’icona aprirà la lista della tua famiglia."
+  "🫙 Low FODMAP": "🫙 Low FODMAP"
  }
 }

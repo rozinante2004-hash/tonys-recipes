@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 3786,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -1033,6 +1033,7 @@
   "Nobody else is in your household yet. Invite your family — ⚙️ → 🏠 My household → 👥 Family Access → 🔗 Invitation link — and you can write to them here: to everyone at once, or to one person.": "لا يوجد أحد آخر في منزلك بعد. ادعُ أفراد عائلتك — ⚙️ → 🏠 منزلي → 👥 صلاحيات العائلة → 🔗 رابط الدعوة — وبعدها تقدر تكتب لهم هنا: للجميع دفعة واحدة، أو لشخص واحد.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "لم يترجم أحد واجهة التطبيق إلى {1} بعد، لذا لا بد من فعل ذلك الآن — {2} نص في {3} دفعات، {4}. اترك التطبيق مفتوحًا أثناء العملية. يمكن إيقافها في المنتصف مع الاحتفاظ بما تم إنجازه — وتكمل قائمة 🌐 الباقي لاحقًا. تُحفظ مرة واحدة وتُشارك، لذا يحدث هذا مرة واحدة فقط: كل جهاز آخر، وكل فرد آخر في العائلة، يحصل عليها فورًا من تلك اللحظة. وصفاتك لا تتأثر — فقط الأزرار والقوائم والتسميات.",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "لم يترجم أحد هذه الواجهة إلى {1} حتى الآن، لذا يجب فعل ذلك الآن — {2} نص في {3} مجموعات، {4}. اترك التطبيق مفتوحًا أثناء التنفيذ. يمكن إيقافه في أي وقت مع الاحتفاظ بما تمت ترجمته — وتُكمل قائمة 🌐 الباقي لاحقًا. تُحفظ الترجمة مرة واحدة وتُشارك، فهذا يحدث مرة واحدة فقط: كل جهاز آخر، وكل فرد آخر في العائلة، يحصل عليها فورًا بعد ذلك. وصفاتك لا تتأثر — فقط الأزرار والقوائم والتسميات.{5}",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "لا أحد مسجّل الدخول هنا. سجّل الدخول أولًا، وستفتح الأيقونة قائمة بيتك.",
   "Nobody to hand it to yet": "لا يوجد أحد لتسليمه له بعد",
   "None of that day’s dishes has a recipe here.": "لا توجد هنا وصفة لأي من أطباق ذلك اليوم.",
   "None.": "لا شيء.",
@@ -2005,6 +2006,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "تعذّرت قراءة مخزن الصور على هذا الجهاز، لذا لا توجد طريقة موثوقة لمعرفة الوصفات التي تنقصها صورة. لم يتغيّر شيء. أعد التحميل وحاول مجددًا.",
   "This device’s photos are the ones kept. Nothing on this device changes.": "الصور الموجودة على هذا الجهاز هي التي سيتم الاحتفاظ بها. لا شيء يتغير على هذا الجهاز.",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "تم تسجيل الدخول في هذا الجهاز بدون رمز تطبيق المصادقة (قد يكون تسجيل الدخول أقدم من إضافة المصادقة)، وأدوات المالك تحتاج إليه.",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "هذه الأيقونة غير مرتبطة بقائمة بيتك. أنشئ أيقونة جديدة في التطبيق: 🛒 قائمة المشتريات ← 📱 أيقونة خاصة بها.",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "هذه الأيقونة لم تعد تفتح قائمتك. أنشئ أيقونة جديدة في التطبيق: 🛒 قائمة المشتريات ← 📱 أيقونة خاصة بها.",
   "This is a computer, with {1}.": "هذا حاسوب، مع {1}.",
   "This is an Android phone or tablet.": "هذا هاتف أو جهاز لوحي بنظام Android.",
@@ -3786,8 +3788,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "هذه الأيقونة غير مرتبطة بقائمة بيتك. أنشئ أيقونة جديدة في التطبيق: 🛒 قائمة المشتريات ← 📱 أيقونة خاصة بها.",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "لا أحد مسجّل الدخول هنا. سجّل الدخول أولًا، وستفتح الأيقونة قائمة بيتك."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798469186548,
+ "updatedAt": 1798493206605,
  "count": 4088,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1186,6 +1186,7 @@
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "このインターフェースはまだ{1}に翻訳されていないので、今すぐ行う必要があります — {3}バッチで{2}件のテキスト、{4}。実行中はアプリを開いたままにしてください。途中で止めても、戻ってきた分はそのまま保存されます — 残りは後で🌐メニューから続けられます。一度保存されると共有されるので、これが起きるのは一度きりです。それ以降は、他のすべての端末と家族全員がすぐに使えるようになります。レシピ自体には触れません — ボタン、メニュー、ラベルだけです。",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text in {3} batches, {4}. Leave the app open while it runs. It can be stopped part-way and what has come back is kept — the 🌐 menu finishes the rest later. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.{5}": "{1}にはまだ誰も翻訳していないので、今すぐ翻訳します — {2}件のテキストを{3}回に分けて処理します、{4}。処理中はアプリを開いたままにしてください。途中で止めても、翻訳済みの分はそのまま保存されます — 残りは🌐メニューから後で続けられます。一度保存すれば共有されるので、これが必要なのは最初の一回だけです：他のすべての端末、家族の全員に、それ以降は即座に反映されます。レシピ自体には手を加えません — 変わるのはボタン、メニュー、ラベルだけです。{5}",
   "Nobody has translated this interface into {1} yet, so it has to be done now — {2} pieces of text, about half a minute. It is saved once and shared, so this happens only ever once: every other device, and everyone else in the family, gets it instantly from then on. Your recipes are not touched — only the buttons, menus and labels.": "{1} にはまだこのインターフェースの翻訳がないので、今すぐ翻訳します — {2}個のテキスト、所要時間は30秒ほどです。一度保存すれば共有されるので、これが必要なのは今回限り：他のすべての端末、家族の誰もが、これ以降は即座にその翻訳を使えます。レシピ自体には手を加えません — 変わるのはボタンやメニュー、ラベルだけです。",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "ここでは誰もサインインしていません。先にサインインすると、アイコンから世帯のリストが開きます。",
   "Nobody to hand it to yet": "まだ渡す相手がいません",
   "None of that day’s dishes has a recipe here.": "その日の料理には、ここにレシピがありません。",
   "None.": "なし",
@@ -2256,6 +2257,7 @@
   "This device's photo store could not be read, so there is no safe way to tell which recipes are missing a photo. Nothing was changed. Reload and try again.": "この端末の写真データを読み込めなかったため、どのレシピに写真がないか確認できません。変更は行われていません。再読み込みしてやり直してください。",
   "This device’s photos are the ones kept. Nothing on this device changes.": "この端末の写真が保持されます。この端末上では何も変更されません。",
   "This device’s sign-in was made without the code from your authenticator app (it may be older than the authenticator), and the owner’s tools need it.": "この端末のサインインは認証アプリのコードなしで行われました（認証アプリの設定より前かもしれません）。管理者ツールにはそのコードが必要です。",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "このアイコンは世帯のリストにつながっていません。アプリで新しく作ってください：🛒 買い物リスト → 📱 専用アイコン。",
   "This icon no longer opens your list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "このアイコンではリストが開かなくなりました。アプリで新しく作ってください：🛒 買い物リスト → 📱 専用アイコン。",
   "This is a computer, with {1}.": "この端末はパソコンです（{1}）。",
   "This is an Android phone or tablet.": "この端末は Android のスマホまたはタブレットです。",
@@ -4088,8 +4090,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "このアイコンは世帯のリストにつながっていません。アプリで新しく作ってください：🛒 買い物リスト → 📱 専用アイコン。",
-  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "ここでは誰もサインインしていません。先にサインインすると、アイコンから世帯のリストが開きます。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }
