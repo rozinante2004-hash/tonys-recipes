@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.49 -->
+<!-- Tony's Recipes Collection v41.50 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13579,7 +13579,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.49';
+var APP_VERSION = 'v41.50';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
 
@@ -14926,6 +14926,8 @@ body.banner-shown #envRibbon.env-beta { padding-top: 2px; }
 /* a colour of its own (Tony: "They should not have the same color"): green, as nothing else in the row */
 .header-actions .btn.hdr-shop { width: 46px; flex: 0 0 46px; padding: 0; font-size: 18px; line-height: 1; background: var(--btn-ok); color: #fff; border: 1px solid transparent; }
 @media (hover: hover) { .header-actions .btn.hdr-shop:hover { background: #256628; } }
+/* v41.50 — a white cart of the app's own on a coloured button (Tony: "gray on green. Very low contrast"): the phones' picture is grey */
+.cart-i { width: 1.45em; height: 1.45em; vertical-align: -0.32em; flex: none; } .hdr-shop .cart-i { width: 24px; height: 24px; }
 .add-short { display: none; }
 .header-actions.hdr-tight .add-full { display: none; }
 .header-actions.hdr-tight .add-short { display: inline; }
@@ -17848,7 +17850,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.49</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.50</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17940,7 +17942,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.49</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.50</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18203,7 +18205,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </div>
       <!-- v41.47 — Tony, 28 Dec 2026: "As I believe the shopping list will be a much used feature, please compress the + Add recipe
            button to make space for an additional button with the shopping cart icon on it." (headerFit: the words give way) -->
-      <button type="button" class="btn hdr-shop" id="hdrShopBtn" title="Shopping list" aria-label="Shopping list" onclick="openShop()"><span aria-hidden="true">🛒</span></button>
+      <button type="button" class="btn hdr-shop" id="hdrShopBtn" title="Shopping list" aria-label="Shopping list" onclick="openShop()"><svg class="cart-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 3h2.7l2.8 13.2h11.3"/><path d="M5.6 6.6H21.4l-1.8 6H6.9z" fill="currentColor" stroke-width="1.2"/><circle cx="9" cy="20.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="17" cy="20.2" r="1.8" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="header-status" style="padding:0 1.5rem 8px;display:flex;align-items:center;gap:8px;">
@@ -49014,6 +49016,9 @@ async function mealAgain(k) {
   return n;
 }
 // ── the window ──
+// v41.50 — the phones' 🛒 is grey and sinks into a coloured button: there it is drawn, in the button's own white (as on #hdrShopBtn)
+var SHOP_CART = '<svg class="cart-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 3h2.7l2.8 13.2h11.3"/><path d="M5.6 6.6H21.4l-1.8 6H6.9z" fill="currentColor" stroke-width="1.2"/><circle cx="9" cy="20.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="17" cy="20.2" r="1.8" fill="currentColor" stroke="none"/></svg>';
+function shopCart(say) { return mealSay(say).replace('\u{1F6D2}', SHOP_CART); }
 function mealSay() { return escH(waSay.apply(null, arguments)); }
 function mealPic(it, r) {
   var src = r && r.photo ? safeUrl(r.photo) : '';
@@ -49053,7 +49058,7 @@ function mealRender() {
     + (!n ? '<div class="ml-hello">' + mealSay('Nothing is planned for this week yet. Tap + Add a dish on a day, or open a recipe and press \u{1F4C5} Meal plan.')
         + (last ? '<br><button type="button" class="pl-btn" onclick="mealCopyWeek()">' + mealSay('\u{1F501} Copy the week before') + '</button>' : '') + '</div>' : '')
     + '<div class="ml-days">' + days.map(mealDayHtml).join('') + '</div>'
-    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" id="mealShopBtn" onclick="mealShopOpen()"' + (days.some(function (d) { return mealOn(d).some(function (x) { return x.r; }); }) ? '' : ' disabled') + '>' + mealSay('\u{1F6D2} Shopping list for the week') + '</button></div>';
+    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" id="mealShopBtn" onclick="mealShopOpen()"' + (days.some(function (d) { return mealOn(d).some(function (x) { return x.r; }); }) ? '' : ' disabled') + '>' + shopCart('\u{1F6D2} Shopping list for the week') + '</button></div>';
   if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
   return true;
 }
@@ -49299,7 +49304,7 @@ function mealShopOpen() {
   if (!Object.keys(on).length) days.forEach(function (d) { on[d] = 1; });
   _mealShop = { week: week, days: days, on: on, lines: [], combined: null, show: true, off: {}, gen: 0 };
   var ov = mealWindow('mealShopOverlay', 'ml-shop', mealTop('mealShopOverlay', '\u{1F6D2} Shopping list') + '<div id="mealShopDays" class="ml-chips"></div><div id="mealShopNote" class="ml-note" role="status"></div><div id="mealShopList"></div>'
-    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="mealShopPut()">' + mealSay('\u{1F6D2} Put on our shopping list') + '</button>' + (featureOn('bring') ? '<button type="button" class="pl-btn" onclick="mealShopBring()">' + mealSay('\u{1F4F2} Open in Bring!') + '</button>' : '')
+    + '<div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="mealShopPut()">' + shopCart('\u{1F6D2} Put on our shopping list') + '</button>' + (featureOn('bring') ? '<button type="button" class="pl-btn" onclick="mealShopBring()">' + mealSay('\u{1F4F2} Open in Bring!') + '</button>' : '')
     + '<button type="button" class="pl-btn" onclick="mealShopShare()">' + mealSay('\u{1F4E4} Send or copy the list') + '</button></div><div id="mealShopStatus" class="ml-note" role="status"></div>', 1250);
   document.body.appendChild(ov);
   mealShopFill();
@@ -50075,7 +50080,7 @@ function openShop() {
     + '<div class="sh-add"><input type="text" id="shopQ" class="form-input" dir="auto" autocomplete="off" enterkeyhint="done" placeholder="' + escA(waSay('What do you need?')) + '" aria-label="' + escA(waSay('What do you need?')) + '" oninput="shopSuggest()" onkeydown="shopKey(event)">'
     + '<button type="button" class="sh-b sh-plus" onclick="shopAdd()" aria-label="' + escA(waSay('Add')) + '">+</button></div><div id="shopBar" class="sh-bar" hidden></div><div id="shopSug" class="sh-sugs"></div>'
     + '<div id="shopBody" class="sh-body"></div><div id="shopSay" class="sr-only" role="status" aria-live="polite"></div>'
-    + '<div class="sh-tabs"><button type="button" class="sh-b" id="shopTab_buy" onclick="shopShow(\'buy\')">' + mealSay('\u{1F6D2} To buy') + ' <span class="sh-n" id="shopN">0</span></button><button type="button" class="sh-b" id="shopTab_past" onclick="shopShow(\'past\')">' + mealSay('\u{1F558} History') + '</button></div>');
+    + '<div class="sh-tabs"><button type="button" class="sh-b" id="shopTab_buy" onclick="shopShow(\'buy\')">' + shopCart('\u{1F6D2} To buy') + ' <span class="sh-n" id="shopN">0</span></button><button type="button" class="sh-b" id="shopTab_past" onclick="shopShow(\'past\')">' + mealSay('\u{1F558} History') + '</button></div>');
   ov.onclick = null;
   var vw = document.getElementById('viewOverlay'); if (vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
   var body = document.getElementById('shopBody');
@@ -50512,7 +50517,7 @@ function shopFromRecipe(ref, linked) {
   if (!raw.length) { toast(waSay('This recipe has no ingredients to buy.'), 4000); return false; }
   _shopPick = { name: r.name || '', lines: raw.map(mealWhole), off: {} };
   var pick = _shopPick;
-  document.body.appendChild(mealWindow('shopPickOverlay', 'ml-shop', mealTop('shopPickOverlay', '\u{1F6D2} Shopping list') + '<div class="ml-pickday" dir="auto">' + escH(r.name || '') + '</div><div id="shopPickList"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="shopPickAdd()">' + mealSay('\u{1F6D2} Put on our shopping list') + '</button></div>', 1250));
+  document.body.appendChild(mealWindow('shopPickOverlay', 'ml-shop', mealTop('shopPickOverlay', '\u{1F6D2} Shopping list') + '<div class="ml-pickday" dir="auto">' + escH(r.name || '') + '</div><div id="shopPickList"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="shopPickAdd()">' + shopCart('\u{1F6D2} Put on our shopping list') + '</button></div>', 1250));
   shopPickDraw();
   if (mealAlike(raw).length > 1) mealCombine(raw).then(function (l) { if (l && _shopPick === pick) { pick.lines = l.map(mealWhole); shopPickDraw(); } }, function (e) { dlog('[shop] could not combine', e && e.message); });
   return true;
