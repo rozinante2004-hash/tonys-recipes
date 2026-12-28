@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798469186548,
- "count": 3781,
+ "count": 3783,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3783,6 +3783,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Dieses Symbol ist nicht mit der Liste deines Haushalts verbunden. Erstelle in der App ein neues: 🛒 Einkaufsliste → 📱 Ein eigenes Symbol.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Hier ist niemand angemeldet. Melde dich zuerst an, dann öffnet das Symbol die Liste deines Haushalts."
  }
 }

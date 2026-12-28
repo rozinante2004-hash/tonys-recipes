@@ -30820,7 +30820,10 @@ window.SELF_TESTS = [
       if(!/id="shopHead"/.test(document.documentElement.outerHTML) || !/manifest-shop\.json/.test(document.getElementById('shopHead').textContent)) throw new Error('opened from its icon, the page would still name the app’s manifest');
       if(!SHOP_APP && (document.documentElement.classList.contains('shop-app') || !/(^|\/)manifest\.json$/.test(document.querySelector('link[rel="manifest"]').getAttribute('href')))) throw new Error('the app itself took on the list’s icon');
       await shopTestStage(async function(T){
-        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(5); if(!/\/shopping-list\.html\?k=1$/.test(document.getElementById('shopAddr').textContent) || document.getElementById('shopAddrNote')) throw new Error('signed out, the address is '+document.getElementById('shopAddr').textContent); closeM('shopIconOverlay');
+var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettled=true; window._fbAuth=null;
+        openShop(); var steps=shopIcon(), box=document.getElementById('shopIconOverlay'), at=document.getElementById('shopAddr'); if(['ios','android','computer'].indexOf(steps)<0 || box.querySelectorAll('.sh-steps li').length<2) throw new Error('it does not say what to do here'); await wait(20);
+        if(at && (steps==='ios' ? !at.hidden || document.getElementById('shopIconCopy').disabled!==true : !/\/shopping-list\.html\?k=1$/.test(at.textContent))) throw new Error('nobody signed in: the address is '+at.textContent); if(at && document.getElementById('shopAddrNote').textContent!==waSay('Nobody is signed in here. Sign in first, and the icon opens your household’s list.')) throw new Error('it does not say that nobody is signed in'); closeM('shopIconOverlay');
+        } finally { window._fbAuthSettled=settled; window._fbAuth=auth; }
         // from its own icon the list is the app: Escape does not close it, 📖 does
         document.documentElement.classList.add('shop-app'); try{ closeM('shopOverlay'); if(!document.getElementById('shopOverlay')) throw new Error('Escape closed the list’s own app'); closeShop(); if(document.getElementById('shopOverlay') || document.documentElement.classList.contains('shop-app')) throw new Error('the way to the recipes does not work'); } finally { if(!SHOP_APP) document.documentElement.classList.remove('shop-app'); }
       });
@@ -30856,9 +30859,30 @@ window.SELF_TESTS = [
       var ml=d.querySelector('link[rel="manifest"]'), mf=ml && await (await fetch(ml.getAttribute('href'),{ cache:'no-store' })).json(); if(!mf || mf.start_url || mf.name || mf.short_name) throw new Error('its manifest gives an address or a name: Safari would keep those, not the list’s: '+JSON.stringify(mf)); if(mf.scope!=='./' || mf.display!=='standalone') throw new Error('without the scope Safari puts its bars around the list'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='icons/shop-192.png') throw new Error('the icon’s name or picture');
       // its words are the app's own, in every language (the way in and out of it are tried in a browser: tests/shop-touch.js)
       var say=/var SAY = (\{[\s\S]*?\n  \});/.exec(src); if(!say) throw new Error('its words cannot be found'); say=JSON.parse(say[1].replace(/^    ([a-z]{2}): /gm,'"$1": '));
-      var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');
+      var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent, lost:SHOP_LOST }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');
       if(!en.step || !en.note || en.open!=='Open the list' || !d.getElementById('more').textContent) throw new Error('its English is not there');
       await Promise.all(langs.map(async function(l){ var a=await fetch('i18n/'+l+'.json',{ cache:'no-store' }); if(!a.ok) return; var t=(await a.json()).strings; Object.keys(en).forEach(function(k){ if(t[en[k]] && t[en[k]]!==say[l][k]) throw new Error(l+' says “'+say[l][k]+'”, the app “'+t[en[k]]+'”'); }); if(!say[l].more || say[l].more.indexOf('•••')<0) throw new Error(l+' does not say where Share hides'); if(!say[l].down) throw new Error(l+' does not say where Add to Home Screen hides'); }));
+    } },
+
+  { id:'shop_icon_waits', group:'Sharing', name:'🛒 Shopping list: the icon’s window waits until the app knows whose list it is, and an iPhone’s icon never asks for a sign-in (v41.51)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var was={ s:window._fbAuthSettled, a:window._fbAuth, d:window.shopDoorMine, i:window.shopIos, st:window.setupStandalone }, id=function(x){ return document.getElementById(x); }, till=async function(f, what){ for(var n=0;n<40;n++){ if(f()) return; await wait(50); } throw new Error(what+' — '+(id('shopAddr')||{}).textContent+' / '+(id('shopAddrNote')||{}).textContent); };
+        try{
+          window.shopIos=function(){ return true; }; window.setupStandalone=function(){ return false; };
+          // the first seconds: nobody can say yet who is signed in; then somebody is, but not in which kitchen
+          window._fbAuthSettled=false; window._fbAuth={ currentUser:null }; openShop(); shopIcon(); await wait(260); if(!id('shopIconGo').disabled || !id('shopIconCopy').disabled || /http/.test(id('shopAddr').textContent) || shopIconOpen()) throw new Error('an address before it is known whose list it is: '+id('shopAddr').textContent);
+          window._fbAuthSettled=true; window._fbAuth={ currentUser:{ uid:'u1' } }; await wait(260); if(!id('shopIconGo').disabled || /http/.test(id('shopAddr').textContent)) throw new Error('signed in, the kitchen not known yet, and there is an address: '+id('shopAddr').textContent);
+          // the kitchen is there, its door cannot be made: said so, and tried again
+          var no=true; window.shopDoorMine=function(){ return no ? Promise.reject(new Error('no net')) : Promise.resolve('d'.repeat(40)); }; T.cloud('hwait'); await till(function(){ return !id('shopIconAgain').hidden; }, 'it does not offer to try again'); if(!id('shopIconGo').disabled || !id('shopAddr').hidden) throw new Error('without a door there is an address');
+          no=false; id('shopIconAgain').click(); await till(function(){ return !id('shopIconGo').disabled; }, 'the kitchen’s address does not come'); if(!/\/shopping-list\.html\?k=d{40}$/.test(id('shopAddr').textContent) || id('shopIconCopy').disabled || id('shopIconRenew').hidden || !id('shopIconAgain').hidden) throw new Error('the address: '+id('shopAddr').textContent);
+          closeM('shopIconOverlay'); closeShop();
+          // from the icon on an iPhone, nobody signed in: no way to a sign-in, with a door, without one, and with one that is closed
+          window._fbAuth=null; window.planCloud=function(){ return false; }; window.setupStandalone=function(){ return true; }; SHOP_APP=true;
+          openShop(); var bar=function(){ return id('shopBar').textContent; }; if(id('shopRecipes') || id('shopBar').querySelector('button') || id('shopBody').querySelector('[onclick^="shopIcon"]') || bar()!==waSay(SHOP_LOST)) throw new Error('without a household it says: '+bar());
+          closeShop(); SHOP_DOOR='e'.repeat(40); T.says=null; openShop(); if(id('shopRecipes') || !id('shopBar').hidden) throw new Error('with its door it says: '+bar()); T.closed(); if(id('shopBar').querySelector('button') || !/\u{1F4F1}/u.test(bar())) throw new Error('its door closed, it says: '+bar());
+        } finally { closeShop(); document.documentElement.classList.toggle('shop-app', /[?&]shop=/.test(location.search)); window._fbAuthSettled=was.s; window._fbAuth=was.a; window.shopDoorMine=was.d; window.shopIos=was.i; window.setupStandalone=was.st; }
+      });
     } },
 
   { id:'shop_no_login', group:'Sharing', name:'🛒 Shopping list: from its own icon it opens without signing in — a door to that one list, kept, moved and closed (v41.46)',

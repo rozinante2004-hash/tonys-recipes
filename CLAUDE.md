@@ -20,7 +20,8 @@ where.
   time, on 39b5d18 (Tony: "Yes, release v41.50"): 🛒 the Shopping list (v41.42–v41.50), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
-- **Nothing on Test that is not released.** Tony's iPhone opened the list from its icon without a login on the Test copy (28 Dec). Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
+- **On Test, not released: v41.51**: the shopping list's icon window waits until the app knows the household (v41.50 gave an address without one in the first seconds, and the icon asked for a sign-in); an iPhone's icon has no way to a sign-in.
+- Tony's iPhone opened the list from its icon without a login on the Test copy (28 Dec). Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
 - **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with

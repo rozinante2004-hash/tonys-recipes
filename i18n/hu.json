@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798469186548,
- "count": 3570,
+ "count": 3572,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3572,6 +3572,8 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Ez az ikon nincs összekapcsolva a háztartásod listájával. Készíts újat az alkalmazásban: 🛒 Bevásárlólista → 📱 Saját ikon.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Itt senki sincs bejelentkezve. Jelentkezz be először, és az ikon a háztartásod listáját nyitja meg."
  }
 }

@@ -654,6 +654,12 @@ try {
     await inPage(A, () => { shopAddMany([{ n: 'Tea' }]); }); ok('…and the icon goes on working, as do the others', await until(async () => await buy(P) === '2 kg Flour|Salt|Tea' && await buy(C) === '2 kg Flour|Salt|Tea'), JSON.stringify([await buy(P), await buy(C)]));
     const fresh = await inPage(C, () => shopDoorMine(true)); ok('a new address: the old icon stops at once, and keeps nothing', fresh !== door && await until(() => inPage(P, () => _shopState === 'gone' && !_shopHid && !Object.keys(_shop).length && !document.getElementById('shopBar').hidden && !Object.keys(localStorage).some(k => /^mkn_shop_[a-z0-9]{40}$/.test(k)))), await inPage(P, () => [_shopState, _shopHid, Object.keys(localStorage).filter(k => /shop/.test(k)).length]));
     ok('no error on that phone', P.errors.length === 0, P.errors.slice(0, 3)); await P.ctx.close();
+    // v41.51 — the icon's window opened in the app's first seconds, before it knows whose household it is (Tony's iPhone, 28 Dec 2026)
+    await C.page.reload({ waitUntil: 'domcontentloaded' }); await C.page.waitForFunction(() => typeof shopIcon === 'function' && document.readyState === 'complete');
+    const early = await inPage(C, async () => { const known = planCloud(); openShop(); shopIcon(); await new Promise(r => setTimeout(r, 50)); return { known, at: document.getElementById('shopAddr').textContent, off: document.getElementById('shopIconCopy').disabled }; });
+    ok('the icon\u2019s window opened at once after a start gives no address yet', !early.known && !/http/.test(early.at) && early.off, JSON.stringify(early));
+    ok('\u2026and then the household\u2019s, never one without it', await until(() => inPage(C, d => new RegExp('\\?k=' + d + '$').test(document.getElementById('shopAddr').textContent) && !document.getElementById('shopIconCopy').disabled, fresh), 20000), await inPage(C, () => document.getElementById('shopAddr').textContent.replace(/[a-z0-9]{40}/, '<40>')));
+    await C.page.waitForFunction(() => window._driveMode && window._fbUser && window._lastSyncOkAt, null, { timeout: 30000 }); await inPage(C, () => closeM('shopIconOverlay'));
     await Promise.all([A, C].map(d => inPage(d, () => { closeShop(); })));
 
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });

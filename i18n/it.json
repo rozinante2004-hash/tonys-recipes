@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798469186548,
- "count": 3691,
+ "count": 3693,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3693,6 +3693,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Questa icona non è collegata alla lista della tua famiglia. Creane una nuova nell’app: 🛒 Lista della spesa → 📱 Una sua icona.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Qui nessuno ha effettuato l’accesso. Accedi prima, e l’icona aprirà la lista della tua famiglia."
  }
 }

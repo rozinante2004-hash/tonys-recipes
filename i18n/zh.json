@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798469186548,
- "count": 3786,
+ "count": 3788,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3788,6 +3788,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "这个图标没有连接到你家的清单。请在应用中重新创建：🛒 购物清单 → 📱 单独的图标。",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "这里没有人登录。请先登录，图标就会打开你家的清单。"
  }
 }

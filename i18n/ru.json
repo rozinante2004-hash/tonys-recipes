@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798469186548,
- "count": 4081,
+ "count": 4083,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4083,6 +4083,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Этот значок не связан со списком вашей семьи. Создайте новый в приложении: 🛒 Список покупок → 📱 Свой значок.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Здесь никто не вошёл в аккаунт. Сначала войдите, и значок откроет список вашей семьи."
  }
 }

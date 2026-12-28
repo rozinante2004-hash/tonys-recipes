@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798469186548,
- "count": 3557,
+ "count": 3559,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3559,6 +3559,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "This icon is not connected to your household’s list. Make a new one in the app: 🛒 Shopping list → 📱 An icon of its own.": "Este ícone não está ligado à lista da sua casa. Crie um novo na aplicação: 🛒 Lista de compras → 📱 Um ícone próprio.",
+  "Nobody is signed in here. Sign in first, and the icon opens your household’s list.": "Ninguém iniciou sessão aqui. Inicie sessão primeiro e o ícone abrirá a lista da sua casa."
  }
 }
