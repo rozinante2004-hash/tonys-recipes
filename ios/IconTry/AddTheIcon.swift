@@ -54,7 +54,7 @@ final class AddTheIcon: XCTestCase {
         guard let go = add else { tell(safari, "Add to Home Screen"); XCTFail("\(name): no Add to Home Screen"); return }
         go.tap()
         // the sheet is empty until Safari has looked at the page: its button is grey till then
-        for _ in 0..<20 { let b = safari.buttons["Add"]; if b.exists && b.isEnabled { break }; sleep(1) }
+        for _ in 0..<20 { let b = safari.buttons["Add"].firstMatch; if b.exists && b.isEnabled { break }; sleep(1) }
         sleep(3); picture("\(n)-4-add")
         let names: () -> Set<String> = { Set(self.home.icons.allElementsBoundByIndex.map(\.label)) }
         let before = names()
