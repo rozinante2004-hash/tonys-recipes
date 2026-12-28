@@ -660,6 +660,21 @@ try {
     ok('the icon\u2019s window opened at once after a start gives no address yet', !early.known && !/http/.test(early.at) && early.off, JSON.stringify(early));
     ok('\u2026and then the household\u2019s, never one without it', await until(() => inPage(C, d => new RegExp('\\?k=' + d + '$').test(document.getElementById('shopAddr').textContent) && !document.getElementById('shopIconCopy').disabled, fresh), 20000), await inPage(C, () => document.getElementById('shopAddr').textContent.replace(/[a-z0-9]{40}/, '<40>')));
     await C.page.waitForFunction(() => window._driveMode && window._fbUser && window._lastSyncOkAt, null, { timeout: 30000 }); await inPage(C, () => closeM('shopIconOverlay'));
+    // v41.52 — "I would like it to be able to work offline as well": the icon opened at home once, then twice in a shop without a connection
+    {
+      console.log('The shopping list from its own icon, without a connection');
+      const ctx = await browser.newContext({ viewport: { width: 393, height: 760 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1' }), errs = [], left = '2 kg Flour|Salt|Tea';
+      await ctx.addInitScript(emu => { window.__FIREBASE_EMULATOR__ = emu; Object.defineProperty(navigator, 'standalone', { get: () => true }); }, EMU);
+      const start = async () => { const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); await page.goto(`http://127.0.0.1:${PORT}/?shop=${fresh}`, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => document.getElementById('shopOverlay'), null, { timeout: 15000 }); return { page, errors: errs, label: 'O (icon)' }; };
+      let O = await start(); ok('opened once with a connection', await until(async () => await buy(O) === left, 20000), await buy(O));
+      ok('…the phone keeps the cloud\u2019s part of the app too, from that one time', await until(() => inPage(O, async () => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (/vendor\/firebase-[\d.]+\/firebase-firestore-compat\.js/.test(r.url)) return true; return false; }), 20000)); await O.page.close();
+      await ctx.setOffline(true); O = await start(); const s = await inPage(O, () => ({ tiles: document.querySelectorAll('#shopBody .sh-tile').length, bar: document.getElementById('shopBar').hidden, on: !!(e => e && e.closest('#shopOverlay'))(document.elementFromPoint(190, 400)) }));
+      ok('without one: the list is there, nothing over it', await buy(O) === left && s.tiles === 3 && s.bar && s.on, [await buy(O), s]);
+      await inPage(O, () => { _shopNoTap = 0; shopTap(shopIdOf('Tea')); shopAddMany([{ n: 'Rice' }]); }); await O.page.waitForTimeout(600); await O.page.close(); O = await start();
+      ok('…what is bought and written stays, also closed and opened again', await buy(O) === '2 kg Flour|Rice|Salt' && await buy(A) === left, [await buy(O), await buy(A)]);
+      await ctx.setOffline(false); await inPage(O, () => window.dispatchEvent(new Event('online')));
+      ok('…and goes to the others by itself when there is a connection, the list left open', await until(async () => await buy(A) === '2 kg Flour|Rice|Salt', 30000), await buy(A)); ok('no error on that phone either', !errs.length, errs.slice(0, 3)); await ctx.close();
+    }
     await Promise.all([A, C].map(d => inPage(d, () => { closeShop(); })));
 
     const N = await device('N (newcomer)', 'newcomer@example.com', { ready: 'household', welcome: 'own' });

@@ -30885,10 +30885,26 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
       });
     } },
 
+  { id:'shop_back_online', group:'Sharing', name:'🛒 Shopping list: started from its icon without a connection, it starts again by itself once there is one, never under somebody’s hands; the log says where the app was opened (v41.52)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var was={ db:window._fbDb, r:window.shopReload, a:SHOP_APP }, n=0;
+        try{
+          window.shopReload=function(){ n++; }; openShop(); shopAddMany([{ n:'Milk' }]);
+          window._fbDb=null; SHOP_APP=false; if(shopBackOnline() || n) throw new Error('the app itself was started again');
+          SHOP_APP=true; document.getElementById('shopQ').value='bre'; if(shopBackOnline() || n) throw new Error('started again while a word was being written'); document.getElementById('shopQ').value='';
+          shopChange(shopIdOf('Milk')); if(shopBackOnline() || n) throw new Error('started again under an open window'); closeM('shopChangeOverlay');
+          window._fbDb={}; if(shopBackOnline() || n) throw new Error('started again although the cloud is there');
+          window._fbDb=null; if(navigator.onLine!==false && (!shopBackOnline() || n!==1)) throw new Error('with a connection and nobody busy it does not start again');
+        } finally { SHOP_APP=was.a; window._fbDb=was.db; closeShop(); window.shopReload=was.r; }
+      });
+      if(!/^\/[^?]*(\?[^=]*)?$/.test(openedAt())) throw new Error('where it was opened: '+openedAt());   // names only: never what an address carries
+    } },
+
   { id:'shop_no_login', group:'Sharing', name:'🛒 Shopping list: from its own icon it opens without signing in — a door to that one list, kept, moved and closed (v41.46)',
     test: async()=>{
       if(!SHOP_KEY_RE.test(shopNewKey()) || shopNewKey()===shopNewKey()) throw new Error('a key is '+shopNewKey());
-      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\('shopping-list\.html\?k='/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
+      var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\(\(shopServer \? 'my-list\?k=' : 'shopping-list\.html\?k='\) \+ shopAt\[1\]\)/.test(head) || !/document\.write\('<link\\u0020rel="manifest"/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
       await shopTestStage(async function(T){
         var id=shopIdOf, it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { hid:'hx', items:o, deps:[] }; }, bar=function(){ return document.getElementById('shopBar'); }, settled=window._fbAuthSettled, auth=window._fbAuth, ios=window.shopIos, de=document.documentElement, mine=de.classList.contains('shop-app');
         try{
