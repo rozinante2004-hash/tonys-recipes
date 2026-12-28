@@ -77,11 +77,11 @@
   // v41.47 — Safari on an iPhone or iPad does not look at a manifest changed here: it kept the app's own, and the icon opened the app
   // and its welcome. There the icon is made from shopping-list.html, a page without one, and from its icon that page comes back here; #here
   // is its own way in for somebody who only wants to look at the list in Safari.
-  // v41.52 — on the Cloudflare copies that page comes finished from the server (share/list-icon.mjs); tools/build.js writes their address here.
-  var shopAt = /[?&]shop=(1|[a-z0-9]{40})(?=&|$)/.exec(location.search), shopSite = '';
+  // v41.52 — on the Cloudflare copies that page comes finished from the server (share/list-icon.mjs); tools/build.js switches it on there (shopServer).
+  var shopAt = /[?&]shop=(1|[a-z0-9]{40})(?=&|$)/.exec(location.search), shopServer = false;
   if (shopAt) {
     document.documentElement.classList.add('shop-app');
-    var shopServer = !!shopSite && location.origin === shopSite, shopApple = shopAt[1] !== '1' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+    var shopApple = shopAt[1] !== '1' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
     if (shopApple && location.hash !== '#here' && !navigator.standalone && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches)) location.replace((shopServer ? 'my-list?k=' : 'shopping-list.html?k=') + shopAt[1]);
     // v41.52 — the page has the list's manifest and picture from the first moment, and never the app's: those, two lines below, become the
     // text of a script nobody runs, which ends where shopHeadEnd does

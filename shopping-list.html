@@ -32,9 +32,9 @@
     var m = /[?&]k=([a-z0-9]{40})(?=&|$)/.exec(location.search), ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var icon = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var site = '';   // tools/build.js: the address of a copy whose server has my-list
+    var served = false;   // tools/build.js switches it on for a copy whose server has my-list
     window.LIST = './?shop=' + (m ? m[1] : '1'); window.LOST = !m;
-    if (ios && !icon && m && site && location.origin === site && !/\/my-list$/.test(location.pathname)) { location.replace('my-list?k=' + m[1]); return; }
+    if (ios && !icon && m && served && !/\/my-list$/.test(location.pathname)) { location.replace('my-list?k=' + m[1]); return; }
     if (icon || !ios) { window.GOING = true; document.documentElement.className = 'going'; location.replace(window.LIST); }
   })();
 </script>
