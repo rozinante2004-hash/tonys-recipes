@@ -51,7 +51,7 @@
   #note { margin-top: 4px; font-size: 15px; color: var(--muted); }
   .how { padding: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
   #step { font-size: 19px; font-weight: 600; }
-  #more { font-size: 16px; color: var(--muted); }
+  #more, #down { font-size: 16px; color: var(--muted); }
   a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border: 1.5px solid var(--accent); border-radius: 12px; color: var(--accent); font-weight: 700; text-decoration: none; }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
@@ -59,22 +59,22 @@
 <body>
 <main hidden>
   <header><img src="icons/shop-192.png" alt="" width="72" height="72"><div><h1 id="list">Shopping list</h1><p id="note">The shopping list opens straight from it, at once and without signing in.</p></div></header>
-  <div class="how"><p id="step">Tap Share (the square with the arrow), then “Add to Home Screen”.</p><p id="more">No square with an arrow? Tap the ••• button first: it is in there.</p></div>
+  <div class="how"><p id="step">Tap Share (the square with the arrow), then “Add to Home Screen”.</p><p id="more">No square with an arrow? Tap the ••• button first: it is in there.</p><p id="down">Can’t see “Add to Home Screen”? Tap the small arrow pointing down.</p></div>
   <a id="open" href="./?shop=1#here">Open the list</a>
 </main>
 <script>
   var SAY = {
-    he: {"list": "רשימת קניות", "name": "קניות", "step": "הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".", "note": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.", "open": "פתח את הרשימה", "more": "לא רואים ריבוע עם חץ? הקישו קודם על הכפתור •••: הוא שם."},
-    ar: {"list": "قائمة المشتريات", "name": "مشتريات", "step": "اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».", "note": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.", "open": "فتح القائمة", "more": "لا ترى مربعًا ذا سهم؟ اضغط أولًا على زر •••: ستجده هناك."},
-    de: {"list": "Einkaufsliste", "name": "Einkauf", "step": "Tippe auf „Teilen“ (das Quadrat mit dem Pfeil) und dann auf „Zum Home-Bildschirm“.", "note": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.", "open": "Liste öffnen", "more": "Kein Quadrat mit Pfeil zu sehen? Tippe zuerst auf •••: Dort ist es."},
-    es: {"list": "Lista de la compra", "name": "Compra", "step": "Toca «Compartir» (el cuadrado con la flecha) y luego «Añadir a pantalla de inicio».", "note": "La lista de la compra se abre directamente desde él, al instante y sin iniciar sesión.", "open": "Abrir la lista", "more": "¿No ves el cuadrado con la flecha? Toca primero el botón •••: está ahí."},
-    fr: {"list": "Liste de courses", "name": "Courses", "step": "Touchez « Partager » (le carré avec la flèche), puis « Sur l’écran d’accueil ».", "note": "La liste de courses s’ouvre directement avec elle, tout de suite et sans se connecter.", "open": "Ouvrir la liste", "more": "Pas de carré avec une flèche ? Touchez d’abord le bouton ••• : il est dedans."},
-    hu: {"list": "Bevásárlólista", "name": "Bevásárlás", "step": "Koppints a „Megosztás” gombra (a négyzet a nyíllal), majd a „Hozzáadás a kezdőképernyőhöz” lehetőségre.", "note": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.", "open": "A lista megnyitása", "more": "Nem látsz nyilas négyzetet? Koppints előbb a ••• gombra: ott van."},
-    it: {"list": "Lista della spesa", "name": "Spesa", "step": "Tocca «Condividi» (il quadrato con la freccia), poi «Aggiungi alla schermata Home».", "note": "La lista della spesa si apre direttamente da qui, subito e senza accedere.", "open": "Apri la lista", "more": "Non vedi il quadrato con la freccia? Tocca prima il pulsante •••: è lì dentro."},
-    ja: {"list": "買い物リスト", "name": "買い物", "step": "「共有」（矢印の付いた四角）をタップし、「ホーム画面に追加」を選んでください。", "note": "買い物リストがここから直接、すぐに、サインインなしで開きます。", "open": "リストを開く", "more": "矢印付きの四角が見当たらない場合は、先に「•••」ボタンをタップしてください。その中にあります。"},
-    pt: {"list": "Lista de compras", "name": "Compras", "step": "Toque em “Partilhar” (o quadrado com a seta) e em seguida em “Adicionar ao ecrã principal”.", "note": "A lista de compras abre diretamente a partir dele, de imediato e sem iniciar sessão.", "open": "Abrir a lista", "more": "Não vê o quadrado com a seta? Toque primeiro no botão •••: está lá dentro."},
-    ru: {"list": "Список покупок", "name": "Покупки", "step": "Нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».", "note": "Список покупок открывается прямо с него — сразу и без входа.", "open": "Открыть список", "more": "Не видите квадрат со стрелкой? Сначала нажмите кнопку •••: он там."},
-    zh: {"list": "购物清单", "name": "购物", "step": "点按“分享”（带箭头的方框），然后选择“添加到主屏幕”。", "note": "从这个图标可直接打开购物清单，立即打开，无需登录。", "open": "打开清单", "more": "没看到带箭头的方框？请先点按“•••”按钮，它就在里面。"}
+    he: {"list": "רשימת קניות", "name": "קניות", "step": "הקישו על \"שיתוף\" (הריבוע עם החץ), ואז על \"הוספה למסך הבית\".", "note": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.", "open": "פתח את הרשימה", "more": "לא רואים ריבוע עם חץ? הקישו קודם על הכפתור •••: הוא שם.", "down": "לא רואים \"הוספה למסך הבית\"? הקישו על החץ הקטן שפונה למטה."},
+    ar: {"list": "قائمة المشتريات", "name": "مشتريات", "step": "اضغط على «مشاركة» (المربع ذو السهم)، ثم «إضافة إلى الشاشة الرئيسية».", "note": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.", "open": "فتح القائمة", "more": "لا ترى مربعًا ذا سهم؟ اضغط أولًا على زر •••: ستجده هناك.", "down": "لا ترى «إضافة إلى الشاشة الرئيسية»؟ اضغط على السهم الصغير المتجه إلى الأسفل."},
+    de: {"list": "Einkaufsliste", "name": "Einkauf", "step": "Tippe auf „Teilen“ (das Quadrat mit dem Pfeil) und dann auf „Zum Home-Bildschirm“.", "note": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.", "open": "Liste öffnen", "more": "Kein Quadrat mit Pfeil zu sehen? Tippe zuerst auf •••: Dort ist es.", "down": "„Zum Home-Bildschirm“ ist nicht zu sehen? Tippe auf den kleinen Pfeil nach unten."},
+    es: {"list": "Lista de la compra", "name": "Compra", "step": "Toca «Compartir» (el cuadrado con la flecha) y luego «Añadir a pantalla de inicio».", "note": "La lista de la compra se abre directamente desde él, al instante y sin iniciar sesión.", "open": "Abrir la lista", "more": "¿No ves el cuadrado con la flecha? Toca primero el botón •••: está ahí.", "down": "¿No ves «Añadir a pantalla de inicio»? Toca la flechita hacia abajo."},
+    fr: {"list": "Liste de courses", "name": "Courses", "step": "Touchez « Partager » (le carré avec la flèche), puis « Sur l’écran d’accueil ».", "note": "La liste de courses s’ouvre directement avec elle, tout de suite et sans se connecter.", "open": "Ouvrir la liste", "more": "Pas de carré avec une flèche ? Touchez d’abord le bouton ••• : il est dedans.", "down": "Vous ne voyez pas « Sur l’écran d’accueil » ? Touchez la petite flèche vers le bas."},
+    hu: {"list": "Bevásárlólista", "name": "Bevásárlás", "step": "Koppints a „Megosztás” gombra (a négyzet a nyíllal), majd a „Hozzáadás a kezdőképernyőhöz” lehetőségre.", "note": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.", "open": "A lista megnyitása", "more": "Nem látsz nyilas négyzetet? Koppints előbb a ••• gombra: ott van.", "down": "Nem látod a „Hozzáadás a kezdőképernyőhöz” lehetőséget? Koppints a lefelé mutató kis nyílra."},
+    it: {"list": "Lista della spesa", "name": "Spesa", "step": "Tocca «Condividi» (il quadrato con la freccia), poi «Aggiungi alla schermata Home».", "note": "La lista della spesa si apre direttamente da qui, subito e senza accedere.", "open": "Apri la lista", "more": "Non vedi il quadrato con la freccia? Tocca prima il pulsante •••: è lì dentro.", "down": "Non vedi “Aggiungi alla schermata Home”? Tocca la piccola freccia verso il basso."},
+    ja: {"list": "買い物リスト", "name": "買い物", "step": "「共有」（矢印の付いた四角）をタップし、「ホーム画面に追加」を選んでください。", "note": "買い物リストがここから直接、すぐに、サインインなしで開きます。", "open": "リストを開く", "more": "矢印付きの四角が見当たらない場合は、先に「•••」ボタンをタップしてください。その中にあります。", "down": "「ホーム画面に追加」が見当たらない場合は、下向きの小さな矢印をタップしてください。"},
+    pt: {"list": "Lista de compras", "name": "Compras", "step": "Toque em “Partilhar” (o quadrado com a seta) e em seguida em “Adicionar ao ecrã principal”.", "note": "A lista de compras abre diretamente a partir dele, de imediato e sem iniciar sessão.", "open": "Abrir a lista", "more": "Não vê o quadrado com a seta? Toque primeiro no botão •••: está lá dentro.", "down": "Não vê “Adicionar ao ecrã principal”? Toque na pequena seta para baixo."},
+    ru: {"list": "Список покупок", "name": "Покупки", "step": "Нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».", "note": "Список покупок открывается прямо с него — сразу и без входа.", "open": "Открыть список", "more": "Не видите квадрат со стрелкой? Сначала нажмите кнопку •••: он там.", "down": "Не видите «Поделиться»? Нажмите маленькую стрелку вниз."},
+    zh: {"list": "购物清单", "name": "购物", "step": "点按“分享”（带箭头的方框），然后选择“添加到主屏幕”。", "note": "从这个图标可直接打开购物清单，立即打开，无需登录。", "open": "打开清单", "more": "没看到带箭头的方框？请先点按“•••”按钮，它就在里面。", "down": "没看到“添加到主屏幕”？请点按向下的小箭头。"}
   };
   (function () {
     var lang = ''; try { lang = localStorage.getItem('tonys_ui_lang') || ''; } catch (e) { lang = ''; }
@@ -82,7 +82,7 @@
     var say = SAY[lang];
     if (say) {
       document.documentElement.lang = lang; if (lang === 'he' || lang === 'ar') document.documentElement.dir = 'rtl';
-      ['list', 'note', 'step', 'more', 'open'].forEach(function (k) { document.getElementById(k).textContent = say[k]; });
+      ['list', 'note', 'step', 'more', 'down', 'open'].forEach(function (k) { document.getElementById(k).textContent = say[k]; });
       var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
       t.content = document.title = say.name + (/ TEST$/.test(t.content) ? ' TEST' : '');
     }

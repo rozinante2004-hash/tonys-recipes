@@ -30855,7 +30855,7 @@ window.SELF_TESTS = [
       var say=/var SAY = (\{[\s\S]*?\n  \});/.exec(src); if(!say) throw new Error('its words cannot be found'); say=JSON.parse(say[1].replace(/^    ([a-z]{2}): /gm,'"$1": '));
       var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');
       if(!en.step || !en.note || en.open!=='Open the list' || !d.getElementById('more').textContent) throw new Error('its English is not there');
-      await Promise.all(langs.map(async function(l){ var a=await fetch('i18n/'+l+'.json',{ cache:'no-store' }); if(!a.ok) return; var t=(await a.json()).strings; Object.keys(en).forEach(function(k){ if(t[en[k]] && t[en[k]]!==say[l][k]) throw new Error(l+' says “'+say[l][k]+'”, the app “'+t[en[k]]+'”'); }); if(!say[l].more || say[l].more.indexOf('•••')<0) throw new Error(l+' does not say where Share hides'); }));
+      await Promise.all(langs.map(async function(l){ var a=await fetch('i18n/'+l+'.json',{ cache:'no-store' }); if(!a.ok) return; var t=(await a.json()).strings; Object.keys(en).forEach(function(k){ if(t[en[k]] && t[en[k]]!==say[l][k]) throw new Error(l+' says “'+say[l][k]+'”, the app “'+t[en[k]]+'”'); }); if(!say[l].more || say[l].more.indexOf('•••')<0) throw new Error(l+' does not say where Share hides'); if(!say[l].down) throw new Error(l+' does not say where Add to Home Screen hides'); }));
     } },
 
   { id:'shop_no_login', group:'Sharing', name:'🛒 Shopping list: from its own icon it opens without signing in — a door to that one list, kept, moved and closed (v41.46)',
