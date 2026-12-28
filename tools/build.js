@@ -261,6 +261,14 @@ if (overrides.manifest) {
   const lm = JSON.parse(fs.readFileSync(path.join(outDir, 'manifest-list.json'), 'utf8'));
   if (sp.indexOf('<link rel="manifest" href="manifest-list.json">') === -1 || lm.start_url || lm.name || lm.short_name || lm.scope !== './' || sp.indexOf(nm) === -1 || sp.indexOf('href="icons/shop-192.png"') === -1) fail('shopping-list.html must name the icon, its title and manifest-list.json, and that may give a scope but no address and no name');
   if (overrides.manifestShop && overrides.manifestShop.short_name !== 'Shopping') { sp = sp.replace(nm, () => nm.replace('Shopping', overrides.manifestShop.short_name)).replace('<title>Shopping</title>', () => '<title>' + overrides.manifestShop.short_name + '</title>'); fs.writeFileSync(sf, sp); }
+  // v41.52 — where Pages Functions run, the server finishes that page (functions/my-list.js); both ways to it are told this copy's address
+  if (cfg.recipePages) {
+    for (const [file, was] of [['index.html', "shopSite = '';"], ['shopping-list.html', "var site = '';"]]) {
+      const p = path.join(outDir, file), t = fs.readFileSync(p, 'utf8'); if (t.split(was).length !== 2) fail(file + ': no single place for the address of this copy (' + was + ')');
+      fs.writeFileSync(p, t.replace(was, () => was.replace("''", "'" + cfg.siteOrigin + "'")));
+    }
+    for (const f of ['functions/my-list.js', 'functions/my-list-app.js', 'share/list-icon.mjs']) if (!fs.existsSync(path.join(repo, f))) fail(f + ' is missing: an iPhone could not make the shopping list’s icon');
+  }
   mf.icons.concat(sc.icons).forEach(i => { if (!fs.existsSync(path.join(outDir, i.src))) fail(i.src + ' is missing: the shopping list’s icon would be blank'); });
 }
 // …and its own home-screen icons, drawn by tools/make-test-icons.mjs (v36.73).

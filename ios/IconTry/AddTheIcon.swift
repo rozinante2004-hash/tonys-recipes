@@ -63,8 +63,13 @@ final class AddTheIcon: XCTestCase {
         ok.tap(); sleep(4); picture("\(n)-5-home")
         // the name Safari gave it: the list's, or else whatever is new there
         let after = names()
-        let bare: String = after.first(where: { $0.hasPrefix("Shopping") }) ?? after.subtracting(before).first ?? ""
+        let bare: String = (name == "app" ? nil : after.first(where: { $0.hasPrefix("Shopping") })) ?? after.subtracting(before).first ?? ""
         print("THE ICON \(name) IS CALLED: \(bare)")
+        if name == "app" {      // the app itself, there before the list's icon: opened once, as its owner does
+            XCTAssertFalse(bare.isEmpty, "the app has no icon")
+            if let it = home.icons.matching(NSPredicate(format: "label ==[c] %@", bare)).allElementsBoundByIndex.last(where: \.isHittable) { it.tap(); sleep(12); picture("\(n)-6-the-app") }
+            return
+        }
         XCTAssertTrue(bare.hasPrefix("Shopping"), "\(name): the icon is not the list's, but “\(bare)”")
         for time in 1...2 {
             XCUIDevice.shared.press(.home); sleep(2)

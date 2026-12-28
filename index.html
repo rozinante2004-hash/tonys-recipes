@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.51 -->
+<!-- Tony's Recipes Collection v41.52 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,10 +79,11 @@
   // v41.47 — Safari on an iPhone or iPad does not look at a manifest changed here: it kept the app's own, and the icon opened the app
   // and its welcome. There the icon is made from shopping-list.html, a page without one, and from its icon that page comes back here; #here
   // is its own way in for somebody who only wants to look at the list in Safari.
-  var shopAt = /[?&]shop=(1|[a-z0-9]{40})(?=&|$)/.exec(location.search);
+  // v41.52 — on the Cloudflare copies that page comes finished from the server (share/list-icon.mjs); tools/build.js writes their address here.
+  var shopAt = /[?&]shop=(1|[a-z0-9]{40})(?=&|$)/.exec(location.search), shopSite = '';
   if (shopAt) {
     document.documentElement.classList.add('shop-app');
-    if (shopAt[1] !== '1' && location.hash !== '#here' && !navigator.standalone && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) location.replace('shopping-list.html?k=' + shopAt[1]);
+    if (shopAt[1] !== '1' && location.hash !== '#here' && !navigator.standalone && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) location.replace((shopSite && location.origin === shopSite ? 'my-list?k=' : 'shopping-list.html?k=') + shopAt[1]);
     document.querySelector('link[rel="manifest"]').href = 'manifest-shop.json';
     document.querySelector('link[rel="apple-touch-icon"]').href = 'icons/shop-192.png';
   }
@@ -13579,9 +13580,12 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.51';
+var APP_VERSION = 'v41.52';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
-try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab')); } catch(e) {}
+// v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
+// on Tony's iPhone, and the log could not tell it)
+function openedAt() { var q = []; try { new URLSearchParams(location.search).forEach(function (v, k) { q.push(k); }); } catch (e) { q = ['?']; } return location.pathname + (q.length ? '?' + q.join('&') : ''); }
+try { syncLog('system', 'App opened \u2014 ' + APP_VERSION + ', ' + (iosApp() ? iosAppName() : androidApp() ? 'the Android app' : setupStandalone() ? 'the installed app' : 'a browser tab'), { at: openedAt() }); } catch(e) {}
 
 // ─── VERSION CHECK ────────────────────────────────────────────────────────────
 // Fetches version.json (never cached) to detect if a newer version is deployed.
@@ -17264,8 +17268,8 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .sh-lab { display: block; font-size: 13px; font-weight: 600; color: var(--heading); margin: 10px 0 6px; } .sh-lab .form-input { margin-top: 4px; } .sh-choose { margin-bottom: 14px; }
 .sh-orow { display: flex; align-items: center; gap: 12px; padding: 7px 0 11px; border-top: 1px dashed var(--border); } .sh-oname { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); } .sh-step { width: 48px; height: 36px; border-radius: 11px; font-size: 14px; }
 #shopOrderOverlay .ml-foot, #shopChangeOverlay .ml-foot { margin-inline: -22px; z-index: 2; }   /* the raised keys' shadows end under it */
-#shopIconOverlay [hidden] { display: none !important; } .sh-icon { display: flex; gap: 14px; align-items: center; font-size: 14px; line-height: 1.5; } .sh-icon img { border-radius: 16px; flex: none; } .sh-steps { padding-inline-start: 22px; font-size: 14.5px; line-height: 1.6; } .sh-steps li { margin: 6px 0; } .sh-addr { font-size: 13.5px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; margin-bottom: 12px; }
-@media (prefers-reduced-motion: reduce) { .sh-gone, .sh-new { animation-duration: .01s; } .sh-b, .sh-tile { transition: none; } }
+#shopIconOverlay [hidden] { display: none !important; } .sh-wait { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 8px 0 12px; } .sh-wait > i { display: block; width: 35%; height: 100%; border-radius: 3px; background: var(--terracotta-fill); animation: shWait 1.4s ease-in-out infinite alternate; } @keyframes shWait { from { margin-inline-start: 0; } to { margin-inline-start: 65%; } } .sh-icon { display: flex; gap: 14px; align-items: center; font-size: 14px; line-height: 1.5; } .sh-icon img { border-radius: 16px; flex: none; } .sh-steps { padding-inline-start: 22px; font-size: 14.5px; line-height: 1.6; } .sh-steps li { margin: 6px 0; } .sh-addr { font-size: 13.5px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .sh-gone, .sh-new { animation-duration: .01s; } .sh-wait > i { animation: none; width: 100%; opacity: .55; } .sh-b, .sh-tile { transition: none; } }
 /* v40.05 — 🗓️ Work Planner: each dish a Gantt line (work as blocks, quiet time as a thin line), one scale for all */
 .pl-card { max-width: 640px; width: 94%; text-align: start; max-height: 88vh; overflow-y: auto; }
 /* v40.06 — the planner fills the screen (Tony, 21 Nov 2026: "expand the planner's modal to full screen"); its top bar —
@@ -17850,7 +17854,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.51</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.52</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17942,7 +17946,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.51</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.52</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22577,7 +22581,7 @@ var I18N_EXTRA = [
   'Drinks', 'Cleaning and home', 'Hygiene and pharmacy', 'Babies and pets', 'Other things', '\u{1F6D2} Put on our shopping list', 'On the shopping list: {1}',
   'Open the list', 'This recipe has no ingredients to buy.', 'There is no room for more on the list.',
   'The list could not be shared with your household just now — it is kept on this device.', '\u{1F4F1} An icon of its own',
-  'The shopping list opens straight from it, at once and without signing in.', 'Press “Open the list’s page” below.', 'Open the list’s page', 'There, tap Share (the square with the arrow), then “Add to Home Screen”.', 'Nobody is signed in here. Sign in first, and the icon opens your household’s list.', 'This icon is not connected to your household’s list. Make a new one in the app: \u{1F6D2} Shopping list → \u{1F4F1} An icon of its own.', 'Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.', '\u{1F504} Make a new address', 'Make a new address?', 'Your icons made with the old address stop opening the list. Add them again with the new one.', 'The old address no longer works.', 'Not now: there is no connection. Try again in a moment.', 'This list is only on this device.', 'Open my household’s list', 'This icon no longer opens your list. Make a new one in the app: \u{1F6D2} Shopping list → \u{1F4F1} An icon of its own.', 'Fetching the list…',
+  'The shopping list opens straight from it, at once and without signing in.', 'Press “Open the list’s page” below.', 'Open the list’s page', 'There, tap Share (the square with the arrow), then “Add to Home Screen”.', 'Nobody is signed in here. Sign in first, and the icon opens your household’s list.', 'Finding your household’s list. This usually takes a few seconds.', 'This icon is not connected to your household’s list. Make a new one in the app: \u{1F6D2} Shopping list → \u{1F4F1} An icon of its own.', 'Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.', '\u{1F504} Make a new address', 'Make a new address?', 'Your icons made with the old address stop opening the list. Add them again with the new one.', 'The old address no longer works.', 'Not now: there is no connection. Try again in a moment.', 'This list is only on this device.', 'Open my household’s list', 'This icon no longer opens your list. Make a new one in the app: \u{1F6D2} Shopping list → \u{1F4F1} An icon of its own.', 'Fetching the list…',
   'Copy the address below, open Safari and paste it there.',
   'Tap Share (the square with the arrow), then “Add to Home Screen”.',
   'Hold the app’s icon on the Home Screen until its small menu opens.', 'Drag “Shopping list” from the menu to an empty place on the screen.',
@@ -40197,8 +40201,21 @@ async function clearAllData() {
   location.reload();
 }
 
+// v41.52 — the first visit: what the page fetched before the service worker was there (the cloud's part of the app, vendor/, and the
+// fonts) is handed to it once it is, from the browser's own copy. Without it the second start had no cloud part if the connection was
+// gone by then: the shopping list's icon, opened at home once and then in a shop (Tony, 28 Dec 2026: "I would like it to be able to work
+// offline as well").
+async function swKeepFirst() {
+  if (!window.caches || !navigator.serviceWorker.controller) return 0;
+  var base = new URL('./', location.href).href, n = 0, seen = {};
+  var urls = performance.getEntriesByType('resource').map(function(e) { return e.name.split('?')[0]; }).filter(function(u) {
+    if (seen[u]) return false; seen[u] = 1; return u.indexOf(base + 'vendor/') === 0 || u.indexOf(base + 'fonts/') === 0; });
+  for (var i = 0; i < urls.length; i++) { try { if (!(await caches.match(urls[i]))) { await fetch(urls[i]); n++; } } catch(e) { dlog('[SW] not kept yet:', urls[i], e && e.message); } }
+  return n;
+}
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
+    navigator.serviceWorker.ready.then(function() { setTimeout(swKeepFirst, 2500); });
     navigator.serviceWorker.register('sw.js')   /* relative (v36.72): /tonys-recipes/sw.js live, /sw.js on the test copy */
       .then(function(reg) {
         dlog('[SW] Registered:', reg.scope);
@@ -50548,7 +50565,9 @@ function mealShopPut() { var got = shopPutOn(shopTicked('#mealShopList', mealSho
 // The list stands under the recipe windows, as the meal plan does (mealFromToast)
 function shopFromToast() { ['viewOverlay', 'linkedViewOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o && o.classList.contains('open')) closeM(id); }); closeMeals(); return openShop(); }
 // ── 📱 an icon of its own ── what to do on this device
-function shopAddress(door) { return location.origin + location.pathname.replace(/index\.html$/, '') + 'shopping-list.html?k=' + (door || '1'); }   // v41.47 — a page of its own (it says why)
+function shopAddress(door) { return location.origin + location.pathname.replace(/index\.html$/, '') + (shopServed() ? 'my-list?k=' : 'shopping-list.html?k=') + (door || '1'); }   // v41.47 — a page of its own (it says why)
+// v41.52 — on the Cloudflare copies the server finishes that page, the icon's address spelled out in it (share/list-icon.mjs)
+function shopServed() { return !!APP_CONFIG.recipePages && location.origin === APP_CONFIG.siteOrigin; }
 var _shopIconAt = '', _shopIconRun = 0;
 function shopIos() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }
 // The list's own icon on an iPhone or iPad: its storage is apart from the app's, so nobody is signed in there, and nobody is asked to (v41.51)
@@ -50562,7 +50581,7 @@ function shopIcon() {
   var btn = function (cls, fn, say, id) { return '<button type="button" class="pl-btn' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + fn + '">' + mealSay(say) + '</button>'; };
   document.body.appendChild(mealWindow('shopIconOverlay', 'ml-shop', mealTop('shopIconOverlay', '\u{1F4F1} An icon of its own') + '<div class="sh-icon"><img\u0020src="icons/shop-192.png" alt="" width="72" height="72"><div>' + mealSay('The shopping list opens straight from it, at once and without signing in.') + '</div></div>'
     + '<ol class="sh-steps">' + steps.map(function (s) { return '<li>' + mealSay(s) + '</li>'; }).join('') + '</ol>'
-    + (menu ? '' : '<div class="sh-addr" dir="ltr" id="shopAddr"></div><div class="ml-note" id="shopAddrNote" role="status"></div>')
+    + (menu ? '' : '<div class="sh-addr" dir="ltr" id="shopAddr"></div><div class="ml-note" id="shopAddrNote" role="status"></div><div class="sh-wait" id="shopIconWait" aria-hidden="true"><i></i></div>')
     + '<div class="ml-foot">' + (here ? btn(' pl-go', 'shopIconOpen()', 'Open the list’s page', 'shopIconGo') : '') + (menu ? '' : btn(here ? '' : ' pl-go', 'shopCopyAddress()', 'Copy the address', 'shopIconCopy') + btn('', 'shopIconFill(false)', '\u{1F504} Try again', 'shopIconAgain') + btn('', 'shopIconNew()', '\u{1F504} Make a new address', 'shopIconRenew')) + btn('', "closeM('shopIconOverlay')", 'Done') + '</div>', 1250));
   if (!menu) shopIconFill(false);
   return ios ? 'ios' : droid ? 'android' : 'computer';
@@ -50585,7 +50604,7 @@ async function shopIconFill(fresh) {
   var show = function (door, note, own, again) {
     if (run !== _shopIconRun || !el('shopIconOverlay')) return '';
     _shopIconAt = door ? shopAddress(door) : '';
-    el('shopAddr').textContent = _shopIconAt || (note ? '' : '\u23F3'); el('shopAddr').hidden = !_shopIconAt && !!note; el('shopAddrNote').textContent = waSay(note || 'Fetching the list…');
+    el('shopAddr').textContent = _shopIconAt; el('shopAddr').hidden = !_shopIconAt; el('shopIconWait').hidden = !!note; el('shopAddrNote').textContent = waSay(note || 'Finding your household’s list. This usually takes a few seconds.');
     ['shopIconGo', 'shopIconCopy'].forEach(function (id) { if (el(id)) el(id).disabled = !_shopIconAt; }); el('shopIconRenew').hidden = !own; el('shopIconAgain').hidden = !again;
     return door === '1' ? '' : door;
   }, all = 'Whoever has this address can see and change the shopping list, and nothing else of yours: keep it within your household.', late = 'Not now: there is no connection. Try again in a moment.';
@@ -50609,6 +50628,21 @@ async function shopIconNew() {
 }
 async function shopCopyAddress() { var ok = false; if (!_shopIconAt) return false; try { await navigator.clipboard.writeText(_shopIconAt); ok = true; } catch (e) {} toast(waSay(ok ? 'The address is copied.' : 'It could not be copied: hold the address and copy it by hand.'), 5000); return ok; }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && _shopSendT) shopFlush(); });
+// v41.52 — the list started from its icon without a connection, on a phone that has not kept the cloud's part of the app yet: when the
+// connection is back the page starts again by itself, so that what was ticked goes to the others and theirs comes, without waiting for the
+// next time the icon is tapped. Never under somebody's hands: not while a word is being written, a window is open or a thing is dragged.
+function shopBusy() {
+  var i = document.getElementById('shopQ'), o = ['shopLookOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopPickOverlay', 'shopIconOverlay'].some(function (id) { return document.getElementById(id); }) || document.querySelector('#askOverlay.open');
+  return !!((i && i.value.trim()) || o || _shopDrag || _shopSettleT);
+}
+function shopBackOnline() {
+  if (!SHOP_APP || window._fbDb || !document.getElementById('shopOverlay') || navigator.onLine === false) return false;
+  if (shopBusy()) { setTimeout(shopBackOnline, 3000); return false; }
+  shopKeep(); shopReload(); return true;
+}
+function shopReload() { location.reload(); }
+window.addEventListener('online', function () { setTimeout(shopBackOnline, 1500); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && document.readyState === 'complete') setTimeout(shopBackOnline, 4000); });
 window.openShop = openShop; window.closeShop = closeShop; window.shopAdd = shopAdd; window.shopKey = shopKey; window.shopSuggest = shopSuggest; window.shopTake = shopTake; window.shopTap = shopTap;
 window.shopShow = shopShow; window.shopEditing = shopEditing; window.shopMute = shopMute; window.shopUndo = shopUndo; window.shopClear = shopClear; window.shopShare = shopShare; window.shopChange = shopChange;
 window.shopLook = shopLook; window.shopLookPics = shopLookPics; window.shopLookPick = shopLookPick; window.shopLookDrop = shopLookDrop; window.shopLookFile = shopLookFile; window.shopImgRef = shopImgRef; window.shopImgClear = shopImgClear; window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;

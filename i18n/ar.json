@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798493206605,
- "count": 3786,
+ "count": 3787,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3788,6 +3788,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Finding your household’s list. This usually takes a few seconds.": "جارٍ البحث عن قائمة بيتك. يستغرق ذلك عادةً بضع ثوانٍ."
  }
 }
