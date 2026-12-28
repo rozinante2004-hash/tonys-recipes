@@ -30890,8 +30890,9 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
       if(!SHOP_KEY_RE.test(shopNewKey()) || shopNewKey()===shopNewKey()) throw new Error('a key is '+shopNewKey());
       var head=document.getElementById('shopHead').textContent; if(!/shop=\(1\|\[a-z0-9\]\{40\}\)/.test(head) || !/location\.replace\('shopping-list\.html\?k='/.test(head)) throw new Error('on an iPhone the icon would be made from the app’s own page, and be the app’s');
       await shopTestStage(async function(T){
-        var id=shopIdOf, it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { hid:'hx', items:o, deps:[] }; }, bar=function(){ return document.getElementById('shopBar'); }, settled=window._fbAuthSettled, auth=window._fbAuth, de=document.documentElement, mine=de.classList.contains('shop-app');
+        var id=shopIdOf, it=function(n,t){ return { n:n, a:'', d:'', t:t||0, o:1, k:0, f:'' }; }, doc=function(l){ var o={}; l.forEach(function(x){ o[id(x.n)]=x; }); return { hid:'hx', items:o, deps:[] }; }, bar=function(){ return document.getElementById('shopBar'); }, settled=window._fbAuthSettled, auth=window._fbAuth, ios=window.shopIos, de=document.documentElement, mine=de.classList.contains('shop-app');
         try{
+          window.shopIos=function(){ return false; };   // a computer's or an Android phone's icon, whatever this runs on; an iPhone's has no way to a sign-in: shop_icon_waits
           // nobody signed in, never on this phone before: the address is all there is
           T.cloud('hdoor'); window.planCloud=function(){ return false; }; window._fbUser=null; window._fbAuth=null; window._fbAuthSettled=true; T.says=null; SHOP_APP=true; SHOP_DOOR='d'.repeat(40); de.classList.add('shop-app');
           openShop(); if(T.asked2!=='door '+SHOP_DOOR || !/⏳/.test(document.getElementById('shopBody').textContent)) throw new Error('it does not ask its door: '+T.asked2); if(getComputedStyle(document.getElementById('loginScreen')).display!=='none') throw new Error('the sign-in screen is over the list'); if(await setupWizMaybeNow()) throw new Error('the welcome is over the list');
@@ -30908,7 +30909,7 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           closeShop(); SHOP_DOOR=''; de.classList.add('shop-app'); openShop(); shopAddMany([{ n:'Salt' }]); if(_shopHid || !T.tile('Salt') || bar().hidden) throw new Error('without a door: '+_shopHid+', '+bar().textContent); bar().querySelector('button').click(); if(document.getElementById('shopOverlay') || de.classList.contains('shop-app') || document.getElementById('loginScreen').style.display!=='flex') throw new Error('“Open my household’s list” does not lead to the sign-in');
           // …signed in: back to the list, and what was written goes to the kitchen's
           window.planCloud=function(){ return true; }; window._fbUser={ uid:'u-meal' }; T.says={ key:T.key }; shopAfterLive(); if(!document.getElementById('shopOverlay') || _shopHid!==T.key || !_shop[id('Salt')]) throw new Error('signed in, the list does not come back: '+_shopHid); if(!bar().hidden) throw new Error('the line stays: '+bar().textContent);
-        } finally { document.getElementById('loginScreen').style.display='none'; window._fbAuthSettled=settled; window._fbAuth=auth; de.classList.toggle('shop-app', mine); }
+        } finally { document.getElementById('loginScreen').style.display='none'; window._fbAuthSettled=settled; window._fbAuth=auth; window.shopIos=ios; de.classList.toggle('shop-app', mine); }
       });
     } },
 
