@@ -1,0 +1,47 @@
+name: iPhone — can a page close itself
+
+# 29 Dec 2026 — Tony, twice: no way to close the shopping list when it is started from its icon. Asked of Apple's own simulator (ios/IconTry/CloseTry.swift).
+on:
+  push:
+    branches: ["test"]
+    paths: ["ios/IconTry/CloseTry.swift", "ios/IconTry/close.html", ".github/workflows/ios-close-try.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  close:
+    name: iOS ${{ matrix.phone.ios }}
+    runs-on: ${{ matrix.phone.mac }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { phone: [{ mac: macos-26, ios: 26 }, { mac: macos-15, ios: 18 }] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The page, on this machine
+        run: |
+          (cd ios/IconTry && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/close.html" | head -1
+      - name: The phone
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes | tail -n +2
+          brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          phone=$(xcrun simctl list devices available | awk -v want="${{ matrix.phone.ios }}" '/^--/ {on = index($0, "iOS " want)} on' | grep -E "iPhone 1[678] Pro" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "PHONE=$phone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone" || true
+          cd ios/IconTry && xcodegen -q && xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/icon" -quiet build-for-testing 2>&1 | grep -vE "^\s*$|note: " | tail -40
+          exit "${PIPESTATUS[0]}"
+      - name: Each way, tried
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry; export TEST_RUNNER_CLOSE="http://localhost:8137/close.html"
+          for try in 1 2; do
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -only-testing:IconTry/CloseTry -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
+          grep -q "^WAY D" ui.log && break; echo "try $try: not all ways tried"; sleep 20
+          done
+          grep -E "^(ICON|THE ICON|WAY|OPENED|ON THE|NOT FOUND)|error:|Executed" ui.log | cut -c1-700 || true
+          exit $code
+      - name: The pictures, small, in this log
+        if: always()
+        run: |
+          cd out 2>/dev/null || exit 0
+          shopt -s nullglob; for f in *.png; do sips -Z 700 -s format jpeg -s formatOptions 50 "$f" --out "${f%.png}.jpg" >/dev/null; echo "PICTURE ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "END"; done

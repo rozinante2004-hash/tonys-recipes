@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Closing</title>
+<meta name="apple-mobile-web-app-title" content="Closing"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="close.json">
+<style>body{font:20px system-ui;padding:80px 24px}button{display:block;width:100%;min-height:64px;margin:0 0 18px;font:inherit}</style></head><body>
+<!-- ios/IconTry/CloseTry.swift: each way a page can try to close itself, started from an icon -->
+<p id="s"></p>
+<button onclick="window.close()">Way A</button>
+<button onclick="window.open('', '_self'); window.close()">Way B</button>
+<button onclick="history.pushState({}, ''); window.close()">Way C</button>
+<button onclick="var w = window.open('about:blank', '_self'); setTimeout(function () { w && w.close(); }, 300)">Way D</button>
+<script>document.getElementById('s').textContent = 'standalone ' + navigator.standalone + ', pages behind ' + (history.length - 1);</script></body></html>

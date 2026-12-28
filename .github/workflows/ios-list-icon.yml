@@ -5,7 +5,7 @@ name: iPhone — the shopping list's icon
 on:
   push:
     branches: ["test"]
-    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "shopping-list.html", "manifest-list.json", "share/list-icon.mjs", "tests/pages-server.mjs"]
+    paths: ["ios/IconTry/AddTheIcon.swift", ".github/workflows/ios-list-icon.yml", "shopping-list.html", "manifest-list.json", "share/list-icon.mjs", "tests/pages-server.mjs"]
   workflow_dispatch:
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
           export TEST_RUNNER_PLACES=$'app=http://localhost:8137/\n'"icon=http://localhost:8137/${{ matrix.page }}?k=$(printf 'd%.0s' $(seq 1 40))"
           # a second try when the simulated phone itself froze before the icon was ever tapped (iOS 26, 28 Dec: "Timed out while requesting screenshot")
           for try in 1 2; do
-          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -only-testing:IconTry/AddTheIcon -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
           grep -q "^IT TOOK icon" ui.log && break; echo "try $try: the phone did not get as far as the icon"; sleep 20
           done
           grep -E "^(ICON|THE ICON|IT TOOK|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
