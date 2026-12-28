@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798498112846,
- "count": 4211,
+ "count": 4212,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4213,6 +4213,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "כדי לצאת מהרשימה, החליקו למעלה מתחתית המסך, או לחצו על כפתור הבית אם יש כזה בטלפון שלכם. שום דבר לא הולך לאיבוד."
  }
 }

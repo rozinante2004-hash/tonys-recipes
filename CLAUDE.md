@@ -21,6 +21,7 @@ where.
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
+- **On Test, not released: v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
 - **Clips 29 and 30** (the shopping list; its icon): sketched, waiting for Tony's approval (https://claude.ai/artifact/LrWNQRrCxMHpkXbmWDL6Zb) and, for three Hebrew lines of 30, for credits on the voice key. Then into the clip library and Help: `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.

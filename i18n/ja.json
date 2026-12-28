@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798498112846,
- "count": 4089,
+ "count": 4090,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4091,6 +4091,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "リストを閉じるには、画面の下端から上にスワイプしてください。ホームボタンのある機種では、ホームボタンを押してください。何も失われません。"
  }
 }

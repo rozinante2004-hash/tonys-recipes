@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798498112846,
- "count": 3789,
+ "count": 3790,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3791,6 +3791,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "要离开清单，请从屏幕底部边缘向上轻扫；如果你的手机有主屏幕按钮，请按下它。不会丢失任何内容。"
  }
 }

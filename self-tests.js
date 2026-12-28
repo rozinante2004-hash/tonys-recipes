@@ -30889,6 +30889,23 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
       });
     } },
 
+  { id:'shop_leave', group:'Sharing', name:'🛒 Shopping list: from its own icon on an iPhone it has ✕ too — the phone is asked to close it, and where it does not, the way out is shown (v41.54)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var was={ c:window.close, i:window.shopIos, st:window.setupStandalone }, n=0, id=function(x){ return document.getElementById(x); };
+        try{
+          window.close=function(){ n++; }; window.shopIos=function(){ return true; }; window.setupStandalone=function(){ return true; }; SHOP_APP=true; T.cloud('hleave'); document.documentElement.classList.add('shop-app'); openShop(); shopAddMany([{ n:'Milk' }]);
+          var x=id('shopX'); if(!x || id('shopRecipes')) throw new Error('an iPhone’s icon has no ✕, or a way to the sign-in'); T.writes.length=0; x.click(); if(n!==1) throw new Error('the phone was not asked to close it');
+          for(var k=0;k<40 && !id('shopLeaveTip');k++) await wait(50); var t=id('shopLeaveTip'); if(!t) throw new Error('still open, and nothing says how to leave');
+          if(t.textContent.trim()!==waSay('To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.')) throw new Error('it says: '+t.textContent);
+          var r=t.getBoundingClientRect(), o=document.elementsFromPoint(r.left+r.width/2, r.top+r.height/2).filter(function(e){ return e.closest('#shopOverlay'); })[0]; if(!o || !o.closest('#shopLeaveTip')) throw new Error('it is behind something of the list’s'); if(!id('shopOverlay') || !T.tile('Milk')) throw new Error('the list is gone from the screen');
+          t.click(); if(id('shopLeaveTip')) throw new Error('a tap does not put it away'); closeShop();
+          // in the app itself ✕ closes the list as ever, and asks nothing of the phone
+          SHOP_APP=false; window.setupStandalone=function(){ return false; }; openShop(); id('shopX').click(); if(id('shopOverlay') || n!==1) throw new Error('in the app ✕ does something else now');
+        } finally { clearTimeout(_shopLeaveT); window.close=was.c; window.shopIos=was.i; window.setupStandalone=was.st; closeShop(); document.documentElement.classList.toggle('shop-app', /[?&]shop=/.test(location.search)); }
+      });
+    } },
+
   { id:'shop_back_online', group:'Sharing', name:'🛒 Shopping list: started from its icon without a connection, it starts again by itself once there is one, never under somebody’s hands; the log says where the app was opened (v41.52)',
     test: async()=>{
       await shopTestStage(async function(T){

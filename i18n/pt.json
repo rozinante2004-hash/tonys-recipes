@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798498112846,
- "count": 3560,
+ "count": 3561,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3562,6 +3562,7 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Para sair da lista, deslize para cima a partir da margem inferior do ecrã ou prima o botão Início, se o seu telemóvel tiver um. Nada se perde."
  }
 }

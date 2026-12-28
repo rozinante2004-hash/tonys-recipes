@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798498112846,
- "count": 3694,
+ "count": 3695,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3696,6 +3696,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Per uscire dalla lista, scorri verso l’alto dal bordo inferiore dello schermo oppure premi il tasto Home, se il tuo telefono ce l’ha. Non si perde nulla."
  }
 }

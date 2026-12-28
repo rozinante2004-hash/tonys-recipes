@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798498112846,
- "count": 3784,
+ "count": 3785,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3786,6 +3786,7 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Um die Liste zu verlassen, wische vom unteren Bildschirmrand nach oben oder drücke die Home-Taste, falls dein Telefon eine hat. Es geht nichts verloren."
  }
 }
