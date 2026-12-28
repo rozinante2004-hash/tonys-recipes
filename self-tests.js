@@ -30846,11 +30846,11 @@ window.SELF_TESTS = [
       } finally { row.style.cssText=was; headerFit(); }
     } },
 
-  { id:'shop_icon_page', group:'Features', name:'🛒 Shopping list: the page an iPhone’s icon is made from — no manifest, its own name and picture, and it leads to the list (v41.47)',
+  { id:'shop_icon_page', group:'Features', name:'🛒 Shopping list: the page an iPhone’s icon is made from — a manifest that leaves the address alone, its own name and picture, and it leads to the list (v41.47)',
     test: async()=>{
       var r=await fetch('shopping-list.html?k='+'d'.repeat(40),{ cache:'no-store' }); if(!r.ok) throw new Error('shopping-list.html is not there ('+r.status+')');
       var src=await r.text(), d=new DOMParser().parseFromString(src,'text/html'), meta=function(n){ var e=d.querySelector('meta[name="'+n+'"]'); return e ? e.content : ''; };
-      if(d.querySelector('link[rel="manifest"]')) throw new Error('it names a manifest: Safari would keep that address, not the list’s'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='icons/shop-192.png') throw new Error('the icon’s name or picture');
+      var ml=d.querySelector('link[rel="manifest"]'), mf=ml && await (await fetch(ml.getAttribute('href'),{ cache:'no-store' })).json(); if(!mf || mf.start_url || mf.name || mf.short_name) throw new Error('its manifest gives an address or a name: Safari would keep those, not the list’s: '+JSON.stringify(mf)); if(mf.scope!=='./' || mf.display!=='standalone') throw new Error('without the scope Safari puts its bars around the list'); if(meta('apple-mobile-web-app-capable')!=='yes' || !/^Shopping/.test(meta('apple-mobile-web-app-title')) || d.querySelector('link[rel="apple-touch-icon"]').getAttribute('href')!=='icons/shop-192.png') throw new Error('the icon’s name or picture');
       // its words are the app's own, in every language (the way in and out of it are tried in a browser: tests/shop-touch.js)
       var say=/var SAY = (\{[\s\S]*?\n  \});/.exec(src); if(!say) throw new Error('its words cannot be found'); say=JSON.parse(say[1].replace(/^    ([a-z]{2}): /gm,'"$1": '));
       var en={ list:'Shopping list', name:'Shopping', step:d.getElementById('step').textContent, note:d.getElementById('note').textContent, open:d.getElementById('open').textContent }, langs=Object.keys(say); if(langs.length!==11) throw new Error('it speaks '+langs.length+' languages besides English');

@@ -45,6 +45,7 @@ final class AddTheIcon: XCTestCase {
         for _ in 0..<5 where !shared {
             if let share = first(safari, ["ShareButton", "Share", "Share…"], wait: 2) { share.tap(); shared = true }
             else if let more = first(safari, ["MoreMenuButton", "More", "PageFormatMenuButton", "Page Menu"], wait: 2) { more.tap(); sleep(1) }
+            else { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)).tap(); sleep(1) }      // Safari's tip lies over the button: away with it
         }
         if !shared { tell(safari, "Share") }
         sleep(2); picture("\(n)-3-share")
@@ -71,7 +72,9 @@ final class AddTheIcon: XCTestCase {
             var icon = find()
             for _ in 0..<4 where !(icon?.isHittable ?? false) { home.swipeLeft(); sleep(1); icon = find() }
             guard let there = icon, there.exists else { print("ON THE HOME SCREEN: " + home.icons.allElementsBoundByIndex.map(\.label).joined(separator: " | ")); XCTFail("\(name): no icon called \(bare)"); return }
-            there.tap(); sleep(10); picture("\(n)-6-opened-\(time)")
+            there.tap(); let began = Date(), title = home.staticTexts["🛒 Shopping list"], inApp = XCUIApplication(bundleIdentifier: "com.apple.webapp").staticTexts["🛒 Shopping list"]
+            while !title.exists && !inApp.exists && Date().timeIntervalSince(began) < 45 { usleep(500_000) }
+            print("IT TOOK \(name) (\(time)): \(Int(Date().timeIntervalSince(began))) s"); sleep(4); picture("\(n)-6-opened-\(time)")
             // whatever app the icon runs in: what is on the screen
             let web = XCUIApplication(bundleIdentifier: "com.apple.webapp").exists ? XCUIApplication(bundleIdentifier: "com.apple.webapp") : home
             let seen = [web, home, safari].flatMap { $0.exists ? $0.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label) + $0.buttons.allElementsBoundByIndex.prefix(40).map(\.label) : [] }

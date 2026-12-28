@@ -5,7 +5,7 @@ name: iPhone — the shopping list's icon
 on:
   push:
     branches: ["test"]
-    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "shopping-list.html"]
+    paths: ["ios/IconTry/**", ".github/workflows/ios-list-icon.yml", "shopping-list.html", "manifest-list.json"]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,11 @@ jobs:
       - name: The test copy, on this machine
         run: |
           SKIP_AUTH_HELPERS=1 node tools/build.js test --out "$RUNNER_TEMP/site"
+          # the other way there would be: the app's own page, its manifest written by a script instead of changed by one
+          python3 - "$RUNNER_TEMP/site" <<'PY'
+          import sys; d = sys.argv[1]; p = open(d + '/index.html', encoding='utf-8').read(); a = '<link rel="manifest" href="manifest.json">'; assert p.count(a) == 1
+          open(d + '/written.html', 'w', encoding='utf-8').write(p.replace(a, '''<script>document.write('<link rel="manifest" href="manifest-list.json">')</script>''').replace(".href = 'manifest-shop.json'", ".rel = 'manifest'"))
+          PY
           (cd "$RUNNER_TEMP/site" && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/shopping-list.html?k=1" | head -1
       - name: The phone
         run: |
@@ -41,9 +46,9 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry
           export TEST_RUNNER_PLACES="icon=http://localhost:8137/shopping-list.html?k=$(printf 'd%.0s' $(seq 1 40))
-          before=http://localhost:8137/?shop=$(printf 'd%.0s' $(seq 1 40))"
+          written=http://localhost:8137/written.html?shop=$(printf 'd%.0s' $(seq 1 40))#here"
           TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
-          grep -E "^(ICON|THE ICON|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
+          grep -E "^(ICON|THE ICON|IT TOOK|OPENED|ON THE|NOT FOUND)|error:|Test Case.*(passed|failed)|Executed" ui.log | cut -c1-900 || true
           grep -A60 "^NOT FOUND" ui.log | cut -c1-220 | head -150 || true
           exit $code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

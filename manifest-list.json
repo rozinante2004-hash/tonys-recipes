@@ -1,0 +1,6 @@
+{
+  "display": "standalone",
+  "scope": "./",
+  "theme_color": "#5C3D2E",
+  "background_color": "#FAF7F2"
+}
