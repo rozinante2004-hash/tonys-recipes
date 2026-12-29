@@ -24,7 +24,7 @@ where.
 - **With the next change of the Worker, whatever it is:** put in `audit/patches/worker-v128-public-addresses.patch` too (Tony, 29 Dec: "Keep it for later"; not a push of its own, don't ask again; take the next free version number).
 - **Still open from the audit:** a rehearsal of the restore with a real night's file (his passphrase, when he is at a computer; `ARCHITECTURE.md` § 8). Asked 29 Dec: don't ask again before.
 - **v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
-- **Clip 29 shows the list as it was before v41.60** (names above the things): offered to Tony on 29 Dec to redo its pictures over the same recording (no voice credits needed).
+- **Clip 29 has new pictures (v41.61)**, the list as falling blocks, over the same recording. Clip 30 (the icon) still shows the old look in four places: its pictures are to be redone the same way with the next version.
 - **Clips 29 and 30** (the shopping list; its icon): in the app in English since v41.55, for every language. **The Hebrew ones after 13 January 2027**, when the voice service renews; until then no recordings at all (Tony: the credits left are for emergencies): `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.

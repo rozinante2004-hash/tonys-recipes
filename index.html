@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.60 -->
+<!-- Tony's Recipes Collection v41.61 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13634,7 +13634,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.60';
+var APP_VERSION = 'v41.61';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17318,9 +17318,10 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
 .sh-board .sh-tile { position: absolute; inset-inline-start: calc(100% / var(--w) * var(--x)); top: calc(var(--sh) * var(--y)); width: calc(100% / var(--w) * var(--tw, 1)); height: calc(var(--sh) * var(--th, 1)); min-height: 0; padding: 8px 7px 12px; gap: 2px; background: none; box-shadow: none; }
 .sh-board .sh-dep { position: static; padding: 0; } .sh-board .sh-tile > * { position: relative; flex-shrink: 0; } .sh-sq { display: none; }
 .sh-board .sh-sq { --gs: 3.5px; --ge: 3.5px; --gu: 4px; --gd: 8px; display: block; position: absolute; inset-inline-start: calc(100% / var(--tw, 1) * var(--a, 0) + var(--gs)); top: calc(100% / var(--th, 1) * var(--b, 0) + var(--gu)); width: calc(100% / var(--tw, 1) - var(--gs) - var(--ge)); height: calc(100% / var(--th, 1) - var(--gu) - var(--gd)); background: var(--c); border-radius: 14px;
-  box-shadow: var(--ls, 0 0 #0000), var(--lb, 0 0 #0000), var(--lt, inset 0 1.5px 0 rgba(255,255,255,.42)), var(--edge, 0 5px 0 var(--k)), var(--soft, 0 6px 3px rgba(40,24,12,.25)); }
+  box-shadow: var(--ls, 0 0 #0000), var(--lb, 0 0 #0000), var(--lt, inset 0 1.5px 0 rgba(255,255,255,.42)), var(--edge, 0 5px 0 var(--k)), var(--soft, 0 8px 4px -4px rgba(40,24,12,.4)); }   /* (the soft shadow falls down only: at the sides it lay on the next square) */
 .sh-board .sh-js { --gs: 0px; border-start-start-radius: 0; border-end-start-radius: 0; } .sh-board .sh-je { --ge: 0px; border-start-end-radius: 0; border-end-end-radius: 0; }
 .sh-board .sh-ju { --gu: 0px; --lt: 0 0 #0000; border-start-start-radius: 0; border-start-end-radius: 0; } .sh-board .sh-jd { --gd: 0px; --edge: 0 0 #0000; --soft: 0 0 #0000; border-end-start-radius: 0; border-end-end-radius: 0; }
+.sh-board .sh-wide .sh-sq:first-child { --ge: -1px; } .sh-board .sh-tall .sh-sq:first-child { --gd: -1px; }   /* v41.61 — the two squares of one thing overlap: a hairline showed between them on some phones */
 .sh-board .sh-le { --ls: inset -1px 0 0 rgba(255,255,255,.34); } html[dir="rtl"] .sh-board .sh-le { --ls: inset 1px 0 0 rgba(255,255,255,.34); } .sh-board .sh-ld { --lb: inset 0 -1px 0 rgba(255,255,255,.34); }
 /* where a piece turns inwards (Tony: "avoid such sharp corners and make it more rounded, to provide the shape a more organic shape"): a curve of 21 px, which runs at the same distance round the 14 px corner of the piece that stands in it; its lower edge, or the light on its upper one, goes along. Drawn for one side and mirrored for the other; the bit of the square itself is left out, its thin lines meet there */
 .sh-board { --dir: 1; isolation: isolate; } html[dir="rtl"] .sh-board { --dir: -1; } .sh-in { position: absolute; width: 22px; z-index: 1; pointer-events: none; transform: scaleX(calc(var(--f) * var(--dir))); } .sh-ine { --f: 1; inset-inline-start: calc(100% - 4.5px); } .sh-ins { --f: -1; inset-inline-end: calc(100% - 4.5px); }
@@ -17953,7 +17954,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.60</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.61</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18045,7 +18046,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.60</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.61</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
