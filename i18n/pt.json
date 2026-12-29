@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798498112846,
- "count": 3561,
+ "count": 3563,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3563,6 +3563,8 @@
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
   "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Para sair da lista, deslize para cima a partir da margem inferior do ecrã ou prima o botão Início, se o seu telemóvel tiver um. Nada se perde."
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Para sair da lista, deslize para cima a partir da margem inferior do ecrã ou prima o botão Início, se o seu telemóvel tiver um. Nada se perde.",
+  "One list for the whole household.": "Uma só lista para toda a casa.",
+  "The shopping list on your Home Screen, one tap away.": "A lista de compras no ecrã principal, à distância de um toque."
  }
 }

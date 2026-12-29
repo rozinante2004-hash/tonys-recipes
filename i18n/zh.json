@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798498112846,
- "count": 3790,
+ "count": 3792,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -3792,6 +3792,8 @@
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
   "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "要离开清单，请从屏幕底部边缘向上轻扫；如果你的手机有主屏幕按钮，请按下它。不会丢失任何内容。"
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "要离开清单，请从屏幕底部边缘向上轻扫；如果你的手机有主屏幕按钮，请按下它。不会丢失任何内容。",
+  "One list for the whole household.": "全家共用一份清单。",
+  "The shopping list on your Home Screen, one tap away.": "把购物清单放在主屏幕上，轻点一下就打开。"
  }
 }

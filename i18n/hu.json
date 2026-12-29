@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798498112846,
- "count": 3574,
+ "count": 3576,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3576,6 +3576,8 @@
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
   "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "A lista elhagyásához húzd az ujjadat felfelé a képernyő alsó széléről, vagy nyomd meg a Főgombot, ha van a telefonodon. Semmi sem vész el."
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "A lista elhagyásához húzd az ujjadat felfelé a képernyő alsó széléről, vagy nyomd meg a Főgombot, ha van a telefonodon. Semmi sem vész el.",
+  "One list for the whole household.": "Egy lista az egész háztartásnak.",
+  "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798498112846,
- "count": 3788,
+ "count": 3790,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3790,6 +3790,8 @@
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
   "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "للخروج من القائمة، اسحب إلى أعلى من الحافة السفلية للشاشة، أو اضغط زر الشاشة الرئيسية إن كان في هاتفك. لن يضيع شيء."
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "للخروج من القائمة، اسحب إلى أعلى من الحافة السفلية للشاشة، أو اضغط زر الشاشة الرئيسية إن كان في هاتفك. لن يضيع شيء.",
+  "One list for the whole household.": "قائمة واحدة لكل أهل البيت.",
+  "The shopping list on your Home Screen, one tap away.": "قائمة المشتريات على شاشتك الرئيسية، على بُعد لمسة واحدة."
  }
 }

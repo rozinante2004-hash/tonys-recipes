@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798498112846,
- "count": 3695,
+ "count": 3697,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3697,6 +3697,8 @@
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
   "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Per uscire dalla lista, scorri verso l’alto dal bordo inferiore dello schermo oppure premi il tasto Home, se il tuo telefono ce l’ha. Non si perde nulla."
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Per uscire dalla lista, scorri verso l’alto dal bordo inferiore dello schermo oppure premi il tasto Home, se il tuo telefono ce l’ha. Non si perde nulla.",
+  "One list for the whole household.": "Una sola lista per tutta la famiglia.",
+  "The shopping list on your Home Screen, one tap away.": "La lista della spesa nella schermata Home, a portata di un tocco."
  }
 }

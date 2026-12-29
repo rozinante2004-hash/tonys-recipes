@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798498112846,
- "count": 4090,
+ "count": 4092,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4092,6 +4092,8 @@
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
   "🫙 Low FODMAP": "🫙 低FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "リストを閉じるには、画面の下端から上にスワイプしてください。ホームボタンのある機種では、ホームボタンを押してください。何も失われません。"
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "リストを閉じるには、画面の下端から上にスワイプしてください。ホームボタンのある機種では、ホームボタンを押してください。何も失われません。",
+  "One list for the whole household.": "家族みんなで使う、ひとつのリスト。",
+  "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。"
  }
 }

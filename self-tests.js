@@ -26891,7 +26891,7 @@ window.SELF_TESTS = [
         for(var i=0;i<MENU_CLIPS.length;i++){
           var w=MENU_CLIPS[i], c=appClip(w[0],'en');
           for(var u of [c.src, c.poster]){ var r=await fetch(u, { method:'HEAD' }); if(!r.ok) throw new Error('no such file: '+u); }
-          if(!heLoaded && words.indexOf(w[2])<0 && w[0]!=='askInvitation') throw new Error('the menu has no '+w[2]);   // (that one is called so only while joining is by invitation)
+          if(!heLoaded && words.indexOf(w[2])<0 && w[0]!=='askInvitation' && w[0]!=='shoppingIcon') throw new Error('the menu has no '+w[2]);   // (the one is called so only while joining is by invitation, the other stands at the end of the list)
           var sec=CLIP_LIBRARY.filter(function(x){ return x.ids.indexOf(w[0])>=0; })[0]; if(!sec) throw new Error(w[0]+' is not in the library');
           if(helpMenuClips('Tap ··· More ▾ → '+w[2]+'. It opens there.').join()!==w[0]) throw new Error('an answer about '+w[2]+': '+helpMenuClips('Tap '+w[2]).join());
           if(helpEndClips('Tap ··· More ▾ → '+w[2]+'.', [], false).join()!==w[0]) throw new Error('its clip is not at the end of the answer: '+w[2]);
@@ -30886,6 +30886,22 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           openShop(); var bar=function(){ return id('shopBar').textContent; }; if(id('shopRecipes') || id('shopBar').querySelector('button') || id('shopBody').querySelector('[onclick^="shopIcon"]') || bar()!==waSay(SHOP_LOST)) throw new Error('without a household it says: '+bar());
           closeShop(); SHOP_DOOR='e'.repeat(40); T.says=null; openShop(); if(id('shopRecipes') || !id('shopBar').hidden) throw new Error('with its door it says: '+bar()); T.closed(); if(id('shopBar').querySelector('button') || !/\u{1F4F1}/u.test(bar())) throw new Error('its door closed, it says: '+bar());
         } finally { closeShop(); document.documentElement.classList.toggle('shop-app', /[?&]shop=/.test(location.search)); window._fbAuthSettled=was.s; window._fbAuth=was.a; window.shopDoorMine=was.d; window.shopIos=was.i; window.setupStandalone=was.st; }
+      });
+    } },
+
+  { id:'shop_clips', group:'Sharing', name:'🛒 Shopping list: 🎬 Show me how on an empty list, and in the icon’s window on an iPhone, plays that clip over the window, and closing it comes back (v41.55)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var was={ i:window.shopIos, st:window.setupStandalone, ins:window.insightCount }, id=function(x){ return document.getElementById(x); }, pl=id('playerOverlay'), v=id('playerVideo');
+        var play=function(btn, clip){ if(!btn) throw new Error('no 🎬 for '+clip); btn.click(); if(!pl.classList.contains('open') || v.getAttribute('src')!==appClip(clip).src) throw new Error(clip+' plays '+v.getAttribute('src'));
+          var top=[].slice.call(document.querySelectorAll('.modal-overlay.open')).filter(function(o){ return o!==pl && o.id!=='selfTestOverlay'; }); if(top.some(function(o){ return (+getComputedStyle(o).zIndex||0)>=+getComputedStyle(pl).zIndex; })) throw new Error('the clip is behind the window it was opened from'); closeM('playerOverlay'); if(pl.classList.contains('open') || v.getAttribute('src')) throw new Error('it goes on after it is closed'); };
+        try{
+          window.insightCount=function(){}; window.shopIos=function(){ return true; }; window.setupStandalone=function(){ return true; }; openShop();
+          play(document.querySelector('#shopBody [data-clip]'), 'shoppingList'); if(!id('shopOverlay')) throw new Error('the list went with the clip'); shopAddMany([{ n:'Milk' }]); if(document.querySelector('#shopBody [data-clip]')) throw new Error('🎬 stands on a list in use, too');
+          shopIcon(); play(document.querySelector('#shopIconOverlay [data-clip]'), 'shoppingIcon'); if(!id('shopIconOverlay')) throw new Error('the icon’s window went with the clip'); closeM('shopIconOverlay');
+          window.shopIos=function(){ return false; }; shopIcon(); if(document.querySelector('#shopIconOverlay [data-clip]')) throw new Error('an iPhone’s steps offered on another device');
+          openPlayer({ src:appClip('tour').src, title:'x' }); if(getComputedStyle(pl).zIndex!=='900') throw new Error('the player stays above everything afterwards: '+getComputedStyle(pl).zIndex); closeM('playerOverlay');
+        } finally { closeM('playerOverlay'); closeShop(); window.shopIos=was.i; window.setupStandalone=was.st; window.insightCount=was.ins; }
       });
     } },
 

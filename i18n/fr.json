@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798498112846,
- "count": 3786,
+ "count": 3788,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3788,6 +3788,8 @@
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
   "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Pour quitter la liste, balayez vers le haut depuis le bord inférieur de l’écran, ou appuyez sur le bouton principal si votre téléphone en a un. Rien n’est perdu."
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Pour quitter la liste, balayez vers le haut depuis le bord inférieur de l’écran, ou appuyez sur le bouton principal si votre téléphone en a un. Rien n’est perdu.",
+  "One list for the whole household.": "Une seule liste pour tout le foyer.",
+  "The shopping list on your Home Screen, one tap away.": "La liste de courses sur votre écran d’accueil, à portée de doigt."
  }
 }

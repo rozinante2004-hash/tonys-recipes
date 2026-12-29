@@ -2103,7 +2103,7 @@ canonical address resolve a share link; the app asks once more after 3 s, then s
 hyphenated Hebrew word — in `.brand-whole` (`white-space: nowrap`); used by the welcome's title and the line under it.
 
 **The menu's clips (v41.20).** `MENU_CLIPS` [id, slug, the menu's name for the item] → `APP_CLIPS[id]` (files `media/my-kitchen-notes-how-to-<slug>-en|he`),
-`MENU_HE` the ids whose Hebrew clip exists (all: fifteen since v41.29, `mealPlan` since v41.38; an id without one plays, and is listed, in English); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
+`MENU_HE` the ids whose Hebrew clip exists (fifteen since v41.29, `mealPlan` since v41.38; an id without one plays, and is listed, in English: `shoppingList` and `shoppingIcon`, v41.55, until their Hebrew clips are made). `shopClip(id)`/`shopClipBtn(id)`: 🎬 Show me how on an empty shopping list, and in the icon's window on an iPhone; `openPlayer({above:true})` puts the player over that window (z-index 1400, back to 900 at the next clip); sections of `CLIP_LIBRARY` named as the menu's. `helpMenuClips(text)`: the items an answer names (in
 English or the app's language), at most two, used by `helpEndClips` only when the answer is about no way of adding a recipe. Self Test `menu_clips`.
 
 **Photos that never reached the cloud (v41.19, households layout).** `_photoAwaited` (id → true; `wait` in `tonys_cloud_base`): the recipe says it
