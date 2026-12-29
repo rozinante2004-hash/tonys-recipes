@@ -4,7 +4,7 @@
 
 The app was in good order: no P0, nothing leaking, and the sync between devices is sound. But it could lose or change a person's recipe in ways that
 no test had looked at. **Twenty-four findings; the eight P1 and seven P2 are all fixed, and five of the nine P3.** Three P3 are left with their
-reason, one waits for the owner's yes. What mattered most:
+reason, one is kept for the next change of the server. What mattered most:
 
 - **Amounts.** Doubling "½ cup" gave ½ cup, and "1½ cups" gave 2½, in the recipe, the meal plan and the shopping list.
 - **Losing what was written.** A photo was lost by pressing Save quickly; an hour of typing by a phone call; a recipe on a full phone, after "✅ Recipe saved!".
@@ -48,7 +48,7 @@ Behind them: a restore that works, an up-to-date `ARCHITECTURE.md`, 13 new Self 
 
 ## 7. Security and privacy
 
-[`SECURITY_PRIVACY_AUDIT.md`](SECURITY_PRIVACY_AUDIT.md). Nothing urgent. One extra lock for the server is ready and waits for a yes.
+[`SECURITY_PRIVACY_AUDIT.md`](SECURITY_PRIVACY_AUDIT.md). Nothing urgent. One extra lock for the server is ready, for its next change.
 
 ## 8. Speed and cost
 
@@ -75,14 +75,14 @@ A first visit shows itself in 1.9 s on a slow phone (target 2.5) and nothing jum
 
 | ID | What | Why left |
 |---|---|---|
-| AUD-19 | the server's second lock | needs a yes (live for everybody at once) |
+| AUD-19 | the server's second lock | the owner, 29 Dec: kept for the next change of the server (Cloudflare, as far as is known, prevents the same thing already) |
 | AUD-22 | opening a recipe in 0.25 s on a slow phone | no cheap way found |
 | AUD-23 | a newer reader of Word files | needs real Word files to compare |
 | AUD-24 | a draft of a long pasted text | an addition, not a fault |
 
 ## 11. Questions for the owner
 
-[`QUESTIONS_FOR_OWNER.md`](QUESTIONS_FOR_OWNER.md): the release (answered: yes), the server's lock, a rehearsal of the restore.
+[`QUESTIONS_FOR_OWNER.md`](QUESTIONS_FOR_OWNER.md): the release (answered: yes), the server's lock (answered: with the next change of the server), a rehearsal of the restore.
 
 ## 12. Next steps
 

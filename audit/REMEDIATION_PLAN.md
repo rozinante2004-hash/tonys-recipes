@@ -24,7 +24,7 @@ What the audit of 26 December settled (`AUDIT-2026-12-26.md`) is not reopened.
 | AUD-16 | A keyboard cannot leave the ingredients, nor move them | accessibility | P1 | VERIFIED |
 | AUD-17 | In Hebrew (and ten other languages) an indented ingredient does not look indented in the editor | localization | P3 | VERIFIED |
 | AUD-18 | A saved translation loses the recipe’s source and diets | recipe integrity | P3 | VERIFIED |
-| AUD-19 | The server has no check of its own on which addresses it fetches | security | P3 | BLOCKED (waiting for approval) |
+| AUD-19 | The server has no check of its own on which addresses it fetches | security | P3 | DEFERRED (the owner, 29 Dec: with the next change of the server) |
 | AUD-20 | A browser short of space may clear the recipes of someone who is not signed in | reliability | P2 | VERIFIED |
 | AUD-21 | `ARCHITECTURE.md` describes the app of September | documentation | P3 | VERIFIED |
 | AUD-22 | Opening a recipe takes a quarter of a second on a slow phone | performance | P3 | DEFERRED |

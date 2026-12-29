@@ -2,7 +2,7 @@
 
 Asked for by the owner (Master prompt V3.1). **What was found, how it is known, and what was done.** Evidence: VERIFIED (seen in a browser, or by running the code), INFERRED (from the code or from how a platform works), UNKNOWN. Severity is what it does to a person; priority P0–P3 is the order of work. The audit of 26 December (`../AUDIT-2026-12-26.md`) was read first and what it settled is not reopened.
 
-**In one line:** no P0. Eight P1, all fixed; of the seven P2, all fixed; nine P3: five fixed, three left with their reason, one waiting for the owner.
+**In one line:** no P0. Eight P1, all fixed; of the seven P2, all fixed; nine P3: five fixed, three left with their reason, one kept for the next change of the server.
 
 ## Findings
 
@@ -26,7 +26,7 @@ Asked for by the owner (Master prompt V3.1). **What was found, how it is known, 
 | AUD-16 | A keyboard cannot leave the ingredients, nor move them | P1 | VERIFIED |
 | AUD-17 | In Hebrew (and ten other languages) an indented ingredient does not look indented in the editor | P3 | VERIFIED |
 | AUD-18 | A saved translation loses the recipe’s source and diets | P3 | VERIFIED |
-| AUD-19 | The server has no check of its own on which addresses it fetches | P3 | BLOCKED (waiting for approval) |
+| AUD-19 | The server has no check of its own on which addresses it fetches | P3 | DEFERRED (the owner, 29 Dec: with the next change of the server) |
 | AUD-20 | A browser short of space may clear the recipes of someone who is not signed in | P2 | VERIFIED |
 | AUD-21 | `ARCHITECTURE.md` describes the app of September | P3 | VERIFIED |
 | AUD-22 | Opening a recipe takes a quarter of a second on a slow phone | P3 | DEFERRED |
@@ -316,7 +316,7 @@ Asked for by the owner (Master prompt V3.1). **What was found, how it is known, 
 - **Dependencies:** **the owner’s yes: one server serves every copy, so it is live for everybody at once**
 - **Risk:** none known; every existing check of the server passes with it
 - **Validation:** `audit/patches/worker-v128-public-addresses.patch`, tried in a copy
-- **Status:** BLOCKED (waiting for approval)
+- **Status:** DEFERRED (the owner, 29 Dec: with the next change of the server)
 
 ### AUD-20 — A browser short of space may clear the recipes of someone who is not signed in
 
