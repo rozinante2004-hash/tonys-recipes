@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.58 -->
+<!-- Tony's Recipes Collection v41.59 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6995,7 +6995,8 @@ window.talkNewCount = talkNewCount; window.talkPair = talkPair; window.talkPriva
 // else is in the household. A conversation ("room") is 'all' or the other person's uid. What is new is told by ids
 // (v38.76's lesson: Firestore hands a write to its listener before the write resolves).
 var FAM_SEEN_KEY = 'mkn_fam_seen_';
-var _fam = { hid: '', parts: [{}, {}, {}], local: {}, unsubs: [], with: null, standIn: null };
+var _fam = { hid: '', parts: [{}, {}, {}], local: {}, unsubs: [], with: null, standIn: null, run: 0, again: '' };
+var FAM_AGAIN_MS = 5000;   // v41.59 — a refused chat is asked for once more after this
 function famPeople() {
   if (_fam.standIn) return _fam.standIn;                                       // the phrase harvest's stand-ins
   if (!_household || !window._fbUser) return [];
@@ -7084,7 +7085,7 @@ window.famBlock = famBlock; window.famBlocked = famBlocked; window.famBlocksTake
 function famDotRefresh() { pathDots({ family: famNewCount() }); }
 function famLiveStop() {
   _fam.unsubs.forEach(function(u){ try { u(); } catch(e) {} });
-  _fam.unsubs = []; _fam.hid = ''; _fam.parts = [{}, {}, {}]; _fam.local = {};
+  _fam.unsubs = []; _fam.hid = ''; _fam.parts = [{}, {}, {}]; _fam.local = {}; _fam.run++;
 }
 function famLiveStart(force) {
   var db = hhDb();
@@ -7092,12 +7093,13 @@ function famLiveStart(force) {
   if (_fam.hid === _household.hid && _fam.unsubs.length) return true;
   famLiveStop();
   if (!famPeople().length) { famDotRefresh(); return false; }                 // nobody to talk to: nothing asked
-  var hid = _fam.hid = _household.hid, me = _fbUser.uid, col = hhRef(hid).collection('talk');
+  var run = _fam.run, hid = _fam.hid = _household.hid, me = _fbUser.uid, col = hhRef(hid).collection('talk');
   [col.where('to', '==', 'all'), col.where('to', '==', me), col.where('by', '==', me)].forEach(function(q, qi){
     if (typeof q.onSnapshot !== 'function') return;
     var first = true;
     _fam.unsubs.push(q.onSnapshot(function(snap){
-      if (_fam.hid !== hid) return;
+      if (_fam.hid !== hid || _fam.run !== run) return;
+      if (!(snap.metadata && snap.metadata.fromCache)) _fam.again = '';   // the cloud itself answered
       var before = {}, part = {}, fresh = [];
       famAll().forEach(function(m){ before[m.id] = 1; });
       snap.forEach(function(d){ var m = d.data() || {}; m.id = d.id; part[d.id] = m; if (!first && !before[d.id]) fresh.push(m); });
@@ -7107,8 +7109,17 @@ function famLiveStart(force) {
     }, function(e){
       // v39.12 — refused as the account signs out (three at once, one per question): not a fault, and not logged as one
       var u = window._fbAuth && window._fbAuth.currentUser;
-      if (_fam.hid !== hid || !u || u.uid !== me || !window._fbUser) return;
-      syncLog('error', 'Could not listen to the family chat', String(e && (e.code || e.message)).slice(0, 120));
+      if (_fam.hid !== hid || _fam.run !== run || !u || u.uid !== me || !window._fbUser) return;
+      // v41.59 — kitchen-reports #106: Firestore ends a refused listener for good, and the app took the dead ones for live:
+      // no message arrived until the next start. All three end together (one line in the log, not three), what is on
+      // the screen stays, and they are asked for once more a little later; an error only if refused again.
+      _fam.run++;
+      _fam.unsubs.forEach(function(un){ try { un(); } catch(x) {} }); _fam.unsubs = [];
+      var why = String(e && (e.code || e.message)).slice(0, 120), at = _fam.run;
+      if (_fam.again === hid) { syncLog('error', 'Could not listen to the family chat', why); return; }
+      _fam.again = hid;
+      syncLog('refresh', 'The family chat stopped answering \u2014 asked for once more', why);
+      setTimeout(function(){ if (_fam.hid === hid && _fam.run === at && !_fam.unsubs.length) famLiveStart(force); }, FAM_AGAIN_MS);
     }));
   });
   return true;
@@ -11961,9 +11972,38 @@ function iosCan(what) { var a = iosApp(); return !!(a && (a.can || []).indexOf(w
 function iosAppName() { var a = iosApp(); return a ? 'the iPhone app ' + (a.version || '') + ' (' + (a.build || '') + ')' : ''; }
 // Google's or Apple's sign-in window, or (`user`) the same to prove who it is once more. In the iPhone app the phone's own
 // window opens; its token goes to Firebase as the browser's window would have sent it.
+// v41.59 — kitchen-reports #108/#109 (beta, Chrome on an iPhone): Firebase gives a sign-in 8 seconds after its window closes and
+// then says "closed by the user", though the answer may still be on its way — and signs the person in when it comes. The app
+// said "Sign-in was cancelled." to someone who had cancelled nothing. Now it waits a little longer, the button free
+// meanwhile: pressed again, the new window takes over and the old wait says nothing (`superseded`).
+var AUTH_LATE_MS = 10000, _authRun = 0;
+async function authWindowSignIn(p) {
+  var run = ++_authRun, was = (_fbAuth.currentUser || {}).uid || '';
+  try { return await _fbAuth.signInWithPopup(p); }
+  catch (e) {
+    if (_authRun !== run) throw Object.assign(new Error('Another sign-in window was opened.'), { code: 'auth/cancelled-popup-request', superseded: true });
+    if (!e || e.code !== 'auth/popup-closed-by-user') throw e;
+    signInWaiting();
+    for (var t0 = Date.now(); ; await new Promise(function(r){ setTimeout(r, 200); })) {
+      if (_authRun !== run) throw Object.assign(new Error('Another sign-in window was opened.'), { code: 'auth/cancelled-popup-request', superseded: true });
+      var u = _fbAuth.currentUser;
+      if (u && u.uid !== was) {
+        syncLog('auth', 'The sign-in arrived ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s after Firebase had given it up');
+        loginSay('');
+        return { user: u };
+      }
+      if (Date.now() - t0 >= AUTH_LATE_MS) throw e;
+    }
+  }
+}
+function signInWaiting() {
+  var b = document.getElementById('googleSignInBtn');
+  if (b) { b.textContent = 'Sign in with Google'; b.disabled = false; }
+  loginSay('Finishing your sign-in\u2026 If you closed the window yourself, press the button again.', true);
+}
 async function authWindow(p, user) {
   if (!iosApp()) {
-    var w = user ? await user.reauthenticateWithPopup(p) : await _fbAuth.signInWithPopup(p);
+    var w = user ? await user.reauthenticateWithPopup(p) : await authWindowSignIn(p);
     if (user && p && p.providerId === 'apple.com' && w && w.credential) _appleProof = { token: w.credential.accessToken, type: 'ACCESS_TOKEN' };
     return w;
   }
@@ -13594,7 +13634,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.58';
+var APP_VERSION = 'v41.59';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -14476,6 +14516,10 @@ window.addEventListener('error', function(e) {
 // errors most likely to matter.
 window.addEventListener('unhandledrejection', function(e) {
   var m = (e && e.reason && (e.reason.message || e.reason)) || 'unknown';
+  // v41.59 — kitchen-reports #108: Firebase's sign-in answered after it had given its window up (authWindowSignIn). Not a
+  // fault, and above all not the broken database copy fsBroken looks for: both say "INTERNAL ASSERTION FAILED", so
+  // the person was also told "This browser lost the app's copy of your recipes".
+  if (/Pending promise was never set/.test(String(m))) { if (typeof syncLog === 'function') syncLog('auth', 'Firebase\u2019s answer came after its sign-in window was given up'); return; }
   console.error('[Unhandled rejection]', m);
   recordError('unhandled-rejection', m, '');
   fsBroken(m);   // v38.34
@@ -17889,7 +17933,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.58</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.59</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17981,7 +18025,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.58</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.59</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -22381,6 +22425,9 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v41.59 — a sign-in whose answer comes late (kitchen-reports #108). Hebrew by hand; the other ten before the release.
+  'Finishing your sign-in\u2026 If you closed the window yourself, press the button again.',
+  'The sign-in did not finish. Press the button to try again.',
   // v41.57 — nothing written is lost, a full device, and what was read as it was written
   'Move this line up or down', 'Delete this line',
   'Preparing the photo…', 'The photo is not ready yet. Try again in a moment.', 'You were writing “{1}”', 'You were writing a recipe', 'It was not saved. Put back what you had written?', 'Put it back', 'Start again', 'The app closed before it was saved, and what you had written is kept. Go on with it?', 'Go on writing',
@@ -31528,6 +31575,7 @@ function aiAllowanceError(msg) {
   if (/^sign in to use the AI/i.test(t)) t = 'Sign in first \u2014 the AI is counted per household, and this app does not know yours yet. If you are signed in, wait a few seconds and press Try again.';
   else t = t.charAt(0).toUpperCase() + t.slice(1);
   var e = new Error(t); e.code = 'AI_ALLOWANCE';
+  e.signIn = /^Sign in first/.test(t);   // v41.59 — refused for want of a sign-in or its household, not for the allowance
   return e;
 }
 window.aiAllowanceError = aiAllowanceError;
@@ -31559,6 +31607,7 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
     syncLog('ai', AI_MODEL_SMALL_NEW + ' did not answer (' + why + ') \u2014 asking ' + ask);
     return true;
   };
+  let signInAgain = false;   // v41.59
   let grown = false;   // v40.79 — a cut-off answer is asked for once more, with twice the room
   const t0 = Date.now();
   syncLog('ai', 'AI call: ' + Math.round(prompt.length / 1000) + 'k chars in, '
@@ -31671,9 +31720,20 @@ async function _aiCallUncached(prompt, maxTokens, tools, _ck, model, system) {
         e = new Error('The AI request took too long (over ' + Math.round(budget / 1000)
           + 's) and was stopped. A very long article can do this — try importing less of it at once.');
       }
+      // v41.59 — kitchen-reports #107 (Test, an iPhone): the household had not opened after aiPrepare's 20 seconds, the call went
+      // without it and was refused, and "wait a few seconds and press Try again" was left to the person. The app waits
+      // and asks once more itself (a refused call costs nothing). With nobody signed in there is nothing to wait for, and
+      // the refusal is no fault: in the log, not among the errors.
+      if (e && e.signIn && !signInAgain && cloudLayout() === 'households') {
+        signInAgain = true;
+        if (await aiWaitForHousehold(20000)) {
+          syncLog('ai', 'Refused before the household was open \u2014 it is now: asked once more');
+          await aiPrepare(); attempt--; continue;
+        }
+      }
       var last = (attempt === MAX_RETRIES) || !aiRetryable(e);
       if (last) {
-        syncLog('error', 'AI call failed after ' + Math.round((Date.now() - t0) / 1000)
+        syncLog(e && e.signIn && window._fbAuthSettled && !fbSignedInUser() ? 'ai' : 'error', 'AI call failed after ' + Math.round((Date.now() - t0) / 1000)
           + 's on attempt ' + (attempt + 1), (e && e.message || String(e)).slice(0, 300));
         throw e;
       }
@@ -38279,6 +38339,7 @@ document.addEventListener('visibilitychange', function() {
 });
 
 
+var SIGN_IN_UNFINISHED = 'The sign-in did not finish. Press the button to try again.';
 async function startGoogleSignIn() {
   var btn = document.getElementById('googleSignInBtn');
   var errDiv = document.getElementById('loginError');
@@ -38311,10 +38372,11 @@ async function startGoogleSignIn() {
     if (typeof insightSignedIn === 'function') insightSignedIn('google', _fbAuth.currentUser);   // v38.30
     if (btn) { btn.textContent = 'Sign in with Google'; btn.disabled = false; }
   } catch(err) {
+    if (err && err.superseded) return;   // v41.59 — the button was pressed again: the new window speaks
     window._justSignedIn = false;
     if (btn) { btn.textContent = 'Sign in with Google'; btn.disabled = false; }
     var msg = err.otherAccount ? 'Press Sign in with Google again and choose the other account.' :   // v38.42
-              err.code === 'auth/popup-closed-by-user' ? 'Sign-in was cancelled.' :
+              err.code === 'auth/popup-closed-by-user' ? SIGN_IN_UNFINISHED :
               err.code === 'auth/popup-blocked' ? 'Popup was blocked. Please allow popups.' :
               err.code === 'auth/unauthorized-domain' ? 'Domain not authorized in Firebase.' :
               err.message;
@@ -38322,9 +38384,10 @@ async function startGoogleSignIn() {
     // rather than starting from nothing. The code matters more than the text:
     // auth/network-request-failed is what a blocked API key looks like from here.
     _lastAuthError = (err.code || 'no code') + ' — ' + (err.message || '');
-    if (!err.cancelled) try { syncLog('error', 'Sign-in failed', _lastAuthError.slice(0, 200)); } catch(e) {}   // v38.43
+    if (!err.cancelled) try { syncLog(authWindowCancelled(err) ? 'auth' : 'error', authWindowCancelled(err) ? 'Sign-in not finished' : 'Sign-in failed', _lastAuthError.slice(0, 200)); } catch(e) {}   // v38.43
     if (errDiv) {
       errDiv.textContent = msg;
+      errDiv.style.color = 'var(--bad-text)';   // v41.59 — signInWaiting's words are green
       errDiv.style.display = 'block';
     }
     // Open the check straight away on the failures nobody can guess at.
@@ -38485,14 +38548,15 @@ function authReady() {
   return true;
 }
 function authFailed(err, what) {
+  if (err && err.superseded) return;   // v41.59
   window._justSignedIn = false;
   _lastAuthError = (err && err.code || 'no code') + ' — ' + (err && err.message || '');
   // v38.43 — a cancelled code box is a choice; v38.47 — a mistyped password (or Sign in before the account exists,
   // as Tony did as a new tester) is a slip, not a fault: kept in the log, not counted as an error.
-  var slip = err && /auth\/(invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|weak-password)/.test(err.code || '');
+  var slip = err && /auth\/(popup-closed-by-user|cancelled-popup-request|invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|weak-password)/.test(err.code || '');
   if (!(err && err.cancelled)) try { syncLog(slip ? 'auth' : 'error', what + (slip ? ' refused' : ' failed'), _lastAuthError.slice(0, 200)); } catch(e) {}
   if (err && err.code === 'auth/quota-exceeded') firebaseLimitHit('auth-email', err);   // v38.55 — the owner hears of it
-  loginSay(err && err.otherAccount ? 'Sign in again and choose the other account.' : authErrorText(err));
+  loginSay(err && err.otherAccount ? 'Sign in again and choose the other account.' : err && err.code === 'auth/popup-closed-by-user' ? SIGN_IN_UNFINISHED : authErrorText(err));
 }
 async function startProviderSignIn(kind) {
   if (!signInOn(kind) || !authReady()) return null;

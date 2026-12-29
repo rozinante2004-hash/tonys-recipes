@@ -1846,6 +1846,8 @@ will see, "They are not told." and "What is wrong with it?" (Insulting or threat
 whose English text begins "🚩 REPORTED: …" with who wrote it, when, and the words; a failure is said and nothing is lost.
 For a kitchen, when the person may manage (owner, admin): "Would you like to block this kitchen too?" — a linked one loses
 its link first — else a thank-you toast. After reporting a private family message: "Would you like to block this person too?"
+**A refused chat listener (v41.59):** Firestore ends it for good, so all three are dropped, what is on the screen stays, and `famLiveStart` runs again after `FAM_AGAIN_MS` (5 s); refused again (no answer from the cloud itself in between; `fromCache` does not count) → one 'error' in the log, and the next start tries anew.
+
 **🚫 Block one person (v41.01):** in a 1-to-1 family chat, a quiet "🚫 Block" beside "Only the two of you read this."
 (`famBlock(uid, on)`, "Block this person?"): their messages to me alone are hidden, uncounted and unannounced; the room
 says "🚫 You blocked this person…" with Unblock and no box; the list says "🚫 Blocked"; messages to everyone are untouched.
@@ -1873,6 +1875,8 @@ one: imported at once (a link or text through `handleShareTarget`, pictures thro
 "Which one do you want to add now?", the rest under + Add Recipe ▾ (`#iosInboxItem`, only while something waits).
 **The AI asks first** (`aiAllowed`, in `aiPrepare` and the two video imports; the iPhone app only, Apple 5.1.2): "May the AI
 read it?" names Anthropic and Google, Allow / Not now; kept in `mkn_ai_ok`; "Do not use it" in 🔒 What leaves this device.
+
+**A sign-in that comes late (v41.59, `authWindowSignIn`):** Firebase rejects with auth/popup-closed-by-user 8 s after its window closes, though an answer in hand still signs the person in. The app waits `AUTH_LATE_MS` (10 s) more for `currentUser`, saying "Finishing your sign-in…" with the button free; pressed again, the older wait ends silently (`superseded`). Nothing came: "The sign-in did not finish. Press the button to try again." (log 'auth', not 'error'). Firebase's unhandled "Pending promise was never set" is logged, never reported, and never taken for the broken Firestore copy (`fsIsIdbBreak`). **An AI call refused for want of the household** (`e.signIn`) waits for it and is asked once more (`_aiCallUncached`); with nobody signed in the refusal is no error.
 
 **Names of buttons, and the sign-in screen (v41.10):** `applyAriaLabels` gives a button its title for a name only where it
 shows no word of two letters (a picture, "B", "0"); one with words is named by them and the title is its description. While

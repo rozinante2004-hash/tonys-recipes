@@ -4191,6 +4191,117 @@ window.SELF_TESTS = [
       } finally { delete window._ownerFreshUnderTest; window.askConfirm=real.ask; window._fbUser=real.user; _i18nLang=real.lang; _i18nDict=real.dict; }
     } },
 
+  // v41.59 — kitchen-reports #108/#109 (beta, Chrome on an iPhone): a sign-in whose answer came after Firebase had given its
+  // window up was called cancelled, and Firebase's complaint about it was taken for a broken database copy.
+  { id:'late_sign_in_is_not_cancelled', group:'Security', name:'Sign in with Google: an answer that comes late still signs in; a window really closed says so plainly, is no error, and holds nobody up (v41.59)',
+    test: async()=>{
+      var btn=document.getElementById('googleSignInBtn'), line=document.getElementById('loginError'), fbErr=document.getElementById('firebaseError');
+      var real={ auth:window._fbAuth, log:window.syncLog, late:AUTH_LATE_MS, last:_lastAuthError, just:window._justSignedIn, btn:btn.innerHTML, dis:btn.disabled, line:line.getAttribute('style'), text:line.textContent, err:fbErr && fbErr.getAttribute('style'),
+        apply:window.rememberApply, ins:window.insightSignedIn, rec:window.recordError, broken:window.fsBroken, lang:_i18nLang };
+      var logs=[], user=null, answers=[];
+      var closed=function(){ return Object.assign(new Error('The popup has been closed by the user before finalizing the operation.'), { code:'auth/popup-closed-by-user' }); };
+      var errors=function(){ return logs.filter(function(l){ return l[0]==='error'; }); };
+      var until=async function(f, what){ for(var i=0;i<100;i++){ if(f()) return; await wait(20); } throw new Error('never: '+what); };
+      try{
+        AUTH_LATE_MS=600; _i18nLang='en';
+        window._fbAuth={ get currentUser(){ return user; }, signInWithPopup:function(){ return answers.shift()(); } };
+        window.syncLog=function(k,m,d){ logs.push([k,String(m),String(d||'')]); }; window.rememberApply=function(){}; window.insightSignedIn=function(){};
+        // 1) given up by Firebase, the answer a moment later: signed in, and nothing said to be cancelled
+        answers=[async function(){ throw closed(); }];
+        var going=startGoogleSignIn(); await until(function(){ return /Finishing your sign-in/.test(line.textContent); }, 'said that it is finishing');
+        if(btn.disabled) throw new Error('the button is held while it waits');
+        user={ uid:'uLate' }; await going;
+        if(errors().length) throw new Error('an error: '+errors()[0].join(' '));
+        if(!logs.some(function(l){ return /The sign-in arrived/.test(l[1]); })) throw new Error('the log does not say it came late');
+        if(line.style.display!=='none') throw new Error('left on the screen: '+line.textContent);
+        if(!window._justSignedIn) throw new Error('taken for an automatic sign-in');
+        // 2) really closed: plain words, no error
+        user=null; logs=[]; answers=[async function(){ throw closed(); }]; await startGoogleSignIn();
+        if(line.textContent!==SIGN_IN_UNFINISHED || line.style.display!=='block') throw new Error('really closed, it says: '+line.textContent);
+        if(errors().length || !logs.length) throw new Error('really closed: '+JSON.stringify(logs));
+        // 3) pressed again while it waits: the new window speaks, the old wait says nothing over it
+        logs=[]; AUTH_LATE_MS=3000; answers=[async function(){ throw closed(); }, function(){ return new Promise(function(r){ setTimeout(function(){ r({}); }, 500); }); }];
+        var first=startGoogleSignIn(); await until(function(){ return /Finishing/.test(line.textContent); }, 'waiting');
+        var second=startGoogleSignIn(); await first;
+        if(!btn.disabled || line.style.display!=='none') throw new Error('the old wait spoke over the new window: '+line.textContent);
+        await second; if(errors().length) throw new Error('pressed again: '+errors()[0].join(' '));
+        // 4) a real fault is still an error
+        logs=[]; answers=[async function(){ throw Object.assign(new Error('x'), { code:'auth/popup-blocked' }); }]; await startGoogleSignIn();
+        if(errors().length!==1) throw new Error('a blocked window is not logged as an error');
+        // 5) Firebase's late complaint: neither an error nor "This browser lost the app's copy"
+        logs=[]; var rec=0, broken=0; window.recordError=function(){ rec++; }; window.fsBroken=function(){ broken++; };
+        var say=function(m){ var ev=new Event('unhandledrejection'); ev.reason=new Error(m); window.dispatchEvent(ev); };
+        say('INTERNAL ASSERTION FAILED: Pending promise was never set');
+        if(rec || broken) throw new Error('the late complaint: '+rec+' error, '+broken+' "lost the copy"');
+        say('FIRESTORE INTERNAL ASSERTION FAILED: Unexpected state (ID: b815)');
+        if(rec!==1 || broken!==1) throw new Error('a broken database copy is not noticed any more');
+        [SIGN_IN_UNFINISHED,'Finishing your sign-in… If you closed the window yourself, press the button again.'].forEach(function(k){ if(I18N_EXTRA.indexOf(k)<0) throw new Error('not listed to translate: '+k); });
+        return 'late → in; closed → plain words; pressed again → the new window; Firebase’s complaint is no error';
+      } finally {
+        AUTH_LATE_MS=real.late; _lastAuthError=real.last; window._fbAuth=real.auth; window.syncLog=real.log; window.rememberApply=real.apply; window.insightSignedIn=real.ins; window.recordError=real.rec; window.fsBroken=real.broken;
+        window._justSignedIn=real.just; _i18nLang=real.lang; btn.innerHTML=real.btn; btn.disabled=real.dis; line.textContent=real.text;
+        if(real.line===null) line.removeAttribute('style'); else line.setAttribute('style', real.line);
+        if(fbErr){ if(real.err===null) fbErr.removeAttribute('style'); else fbErr.setAttribute('style', real.err); }
+      }
+    } },
+
+  // v41.59 — kitchen-reports #107 (Test, an iPhone): "Sign in first … wait a few seconds and press Try again"
+  { id:'ai_waits_for_the_household_again', group:'AI', name:'An AI call refused because the household was not open yet is asked once more by itself; with nobody signed in the refusal is no error (v41.59)',
+    test: async()=>{
+      var real={ fetch:window.fetch, prep:window.aiPrepare, wait:window.aiWaitForHousehold, lay:window.cloudLayout, log:window.syncLog, who:window.fbSignedInUser, set:window._fbAuthSettled };
+      var calls=0, open=true, logs=[], refuse=1;
+      try{
+        window.syncLog=function(k,m){ logs.push([k,String(m)]); }; window.cloudLayout=function(){ return 'households'; };
+        window.aiPrepare=async function(){}; window.aiWaitForHousehold=async function(){ return open; };
+        window.fetch=async function(){ calls++; return calls<=refuse
+          ? new Response(JSON.stringify({ error:'sign in to use the AI — it is counted per household.', allowance:true }), { status:401 })
+          : new Response(JSON.stringify({ content:[{ type:'text', text:'Dairy' }], stop_reason:'end_turn' }), { status:200 }); };
+        var errs=function(){ return logs.filter(function(l){ return l[0]==='error'; }).length; };
+        window._fbAuthSettled=true; window.fbSignedInUser=function(){ return { uid:'u' }; };
+        if(await _aiCallUncached('late household', 50, null, null, null, null)!=='Dairy' || calls!==2 || errs()) throw new Error('asked '+calls+' times, '+errs()+' errors');
+        // refused again: once more and no further, and that is an error
+        calls=0; refuse=9; logs=[]; var said=''; try{ await _aiCallUncached('late household', 50, null, null, null, null); }catch(e){ said=e.message; }
+        if(calls!==2 || !/^Sign in first/.test(said) || errs()!==1) throw new Error('refused twice: '+calls+' calls, '+errs()+' errors, '+said);
+        // nobody signed in: not asked again, and no fault
+        calls=0; logs=[]; open=false; said=''; window.fbSignedInUser=function(){ return null; };
+        try{ await _aiCallUncached('late household', 50, null, null, null, null); }catch(e){ said=e.message; }
+        if(calls!==1 || !/^Sign in first/.test(said) || errs()) throw new Error('nobody signed in: '+calls+' calls, '+errs()+' errors, '+said);
+        return 'opened meanwhile → asked once more; refused twice → an error; nobody signed in → said, not an error';
+      } finally { window.fetch=real.fetch; window.aiPrepare=real.prep; window.aiWaitForHousehold=real.wait; window.cloudLayout=real.lay; window.syncLog=real.log; window.fbSignedInUser=real.who; window._fbAuthSettled=real.set; }
+    } },
+
+  // v41.59 — kitchen-reports #106 (Test): the household's chat refused three times in a second, and never listened to again
+  { id:'family_chat_listens_again', group:'Sharing', name:'The household’s chat: refused once, it is listened to again by itself; refused twice, one line in the log (v41.59)',
+    test: async()=>{
+      var real={ db:window.hhDb, ref:window.hhRef, lay:window.cloudLayout, user:window._fbUser, hh:window._household, auth:window._fbAuth, log:window.syncLog, people:window.famPeople, ms:FAM_AGAIN_MS, dots:Object.assign({}, _pathDots) };
+      var live=[], logs=[], opened=0;
+      var until=async function(f, what){ for(var i=0;i<100;i++){ if(f()) return; await wait(20); } throw new Error('never: '+what); };
+      var refused=function(){ live.slice().forEach(function(l){ l.err({ code:'permission-denied' }); }); };
+      try{
+        famLiveStop(); _fam.again=''; FAM_AGAIN_MS=40;
+        window.syncLog=function(k,m){ logs.push([k,String(m)]); }; window.cloudLayout=function(){ return 'households'; }; window.hhDb=function(){ return {}; };
+        window.famPeople=function(){ return [{ uid:'uB', name:'Ben' }]; };
+        window._fbUser={ uid:'uMe' }; window._fbAuth={ currentUser:{ uid:'uMe' } }; window._household={ hid:'hQ', role:'viewer', name:'Q' };
+        window.hhRef=function(){ return { collection:function(){ return { where:function(){ return { onSnapshot:function(ok, err){ opened++; var l={ ok:ok, err:err }; live.push(l); return function(){ live=live.filter(function(x){ return x!==l; }); }; } }; } }; } }; };
+        var errs=function(){ return logs.filter(function(l){ return l[0]==='error'; }).length; };
+        var answer=function(cache){ live.slice().forEach(function(l){ l.ok({ metadata:{ fromCache:cache }, forEach:function(){} }); }); };
+        if(!famLiveStart(true) || opened!==3) throw new Error('listening with '+opened);
+        refused(); if(errs()) throw new Error('an error at the first refusal');
+        await until(function(){ return opened===6 && live.length===3; }, 'listened to again');
+        // the browser's own copy answers before the cloud refuses: that is not the cloud's yes, or it would go on for ever
+        answer(true); refused(); await wait(150);
+        if(opened!==6 || errs()!==1) throw new Error('refused twice: '+opened+' questions, '+errs()+' errors in the log');
+        // the next start tries again, and once the cloud has answered a later refusal is again only a pause
+        if(!famLiveStart(true) || opened!==9) throw new Error('dead listeners taken for live ones');
+        answer(false); refused(); await until(function(){ return opened===12; }, 'listened to again after a good answer');
+        if(errs()!==1) throw new Error('a pause logged as an error');
+        return 'refused once → again by itself; twice → one error, and the next start tries again';
+      } finally {
+        famLiveStop(); _fam.again=''; FAM_AGAIN_MS=real.ms; window.hhDb=real.db; window.hhRef=real.ref; window.cloudLayout=real.lay; window._fbUser=real.user; window._household=real.hh; window._fbAuth=real.auth; window.syncLog=real.log; window.famPeople=real.people;
+        pathDots(real.dots);
+      }
+    } },
+
   // v41.11 — kitchen-reports #100 and #101, Tony's iPhone on the test copy: two Google windows at once (Firebase cancelled
   // the first, reported as an error), and another account chosen (Firebase's own English in an error window).
   { id:'owner_fresh_one_window', group:'Security', name:'🔐 Confirm it’s you: one sign-in window at a time, a closed or replaced window is no error, another account is said plainly and asked again (v41.11)',
