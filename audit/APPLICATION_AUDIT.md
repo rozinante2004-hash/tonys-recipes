@@ -105,7 +105,7 @@ Asked for by the owner (Master prompt V3.1). **What was found, how it is known, 
 - **Effort:** M
 - **Dependencies:** the AI’s behaviour under the new rule could not be tried here (no access to it from this environment)
 - **Risk:** A right number written in an unusual way may be listed too; it is a note, not a barrier
-- **Validation:** Self Test `read_as_written` (words, fractions, Hebrew, German); the instructions asserted
+- **Validation:** Self Test `read_as_written` (words, fractions, Hebrew, German); the instructions asserted. Measured on the twenty sample pages of `tools/ai-compare` (eight languages) with their right answers: of 219 right lines **none** was called odd; of 129 amounts changed on purpose, **91 were noticed** (seven in ten). The others are numbers that stand elsewhere on the same page: the check says "this number is nowhere in the text", not "this number belongs to this line"
 - **Status:** VERIFIED (the check); the instruction itself UNVERIFIED with the live AI
 
 ### AUD-06 — Recipes of a site that numbers them after "?" are "the same recipe"

@@ -1,6 +1,6 @@
 # Where this stands, for whoever goes on
 
-- **Branch** `test`; the audit's version is **v41.57**. Live: v41.56 (1fd9ded). The server: v127, unchanged.
+- **Branch** `test`; the audit's version is **v41.57, commit eab1be9** (built on Test, every check green: that is the one to release). Live: v41.56 (1fd9ded). The server: v127, unchanged.
 - **Done:** every P0–P2 finding; five of nine P3; tests, Help, specification, eleven languages. See `FINAL_REPORT.md`.
 - **Waiting for the owner:** the release of v41.57 (a typed yes for that build; the released commit must not carry `[CF-Pages-Skip]`), the server's patch, the rehearsal of the restore (`QUESTIONS_FOR_OWNER.md`).
 - **To apply the server's patch after a yes:** `git apply audit/patches/worker-v128-public-addresses.patch`, `node tests/worker-cors.mjs`, push to `test`: it is live for every copy within a minute; the job reads its health back.

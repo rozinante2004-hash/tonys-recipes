@@ -63,10 +63,11 @@ A first visit shows itself in 1.9 s on a slow phone (target 2.5) and nothing jum
 | Each new test with its fix taken out | 14 of 14 fail as they should |
 | Several devices, signed in, on the emulator | 162 checks, all passed |
 | Backup and restore (new) | 15 of 15 |
+| The check of the AI's numbers, on twenty sample pages in eight languages | 219 right lines: no false alarm; 129 falsified amounts: 91 noticed (the rest stand elsewhere on the page) |
 | Accessibility (axe), contrast in both themes | no serious violation; none under 4.5 : 1 |
 | Phone fit, shopping list by touch, 405 screens | all pass |
 | The three builds; every comment stripped safely; translations | all right; 18 new phrases in each of 11 languages |
-| GitHub's own run of everything | on the commit of v41.57: https://github.com/rozinante2004-hash/tonys-recipes/actions |
+| GitHub's own run of everything | **all green** on eab1be9 (v41.57), 13:33: the suite five times over (as a phone, as a computer, in a translated interface, on the built Test copy), the rules, the server, the backup and restore, several devices, the extension, contrast, axe |
 
 **Physical devices:** none were used. **The live AI and live recipe sites:** not reached.
 
