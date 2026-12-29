@@ -36,10 +36,17 @@ async function run(b, lang) {
   const first = await mid(tile('Tomatoes')); await drag(await mid(tile('Potatoes')), { x: first.x + (lang === 'he' ? 1 : -1) * first.w * 0.3, y: first.y }, 470); ok('held and dragged before another', (await list()).startsWith('produce:Potatoes+Tomatoes'), await list());
   // held and dropped on a department in the tray
   await drag(await mid(tile('Basil')), { x: 195, y: 480 }, 470, () => mid('#shopTray [data-drop="spice"]')); ok('dropped on a department in the tray', (await list()).includes('spice:Basil') && !(await p.locator('#shopTray').count()), await list());
-  // a department by its ≡, above all of them
-  const head = await mid('#shopBody .sh-dep[data-dep="produce"] .sh-dhead'); await drag(await mid('#shopBody .sh-dep[data-dep="dairy"] .sh-grip'), { x: head.x, y: head.y - 6 }, 20); ok('a department dragged above the others', (await list()).startsWith('dairy:'), await list());
+  // a department by the bar with its name: a swipe over it scrolls, held it goes above all of them
+  const bar = k => `#shopBody [data-bar="${k}"]`, low = await mid(bar('dairy')); was = await list(); await drag(low, { x: low.x, y: low.y - 200 }, 10); ok('a swipe that begins on a bar scrolls, and moves no department', await p.evaluate(() => shopBody.scrollTop > 60) && was === await list(), await list()); await p.evaluate(() => { shopBody.scrollTop = 0; }); await p.waitForTimeout(100);
+  const head = await p.locator('#shopBody .sh-dep[data-dep="produce"]').boundingBox(), from = await mid(bar('dairy')); await drag(from, { x: from.x, y: head.y + 5 }, 470); ok('a department held by its bar and dragged above the others', (await list()).startsWith('dairy:'), await list());
   // held and let go: it can be changed, and is not bought
   q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(300); ok('held and let go: its details open, and it stays on the list', await p.locator('#shopChangeOverlay').count() === 1 && (await list()).includes('Bread'), await list());
+  // v41.58 — wherever the thing stands: the finger that lifts presses nothing of what has just opened under it
+  await p.evaluate(() => closeM('shopChangeOverlay')); await p.waitForTimeout(420); const pressed = [];
+  for (const n of ['Tomatoes', 'Eggs', 'Rice', 'Shampoo', 'Milk', 'Toilet paper']) { await p.locator(tile(n)).first().scrollIntoViewIfNeeded(); q = await mid(tile(n)); await T('touchStart', q); await p.waitForTimeout(420); await T('touchEnd'); await p.waitForTimeout(160);
+    const s = await p.evaluate(() => ({ open: !!document.getElementById('shopChangeOverlay'), pics: !!document.getElementById('shopLookOverlay'), much: (document.getElementById('shopCA') || {}).value, field: /INPUT|TEXTAREA/.test(document.activeElement.tagName) })); if (!s.open || s.pics || s.much || s.field) pressed.push([n, s]); await p.evaluate(() => ['shopLookOverlay', 'shopChangeOverlay'].forEach(i => { if (document.getElementById(i)) closeM(i); })); await p.waitForTimeout(430); }
+  ok('a finger that lifts presses nothing of what opened under it', !pressed.length, pressed);
+  await p.evaluate(() => { shopBody.scrollTop = 0; }); q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(450); await T('touchEnd'); await p.locator('#shopChangeOverlay').waitFor({ timeout: 3000 }); await p.waitForTimeout(300);
   // written there under a finger, and on the button afterwards
   for (let i = 0; i < 2; i++) await p.locator('#shopChangeOverlay .sh-pm').nth(1).tap(); await p.locator('#shopChangeOverlay .sh-unit[data-k="pack"]').tap(); await p.locator('#shopCY').fill('Whole wheat'); await p.locator('#shopChangeOverlay .pl-go').tap(); await p.waitForTimeout(500);
   const said = await p.locator(tile('Bread')).first().innerText(); ok('…two packs of one kind, on its button', /2/.test(said) && /Whole wheat/.test(said) && await p.locator('#shopChangeOverlay').count() === 0, said);
@@ -48,7 +55,8 @@ async function run(b, lang) {
   await p.locator('#shopCP').tap(); ok('its picture opens the pictures, with the camera first on a phone', await p.locator('#shopLookOverlay input[capture]').count() === 1 && await p.locator('#shopLookOverlay input[type=file]').count() === 2);
   await p.locator('#shopLookOverlay input[type=file]').nth(1).setInputFiles(require('path').join(__dirname, '..', 'icons', 'shop-512.png')); await p.locator('#shopLP img.sh-big').waitFor({ timeout: 8000 }); await p.locator('#shopLookOverlay .pl-go').tap(); await p.locator('#shopChangeOverlay .pl-go').tap(); await p.waitForTimeout(400);
   ok('…the photo is on its button', await p.locator(tile('Bread')).first().locator('img.sh-photo').evaluate(i => i.complete && i.naturalWidth > 100)); q = await mid(tile('Bread')); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(300); ok('…held by its photo, the details open', await p.locator('#shopChangeOverlay').count() === 1);
-  await p.evaluate(() => closeM('shopChangeOverlay')); await p.waitForTimeout(450); await p.locator('#shopBody .sh-grip').first().tap(); await p.waitForTimeout(200); ok('≡ tapped: the order of the departments', await p.locator('#shopOrderOverlay').count() === 1);
+  await p.evaluate(() => closeM('shopChangeOverlay')); await p.waitForTimeout(450); await p.locator('#shopBody .sh-grip').first().tap(); await p.waitForTimeout(200); ok('a bar tapped: the order of the departments', await p.locator('#shopOrderOverlay').count() === 1);
+  await p.evaluate(() => closeM('shopOrderOverlay')); await p.waitForTimeout(450); q = await mid('#shopBody .sh-grip'); await T('touchStart', q); await p.waitForTimeout(520); await T('touchEnd'); await p.waitForTimeout(500); ok('a bar held and let go: the order too, and it stays open', await p.locator('#shopOrderOverlay').count() === 1);
   await c.close();
 }
 async function icon(b) {

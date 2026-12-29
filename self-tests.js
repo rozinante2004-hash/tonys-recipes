@@ -30991,6 +30991,40 @@ window.SELF_TESTS = [
       });
     } },
 
+  { id:'shop_bars', group:'Features', name:'🛒 Shopping list: a department’s name, or the day, stands in a bar beside its things — left, in Hebrew and Arabic right — and the bar moves the department (v41.58)',
+    test: async()=>{
+      var root=document.documentElement, dir=root.getAttribute('dir'), lang=root.getAttribute('lang'), ask=document.elementFromPoint;
+      try { await shopTestStage(async function(T){
+        openShop(); shopAddMany(['Apples','Bananas','Carrots','Cucumbers','Tomatoes','Onions','Potatoes','Milk','Bread'].map(function(n){ return { n:n, a:'' }; })); await wait(20);
+        var body=document.getElementById('shopBody'), R=function(e){ return e.getBoundingClientRect(); }, secs=function(){ return [].slice.call(body.querySelectorAll('.sh-dep')); };
+        // beside its things, as tall as they are, no line of its own; nothing sticks out at the side
+        var beside=function(rtl, what){ if(!secs().length) throw new Error(what+': nothing is drawn'); secs().forEach(function(x){ var b=R(x.querySelector('.sh-dhead')), g=R(x.querySelector('.sh-grid')), n=x.querySelector('.sh-dname').textContent;
+          if(rtl ? b.left<g.right-1 : b.right>g.left+1) throw new Error(what+', '+n+': the bar is not at the '+(rtl?'right':'left')+' of the things'); if(Math.abs(b.top-g.top)>2 || Math.abs(b.height-g.height)>2) throw new Error(what+', '+n+': the bar and the things are not level: '+[b.top,g.top,b.height,g.height].map(Math.round));
+          if(R(x).height-g.height>14) throw new Error(what+', '+n+': '+Math.round(R(x).height-g.height)+' px are lost beside the things'); if(b.width>40) throw new Error(what+': a bar '+Math.round(b.width)+' wide'); if(b.left<-0.5 || b.right>innerWidth+0.5) throw new Error(what+': the bar is cut off'); }); if(body.scrollWidth>body.clientWidth) throw new Error(what+': the list moves sideways'); };
+        root.setAttribute('dir','ltr'); beside(false,'left to right'); root.setAttribute('dir','rtl'); beside(true,'right to left'); root.setAttribute('dir','ltr');
+        // every department's name is in its bar whole, in this language, on one row of things
+        var hold=document.createElement('div'); hold.innerHTML=SHOP_DEPS.map(function(d){ return shopDepHtml(d[0],[shopItem({ n:'x' })]); }).join('')+['Konserven, Gläser und Aufstriche','Замороженное'].map(function(n){ return '<section class="sh-dep sh-side"><div class="sh-dhead"><span class="'+shopBar1('sh-stick','','\u{1F96B}',n)+'</span></div><div class="sh-grid"></div></section>'; }).join('');   // (two of the longest of other languages, whatever this one is)
+         body.appendChild(hold); shopBarsFit(hold);
+        [].forEach.call(hold.querySelectorAll('.sh-stick'), function(st){ var r=document.createRange(), el=st.querySelector('.sh-dname'); r.selectNodeContents(el); var t=r.getBoundingClientRect(), b=R(st), e=R(el); if(t.height>e.height+1 || t.width>b.width || t.top<b.top-1 || t.bottom>b.bottom+1) throw new Error('“'+el.textContent+'” does not fit in its bar: '+[t.width,t.height,b.width,b.height].map(Math.round)); });
+        [].forEach.call(hold.querySelectorAll('.sh-grip'), function(b){ var n=b.querySelector('.sh-dname').textContent; if((b.getAttribute('aria-label')||'').indexOf(n)<0) throw new Error('a screen reader is not told which department '+n+' is'); }); hold.remove();
+        // in a tall department the name goes along with the scrolling
+        body.style.maxHeight='190px'; body.style.maxWidth='330px'; await wait(10); body.scrollTop=body.scrollTop+R(secs()[0]).top-R(body).top+90; await wait(10); var g=R(secs()[0].querySelector('.sh-grip')), s0=R(secs()[0]); if(s0.height<200) throw new Error('seven things in one row: nothing to check'); if(g.top<R(body).top-1) throw new Error('the name is scrolled away while its things are still there'); body.style.maxHeight=body.style.maxWidth=''; body.scrollTop=0;
+        // the bar tapped: the order of the departments; its lower part too, and with the keyboard
+        _shopNoTap=0; secs()[0].querySelector('.sh-dhead').click(); if(!document.getElementById('shopOrderOverlay')) throw new Error('the bar tapped does nothing'); closeM('shopOrderOverlay'); _shopNoTap=0; secs()[0].querySelector('.sh-grip').click(); if(document.querySelectorAll('#shopOrderOverlay').length!==1) throw new Error('the name tapped: '+document.querySelectorAll('#shopOrderOverlay').length+' windows'); closeM('shopOrderOverlay');
+        // drawn again (somebody else wrote something): the keyboard stays on the same bar
+        body.querySelector('[data-bar="dairy"]').focus({ preventScroll:true }); shopRender(); if(!document.activeElement || document.activeElement.getAttribute('data-bar')!=='dairy') throw new Error('the keyboard is thrown off its bar');
+        // under a finger: a swipe that begins on a bar scrolls, held it is lifted; held and let go opens the order; under a mouse it is just pulled
+        var fire=function(type,el,x,y,kind){ var e=new PointerEvent(type,{ bubbles:true, cancelable:true, pointerId:7, pointerType:kind, button:0, clientX:x, clientY:y }); el.dispatchEvent(e); }, deps=function(){ return secs().map(function(x){ return x.getAttribute('data-dep'); }).join(); }, bar=function(k){ return body.querySelector('[data-bar="'+k+'"]'); }, mid=function(k){ var r=R(bar(k)); return { x:r.left+r.width/2, y:r.top+r.height/2 }; };
+        if(deps()!=='produce,bakery,dairy') throw new Error('to begin with: '+deps()); var m=mid('dairy'), top=R(secs()[0]);
+        fire('pointerdown',bar('dairy'),m.x,m.y,'touch'); fire('pointermove',document,m.x,m.y-30,'touch'); if(_shopDrag || document.querySelector('.sh-ghost')) throw new Error('a swipe over a bar lifts the department instead of scrolling');
+        fire('pointerdown',bar('dairy'),m.x,m.y,'touch'); await wait(430); if(!document.querySelector('.sh-ghost')) throw new Error('held, the department is not lifted'); if(document.getElementById('shopTray')) throw new Error('the departments come up while one of them is moved'); document.elementFromPoint=function(){ return body; }; fire('pointermove',document,m.x,top.top+4,'touch'); fire('pointerup',document,m.x,top.top+4,'touch'); if(deps()!=='dairy,produce,bakery') throw new Error('held and dragged to the top: '+deps()); if(document.querySelector('.sh-ghost') || document.querySelector('.sh-lifted,.sh-before,.sh-after')) throw new Error('something is left of the drag');
+        m=mid('bakery'); _shopNoTap=0; fire('pointerdown',bar('bakery'),m.x,m.y,'touch'); await wait(430); fire('pointerup',document,m.x,m.y,'touch'); if(!document.getElementById('shopOrderOverlay')) throw new Error('held and let go: nothing opens'); closeM('shopOrderOverlay');
+        m=mid('dairy'); var b2=R(secs()[2]); fire('pointerdown',bar('dairy'),m.x,m.y,'mouse'); fire('pointermove',document,m.x,b2.bottom-6,'mouse'); fire('pointerup',document,m.x,b2.bottom-6,'mouse'); if(deps()!=='produce,bakery,dairy') throw new Error('pulled with a mouse to the end: '+deps()); document.elementFromPoint=ask;
+        // the history: the days the same way, and they are no handles
+        _shopNoTap=0; T.tap('Milk'); await wait(620); shopShow('past'); beside(false,'the history'); var day=body.querySelector('.sh-day'); if(!day || day.querySelector('button') || day.hasAttribute('onclick')) throw new Error('a day can be dragged or tapped'); if(day.textContent!==waSay('Today')) throw new Error('the day: '+day.textContent);
+      }); } finally { document.elementFromPoint=ask; if(dir===null) root.removeAttribute('dir'); else root.setAttribute('dir',dir); if(lang) root.setAttribute('lang',lang); }
+    } },
+
   { id:'shop_shared', group:'Sharing', name:'🛒 The shopping list is the kitchen’s: each thing merged on its own, kept while it cannot be sent, gone with the account (v41.42)',
     test: async()=>{
       await shopTestStage(async function(T){

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.57 -->
+<!-- Tony's Recipes Collection v41.58 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13594,7 +13594,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.57';
+var APP_VERSION = 'v41.58';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17262,8 +17262,13 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .sh-list { --c: #7A6A5E; --l: #857569; --k: #4A3E36; flex: 0 0 auto; min-height: 44px; border-radius: 13px; padding: 5px 13px; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; } .sh-list.on { --c: var(--terracotta-fill); --l: var(--terracotta-fill); --k: #7A2A08; } .sh-lname { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-lrow { display: flex; align-items: center; gap: 10px; padding: 5px 0 9px; } .sh-lrow .sh-list { flex: 1; min-width: 0; min-height: 54px; justify-content: flex-start; font-size: 16.5px; } .sh-lrow .sh-lname { flex: 1; max-width: none; text-align: start; } .sh-lpic { font-size: 24px; line-height: 1; } .sh-lrow .sh-ic { height: 48px; width: 48px; } @media (max-width: 360px) { .sh-title { font-size: .86em; gap: 3px; } .sh-lrow .sh-list { padding: 5px 9px; gap: 5px; font-size: 14.5px; } .sh-lpic { font-size: 19px; } .sh-lrow .sh-ic { width: 42px; } }
 .sh-ideas { display: flex; flex-wrap: wrap; gap: 10px 8px; padding: 2px 0 10px; } .sh-tick { display: flex; align-items: center; gap: 10px; padding: 10px 2px 14px; font-size: 15px; color: var(--ink); cursor: pointer; } .sh-tick input { width: 22px; height: 22px; flex: none; accent-color: var(--terracotta-fill); }
-.sh-dep { padding: 2px 0 7px; border-radius: 14px; position: relative; } .sh-dhead { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; color: var(--heading); font-weight: 700; } .sh-dname { flex: 1; min-width: 0; } .sh-day { font-size: 15px; }
-.sh-grip { flex: none; width: 46px; height: 40px; border: none; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: grab; touch-action: none; border-radius: 10px; }
+.sh-dep { padding: 2px 0 7px; border-radius: 14px; position: relative; }
+/* v41.58 — a department's name (in the history, the day) stands in a bar beside its things, not in a line of its own above them: at the left, in Hebrew and Arabic at the right. It is read from the bottom up, on both sides; Japanese and Chinese stand upright. In a tall department the name goes along with the scrolling. */
+.sh-side { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 9px; } .sh-dhead { background: var(--c, #6B5E54); color: #fff; border-radius: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; } .sh-dhead:not(.sh-day) { cursor: grab; } .sh-dhead:not(.sh-day):active { filter: brightness(1.12); }
+.sh-stick { position: sticky; top: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 100%; height: 118px; margin: 0; padding: 6px 0; border: none; border-radius: 10px; background: none; color: inherit; font: inherit; } .sh-grip { cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .sh-grip:focus-visible { outline: 3px solid var(--heading); outline-offset: 1px; }
+.sh-dpic { flex: none; font-size: 17px; line-height: 1.1; } .sh-dname { flex: none; height: 84px; max-width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 12.5px; line-height: 1.12; font-weight: 700; overflow: hidden; } .sh-day .sh-dname, .sh-bare .sh-dname { height: 106px; } :is(.sh-long, .sh-bare) .sh-dname { font-size: 11px; } .sh-bare .sh-dpic { display: none; }
+html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transform: none; }
+.sh-side > .sh-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } @media (min-width: 700px) { .sh-side > .sh-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); } } @media (max-width: 699px) { .sh-side { margin-inline-start: -6px; } .sh-side .sh-tile { padding-inline: 4px; } .sh-side .sh-wordy { font-size: 13.5px; -webkit-hyphens: auto; hyphens: auto; } } @media (min-width: 340px) and (max-width: 379px) { .sh-side .sh-name { font-size: 14.5px; } .sh-side .sh-wordy { font-size: 13px; } }
 .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 14px 10px; padding-bottom: 6px; } @media (min-width: 700px) { .sh-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 14px; } }
 .sh-tile { min-height: 112px; border-radius: 16px; padding: 9px 7px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; text-align: center; }
 .sh-pic { font-size: 36px; line-height: 1.12; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); } .sh-name { font-size: 15.5px; font-weight: 700; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -17285,7 +17290,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .sh-tabs { flex: none; display: flex; gap: 12px; padding-top: 10px; padding-bottom: calc(16px + var(--bottom-safe, 0px)); border-top: 1px solid var(--border); background: var(--card-bg); } .sh-tabs .sh-b { flex: 1; min-height: 54px; border-radius: 15px; font-size: 16.5px; font-weight: 700; --c: #7A6A5E; --l: #857569; --k: #4A3E36; }
 .sh-tabs .sh-b.on { --c: var(--terracotta-fill); --l: var(--terracotta-fill); --k: #7A2A08; } .sh-n { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 20px; background: rgba(0,0,0,.28); font-size: 14px; font-variant-numeric: tabular-nums; }
 .sh-more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 18px 0 6px; } .sh-empty { text-align: center; color: var(--muted); font-size: 15px; line-height: 1.6; padding: 34px 12px 10px; max-width: 420px; margin: 0 auto; } .sh-empty > div { font-size: 54px; line-height: 1.2; }
-.sh-lifted { opacity: .3; } .sh-ghost { position: fixed !important; z-index: 1400; pointer-events: none; margin: 0 !important; opacity: .96; box-sizing: border-box; transition: none !important; } .sh-dhead.sh-ghost { background: var(--c); color: #fff; border-radius: 12px; padding: 0 12px; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+.sh-lifted { opacity: .3; } .sh-ghost { position: fixed !important; z-index: 1400; pointer-events: none; margin: 0 !important; opacity: .96; box-sizing: border-box; transition: none !important; } .sh-grip.sh-ghost { background: var(--c); color: #fff; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
 .sh-aim { outline: 3px dashed var(--c, var(--terracotta)); outline-offset: 3px; } .sh-tile.sh-before::before, .sh-tile.sh-after::before { content: ''; position: absolute; top: 0; bottom: 0; width: 5px; border-radius: 4px; background: var(--terracotta); inset-inline-start: -8px; } .sh-tile.sh-after::before { inset-inline-start: auto; inset-inline-end: -8px; }
 .sh-dep.sh-before::before, .sh-dep.sh-after::before { content: ''; position: absolute; left: 0; right: 0; height: 5px; border-radius: 4px; background: var(--terracotta); top: -2px; } .sh-dep.sh-after::before { top: auto; bottom: -2px; }
 .sh-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 11px 8px; } #shopTray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px 12px calc(16px + var(--bottom-safe, 0px)); background: var(--card-bg); border-top: 2px solid var(--border); box-shadow: 0 -8px 20px rgba(0,0,0,.22); }
@@ -17884,7 +17889,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.57</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.58</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17976,7 +17981,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.57</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.58</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -43233,7 +43238,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
   "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
-  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): the 🛒 button at the top, beside + Add Recipe ▾ (also ··· More → 🧰 Tools → 🛒 Shopping list) — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too (and more lists beside it, for other shops: SEVERAL SHOPPING LISTS, below). Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception (also asked as 'offline', 'no internet in the shop'): the list opens from its icon or from the app as this device last saw it, everything on it can be ticked, written and changed, and it all goes to the others by itself when there is a connection again. The first opening, and photos not seen yet, need a connection.",
+  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): the 🛒 button at the top, beside + Add Recipe ▾ (also ··· More → 🧰 Tools → 🛒 Shopping list) — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too (and more lists beside it, for other shops: SEVERAL SHOPPING LISTS, below). Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. The department's name stands in the coloured bar beside its things (v41.58: at the left, in Hebrew and Arabic at the right), so it takes no line of its own and the list is shorter; in 🕘 History the days stand the same way. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. The bar with a department's name moves the whole department: hold it and drag it up or down; tapped, it opens the order of all of them with ▲ and ▼ (also asked as 'change the order of the departments', 'where is ≡') — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception (also asked as 'offline', 'no internet in the shop'): the list opens from its icon or from the app as this device last saw it, everything on it can be ticked, written and changed, and it all goes to the others by itself when there is a connection again. The first opening, and photos not seen yet, need a connection.",
   "- 📝 WRITING IS NOT LOST (v41.57; also asked as 'the app closed while I was typing', 'I lost what I wrote', 'draft'): what you write in a recipe's form is kept on this device while you write. If the app closes, or the phone puts it away, before you save, the app asks at the next start: You were writing … → Go on writing. Not now: it is offered again when you open that recipe's form. It becomes the recipe only when you press the save button; saving, or closing the form, forgets it. Kept for 14 days, on this device only",
   "- ⠿ THE ORDER OF THE INGREDIENTS (v41.57; also asked as 'move an ingredient', 'reorder'): in a recipe's form, drag a line by its ⠿; or tap ⠿ and use ▲ ▼; or, with a keyboard, go to ⠿ with Tab and press the arrow up or down. ⇥ sets a line under the one above, ✕ removes it",
   "- ⚠️ CHECK THESE LINES, in an import (v41.57; also asked as 'numbers not found in the text', '[?] in a recipe'): the app compares the numbers of a recipe the AI has read with those of the page, text, file or photo it came from. A line with a number that is not there is listed above ✓ Add to My Collection, to be checked against the original (sometimes it is right, only written differently). [?] stands where something could not be read. Nothing is changed for you, and the list is not kept in the recipe. The same is shown for a translation",
@@ -50103,7 +50108,7 @@ baby 🐶|dog food|אוכל לכלבים,אוכל לכלב|طعام كلاب|Hun
 baby 🐱|cat food,cat litter|אוכל לחתולים,אוכל לחתול,חול לחתולים|طعام قطط|Katzenfutter,Katzenstreu|comida para gatos,arena para gatos|nourriture pour chat,litière|macskaeledel,macskaalom|cibo per gatti,lettiera|キャットフード,猫砂|comida de gato,areia de gato|корм для кошек,наполнитель|猫粮,猫砂
 `;
 var _shop = {}, _shopQ = {}, _shopDeps = [], _shopDepsQ = false, _shopHid = null, _shopUnsub = null, _shopView = 'buy', _shopEdit = false, _shopUndo = [], _shopNew = {};
-var _shopSettleT = null, _shopSendT = null, _shopNoTap = 0, _shopDrag = null, _shopPick = null, _shopWordList = null, _shopKnown = {};
+var _shopSettleT = null, _shopSendT = null, _shopNoTap = 0, _shopHold = false, _shopDrag = null, _shopPick = null, _shopWordList = null, _shopKnown = {};
 function shopNow() { return window._mealNow || Date.now(); }
 function shopDepInfo(k) { return SHOP_DEPS.filter(function (d) { return d[0] === k; })[0] || SHOP_DEPS[SHOP_DEPS.length - 1]; }
 function shopDepName(k) { return waSay(shopDepInfo(k)[2]); }
@@ -50652,12 +50657,24 @@ function shopTile(it) {
 function shopTileIn(it) {
   var a = shopAmount(it), line = function (cls, s) { return s ? '<span class="' + cls + '" dir="auto">' + escH(s) + '</span>' : ''; };
   var m = it.i && _shopImg[it.i], pic = m && m.url ? shopImgTag(m.url, 'sh-photo') : '<span class="sh-pic" aria-hidden="true"' + (it.i ? ' data-img="' + it.i + '"' : '') + '>' + shopPicHtml(shopPicOf(it)) + '</span>'; if (it.i && !(m && m.url)) shopImgLoad(it.i);
-  return pic + line('sh-name', it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
+  return pic + line('sh-name' + (/[^\s\-\u3000-\u9fff]{10}/.test(it.n) ? ' sh-wordy' : ''), it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
+}
+// The name in the bar: one or two lines in the height of one row. Some languages' names are longer: smaller, and if need be without the picture (tried once for each name)
+var _shopBars = {};
+function shopBar1(cls, attrs, pic, name) { return cls + (_shopBars[name] || '') + '"' + attrs + '>' + (pic ? '<span class="sh-dpic" aria-hidden="true">' + pic + '</span>' : '') + '<span class="sh-dname">' + escH(name) + '</span>'; }
+function shopBarsFit(root) {
+  var sure = !document.fonts || document.fonts.status === 'loaded';
+  Array.prototype.forEach.call(root.querySelectorAll('.sh-stick'), function (st) {
+    var el = st.querySelector('.sh-dname'), name = el.textContent; if (_shopBars[name] !== undefined) return;
+    var over = function () { var r = document.createRange(), t, e = el.getBoundingClientRect(); r.selectNodeContents(el); t = r.getBoundingClientRect(); return e.height > 0 && (t.height > e.height + 0.6 || t.width > st.clientWidth - 1); }, cls = '';
+    if (over()) { cls = ' sh-long'; st.classList.add('sh-long'); if (over()) { cls = ' sh-bare'; st.classList.add('sh-bare'); } }
+    if (sure && el.getBoundingClientRect().height > 0) _shopBars[name] = cls;
+  });
 }
 function shopDepHtml(k, list) {
   var d = shopDepInfo(k), name = shopDepName(k);
-  return '<section class="sh-dep" data-dep="' + k + '" style="' + shopPaint(k) + '" aria-label="' + escA(name) + '"><div class="sh-dhead"><span aria-hidden="true">' + d[1] + '</span> <span class="sh-dname">' + escH(name) + '</span>'
-    + '<button type="button" class="sh-grip" onclick="shopOrder()" title="' + escA(waSay('Drag to reorder')) + '" aria-label="' + escA(waSay('Drag to reorder') + ': ' + name) + '">\u2261</button></div><div class="sh-grid">' + list.map(shopTile).join('') + '</div></section>';
+  return '<section class="sh-dep sh-side" data-dep="' + k + '" style="' + shopPaint(k) + '" aria-label="' + escA(name) + '"><div class="sh-dhead" onclick="shopOrder()"><button type="button" class="' + shopBar1('sh-stick sh-grip', ' data-bar="' + k + '" title="' + escA(waSay('Drag to reorder')) + '" aria-label="' + escA(waSay('Drag to reorder') + ': ' + name) + '"', d[1], name) + '</button></div>'
+    + '<div class="sh-grid">' + list.map(shopTile).join('') + '</div></section>';
 }
 function shopFootHtml(any) {
   var many = _shopView === 'buy' && _shopMain ? '<button type="button" class="pl-btn" onclick="shopListsOpen()">' + mealSay(shopLids().length ? '\u{1F5C2}\uFE0F The lists' : '+ New list') + '</button>' : '';
@@ -50667,7 +50684,7 @@ function shopFootHtml(any) {
 }
 function shopRender() {
   var body = document.getElementById('shopBody'); if (!body) return false;
-  var top = body.scrollTop, f = document.activeElement, keep = f && body.contains(f) ? (f.getAttribute('data-id') || f.getAttribute('onclick')) : '', html = '';
+  var top = body.scrollTop, f = document.activeElement, keep = f && body.contains(f) ? (f.getAttribute('data-id') || f.getAttribute('data-bar') || f.getAttribute('onclick')) : '', html = '';
   if (_shopView === 'buy') {
     var by = {}, on = shopOn(), flat = shopFlat(); on.forEach(function (it) { var k = shopPlace(it); (by[k] = by[k] || []).push(it); });
     html = on.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: bought. Hold: details. Hold and drag: move it.') + '</div>' + (flat ? '<section class="sh-dep" data-dep="all"><div class="sh-grid">' + on.map(shopTile).join('') + '</div></section>' : shopDepOrder().filter(function (k) { return by[k]; }).map(function (k) { return shopDepHtml(k, by[k]); }).join(''))
@@ -50678,12 +50695,12 @@ function shopRender() {
     var past = shopPast(), days = [], at = {}, today = mealIso(new Date(shopNow()));
     past.forEach(function (it) { var d = mealIso(new Date(it.t)); if (!at[d]) { at[d] = []; days.push(d); } at[d].push(it); });
     html = past.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: back on the list. Hold: details.') + '</div>' + days.map(function (d) {
-      return '<section class="sh-dep"><div class="sh-dhead sh-day">' + escH(d === today ? waSay('Today') : mealFmt(d, { weekday: 'long', day: 'numeric', month: 'short' })) + '</div><div class="sh-grid">' + at[d].map(shopTile).join('') + '</div></section>'; }).join('')
+      return '<section class="sh-dep sh-side"><div class="sh-dhead sh-day"><span class="' + shopBar1('sh-stick', '', '', d === today ? waSay('Today') : mealFmt(d, { weekday: 'long', day: 'numeric', month: 'short' })) + '</span></div><div class="sh-grid">' + at[d].map(shopTile).join('') + '</div></section>'; }).join('')
       : '<div class="sh-empty"><div aria-hidden="true">\u{1F558}</div>' + mealSay('What you buy is kept here: one tap puts it back on the list.') + '</div>';
     html += shopFootHtml(false);
   }
-  body.innerHTML = html; body.scrollTop = top; _shopNew = {};
-  if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('data-id') === keep || b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
+  body.innerHTML = html; shopBarsFit(body); body.scrollTop = top; _shopNew = {};
+  if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('data-id') === keep || b.getAttribute('data-bar') === keep || b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
   shopListsDraw(); shopCounts(); shopBar();
   return true;
 }
@@ -50819,8 +50836,9 @@ function openShop(first) {   // first: the first list, whichever was on the scre
   var body = document.getElementById('shopBody');
   ov.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('.sh-b,.sh-tile'); if (!b || b.disabled) return; b.classList.add('sh-down');   // down at once, on every phone
     var up = function () { b.classList.remove('sh-down'); ['pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, up); }); }; ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, up); }); });
-  body.addEventListener('pointerdown', shopDown); body.addEventListener('contextmenu', function (e) { var b = e.target.closest && e.target.closest('.sh-tile'); if (!b) return; e.preventDefault(); if (!_shopDrag && !document.getElementById('shopChangeOverlay')) shopChange(b.getAttribute('data-id')); });   // (under a finger it is the long press's own, and a drag is on)
+  body.addEventListener('pointerdown', shopDown); body.addEventListener('contextmenu', function (e) { var b = e.target.closest && e.target.closest('.sh-tile'); if (!b) { if (_shopDrag) e.preventDefault(); return; } e.preventDefault(); if (!_shopDrag && !document.getElementById('shopChangeOverlay')) shopChange(b.getAttribute('data-id')); });   // (under a finger it is the long press's own, and a drag is on)
   body.addEventListener('touchmove', function (e) { if (_shopDrag && _shopDrag.on && e.cancelable) e.preventDefault(); }, { passive: false });
+  body.addEventListener('touchend', function (e) { if (_shopHold && e.cancelable) e.preventDefault(); _shopHold = false; }, { passive: false });   // v41.58 — a finger that held something taps nothing when it lifts: what had just opened under it was pressed (one more, 250 g, the pictures)
   shopTools(); shopConnect(); shopRender(); shopPrune(); shopImgFlush(true);
   var fine = shopFine();   // a computer: ready to type; a phone: no keyboard over the list, and no ring around a button nobody touched
   ov.firstChild.setAttribute('tabindex', '-1'); focusQuietly(fine ? document.getElementById('shopQ') : ov.firstChild);
@@ -51174,7 +51192,7 @@ function shopForget(id) {
   toastAction(waSay('Deleted: {1}', it.n), waSay('Undo'), shopUndo, 7000);
   return true;
 }
-// ── the order of the departments ── (≡ tapped; dragged, it moves the department straight away)
+// ── the order of the departments ── (its bar tapped; held and dragged, the department moves straight away)
 function shopOrder() {
   if (Date.now() < _shopNoTap) return false;
   document.body.appendChild(mealWindow('shopOrderOverlay', 'ml-shop', mealTop('shopOrderOverlay', 'The order of the departments') + '<div class="ml-note">' + mealSay('Put them in the order you walk through your shop.') + '</div><div id="shopOrderList"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="closeM(\'shopOrderOverlay\')">' + mealSay('Done') + '</button></div>', 1250));
@@ -51195,19 +51213,20 @@ function shopDepStep(k, by) {
 }
 function shopSetDeps(l) { shopRemember({ deps: shopDepOrder() }); _shopDeps = shopCleanDeps(l); _shopDepsQ = true; shopApply({}); return _shopDeps; }
 // ── dragging ── a thing: hold it (a mouse: just pull), then to another place, another department, or a department in the tray that comes up;
-// a department: by its ≡. Held and let go without moving, or just held on: 📝 its details.
+// a department: the same way, by its bar. A thing held and let go without moving, or just held on: 📝 its details; a bar: the order of the departments.
 function shopDown(ev) {
   if (ev.button > 0 || _shopDrag || !ev.target.closest) return;
-  var grip = ev.target.closest('.sh-grip'), tile = grip ? null : ev.target.closest('.sh-tile'); if (!grip && !tile) return;
+  _shopHold = false;
+  var grip = ev.target.closest('.sh-dep[data-dep] > .sh-dhead'), tile = grip ? null : ev.target.closest('.sh-tile'); if (!grip && !tile) return;
   var el = grip ? grip.closest('.sh-dep') : tile, d = _shopDrag = { el: el, dep: !!grip, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== 'mouse', on: false, moved: false, still: !grip && _shopView !== 'buy' };
-  if (!grip) d.timer = setTimeout(function () { if (_shopDrag !== d) return; if (d.touch && !d.still) shopLift(d); else shopHeld(d); }, d.touch ? 380 : 600);
+  if (!grip || d.touch) d.timer = setTimeout(function () { if (_shopDrag !== d) return; if (d.touch && !d.still) shopLift(d); else shopHeld(d); }, d.touch ? 380 : 600);
   document.addEventListener('pointermove', shopMove); document.addEventListener('pointerup', shopUp); document.addEventListener('pointercancel', shopDragEnd);
 }
-function shopHeld(d) { var id = d.el.getAttribute('data-id'); shopDragEnd(); _shopNoTap = Date.now() + 400; try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {} return shopChange(id); }
+function shopHeld(d) { var id = d.el.getAttribute('data-id'); _shopHold = d.touch; shopDragEnd(); _shopNoTap = Date.now() + 400; try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {} return shopChange(id); }
 function shopLift(d) {
-  d.on = true; clearTimeout(d.timer);
+  d.on = true; _shopHold = d.touch; clearTimeout(d.timer);
   if (d.touch && !d.dep) d.open = setTimeout(function () { if (_shopDrag === d && !d.moved) shopHeld(d); }, 550);   // whoever goes on holding waits for something to open
-  var r = d.el.getBoundingClientRect(), head = d.dep ? d.el.querySelector('.sh-dhead') : d.el, h = head.getBoundingClientRect();
+  var r = d.el.getBoundingClientRect(), head = d.dep ? d.el.querySelector('.sh-grip') : d.el, h = head.getBoundingClientRect();
   var g = d.ghost = head.cloneNode(true); g.className += ' sh-ghost'; g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true');
   g.style.cssText += ';' + (d.el.getAttribute('style') || '') + ';left:' + h.left + 'px;top:' + h.top + 'px;width:' + h.width + 'px;height:' + h.height + 'px;';
   document.body.appendChild(g); d.gx = d.x0 - h.left; d.gy = d.y0 - h.top; d.el.classList.add('sh-lifted');
@@ -51219,7 +51238,7 @@ function shopMove(e) {
   var d = _shopDrag; if (!d || e.pointerId !== d.id) return;
   d.x = e.clientX; d.y = e.clientY;
   if (Math.hypot(d.x - d.x0, d.y - d.y0) > (d.on ? 14 : 8)) d.moved = true;   // a finger that holds is never quite still
-  if (!d.on) { if (!d.moved) return; if ((d.touch && !d.dep) || d.still) return shopDragEnd(); shopLift(d); }
+  if (!d.on) { if (!d.moved) return; if (d.touch || d.still) return shopDragEnd(); shopLift(d); }
   if (d.tray && d.moved && !d.tray.parentNode && document.getElementById('shopOverlay')) document.querySelector('#shopOverlay .sh-card').appendChild(d.tray);
   d.ghost.style.transform = 'translate(' + (d.dep ? 0 : d.x - d.x0) + 'px,' + (d.y - d.y0) + 'px) scale(' + (d.tray && d.tray.parentNode && d.y > d.tray.getBoundingClientRect().top ? 0.5 : 1.06) + ')';   // small over the tray: the names stay in sight
   shopAim(d);
@@ -51242,6 +51261,7 @@ function shopUp(e) {
   var d = _shopDrag; if (!d || e.pointerId !== d.id) return;
   var on = d.on, moved = d.moved, to = d.to, key = d.el.getAttribute(d.dep ? 'data-dep' : 'data-id'), dep = d.dep;
   shopDragEnd(); if (!on) return;
+  if (!moved && dep) { _shopNoTap = 0; shopOrder(); }
   _shopNoTap = Date.now() + 400;   // the click that follows a drag is not a tap
   if (!moved) { if (!dep) shopChange(key); return; }
   if (to) { if (dep) shopDropDep(key, to.dep, to.after); else shopDrop(key, to.dep, to.by, to.after); shopSound('tick'); }
