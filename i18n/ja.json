@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798553327096,
- "count": 4141,
+ "count": 4143,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4143,6 +4143,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "サインインを完了しています… 自分でウィンドウを閉じた場合は、もう一度ボタンを押してください。",
+  "The sign-in did not finish. Press the button to try again.": "サインインが完了しませんでした。ボタンを押してもう一度お試しください。"
  }
 }

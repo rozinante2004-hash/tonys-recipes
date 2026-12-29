@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798553327096,
- "count": 3837,
+ "count": 3839,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3839,6 +3839,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Connexion en cours de finalisation… Si vous avez fermé la fenêtre vous-même, appuyez de nouveau sur le bouton.",
+  "The sign-in did not finish. Press the button to try again.": "La connexion n’a pas abouti. Appuyez sur le bouton pour réessayer."
  }
 }

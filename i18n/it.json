@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798553327096,
- "count": 3746,
+ "count": 3748,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3748,6 +3748,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Sto completando l’accesso… Se hai chiuso tu la finestra, premi di nuovo il pulsante.",
+  "The sign-in did not finish. Press the button to try again.": "L’accesso non è stato completato. Premi il pulsante per riprovare."
  }
 }

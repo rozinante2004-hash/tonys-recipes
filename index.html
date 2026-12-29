@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.59 -->
+<!-- Tony's Recipes Collection v41.60 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13634,7 +13634,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.59';
+var APP_VERSION = 'v41.60';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17307,12 +17307,32 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .sh-lrow { display: flex; align-items: center; gap: 10px; padding: 5px 0 9px; } .sh-lrow .sh-list { flex: 1; min-width: 0; min-height: 54px; justify-content: flex-start; font-size: 16.5px; } .sh-lrow .sh-lname { flex: 1; max-width: none; text-align: start; } .sh-lpic { font-size: 24px; line-height: 1; } .sh-lrow .sh-ic { height: 48px; width: 48px; } @media (max-width: 360px) { .sh-title { font-size: .86em; gap: 3px; } .sh-lrow .sh-list { padding: 5px 9px; gap: 5px; font-size: 14.5px; } .sh-lpic { font-size: 19px; } .sh-lrow .sh-ic { width: 42px; } }
 .sh-ideas { display: flex; flex-wrap: wrap; gap: 10px 8px; padding: 2px 0 10px; } .sh-tick { display: flex; align-items: center; gap: 10px; padding: 10px 2px 14px; font-size: 15px; color: var(--ink); cursor: pointer; } .sh-tick input { width: 22px; height: 22px; flex: none; accent-color: var(--terracotta-fill); }
 .sh-dep { padding: 2px 0 7px; border-radius: 14px; position: relative; }
-/* v41.58 — a department's name (in the history, the day) stands in a bar beside its things, not in a line of its own above them: at the left, in Hebrew and Arabic at the right. It is read from the bottom up, on both sides; Japanese and Chinese stand upright. In a tall department the name goes along with the scrolling. */
-.sh-side { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 9px; } .sh-dhead { background: var(--c, #6B5E54); color: #fff; border-radius: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; } .sh-dhead:not(.sh-day) { cursor: grab; } .sh-dhead:not(.sh-day):active { filter: brightness(1.12); }
-.sh-stick { position: sticky; top: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 100%; height: 118px; margin: 0; padding: 6px 0; border: none; border-radius: 10px; background: none; color: inherit; font: inherit; } .sh-grip { cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .sh-grip:focus-visible { outline: 3px solid var(--heading); outline-offset: 1px; }
-.sh-dpic { flex: none; font-size: 17px; line-height: 1.1; } .sh-dname { flex: none; height: 84px; max-width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 12.5px; line-height: 1.12; font-weight: 700; overflow: hidden; } .sh-day .sh-dname, .sh-bare .sh-dname { height: 106px; } :is(.sh-long, .sh-bare) .sh-dname { font-size: 11px; } .sh-bare .sh-dpic { display: none; }
+/* v41.58 — in the history the day stands in a bar beside its things, not in a line of its own above them: at the left, in Hebrew and Arabic at the right; read from the bottom up, on both sides; Japanese and Chinese stand upright. It goes along with the scrolling. */
+.sh-side { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 9px; } .sh-dhead { background: #6B5E54; color: #fff; border-radius: 10px; }
+.sh-stick { position: sticky; top: 4px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 118px; padding: 6px 0; }
+.sh-dname { flex: none; height: 106px; max-width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 12.5px; line-height: 1.12; font-weight: 700; overflow: hidden; }
 html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transform: none; }
 .sh-side > .sh-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } @media (min-width: 700px) { .sh-side > .sh-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); } } @media (max-width: 699px) { .sh-side { margin-inline-start: -6px; } .sh-side .sh-tile { padding-inline: 4px; } .sh-side .sh-wordy { font-size: 13.5px; -webkit-hyphens: auto; hyphens: auto; } } @media (min-width: 340px) and (max-width: 379px) { .sh-side .sh-name { font-size: 14.5px; } .sh-side .sh-wordy { font-size: 13px; } }
+/* v41.60 — what is to be bought: a board of squares, three across on every phone (ShopBoard says what stands where). The things of a department hang together in one piece; each square (.sh-sq) goes up to its neighbours of the same department and keeps a gap to the others. Nothing is named: the colour tells. */
+.sh-board { --sh: 104px; position: relative; height: calc(var(--sh) * var(--n)); margin: 2px -8px 10px; } @media (min-width: 600px) { .sh-board { --sh: 112px; } }
+.sh-board .sh-tile { position: absolute; inset-inline-start: calc(100% / var(--w) * var(--x)); top: calc(var(--sh) * var(--y)); width: calc(100% / var(--w) * var(--tw, 1)); height: calc(var(--sh) * var(--th, 1)); min-height: 0; padding: 8px 7px 12px; gap: 2px; background: none; box-shadow: none; }
+.sh-board .sh-dep { position: static; padding: 0; } .sh-board .sh-tile > * { position: relative; flex-shrink: 0; } .sh-sq { display: none; }
+.sh-board .sh-sq { --gs: 3.5px; --ge: 3.5px; --gu: 4px; --gd: 8px; display: block; position: absolute; inset-inline-start: calc(100% / var(--tw, 1) * var(--a, 0) + var(--gs)); top: calc(100% / var(--th, 1) * var(--b, 0) + var(--gu)); width: calc(100% / var(--tw, 1) - var(--gs) - var(--ge)); height: calc(100% / var(--th, 1) - var(--gu) - var(--gd)); background: var(--c); border-radius: 14px;
+  box-shadow: var(--ls, 0 0 #0000), var(--lb, 0 0 #0000), var(--lt, inset 0 1.5px 0 rgba(255,255,255,.42)), var(--edge, 0 5px 0 var(--k)), var(--soft, 0 6px 3px rgba(40,24,12,.25)); }
+.sh-board .sh-js { --gs: 0px; border-start-start-radius: 0; border-end-start-radius: 0; } .sh-board .sh-je { --ge: 0px; border-start-end-radius: 0; border-end-end-radius: 0; }
+.sh-board .sh-ju { --gu: 0px; --lt: 0 0 #0000; border-start-start-radius: 0; border-start-end-radius: 0; } .sh-board .sh-jd { --gd: 0px; --edge: 0 0 #0000; --soft: 0 0 #0000; border-end-start-radius: 0; border-end-end-radius: 0; }
+.sh-board .sh-le { --ls: inset -1px 0 0 rgba(255,255,255,.34); } html[dir="rtl"] .sh-board .sh-le { --ls: inset 1px 0 0 rgba(255,255,255,.34); } .sh-board .sh-ld { --lb: inset 0 -1px 0 rgba(255,255,255,.34); }
+/* where a piece turns inwards (Tony: "avoid such sharp corners and make it more rounded, to provide the shape a more organic shape"): a curve of 21 px, which runs at the same distance round the 14 px corner of the piece that stands in it; its lower edge, or the light on its upper one, goes along. Drawn for one side and mirrored for the other; the bit of the square itself is left out, its thin lines meet there */
+.sh-board { --dir: 1; isolation: isolate; } html[dir="rtl"] .sh-board { --dir: -1; } .sh-in { position: absolute; width: 22px; z-index: 1; pointer-events: none; transform: scaleX(calc(var(--f) * var(--dir))); } .sh-ine { --f: 1; inset-inline-start: calc(100% - 4.5px); } .sh-ins { --f: -1; inset-inline-end: calc(100% - 4.5px); }
+.sh-ind { top: calc(100% - 9px); height: 27px; clip-path: polygon(4.5px 0, 100% 0, 100% 100%, 0 100%, 0 9px, 4.5px 9px); background: radial-gradient(circle at 100% 22px, #0000 20.6px, var(--c) 21.2px) 0 0 / 100% 22px no-repeat, radial-gradient(circle at 100% 22px, #0000 20.6px, var(--k) 21.2px) 1px 5px / 21px 22px no-repeat; }
+.sh-inu { top: -17px; height: 23px; clip-path: polygon(0 0, 100% 0, 100% 100%, 4.5px 100%, 4.5px 17px, 0 17px); background: radial-gradient(circle at 100% 0, #0000 20.6px, var(--c) 21.2px); } .sh-inu::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 100% 0, #0000 20.6px, rgba(255,255,255,.42) 21.2px, rgba(255,255,255,.42) 22px, #0000 22.6px); -webkit-mask-image: linear-gradient(#0000 20%, #000 85%); mask-image: linear-gradient(#0000 20%, #000 85%); }
+.sh-board .sh-tile:is(.sh-down, :active, .sh-gone) { transform: translateY(4px); filter: brightness(1.15); box-shadow: none; } .sh-board .sh-tile:focus-visible { outline: 3px solid var(--heading); outline-offset: -3px; }
+.sh-board .sh-pic { font-size: 33px; } .sh-board .sh-name { font-size: 15px; line-height: 1.15; } .sh-board .sh-wordy { font-size: 13px; -webkit-hyphens: auto; hyphens: auto; } .sh-board :is(.sh-name, .sh-kind, .sh-memo) { -webkit-line-clamp: 9; } .sh-board .sh-photo { flex: 1 1 0; min-height: 44px; height: auto; margin: 0; }
+.sh-board .sh-snug .sh-pic { font-size: 24px; } .sh-board .sh-snug .sh-name { font-size: 13.5px; } .sh-board .sh-snug :is(.sh-kind, .sh-memo, .sh-amt) { font-size: 12px; } .sh-board .sh-tile { gap: 2px; }
+/* what does not fit in one square gets two, side by side or one above the other */
+.sh-board .sh-wide { --tw: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 10px; row-gap: 0; padding-inline: 14px; text-align: start; } .sh-board .sh-wide > :is(.sh-pic, .sh-photo) { grid-row: 1 / span 4; grid-column: 1; align-self: center; font-size: 42px; } .sh-board .sh-wide > :is(.sh-name, .sh-kind, .sh-amt, .sh-memo) { grid-column: 2; margin-block: 1px; } .sh-board .sh-wide .sh-photo { width: 84px; height: 76px; }
+.sh-board .sh-tall { --th: 2; } .sh-board .sh-tall .sh-pic { font-size: 46px; } .sh-board .sh-tall.sh-snug .sh-pic { font-size: 30px; } .sh-board .sh-wide.sh-cut :is(.sh-name, .sh-kind) { -webkit-line-clamp: 1; } .sh-board .sh-wide.sh-cut .sh-memo { -webkit-line-clamp: 2; } .sh-board .sh-tall.sh-cut .sh-name { -webkit-line-clamp: 3; } .sh-board .sh-tall.sh-cut .sh-kind { -webkit-line-clamp: 2; } .sh-board .sh-tall.sh-cut .sh-memo { -webkit-line-clamp: 4; }
+.sh-probe { position: absolute; visibility: hidden; height: 0; overflow: hidden; pointer-events: none; left: 0; top: 0; margin: 0; }
 .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 14px 10px; padding-bottom: 6px; } @media (min-width: 700px) { .sh-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 14px; } }
 .sh-tile { min-height: 112px; border-radius: 16px; padding: 9px 7px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; text-align: center; }
 .sh-pic { font-size: 36px; line-height: 1.12; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); } .sh-name { font-size: 15.5px; font-weight: 700; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -17334,13 +17354,13 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
 .sh-tabs { flex: none; display: flex; gap: 12px; padding-top: 10px; padding-bottom: calc(16px + var(--bottom-safe, 0px)); border-top: 1px solid var(--border); background: var(--card-bg); } .sh-tabs .sh-b { flex: 1; min-height: 54px; border-radius: 15px; font-size: 16.5px; font-weight: 700; --c: #7A6A5E; --l: #857569; --k: #4A3E36; }
 .sh-tabs .sh-b.on { --c: var(--terracotta-fill); --l: var(--terracotta-fill); --k: #7A2A08; } .sh-n { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 20px; background: rgba(0,0,0,.28); font-size: 14px; font-variant-numeric: tabular-nums; }
 .sh-more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 18px 0 6px; } .sh-empty { text-align: center; color: var(--muted); font-size: 15px; line-height: 1.6; padding: 34px 12px 10px; max-width: 420px; margin: 0 auto; } .sh-empty > div { font-size: 54px; line-height: 1.2; }
-.sh-lifted { opacity: .3; } .sh-ghost { position: fixed !important; z-index: 1400; pointer-events: none; margin: 0 !important; opacity: .96; box-sizing: border-box; transition: none !important; } .sh-grip.sh-ghost { background: var(--c); color: #fff; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+.sh-lifted { opacity: .3; } .sh-ghost { position: fixed !important; z-index: 1400; pointer-events: none; margin: 0 !important; opacity: .96; box-sizing: border-box; transition: none !important; }
 .sh-aim { outline: 3px dashed var(--c, var(--terracotta)); outline-offset: 3px; } .sh-tile.sh-before::before, .sh-tile.sh-after::before { content: ''; position: absolute; top: 0; bottom: 0; width: 5px; border-radius: 4px; background: var(--terracotta); inset-inline-start: -8px; } .sh-tile.sh-after::before { inset-inline-start: auto; inset-inline-end: -8px; }
-.sh-dep.sh-before::before, .sh-dep.sh-after::before { content: ''; position: absolute; left: 0; right: 0; height: 5px; border-radius: 4px; background: var(--terracotta); top: -2px; } .sh-dep.sh-after::before { top: auto; bottom: -2px; }
+.sh-board .sh-tile:is(.sh-before, .sh-after)::before { top: 5px; bottom: 9px; inset-inline-start: -2.5px; z-index: 3; } .sh-board .sh-tile.sh-after::before { inset-inline-start: auto; inset-inline-end: -2.5px; }
 .sh-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 11px 8px; } #shopTray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px 12px calc(16px + var(--bottom-safe, 0px)); background: var(--card-bg); border-top: 2px solid var(--border); box-shadow: 0 -8px 20px rgba(0,0,0,.22); }
 .sh-chip { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 6px; border-radius: 11px; font-size: 12.5px; line-height: 1.2; font-weight: 600; } .sh-chip.on { outline: 3px solid var(--heading); outline-offset: 2px; } .sh-chip.sh-aim { transform: scale(1.1); outline: 3px solid var(--heading); }
 .sh-lab { display: block; font-size: 13px; font-weight: 600; color: var(--heading); margin: 10px 0 6px; } .sh-lab .form-input { margin-top: 4px; } .sh-choose { margin-bottom: 14px; }
-.sh-orow { display: flex; align-items: center; gap: 12px; padding: 7px 0 11px; border-top: 1px dashed var(--border); } .sh-oname { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); } .sh-step { width: 48px; height: 36px; border-radius: 11px; font-size: 14px; }
+.sh-orow { display: flex; align-items: center; gap: 12px; padding: 7px 0 11px; border-top: 1px dashed var(--border); } .sh-oname { flex: 1; min-width: 0; font-size: 15px; line-height: 1.25; color: var(--ink); display: flex; align-items: center; gap: 9px; } .sh-odot { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 11px; font-size: 20px; } .sh-step { width: 48px; height: 36px; border-radius: 11px; font-size: 14px; }
 #shopOrderOverlay .ml-foot, #shopChangeOverlay .ml-foot, #shopListsOverlay .ml-foot, #shopListOverlay .ml-foot { margin-inline: -22px; z-index: 2; }   /* the raised keys' shadows end under it */
 #shopIconOverlay [hidden] { display: none !important; } .sh-wait { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 8px 0 12px; } .sh-wait > i { display: block; width: 35%; height: 100%; border-radius: 3px; background: var(--terracotta-fill); animation: shWait 1.4s ease-in-out infinite alternate; } @keyframes shWait { from { margin-inline-start: 0; } to { margin-inline-start: 65%; } } .sh-icon { display: flex; gap: 14px; align-items: center; font-size: 14px; line-height: 1.5; } .sh-icon img { border-radius: 16px; flex: none; } .sh-steps { padding-inline-start: 22px; font-size: 14.5px; line-height: 1.6; } .sh-steps li { margin: 6px 0; } .sh-addr { font-size: 13.5px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; margin-bottom: 12px; }
 .sh-leave { position: absolute; inset-inline: 12px; bottom: max(10px, var(--bottom-safe, 0px)); z-index: 6; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: var(--terracotta-fill); color: #fff; font-size: 16px; line-height: 1.4; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,.4); cursor: pointer; } .sh-leave svg { flex: none; animation: shUp 1.1s ease-in-out infinite; }
@@ -17933,7 +17953,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.59</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.60</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18025,7 +18045,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.59</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.60</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -43302,7 +43322,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 💬 CHATS WITH LINKED KITCHENS: ··· More → 🏡 Kitchens and people → 💬 Chats with linked kitchens — or 💬 Chat beside a linked kitchen's name in your recipe list, or in 👥 Family Access. Every conversation, newest first, with what is new; open one to read it all and write (Enter sends, Shift+Enter starts a new line). The same conversations are also on 📬 Link requests. A red dot on ⋯ More and on ⚙️ says something new arrived. 🚩 Report beside a message someone else wrote (here, in 👪 Chat with family members and on 📬 Link requests) tells the app's team about it — see 🚩 REPORT. 🔔 At the foot of the window: notifications when the app is closed, the same switch as in 👪 Chat with family members (see 🔔 CHAT NOTIFICATIONS).",
   "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
-  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): the 🛒 button at the top, beside + Add Recipe ▾ (also ··· More → 🧰 Tools → 🛒 Shopping list) — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too (and more lists beside it, for other shops: SEVERAL SHOPPING LISTS, below). Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. The department's name stands in the coloured bar beside its things (v41.58: at the left, in Hebrew and Arabic at the right), so it takes no line of its own and the list is shorter; in 🕘 History the days stand the same way. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. The bar with a department's name moves the whole department: hold it and drag it up or down; tapped, it opens the order of all of them with ▲ and ▼ (also asked as 'change the order of the departments', 'where is ≡') — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception (also asked as 'offline', 'no internet in the shop'): the list opens from its icon or from the app as this device last saw it, everything on it can be ticked, written and changed, and it all goes to the others by itself when there is a connection again. The first opening, and photos not seen yet, need a connection.",
+  "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): the 🛒 button at the top, beside + Add Recipe ▾ (also ··· More → 🧰 Tools → 🛒 Shopping list) — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too (and more lists beside it, for other shops: SEVERAL SHOPPING LISTS, below). Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department's colour, three across on a phone. THE BLOCKS (v41.60; also asked as 'where are the department names', 'what do the colours mean', 'why do the buttons move', 'the list is too long'): no department is named; the things of one department have one colour and hang together in one shape, and the shapes fit into each other like falling blocks, so that as much as possible is on the screen at once. Buy something: its own shape stays where it is, so the next thing of that department is right there, and the others close up around it; now and then a square stays empty until the next purchase. A thing whose type, amount and note do not fit in one square gets two. When the list opens, the shapes fall into place in less than a second (not on a device set to reduce motion). Which colour is whose: ↕️ The order of the departments, at the end of the list. In 🕘 History the day stands in a bar beside its things. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ↕️ The order of the departments, at the end of the list, shows all of them with their colours and ▲ and ▼ (also asked as 'change the order of the departments', 'where is ≡') — put them the way you walk through your shop: that is the order the shapes start in, each time the list opens. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception (also asked as 'offline', 'no internet in the shop'): the list opens from its icon or from the app as this device last saw it, everything on it can be ticked, written and changed, and it all goes to the others by itself when there is a connection again. The first opening, and photos not seen yet, need a connection.",
   "- 📝 WRITING IS NOT LOST (v41.57; also asked as 'the app closed while I was typing', 'I lost what I wrote', 'draft'): what you write in a recipe's form is kept on this device while you write. If the app closes, or the phone puts it away, before you save, the app asks at the next start: You were writing … → Go on writing. Not now: it is offered again when you open that recipe's form. It becomes the recipe only when you press the save button; saving, or closing the form, forgets it. Kept for 14 days, on this device only",
   "- ⠿ THE ORDER OF THE INGREDIENTS (v41.57; also asked as 'move an ingredient', 'reorder'): in a recipe's form, drag a line by its ⠿; or tap ⠿ and use ▲ ▼; or, with a keyboard, go to ⠿ with Tab and press the arrow up or down. ⇥ sets a line under the one above, ✕ removes it",
   "- ⚠️ CHECK THESE LINES, in an import (v41.57; also asked as 'numbers not found in the text', '[?] in a recipe'): the app compares the numbers of a recipe the AI has read with those of the page, text, file or photo it came from. A line with a number that is not there is listed above ✓ Add to My Collection, to be checked against the original (sometimes it is right, only written differently). [?] stands where something could not be read. Nothing is changed for you, and the list is not kept in the recipe. The same is shown for a translation",
@@ -49931,12 +49951,13 @@ var SHOP_DOOR = (/[?&]shop=([a-z0-9]{40})(?=&|$)/.exec(location.search) || [])[1
 var SHOP_APP = !!SHOP_DOOR || /[?&]shop=1(&|$)/.test(location.search);
 var SHOP_KEY = 'mkn_shop_', SHOP_ID = /^i[0-9a-z]{4,24}$/, SHOP_MAX = 500, SHOP_ON_MAX = 200, SHOP_MUTE_KEY = 'mkn_shop_mute';
 // key, picture, name, colour (white on it reads at 4.5:1 or more), in the order of an ordinary walk through a shop
+// (v41.60 — nothing but its colour names a department in the list: these fifteen were chosen to be as far apart as white words on them allow, for eyes that confuse red and green too)
 var SHOP_DEPS = [
-  ['produce', '\u{1F96C}', 'Fruit and vegetables', '#2C7A33'], ['bakery', '\u{1F35E}', 'Bread and bakery', '#8A5A2B'], ['dairy', '\u{1F95B}', 'Milk, cheese and eggs', '#1D69A8'],
-  ['meat', '\u{1F969}', 'Meat and poultry', '#AE302C'], ['fish', '\u{1F41F}', 'Fish', '#0B6E75'], ['frozen', '\u2744\uFE0F', 'Frozen food', '#4668A0'],
-  ['dry', '\u{1F33E}', 'Pasta, rice and baking', '#75641B'], ['cans', '\u{1F96B}', 'Cans, jars and spreads', '#A24410'], ['spice', '\u{1F9C2}', 'Oils, spices and sauces', '#6B4A3E'],
-  ['sweet', '\u{1F36B}', 'Sweets and snacks', '#8B3A78'], ['drink', '\u{1F964}', 'Drinks', '#594AA6'], ['clean', '\u{1F9FD}', 'Cleaning and home', '#2F7363'],
-  ['care', '\u{1F9F4}', 'Hygiene and pharmacy', '#A2386A'], ['baby', '\u{1F43E}', 'Babies and pets', '#9A4F1C'], ['other', '\u{1F4E6}', 'Other things', '#5C5753'] ];
+  ['produce', '\u{1F96C}', 'Fruit and vegetables', '#146815'], ['bakery', '\u{1F35E}', 'Bread and bakery', '#5E3E10'], ['dairy', '\u{1F95B}', 'Milk, cheese and eggs', '#0149B4'],
+  ['meat', '\u{1F969}', 'Meat and poultry', '#B1070A'], ['fish', '\u{1F41F}', 'Fish', '#074755'], ['frozen', '\u2744\uFE0F', 'Frozen food', '#5061AE'],
+  ['dry', '\u{1F33E}', 'Pasta, rice and baking', '#86690C'], ['cans', '\u{1F96B}', 'Cans, jars and spreads', '#CB3700'], ['spice', '\u{1F9C2}', 'Oils, spices and sauces', '#443024'],
+  ['sweet', '\u{1F36B}', 'Sweets and snacks', '#930F8D'], ['drink', '\u{1F964}', 'Drinks', '#6F39E8'], ['clean', '\u{1F9FD}', 'Cleaning and home', '#177C64'],
+  ['care', '\u{1F9F4}', 'Hygiene and pharmacy', '#D32378'], ['baby', '\u{1F43E}', 'Babies and pets', '#721439'], ['other', '\u{1F4E6}', 'Other things', '#545A60'] ];
 // What things are: department and picture, then the same thing in twelve languages (en he ar de es fr hu it ja pt ru zh). The first
 // word is what is offered while typing; ! = wherever it stands, it decides ("frozen peas" are frozen, "orange juice" is a drink).
 var SHOP_LANGS = 'en he ar de es fr hu it ja pt ru zh'.split(' ');
@@ -50172,7 +50193,7 @@ baby 🐶|dog food|אוכל לכלבים,אוכל לכלב|طعام كلاب|Hun
 baby 🐱|cat food,cat litter|אוכל לחתולים,אוכל לחתול,חול לחתולים|طعام قطط|Katzenfutter,Katzenstreu|comida para gatos,arena para gatos|nourriture pour chat,litière|macskaeledel,macskaalom|cibo per gatti,lettiera|キャットフード,猫砂|comida de gato,areia de gato|корм для кошек,наполнитель|猫粮,猫砂
 `;
 var _shop = {}, _shopQ = {}, _shopDeps = [], _shopDepsQ = false, _shopHid = null, _shopUnsub = null, _shopView = 'buy', _shopEdit = false, _shopUndo = [], _shopNew = {};
-var _shopSettleT = null, _shopSendT = null, _shopNoTap = 0, _shopHold = false, _shopDrag = null, _shopPick = null, _shopWordList = null, _shopKnown = {};
+var _shopSettleT = null, _shopSendT = null, _shopNoTap = 0, _shopHold = false, _shopBoard = null, _shopBoards = [], _shopMine = '', _shopFall = false, _shopTidy = false, _shopSizes = {}, _shopDrag = null, _shopPick = null, _shopWordList = null, _shopKnown = {};
 function shopNow() { return window._mealNow || Date.now(); }
 function shopDepInfo(k) { return SHOP_DEPS.filter(function (d) { return d[0] === k; })[0] || SHOP_DEPS[SHOP_DEPS.length - 1]; }
 function shopDepName(k) { return waSay(shopDepInfo(k)[2]); }
@@ -50295,7 +50316,7 @@ function shopSwitch(lid) {
   if (lid !== _shopLid) {
     shopDragEnd(); clearTimeout(_shopSettleT); _shopSettleT = null; ['shopLookOverlay', 'shopChangeOverlay', 'shopOrderOverlay'].forEach(function (id) { if (document.getElementById(id)) closeM(id); });
     if (_shopHid) { shopKeep(); shopFlush(); shopImgFlush(true); }
-    _shopLid = lid; _shopUndo = []; _shopNew = {}; _shopView = 'buy'; _shopEdit = false; shopLoad();
+    _shopLid = lid; _shopUndo = []; _shopNew = {}; _shopView = 'buy'; _shopEdit = false; _shopFall = true; _shopBoard = null; _shopMine = ''; shopLoad();
     var b = document.getElementById('shopBody'); if (b) b.scrollTop = 0;
   }
   shopStay(); shopTools(); shopSuggest(); shopRender();
@@ -50499,7 +50520,7 @@ function shopApply(ops, soon) {
 function shopRemember(back) { _shopUndo.push(back); if (_shopUndo.length > 30) _shopUndo.shift(); shopUndoPaint(); }
 function shopUndoPaint() { var b = document.getElementById('shopUndo'); if (b) b.disabled = !_shopUndo.length; }
 function shopUndo() {
-  var back = _shopUndo.pop(); if (!back) return false;
+  var back = _shopUndo.pop(); if (!back) return false; _shopTidy = true;
   if (back.deps) { _shopDeps = back.deps; _shopDepsQ = true; shopKeep(); }
   shopApply(back.items || {}); shopUndoPaint();
   return true;
@@ -50696,6 +50717,7 @@ function shopTap(id) {
   var now = shopNow(), n = Object.assign({}, it), ops = {}, back = {}, buy = !it.t, just = !buy && now - it.t < 600000;
   if (buy) { n.t = now; n.k = it.k + 1; } else { n.t = 0; n.a = shopAmount(it); if (!n.a) n.f = it.a ? '' : n.f; if (just) n.k = Math.max(0, it.k - 1); }
   ops[id] = n; back[id] = it;
+  if (buy) _shopMine = shopDepOf(it);   // the piece one is in: it stays where it is
   shopSound(buy ? 'tick' : 'back');
   shopRemember({ items: back }); shopApply(ops, true);
   var el = document.querySelector('#shopBody .sh-tile[data-id="' + id + '"]'); if (el) { el.classList.add('sh-gone'); el.setAttribute('aria-hidden', 'true'); }
@@ -50723,35 +50745,200 @@ function shopTileIn(it) {
   var m = it.i && _shopImg[it.i], pic = m && m.url ? shopImgTag(m.url, 'sh-photo') : '<span class="sh-pic" aria-hidden="true"' + (it.i ? ' data-img="' + it.i + '"' : '') + '>' + shopPicHtml(shopPicOf(it)) + '</span>'; if (it.i && !(m && m.url)) shopImgLoad(it.i);
   return pic + line('sh-name' + (/[^\s\-\u3000-\u9fff]{10}/.test(it.n) ? ' sh-wordy' : ''), it.n) + line('sh-kind', it.y) + line('sh-amt', a) + line('sh-memo', it.m);
 }
-// The name in the bar: one or two lines in the height of one row. Some languages' names are longer: smaller, and if need be without the picture (tried once for each name)
-var _shopBars = {};
-function shopBar1(cls, attrs, pic, name) { return cls + (_shopBars[name] || '') + '"' + attrs + '>' + (pic ? '<span class="sh-dpic" aria-hidden="true">' + pic + '</span>' : '') + '<span class="sh-dname">' + escH(name) + '</span>'; }
-function shopBarsFit(root) {
-  var sure = !document.fonts || document.fonts.status === 'loaded';
-  Array.prototype.forEach.call(root.querySelectorAll('.sh-stick'), function (st) {
-    var el = st.querySelector('.sh-dname'), name = el.textContent; if (_shopBars[name] !== undefined) return;
-    var over = function () { var r = document.createRange(), t, e = el.getBoundingClientRect(); r.selectNodeContents(el); t = r.getBoundingClientRect(); return e.height > 0 && (t.height > e.height + 0.6 || t.width > st.clientWidth - 1); }, cls = '';
-    if (over()) { cls = ' sh-long'; st.classList.add('sh-long'); if (over()) { cls = ' sh-bare'; st.classList.add('sh-bare'); } }
-    if (sure && el.getBoundingClientRect().height > 0) _shopBars[name] = cls;
-  });
+// ── the blocks ── (v41.60) The things of a department hang together in one piece, like the shapes of a falling-blocks game, and the pieces fill the board
+// with as few empty squares as can be. Squares are counted along the rows, `w` in a row. at[square] = the department that has it (a list without departments:
+// each thing is a piece of its own); who[department] = its things in their order; big[thing] = it needs two squares; put[thing] = where it stands.
+// The shape and the seats are two matters: a shape will do when it hangs together and has room for as many doubles as the department has.
+// Bought: its piece keeps its place, the others arrange themselves around it, as few of them as will do.
+function ShopBoard(w) { this.w = w; this.at = {}; this.who = {}; this.big = {}; this.put = {}; }
+ShopBoard.prototype = {
+  next: function (c) { var w = this.w, x = c % w, o = [c + w]; if (x) o.push(c - 1); if (x < w - 1) o.push(c + 1); if (c >= w) o.push(c - w); return o; },
+  squares: function (k) { var at = this.at; return Object.keys(at).map(Number).filter(function (c) { return k === undefined || at[c] === k; }); },
+  kinds: function () { var at = this.at, o = {}; this.squares().forEach(function (c) { (o[at[c]] = o[at[c]] || []).push(c); }); return o; },
+  whole: function (l) { if (l.length < 2) return true; var s = {}, q = [l[0]], n = 0, me = this; l.forEach(function (c) { s[c] = 1; }); s[l[0]] = 0; while (q.length) { n++; me.next(q.pop()).forEach(function (c) { if (s[c]) { s[c] = 0; q.push(c); } }); } return n === l.length; },
+  pairs: function (l) {   // how many doubles there is room for
+    var me = this, w = this.w, s = {}, of = {}, n = 0; l.forEach(function (c) { s[c] = 1; });
+    var find = function (c, seen) { return me.next(c).some(function (d) { if (!s[d] || seen[d]) return false; seen[d] = 1; if (of[d] === undefined || find(of[d], seen)) { of[d] = c; return true; } return false; }); };
+    l.forEach(function (c) { if ((c % w + Math.floor(c / w)) % 2 === 0 && find(c, {})) n++; }); return n;
+  },
+  doubles: function (k) { var big = this.big; return (this.who[k] || []).filter(function (id) { return big[id]; }).length; },
+  fits: function (k, l) { var d = this.doubles(k); return this.whole(l) && (!d || this.pairs(l) >= d); },
+  touch: function (l) { var s = {}, n = 0, me = this; l.forEach(function (c) { s[c] = 1; }); l.forEach(function (c) { me.next(c).forEach(function (d) { if (s[d]) n++; }); }); return n / 2; },   // how round a piece is
+  rows: function () { var l = this.squares(); return l.length ? Math.floor(Math.max.apply(null, l) / this.w) + 1 : 0; },
+  holes: function () { var end = (this.rows() - 1) * this.w, o = []; for (var c = 0; c < end; c++) if (this.at[c] === undefined) o.push(c); return o; },
+  // from the start: one department after the other along a path that turns round at the end of each row, so that every piece hangs together; then rounder pieces, by exchanging squares between neighbours
+  pack: function (deps, big) {
+    var w = this.w, me = this, i = 0; this.at = {}; this.who = {}; this.put = {}; this.big = big || this.big;
+    deps.forEach(function (d) { me.who[d.k] = d.ids.slice(); d.ids.forEach(function (id) { for (var n = me.big[id] ? 2 : 1; n--; i++) { var r = Math.floor(i / w), x = i % w; me.at[r * w + (r % 2 ? w - 1 - x : x)] = d.k; } }); });
+    for (var n = 0; n < 40 && this.rounder(); n++);
+    this.put = {}; Object.keys(this.who).forEach(function (k) { me.tidy(k); }); return this;
+  },
+  rounder: function () {
+    var me = this, best = null, by = this.kinds();
+    this.squares().forEach(function (a) { me.next(a).forEach(function (n) {
+      var A = me.at[a], B = me.at[n]; if (B === undefined || A === B) return; var la = by[A], lb = by[B]; if (la.length > 24 || lb.length > 24) return; var was = me.touch(la) + me.touch(lb), la1 = la.filter(function (c) { return c !== a; }), lb1 = lb.concat(a);
+      lb.forEach(function (b) { var na = la1.concat(b), nb = lb1.filter(function (c) { return c !== b; }), g = me.touch(na) + me.touch(nb) - was; if (g > 0 && (!best || g > best.g) && me.fits(A, na) && me.fits(B, nb)) best = { g: g, a: a, b: b }; });
+    }); });
+    if (best) { var t = this.at[best.a]; this.at[best.a] = this.at[best.b]; this.at[best.b] = t; } return !!best;
+  },
+  // the seats of one piece, in the things' own order along the rows
+  tidy: function (k) { var me = this; this.who[k].forEach(function (id) { delete me.put[id]; }); return this.seat(k); },
+  // whoever still has a square stays on it; the others get what is left (nearest to where they were)
+  seat: function (k) {
+    var me = this, w = this.w, s = {}, taken = {}, ids = this.who[k] || [], free = function () { return me.squares(k).filter(function (c) { return !taken[c]; }).sort(function (a, b) { return a - b; }); };
+    this.squares(k).forEach(function (c) { s[c] = 1; });
+    var stay = ids.filter(function (id) { var p = me.put[id]; if (!p || p.length !== (me.big[id] ? 2 : 1) || !p.every(function (c) { return s[c] && !taken[c]; })) return false; p.forEach(function (c) { taken[c] = 1; }); return true; });
+    var go = ids.filter(function (id) { return stay.indexOf(id) < 0; }), need = function () { return go.filter(function (id) { return me.big[id]; }).length; };
+    while (stay.length && me.pairs(free()) < need()) { var n = me.pairs(free()), one = stay.filter(function (id) { return me.pairs(free().concat(me.put[id])) > n + (me.big[id] ? 1 : 0); })[0] || stay[stay.length - 1]; stay.splice(stay.indexOf(one), 1); me.put[one].forEach(function (c) { delete taken[c]; }); go.push(one); }
+    go.sort(function (a, b) { return ids.indexOf(a) - ids.indexOf(b); });
+    var far = function (id, c) { var p = me.put[id]; return p ? Math.abs(p[0] % w - c % w) + Math.abs(Math.floor(p[0] / w) - Math.floor(c / w)) : 0; }, left = need(), was = {};
+    go.forEach(function (id) { was[id] = me.put[id]; });
+    go.forEach(function (id) {
+      var l = free(), o = l.slice().sort(function (a, b) { return far(id, a) - far(id, b) || a - b; }), to = null; if (me.big[id]) left--;
+      o.some(function (c) { if (!me.big[id]) { if (!left || me.pairs(l.filter(function (x) { return x !== c; })) >= left) to = [c]; } else [c % w < w - 1 ? c + 1 : -1, c + w, c % w ? c - 1 : -1, c - w].some(function (d) { if (l.indexOf(d) >= 0 && (!left || me.pairs(l.filter(function (x) { return x !== c && x !== d; })) >= left)) to = [Math.min(c, d), Math.max(c, d)]; return to; }); return to; });
+      if (!to) return; me.put[id] = to; to.forEach(function (c) { taken[c] = 1; });
+    });
+    return this;
+  },
+  // An empty square travels: a piece takes it and leaves another of its own empty, and so on until far(square) is 0. The fewest moves, then the rounder pieces. `keep`: the piece that stays.
+  chain: function (h, far, keep) {
+    var me = this, seen = {}, was = this.at, q = [{ h: h, cost: 0, way: 0, moves: [], at: was }], out = null;
+    for (var n = 0, most = Object.keys(was).length > 80 ? 70 : 220; q.length && n < most; n++) {
+      var i = 0; q.forEach(function (x, j) { if (x.way < q[i].way) i = j; }); var s = q.splice(i, 1)[0]; if (seen[s.h] > 1) continue; seen[s.h] = (seen[s.h] || 0) + 1; if (!far(s.h)) { out = s.moves; break; } me.at = s.at;
+      var by = {}, all = me.kinds(); me.next(s.h).forEach(function (c) { if (me.at[c] !== undefined) by[me.at[c]] = 1; }); Object.keys(all).forEach(function (k) { if (all[k].length === 1 && !by[k]) by[k] = 1.6; });   // a department of one thing can go anywhere
+      Object.keys(by).forEach(function (k) {
+        if (k === keep) return; var l = all[k], t = me.touch(l), to = [];
+        l.forEach(function (c) { if (seen[c] > 1 || s.moves.some(function (m) { return m[1] === c; })) return; var p = l.filter(function (x) { return x !== c; }).concat(s.h), cost = s.cost + by[k] + 0.35 * (t - me.touch(p)); to.push({ h: c, p: p, cost: cost, way: cost + 0.3 * far(c) }); });
+        to.sort(function (x, y) { return x.way - y.way; }).filter(function (x) { return me.fits(k, x.p); }).slice(0, 5).forEach(function (x) { x.moves = s.moves.concat([[x.h, s.h]]); x.at = me.moved(s.at, x.h, s.h); x.p = null; q.push(x); });
+      });
+    }
+    this.at = was; return out;
+  },
+  moved: function (at, from, to) { var o = {}; Object.keys(at).forEach(function (c) { o[+c === from ? to : c] = at[c]; }); return o; },
+  move: function (l) { var me = this; l.forEach(function (m) { me.at[m[1]] = me.at[m[0]]; delete me.at[m[0]]; }); return l.length; },
+  // a whole department of two or three squares out of the last row, into empty ones that lie together
+  hop: function (keep) {
+    var me = this, h = this.holes(), end = (this.rows() - 1) * this.w, by = this.kinds(), to = null; if (h.length < 2) return 0;
+    var pick = function (k, m, l) { if (l.length === m) return me.fits(k, l) ? l : null; for (var i = l.length ? h.indexOf(l[l.length - 1]) + 1 : 0; i < h.length; i++) { var r = pick(k, m, l.concat(h[i])); if (r) return r; } return null; };
+    var k = Object.keys(by).filter(function (x) { var l = by[x]; return !to && x !== keep && l.length > 1 && l.length < 4 && l.length <= h.length && Math.max.apply(null, l) >= end && (to = pick(x, l.length, [])); })[0];
+    return k ? this.move(by[k].map(function (c, i) { return [c, to[i]]; })) : 0;
+  },
+  fill: function (keep) {
+    var me = this, n = 0, go = 1; while (go) { go = 0; var end = this.rows() - 1; this.holes().some(function (c) { var p = me.chain(c, function (h) { return Math.max(0, end - Math.floor(h / me.w)); }, keep); go = p ? me.move(p) : 0; return go; }); go = go || this.hop(keep); n += go; } return n;
+  },
+  // Squares only the piece that stays can reach (inside it, or nothing else is left below): it gives one of its own, if that leaves fewer empty
+  lend: function (keep) {
+    var me = this, n = 0, go = 1, tries = this.squares().length > 80 ? 3 : 12; while (go && tries > 0) { go = 0; var h = this.holes(), l = this.squares(keep), was = this.at, best = null; if (!h.length || l.length < 2) break;
+      h.forEach(function (x) { if (!me.next(x).some(function (c) { return l.indexOf(c) >= 0; })) return;
+        l.map(function (c) { var p = l.filter(function (y) { return y !== c; }).concat(x); return { c: c, p: p, t: me.touch(p) }; }).sort(function (a, b) { return b.t - a.t; }).filter(function (y) { return me.fits(keep, y.p); }).slice(0, 4).forEach(function (y) {
+          if (tries-- < 1) return; me.at = me.moved(was, y.c, x); var m = 1 + me.fill(keep), left = me.holes().length; if (left < h.length && (!best || left < best.left || left === best.left && m < best.m)) best = { left: left, m: m, at: me.at }; me.at = was; }); });
+      if (best) { this.at = best.at; n += best.m; go = 1; } } return n;
+  },
+  kindOf: function (id) { var who = this.who; return Object.keys(who).filter(function (k) { return who[k].indexOf(id) >= 0; })[0]; },
+  // bought (or gone): `keep` = the piece one is in, if it is another
+  take: function (id, keep) {
+    var me = this, k = this.kindOf(id), gone = this.put[id] || [], n = 0; if (k === undefined) return 0; gone.forEach(function (c) { delete me.at[c]; }); delete this.put[id]; delete this.big[id]; this.who[k].splice(this.who[k].indexOf(id), 1); if (!this.who[k].length) delete this.who[k];
+    var l = this.squares(k), best = null, open = gone.slice();
+    while (!this.fits(k, l) && open.length) {   // out of the middle: one of its own closes the gap (for a double perhaps two)
+      best = null; open.forEach(function (g) { l.forEach(function (x) { var p = l.filter(function (y) { return y !== x; }).concat(g), t = me.touch(p) + (me.fits(k, p) ? 100 : 0); if (!best || t > best.t) best = { x: x, g: g, t: t }; }); }); if (!best) break;
+      n += this.move([[best.x, best.g]]); open.splice(open.indexOf(best.g), 1); l = this.squares(k);
+    }
+    if (!this.fits(k, l)) { this.pack(this.list()); return -1; }
+    keep = keep !== undefined && this.who[keep] ? keep : l.length ? k : undefined; n += this.fill(keep); if (keep === k) n += this.lend(k);   // (what somebody else bought moves nothing of the piece one is in)
+    this.gave = this.holes().length > 2; if (this.gave) { n += this.fill(); if (this.holes().length > 2) { this.pack(this.list()); return -1; } }   // only then does the piece give way
+    this.seats(); return n;
+  },
+  seats: function () { var me = this; Object.keys(this.who).forEach(function (k) { me.seat(k); }); return this; },
+  list: function () { var me = this, o = [], done = {}; this.squares().sort(function (a, b) { return a - b; }).forEach(function (c) { var k = me.at[c]; if (!done[k]) { done[k] = 1; o.push({ k: k, ids: me.who[k] }); } }); return o; },
+  add: function (id, k, big, keep) {
+    var me = this, fresh = !this.who[k], n = 0, ok = true; if (big) this.big[id] = 1; else delete this.big[id];
+    if (fresh) { this.who[k] = [id]; var end = Math.max(0, this.rows() - 1) * this.w, to = null; for (var c = end; !to && c < end + 2 * this.w; c++) if (this.at[c] === undefined) { if (!big) to = [c]; else me.next(c).forEach(function (d) { if (!to && d > c && me.at[d] === undefined) to = [c, d]; }); } to.forEach(function (c) { me.at[c] = k; }); n = this.fill(keep); }
+    else { ok = this.grow(k, keep); if (ok && big) { this.who[k].push(id); ok = this.grow(k, keep); if (!ok) this.who[k].pop(); } if (!big || !ok) this.who[k].push(id); }
+    if (!ok || this.holes().length > 2 || !this.fits(k, this.squares(k))) { this.pack(this.list()); return -1; }
+    this.seats(); return n;
+  },
+  grow: function (k, stay) {   // one more square for this piece: an empty one of the last row travels to it
+    var me = this, w = this.w, l = this.squares(k), size = Math.max(Math.ceil((this.squares().length + 1) / w), this.rows()) * w, free = [], best = null; for (var c = 0; c < size; c++) if (this.at[c] === undefined) free.push(c);
+    var far = function (h) { var m = Math.min.apply(null, l.map(function (c) { return Math.abs(c % w - h % w) + Math.abs(Math.floor(c / w) - Math.floor(h / w)); })) - 1; return m || (me.fits(k, l.concat(h)) ? 0 : 0.5); };
+    [stay, undefined].some(function (s) { var at = me.at; free.forEach(function (f) { if (best && !best.length) return; var p = me.chain(f, far, k); if (p && !(s !== undefined && s !== k && p.some(function (m) { return at[m[0]] === s; })) && (!best || p.length < best.length)) { best = p; best.f = f; } }); return best; });
+    if (!best) return false; var h = best.length ? best[best.length - 1][0] : best.f; this.move(best); this.at[h] = k; return true;
+  }
+};
+// How wide the board is: three across on every phone (Tony: "Always 3 across"), more where there is room
+function shopCols(body) { var w = Math.min(body.clientWidth || 0, 1128) - 12; return w < 580 ? 3 : Math.floor(w / 134); }
+// What a thing needs: 0 = a square, 1 = a square with a smaller picture and smaller words, 2 = two squares (Tony: "In case the content is too big for a single square, we can give it the size of a double square"). Tried once for each content
+function shopSizesOf(on, w, body) {
+  var wide = Math.round((Math.min(body.clientWidth || 390, 1128) - 12) / w / 3), sure = !document.fonts || document.fonts.status === 'loaded', key = function (it) { return [wide, it.n, it.y, shopAmount(it), it.m, it.i ? 1 : ''].join('\n'); }, out = {}, ask = on.filter(function (it) { var k = _shopSizes[key(it)]; out[it.id] = k || 0; return k === undefined; });
+  if (!ask.length) return out;
+  var box = document.createElement('div'); box.className = 'sh-board sh-probe'; box.style.cssText = '--w:' + w + ';--n:1;--x:0;--y:0;width:' + (Math.min(body.clientWidth || 390, 1128) - 12) + 'px'; box.innerHTML = ask.map(function (it) { return '<span class="sh-tile">' + shopTileIn(it) + '</span>'; }).join('');
+  ask.forEach(function (it, i) { if (!it.i) return; var p = document.createElement('span'); p.className = 'sh-photo'; box.children[i].replaceChild(p, box.children[i].firstElementChild); });   // (a photo needs its room before it is here)
+  body.appendChild(box);
+  var l = Array.prototype.slice.call(box.children), full = l.map(shopFull); l.forEach(function (e, i) { if (full[i]) e.classList.add('sh-snug'); }); var still = l.map(function (e, i) { return full[i] && shopFull(e); });
+  ask.forEach(function (it, i) { out[it.id] = still[i] ? 2 : full[i] ? 1 : 0; if (sure && l[i].offsetHeight) _shopSizes[key(it)] = out[it.id]; }); box.remove();
+  return out;
 }
-function shopDepHtml(k, list) {
-  var d = shopDepInfo(k), name = shopDepName(k);
-  return '<section class="sh-dep sh-side" data-dep="' + k + '" style="' + shopPaint(k) + '" aria-label="' + escA(name) + '"><div class="sh-dhead" onclick="shopOrder()"><button type="button" class="' + shopBar1('sh-stick sh-grip', ' data-bar="' + k + '" title="' + escA(waSay('Drag to reorder')) + '" aria-label="' + escA(waSay('Drag to reorder') + ': ' + name) + '"', d[1], name) + '</button></div>'
-    + '<div class="sh-grid">' + list.map(shopTile).join('') + '</div></section>';
+function shopFull(e) { var a = e.firstElementChild, z = e.lastElementChild; while (a && a.classList.contains('sh-sq')) a = a.nextElementSibling; if (!a || !e.offsetHeight) return false; var top = 1e9, end = 0; for (; a; a = a.nextElementSibling) { top = Math.min(top, a.offsetTop); end = Math.max(end, a.offsetTop + a.offsetHeight); } return end - top > e.offsetHeight - 17; }   // (offsets: not touched by an animation)
+// The board as it is now: what was bought leaves its piece where it is, what is new joins its piece, and only a new list (or order, or width) is put together from the start
+function shopArrange(on, body) {
+  var flat = shopFlat(), w = shopCols(body), size = shopSizesOf(on, w, body), order = flat ? [] : shopDepOrder(), key = _shopLid + '|' + w + '|' + order.join(), b = _shopBoard, now = {}, by = {};
+  on.forEach(function (it) { var k = flat ? it.id : shopDepOf(it); now[it.id] = { k: k, big: size[it.id] === 2 }; (by[k] = by[k] || []).push(it.id); });
+  var deps = (flat ? on.map(function (it) { return it.id; }) : order.filter(function (k) { return by[k]; })).map(function (k) { return { k: k, ids: by[k] }; }), sig = key + '#' + Object.keys(now).sort().map(function (id) { return id + (flat ? '' : now[id].k) + (now[id].big ? '2' : ''); }).join();
+  var gone = b && b.key === key ? Object.keys(b.put).filter(function (id) { return !now[id] || b.kindOf(id) !== now[id].k || !!b.big[id] !== now[id].big; }) : [], come = b && b.key === key ? on.filter(function (it) { return !b.put[it.id] || gone.indexOf(it.id) >= 0; }) : on;
+  if (!b || b.key !== key || !Object.keys(b.put).length || gone.length + come.length > 12 || (flat && _shopTidy)) {
+    b = _shopBoard = new ShopBoard(w); b.key = key; _shopBoards = []; var big = {}; on.forEach(function (it) { if (now[it.id].big) big[it.id] = 1; }); b.pack(deps, big);
+  } else {
+    var was = _shopBoards.filter(function (x) { return x.sig === sig; })[0];
+    if (was && gone.length + come.length) Object.assign(b, JSON.parse(was.b));                       // undone: everything is where it was
+    else { gone.forEach(function (id) { b.take(id, flat ? undefined : _shopMine); }); come.forEach(function (it) { b.add(it.id, now[it.id].k, now[it.id].big, flat ? undefined : _shopMine); }); }
+    if (!flat) deps.forEach(function (d) { if (b.who[d.k].join() !== d.ids.join()) { b.who[d.k] = d.ids; if (_shopTidy) b.tidy(d.k); } });
+  }
+  _shopTidy = false; _shopBoards = _shopBoards.filter(function (x) { return x.sig !== sig; }).slice(-14).concat({ sig: sig, b: JSON.stringify({ at: b.at, who: b.who, big: b.big, put: b.put }) }); b.size = size;
+  return b;
 }
+// One thing on the board: a button over its square, or its two; each square knows on which sides its department goes on
+function shopBlock(it, b) {
+  var p = b.put[it.id], w = b.w, k = b.at[p[0]], x = p[0] % w, y = Math.floor(p[0] / w), size = b.size[it.id], fresh = _shopNew[it.id];
+  var sq = p.map(function (c, i) {
+    var col = c % w, on = { s: col > 0 && b.at[c - 1] === k, e: col < w - 1 && b.at[c + 1] === k, u: c >= w && b.at[c - w] === k, d: b.at[c + w] === k }, to = { s: -1, e: 1, u: -w, d: w };
+    var cls = Object.keys(on).map(function (n) { return on[n] ? ' sh-j' + n + ((n === 'e' || n === 'd') && p.indexOf(c + to[n]) < 0 ? ' sh-l' + n : '') : ''; }).join('');
+    var turn = ['eu', 'ed', 'su', 'sd'].filter(function (t) { return on[t[0]] && on[t[1]] && b.at[c + to[t[0]] + to[t[1]]] !== k; }).map(function (t) { return '<i class="sh-in sh-in' + t[0] + ' sh-in' + t[1] + '"></i>'; }).join('');   // the piece goes on at two sides, and not in the corner between them
+    return '<i class="sh-sq' + cls + '"' + (i ? ' style="--' + (p[1] === p[0] + 1 ? 'a' : 'b') + ':1"' : '') + '>' + turn + '</i>'; }).join('');
+  return '<button type="button" class="sh-tile' + (p.length < 2 ? '' : p[1] === p[0] + 1 ? ' sh-wide' : ' sh-tall') + (size === 1 ? ' sh-snug' : '') + (fresh ? ' sh-new' : '') + '" style="' + shopPaint(shopDepOf(it)) + ';--x:' + x + ';--y:' + y + '" data-id="' + it.id + '" onclick="shopTap(' + jsA(it.id) + ')"' + (it.f ? ' title="' + escA(it.f) + '"' : '') + '>' + sq + shopTileIn(it) + '</button>';
+}
+function shopBoardHtml(on, body) {
+  var b = shopArrange(on, body), flat = shopFlat(), by = {}; on.forEach(function (it) { var k = shopPlace(it); (by[k] = by[k] || []).push(it); });
+  return '<div class="sh-board" style="--w:' + b.w + ';--n:' + b.rows() + '">' + (flat ? ['all'] : shopDepOrder()).filter(function (k) { return by[k]; }).map(function (k) { return '<section class="sh-dep" data-dep="' + k + '"' + (flat ? '' : ' aria-label="' + escA(shopDepName(k)) + '"') + '>' + by[k].map(function (it) { return shopBlock(it, b); }).join('') + '</section>'; }).join('') + '</div>';
+}
+function shopStill() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+// Whatever moved slides to its new place; `was` = where everything stood on the screen
+function shopWhere(body) { var o = {}; if (!shopStill()) Array.prototype.forEach.call(body.querySelectorAll('.sh-board .sh-tile:not(.sh-gone)'), function (e) { o[e.getAttribute('data-id')] = e.getBoundingClientRect(); }); return o; }
+function shopSlide(body, was) {
+  Array.prototype.forEach.call(body.querySelectorAll('.sh-board .sh-tile'), function (e) {
+    var a = was[e.getAttribute('data-id')]; if (!a || !e.animate || e.classList.contains('sh-new')) return; var r = e.getBoundingClientRect(), x = a.left + a.width / 2 - r.left - r.width / 2, y = a.top + a.height / 2 - r.top - r.height / 2;   // (from middle to middle: it may have been drawn small, on its way in)
+    if (Math.abs(x) + Math.abs(y) > 2) e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.9,.4,1)' }); });
+}
+// The list opens: the pieces fall into place, the lowest first; all of it within a second
+function shopFalls(body, b) {
+  var by = {}, h = body.clientHeight || 600; if (shopStill()) return 0;
+  Object.keys(b.put).forEach(function (id) { var k = b.kindOf(id), y = Math.floor(b.put[id][0] / b.w); by[k] = by[k] || { y: 0, ids: [] }; by[k].ids.push(id); by[k].y = Math.max(by[k].y, y); });
+  var l = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.y - x.y; }), step = Math.min(70, 480 / Math.max(1, l.length - 1)), up = Math.min(h, b.rows() * 112) + 60;
+  l.forEach(function (p, i) { p.ids.forEach(function (id) { var e = body.querySelector('.sh-tile[data-id="' + id + '"]'); if (e && e.animate) e.animate([{ transform: 'translateY(' + -up + 'px)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none', offset: 0.78, easing: 'ease-out' }, { transform: 'translateY(-7px)', offset: 0.89, easing: 'ease-in' }, { transform: 'none' }], { duration: 480, delay: i * step, fill: 'backwards' }); }); });
+  return Math.round(480 + (l.length - 1) * step);
+}
+// Two squares are not always enough either: smaller words, then the end of a long note is left for 📝 Details
+function shopTrim(body) { var l = Array.prototype.filter.call(body.querySelectorAll('.sh-board .sh-wide, .sh-board .sh-tall'), shopFull); l.forEach(function (e) { e.classList.add('sh-snug'); }); l.filter(shopFull).forEach(function (e) { e.classList.add('sh-cut'); }); }
 function shopFootHtml(any) {
   var many = _shopView === 'buy' && _shopMain ? '<button type="button" class="pl-btn" onclick="shopListsOpen()">' + mealSay(shopLids().length ? '\u{1F5C2}\uFE0F The lists' : '+ New list') + '</button>' : '';
-  return '<div class="sh-more">' + (any && _shopView === 'buy' ? '<button type="button" class="pl-btn" onclick="shopClear()">' + mealSay('\u{1F5D1}\uFE0F Clear the list') + '</button><button type="button" class="pl-btn" onclick="shopShare()">' + mealSay('\u{1F4E4} Send or copy the list') + '</button>' : '')
+  return '<div class="sh-more">' + (any > 1 && !shopFlat() ? '<button type="button" class="pl-btn" onclick="shopOrder()">\u2195\uFE0F ' + mealSay('The order of the departments') + '</button>' : '') + (any && _shopView === 'buy' ? '<button type="button" class="pl-btn" onclick="shopClear()">' + mealSay('\u{1F5D1}\uFE0F Clear the list') + '</button><button type="button" class="pl-btn" onclick="shopShare()">' + mealSay('\u{1F4E4} Send or copy the list') + '</button>' : '')
     + many + (!any && _shopView === 'buy' ? shopClipBtn('shoppingList') : '')
     + (iosApp() || androidApp() || shopIosIcon() ? '' : '<button type="button" class="pl-btn" onclick="shopIcon()">' + mealSay('\u{1F4F1} An icon of its own') + '</button>') + '</div>';
 }
 function shopRender() {
   var body = document.getElementById('shopBody'); if (!body) return false;
-  var top = body.scrollTop, f = document.activeElement, keep = f && body.contains(f) ? (f.getAttribute('data-id') || f.getAttribute('data-bar') || f.getAttribute('onclick')) : '', html = '';
+  var top = body.scrollTop, f = document.activeElement, keep = f && body.contains(f) ? (f.getAttribute('data-id') || f.getAttribute('onclick')) : '', html = '', was = _shopFall || _shopView !== 'buy' ? {} : shopWhere(body), falls = false;
   if (_shopView === 'buy') {
-    var by = {}, on = shopOn(), flat = shopFlat(); on.forEach(function (it) { var k = shopPlace(it); (by[k] = by[k] || []).push(it); });
-    html = on.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: bought. Hold: details. Hold and drag: move it.') + '</div>' + (flat ? '<section class="sh-dep" data-dep="all"><div class="sh-grid">' + on.map(shopTile).join('') + '</div></section>' : shopDepOrder().filter(function (k) { return by[k]; }).map(function (k) { return shopDepHtml(k, by[k]); }).join(''))
+    var on = shopOn(); falls = _shopFall && on.length > 0; if (falls) { _shopFall = false; _shopBoard = null; }
+    html = on.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: bought. Hold: details. Hold and drag: move it.') + '</div>' + shopBoardHtml(on, body)
       : _shopState === 'wait' ? '<div class="sh-empty"><div aria-hidden="true">\u23F3</div>' + mealSay('Fetching the list\u2026') + '</div>'
       : '<div class="sh-empty"><div aria-hidden="true">\u{1F9FA}</div>' + mealSay('There is nothing to buy. Write what you need in the box above, or bring things back from \u{1F558} History.') + '</div>';
     html += shopFootHtml(on.length);
@@ -50759,12 +50946,12 @@ function shopRender() {
     var past = shopPast(), days = [], at = {}, today = mealIso(new Date(shopNow()));
     past.forEach(function (it) { var d = mealIso(new Date(it.t)); if (!at[d]) { at[d] = []; days.push(d); } at[d].push(it); });
     html = past.length ? '<div class="sh-hint">' + mealSay(_shopEdit ? 'Tap something to change it.' : 'Tap: back on the list. Hold: details.') + '</div>' + days.map(function (d) {
-      return '<section class="sh-dep sh-side"><div class="sh-dhead sh-day"><span class="' + shopBar1('sh-stick', '', '', d === today ? waSay('Today') : mealFmt(d, { weekday: 'long', day: 'numeric', month: 'short' })) + '</span></div><div class="sh-grid">' + at[d].map(shopTile).join('') + '</div></section>'; }).join('')
+      return '<section class="sh-dep sh-side"><div class="sh-dhead sh-day"><div class="sh-stick"><span class="sh-dname">' + escH(d === today ? waSay('Today') : mealFmt(d, { weekday: 'long', day: 'numeric', month: 'short' })) + '</span></div></div><div class="sh-grid">' + at[d].map(shopTile).join('') + '</div></section>'; }).join('')
       : '<div class="sh-empty"><div aria-hidden="true">\u{1F558}</div>' + mealSay('What you buy is kept here: one tap puts it back on the list.') + '</div>';
     html += shopFootHtml(false);
   }
-  body.innerHTML = html; shopBarsFit(body); body.scrollTop = top; _shopNew = {};
-  if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('data-id') === keep || b.getAttribute('data-bar') === keep || b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
+  body.innerHTML = html; body.scrollTop = top; if (_shopView === 'buy' && _shopBoard) { shopTrim(body); if (falls) shopFalls(body, _shopBoard); else shopSlide(body, was); } _shopNew = {};
+  if (keep) { var again = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return b.getAttribute('data-id') === keep || b.getAttribute('onclick') === keep; })[0]; if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
   shopListsDraw(); shopCounts(); shopBar();
   return true;
 }
@@ -50886,7 +51073,7 @@ function shopShow(v) { clearTimeout(_shopSettleT); _shopSettleT = null; _shopVie
 function shopEditing() { _shopEdit = !_shopEdit; shopTools(); return shopRender(); }
 function openShop(first) {   // first: the first list, whichever was on the screen the last time (after something was put on it)
   _shopLid = ''; shopLoad(); var stay = first === true ? '' : shopStayed(); if (stay && _shopLists[stay]) { _shopLid = stay; shopLoad(); }
-  _shopView = 'buy'; _shopEdit = false; _shopUndo = [];
+  _shopView = 'buy'; _shopEdit = false; _shopUndo = []; _shopFall = true; _shopBoard = null; _shopMine = '';
   var ic = function (id, sign, label, fn) { return '<button type="button" class="sh-ic" id="' + id + '" onclick="' + fn + '" title="' + escA(label) + '" aria-label="' + escA(label) + '">' + sign + '</button>'; };
   var ov = mealWindow('shopOverlay', 'pl-card sh-card', '<div class="sh-top"><div class="ask-title"><button type="button" class="sh-title" onclick="shopListsOpen()" title="' + escA(waSay('The lists: switch, add, remove')) + '"><span id="shopOverlayTitle">' + mealSay('\u{1F6D2} Shopping list') + '</span> <span class="sh-drop" aria-hidden="true">\u25BE</span></button></div>'
     + ic('shopUndo', '\u21A9\uFE0E', waSay('Undo'), 'shopUndo()') + ic('shopMuteBtn', '\u{1F50A}', '', 'shopMute()') + ic('shopEditBtn', '\u270F\uFE0F', waSay('Change things'), 'shopEditing()')
@@ -50911,7 +51098,7 @@ function openShop(first) {   // first: the first list, whichever was on the scre
 }
 function closeShop() {
   shopFlush(); shopImgFlush(true); shopDragEnd(); clearTimeout(_shopSettleT); _shopSettleT = null;
-  shopStay(); _shopEd = null;
+  shopStay(); _shopEd = null; _shopBoard = null; _shopBoards = []; _shopMine = '';
   ['shopOverlay', 'shopLookOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopPickOverlay', 'shopIconOverlay', 'shopListsOverlay', 'shopListOverlay'].forEach(function (id) { var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); } });
   shopStopListening(); _shopPick = null; _shopState = ''; document.documentElement.classList.remove('shop-app');
 }
@@ -50931,6 +51118,7 @@ function shopLeaveHow() {
   t.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg><span>' + mealSay('To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.') + '</span>';
   ov.firstChild.appendChild(t); setTimeout(function () { t.remove(); }, 12000); return t;
 }
+window.addEventListener('resize', function () { var b = document.getElementById('shopBody'); if (b && _shopView === 'buy' && _shopBoard && !_shopDrag && shopCols(b) !== _shopBoard.w) shopRender(); });   // a phone turned on its side
 function shopFine() { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return false; } }
 function shopCloseOne(id) {   // closeM's (also Escape's)
   if (id === 'shopOverlay') { if (!document.documentElement.classList.contains('shop-app')) closeShop(); return; }   // from its own icon the list is the app
@@ -51256,7 +51444,7 @@ function shopForget(id) {
   toastAction(waSay('Deleted: {1}', it.n), waSay('Undo'), shopUndo, 7000);
   return true;
 }
-// ── the order of the departments ── (its bar tapped; held and dragged, the department moves straight away)
+// ── the order of the departments ── (from the end of the list; it shows which colour is whose, too)
 function shopOrder() {
   if (Date.now() < _shopNoTap) return false;
   document.body.appendChild(mealWindow('shopOrderOverlay', 'ml-shop', mealTop('shopOrderOverlay', 'The order of the departments') + '<div class="ml-note">' + mealSay('Put them in the order you walk through your shop.') + '</div><div id="shopOrderList"></div><div class="ml-foot"><button type="button" class="pl-btn pl-go" onclick="closeM(\'shopOrderOverlay\')">' + mealSay('Done') + '</button></div>', 1250));
@@ -51266,7 +51454,7 @@ function shopOrderDraw() {
   var box = document.getElementById('shopOrderList'); if (!box) return false;
   var l = shopDepOrder();
   box.innerHTML = l.map(function (k, i) { var n = shopDepName(k), b = function (by, sign, say, off) { return '<button type="button" class="sh-b sh-step" data-k="' + k + by + '"' + (off ? ' disabled' : '') + ' onclick="shopDepStep(' + jsA(k) + ',' + by + ')" aria-label="' + escA(waSay(say) + ': ' + n) + '">' + sign + '</button>'; };
-    return '<div class="sh-orow"><span class="sh-oname">' + shopDepInfo(k)[1] + ' ' + escH(n) + '</span>' + b(-1, '\u25B2', 'Move up', !i) + b(1, '\u25BC', 'Move down', i === l.length - 1) + '</div>'; }).join('');
+    return '<div class="sh-orow"><span class="sh-oname"><span class="sh-odot" style="background:' + shopDepInfo(k)[3] + '" aria-hidden="true">' + shopDepInfo(k)[1] + '</span>' + escH(n) + '</span>' + b(-1, '\u25B2', 'Move up', !i) + b(1, '\u25BC', 'Move down', i === l.length - 1) + '</div>'; }).join('');
   return true;
 }
 function shopDepStep(k, by) {
@@ -51277,24 +51465,23 @@ function shopDepStep(k, by) {
 }
 function shopSetDeps(l) { shopRemember({ deps: shopDepOrder() }); _shopDeps = shopCleanDeps(l); _shopDepsQ = true; shopApply({}); return _shopDeps; }
 // ── dragging ── a thing: hold it (a mouse: just pull), then to another place, another department, or a department in the tray that comes up;
-// a department: the same way, by its bar. A thing held and let go without moving, or just held on: 📝 its details; a bar: the order of the departments.
+// Held and let go without moving, or just held on: 📝 its details.
 function shopDown(ev) {
   if (ev.button > 0 || _shopDrag || !ev.target.closest) return;
   _shopHold = false;
-  var grip = ev.target.closest('.sh-dep[data-dep] > .sh-dhead'), tile = grip ? null : ev.target.closest('.sh-tile'); if (!grip && !tile) return;
-  var el = grip ? grip.closest('.sh-dep') : tile, d = _shopDrag = { el: el, dep: !!grip, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== 'mouse', on: false, moved: false, still: !grip && _shopView !== 'buy' };
-  if (!grip || d.touch) d.timer = setTimeout(function () { if (_shopDrag !== d) return; if (d.touch && !d.still) shopLift(d); else shopHeld(d); }, d.touch ? 380 : 600);
+  var tile = ev.target.closest('.sh-tile'); if (!tile) return;
+  var d = _shopDrag = { el: tile, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== 'mouse', on: false, moved: false, still: _shopView !== 'buy' };
+  d.timer = setTimeout(function () { if (_shopDrag !== d) return; if (d.touch && !d.still) shopLift(d); else shopHeld(d); }, d.touch ? 380 : 600);
   document.addEventListener('pointermove', shopMove); document.addEventListener('pointerup', shopUp); document.addEventListener('pointercancel', shopDragEnd);
 }
 function shopHeld(d) { var id = d.el.getAttribute('data-id'); _shopHold = d.touch; shopDragEnd(); _shopNoTap = Date.now() + 400; try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {} return shopChange(id); }
 function shopLift(d) {
   d.on = true; _shopHold = d.touch; clearTimeout(d.timer);
-  if (d.touch && !d.dep) d.open = setTimeout(function () { if (_shopDrag === d && !d.moved) shopHeld(d); }, 550);   // whoever goes on holding waits for something to open
-  var r = d.el.getBoundingClientRect(), head = d.dep ? d.el.querySelector('.sh-grip') : d.el, h = head.getBoundingClientRect();
-  var g = d.ghost = head.cloneNode(true); g.className += ' sh-ghost'; g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true');
+  if (d.touch) d.open = setTimeout(function () { if (_shopDrag === d && !d.moved) shopHeld(d); }, 550);   // whoever goes on holding waits for something to open
+  var h = d.el.getBoundingClientRect(), g = d.ghost = d.el.cloneNode(true); g.className += ' sh-ghost'; g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true');
   g.style.cssText += ';' + (d.el.getAttribute('style') || '') + ';left:' + h.left + 'px;top:' + h.top + 'px;width:' + h.width + 'px;height:' + h.height + 'px;';
   document.body.appendChild(g); d.gx = d.x0 - h.left; d.gy = d.y0 - h.top; d.el.classList.add('sh-lifted');
-  if (!d.dep && !d.still && !shopFlat()) { var k = d.el.closest('.sh-dep').getAttribute('data-dep'), ov = document.getElementById('shopOverlay'), tr = document.createElement('div'); tr.id = 'shopTray'; tr.className = 'sh-tray'; tr.setAttribute('aria-hidden', 'true');
+  if (!d.still && !shopFlat()) { var k = d.el.closest('.sh-dep').getAttribute('data-dep'), ov = document.getElementById('shopOverlay'), tr = document.createElement('div'); tr.id = 'shopTray'; tr.className = 'sh-tray'; tr.setAttribute('aria-hidden', 'true');
     tr.innerHTML = shopDepOrder().map(function (x) { return '<span class="sh-b sh-chip' + (x === k ? ' on' : '') + '" style="' + shopPaint(x) + '" data-drop="' + x + '">' + shopDepInfo(x)[1] + ' ' + escH(shopDepName(x)) + '</span>'; }).join(''); d.wait = setTimeout(function () { if (_shopDrag === d && d.moved) ov.querySelector('.sh-card').appendChild(tr); }, 120); d.tray = tr; }
   try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
 }
@@ -51304,7 +51491,7 @@ function shopMove(e) {
   if (Math.hypot(d.x - d.x0, d.y - d.y0) > (d.on ? 14 : 8)) d.moved = true;   // a finger that holds is never quite still
   if (!d.on) { if (!d.moved) return; if (d.touch || d.still) return shopDragEnd(); shopLift(d); }
   if (d.tray && d.moved && !d.tray.parentNode && document.getElementById('shopOverlay')) document.querySelector('#shopOverlay .sh-card').appendChild(d.tray);
-  d.ghost.style.transform = 'translate(' + (d.dep ? 0 : d.x - d.x0) + 'px,' + (d.y - d.y0) + 'px) scale(' + (d.tray && d.tray.parentNode && d.y > d.tray.getBoundingClientRect().top ? 0.5 : 1.06) + ')';   // small over the tray: the names stay in sight
+  d.ghost.style.transform = 'translate(' + (d.x - d.x0) + 'px,' + (d.y - d.y0) + 'px) scale(' + (d.tray && d.tray.parentNode && d.y > d.tray.getBoundingClientRect().top ? 0.5 : 1.06) + ')';   // small over the tray: the names stay in sight
   shopAim(d);
   if (!d.roll) { var body = document.getElementById('shopBody'), step = function () { if (_shopDrag !== d || !body) return; var r = body.getBoundingClientRect(), low = d.tray && d.tray.parentNode ? d.tray.getBoundingClientRect().top : r.bottom, v = d.y < r.top + 50 ? -9 : d.y > low - 46 && d.y < low ? 9 : 0; if (v) { body.scrollTop += v; shopAim(d); } d.roll = requestAnimationFrame(step); }; d.roll = requestAnimationFrame(step); }
 }
@@ -51312,23 +51499,20 @@ function shopAim(d) {
   Array.prototype.forEach.call(document.querySelectorAll('.sh-aim,.sh-before,.sh-after'), function (x) { x.classList.remove('sh-aim', 'sh-before', 'sh-after'); });
   var el = document.elementFromPoint(d.x, d.y), rtl = document.documentElement.dir === 'rtl', r; d.to = null;
   if (!el || !el.closest) return;
-  var chip = el.closest('#shopTray [data-drop]'), tile = el.closest('#shopBody .sh-tile'), sec = el.closest('#shopBody .sh-dep[data-dep]');
-  // The nearest one counts: a finger just above the first department, or in the gap between two things, means what is beside it
-  var near = function (list, x) { var best = null, far = 1e9; Array.prototype.forEach.call(list, function (n) { var b = n.getBoundingClientRect(), dx = x === null ? 0 : Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - d.y, 0, d.y - b.bottom), m = dx * dx + dy * dy * 4; if (m < far) { far = m; best = n; } }); return best; };
-  if (d.dep) { sec = near(document.querySelectorAll('#shopBody .sh-dep[data-dep]'), null); if (!sec || sec === d.el) return; r = sec.getBoundingClientRect(); d.to = { dep: sec.getAttribute('data-dep'), after: d.y > r.top + r.height / 2 }; sec.classList.add(d.to.after ? 'sh-after' : 'sh-before'); return; }
+  var chip = el.closest('#shopTray [data-drop]'), tile = el.closest('#shopBody .sh-tile');
+  // The nearest one counts: a finger over an empty square means what is beside it
+  var near = function (list, x) { var best = null, far = 1e9; Array.prototype.forEach.call(list, function (n) { var b = n.getBoundingClientRect(), dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - d.y, 0, d.y - b.bottom), m = dx * dx + dy * dy * 4; if (m < far) { far = m; best = n; } }); return best; };
   if (chip) { d.to = { dep: chip.getAttribute('data-drop') }; chip.classList.add('sh-aim'); return; }
-  if (sec && !tile && el.closest('.sh-grid')) tile = near(sec.querySelectorAll('.sh-tile'), d.x);
-  if (tile && tile !== d.el) { r = tile.getBoundingClientRect(); var after = (d.x > r.left + r.width / 2) !== rtl; d.to = { dep: sec.getAttribute('data-dep'), by: tile.getAttribute('data-id'), after: after }; tile.classList.add(after ? 'sh-after' : 'sh-before'); return; }
-  if (sec && !tile) { d.to = { dep: sec.getAttribute('data-dep') }; sec.classList.add('sh-aim'); }
+  if (!tile && el.closest('#shopBody')) tile = near(document.querySelectorAll('#shopBody .sh-tile'), d.x);
+  if (tile && tile !== d.el) { r = tile.getBoundingClientRect(); var after = (d.x > r.left + r.width / 2) !== rtl; d.to = { dep: tile.closest('.sh-dep').getAttribute('data-dep'), by: tile.getAttribute('data-id'), after: after }; tile.classList.add(after ? 'sh-after' : 'sh-before'); return; }
 }
 function shopUp(e) {
   var d = _shopDrag; if (!d || e.pointerId !== d.id) return;
-  var on = d.on, moved = d.moved, to = d.to, key = d.el.getAttribute(d.dep ? 'data-dep' : 'data-id'), dep = d.dep;
+  var on = d.on, moved = d.moved, to = d.to, key = d.el.getAttribute('data-id');
   shopDragEnd(); if (!on) return;
-  if (!moved && dep) { _shopNoTap = 0; shopOrder(); }
   _shopNoTap = Date.now() + 400;   // the click that follows a drag is not a tap
-  if (!moved) { if (!dep) shopChange(key); return; }
-  if (to) { if (dep) shopDropDep(key, to.dep, to.after); else shopDrop(key, to.dep, to.by, to.after); shopSound('tick'); }
+  if (!moved) { shopChange(key); return; }
+  if (to) { shopDrop(key, to.dep, to.by, to.after); shopSound('tick'); }
 }
 function shopDragEnd() {
   var d = _shopDrag; _shopDrag = null; document.removeEventListener('pointermove', shopMove); document.removeEventListener('pointerup', shopUp); document.removeEventListener('pointercancel', shopDragEnd);
@@ -51342,10 +51526,9 @@ function shopDrop(id, dep, by, after) {
   if (i >= 0) at = i + (after ? 1 : 0);
   var o = !l.length ? it.o : at === 0 ? l[0].o - 1 : at >= l.length ? l[l.length - 1].o + 1 : (l[at - 1].o + l[at].o) / 2, ops = {}, back = {};
   ops[id] = Object.assign({}, it, { o: o, d: dep === 'all' ? it.d : dep === shopKnowIt(it).d ? '' : dep }); back[id] = it;
-  shopRemember({ items: back }); shopApply(ops);
+  _shopTidy = true; shopRemember({ items: back }); shopApply(ops);
   return true;
 }
-function shopDropDep(k, by, after) { var l = shopDepOrder().filter(function (x) { return x !== k; }), i = l.indexOf(by); if (i < 0) return false; l.splice(i + (after ? 1 : 0), 0, k); shopSetDeps(l); return true; }
 // ── from a recipe, and from the meal plan ──
 function shopPlain(name) { var s = noBold(String(name || '')).trim(), c = s.split(/\s*[,(\u060C]/)[0].trim(); return c.length > 1 ? c : s; }   // "onion, chopped" is bought as "onion"
 function shopFromRecipe(ref, linked) {

@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798553327096,
- "count": 3612,
+ "count": 3614,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3614,6 +3614,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "A concluir o início de sessão… Se fechou a janela, prima o botão novamente.",
+  "The sign-in did not finish. Press the button to try again.": "O início de sessão não foi concluído. Prima o botão para tentar novamente."
  }
 }

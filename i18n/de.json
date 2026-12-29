@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798553327096,
- "count": 3836,
+ "count": 3838,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3838,6 +3838,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Anmeldung wird abgeschlossen… Falls du das Fenster selbst geschlossen hast, drücke noch einmal auf den Button.",
+  "The sign-in did not finish. Press the button to try again.": "Die Anmeldung wurde nicht abgeschlossen. Drücke auf den Button, um es noch einmal zu versuchen."
  }
 }
