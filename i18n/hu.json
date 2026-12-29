@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798540578098,
- "count": 3607,
+ "count": 3625,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3609,6 +3609,24 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Preparing the photo…": "A fotó előkészítése…",
+  "The photo is not ready yet. Try again in a moment.": "A fotó még nincs kész. Próbáld újra egy pillanat múlva.",
+  "You were writing “{1}”": "Ezt írtad: „{1}”",
+  "You were writing a recipe": "Egy receptet írtál",
+  "It was not saved. Put back what you had written?": "Nem lett elmentve. Visszategyük, amit írtál?",
+  "Put it back": "Visszateszem",
+  "Start again": "Újrakezdem",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "Az alkalmazás mentés előtt bezárult, de amit írtál, megmaradt. Folytatod?",
+  "Go on writing": "Folytatom az írást",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ Ez az eszköz megtelt. A receptjeid a felhőbe kerülnek, de ezen az eszközön nem maradnak meg: szabadíts fel rajta helyet.",
+  "Not saved: this device is full": "Nincs elmentve: ez az eszköz megtelt",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "Nincs több hely a receptjeidnek ezen az eszközön. Még ne zárd be az alkalmazást: ments most egy biztonsági másolatot, majd szabadíts fel helyet az eszközön.",
+  "💾 Save a backup file": "💾 Biztonsági másolat mentése fájlba",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ Ezen az eszközön nincs hely a(z) „{1}” fotójának. Szabadíts fel helyet, majd add hozzá újra.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ Vesd össze ezeket a sorokat az eredetivel: olyan szám van bennük, amely nem szerepel a szövegben.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ Valamit itt nem lehetett elolvasni, ezt [?] jelöli.",
+  "Move this line up or down": "A sor mozgatása fel vagy le",
+  "Delete this line": "Sor törlése"
  }
 }

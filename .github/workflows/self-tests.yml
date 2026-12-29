@@ -302,6 +302,14 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/clear-sent-recipes.test.mjs" .
           /tmp/hh/node_modules/.bin/firebase emulators:exec --only firestore --project demo-gifts "node clear-sent-recipes.test.mjs $GITHUB_WORKSPACE/tools/clear-sent-recipes.mjs"
 
+      # v41.57 — a backup is only as good as its restore: a made-up database backed up, encrypted, put back and compared
+      # (tools/backup-firestore.mjs → tools/restore-firestore.mjs), names with ':' and '@' included.
+      - name: Backup and restore (emulator)
+        run: |
+          mkdir -p /tmp/bkp && cd /tmp/bkp
+          echo '{"emulators":{"firestore":{"port":8086},"ui":{"enabled":false},"singleProjectMode":false}}' > firebase.json
+          TOOLS="$GITHUB_WORKSPACE/tools" /tmp/hh/node_modules/.bin/firebase emulators:exec --only firestore --project demo-backup "node $GITHUB_WORKSPACE/tests/backup-restore.test.mjs"
+
       # v36.91 — the job that publishes the languages into i18n/*.json, run
       # against the emulator with the real rules (translations are public).
       - name: Language publishing job (emulator)

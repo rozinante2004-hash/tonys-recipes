@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.56 -->
+<!-- Tony's Recipes Collection v41.57 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3593,6 +3593,7 @@ window.selfTestKeepAwake = selfTestKeepAwake;
 async function runSelfTests() {
   if(_selfTestRunning) return;
   _selfTestRunning = true;
+  try { localStorage.setItem(SELF_TEST_AT_KEY, String(Date.now())); } catch (e) {}   // v41.57 — another tab takes in none of its recipes
   selfTestKeepAwake(true);   // v40.41 — at the tap, before anything waits
   const btn = document.getElementById('selfTestRunBtn');
   btn.disabled = true; btn.textContent = '⏳ Running...';
@@ -3712,7 +3713,7 @@ async function runSelfTests() {
     _selfTestUnpark(_parked);    // language, units, sync state, backup record, cloud
   }
 
-  _selfTestRunning = false;
+  _selfTestRunning = false; try { localStorage.removeItem(SELF_TEST_AT_KEY); } catch (e) {}
   selfTestLockClose(false);                                   // v38.49
   btn.disabled = false;
   btn.textContent = '▶ Run Again';
@@ -4077,7 +4078,7 @@ function showSelfTestDetail(testId) {
     ${canAutofix ? `
     <div style="padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
       <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">⚡ A runtime patch is available for this session only. A permanent code fix will still be needed.</div>
-      <button onclick="selfTestAutoFix('${testId}',this)" style="width:100%;padding:10px;background:#4F7AFF;color:white;border:none;border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">⚡ Apply Runtime Fix</button>
+      <button onclick="selfTestAutoFix('${testId}',this)" style="width:100%;padding:10px;background:#3A62E0;color:white;border:none;border-radius:8px;font-family:DM Sans,Heebo,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">⚡ Apply Runtime Fix</button>
     </div>` : ''}
   `;
 
@@ -10273,7 +10274,7 @@ function localScopeRead() {
   try { var v = JSON.parse(localStorage.getItem(LOCAL_SCOPE_KEY) || 'null'); return (v && v.uid) ? v : null; } catch(e) { return null; }
 }
 function localScopeNote(uid, hid) {
-  if (!uid) return;
+  if (!uid) return; _tabScope = uid;
   try { localStorage.setItem(LOCAL_SCOPE_KEY, JSON.stringify({ uid: uid, hid: hid || '', at: Date.now() })); } catch(e) {}
 }
 function localUnsent() {
@@ -10287,7 +10288,7 @@ function localUnsent() {
 // Planner's and the meal plan's copy (the next account to sign in here met the last one's plan, and could save it into its own kitchen).
 function localCopyKeys() {
   var out = [];
-  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|shop_(?!mute$))/.test(k)) out.push(k); }
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|edit_draft|shop_(?!mute$))/.test(k)) out.push(k); }
   return out;
 }
 async function localCopyClear(why) {
@@ -13593,7 +13594,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.56';
+var APP_VERSION = 'v41.57';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -16191,7 +16192,7 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 .sug-card-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
 .sug-add-btn { background: var(--terracotta-fill); color: white; border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-family: 'DM Sans', 'Heebo', sans-serif; font-weight: 500; cursor: pointer; transition: background 0.15s; }
 @media (hover: hover) { .sug-add-btn:hover { background: #a83a0c; } }
-.sug-add-btn.added { background: #7A8C6E; cursor: default; }
+.sug-add-btn.added { background: #65765A; cursor: default; }
 
 /* TRANSLATE MODAL */
 .translate-modal { max-width: 620px; }
@@ -16204,8 +16205,12 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 .translate-ing-row[dir=rtl] { flex-direction: row-reverse; }
 .translate-step { display: flex; gap: 8px; margin-bottom: 7px; font-size: 13px; line-height: 1.6; }
 .translate-step-num { min-width: 22px; height: 22px; background: var(--terracotta-fill); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
-.save-translation-btn { margin-top: 14px; width: 100%; padding: 10px; background: #7A8C6E; color: white; border: none; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
-@media (hover: hover) { .save-translation-btn:hover { background: #5e6e54; } }
+.read-check { background: #FFF8E8; border: 1px solid #E8D9A8; border-radius: 8px; padding: 9px 11px; font-size: 13px; color: #7A5C00; line-height: 1.5; margin-top: 10px; }   /* v41.57 */
+.read-check ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.read-check li { margin: 3px 0; overflow-wrap: anywhere; }
+.read-check-of { opacity: .85; }
+.save-translation-btn { margin-top: 14px; width: 100%; padding: 10px; background: #65765A; /* v41.57 — white on #7A8C6E was 3.6 : 1 on the button that adds every import */ color: white; border: none; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+@media (hover: hover) { .save-translation-btn:hover { background: #566849; } }
 
 /* FREE-HAND IMPORT MODAL */
 .freehand-modal { max-width: 580px; }
@@ -16369,7 +16374,7 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 }
 @media (hover: hover) { .sug-add-btn:hover:not(:disabled) { box-shadow: 0 3px 0 #7a2b08, 0 4px 6px rgba(0,0,0,0.22); transform: translateY(-1px); } }
 .sug-add-btn:active:not(:disabled) { box-shadow: 0 1px 0 #7a2b08; transform: translateY(2px); }
-.sug-add-btn.added { background: #7A8C6E; box-shadow: 0 3px 0 #3d4e35; }
+.sug-add-btn.added { background: #65765A; box-shadow: 0 3px 0 #3d4e35; }
 
 /* Conv toggle options */
 .conv-opt {
@@ -17264,6 +17269,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .sh-amt { font-size: 13px; font-weight: 600; line-height: 1.2; background: rgba(0,0,0,.26); border-radius: 20px; padding: 2px 9px; max-width: 100%; overflow-wrap: anywhere; }
 .sh-kind { font-size: 13.5px; font-weight: 600; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .sh-memo { font-size: 12.5px; line-height: 1.25; font-weight: 400; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .sh-amt + .sh-memo { margin-top: 2px; }
 .sh-det { display: flex; gap: 16px; align-items: center; margin: 4px 0 14px; } #shopCP { flex: none; width: 116px; border: none; background: none; padding: 0; font: inherit; cursor: pointer; } #shopCP .sh-tile { width: 100%; box-sizing: border-box; margin-bottom: 7px; } .sh-look { width: 100%; margin: 12px 0 0; }
+@media (max-width: 379px) { .sh-det { gap: 10px; } #shopCP { width: 92px; } .sh-count .sh-b { width: 40px; } #shopCA { padding-inline: 3px; } }   /* v41.57 — on a 320 px phone nothing was left of the box between − and +, on 360 not enough for 1000 */
 .sh-photo { display: block; width: 100%; height: 80px; object-fit: cover; border-radius: 10px; background: #fff; pointer-events: none; margin-bottom: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.4); } @media (min-width: 700px) { .sh-photo { height: 98px; } }
 .sh-lookp { display: flex; justify-content: center; align-items: center; min-height: 120px; margin: 4px 0 14px; } .sh-lookp .sh-tile { width: 122px; } .sh-lookp .sh-pic { font-size: 62px; } .sh-art { display: inline-block; width: 1.45em; height: 1.45em; margin: -.12em 0; vertical-align: middle; } .sh-big { display: block; max-width: 100%; max-height: 46vh; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); } .sh-wait { font-size: 40px; }
 .sh-files { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .sh-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; } .sh-file input { position: absolute; width: 1px; height: 1px; opacity: 0; } .sh-file:focus-within { outline: 3px solid var(--terracotta); outline-offset: 2px; } .sh-lookn { text-align: center; margin: 10px 0 2px; }
@@ -17517,10 +17523,10 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
 .ing-row-sub .ing-sub-input {
   font-weight: 700; color: var(--terracotta); font-size: 12.5px; letter-spacing: 0.3px;
 }
-.ing-row-indent input[placeholder="Ingredient name"] { padding-inline-start: 34px; }
+.ing-row-indent input.ing-nm { padding-inline-start: 34px; }   /* v41.57 — by class: the hint is translated, so in other languages an indented line did not look it */
 /* A real border rather than a painted gradient: cheaper, and one less thing in
    a scrolling container that can composite badly. */
-.ing-row-indent input[placeholder="Ingredient name"],
+.ing-row-indent input.ing-nm,
 .ing-row-sub.ing-row-indent .ing-sub-input { box-shadow: inset 20px 0 0 -19px var(--border); }
 .ing-indent-btn {
   background: none; border: none; color: var(--muted); cursor: pointer;
@@ -17548,8 +17554,8 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   outline: none;
   direction: auto;
 }
-.ing-row input:focus { background: rgba(193,68,14,0.04); }
-.ing-row input[placeholder="Amount"] { border-right: 1px solid var(--border); }
+.ing-row input:focus { background: rgba(193,68,14,0.04); } .ing-row input:focus-visible, .ing-row-indent input.ing-nm:focus-visible, .ing-row-sub.ing-row-indent .ing-sub-input:focus-visible { box-shadow: inset 0 0 0 2px var(--terracotta); }
+.ing-row input.ing-amt { border-inline-end: 1px solid var(--border); }
 .ing-del {
   background: none;
   border: none;
@@ -17584,6 +17590,9 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   touch-action: none;
 }
 .ing-handle:active { cursor: grabbing; }
+.ing-row { position: relative; }
+.ing-steps { position: absolute; inset-inline-start: 26px; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; gap: 6px; padding: 4px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 14px rgba(40,24,12,.28); }   /* v41.57 — ▲ ▼, after a tap on ⠿ */
+.ing-steps button { width: 44px; height: 36px; border: none; border-radius: 9px; background: var(--terracotta-fill); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
 
 
 /* ── DIET TAGS ── */
@@ -17874,7 +17883,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.56</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.57</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -17966,7 +17975,7 @@ html.shop-app #loginScreen { display: none !important; }   /* v41.46 — the lis
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.56</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.57</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -19530,13 +19539,12 @@ function recipeIngredientNames(r) {
     .map(function(i){ return noBold((i && i.n) == null ? '' : i.n).toLowerCase(); });   // v38.87 — without bold marks
 }
 function recipeMatchesQuery(r, raw) {
-  var parsed = parseSearchQuery(raw);
-  var lc = function(v){ return String(v == null ? '' : v).toLowerCase(); };
+  var parsed = parseSearchQuery(raw), fold = searchFold;
   // v39.46 — a word, or how recipes in the collection's other languages write it (searchAlsoForms: "mushrooms" also
   // finds "פטריות"); the forms arrive from the kitchen dictionary a moment after the typing stops.
-  var asWritten = function(t){ return [t].concat(searchAlsoForms(t)); };
+  var asWritten = function(t){ return [t].concat(searchAlsoForms(t)).map(fold).filter(Boolean); };
   if (parsed.must.length) {
-    var names = recipeIngredientNames(r);
+    var names = recipeIngredientNames(r).map(fold);
     // ALL of them, each matched as a substring so Hebrew prefixes (ה/ו/ב/ל)
     // still work without a stemmer — the same reasoning as waSearch.
     var all = parsed.must.every(function(t){
@@ -19548,18 +19556,34 @@ function recipeMatchesQuery(r, raw) {
   var q = parsed.text;
   if (!q) return true;
   // Defensive: a recipe with a missing field must never break the whole grid.
-  var text = recipeSearchText(r), ings = recipeIngredientNames(r), steps = null;
-  return asWritten(q).some(function(w) {
+  var text = recipeSearchText(r).map(fold), ings = recipeIngredientNames(r).map(fold), steps = null;
+  if (!fold(q)) return true;
+  if (asWritten(q).some(function(w) {
     if (text.some(function(t){ return t.includes(w); }) || ings.some(function(n){ return n.includes(w); })) return true;
     // allSteps, not r.steps: a collection's flat steps are empty and the text
     // lives in its parts, so the method of every collected recipe was
     // unsearchable. It also maps {t,ind} step objects back to their text —
     // String({t:'…'}) is "[object Object]", so indented steps never matched
     // either (v36.12).
-    if (!steps) steps = allSteps(r).map(function(st){ return lc(noBold(st)); });
+    if (!steps) steps = allSteps(r).map(function(st){ return fold(noBold(st)); });
     return steps.some(function(st){ return st.includes(w); });
-  });
+  })) return true;
+  // v41.57 — several words, in any order: each of them in the name, the meal type or the ingredients. "lemon chicken" found
+  // nothing while "Chicken with lemon" stood in the list. (Not the method: "chocolate cake" would bring whatever goes into a cake tin.)
+  var words = q.split(/\s+/).filter(fold); if (words.length < 2) return false;
+  return words.every(function(t){ return asWritten(t).some(function(w){ return text.some(function(x){ return x.includes(w); }) || ings.some(function(x){ return x.includes(w); }); }); });
 }
+// v41.57 (the audit of 29 Dec 2026) — how a word is compared: "creme brulee" is "Crème brûlée", "shepherds" is "Shepherd’s" (an iPhone types ’),
+// "קוטג'" is "קוטג׳", with or without vowel points, "stir fry" is "stir-fry". Remembered per text, so typing stays as quick as it was.
+var _searchFolds = new Map(), SEARCH_FOLD_LIG = { '\u0153':'oe', '\u00E6':'ae', '\u00F8':'o', '\u0142':'l', '\u00DF':'ss', '\u0131':'i' };
+function searchFold(t) {
+  t = String(t == null ? '' : t); var k = _searchFolds.get(t); if (k !== undefined) return k;
+  k = t.toLowerCase();
+  if (/[^\x00-\x7f]/.test(k)) k = k.replace(/[\u05BE\u2010-\u2015\u2212]/g, ' ').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u0153\u00E6\u00F8\u0142\u00DF\u0131]/g, function(c){ return SEARCH_FOLD_LIG[c]; });
+  k = k.replace(/['"`\u2018-\u201F\u00B4\u05F3\u05F4\u2032\u2033]/g, '').replace(/[-\s]+/g, ' ').trim();
+  if (_searchFolds.size > 30000) _searchFolds.clear(); _searchFolds.set(t, k); return k;
+}
+window.searchFold = searchFold;
 // Every short field a search may legitimately hit, the collection's parts
 // included. A recipe inside a collection has its own name, meal type and
 // difficulty, and searching for any of them must find the collection holding
@@ -22351,6 +22375,10 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v41.57 — nothing written is lost, a full device, and what was read as it was written
+  'Move this line up or down', 'Delete this line',
+  'Preparing the photo…', 'The photo is not ready yet. Try again in a moment.', 'You were writing “{1}”', 'You were writing a recipe', 'It was not saved. Put back what you had written?', 'Put it back', 'Start again', 'The app closed before it was saved, and what you had written is kept. Go on with it?', 'Go on writing',
+  '⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.', 'Not saved: this device is full', 'There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.', '💾 Save a backup file', '⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.', '⚠️ Check these lines against the original: they hold a number that was not found in the text.', '⚠️ Something here could not be read, and is marked [?].',
   // v41.19 — the photos that have not reached the cloud: said on the device that misses them, and on the one that holds them
   '📸 One photo has not reached the cloud yet. Open the app on the device it was added on, and it will arrive here.', '📸 {1} photos have not reached the cloud yet. Open the app on the device they were added on, and they will arrive here.', 'Send {1} photos to the cloud?', 'Send 1 photo to the cloud?',
   'Different in the cloud: {1}. The cloud’s copy wins on every load, so these are what keeps coming back:',
@@ -27772,11 +27800,11 @@ function ingredientLinesHtml(lines, pfx, awkOut, lk) {   // lk: rlPrep — the r
 // The first number of an amount as the app shows it before scaling ("200 g" → 200, "1/2 tsp" → 0.5); null when the
 // amount does not begin with a number ("a pinch") — such a line stays as words.
 function dynBase(cv) {
-  var m = String(cv == null ? '' : cv).match(/^([\d./]+)/);
-  if (!m) return null;
-  var n = parseFraction(m[1]);
-  return (isNaN(n) || !(n > 0) || !isFinite(n)) ? null : n;
+  var m = amtRead(cv);
+  return m && !m.pre.trim() && m.a.how !== 'w' && m.a.n > 0 ? m.a.n : null;
 }
+// …and what stands before and after the box: ["1 1/2", " cups"] (v41.57)
+function dynSplit(sc) { var m = amtRead(sc); return m && !m.pre.trim() ? [String(sc).trim().slice(0, m.a.end - m.pre.length), String(sc).trim().slice(m.a.end - m.pre.length)] : [String(sc), '']; }
 // A number as a person types it: 300, 1.5, 1,5, 3/4, 1 1/2, ½, 1½. NaN for anything else.
 var DYN_FRACTIONS = { '\u00BD': .5, '\u00BC': .25, '\u00BE': .75, '\u2153': 1/3, '\u2154': 2/3, '\u215B': .125, '\u215C': .375, '\u215D': .625, '\u215E': .875 };
 function dynParse(text) {
@@ -27798,7 +27826,7 @@ function dynNumber(n) {
 }
 // The amount as a box to type in, with the rest of it (the unit, the far end of a range) beside it as words.
 function dynAmountHtml(key, cv, sc, name) {
-  var m = String(sc).match(/^([\d./]+)([\s\S]*)$/) || ['', String(sc), ''];
+  var m = [''].concat(dynSplit(sc));
   var shown = (viewDynAnchor && viewDynAnchor.key === key) ? viewDynAnchor.text : m[1];
   return '<input class="dyn-amt" type="text" inputmode="decimal" autocomplete="off" data-dyn="' + escA(key) + '" data-base="' + dynBase(cv) + '" data-cv="' + escA(cv) + '" value="' + escA(shown) + '"'
     + ' aria-label="' + escA(name) + '" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" oninput="dynLive(this)" onchange="dynSettle(this)">'
@@ -27835,7 +27863,7 @@ function dynRefresh(inHand) {
   var modal = document.getElementById('viewModal'); if (!modal) return;
   var r = recipes.find(function(x){ return x.id === viewId; });
   Array.prototype.forEach.call(modal.querySelectorAll('.dyn-amt'), function(inp) {
-    var sc = scaleAmt(inp.getAttribute('data-cv'), viewMult), mm = String(sc).match(/^([\d./]+)([\s\S]*)$/) || ['', String(sc), ''];
+    var sc = scaleAmt(inp.getAttribute('data-cv'), viewMult), mm = [''].concat(dynSplit(sc));
     if (inp !== inHand) inp.value = mm[1];
     var rest = inp.parentNode ? inp.parentNode.querySelector('.dyn-rest') : null;
     if (rest) rest.textContent = mm[2];            // the far end of a range follows its near end, in the line in hand too
@@ -29180,10 +29208,12 @@ function showPhotoSourcePicker(id, recipeName) {
 // the path of every photo you add, which is exactly why the old name was
 // dangerous: it read like part of the Storage feature that was being deleted.
 async function compressPhotoToDataUrl(file, recipeId) {
-  return new Promise(function(resolve) {
+  return new Promise(function(resolve, reject) {
     var rd = new FileReader();
+    rd.onerror = function() { reject(new Error('the file could not be read')); };   // v41.57 — it used to wait for ever
     rd.onload = function(e) {
       var img = new Image();
+      img.onerror = function() { reject(new Error('not a picture this browser can show')); };
       img.onload = function() {
         var attempts = [
           {dim:600,q:0.75},{dim:500,q:0.65},{dim:400,q:0.60},{dim:300,q:0.55}
@@ -29318,6 +29348,7 @@ function cvtNum(s) {
         total += parseFloat(fr[1]) / den; any = true; continue;
       }
       if (/^\d+(\.\d+)?$/.test(parts[i])) { total += parseFloat(parts[i]); any = true; continue; }
+      if (/^\d+,\d+$/.test(parts[i]) && !/^[1-9]\d{0,2},\d{3}$/.test(parts[i])) { total += parseFloat(parts[i].replace(',', '.')); any = true; continue; }   // v41.57 — 1,5
       return null;                                   // a word: this is not a number
     }
   }
@@ -29342,7 +29373,7 @@ function cvtIng(amt, targetUnit) {
     if (!Object.prototype.hasOwnProperty.call(tbl, canon)) continue;
     var m = res[canon] && res[canon].exec(amt);
     if (!m) continue;
-    var num = m[1].trim();
+    var num = m[1].trim(); if (canon === 'g' || canon === 'ml') num = num.replace(/\b([1-9]\d{0,2})[.,](\d{3})\b/g, '$1$2');   // v41.57 — 1.000 g is a thousand: it was "0 oz"
     var rg = /^(.+?)\s*([-–—]|\bto\b)\s*(.+)$/i.exec(num);
     if (rg) {
       var lo = cvtNum(rg[1]), hi = cvtNum(rg[3]);
@@ -29376,20 +29407,93 @@ function fmtAmt(n){
   var a = Math.abs(n);
   if (a >= 100) return String(Math.round(n / 5) * 5);
   if (a >= 20)  return String(Math.round(n));
-  if (a >= 2)   return String(Math.round(n * 2) / 2);       // nearest half
-  if (a >= 0.5) return String(Math.round(n * 4) / 4);       // nearest quarter
+  if (a >= 0.5 && a < 10 && Math.abs(n * 3 - Math.round(n * 3)) < 0.02) return String(parseFloat(n.toFixed(2)));   // v41.57 — a third is measured as a third: ⅓ doubled was "0.75"
+  if (a >= 10)  return String(Math.round(n * 2) / 2);       // nearest half
+  if (a >= 0.5) return String(Math.round(n * 4) / 4);       // nearest quarter (v41.57 — from 2 up it was a half: 1.5 × 1.5 = 2.25 showed as 2.5)
   return String(parseFloat(n.toFixed(2)));
 }
+// ─── ONE READER OF AMOUNTS (v41.57, the audit of 29 Dec 2026) ─────────────────
+// The scale read only what begins with plain digits, so a doubled recipe said "½ cup" where the cook needs 1, "2½ cups" for 1½ (its first digit
+// doubled, the rest left), "2,5 kg" for 1,5 — while the method, which has a reader of its own, had them right. Everything that multiplies an
+// amount reads it here now: ½, 1½, 1 ½, 1 1/2, 1-1/2, 1/2, 1.5, 1,5, 1,000 g, ranges ("2–3", "2 to 3", "2 עד 3"), a sign before the number
+// ("~200 g", "כ-200 גרם"), numbers as words in Hebrew and English ("חצי כוס", "כוס וחצי", "שתי כפות", "half a cup"), a second amount ("1 cup + 2 tbsp")
+// and the same amount said twice ("1 cup (240 ml)"; but not the size of a tin: "2 (400 g) cans"). What is written in fractions stays in
+// fractions. And what holds a number that cannot be read is never left looking as if it had been scaled: "×2" is written beside it.
+var AMT_VULGAR = { '\u00BD': 1/2, '\u00BC': 1/4, '\u00BE': 3/4, '\u2153': 1/3, '\u2154': 2/3, '\u215B': 1/8, '\u215C': 3/8, '\u215D': 5/8, '\u215E': 7/8, '\u2155': 1/5, '\u2156': 2/5, '\u2157': 3/5, '\u2158': 4/5, '\u2159': 1/6, '\u215A': 5/6 };
+var AMT_V = Object.keys(AMT_VULGAR).join('');
+var AMT_WORDS = { 'half a': .5, 'half an': .5, half: .5, 'a quarter': .25, quarter: .25, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
+  'שלושת רבעי': .75, 'שלושה רבעי': .75, 'שני שליש': 2/3, 'חצי': .5, 'רבע': .25, 'שליש': 1/3, 'אחת': 1, 'אחד': 1, 'שתי': 2, 'שתיים': 2, 'שני': 2, 'שניים': 2, 'שלוש': 3, 'שלושה': 3, 'ארבע': 4, 'ארבעה': 4,
+  'חמש': 5, 'חמישה': 5, 'שש': 6, 'שישה': 6, 'שבע': 7, 'שבעה': 7, 'שמונה': 8, 'תשע': 9, 'תשעה': 9, 'עשר': 10, 'עשרה': 10 };
+var AMT_WORD_RE = new RegExp('(?:' + Object.keys(AMT_WORDS).sort(function(a, b){ return b.length - a.length; }).join('|') + ')(?=\\s|$)', 'iy');
+var AMT_AND = { 'וחצי': .5, 'ורבע': .25, 'ושליש': 1/3, 'ושלושת רבעי': .75, 'ושני שליש': 2/3 };                  // "1 וחצי כוסות", "כוס וחצי"
+var AMT_AND_RE = /\s*(ושלושת רבעי|ושני שליש|וחצי|ורבע|ושליש)(?=\s|$)/y;
+var AMT_PRE = /^\s*(?:(?:about|approx(?:\.|imately)?|around|roughly|circa|ca\.?|up to|at least|בערך|עד|לפחות|etwa|ungefähr|unos|unas|environ|env\.|около|примерно|حوالي|约|約)\s+|(?:约|約|大约)|כ[-־ ]?(?=\d)|[~≈∼±]\s*)/i;
+var AMT_TO = /\s*(?:[-\u2010-\u2015~\uFF5E]|(?:to|or|עד|או|bis|oder|до|или)(?=\s))\s*/iy;
+var AMT_SMALL = /^\s*(?:g|gr|gm|grams?|gramm|gramos|grammes?|grammi|gramas|ml|mls|mg|גרם|גר|ג׳|ג'|מ"ל|מ״ל|מל|г|гр|мл|غ|غرام|غم|مل|克|毫升|グラム)(?![a-zא-תа-я])/i;
+var AMT_MEASURE = /^\s*(?:cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|fl\.? ?oz|lbs?|pounds?|kg|kilos?|g|gr|grams?|ml|cl|dl|l|lit(?:re|er)s?|pints?|quarts?|sticks?|כוס|כוסות|כף|כפות|כפית|כפיות|גרם|קילו|ק"ג|ק״ג|מ"ל|מ״ל|ליטר)(?![a-zא-ת])/i;
+// The number that begins at `at`: { n, end, how: v ½ · a 1/2 · d 1,5 · t 1,000 · w a word · i 2 · p 1.5, sep }, or null
+function amtAt(s, at) {
+  var m, on = function(re) { re.lastIndex = at; return (m = re.exec(s)); }, got = function(n, how, sep) { var end = at + m[0].length, more; AMT_AND_RE.lastIndex = end; more = how !== 'v' && how !== 'a' && AMT_AND_RE.exec(s); return isFinite(n) ? { n: n + (more ? AMT_AND[more[1]] : 0), end: more ? AMT_AND_RE.lastIndex : end, how: how, sep: sep || '' } : null; };
+  if (on(new RegExp('(\\d+)?\\s*([' + AMT_V + '])', 'y'))) return got((+m[1] || 0) + AMT_VULGAR[m[2]], 'v');
+  if (on(/(\d+)\s+(\d+)\s*[\/\u2044]\s*(\d+)/y) && +m[3]) return got(+m[1] + m[2] / m[3], 'a');
+  if (on(new RegExp('(\\d+)\\s*(?:and|&|\\+|ו-?)\\s*(?:(\\d+)\\s*[\\/\u2044]\\s*(\\d+)|([' + AMT_V + ']))', 'iy')) && (m[4] || (+m[3] && +m[2] < +m[3]))) return got(+m[1] + (m[4] ? AMT_VULGAR[m[4]] : m[2] / m[3]), m[4] ? 'v' : 'a');   // "1 and 1/2"
+  if (on(/(\d+)-(\d+)\s*[\/\u2044]\s*(\d+)/y) && +m[3] && +m[2] < +m[3]) return got(+m[1] + m[2] / m[3], 'a');   // "1-1/2 cups", as American pages write it
+  if (on(/(\d+)\s*[\/\u2044]\s*(\d+)/y)) return +m[2] ? got(m[1] / m[2], 'a') : null;
+  if (on(/\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*(?![\d.,])/y)) {   // 1,000 · 1.000: thousands of something small, or a decimal ("1,250 kg", "0,125")
+    var groups = m[0].split(m[1]).length > 2, after = s.slice(at + m[0].length);
+    if (!/^0/.test(m[0]) && (groups || AMT_SMALL.test(after) || (m[1] === ',' && !/^\s*(?:kg|kilos?|l|lit(?:re|er)s?|ק"ג|ק״ג|קילו|ליטר|кг|л|كغ|لتر)(?![a-zא-תа-я])/i.test(after)))) return got(+m[0].split(m[1]).join(''), 't', m[1]);
+  }
+  if (on(/(\d+)([.,])(\d+)/y)) return got(parseFloat(m[1] + '.' + m[3]), m[2] === ',' ? 'd' : 'p', m[2]);
+  if (on(/\d+/y)) return got(+m[0], 'i');
+  if (on(/\.\d+/y)) return got(parseFloat(m[0]), 'p');
+  if (on(AMT_WORD_RE)) return got(AMT_WORDS[m[0].toLowerCase()], 'w');
+  return null;
+}
+var AMT_FRACS = [[0, ''], [1/8, '\u215B', '1/8'], [1/6, '\u2159', '1/6'], [1/5, '\u2155', '1/5'], [1/4, '\u00BC', '1/4'], [1/3, '\u2153', '1/3'], [3/8, '\u215C', '3/8'], [2/5, '\u2156', '2/5'], [1/2, '\u00BD', '1/2'], [3/5, '\u2157', '3/5'], [5/8, '\u215D', '5/8'], [2/3, '\u2154', '2/3'], [3/4, '\u00BE', '3/4'], [4/5, '\u2158', '4/5'], [5/6, '\u215A', '5/6'], [7/8, '\u215E', '7/8']];
+// A number said the way the recipe said it
+function amtSay(n, how, sep) {
+  if ((how === 'v' || how === 'a') && n < 20) {
+    var w = Math.floor(n + 1e-6), f = n - w, hit = AMT_FRACS.filter(function(x){ return Math.abs(f - x[0]) < 0.011; })[0];
+    if (hit) return !hit[0] ? String(w) : how === 'v' ? (w || '') + hit[1] : (w ? w + ' ' : '') + hit[2];
+  }
+  var t = fmtAmt(n); if (how === 'd') return t.replace('.', ',');
+  return how === 't' && n >= 1000 && n % 1 === 0 ? t.replace(/\B(?=(\d{3})+$)/g, sep) : t;
+}
+// An amount taken apart: { pre, a, sep, b, rest } — null when it does not begin with a number
+function amtRead(text) {
+  var s = String(text == null ? '' : text).replace(/[\u0660-\u0669]/g, function(c){ return c.charCodeAt(0) - 0x660; }).replace(/[\uFF10-\uFF19]/g, function(c){ return c.charCodeAt(0) - 0xFF10; });
+  var p = AMT_PRE.exec(s), at = p ? p[0].length : /^\s*/.exec(s)[0].length, a = amtAt(s, at); if (!a) return null;
+  var out = { pre: s.slice(0, at), a: a, sep: '', b: null, rest: s.slice(a.end) };
+  AMT_TO.lastIndex = a.end; var to = AMT_TO.exec(s), b = to && amtAt(s, AMT_TO.lastIndex);
+  if (b && b.n > 0) {
+    out.sep = to[0]; out.b = b; out.rest = s.slice(b.end);
+    [[a, b], [b, a]].forEach(function(x){ if (x[0].how === 'i' && /[vad]/.test(x[1].how)) x[0].how = x[1].how; });   // "1/2-1 cup": both ends in fractions
+  }
+  return out;
+}
+// The word after the number, one or many: "1 cup" → "2 cups", "שתי כפות" → "כף"
+function amtUnit(rest, was, now) {
+  var m = /^(\s*)([A-Za-z\u0590-\u05FF][A-Za-z\u0590-\u05FF"\u05F4\u05F3']*)/.exec(rest), w = m && m[2].toLowerCase(), to = null; if (!m) return rest;
+  if (now > 1 && was <= 1) to = STEP_PLURAL[w] || null; else if (now <= 1 && was > 1) for (var k in STEP_PLURAL) if (STEP_PLURAL[k] === w) { to = k; break; }
+  return to ? m[1] + to + rest.slice(m[0].length) : rest;
+}
+// "+ 2 tbsp", "plus 2 tablespoons", "ועוד 2 כפות" — and, after a measure, the same amount again: "(240 ml)", "/ 8 oz"
+function amtMore(rest, mult) {
+  var same = AMT_MEASURE.test(rest);
+  return rest.replace(new RegExp('((?:^|\\s)(?:\\+|&|plus|and|ועוד|und|et|y)\\s*' + (same ? '|[(\\/=]\\s*(?:=|about|~)?\\s*' : '') + ')([\\d' + AMT_V + '][^()+=&]*)', 'gi'), function(all, lead, t) {
+    var r = amtRead(t); if (!r || (/[\/=]/.test(lead) && !AMT_MEASURE.test(r.rest)) || (/\(/.test(lead) && /^\s*(?:%|°|cm\b|mm\b|inch|in\.|min|each\b|people|ס"מ|דק)/i.test(r.rest))) return all;
+    return lead + amtSay(r.a.n * mult, r.a.how, r.a.sep) + (r.b ? r.sep + amtSay(r.b.n * mult, r.b.how, r.b.sep) : '') + amtUnit(r.rest, (r.b || r.a).n, (r.b || r.a).n * mult);
+  });
+}
+window.amtRead = amtRead; window.amtSay = amtSay;
 // Things you can't have a fraction of. "1.5 eggs" is a bug report, not a recipe.
-var COUNTABLE_RE = /\b(egg|eggs|ביצה|ביצים|onion|onions|בצל|clove|cloves|שן שום|שיני שום|lemon|lemons|לימון|banana|bananas|בננה|apple|apples|תפוח|potato|potatoes|תפוח אדמה|תפוחי אדמה|carrot|carrots|גזר|sheet|sheets|can|cans|קופסה|קופסאות)\b/i;
+var COUNTABLE_RE = /(?:^|[^a-zא-ת])(egg|eggs|ביצה|ביצים|onion|onions|בצל|clove|cloves|שן שום|שיני שום|lemon|lemons|לימון|banana|bananas|בננה|apple|apples|תפוח|potato|potatoes|תפוח אדמה|תפוחי אדמה|carrot|carrots|גזר|sheet|sheets|can|cans|קופסה|קופסאות)(?![a-zא-ת])/i;   // (v41.57 — \b knows no Hebrew letters: "2.5 ביצים" was never noticed)
 // An amount is "awkward" when it's a bare count (no unit) of a countable thing
 // and scaling has left it fractional.
 function awkwardCount(name, scaledAmt){
   if (!COUNTABLE_RE.test(String(name||''))) return false;
-  var m = String(scaledAmt||'').match(/^([\d.]+)\s*$/);   // bare number, no unit
-  if (!m) return false;
-  var v = parseFloat(m[1]);
-  return !isNaN(v) && v % 1 !== 0;
+  var m = amtRead(scaledAmt);                              // bare number, no unit
+  return !!(m && !m.b && !m.pre.trim() && !m.rest.trim() && Math.abs(m.a.n - Math.round(m.a.n)) > 0.01);
 }
 window.fmtAmt = fmtAmt; window.awkwardCount = awkwardCount;
 
@@ -29459,7 +29563,8 @@ function scaleStepHtml(txt, mult, ingSet) {
     if (!ok) continue;
     var a = stepNum(m[1]), b = m[3] ? stepNum(m[3]) : null;
     if (isNaN(a) || (b !== null && isNaN(b))) continue;
-    var now = fmtAmt(a * mult) + (b !== null ? m[2] + fmtAmt(b * mult) : '');
+    var said = function(n, t) { return amtSay(n, new RegExp('[' + AMT_V + ']').test(t) ? 'v' : /\//.test(t) ? 'a' : /,/.test(t) ? 'd' : 'p'); };   // v41.57 — a fraction stays a fraction, as in the list
+    var now = said(a * mult, m[1]) + (b !== null ? m[2] + said(b * mult, m[3]) : '');
     // The measure agrees with the new number: "1 tin" → "2 tins", "2 cups" → "1 cup" (×½).
     var top = (b !== null ? b : a) * mult, was = b !== null ? b : a, uw = after.match(/^(\s*)([A-Za-z֐-׿"״׳']+)/), unit = '';
     if (uw) {
@@ -29474,25 +29579,19 @@ function scaleStepHtml(txt, mult, ingSet) {
   return out + escH(txt.slice(last));
 }
 window.scaleStepHtml = scaleStepHtml; window.stepIngWords = stepIngWords;
-function scaleAmt(amt,mult){
-  amt = (amt==null ? '' : String(amt));
-  if(mult===1)return amt;
-  // Ranges ("2-3 cups", "2–3 cups") must scale BOTH ends — scaling only the first
-  // produced nonsense like "6 -3 cups".
-  const range=amt.match(/^([\d./]+)\s*[-–—]\s*([\d./]+)\s*(.*)/);
-  if(range){
-    const a=parseFraction(range[1])*mult, b=parseFraction(range[2])*mult;
-    if(!isNaN(a)&&!isNaN(b)) return `${fmtAmt(a)}-${fmtAmt(b)}${range[3]?' '+range[3]:''}`;
+function scaleAmt(amt, mult) {   // v41.57 — amtRead reads it
+  amt = (amt == null ? '' : String(amt));
+  if (mult === 1 || !(mult > 0) || !amt.trim()) return amt;
+  var r = amtRead(amt), one;
+  if (!r) {
+    if ((one = /^(\s*)([\u0590-\u05FF"\u05F4]+)\s+(וחצי|ורבע|ושליש)(?=\s|$)/.exec(amt)) && AMT_AND[one[3]]) {   // "כוס וחצי": one cup and a half
+      var n = (1 + AMT_AND[one[3]]) * mult; return one[1] + amtSay(n, 'i') + ' ' + amtUnit(one[2], 1, n) + amtMore(amt.slice(one[0].length), mult);
+    }
+    return new RegExp('[\\d' + AMT_V + ']').test(amt) ? amt + ' \u00d7' + parseFloat(mult.toFixed(2)) : amt;   // a number that could not be read: said, not left as if scaled
   }
-  // Keep whatever spacing the author used: "200g" scales to "300g", "200 g" to
-  // "300 g". The old code always inserted a space, which rewrote every amount
-  // the moment you scaled — including the ones sent to Bring!.
-  const m=amt.match(/^([\d./]+)(\s*)(.*)/);
-  if(!m)return amt;
-  let n=parseFraction(m[1]);
-  if(isNaN(n))return amt; // e.g. a stray "/" — leave the text untouched
-  const scaled=n*mult;
-  return`${fmtAmt(scaled)}${m[3]?m[2]+m[3]:''}`;
+  // Keep whatever spacing the author used: "200g" scales to "300g", "200 g" to "300 g"
+  var top = r.b || r.a, how = r.a.how === 'w' ? 'i' : r.a.how;
+  return r.pre + amtSay(r.a.n * mult, how, r.a.sep) + (r.b ? r.sep + amtSay(r.b.n * mult, r.b.how === 'w' ? 'i' : r.b.how, r.b.sep) : '') + amtUnit(amtMore(r.rest, mult), top.n, top.n * mult);
 }
 
 // ═══════════════════════════════════
@@ -30160,7 +30259,7 @@ async function importFromFile(event){
           model: AI_MODEL, max_tokens:2000,
           messages:[{role:'user', content:[
             {type:'document', source:{type:'base64', media_type:'application/pdf', data:b64}},
-            {type:'text', text:'Extract all recipe text from this document. Return the full text exactly as it appears, preserving all ingredient lists and method steps. Keep the original language — do NOT translate.'}
+            {type:'text', text:'Extract all recipe text from this document. Return the full text exactly as it appears, preserving all ingredient lists and method steps. Keep the original language — do NOT translate. If a word or a number is unclear write [?], never a guess.'}
           ]}]
         })
       });
@@ -30401,6 +30500,7 @@ function openAddModal(id){
   // Any ordinary open clears the part target. editPart sets it AFTER calling
   // this, so a stale one cannot make the next "Add a Recipe" overwrite a part.
   _editingPartRef = null;
+  _photoJob++; photoUploadInProgress = false; _photoReady = null; _photoTouched = false;   // v41.57 — a photo still being prepared belongs to the form that was open
   const r=id?recipes.find(x=>x.id===id):null;
   _editBaseAt = r ? (r.updatedAt || 0) : null;
   document.getElementById('editTitle').textContent=r?'Edit Recipe':'Add a Recipe';
@@ -30426,6 +30526,7 @@ function openAddModal(id){
   loadIngsTable(r ? r.ingredients : []);
   renderDietButtons(r ? (r.diets || []) : []);
   document.getElementById('f-steps').value = r ? stepsToText(r.steps) : '';
+  _editHadSteps = !!document.getElementById('f-steps').value.trim();
   stepsHintPaint();         // v39.90 — the Method box's example, in the reader's language, on its three lines
   if(document.getElementById('f-source'))document.getElementById('f-source').value=r?(r.source||''):'';
   if(document.getElementById('f-notes'))document.getElementById('f-notes').value=r?(r.notes||''):'';
@@ -30439,18 +30540,105 @@ function openAddModal(id){
   applyEditWide();          // v36.30 — honour the remembered width before it is seen
   document.getElementById('editOverlay').classList.add('open');
   _editFormSnapshot = editFormState(); // remember the pristine state (see editFormIsDirty)
+  if (!_editDraftOpening && editDraftRead()) setTimeout(editDraftAsk, 60);   // v41.57 — something was being written here when the app closed
 }
+
+// ─── WHAT IS BEING WRITTEN IS KEPT (v41.57, the audit of 29 Dec 2026) ─────────
+// An hour of typing was gone when the page was loaded again, the tab closed, or a phone put the app away to make room: only Save kept anything.
+// Now what stands in the form is written on this device a moment after each change, and as the app goes to the background; Save, or closing the
+// form without saving, forgets it. The next start offers it once, and so does opening the same recipe (or + Add Recipe) again. It never becomes
+// the recipe by itself: it is put back into the form, for Save. `base` is the recipe's time when the form was opened, so a change made on another
+// device meanwhile is still asked about. The photo stands in tonys_kv.
+var EDIT_DRAFT_KEY = 'mkn_edit_draft', EDIT_DRAFT_PHOTO = 'editdraft:photo', EDIT_DRAFT_DAYS = 14, _editDraftT = null, _editDraftOpening = false, _editDraftAsked = false;
+var EDIT_FIELDS = ['f-name', 'f-category', 'f-diff', 'f-prep', 'f-srv', 'f-steps', 'f-source', 'f-notes'];
+var _editDraftMine = false;                                                // this form has written one
+function editDraftOff() { return !!window._selfTestRunning && !window._draftUnderTest; }   // a Self Test opens and closes the form: a person's draft is not its business
+function editDraftRead() {
+  if (editDraftOff()) return null;
+  var d = null; try { d = JSON.parse(localStorage.getItem(EDIT_DRAFT_KEY) || 'null'); } catch (e) {}
+  if (!d || !d.f || typeof d.f !== 'object') return null;
+  var s = localScopeRead();
+  if (Date.now() - (d.at || 0) > EDIT_DRAFT_DAYS * 86400000 || (d.who && s && d.who !== s.uid)) { editDraftForget(); return null; }   // old, or another person's
+  return d;
+}
+function editDraftForget() {
+  clearTimeout(_editDraftT); _editDraftT = null; _editDraftMine = false; if (editDraftOff()) return false;
+  try { if (!localStorage.getItem(EDIT_DRAFT_KEY)) return false; localStorage.removeItem(EDIT_DRAFT_KEY); } catch (e) { return false; }
+  kvDel(EDIT_DRAFT_PHOTO).catch(function() {}); return true;
+}
+function editDraftSoon() { if (_editDraftT || editDraftOff()) return; _editDraftT = setTimeout(editDraftKeep, 700); }
+function editDraftKeep() {
+  clearTimeout(_editDraftT); _editDraftT = null;
+  if (editDraftOff() || _editFormSnapshot === null || !document.getElementById('editOverlay').classList.contains('open')) return false;
+  if (!editFormIsDirty()) { if (_editDraftMine) editDraftForget(); return false; }   // typed and undone: nothing to keep
+  var f = {}, r = editingId ? recipes.find(function(x) { return x.id === editingId; }) : null, s = localScopeRead(), on = function(id) { var e = document.getElementById(id); return !!(e && e.checked); };
+  EDIT_FIELDS.forEach(function(id) { var e = document.getElementById(id); if (e) f[id] = String(e.value || ''); });
+  var photo = _photoTouched ? (pendingPhoto ? 1 : -1) : 0;                 // 1: another one, 0: the recipe's, -1: taken away
+  try {
+    localStorage.setItem(EDIT_DRAFT_KEY, JSON.stringify({ at: Date.now(), who: s ? s.uid : '', id: editingId || null, uid: r ? r.uid || '' : '', part: _editingPartRef || null, base: _editBaseAt, name: f['f-name'] || (r && r.name) || '',
+      f: f, ings: readIngsTable(), clip: on('f-isclip'), secret: on('f-secret'), emoji: selEmoji, diets: getSelectedDiets(), links: _editLinks, photo: photo }));
+  } catch (e) { return false; }                                            // no room: the form itself is still there
+  _editDraftMine = true;
+  if (photo === 1) kvPut(EDIT_DRAFT_PHOTO, pendingPhoto).catch(function(e) { dlog('[draft] the photo was not kept', e && e.message); });
+  return true;
+}
+// Is it this form's? (a new recipe's: any form for a new recipe)
+function editDraftHere(d) {
+  if (d.part || _editingPartRef) return String(d.part || '') === String(_editingPartRef || '');
+  var r = editingId ? recipes.find(function(x) { return x.id === editingId; }) : null;
+  return d.uid || d.id ? !!r && (d.uid ? r.uid === d.uid : r.id === d.id) : !editingId;
+}
+function editDraftWords(d) { return d.name ? waSay('You were writing \u201C{1}\u201D', d.name) : waSay('You were writing a recipe'); }
+async function editDraftAsk() {
+  var d = editDraftRead(), ov = document.getElementById('editOverlay'); if (!d || !ov.classList.contains('open') || !editDraftHere(d) || editFormIsDirty()) return false;
+  var yes = await askConfirm({ icon: '\u270F\uFE0F', title: editDraftWords(d), message: waSay('It was not saved. Put back what you had written?'), okLabel: waSay('Put it back'), cancelLabel: waSay('Start again') });
+  if (yes !== true) { editDraftForget(); return false; }
+  return editDraftPut(d);
+}
+// Once, when the app starts: nothing else open, and whoever it is already in
+function editDraftOffer(tries) {
+  var d = editDraftRead(); if (!d || _editDraftAsked || SHOP_APP) return false;
+  var busy = document.querySelector('.modal-overlay.open') || document.getElementById('askOverlay') || document.getElementById('setupWiz') || window._selfTestRunning, ls = document.getElementById('loginScreen');
+  if (busy || (ls && getComputedStyle(ls).display !== 'none') || !recipes.length) { if ((tries || 0) < 60) setTimeout(function() { editDraftOffer((tries || 0) + 1); }, 2000); return false; }
+  _editDraftAsked = true;
+  askConfirm({ icon: '\u270F\uFE0F', title: editDraftWords(d), message: waSay('The app closed before it was saved, and what you had written is kept. Go on with it?'), okLabel: waSay('Go on writing'), cancelLabel: waSay('Not now') })
+    .then(function(yes) { if (yes === true) editDraftPut(d); });            // "Not now": it is offered again when that recipe is opened for editing
+  return true;
+}
+async function editDraftPut(d) {
+  var r = d.uid || d.id ? recipes.find(function(x) { return d.uid ? x.uid === d.uid : x.id === d.id; }) : null;
+  _editDraftOpening = true;
+  try { if (d.part && findPart(d.part)) editPart(d.part); else openAddModal(r ? r.id : null); } finally { _editDraftOpening = false; }
+  EDIT_FIELDS.forEach(function(id) { var e = document.getElementById(id); if (e && d.f[id] != null) e.value = String(d.f[id]); });
+  loadIngsTable(Array.isArray(d.ings) ? d.ings : []); renderDietButtons(Array.isArray(d.diets) ? d.diets : []);
+  [['f-isclip', d.clip], ['f-secret', d.secret]].forEach(function(x) { var e = document.getElementById(x[0]); if (e) e.checked = !!x[1]; });
+  if (d.emoji) { selEmoji = d.emoji; Array.prototype.forEach.call(document.querySelectorAll('#emojiRow .emoji-opt'), function(x) { x.classList.toggle('selected', x.textContent === d.emoji); }); }
+  _editLinks = recipeLinksClean(d.links); rlEditDraw();
+  if (r && d.base !== undefined && d.base !== null) _editBaseAt = d.base;   // changed elsewhere meanwhile: Save asks
+  var job = _photoJob;
+  if (d.photo === -1) { pendingPhoto = ''; _photoTouched = true; photoShow(''); }
+  else if (d.photo === 1) { var p = ''; try { p = await kvGet(EDIT_DRAFT_PHOTO); } catch (e) { p = ''; } if (job === _photoJob && /^data:image\//.test(p || '')) { pendingPhoto = p; _photoTouched = true; photoShow(p); } }
+  return true;
+}
+(function() {
+  var ov = document.getElementById('editOverlay'); if (!ov) return;
+  ['input', 'change', 'click'].forEach(function(n) { ov.addEventListener(n, editDraftSoon); });
+  document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') editDraftKeep(); });
+  window.addEventListener('pagehide', function() { editDraftKeep(); });
+})();
+window.editDraftOffer = editDraftOffer; window.editDraftKeep = editDraftKeep; window.editDraftForget = editDraftForget; window.editDraftRead = editDraftRead; window.editDraftPut = editDraftPut; window.editDraftAsk = editDraftAsk;
 
 // 1.6 — snapshot the edit form when it opens so we can tell whether anything changed.
 // Cheap and reliable: compare the serialised field values rather than tracking events.
-var _editFormSnapshot = null;
+var _editFormSnapshot = null, _editHadSteps = false;
 function editFormState() {
   var ids = ['f-name','f-category','f-diff','f-prep','f-srv','f-steps','f-source','f-notes'];
   var vals = ids.map(function(id){ var el=document.getElementById(id); return el ? String(el.value||'') : ''; });
   vals.push(JSON.stringify(readIngsTable()));   // 2.2 — the table, not a mirror of it
   var clip = document.getElementById('f-isclip');
   vals.push(clip ? String(!!clip.checked) : '');
-  vals.push(String(selEmoji||''), String(pendingPhoto||'').length, (typeof getSelectedDiets==='function'?getSelectedDiets().join(','):''));
+  var sec = document.getElementById('f-secret'); vals.push(sec ? String(!!sec.checked) : '');   // v41.57 — closing after changing only 🔒 did not ask
+  vals.push(String(selEmoji||''), (photoUploadInProgress ? 'preparing' : String(pendingPhoto||'').length), (typeof getSelectedDiets==='function'?getSelectedDiets().join(','):''));
   vals.push(JSON.stringify(typeof _editLinks !== 'undefined' ? _editLinks : []));   // v39.53 — a link made or taken away is a change
   return vals.join('');
 }
@@ -30463,35 +30651,50 @@ function editFormIsDirty() {
 window.editFormIsDirty = editFormIsDirty;
 window.editFormState = editFormState;
 
-var photoUploadInProgress = false;
-function onPhotoFile(event){
-  const file=event.target.files[0];if(!file)return;
-  photoUploadInProgress = true;
-  pendingPhoto = '';
+// v41.57 (the audit of 29 Dec 2026) — Save pressed right after choosing a photo stored the recipe before the photo was ready: the new one was
+// lost, and the old one with it. Now the photo there was stays until the new one is ready, Save waits for it, one the browser cannot show is
+// said and changes nothing, and a photo that arrives after its form was closed goes into no other recipe's (_photoJob).
+var photoUploadInProgress = false, _photoJob = 0, _photoReady = null, _photoTouched = false, _saveWaits = false;
+function photoShow(src) {
+  var img = document.getElementById('photoPreview'), on = !!src;
+  if (on) img.src = src; else img.removeAttribute('src');
+  img.style.display = on ? 'block' : 'none'; document.getElementById('photoHint').style.display = on ? 'none' : 'block'; document.getElementById('photoRemove').style.display = on ? 'flex' : 'none';
+}
+function onPhotoFile(event) {
+  const file = event.target.files[0]; if (!file) return;
+  var job = ++_photoJob, before = pendingPhoto, touched = _photoTouched;
+  photoUploadInProgress = true; _photoTouched = true;
   // Show preview immediately from local file
-  var localRd=new FileReader();
-  localRd.onload=function(e){
-    const img=document.getElementById('photoPreview');
-    img.src=e.target.result;img.style.display='block';
-    document.getElementById('photoHint').style.display='none';
-    document.getElementById('photoRemove').style.display='flex';
-  };
+  var localRd = new FileReader();
+  localRd.onload = function(e) { if (job === _photoJob && photoUploadInProgress) photoShow(e.target.result); };
   localRd.readAsDataURL(file);
   // Compress and store result
-  compressPhotoToDataUrl(file, 'form').then(function(url){
-    pendingPhoto = url;
-    photoUploadInProgress = false;
-  }).catch(function(err){
+  _photoReady = compressPhotoToDataUrl(file, 'form').then(function(url) {
+    if (job !== _photoJob) return;
+    pendingPhoto = url; photoUploadInProgress = false; photoShow(url); editDraftSoon();
+  }, function(err) {
+    if (job !== _photoJob) return;
     console.warn('Photo compress failed:', err.message);
-    // Fall back: read as base64
-    var rd=new FileReader();
-    rd.onload=function(e){ pendingPhoto=e.target.result; photoUploadInProgress=false; };
-    rd.readAsDataURL(file);
+    photoUploadInProgress = false; _photoTouched = touched; photoShow(before);
+    toast(waSay('That photo could not be read. Please try another one.'), 6000);
   });
+}
+// The photo being prepared, before a save: true to go on, false when the form was closed meanwhile or it takes too long
+async function photoSettled() {
+  if (!photoUploadInProgress) return true;
+  if (_saveWaits) return false;                    // Save pressed twice
+  var job = _photoJob, btn = document.getElementById('editSubmitBtn'), was = btn ? btn.textContent : ''; _saveWaits = true;
+  if (btn) { btn.disabled = true; btn.textContent = waSay('Preparing the photo\u2026'); }
+  try { await Promise.race([_photoReady, new Promise(function(ok) { setTimeout(ok, 20000); })]); }
+  finally { _saveWaits = false; if (btn) { btn.disabled = false; btn.textContent = was; } }
+  var ov = document.getElementById('editOverlay');
+  if (job !== _photoJob || !ov || !ov.classList.contains('open')) return false;
+  if (photoUploadInProgress) { toast(waSay('The photo is not ready yet. Try again in a moment.'), 5000); return false; }
+  return true;
 }
 function removePhoto(e){
   e.stopPropagation();
-  pendingPhoto='';
+  pendingPhoto=''; _photoJob++; photoUploadInProgress=false; _photoTouched=true; editDraftSoon();
   const img=document.getElementById('photoPreview');
   img.style.display='none';img.removeAttribute('src');
   document.getElementById('photoHint').style.display='block';
@@ -30501,6 +30704,7 @@ function removePhoto(e){
 function pickEmoji(e,el){selEmoji=e;document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}
 
 async function saveRecipe(){
+  if (photoUploadInProgress && !await photoSettled()) return;   // v41.57
   const name=document.getElementById('f-name').value.trim();
   if(!name){toast('Please enter a recipe name');return;}
 
@@ -30553,9 +30757,9 @@ async function saveRecipe(){
     // every assertion about the data itself passed.
     _editFormSnapshot = null;
     closeM('editOverlay');
-    saveData(); renderGrid();
+    var partKept = saveData(); renderGrid();
     if (viewId === f.coll.id) drawView();
-    toast('✅ Updated “' + f.part.name + '”');
+    if (partKept !== false) toast('✅ Updated “' + f.part.name + '”');
     syncLog('save', 'Edited “' + f.part.name + '” inside “' + f.coll.name + '”');
     return;
   }
@@ -30575,8 +30779,9 @@ async function saveRecipe(){
     ingredients:ings.length?ings:[{a:'',n:'See notes'}],
     steps:(function(){
       if(rawSteps.length) return rawSteps;
-      // Don't wipe existing steps if textarea is mysteriously empty
-      if(editingId){
+      // Don't wipe existing steps if the box was empty from the start. Emptied by hand it is what the person wants (v41.57:
+      // the old steps came back without a word); the version before is in the recipe's history.
+      if(editingId && !_editHadSteps){
         var existing = recipes.find(function(r){return r.id===editingId;});
         if(existing && existing.steps && existing.steps.length) return existing.steps;
       }
@@ -30584,6 +30789,7 @@ async function saveRecipe(){
     })(),
    updatedAt:Date.now()
   };
+  var done = null;                  // what is said once it is kept (v41.57 — "✅" used to come first, whether it was or not)
   if(editingId){
     const idx=recipes.findIndex(r=>r.id===editingId);
     if(idx>=0){
@@ -30620,22 +30826,24 @@ async function saveRecipe(){
         nutrition: nutritionToKeep,  // cleared if ingredients/steps changedrition
         originalPhoto: existing.originalPhoto || '',  // preserve original photo
       };
+      if (_photoTouched) delete recipes[idx]._ph;   // v41.57 — another photo (or none) chosen before the stored one had been read: the stored one took its place again
       rlSaveInto(recipes[idx]);       // v39.53 — its links to other recipes
     }
     // v38.86 — to the recipe, unless it is open behind the editor already
     var vo = document.getElementById('viewOverlay'), shown = viewId === editingId && vo && vo.classList.contains('open'), savedId = editingId;
-    toast('\u2705 Recipe updated!', shown ? null : function(){ goRecipe(savedId); });
+    done = function() { toast('\u2705 Recipe updated!', shown ? null : function(){ goRecipe(savedId); }); };
     if (typeof insightCount === 'function') insightCount('edit');   // v38.30
   } else {
     recipes.unshift({id: nextId++, uid: newUid(),bg:rndBg(),...data});
     rlSaveInto(recipes[0]);           // v39.53 — its links to other recipes
     if (typeof insightAdded === 'function') insightAdded(recipes[0]);   // v38.15 — how recipes arrive
     var newId = recipes[0].id;
-    toast('\u2705 Recipe saved!', function(){ goRecipe(newId); });
+    done = function() { toast('\u2705 Recipe saved!', function(){ goRecipe(newId); }); };
   }
   _editFormSnapshot = null; // saved — nothing left to warn about
   _editBaseAt = null;
-  closeM('editOverlay');resetFilters();renderFilters();renderGrid();saveData();
+  closeM('editOverlay');resetFilters();renderFilters();renderGrid();
+  if (saveData() !== false) done();
   // Refresh view modal if user edited from within it
   if (editingId && viewId === editingId) { drawView(); }
 }
@@ -30829,9 +31037,9 @@ function addSuggestion(idx, containerId) {
   const btn = document.getElementById(`sugadd-${containerId}-${idx}`);
   if (btn) { btn.textContent = '✓ Added!'; btn.classList.add('added'); btn.disabled = true; }
   renderGrid();
-  saveData();
+  var kept = saveData();
   var addedId = recipes[0].id;
-  toast(`✅ "${s.name}" added to your collection!`, function(){ goRecipe(addedId); });
+  if (kept !== false) toast(`✅ "${s.name}" added to your collection!`, function(){ goRecipe(addedId); });
 }
 
 // ═══════════════════════════════════
@@ -31956,7 +32164,7 @@ function closeM(id){
   if(id==='viewOverlay') { releaseWakeLock(); clearCookTimers(); stopVoice(); _ticks = {}; }
   if (id === 'viewOverlay' && typeof recentRowRefresh === 'function') setTimeout(function(){ try { recentRowRefresh(); } catch(e) {} }, 0);   // v39.80 — Recent: the one just closed first
   if ((id === 'viewOverlay' || id === 'linkedViewOverlay') && !_rlMoving && typeof rlBackForget === 'function') rlBackForget();   // v39.53 — ✕ ends the trail
-  if(id==='editOverlay') { _editFormSnapshot = null; _editBaseAt = null; }
+  if(id==='editOverlay') { _editFormSnapshot = null; _editBaseAt = null; editDraftForget(); }
   // The harvest import queue advances here, because this is the one funnel every
   // importer closes through — whether it saved a recipe or the user gave up.
   if (id === 'urlImportOverlay' || id === 'freehandOverlay') {
@@ -32117,7 +32325,7 @@ function unsavedDiscard(){
   forceCloseEdit();
 }
 function forceCloseEdit(){
-  _editFormSnapshot = null;
+  _editFormSnapshot = null; editDraftForget(); _photoJob++; photoUploadInProgress = false;
   var e = document.getElementById('editOverlay'); if(e) e.classList.remove('open');
 }
 window.showUnsavedChanges = showUnsavedChanges;
@@ -32208,7 +32416,7 @@ function toast(msg, duration, go){
   // For errors, make toast larger and tappable
   t.style.cursor = duration > 3000 ? 'pointer' : '';
   t.style.maxWidth = duration > 3000 ? '90vw' : '';
-  t.style.whiteSpace = duration > 3000 ? 'normal' : 'nowrap';
+  t.style.whiteSpace = 'normal';     // v41.57 — a short notice was kept on one line, and on a 320 px phone its end was off the screen
   t.textContent = i18nAsk(msg);      // v41.12 — "Deleted “<a Hebrew name>”" was left in English
   toastGoSet(t, go);                 // a tap dismisses it early; with somewhere to go, goes there
   t.classList.add('show');
@@ -32486,6 +32694,7 @@ async function runTranslate() {
   const stepsText = stepLines(r).map((s,i) => `${i+1}. ${isSubLine(s)?s.sub:stepText(s)}`).join('\n');
 
   const prompt = `You are a professional culinary translator. Translate the following recipe from ${fromLang} to ${toLang}. If the source language is "auto-detect", detect it automatically.
+Keep every number, amount, time and temperature as it is: translate the unit's name, never convert it to another unit.
 Return ONLY valid JSON with this exact structure, no markdown fences:
 {
   "name": "...",
@@ -32524,6 +32733,8 @@ ${stepsText}`;
     // structure is dropped rather than guessed onto the wrong lines.
     parsed.steps = reapplyLineStructure(stepLines(r), parsed.steps);
     parsed.ingredients = reapplyLineStructure(ingredientLines(r), parsed.ingredients);
+    parsed._from = { source: r.source || '', diets: r.diets || [] };   // v41.57 — the saved copy lost the recipe’s source and its diets
+    const check = readCheckHtml(readNotThere([parsed], [r.name, r.servings, r.prep, ingsText, stepsText].join('\n')));   // v41.57
     const dir = isToHebrew ? 'rtl' : 'ltr';
     const ingsHtml = previewIngsHtml(parsed.ingredients);
     const stepsHtml = previewStepsHtml(parsed.steps);
@@ -32537,6 +32748,7 @@ ${stepsText}`;
         <div class="translate-section-label" style="margin-top:14px;">${isToHebrew ? 'הוראות הכנה' : 'Method'}</div>
         ${stepsHtml}
       </div>
+      ${check}
       <button class="save-translation-btn" onclick="saveTranslation(${JSON.stringify(parsed).replace(/"/g,'&quot;')})">
         💾 Save as new recipe in collection
       </button>`;
@@ -32546,21 +32758,23 @@ ${stepsText}`;
 }
 
 function saveTranslation(parsed) {
+  var from = parsed._from || {};
   recipes.unshift({
     id: nextId++, uid: newUid(), name: parsed.name, emoji: emojiFor(parsed.name, parsed.category), photo: '',
     category: CATS.includes(parsed.category) ? parsed.category : 'Dinner',
     difficulty: ['Easy','Medium','Hard'].includes(parsed.difficulty) ? parsed.difficulty : 'Medium',
     prep: parsed.prep || '—', servings: parsed.servings || '—',
     bg: rndBg(), fav: false,
+    source: typeof from.source === 'string' ? from.source : '', diets: Array.isArray(from.diets) ? from.diets.slice() : [],
     ingredients: parsed.ingredients || [],
     steps: parsed.steps || []
   });
   if (typeof insightAdded === 'function') insightAdded(recipes[0], 'translation');
   closeM('translateOverlay');
   activeCat = 'All'; renderFilters(); renderGrid();
-  saveData();
+  var kept = saveData();
   var madeId = recipes[0].id;
-  toast('✅ Translated recipe saved!', function(){ goRecipe(madeId); });
+  if (kept !== false) toast('✅ Translated recipe saved!', function(){ goRecipe(madeId); });
 }
 
 // ═══════════════════════════════════
@@ -33612,6 +33826,7 @@ function applyParsedRecipe(parsed, resultDivId, overlayId, originalPhoto) {
   }).join('');
   var stepsHtml = previewStepsHtml(parsed.steps);
   if (originalPhoto) parsed._originalPhoto = originalPhoto;
+  var check = parsed._check; delete parsed._check;
   var encodedParsed = escA(JSON.stringify(parsed));   // v37.95 — escA, not only quotes: a literal "&quot;" in the text would otherwise end the string
   var origPhotoHtml = originalPhoto
     ? '<div style="margin-top:8px;">'
@@ -33640,6 +33855,7 @@ function applyParsedRecipe(parsed, resultDivId, overlayId, originalPhoto) {
         + 'so this was read from the video, which may not show every amount. For the post\u2019s own recipe, take screenshots of its text: '
         + '<button onclick="pickScreenshots(' + JSON.stringify(String(parsed._captionCut)).replace(/"/g, '&quot;') + ')" style="margin-top:6px;padding:8px 12px;min-height:40px;border-radius:8px;border:none;background:var(--terracotta-fill);color:#fff;font-weight:600;cursor:pointer;">\u{1F4F7} Import screenshots</button></div>' : '')
     + '</div>'
+    + readCheckHtml(check)   // v41.57
     + origPhotoHtml
     + '<button class="save-translation-btn" onclick="confirmImportParsed(' + encodedParsed + ',&quot;' + overlayId + '&quot;)">&#10003; Add to My Collection</button>';
 }
@@ -33737,6 +33953,7 @@ function applyParsedCollection(parsed, resultDivId, overlayId, originalPhoto) {
     + '<div style="margin-top:8px;">' + rows + '</div>'
     + relay + cut + missed + more + warn
     + '</div>'
+    + readCheckHtml(parsed._check)   // v41.57
     + '<button class="save-translation-btn coll-add-btn" onclick="confirmImportPicked(\'' + resultDivId + '\')">'
     + escH(collAddLabel(parts.length, parts.length)) + '</button>';
 }
@@ -33802,11 +34019,16 @@ window.showOriginalPhotoPreview = showOriginalPhotoPreview;
 // target) that is easy to do by accident. Two signals, in confidence order:
 // an identical source URL is near-certain; a near-identical name is a prompt,
 // not a verdict.
+var NORM_URL_NOISE = /^(?:utm\w*|mtm_\w*|pk_\w*|hsa?_\w*|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|igsh(?:id)?|mc_[ce]id|_hs\w*|si|feature|ref|ref_\w*|referrer|source|src|share\w*|smid|smtyp|cmpid|ncid|ito|mibextid|rdid|sfnsn|_branch_\w*|amp|outputtype|print|time_continue|pp|ab_channel|spm|trk|sr_share)(?:=|$)/;
 function normUrl(u) {
   var s = String(u || '').trim().toLowerCase();
   if (!s) return '';
-  s = s.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-  return s;
+  s = s.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '');
+  // v41.57 (the audit of 29 Dec 2026) — everything after "?" was dropped, so on a site that numbers its recipes there (…/Recipe.php?id=100) every
+  // recipe was "the same address", and "Update the existing one" would have written one over another. Only what a share or an advert adds goes.
+  var at = s.indexOf('?'), path = (at < 0 ? s : s.slice(0, at)).replace(/\/+$/, '');
+  var q = at < 0 ? [] : s.slice(at + 1).split(/[?&]/).filter(function(p) { return p && p !== '=' && !NORM_URL_NOISE.test(p); }).sort();
+  return path + (q.length ? '?' + q.join('&') : '');
 }
 // Fold case, strip punctuation and Hebrew niqqud, collapse spaces. Deliberately
 // NOT a fuzzy distance: "Chicken Soup" and "Chicken Soup 2" should both surface,
@@ -34042,12 +34264,86 @@ window.confirmImportCollection = confirmImportCollection;
 // single-recipe import. Before v36.0 the URL and free-text paths asked for one
 // recipe and the file path asked for "all recipes", so what you got depended on
 // which button you pressed.
+// ─── WHAT WAS READ, AS IT WAS WRITTEN (v41.57, the audit of 29 Dec 2026) ─────
+// Nothing told the AI that reads a page, a photo or a file not to fill in an amount the text does not give, nor to leave "350°F" as it is; and
+// nothing looked at its answer. Now it is told so everywhere (AI_AS_WRITTEN), and the app itself compares the numbers of the answer with those of
+// the text it was given: one that stands nowhere there is shown above ✓ Add, to be checked. Shown, never changed, and not kept in the recipe.
+var AI_AS_WRITTEN = 'Copy every amount, unit, time and temperature exactly as it is written there: never convert, round, add up or work one out, '
+  + 'and never add one from your own knowledge. What is not written stays empty: an ingredient without an amount has an empty "a". '
+  + 'Where a word or a number could not be read, keep [?] in its place and never guess it.\n\n';
+// Numbers in words, by value: a text saying "two eggs" does hold a 2. (1 is not asked about: "an egg", "כף סוכר", "une pincée")
+var NUM_WORDS = { 2: 'two couple pair twice double שתי שתיים שני שניים שתים זוג פעמיים כפול כפולה deux zwei dos due dois duas два две двух két kettő 二 两 兩 اثنان اثنين اثنتان', 3: 'three triple שלוש שלושה trois drei tres tre três три трех трёх három 三 ثلاث ثلاثة',
+  4: 'four ארבע ארבעה quatre vier cuatro quattro quatro четыре négy 四 أربع أربعة اربع اربعة', 5: 'five חמש חמישה cinq fünf cinco cinque пять öt 五 خمس خمسة', 6: 'six שש שישה six sechs seis sei шесть hat 六 ست ستة', 7: 'seven שבע שבעה sept sieben siete sette sete семь hét 七 سبع سبعة',
+  8: 'eight שמונה huit acht ocho otto oito восемь nyolc 八 ثمان ثمانية ثماني', 9: 'nine תשע תשעה neuf neun nueve nove девять kilenc 九 تسع تسعة', 10: 'ten עשר עשרה dix zehn diez dieci dez десять tíz 十 عشر عشرة', 12: 'twelve dozen תריסר douze douzaine zwölf dutzend doce docena dodici dozzina doze dúzia двенадцать дюжина tizenkét tucat 十二 دزينة',
+  0.5: 'half halved חצי וחצי מחצית demi demie moitié halb halbe halber halbes halben hälfte anderthalb medio media mitad mezzo mezza metà meio meia metade половина половину полтора пол fél 半 نصف', 0.25: 'quarter quarters רבע ורבע quart quarts viertel cuarto quarto четверть negyed ربع', 0.75: 'רבעי רבעים', 0.3333: 'third thirds שליש ושליש tiers drittel tercio terzo terço треть harmad ثلث' };
+function numNear(a, b) { return Math.abs(a - b) <= Math.max(0.011, Math.abs(b) * 0.004); }
+// Every number a text holds, in each way it can be meant ("1,500" is 1500 and 1.5; "1 1/2" is 1.5, and 1, and ½)
+function numbersIn(text) {
+  var t = String(text == null ? '' : text).replace(/[\u0660-\u0669]/g, function(c){ return c.charCodeAt(0) - 0x660; }).replace(/[\uFF10-\uFF19]/g, function(c){ return c.charCodeAt(0) - 0xFF10; }).replace(/\u2044/g, '/')
+    .replace(new RegExp('[' + AMT_V + ']', 'g'), function(c){ var x = AMT_FRACS.filter(function(y){ return y[1] === c; })[0]; return x ? ' ' + x[2] + ' ' : ' '; });
+  var out = [], m, re = /(\d+)\s*(?:and|&|\+|ו-?|-|\s)\s*(\d+)\s*\/\s*(\d+)|(\d+)\s*\/\s*(\d+)|\d+(?:[.,]\d+)*/gi;
+  while ((m = re.exec(t)) !== null) {
+    if (m[3]) { if (+m[3]) out.push([+m[1] + m[2] / m[3], m.index, m[0]]); out.push([+m[1], m.index, '']); if (+m[3]) out.push([m[2] / m[3], m.index, '']); }
+    else if (m[5]) { if (+m[5]) out.push([m[4] / m[5], m.index, m[0]]); out.push([+m[4], m.index, ''], [+m[5], m.index, '']); }
+    else { var p = m[0].split(/[.,]/); out.push([parseFloat(p[0] + (p[1] ? '.' + p[1] : '')), m.index, m[0]]); if (p.length > 1) { out.push([+p.join(''), m.index, ''], [+p[0], m.index, ''], [+p[1], m.index, '']); } }
+  }
+  return out;
+}
+function numberWordsIn(text) {
+  var t = ' ' + String(text == null ? '' : text).toLowerCase() + ' ', out = [];
+  Object.keys(NUM_WORDS).forEach(function(v) {
+    if (NUM_WORDS[v].split(' ').some(function(w) {
+      if (/[\u3040-\u9FFF]/.test(w)) return t.indexOf(w) >= 0;
+      for (var i = t.indexOf(w); i >= 0; i = t.indexOf(w, i + 1)) if (!/[\p{L}\d]/u.test(t.charAt(i + w.length)) && (!/[\p{L}\d]/u.test(t.charAt(i - 1)) || /[\u05D0-\u05EA]/.test(w) && /[ובכלמשה]/.test(t.charAt(i - 1)))) return true;
+      return false; })) out.push(+v);
+  });
+  return out;
+}
+// → the lines of what was read holding a number its text does not: [{ of: the recipe, line }]. `[?]` lines come back in `dim`.
+function readNotThere(list, text) {
+  var there = numbersIn(text).map(function(x){ return x[0]; }).concat(numberWordsIn(text)), odd = [], dim = [];
+  var has = function(n) { return n === 1 || there.some(function(x){ return numNear(x, n); }) || (n > 1 && n % 1 && (n < 2 || there.indexOf(Math.floor(n)) >= 0) && there.some(function(x){ return numNear(x, n % 1); })); };   // ("2 וחצי" → 2.5: the half stands there in a word)
+  var ask = function(of, line, steps) {
+    var t = String(line == null ? '' : line); if (steps) t = t.replace(/^\s*(?:step\s*)?\d{1,2}\s*[.):]\s+/i, '');
+    if (!t.trim()) return; if (/\[\?\]/.test(t)) dim.push({ of: of, line: t });
+    var at = {}; numbersIn(t).forEach(function(x){ (at[x[1]] = at[x[1]] || []).push(x[0]); });
+    if (Object.keys(at).some(function(i){ return !at[i].some(has); })) odd.push({ of: of, line: t });
+  };
+  (list || []).forEach(function(r) {
+    if (!r || typeof r !== 'object') return; var of = String(r.name || '');
+    (Array.isArray(r.ingredients) ? r.ingredients : []).forEach(function(i){ ask(of, i && typeof i === 'object' ? [i.a, i.n].filter(Boolean).join(' ') : i); });
+    (Array.isArray(r.steps) ? r.steps : []).forEach(function(x){ ask(of, x && typeof x === 'object' ? x.sub || x.s || x.t || '' : x, true); });
+    if (r.servings) ask(of, r.servings);
+  });
+  return { odd: odd, dim: dim };
+}
+function readCheck(parsed, text) {
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  var c = readNotThere(Array.isArray(parsed) ? parsed : Array.isArray(parsed.recipes) ? parsed.recipes : [parsed], text);
+  if (!Array.isArray(parsed)) parsed._check = c;
+  if (c.odd.length || c.dim.length) syncLog('import', 'To check: ' + c.odd.length + ' line(s) with a number the text does not hold, ' + c.dim.length + ' with [?]', c.odd.slice(0, 5).map(function(x){ return x.line.slice(0, 90); }).join(' | '));
+  return parsed;
+}
+var READ_CHECK_MAX = 6;
+function readCheckHtml(c) {
+  if (!c) return '';
+  var many = {}; (c.odd || []).concat(c.dim || []).forEach(function(x){ many[x.of] = 1; }); many = Object.keys(many).length > 1;
+  var box = function(title, list) {
+    if (!list || !list.length) return '';
+    return '<div class="read-check" role="note"><strong>' + title + '</strong><ul>' + list.slice(0, READ_CHECK_MAX).map(function(x){
+      var l = x.line.length > 160 ? x.line.slice(0, 157) + '\u2026' : x.line; return '<li dir="auto" data-no-i18n>' + escB(l) + (many && x.of ? ' <span class="read-check-of">\u2014 ' + escH(x.of) + '</span>' : '') + '</li>'; }).join('')
+      + (list.length > READ_CHECK_MAX ? '<li>+' + (list.length - READ_CHECK_MAX) + '</li>' : '') + '</ul></div>';
+  };
+  return box('\u26A0\uFE0F Check these lines against the original: they hold a number that was not found in the text.', c.odd) + box('\u26A0\uFE0F Something here could not be read, and is marked [?].', c.dim);
+}
+window.numbersIn = numbersIn; window.readNotThere = readNotThere; window.readCheck = readCheck; window.readCheckHtml = readCheckHtml;
 function multiRecipePrompt(text, hint) {
   return 'Extract EVERY recipe from the following ' + (hint || 'text') + '. '
     + 'Many food articles are a themed round-up — "10 recipes with chestnuts" — and each '
     + 'one must come back separately, in the order they appear. Do not merge them and do '
     + 'not skip any.\n\n'
     + 'Keep the original language — do NOT translate.\n\n'
+    + AI_AS_WRITTEN   // v41.57
     + 'Ingredients are often run together on one line because the page structure is lost '
     + 'when the text is extracted, e.g. "1 kg potatoes, halved  coarse salt 500 g flour 1 egg". '
     + 'Split those into separate ingredients using the quantities as the boundary.\n\n'
@@ -34170,7 +34466,17 @@ async function mapLimited(items, limit, fn) {
 // `onProgress(done, total, label)` is optional and is what the spinner reads.
 // v39.48 — `opts.roundup(outline, slices)` (optional, the URL import passes it when the page has links): asked first
 // when the article's entries are too short to be recipes (slicesAreHeadings) — see below.
-async function extractRecipesFromText(text, hint, onProgress, opts) {
+// v41.57 — a page's "&frac12; cup", "350&deg;F" and "&#189;" arrived as those letters: in the recipe word for word when the page publishes it as data
+// (no AI in between), and in what the AI was given to read. A <textarea> holds text only: nothing in it is ever run or fetched.
+var _unEntBox = null;
+function unEntities(t) {
+  t = String(t == null ? '' : t); if (t.indexOf('&') < 0) return t;
+  if (!_unEntBox) _unEntBox = document.createElement('textarea');
+  return t.replace(/&(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,24});/gi, function(e) { _unEntBox.innerHTML = e; return _unEntBox.value.replace(/\u00A0/g, ' ') || e; });
+}
+window.unEntities = unEntities;
+async function extractRecipesFromText(text, hint, onProgress, opts) { text = unEntities(text); return readCheck(await extractRecipesUnchecked(text, hint, onProgress, opts), text); }   // v41.57
+async function extractRecipesUnchecked(text, hint, onProgress, opts) {
   var job = opts && opts.job;   // v40.51 — an import's window job: its AI calls are steps it can be stopped at
   text = String(text || '');
   var say = (typeof onProgress === 'function') ? onProgress : function(){};
@@ -34304,7 +34610,7 @@ function buildImportFromParsed(parsed, source) {
       name: one.name || parsed.collectionName || 'Imported Recipe',
       category: CATS.includes(one.category) ? one.category : (cat || 'Dinner'),
       difficulty: one.difficulty, prep: one.prep, servings: one.servings,
-      ingredients: one.ingredients, steps: one.steps,
+      ingredients: one.ingredients, steps: one.steps, _check: parsed._check,
       notes: one.notes || '', source: source || ''
     } };
   }
@@ -34318,7 +34624,7 @@ function buildImportFromParsed(parsed, source) {
     name: name,
     category: cat || 'Dinner',
     notes: (typeof parsed.collectionNotes === 'string' ? parsed.collectionNotes.trim() : ''),
-    source: source || '',
+    source: source || '', _check: parsed._check,
     parts: list
   } };
 }
@@ -34354,6 +34660,7 @@ function ldCategory(x) {
 }
 function ldRecipeToApp(x) {
   if (!x || typeof x !== 'object' || !x.name) return null;
+  x = JSON.parse(JSON.stringify(x), function(k, v) { return typeof v === 'string' ? unEntities(v) : v; });   // v41.57
   var ings = (Array.isArray(x.ingredients) ? x.ingredients : []).map(ldIngredient).filter(function(i){ return i.n || i.a; });
   var steps = (Array.isArray(x.steps) ? x.steps : []).map(function(s){
     return typeof s === 'string' ? s.trim() : (s && typeof s.sub === 'string' && s.sub.trim() ? { sub: s.sub.trim() } : null);
@@ -34396,11 +34703,11 @@ function importParsedNow(parsed, overlayId) {
   if (typeof _waQueue === 'object') _waQueue.imported = true;   // for the harvest queue
   if (overlayId) closeM(overlayId);
   activeCat = 'All'; renderFilters(); renderGrid();
-  saveData();
+  var kept = saveData();   // v41.57 — said only when it is kept somewhere
   var made = recipes[0];
   if (typeof insightAdded === 'function') insightAdded(made, '', 'import');
   var n = recipeParts(made).length;
-  toast(n ? ('📚 Collection imported — ' + n + ' recipes in “' + made.name + '”') : 'Recipe imported!',
+  if (kept !== false) toast(n ? ('📚 Collection imported — ' + n + ' recipes in “' + made.name + '”') : 'Recipe imported!',
         n ? 5000 : 3000, toastGoUnlessBatch(made.id));
 }
 window.importParsedNow = importParsedNow;
@@ -34513,6 +34820,13 @@ function stripPhotosLocal(list) {
 }
 
 // Persist photos to IndexedDB: write changed ones, prune deleted ones. Fire-and-forget.
+// v41.57 — a photo the device had no room for vanished at the next start with only a line in the browser's console
+var _photoFullAt = 0;
+function photoNotKept(r, e) {
+  syncLog('error', 'A photo could not be kept on this device', ((e && (e.name || e.message)) || 'no reason given') + (cloudKeepsIt() ? '; it goes to the cloud' : ''));
+  if (cloudKeepsIt() || Date.now() - _photoFullAt < 60000) return false; _photoFullAt = Date.now();
+  toast(waSay('\u26A0\uFE0F There is no room for the photo of \u201C{1}\u201D on this device. Free some space, then add it again.', r.name || ''), 10000); return true;
+}
 function savePhotosToIDB() {
   if (!_idbAvailable) return;
   var currentIds = {};
@@ -34527,7 +34841,7 @@ function savePhotosToIDB() {
         releaseThumb(r.id);
         idbPut({ id: r.id, photo: r.photo || '', originalPhoto: r.originalPhoto || '' })
           .then(function() { _idbPhotoStamps[r.id] = stamp; })
-          .catch(function(e) { console.warn('IDB photo write failed:', e); });
+          .catch(function(e) { console.warn('IDB photo write failed:', e); photoNotKept(r, e); });
       }
     } else if (_idbPhotoStamps[r.id]) {
       releaseThumb(r.id);
@@ -34539,26 +34853,88 @@ function savePhotosToIDB() {
   });
 }
 
+// v41.57 (the audit of 29 Dec 2026) — on a full device it said "✅ Recipe saved!", then "freeing space by moving photos to the database…", moved
+// nothing, and the recipe was gone at the next start. Now room is really made, by what the app can fetch or work out again (the AI's kept answers,
+// the search's other languages, the linked kitchens' copies, last the log); when that is not enough it is said as it is, and nobody is told "saved".
+var _localFullAt = 0;
+function localWrite(write) {
+  var full = function(e) { return !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(e.message || '')); };
+  var give = [AI_CACHE_KEY, SEARCH_ALSO_KEY, LOG_KEY], linked = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(LINKED_KEEP_KEY) === 0) linked.push(k); } } catch (e) {}
+  give.splice(2, 0, ...linked);
+  for (var n = -1; n < give.length; n++) {
+    if (n >= 0) { try { if (localStorage.getItem(give[n]) === null) continue; localStorage.removeItem(give[n]); } catch (e) { continue; } }
+    try { write(); return true; } catch (e) { if (!full(e)) { console.warn('localStorage save failed:', e); return false; } }
+  }
+  return false;
+}
+// Does the cloud have it anyway?
+function cloudKeepsIt() { return !!(window._driveMode && window._fbUser && navigator.onLine && !readerHere()); }
 function handleLocalQuotaError() {
-  toast('⚠️ Local storage is full — freeing space by moving photos to the database…');
-  // With photos offloaded to IDB the text is tiny, so this is rare; surface it honestly.
   console.warn('localStorage quota exceeded even for photo-free recipe text.');
+  syncLog('error', 'This device is full: the recipes could not be kept on it', cloudKeepsIt() ? 'they go to the cloud' : 'and there is no cloud to send them to');
+  if (Date.now() - _localFullAt < 60000) return; _localFullAt = Date.now();
+  if (cloudKeepsIt()) { setTimeout(function() { toast(waSay('\u26A0\uFE0F This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.'), 10000); }, 3000); return; }   // (after the "✅" of what was just saved)
+  askConfirm({ icon: '\u26A0\uFE0F', title: waSay('Not saved: this device is full'), message: waSay('There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.'), okLabel: waSay('\u{1F4BE} Save a backup file'), cancelLabel: waSay('Close') })
+    .then(function(yes) { if (yes === true) backupSave(); });
 }
 
+// → was it kept on this device
 function saveLocal() {
-  try {
-    var payload = _idbAvailable ? stripPhotosLocal(recipes) : recipes;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  var kept = localWrite(function() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(_idbAvailable ? stripPhotosLocal(recipes) : recipes));
     localStorage.setItem(NEXTID_KEY, String(nextId));
-  } catch(e) {
-    console.warn('localStorage save failed:', e);
-    if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) handleLocalQuotaError();
-  }
+  });
+  if (!kept) handleLocalQuotaError();
   if (_idbAvailable) savePhotosToIDB();
   // v36.23 — every path that changes the library passes through here, so this
   // is the one place that catches a mutation the fingerprint could miss.
   if (typeof invalidateFilterCounts === 'function') invalidateFilterCounts();
+  return kept;
 }
+// v41.57 — a browser short of space may clear a site's data by itself. When this device holds the only copy (nobody signed in, recipes there), it is
+// asked not to. Chrome, Edge and Safari answer by themselves; Firefox would put a question to the person, so it is not asked there.
+async function storageKeepAsk() {
+  try {
+    var st = navigator.storage; if (!st || !st.persist || !st.persisted || (window._selfTestRunning && !window._storageKeepTest) || window._fbUser || !recipes.length || /Firefox\//.test(navigator.userAgent)) return null;
+    if (await st.persisted()) return true;
+    var yes = await st.persist(); dlog('[storage] asked to keep this device’s recipes: ' + (yes ? 'yes' : 'no')); return yes;
+  } catch (e) { return null; }
+}
+window.storageKeepAsk = storageKeepAsk;
+// ─── TWO TABS, ONE DEVICE (v41.57) ────────────────────────────────────────────
+// The app open in two tabs (or a tab and its icon) without the cloud: each wrote its own whole list, so a recipe made in one was gone once the
+// other saved. Now a tab takes in what another one wrote: new recipes, newer versions, and what was deleted there (it stood in the list before
+// and does not stand in the new one). With the cloud reachable that is the cloud's own work (the listener), and nothing is done here.
+var _tabScope = (localScopeRead() || {}).uid || '', SELF_TEST_AT_KEY = 'mkn_selftest_at';
+function localFromOtherTab(was, now) {
+  if (cloudKeepsIt() || window._selfTestRunning === true && !window._twoTabsTest) return 0;
+  if (((localScopeRead() || {}).uid || '') !== _tabScope) return 0;                                   // someone else signed in there
+  try { if (Date.now() - (+localStorage.getItem(SELF_TEST_AT_KEY) || 0) < 3600000) return 0; } catch (e) {}   // a Self Test runs there: its recipes are made up
+  var before = {}, there = {}, n = 0, clash = [];
+  try { (JSON.parse(was || '[]') || []).forEach(function(r) { if (r && r.uid) before[r.uid] = 1; }); now = JSON.parse(now || '[]'); } catch (e) { return 0; }
+  if (!Array.isArray(now)) return 0;
+  now = now.filter(function(r) { return r && r.uid; }).map(function(r) { there[r.uid] = 1; return normalizeRecipe(r); });
+  recipes = recipes.filter(function(r) { var gone = r.uid && before[r.uid] && !there[r.uid] && r.id !== editingId; if (gone) n++; return !gone; });
+  now.forEach(function(r) {
+    var i = recipes.findIndex(function(x) { return x.uid === r.uid; });
+    if (i < 0) { if (recipes.some(function(x) { return x.id === r.id; })) clash.push(r); else { recipes.unshift(r); n++; } }
+    else if ((r.updatedAt || 0) > (recipes[i].updatedAt || 0)) { if (recipes[i].photo && r._ph && !r.photo) delete r._ph, r.photo = recipes[i].photo; recipes[i] = r; n++; }
+  });
+  if (clash.length) {   // both tabs gave a new recipe the same number: the one here moves, as when two devices do (mergeRecipeLists)
+    var mine = clash.map(function(c) { return recipes.find(function(x) { return x.id === c.id; }); }), out = mergeRecipeLists(clash, mine, nextId);
+    recipes = out.list.concat(recipes.filter(function(x) { return mine.indexOf(x) < 0; })); nextId = Math.max(nextId, out.nextId); n += clash.length;
+  }
+  if (!n) return 0;
+  hydratePhotosFromIDB(); renderFilters(); renderGrid();
+  if (clash.length) saveLocal();                    // the other tab learns of the number that changed
+  return n;
+}
+window.addEventListener('storage', function(e) {
+  if (e.key === NEXTID_KEY && +e.newValue > nextId) nextId = +e.newValue;
+  if (e.key === STORAGE_KEY && e.newValue) try { localFromOtherTab(e.oldValue, e.newValue); } catch (x) { dlog('[tabs]', x && x.message); }
+});
+window.localFromOtherTab = localFromOtherTab;
 
 // Coerce one recipe into the shape the rest of the app assumes. Rendering reads
 // r.difficulty.toLowerCase(), r.ingredients.some(...) etc. without guards, so a single
@@ -35178,17 +35554,18 @@ window.EDIT_NEW_MS = EDIT_NEW_MS; window.cloudBornFetch = cloudBornFetch; window
 function saveData() {
   try { tidyAllSources(); } catch (e) { dlog('[source] tidy failed', e && e.message); }   // v40.90
   try { stampEdits(); } catch (e) { dlog('[edited] stamp failed', e && e.message); }   // v40.70
-  saveLocal();
+  var kept = saveLocal();
   if (window._driveMode && window._fbUser) {
     if (readerHere()) _readerChangedAt = Date.now();   // v39.23 — sent nowhere; said once (readerKeepsChanges)
     else if (!navigator.onLine) {
       _offlineQueue = true;
       setDriveStatus('syncing', 'Offline - changes saved locally');
-      return;
+      return kept;
     }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(timedCloudSave, CLOUD_SAVE_DELAY_MS);
   }
+  return kept || cloudKeepsIt();   // v41.57 — is it anywhere?
 }
 var CLOUD_SAVE_DELAY_MS = 1500;   // v40.40 — the timed cloud save's pause (a Self Test shortens it)
 // ─── SOMEONE WHO ONLY READS SENDS NOTHING (v39.23) ───────────────────────────
@@ -36822,7 +37199,7 @@ async function saveRecipeDoc(r, db, again) {
       if (cr && cr.uid && cr.uid !== r.uid) { collision = String(cr.name || '#' + r.id); return; }
     }
     if (!snap.exists && other && other.exists && moving) cloudAt = (other.data() || {}).updatedAt;   // judged against where it was
-    if (!cloudWriteAllowed(cloudAt, base, r.updatedAt)) { refused = true; return; }
+    if (!cloudWriteAllowed(cloudAt, base, r.updatedAt) && !(snap.exists && (snap.data() || {}).r === json)) { refused = true; return; }   // (word for word what is there — the other tab sent it — is no conflict: v41.57)
     // v38.65 — and the server's own time: what a reading device asks for (incrementalCloudLoad). A recipe edited
     // offline days ago and sent today has an old updatedAt, but its syncedAt is today.
     var rdoc = { r: json, updatedAt: stamped, id: r.id, syncedAt: firebase.firestore.FieldValue.serverTimestamp() };
@@ -41379,7 +41756,7 @@ async function processCameraImage(event) {
         body: workerBody({ model: AI_MODEL, max_tokens: 1500,
           messages: [{ role: 'user', content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64 } },
-            { type: 'text', text: 'Transcribe ALL text visible in this image word for word in the original language. Watch for similar Hebrew letters. Do NOT translate. If unclear write [?].' }
+            { type: 'text', text: 'Transcribe ALL text visible in this image word for word in the original language. Watch for similar Hebrew letters. Do NOT translate. If a word or a number is unclear write [?], never a guess.' }
           ]}]
         })
       });
@@ -41393,7 +41770,7 @@ async function processCameraImage(event) {
       const step2 = await fetch(WORKER_ENDPOINT, {
         method: 'POST', headers: workerHeaders(),
         body: workerBody({ model: AI_MODEL, max_tokens: 2000,
-          messages: [{ role: 'user', content: 'Extract recipe from this text. Keep original language. Return ONLY JSON: {"name":"","category":"Dinner","difficulty":"Easy","prep":"","servings":"","ingredients":[{"a":"","n":""}],"steps":[""]}. If no recipe return {"error":"no recipe"}. Text:\n\n' + transcription }]
+          messages: [{ role: 'user', content: 'Extract recipe from this text. Keep original language. ' + AI_AS_WRITTEN + 'Return ONLY JSON: {"name":"","category":"Dinner","difficulty":"Easy","prep":"","servings":"","ingredients":[{"a":"","n":""}],"steps":[""]}. If no recipe return {"error":"no recipe"}. Text:\n\n' + transcription }]
         })
       });
       if (!step2.ok) throw new Error('Worker error ' + step2.status);
@@ -41401,6 +41778,7 @@ async function processCameraImage(event) {
       const recipeText = (d2.content||[]).map(function(b){ return b.text||''; }).join('\n');
       const parsed = extractJSON(recipeText);
       if (parsed.error) { res.innerHTML = '<div class="explore-result" style="color:var(--danger);"><strong>No recipe found.</strong></div>'; return; }
+      readCheck(parsed, transcription);   // v41.57
       applyParsedRecipe(parsed, 'cameraResult', 'cameraResultOverlay', e.target.result);
     } catch(err) {
       res.innerHTML = '<div class="explore-result" style="color:var(--danger);"><strong>Error:</strong> ' + escH(err.message) + '</div>';
@@ -41455,7 +41833,7 @@ window.joinShotTexts = joinShotTexts;
 var SHOT_TRANSCRIBE_PROMPT = 'This is a screenshot of a social-media post or a recipe page. Transcribe the text of the post itself, '
   + 'word for word, in its original language and reading order, keeping its line breaks, bullets and numbering. '
   + 'Leave out everything that is the app, not the post: buttons, menus, "See more"/"See less", names of people who liked or commented, '
-  + 'counts, the time, and comments. Watch for similar Hebrew letters. Do NOT translate or summarise. If a word is unclear write [?]. '
+  + 'counts, the time, and comments. Watch for similar Hebrew letters. Do NOT translate or summarise. If a word or a number is unclear write [?], never a guess. '
   + 'Answer with the transcription only.';
 async function processScreenshots(files) {
   var res = document.getElementById('cameraResult');
@@ -41649,11 +42027,33 @@ function printRecipe(id) {
 // nothing — the handle was there, it just had no listeners, which is the worst
 // version of a missing feature because it looks present. Tony hit it
 // immediately: a sub-title he could create but could not move.
+// v41.57 (the audit of 29 Dec 2026) — a tap on ⠿ that did not drag threw the line to the end of the list. Now a tap shows ▲ ▼ beside it, and with a
+// keyboard ↑ ↓ move it (a line could be moved by dragging only; WCAG 2.2, 2.5.7 and 2.1.1).
+function ingStepsClose(but) { document.querySelectorAll('.ing-steps').forEach(function(x) { if (x.parentNode !== but) x.remove(); }); }
+function ingMove(row, by) {
+  var to = by < 0 ? row.previousElementSibling : row.nextElementSibling; if (!to || !to.classList.contains('ing-row')) return false;
+  if (by < 0) row.parentNode.insertBefore(row, to); else row.parentNode.insertBefore(to, row);
+  syncIngsTextarea(); editDraftSoon(); row.scrollIntoView({ block: 'nearest' }); return true;
+}
+function ingSteps(row) {
+  var was = row.querySelector('.ing-steps'); ingStepsClose(row); if (was) { was.remove(); return false; }
+  row.appendChild(moveSteps(function(by, b) { ingMove(row, by); b.focus(); })); return true;
+}
+function moveSteps(go) {   // ▲ ▼ — the ingredients' and the Work Planner's
+  var box = document.createElement('span'); box.className = 'ing-steps';
+  [[-1, '\u25B2', 'Move up'], [1, '\u25BC', 'Move down']].forEach(function(x) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; i18nLabel(b, x[2]); b.onclick = function() { go(x[0], b); }; box.appendChild(b);
+  });
+  return box;
+}
+document.addEventListener('pointerdown', function(e) { var r = e.target && e.target.closest && e.target.closest('.ing-row, .pl-row'); if (document.querySelector('.ing-steps')) ingStepsClose(r && r.querySelector('.ing-steps') ? r : null); });
 function wireIngDrag(row, handle, tbody) {
-  var dragState = null;
-  function startDrag(clientY) { dragState={startY:clientY,row:row}; row.classList.add('dragging'); document.body.style.userSelect='none'; }
+  var dragState = null, tapped = 0;
+  handle.setAttribute('role', 'button'); handle.tabIndex = 0; i18nLabel(handle, 'Move this line up or down');
+  function startDrag(clientY) { dragState={startY:clientY,row:row,moved:false}; }
   function moveDrag(clientY) {
     if (!dragState) return;
+    if (!dragState.moved) { if (Math.abs(clientY - dragState.startY) < 5) return; dragState.moved = true; row.classList.add('dragging'); document.body.style.userSelect='none'; ingStepsClose(null); }
     var rows = Array.from(tbody.querySelectorAll('.ing-row'));
     var target = null;
     rows.forEach(function(r) { if (r===row) return; var rect=r.getBoundingClientRect(); r.classList.remove('drag-over'); if (clientY<rect.top+rect.height/2 && !target) target=r; });
@@ -41662,18 +42062,26 @@ function wireIngDrag(row, handle, tbody) {
   }
   function endDrag() {
     if (!dragState) return;
+    if (!dragState.moved) { dragState = null; tapped = Date.now(); ingSteps(row); return; }
     row.classList.remove('dragging'); document.body.style.userSelect='';
     Array.from(tbody.querySelectorAll('.ing-row')).forEach(function(r){ r.classList.remove('drag-over'); });
     if (dragState.target) tbody.insertBefore(row, dragState.target); else tbody.appendChild(row);
-    dragState=null; syncIngsTextarea();
+    dragState=null; syncIngsTextarea(); editDraftSoon();
   }
-  handle.addEventListener('mousedown', function(e) { e.preventDefault(); startDrag(e.clientY); document.addEventListener('mousemove', onMM); document.addEventListener('mouseup', onMU); });
+  handle.addEventListener('mousedown', function(e) { if (e.button) return; e.preventDefault(); startDrag(e.clientY); document.addEventListener('mousemove', onMM); document.addEventListener('mouseup', onMU); });
   function onMM(e){ moveDrag(e.clientY); } function onMU(e){ endDrag(); document.removeEventListener('mousemove',onMM); document.removeEventListener('mouseup',onMU); }
   handle.addEventListener('touchstart', function(e){ e.preventDefault(); startDrag(e.touches[0].clientY); },{passive:false});
   handle.addEventListener('touchmove', function(e){ e.preventDefault(); moveDrag(e.touches[0].clientY); },{passive:false});
   handle.addEventListener('touchend', function(e){ e.preventDefault(); endDrag(); },{passive:false});
+  handle.addEventListener('touchcancel', function(){ if (dragState && dragState.moved) { row.classList.remove('dragging'); document.body.style.userSelect=''; Array.from(tbody.querySelectorAll('.drag-over')).forEach(function(r){ r.classList.remove('drag-over'); }); } dragState = null; });
+  handle.addEventListener('click', function(){ if (Date.now() - tapped > 700) ingSteps(row); });   // a screen reader's press
+  handle.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (ingMove(row, e.key === 'ArrowUp' ? -1 : 1)) handle.focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ingSteps(row)) row.querySelector('.ing-steps button').focus(); }
+  });
   handle.__ingDragWired = true;
 }
+window.ingMove = ingMove; window.ingSteps = ingSteps;
 window.wireIngDrag = wireIngDrag;
 
 function addIngRow(amount, name, indented, before) {
@@ -41688,12 +42096,12 @@ function addIngRow(amount, name, indented, before) {
   handle.title = 'Drag to reorder';
 
   var amtInput = document.createElement('input');
-  amtInput.type = 'text'; amtInput.placeholder = 'Amount';
+  amtInput.type = 'text'; amtInput.className = 'ing-amt'; amtInput.placeholder = 'Amount';
   amtInput.value = amount || ''; amtInput.setAttribute('dir','auto');
   amtInput.oninput = syncIngsTextarea;
 
   var nameInput = document.createElement('input');
-  nameInput.type = 'text'; nameInput.placeholder = 'Ingredient name';
+  nameInput.type = 'text'; nameInput.className = 'ing-nm'; nameInput.placeholder = 'Ingredient name';
   nameInput.value = name || ''; nameInput.setAttribute('dir','auto');
   nameInput.oninput = syncIngsTextarea;
 
@@ -41701,7 +42109,8 @@ function addIngRow(amount, name, indented, before) {
     if (e.key==='Tab' && !e.shiftKey) { e.preventDefault(); nameInput.focus(); }
   };
   nameInput.onkeydown = function(e) {
-    if (e.key==='Tab' && !e.shiftKey) {
+    // v41.57 — from an empty last line Tab goes on, out of the list: it made another line each time, and a keyboard could never get past the ingredients
+    if (e.key==='Tab' && !e.shiftKey && !(row === tbody.lastElementChild && !amtInput.value.trim() && !nameInput.value.trim())) {
       e.preventDefault();
       var rows = tbody.querySelectorAll('.ing-row');
       var idx = Array.from(rows).indexOf(row);
@@ -41727,7 +42136,7 @@ function addIngRow(amount, name, indented, before) {
   paintInd();
 
   var delBtn = document.createElement('button');
-  delBtn.type='button'; delBtn.className='ing-del'; delBtn.textContent='✕';
+  delBtn.type='button'; delBtn.className='ing-del'; delBtn.textContent='✕'; i18nLabel(delBtn, 'Delete this line');
   delBtn.onclick = function() { row.remove(); syncIngsTextarea(); if (!tbody.children.length) addIngRow(); };
 
   wireIngDrag(row, handle, tbody);
@@ -41825,7 +42234,7 @@ function addIngSubRow(text, before, indented) {
   paintSub();
 
   var delBtn = document.createElement('button');
-  delBtn.type = 'button'; delBtn.className = 'ing-del'; delBtn.textContent = '✕';
+  delBtn.type = 'button'; delBtn.className = 'ing-del'; delBtn.textContent = '✕'; i18nLabel(delBtn, 'Delete this line');
   delBtn.onclick = function() { row.remove(); if (!tbody.children.length) addIngRow(); };
 
   wireIngDrag(row, handle, tbody);
@@ -42824,6 +43233,11 @@ var HELP_SYSTEM_PROMPT = [
   "- 📅 WEEKLY MEAL PLAN (v41.37; also asked as 'plan my week', 'menu for the week', 'what do we eat this week', 'shopping list for the week'): ··· More → 🧰 Tools → 📅 Weekly Meal Plan — seven days, starting on the day your week starts where you live; ‹ and › go to the week before or after. + Add a dish on a day opens every recipe of yours (each one inside a collection too) and the linked kitchens': tap to put it on the day (✓), tap again to take it off; whatever has no recipe or is not in the collection ('leftovers', 'eating out', 'pizza') goes in with ✏️ Something without a recipe under the search box, or typed in the box itself and added with the button under the list, which then says Add “…” (v41.41); tap it in the list to take it off again. On each dish: − and + change how many servings are planned (×1, ×1.5… when the recipe names no number of people), ⇄ moves it to another day, ✕ takes it out (Undo for a few seconds); its name opens the recipe on top of the plan. FROM A RECIPE: open it and press 📅 Meal plan, then choose the day — if you had scaled it, that many servings go into the plan; Open the plan, in the message that follows, closes the recipe and shows the plan at that day. An empty week offers 🔁 Copy the week before. 🗓️ beside a day with several dishes takes them to the Work Planner. THE PLAN IS THE KITCHEN'S: everyone in it sees and changes the same plan, readers too, and two people can plan at the same time; signed out it stays on the device.",
   "- 📅 MEAL PLAN: CLEAR THE LIST AND HISTORY (v41.40; also asked as 'empty the week', 'delete the meal plan', 'what did we eat last month', 'bring back a cleared plan'): two buttons at the top of 📅 Weekly Meal Plan. 🗑️ Clear the list takes every dish out of the week on the screen, after a question, for everyone in the kitchen (Undo for a few seconds); a week with nothing planned, and a week that has passed, do not show it. 🕘 History: the weeks that have passed and the lists that were cleared, newest first, kept by themselves for three months — nothing has to be saved. There: a dish's name opens its recipe; 🔁 Plan it again puts the same dishes on the same weekdays of this week or one of the next three; ✕ takes that list out of the history. ‹ in the plan also goes back week by week, three months.",
   "- 🛒 SHOPPING LIST (v41.42; also asked as 'grocery list', 'shopping app', 'list for the supermarket', 'what do we need to buy'): the 🛒 button at the top, beside + Add Recipe ▾ (also ··· More → 🧰 Tools → 🛒 Shopping list) — one list for the whole kitchen: everyone in it sees and changes the same one as it happens, readers too (and more lists beside it, for other shops: SEVERAL SHOPPING LISTS, below). Write what you need in the box (several with commas; '2 kg flour', 'flour 2 kg' and 'milk x2' keep the amount) and press +; while you type, things you may mean are offered. Each thing is a big button with its picture, in its department and in the department's colour. IN THE SHOP: tap it — it clicks and is gone from the list. The wrong one? ↩︎ at the top, or 🕘 History at the bottom: everything that was bought, by day, and one tap puts it back on the list. DETAILS (v41.43; also asked as 'how many', 'quantity', 'which kind', 'brand', 'add a note to an item'): hold the thing (a long press; on a computer also the right mouse button) — 📝 Details opens: − and + or a number, the unit with one tap (pieces, kg, g, L, ml, packs, bottles, cartons, cans, jars, tubs, boxes, bags, bunches), Type or brand ('3%', 'whole wheat'), and a Note for whoever is shopping ('only if it is on sale'). All of it stands on the thing's own button, under its name, for everyone in the kitchen, and is still there when the thing comes back from 🕘 History. A tap beside the window or Save keeps it, ✕ leaves it as it was. THE PICTURES (v41.46): over 100 things the phones have no picture for are drawn in the app — oil, red, yellow and orange peppers, flour, sugar, sauces, spices, cleaning products — and come by themselves when their word is written. ANOTHER PICTURE OR A PHOTO (v41.44; also asked as 'change the picture', 'change the icon', 'add a photo to an item', 'take a picture of the product'): in 📝 Details, tap the picture at the top, or 🖼️ Picture or photo under the amount. 📸 Take a photo (on a phone or tablet) or 🖼️ Choose a photo puts a photo of the product itself on the button; or tap another picture among those shown, by department (the thing's own first), look for one by a word, or type an emoji of your own; the app's own picture is the first. Done, then Save. In the shop: hold the thing, tap its photo, and it is shown large. 🗑️ Remove the photo takes it away. Everyone in the household sees the photo; nobody else does, not even linked kitchens. Name and department, at the bottom of the details, opens the rest: another name, another department; 🗑️ Delete for good. ✏️ at the top and then a tap opens the same window. Two kinds of the same thing at once ('Milk 1%' and 'Milk 3%'): write each with its own name. DRAGGING: hold a thing and drag it to another place, or onto one of the departments that come up at the bottom; the list remembers it there. ≡ beside a department's name drags the whole department; tapped, it opens the order of all of them with ▲ and ▼ — put them the way you walk through your shop. 🔊 turns the clicking sound off; an iPhone in silent mode is silent anyway. At the end of the list: 🗑️ Clear the list, 📤 Send or copy the list. FROM A RECIPE: 🛒 Shopping list among its buttons, tick what you need (what is in 🥫 My pantry is not ticked), 🛒 Put on our shopping list. FROM THE MEAL PLAN: 🛒 Shopping list for the week, then the same button. What is on the list already gets its amounts added up. It works without reception (also asked as 'offline', 'no internet in the shop'): the list opens from its icon or from the app as this device last saw it, everything on it can be ticked, written and changed, and it all goes to the others by itself when there is a connection again. The first opening, and photos not seen yet, need a connection.",
+  "- 📝 WRITING IS NOT LOST (v41.57; also asked as 'the app closed while I was typing', 'I lost what I wrote', 'draft'): what you write in a recipe's form is kept on this device while you write. If the app closes, or the phone puts it away, before you save, the app asks at the next start: You were writing … → Go on writing. Not now: it is offered again when you open that recipe's form. It becomes the recipe only when you press the save button; saving, or closing the form, forgets it. Kept for 14 days, on this device only",
+  "- ⠿ THE ORDER OF THE INGREDIENTS (v41.57; also asked as 'move an ingredient', 'reorder'): in a recipe's form, drag a line by its ⠿; or tap ⠿ and use ▲ ▼; or, with a keyboard, go to ⠿ with Tab and press the arrow up or down. ⇥ sets a line under the one above, ✕ removes it",
+  "- ⚠️ CHECK THESE LINES, in an import (v41.57; also asked as 'numbers not found in the text', '[?] in a recipe'): the app compares the numbers of a recipe the AI has read with those of the page, text, file or photo it came from. A line with a number that is not there is listed above ✓ Add to My Collection, to be checked against the original (sometimes it is right, only written differently). [?] stands where something could not be read. Nothing is changed for you, and the list is not kept in the recipe. The same is shown for a translation",
+  "- 🔍 SEARCHING BY SEVERAL WORDS (v41.57): in any order — lemon chicken also finds Chicken with lemon; each word has to be in the name, the meal type or the ingredients. With or without accents, vowel points, apostrophes and hyphens: creme brulee finds Crème brûlée",
+  "- 📱 THIS DEVICE IS FULL (v41.57; also asked as 'not saved: this device is full'): the app first makes room of what it can fetch again. When that is not enough it says so and offers 💾 Save a backup file: keep the app open, save the file, then free some space on the device (photos, videos, apps you do not use)",
   "- 🗂️ SEVERAL SHOPPING LISTS (v41.56; also asked as 'another list', 'a list for the hardware store', 'IKEA list', 'switch lists', 'rename the list', 'delete a list'): in 🛒 Shopping list, tap the title at the top (🛒 Shopping list ▾), or + New list at the end of the list. A name (or one of those offered: Hardware store, Furniture, Pharmacy, Market, Garden, Pet shop, Office supplies, Presents), a picture, and Make the list. From two lists on, a button for each stands over the list, with the number of things on it: one tap switches. The list you were on is there again when you come back within half a day; later it opens on the first one, the supermarket's. Each list has its own things, its own 🕘 History and its own order; everyone in the household sees and changes all of them, also from the list's own icon and without a connection. WHAT COMES FROM RECIPES and from the weekly meal plan always goes on the first list, whichever is on the screen. The other lists show their things together, in the list's colour; tick By department, as in a supermarket, for one that needs departments (a market, a second supermarket). ANOTHER NAME OR PICTURE: tap the title, then ✏️ beside the list; the first one can be renamed too. DELETING A LIST: ✏️ → 🗑️ Delete the list, for the household's owner and admins, after a question (it goes for everyone, with its history, and cannot be undone). Everyone else gets 🗑️ Ask an admin to delete there, as for a recipe: the request waits for the owner and admins under ··· More → 🏡 Kitchens and people → 🗑️ Requests to delete. From the list's own icon it is always a request, because an icon does not know who is holding the phone; an owner or admin then answers it in the app. The first list always stays. At most twelve besides it.",
   "- 📱 AN ICON FOR THE SHOPPING LIST (v41.42; also asked as 'open the shopping list directly', 'shopping list on my home screen'): 📱 An icon of its own, at the end of the list, says what to do on this device and gives the address to open. NO SIGN-IN (v41.46): the icon opens the household's list at once; nobody is asked who they are. iPhone: Open the list's page (from the installed app: copy the address and open it in Safari); that page says what to tap: Share (on newer iPhones inside the ••• button), Add to Home Screen (there behind the small down arrow, View More); Open as Web App stays on. 🎬 Show me how, in 📱 An icon of its own, plays a clip of all these steps. An icon that asks who you are, shows the app's welcome, or says it is not connected to your household's list, was made before v41.52: an icon keeps the address it was made with, so delete it and make it again from 📱 An icon of its own, once the address there ends in a long code. The address comes by itself, usually within a few seconds (a small bar moves while it is looked for), and the buttons wait for it; ‘Nobody is signed in here’ in that window means: sign in first. Android: hold the app's icon until its small menu opens and drag Shopping list out of it onto the screen. Computer: the address in Chrome or Edge, then Install at the end of the address bar. From its own icon the list opens at once, without the recipes; on a computer or an Android phone 📖 at the top goes to them, on an iPhone the app has its own icon for that. TO CLOSE IT there (also asked as 'how do I close the list', 'there is no x'): ✕ at the top. Where the iPhone does not let a list close itself, ✕ shows how to leave: like any other app, with a swipe up from the bottom edge (or the Home button). Nothing is lost, and the next tap opens it as it was. Whoever has the address can see and change the shopping list, and nothing else of yours: keep it within the household; it can be given to somebody at home who has no account. 🔄 Make a new address closes the old one. Whoever leaves the household, or is removed, loses the list with it; the others' icons go on working. 'This list is only on this device' under the box (not on an iPhone) means that the icon has the plain address and nobody is signed in: Open my household's list signs in.",
   "- 🛒 SHOPPING LIST FOR THE WEEK (v41.37): in 📅 Weekly Meal Plan, at the bottom. One list from all the planned dishes, the amounts for the servings you planned, the same thing to buy added up ('1 onion' and '2 onions, chopped' too; Show as in the recipes undoes that). Under each line: which dishes need it. The days at the top choose what is on it (days already past are left out at first). What is in 🥫 My pantry stands last, not ticked. Then 🛒 Put on our shopping list (the kitchen's own list, above), 📲 Open in Bring!, or 📤 Send or copy the list — WhatsApp, e-mail, any app, or copied. Dishes without a recipe have no ingredients to list.",
@@ -48547,14 +48961,26 @@ function planDragStart(ev, id) {
     row.classList.remove('pl-dragging');
     if (!cancel) { to = where(e.clientY); if (to !== from) planMove(id, to); }
   }
-  function up(e) { end(e, false); }
+  function up(e) { var tap = Math.abs(e.clientY - y0) < 5; end(e, tap); if (tap) planSteps(id); }
   function no(e) { end(e, true); }
   row.classList.add('pl-dragging');
   try { h.setPointerCapture(ev.pointerId); } catch (e) {}
   h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', no);
   return true;
 }
+// v41.57 — a tap on ⠿ (no dragging): ▲ ▼ beside it, as for the ingredients. They stay while the dish is moved.
+function planSteps(id, keep) {
+  var row = document.querySelector('#planBody .pl-row[data-id="' + id + '"]'); if (!row) return false;
+  var was = row.querySelector('.ing-steps'); ingStepsClose(null); if (was && !keep) return false;
+  row.appendChild(moveSteps(async function(by) {
+    var at = -1; _plan.items.forEach(function(it, i) { if (it.id === id) at = i; });
+    await planMove(id, at + by); planSteps(id, true); var b = document.querySelectorAll('#planBody .ing-steps button')[by < 0 ? 0 : 1]; if (b) b.focus();
+  })); return true;
+}
+window.planSteps = planSteps;
 async function planDragKey(ev, id) {
+  if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (planSteps(id)) document.querySelector('#planBody .ing-steps button').focus(); return true; }
+
   if (!ev || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return false;
   ev.preventDefault();
   var at = -1;
@@ -53510,6 +53936,8 @@ window.onHeaderScroll = onHeaderScroll;
   renderGrid();
   handleShareTarget();
   iosAppStart();                 // v41.03
+  setTimeout(storageKeepAsk, 6000);
+  setTimeout(editDraftOffer, 2500);   // v41.57 — what was being written when the app closed
   shopAppStart();                // v41.42 — from the shopping list's own icon
   checkAppVersion();
   // Show skeleton briefly only if no local recipes yet

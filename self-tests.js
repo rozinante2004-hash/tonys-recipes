@@ -12491,6 +12491,11 @@ window.SELF_TESTS = [
         var key=new KeyboardEvent('keydown', { key:'ArrowDown', bubbles:true, cancelable:true });
         body.querySelector('.pl-row[data-id="'+last.id+'"] .pl-drag').dispatchEvent(key); await wait(40);
         if(_plan.items[1].id!==last.id || document.activeElement!==body.querySelector('.pl-row[data-id="'+last.id+'"] .pl-drag')) throw new Error('↓ did not move the dish down one (or lost the focus)');
+        // v41.57 — a tap on ⠿ moves nothing and shows ▲ ▼; they stay while the dish is moved, and go with a touch elsewhere
+        { var row1=function(){ return body.querySelector('.pl-row[data-id="'+last.id+'"]'); }, order=names(); h=row1().querySelector('.pl-drag'); y0=h.getBoundingClientRect().top+4; pe('pointerdown', y0); pe('pointerup', y0); await wait(20);
+          if(names()!==order || row1().querySelectorAll('.ing-steps button').length!==2) throw new Error('a tap on ⠿ shows no ▲ ▼, or moved the dish');
+          row1().querySelector('.ing-steps button').click(); await wait(40); if(_plan.items[0].id!==last.id || !row1().querySelector('.ing-steps')) throw new Error('▲ did not move the dish up one'); row1().querySelectorAll('.ing-steps button')[1].click(); await wait(40);
+          if(names()!==order) throw new Error('▼ did not bring it back: '+names()); document.getElementById('planBody').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(document.querySelector('.ing-steps')) throw new Error('▲ ▼ stay after a touch elsewhere'); }
         // 📌 Rice pinned where it is: Propose arranges the others around it
         var rice=_plan.items.filter(function(it){ return it.name==='Rice'; })[0], at=_plan.items.indexOf(rice);
         body.querySelector('.pl-row[data-id="pR"] .pl-pin').click(); await wait(30);
@@ -21733,7 +21738,9 @@ window.SELF_TESTS = [
       // Raised to 2900 in v41.42, on purpose: v41.21–v41.41 brought the page close to 2,700 KB (the weekly meal plan with its history,
       // the Android trial, the taste before registering), and v41.42 adds ~90 KB: 🛒 the shopping list, half of it the names of
       // 136 kinds of groceries in 12 languages, which must be there with no signal in the shop → 2,773 KB.
-      if(kb > 2900) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
+      // Raised to 3000 in v41.57, on purpose: v41.43–v41.56 (the list's own icon, 110 drawn pictures, several lists) brought it to 2,891 KB, and v41.57's
+      // guards against losing or changing what is written add 36 (9 compressed).
+      if(kb > 3000) throw new Error('index.html is '+kb+' KB without its comments (what a device downloads). The suite itself is NOT inlined — that is '
         + 'checked above — so this is the app growing. Either something large went in that should not '
         + 'have, or the budget needs raising on purpose rather than by accident.');
 
@@ -25969,6 +25976,212 @@ window.SELF_TESTS = [
       if(scaleAmt('a pinch',3)!=='a pinch') throw new Error('non-numeric amounts must pass through unchanged');
       if(scaleAmt('1/2 tsp',4)!=='2 tsp') throw new Error('fraction scaling wrong: got "'+scaleAmt('1/2 tsp',4)+'"');
     } },
+  // v41.57 (the audit of 29 Dec 2026) — "½ cup" doubled stayed "½ cup", "1½ cups" became "2½ cups", "1,5 kg" "2,5 kg": in the list, not in the method
+  { id:'scale_every_amount', group:'Features', name:'A scaled recipe has the right amounts however they are written: ½, 1½, 1 1/2, 1,5, ranges, words, two amounts (v41.57)',
+    test: async()=>{
+      var bad=[], T=function(a, m, want){ var got=scaleAmt(a, m); if(got!==want) bad.push('“'+a+'” ×'+m+' is “'+got+'”, not “'+want+'”'); };
+      [ ['½ cup',2,'1 cup'], ['½ cup',3,'1½ cups'], ['1½ cups',2,'3 cups'], ['1 ½ cups',2,'3 cups'], ['1 1/2 cups',2,'3 cups'], ['1 1/2 cups',3,'4 1/2 cups'], ['1-1/2 cups',2,'3 cups'], ['1 and 1/2 cups',2,'3 cups'], ['1⁄2 tsp',2,'1 tsp'], ['1/3 cup',2,'2/3 cup'], ['⅓ cup',2,'⅔ cup'], ['1/2 tsp',4,'2 tsp'], ['1 cup',0.5,'0.5 cup'], ['1 1/2 cups',0.5,'3/4 cup'],
+        ['1,5 kg',2,'3 kg'], ['0,5 kg',3,'1,5 kg'], ['1.5 kg',1.5,'2.25 kg'], ['1,000 g',2,'2,000 g'], ['1.000 g',2,'2.000 g'], ['1,250 kg',2,'2,5 kg'], ['0,125 l',2,'0,25 l'], ['200g',2,'400g'],
+        ['2-3 cups',3,'6-9 cups'], ['2–3 cloves',2,'4–6 cloves'], ['2 to 3 cups',2,'4 to 6 cups'], ['½-1 tsp',2,'1-2 tsp'], ['1-1 1/2 cups',2,'2-3 cups'], ['1 1/2 - 2 cups',2,'3 - 4 cups'], ['1/2-1 cup',0.5,'1/4-1/2 cup'], ['2 עד 3 כפות',2,'4 עד 6 כפות'],
+        ['~200 g',2,'~400 g'], ['about 2 cups',2,'about 4 cups'], ['כ-200 גרם',2,'כ-400 גרם'], ['בערך 2 כוסות',2,'בערך 4 כוסות'], ['up to 2 cups',2,'up to 4 cups'],
+        ['½ כוס',2,'1 כוס'], ['½ כוס',3,'1½ כוסות'], ['חצי כוס',2,'1 כוס'], ['רבע כוס',2,'0.5 כוס'], ['שלושת רבעי כוס',2,'1.5 כוסות'], ['1 וחצי כוסות',2,'3 כוסות'], ['כוס וחצי',2,'3 כוסות'], ['כף וחצי',2,'3 כפות'], ['שתי כפות',2,'4 כפות'], ['שתי כפות',0.5,'1 כף'], ['שלוש',2,'6'], ['half a cup',2,'1 cup'], ['one cup',2,'2 cups'], ['a quarter cup',2,'0.5 cup'],
+        ['3/4 cup + 2 tbsp',2,'1 1/2 cups + 4 tbsp'], ['1 cup plus 2 tablespoons',2,'2 cups plus 4 tablespoons'], ['1 cup (240 ml)',2,'2 cups (480 ml)'], ['200 g / 7 oz',2,'400 g / 14 oz'], ['1 cup (about 2 onions)',2,'2 cups (about 4 onions)'], ['500 g (80% lean)',2,'1000 g (80% lean)'],
+        ['2 (400 g) cans',2,'4 (400 g) cans'], ['1 can (400 g)',2,'2 cans (400 g)'], ['2 x 400 g',2,'4 x 400 g'], ['1 (8-ounce) package',2,'2 (8-ounce) package'],
+        ['a pinch',3,'a pinch'], ['קורט',2,'קורט'], ['to taste',2,'to taste'], ['',2,''], ['juice of 2',2,'juice of 2 ×2'], ['½ cup',1,'½ cup'], ['1½ cups',1,'1½ cups'], ['2',3,'6'], ['٢ أكواب',2,'4 أكواب'], ['1/0 cup',2,'1/0 cup ×2'] ].forEach(function(x){ T(x[0], x[1], x[2]); });
+      if(bad.length) throw new Error(bad.length+' wrong: '+bad.slice(0,6).join('; '));
+      [ ['1.000 g','imperial','2.2 lb'], ['1,5 kg','imperial','3.31 lb'], ['200 גרם','imperial','7.1 oz'], ['1½ cups','metric','1½ cups'] ].forEach(function(x){ var g=cvtIng(x[0], x[1]); if(g!==x[2]) throw new Error('“'+x[0]+'” in '+x[1]+' is “'+g+'”'); });
+      if(!awkwardCount('eggs','1½') || awkwardCount('eggs','3') || awkwardCount('flour','1½') || !awkwardCount('ביצים','2.5')) throw new Error('half an egg is not noticed');
+      // on the screen: the list, the method and the box of Dynamic say the same
+      var was={ r:recipes, u:viewUnit, m:viewMult, d:viewDynamic }, id=888893, key='scale_'+id;
+      try{
+        recipes=[normalizeRecipe({ id:id, uid:'st-amt', name:'Amounts', category:'Dinner', servings:'4', ingredients:[{a:'1½ cups',n:'flour'},{a:'1 1/2 cups',n:'milk'},{a:'½ tsp',n:'salt'}], steps:['Mix 1½ cups flour with ½ tsp salt.'], updatedAt:1 })];
+        localStorage.setItem(key,'2'); viewUnit='metric'; viewDynamic=false; openView(id); await wait(60);
+        var list=[].map.call(document.querySelectorAll('#viewOverlay .ing-amount'), function(e){ return e.textContent.trim(); }).join('|'); if(list!=='3 cups|3 cups|1 tsp') throw new Error('the list says '+list);
+        var step=document.querySelector('#viewOverlay .step-text').textContent; if(!/3 cups flour with 1 tsp/.test(step)) throw new Error('the method says '+step);
+        viewDynamic=true; drawView(); var box=document.querySelectorAll('#viewOverlay .dyn-amt'); if(box.length!==3 || box[1].value!=='3' || box[1].getAttribute('data-base')!=='1.5') throw new Error('Dynamic starts from '+(box[1] && box[1].getAttribute('data-base')));
+        viewMult=1; drawView(); box=document.querySelectorAll('#viewOverlay .dyn-amt'); if(box[1].value!=='1 1/2' || box[1].parentNode.querySelector('.dyn-rest').textContent.trim()!=='cups') throw new Error('Dynamic shows “'+box[1].value+'” and “'+box[1].parentNode.textContent+'”');
+      } finally { closeM('viewOverlay'); recipes=was.r; viewUnit=was.u; viewMult=was.m; viewDynamic=was.d; localStorage.removeItem(key); }
+    } },
+  // ─── v41.57, the audit of 29 Dec 2026: nothing written is lost, and nothing is said to be saved that is not ───
+  { id:'edit_photo_ready', group:'CRUD', name:'Save right after choosing a photo waits for it; an unreadable one changes nothing; a late one enters no other recipe (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId, t:toast, c:compressPhotoToDataUrl, s:saveData }, said=[], A='data:image/gif;base64,AAAA', B='data:image/jpeg;base64,BBBB', go;
+      var pick=function(){ onPhotoFile({ target:{ files:[new Blob(['x'],{type:'image/png'})], value:'' } }); };
+      try{
+        recipes=[normalizeRecipe({ id:888701, uid:'st-ph1', name:'Photo one', photo:A, steps:['a'], ingredients:[{a:'1',n:'x'}] }), normalizeRecipe({ id:888702, uid:'st-ph2', name:'Photo two', photo:A, steps:['b'] })];
+        window.toast=function(m){ said.push(String(m)); }; window.saveData=function(){ return true; };
+        window.compressPhotoToDataUrl=function(){ return new Promise(function(ok, no){ go={ ok:ok, no:no }; }); };
+        openAddModal(888701); pick(); var saving=saveRecipe(); await wait(30);
+        if(!document.getElementById('editOverlay').classList.contains('open')) throw new Error('it was saved before the photo was ready');
+        go.ok(B); await saving; if(recipes[0].photo!==B) throw new Error('the new photo is not in the recipe: '+String(recipes[0].photo).slice(0,30));
+        openAddModal(888701); pick(); go.no(new Error('broken')); await wait(20);
+        if(pendingPhoto!==B || editFormIsDirty()) throw new Error('a photo that cannot be read took the old one away');
+        if(!said.some(function(m){ return /could not be read/.test(m); })) throw new Error('nothing said the photo could not be read');
+        pick(); var late=go; closeM('editOverlay'); unsavedDiscard(); openAddModal(888702); late.ok(B); await wait(20);
+        if(pendingPhoto!==A) throw new Error('a photo chosen for one recipe arrived in another one’s form');
+        pick(); removePhoto({ stopPropagation:function(){}, preventDefault:function(){} }); go.ok(B); await wait(20); if(pendingPhoto) throw new Error('a photo taken away came back');
+        await saveRecipe(); if(recipes[1].photo) throw new Error('the removed photo is still there');
+      } finally { _editFormSnapshot=null; closeM('editOverlay'); window.toast=was.t; window.compressPhotoToDataUrl=was.c; window.saveData=was.s; recipes=was.r; nextId=was.n; renderGrid(); }
+    } },
+  { id:'edit_draft_kept', group:'CRUD', name:'What is being written is kept when the app closes, and offered back; saving or closing forgets it (v41.57)',
+    test: async()=>{
+      var KEEP=[EDIT_DRAFT_KEY], was={ r:recipes, n:nextId, a:askConfirm, s:saveData, k:localStorage.getItem(EDIT_DRAFT_KEY), o:_editDraftAsked }, asked=[], answer=true, V=function(id, v){ var e=document.getElementById(id); if(v!==undefined){ e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); } return e.value; };
+      try{
+        window._draftUnderTest=true; editDraftForget(); window.saveData=function(){ return true; };
+        window.askConfirm=function(o){ asked.push(o.title); return Promise.resolve(answer); };
+        recipes=[normalizeRecipe({ id:888711, uid:'st-dr1', name:'Draft soup', steps:['Chop.'], notes:'', ingredients:[{a:'1',n:'onion'}], updatedAt:5 })];
+        openAddModal(888711); V('f-notes','An hour of typing'); await wait(900);
+        var d=editDraftRead(); if(!d || d.f['f-notes']!=='An hour of typing' || d.uid!=='st-dr1') throw new Error('nothing was kept on the device');
+        V('f-notes',''); editDraftKeep(); if(editDraftRead()) throw new Error('typed and undone, and still kept');
+        V('f-notes','An hour of typing'); V('f-steps','Chop.\nCook.'); editDraftKeep(); _editFormSnapshot=null; document.getElementById('editOverlay').classList.remove('open');   // the app is gone
+        openAddModal(888711); await wait(60); if(!asked.length || !/Draft soup/.test(asked[0])) throw new Error('opening the recipe again did not offer it');
+        if(V('f-notes')!=='An hour of typing' || !editFormIsDirty()) throw new Error('it was not put back into the form');
+        if(recipes[0].notes) throw new Error('the draft became the recipe by itself');
+        await saveRecipe(); if(recipes[0].notes!=='An hour of typing' || recipes[0].steps.length!==2) throw new Error('saving did not keep what was put back');
+        if(editDraftRead()) throw new Error('a saved draft is still offered');
+        openAddModal(); V('f-name','Half a pie'); editDraftKeep(); _editFormSnapshot=null; document.getElementById('editOverlay').classList.remove('open');
+        asked=[]; answer=false; openAddModal(888711); await wait(40); if(asked.length) throw new Error('a new recipe’s draft was offered inside another recipe'); closeM('editOverlay');
+        openAddModal(); V('f-name','Half a pie'); editDraftKeep(); _editFormSnapshot=null; document.getElementById('editOverlay').classList.remove('open');
+        openAddModal(); await wait(40); if(!asked.length || V('f-name') || editDraftRead()) throw new Error('Start again kept the old words');
+        V('f-name','x'); editDraftKeep(); d=JSON.parse(localStorage.getItem(EDIT_DRAFT_KEY)); d.who='someone-else'; localStorage.setItem(EDIT_DRAFT_KEY, JSON.stringify(d));
+        var sc=localScopeRead; window.localScopeRead=function(){ return { uid:'me' }; }; try{ if(editDraftRead()) throw new Error('another person’s words are offered'); } finally { window.localScopeRead=sc; }
+        window._draftUnderTest=false; localStorage.setItem(EDIT_DRAFT_KEY, '{"f":{}}'); _editFormSnapshot=null; closeM('editOverlay'); if(!localStorage.getItem(EDIT_DRAFT_KEY)) throw new Error('a Self Test threw away a person’s draft');
+        if(!localCopyKeys().some(function(k){ return k===EDIT_DRAFT_KEY; })) throw new Error('signing out leaves the draft on the device');
+      } finally { window._draftUnderTest=false; _editFormSnapshot=null; closeM('editOverlay'); window.askConfirm=was.a; window.saveData=was.s; recipes=was.r; nextId=was.n; _editDraftAsked=was.o; if(was.k===null) localStorage.removeItem(EDIT_DRAFT_KEY); else localStorage.setItem(EDIT_DRAFT_KEY, was.k); renderGrid(); }
+    } },
+  { id:'device_full_said', group:'Storage', name:'On a full device room is made, and when there is none “saved” is never said (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId, a:askConfirm, t:toast, set:Storage.prototype.setItem, u:window._fbUser, at:_localFullAt, ai:localStorage.getItem(AI_CACHE_KEY), st:localStorage.getItem(STORAGE_KEY), nx:localStorage.getItem(NEXTID_KEY) }, said=[], asked=[], full='always';
+      try{
+        window._fbUser=null; window.toast=function(m){ said.push(String(m)); }; window.askConfirm=function(o){ asked.push(o.title+' '+o.message); return Promise.resolve(false); };
+        recipes=[normalizeRecipe({ id:888721, uid:'st-fu1', name:'Full', steps:['a'], ingredients:[{a:'1',n:'x'}] })]; was.set.call(localStorage, AI_CACHE_KEY, '{"k":"an answer"}');
+        Storage.prototype.setItem=function(k, v){ if(k===STORAGE_KEY && (full==='always' || (full==='cache' && localStorage.getItem(AI_CACHE_KEY)!==null))) throw new DOMException('no room','QuotaExceededError'); return was.set.call(this, k, v); };
+        full='cache'; if(saveLocal()!==true || localStorage.getItem(AI_CACHE_KEY)!==null || asked.length) throw new Error('no room was made of what can be fetched again');
+        if(!/st-fu1/.test(localStorage.getItem(STORAGE_KEY))) throw new Error('it was not kept after room was made');
+        full='always'; _localFullAt=0; openAddModal(888721); document.getElementById('f-notes').value='new'; await saveRecipe();
+        if(said.some(function(m){ return /✅/.test(m); })) throw new Error('it said “'+said.join(' | ')+'” though nothing was kept');
+        if(asked.length!==1 || !/full/.test(asked[0]) || !/backup/.test(asked[0])) throw new Error('nothing said the device is full: '+asked.join('|'));
+        if(recipes[0].notes!=='new') throw new Error('what was typed is gone from the screen too');
+        if(saveData()!==false || asked.length!==1) throw new Error('it is said again and again');
+        full=''; said=[]; openAddModal(888721); document.getElementById('f-notes').value='newer'; await saveRecipe(); if(!said.some(function(m){ return /✅/.test(m); })) throw new Error('with room again it does not say it is saved');
+      } finally { Storage.prototype.setItem=was.set; _editFormSnapshot=null; closeM('editOverlay'); window._fbUser=was.u; window.toast=was.t; window.askConfirm=was.a; _localFullAt=was.at; recipes=was.r; nextId=was.n;
+        [[AI_CACHE_KEY, was.ai],[STORAGE_KEY, was.st],[NEXTID_KEY, was.nx]].forEach(function(x){ if(x[1]===null) localStorage.removeItem(x[0]); else localStorage.setItem(x[0], x[1]); }); renderGrid(); }
+    } },
+  { id:'two_tabs_one_list', group:'Storage', name:'Two tabs without the cloud: a recipe made, changed or deleted in one is so in the other (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId, u:window._fbUser, sc:_tabScope, st:localStorage.getItem(STORAGE_KEY), nx:localStorage.getItem(NEXTID_KEY), at:localStorage.getItem(SELF_TEST_AT_KEY) }, R=function(id, uid, name, at){ return normalizeRecipe({ id:id, uid:uid, name:name, steps:['a'], updatedAt:at }); }, J=function(l){ return JSON.stringify(l); }, N=function(){ return recipes.map(function(r){ return r.name; }).sort().join(','); };
+      try{
+        window._twoTabsTest=true; window._fbUser=null; _tabScope=(localScopeRead()||{}).uid||''; localStorage.removeItem(SELF_TEST_AT_KEY);
+        var a=R(888731,'st-t1','Old',5), b=R(888732,'st-t2','Goes',5), base=[a,b]; recipes=[R(888731,'st-t1','Old',5), R(888732,'st-t2','Goes',5), R(888733,'st-t3','Made here',9)]; nextId=888734;
+        localFromOtherTab(J(base), J([R(888734,'st-t4','Made there',9), R(888731,'st-t1','Old, changed',8)]));
+        if(N()!=='Made here,Made there,Old, changed') throw new Error('this tab has: '+N());
+        localFromOtherTab(J([a]), J([R(888731,'st-t1','Older words',2)])); if(!/Old, changed/.test(N())) throw new Error('an older version replaced a newer one');
+        recipes=[R(888735,'st-t5','Mine',9)]; localFromOtherTab('[]', J([R(888735,'st-t6','Theirs',9)])); if(N()!=='Mine,Theirs' || recipes[0].id===recipes[1].id) throw new Error('two new recipes with one number: '+N());
+        recipes=[a]; localStorage.setItem(SELF_TEST_AT_KEY, String(Date.now())); if(localFromOtherTab(J([a]), J([R(1,'x','A test’s',9)]))!==0) throw new Error('a Self Test’s made-up recipes were taken in'); localStorage.removeItem(SELF_TEST_AT_KEY);
+        _tabScope='someone'; if(localFromOtherTab(J([a]), '[]')!==0 || recipes.length!==1) throw new Error('another account’s list was taken in'); _tabScope='';
+        if(localFromOtherTab(J([a]), 'not json')!==0 || recipes.length!==1) throw new Error('a broken list emptied this one');
+      } finally { window._twoTabsTest=false; window._fbUser=was.u; _tabScope=was.sc; recipes=was.r; nextId=was.n; [[STORAGE_KEY, was.st],[NEXTID_KEY, was.nx],[SELF_TEST_AT_KEY, was.at]].forEach(function(x){ if(x[1]===null) localStorage.removeItem(x[0]); else localStorage.setItem(x[0], x[1]); }); renderFilters(); renderGrid(); }
+    } },
+  { id:'edit_steps_and_secret', group:'CRUD', name:'All the steps can be erased, and closing after changing only 🔒 asks (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId, s:saveData };
+      try{
+        window.saveData=function(){ return true; }; recipes=[normalizeRecipe({ id:888741, uid:'st-es', name:'Steps', steps:['One.','Two.'], ingredients:[{a:'1',n:'x'}] })];
+        openAddModal(888741); if(editFormIsDirty()) throw new Error('a form just opened counts as changed');
+        var sec=document.getElementById('f-secret'); sec.checked=!sec.checked; if(!editFormIsDirty()) throw new Error('🔒 alone is not noticed'); sec.checked=!sec.checked;
+        document.getElementById('f-steps').value=''; await saveRecipe(); if(recipes[0].steps.some(function(x){ return /One|Two/.test(x); })) throw new Error('the erased steps came back');
+      } finally { _editFormSnapshot=null; closeM('editOverlay'); window.saveData=was.s; recipes=was.r; nextId=was.n; renderGrid(); }
+    } },
+  { id:'dup_by_whole_address', group:'Import/Export', name:'Two recipes of a site that numbers them after “?” are two; a shared link’s additions do not matter (v41.57)',
+    test: async()=>{
+      var same=[ ['https://www.example.com/lasagna/?utm_source=x&fbclid=y','http://example.com/lasagna'], ['https://e.com/r.php?id=7&utm_medium=z','e.com/r.php?id=7'], ['https://e.com/r?b=2&a=1','https://e.com/r/?a=1&b=2'], ['https://youtube.com/watch?v=AbC&feature=share','https://www.youtube.com/watch?v=AbC&si=qq'], ['https://e.com/x#comments','https://e.com/x'] ];
+      var not=[ ['https://e.com/Recipe.php?id=100','https://e.com/Recipe.php?id=777'], ['https://www.youtube.com/watch?v=aaa','https://www.youtube.com/watch?v=bbb'], ['https://e.com/index.php?recipe=1','https://e.com/index.php'] ];
+      same.forEach(function(x){ if(normUrl(x[0])!==normUrl(x[1])) throw new Error(x.join(' and ')+' are taken for two'); });
+      not.forEach(function(x){ if(normUrl(x[0])===normUrl(x[1])) throw new Error(x.join(' and ')+' are taken for one: the second would be written over the first'); });
+      if(findDuplicate({ name:'Quite another', source:not[0][1] }, [normalizeRecipe({ id:1, name:'The first', source:not[0][0] })])) throw new Error('the import offers to update the wrong recipe');
+    } },
+  { id:'read_as_written', group:'Import/Export', name:'A number the AI added, or [?], is shown before adding; one that stands in the text is not (v41.57)',
+    test: async()=>{
+      var odd=function(text, ings, steps){ return readNotThere([{ name:'x', ingredients:ings.map(function(i){ return { a:i[0], n:i[1] }; }), steps:steps||[] }], text).odd.map(function(x){ return x.line; }).join(' | '); };
+      var clean=[ ['2 cups flour, 1½ tsp salt, an egg. Bake at 350°F for 1 hour and 15 minutes',[['2 cups','flour'],['1 1/2 tsp','salt'],['1','egg']],['1. Bake at 350°F for 1 hour and 15 minutes.']],
+        ['two eggs, half a cup of milk, three quarters of a cup, a dozen dates',[['2','eggs'],['1/2 cup','milk'],['3/4 cup','x'],['12','dates']]],
+        ['שתי ביצים, 2 וחצי כוסות קמח, כוס וחצי סוכר, שלושת רבעי כוס שמן, רבע כפית מלח',[['2','ביצים'],['2.5 כוסות','קמח'],['1.5 כוסות','סוכר'],['3/4 כוס','שמן'],['¼ כפית','מלח']]],
+        ['1,5 kg Mehl, 1.000 g Zucker, ein halber Liter',[['1.5 kg','Mehl'],['1000 g','Zucker'],['½ l','Milch']]], ['2-3 cloves, 20/30 min',[['2-3','cloves']],['20 to 30 minutes']] ];
+      clean.forEach(function(c){ var o=odd(c[0], c[1], c[2]); if(o) throw new Error('shown though it stands in the text: '+o); });
+      if(odd('flour, salt, eggs. Bake until golden',[['2 cups','flour'],['','salt'],['3','eggs']],['Bake at 180°C for 40 minutes.'])!=='2 cups flour | 3 eggs | Bake at 180°C for 40 minutes.') throw new Error('amounts the text does not give are not noticed');
+      if(!odd('Bake at 350°F',[],['Bake at 350°F (175°C).'])) throw new Error('a temperature worked out by the AI is not noticed');
+      [multiRecipePrompt('x')].forEach(function(p){ if(p.indexOf(AI_AS_WRITTEN)<0) throw new Error('the reading is not told to copy amounts as written'); });
+      var src=typeof processCamera==='function' ? String(processCamera) : ''; if(src && src.indexOf('AI_AS_WRITTEN')<0) throw new Error('the photo reading is not told so');
+      // the preview shows it, and nothing of it goes into the recipe
+      var was={ a:aiCall, r:recipes, n:nextId, s:saveData, t:toast }, box=document.createElement('div'); box.id='st-readcheck'; document.body.appendChild(box);
+      try{
+        window.aiCall=async function(){ return JSON.stringify({ recipes:[{ name:'Cake', ingredients:[{a:'2 cups',n:'flour'},{a:'[?]',n:'sugar'}], steps:['Mix.'] }] }); };
+        var built=buildImportFromParsed(await extractRecipesFromText('Flour and [?] sugar. Mix.', 'x'), ''); applyParsedRecipe(built.recipe, 'st-readcheck', '');
+        var b=box.querySelectorAll('.read-check'); if(b.length!==2 || !/2 cups flour/.test(b[0].textContent) || !/\[\?\]/.test(b[1].textContent)) throw new Error('the preview does not show what to check');
+        recipes=[]; window.saveData=function(){ return true; }; window.toast=function(){}; importParsedNow(built.recipe, ''); if(JSON.stringify(recipes[0]).indexOf('_check')>=0) throw new Error('the check was stored in the recipe');
+      } finally { window.aiCall=was.a; window.saveData=was.s; window.toast=was.t; recipes=was.r; nextId=was.n; box.remove(); renderFilters(); renderGrid(); }
+    } },
+  { id:'search_as_people_type', group:'Search', name:'Search: words in any order, with or without accents, vowel points, apostrophes and hyphens (v41.57)',
+    test: async()=>{
+      var R=function(name, ings, steps){ return normalizeRecipe({ id:1, name:name, ingredients:ings.map(function(n){ return { a:'1', n:n }; }), steps:steps||['Bake.'] }); };
+      [ ['creme brulee',R('Crème brûlée',['cream'])], ['Crème',R('Creme caramel',['cream'])], ['shepherd\'s pie',R('Shepherd’s pie',['lamb'])], ['shepherds pie',R('Shepherd’s pie',['lamb'])], ['lemon chicken',R('Chicken with lemon',['chicken'])],
+        ['pasta mushrooms',R('Tagliatelle',['pasta','mushrooms'])], ['תפוחים עוגה',R('עוגה בחושה',['תפוחים'])], ['קוטג\'',R('פנקייק',['קוטג׳'])], ['שמנת',R('פסטה',['שַׁמֶּנֶת'])], ['stir fry',R('Beef stir-fry',['beef'])], ['בית יוסף',R('בית־יוסף',['x'])],
+        ['jalapeno',R('Tacos',['jalapeño'])], ['oeufs',R('Œufs',['x'])], ['50% (x) [y] *',R('odd 50% (x) [y] *',['x'])], ['dinner lemon',Object.assign(R('Fish',['lemon']),{category:'Dinner'})], ['ing: creme, jalapeno',R('x',['crème','jalapeño'])], ['"',R('x',['y'])]
+      ].forEach(function(x){ if(!recipeMatchesQuery(x[1], x[0])) throw new Error('“'+x[0]+'” does not find “'+x[1].name+'” ('+recipeIngredientNames(x[1]).join(', ')+')'); });
+      [ ['chocolate cake',R('Fudge',['chocolate'],['Pour into a cake tin.'])], ['lemon beef',R('Chicken with lemon',['chicken'])], ['zzz',R('Crème',['cream'])] ].forEach(function(x){ if(recipeMatchesQuery(x[1], x[0])) throw new Error('“'+x[0]+'” brings “'+x[1].name+'”'); });
+    } },
+  { id:'translation_keeps_source', group:'Features', name:'A saved translation keeps the recipe’s source and diets, and shows a number the translation changed (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId, a:aiCall, s:saveData, t:toast }, ov=document.getElementById('translateOverlay');
+      try{
+        window.saveData=function(){ return true; }; window.toast=function(){};
+        recipes=[normalizeRecipe({ id:888751, uid:'st-tr', name:'Soup', source:'https://e.com/soup', diets:['Vegan'], ingredients:[{a:'2 cups',n:'lentils'}], steps:['Cook 20 minutes.'] })];
+        window.aiCall=async function(p){ if(p.indexOf('never convert it')<0) throw new Error('the translator is not told to leave the numbers'); return JSON.stringify({ name:'מרק', category:'Soup', difficulty:'Easy', prep:'', servings:'', ingredients:[{a:'480 מ"ל',n:'עדשים'}], steps:['לבשל 20 דקות.'] }); };
+        openTranslate(888751); var to=document.getElementById('translateTo'); if(to) to.value='he'; await runTranslate();
+        var c=ov.querySelector('.read-check'); if(!c || !/480/.test(c.textContent) || /20/.test(c.textContent)) throw new Error('an amount converted by the translation is not shown: '+(c && c.textContent));
+        ov.querySelector('.save-translation-btn').click(); var made=recipes[0]; if(made.name!=='מרק' || made.source!=='https://e.com/soup' || String(made.diets)!=='Vegan') throw new Error('the copy has source “'+made.source+'” and diets “'+made.diets+'”');
+      } finally { closeM('translateOverlay'); window.aiCall=was.a; window.saveData=was.s; window.toast=was.t; recipes=was.r; nextId=was.n; renderFilters(); renderGrid(); }
+    } },
+  { id:'storage_kept', group:'Storage', name:'With nobody signed in, the browser is asked not to clear this device’s recipes (v41.57)',
+    test: async()=>{
+      var was={ u:window._fbUser, r:recipes }, own=Object.getOwnPropertyDescriptor(navigator,'storage'), asked=0, fox=/Firefox\//.test(navigator.userAgent);
+      try{
+        window._storageKeepTest=true; window._fbUser=null; recipes=[normalizeRecipe({ id:1, uid:'st-sk', name:'x' })];
+        Object.defineProperty(navigator,'storage',{ configurable:true, value:{ persisted:async function(){ return false; }, persist:async function(){ asked++; return true; } } });
+        var a=await storageKeepAsk(); if(fox ? asked!==0 : (a!==true || asked!==1)) throw new Error('asked '+asked+' times');
+        asked=0; recipes=[]; await storageKeepAsk(); if(asked) throw new Error('asked with nothing to keep');
+      } finally { window._storageKeepTest=false; window._fbUser=was.u; recipes=was.r; if(own) Object.defineProperty(navigator,'storage',own); else delete navigator.storage; }
+    } },
+  { id:'page_marks_read', group:'Import/Export', name:'“&frac12; cup” and “350&deg;F” of a page arrive as ½ and 350°, with and without the AI (v41.57)',
+    test: async()=>{
+      if(unEntities('&frac12; cup, 350&deg;F, &#189; tsp, cr&egrave;me, a &amp; b, R&D, &nosuch; 1&nbsp;kg')!=='½ cup, 350°F, ½ tsp, crème, a & b, R&D, &nosuch; 1 kg') throw new Error('read as: '+unEntities('&frac12; cup, 350&deg;F, &#189; tsp, cr&egrave;me, a &amp; b, R&D, &nosuch; 1&nbsp;kg'));
+      window._entRan=0; unEntities('&lt;img src=x onerror=_entRan=1&gt;</textarea><img src=x onerror=_entRan=1>&amp;'); await wait(60); if(window._entRan) throw new Error('something in the page’s text was run'); delete window._entRan;
+      var r=ldRecipeToApp({ name:'Cr&egrave;me', ingredients:['1&frac12; cups flour','&#189; tsp salt'], steps:['Bake at 350&deg;F.'] });
+      if(r.name!=='Crème' || r.ingredients[0].a!=='1½ cups' || r.ingredients[1].a!=='½ tsp' || r.steps[0]!=='Bake at 350°F.') throw new Error('the page’s own recipe is read as '+JSON.stringify(r));
+      var was=aiCall, asked=''; try{ window.aiCall=async function(p){ asked=p; return JSON.stringify({ recipes:[{ name:'x', ingredients:[{a:'½ cup',n:'sugar'}], steps:['Bake at 350°F.'] }] }); };
+        var p=await extractRecipesFromText('&frac12; cup sugar. Bake at 350&deg;F.', 'x'); if(asked.indexOf('½ cup sugar. Bake at 350°F.')<0) throw new Error('the AI is given the page’s marks'); if(p._check.odd.length) throw new Error('a right amount is called one that is not there');
+      } finally { window.aiCall=was; }
+    } },
+  { id:'ing_line_moves', group:'CRUD', name:'An ingredient: a tap on ⠿ shows ▲ ▼ and loses its place no more; ↑ ↓ and dragging move it; Tab leaves the list (v41.57)',
+    test: async()=>{
+      var was={ r:recipes, n:nextId }, O=function(){ return readIngsTable().map(function(i){ return i.n; }).join(','); };
+      try{
+        recipes=[normalizeRecipe({ id:888761, uid:'st-im', name:'Lines', steps:['a'], ingredients:['onion','garlic','salt'].map(function(n){ return {a:'1',n:n}; }) })]; openAddModal(888761); await wait(40);
+        var box=document.getElementById('ingsRows'), h=box.querySelector('.ing-handle'), r=h.getBoundingClientRect(), y=r.top+r.height/2, M=function(el, type, cy){ el.dispatchEvent(new MouseEvent(type,{ bubbles:true, cancelable:true, clientX:r.left+4, clientY:cy, button:0 })); };
+        M(h,'mousedown',y); M(document,'mousemove',y+2); M(document,'mouseup',y+2);
+        if(O()!=='onion,garlic,salt') throw new Error('a tap on ⠿ made the order '+O());
+        var st=box.querySelectorAll('.ing-steps button'); if(st.length!==2) throw new Error('▲ ▼ did not appear');
+        st[1].click(); if(O()!=='garlic,onion,salt') throw new Error('▼ made the order '+O()); st[0].click(); if(O()!=='onion,garlic,salt') throw new Error('▲ made the order '+O());
+        document.getElementById('f-name').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(box.querySelector('.ing-steps')) throw new Error('▲ ▼ stay after a touch elsewhere');
+        h=box.querySelector('.ing-handle'); if(h.tabIndex!==0 || h.getAttribute('role')!=='button' || !h.getAttribute('aria-label')) throw new Error('⠿ cannot be reached with a keyboard');
+        h.focus(); h.dispatchEvent(new KeyboardEvent('keydown',{ key:'ArrowDown', bubbles:true, cancelable:true })); if(O()!=='garlic,onion,salt' || document.activeElement!==h) throw new Error('↓ on ⠿ made the order '+O());
+        h=box.querySelector('.ing-handle'); r=h.getBoundingClientRect(); var last=box.lastElementChild.getBoundingClientRect(); M(h,'mousedown',r.top+5); M(document,'mousemove',last.bottom+4); M(document,'mouseup',last.bottom+4); if(O()!=='onion,salt,garlic') throw new Error('dragging to the end made the order '+O());
+        var T=function(el){ return !el.dispatchEvent(new KeyboardEvent('keydown',{ key:'Tab', bubbles:true, cancelable:true })); };
+        if(!T(box.lastElementChild.querySelector('.ing-nm')) || box.children.length!==4) throw new Error('Tab after the last ingredient makes no new line'); if(T(box.lastElementChild.querySelector('.ing-nm')) || box.children.length!==4) throw new Error('Tab cannot leave an empty last line');
+        box.firstElementChild.classList.add('ing-row-indent'); var nm=box.firstElementChild.querySelector('.ing-nm'); nm.placeholder='שם המרכיב'; if(parseFloat(getComputedStyle(nm).paddingInlineStart)<30) throw new Error('in another language an indented line does not look it');
+        if(!box.querySelector('.ing-del').getAttribute('aria-label')) throw new Error('✕ of a line has no name');
+      } finally { _editFormSnapshot=null; closeM('editOverlay'); recipes=was.r; nextId=was.n; renderGrid(); }
+    } },
   { id:'feat_orig_photo', group:'Features', name:'Show Original photo toggle works',
     test: async()=>{
       var testId=888892;
@@ -28356,7 +28569,7 @@ window.SELF_TESTS = [
         window.bellSubscription=async function(){ return fake; };
         window._bellSub=fake;
         window.pushWorker=async function(b){ calls.push(b); return { ok:true, status:200, d:{ ok:true } }; };
-        window.fetch=async function(u, o){ try{ cancels.push(JSON.parse(o.body)); }catch(e){ cancels.push({}); } return new Response('{"ok":true}', { status:200 }); };
+        window.fetch=async function(u, o){ var b={}; try{ b=JSON.parse(o.body); }catch(e){} if(!b.action || /^push-timer/.test(b.action)) { if(o && o.body) cancels.push(b); } return new Response('{"ok":true}', { status:200 }); };   // (v41.57: not whatever else the app asks meanwhile)
         pushLs(BELL_KEYS_KEY, null);
         if(await bellSet('t1', 60000, '⏰ Time is up', 'Soup · Simmer')!==true) throw new Error('bellSet refused');
         var c=calls[0];
@@ -30931,7 +31144,7 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           // the list one was on is there again; the next day it is the first one
           go(lid); closeShop(); openShop(); if(_shopLid!==lid) throw new Error('opened again, it is another list'); var t0=now(); Date.now=function(){ return t0+13*3600000; }; try{ closeShop(); Date.now=function(){ return t0+27*3600000; }; openShop(); if(_shopLid) throw new Error('the next day it is still IKEA'); } finally { Date.now=now; }
           // moved to other keys (somebody left): the same lists; and an older app that moved only the first one gets the names back
-          var K2='n'+K.slice(1), was=T.docs[K]; go(lid); T.docs[K2]=was; T.put(M, { lists:(function(o){ o[lid]={ k:K2 }; return o; })({}) }); if(_shopHid!==K2 || !T.tile('Screws') || localStorage.getItem('mkn_shop_'+K)) throw new Error('the list did not follow its new key'); T.drop(K);
+          var K2=(K.charAt(0)==='n'?'m':'n')+K.slice(1), was=T.docs[K]; go(lid); T.docs[K2]=was; T.put(M, { lists:(function(o){ o[lid]={ k:K2 }; return o; })({}) }); if(_shopHid!==K2 || !T.tile('Screws') || localStorage.getItem('mkn_shop_'+K)) throw new Error('the list did not follow its new key'); T.drop(K);
           var old=T.docs[M]; T.put(M, { hid:'hshop1', items:old.items, at:9 }, true); await wait(5); if(!T.docs[M].lists || !T.docs[M].lists[lid] || T.docs[M].lists[lid].k!==K2) throw new Error('an older app lost the other lists: '+JSON.stringify(T.docs[M]));
           // removing: somebody who may not asks, in their own name, as for a recipe
           window.delAskSend=function(l){ asked=l; return Promise.resolve({ sent:1, again:0 }); }; T.yes=true; if(shopMayRemove()) throw new Error('a reader may remove a list'); shopListEdit(lid); if(id('shopLX2').textContent!==waSay('🗑️ Ask an admin to delete')) throw new Error('a reader is offered “'+id('shopLX2').textContent+'”'); await shopListRemove(lid); if(!asked.length || asked[0].what!=='list' || asked[0].rid!==lid || asked[0].title!=='IKEA' || !T.docs[K2]) throw new Error('asked: '+JSON.stringify(asked));

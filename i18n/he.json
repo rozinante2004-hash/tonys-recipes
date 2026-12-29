@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798540578098,
- "count": 4245,
+ "count": 4263,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4247,6 +4247,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "Preparing the photo…": "התמונה בהכנה…",
+  "The photo is not ready yet. Try again in a moment.": "התמונה עדיין לא מוכנה. נסו שוב בעוד רגע.",
+  "You were writing “{1}”": "כתבתם את “{1}”",
+  "You were writing a recipe": "כתבתם מתכון",
+  "It was not saved. Put back what you had written?": "הוא לא נשמר. להחזיר את מה שכתבתם?",
+  "Put it back": "להחזיר",
+  "Start again": "להתחיל מחדש",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "האפליקציה נסגרה לפני השמירה, ומה שכתבתם נשמר בצד. להמשיך?",
+  "Go on writing": "להמשיך לכתוב",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ המכשיר הזה מלא. המתכונים שלכם עולים לענן, אך אינם נשמרים במכשיר: פנו בו מקום.",
+  "Not saved: this device is full": "לא נשמר: המכשיר הזה מלא",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "לא נשאר מקום לשמור את המתכונים שלכם במכשיר הזה. אל תסגרו עדיין את האפליקציה: שמרו עכשיו קובץ גיבוי, ואחר כך פנו מקום במכשיר.",
+  "💾 Save a backup file": "💾 שמירת קובץ גיבוי",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ אין מקום לתמונה של “{1}” במכשיר הזה. פנו מקום, ואז הוסיפו אותה שוב.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ בדקו את השורות האלה מול המקור: יש בהן מספר שלא נמצא בטקסט.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ משהו כאן לא היה ניתן לקריאה, והוא מסומן ב-[?].",
+  "Move this line up or down": "הזז את השורה למעלה או למטה",
+  "Delete this line": "מחק את השורה"
  }
 }

@@ -35,7 +35,7 @@ if (pass.length < 16) { console.log('::error::BACKUP_PASSPHRASE is missing or sh
 
 async function headers() {
   const key = process.env.FIREBASE_KEY || '';
-  if (process.env.FIRESTORE_BASE && key === 'stand-in') return { 'Content-Type': 'application/json' };
+  if (process.env.FIRESTORE_BASE && key === 'stand-in') return { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };   // (the emulator's administrator: tests/backup-restore.test.mjs)
   let credentials = null; try { credentials = JSON.parse(key.trim()); } catch (e) {}
   if (!credentials || credentials.type !== 'service_account') throw new Error('FIREBASE_KEY is not a service account key');
   const { GoogleAuth } = require('google-auth-library');

@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798540578098,
- "count": 4123,
+ "count": 4141,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4125,6 +4125,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "Preparing the photo…": "写真を準備しています…",
+  "The photo is not ready yet. Try again in a moment.": "写真の準備がまだできていません。少ししてからもう一度お試しください。",
+  "You were writing “{1}”": "「{1}」を書いている途中でした",
+  "You were writing a recipe": "レシピを書いている途中でした",
+  "It was not saved. Put back what you had written?": "まだ保存されていません。書いていた内容を元に戻しますか？",
+  "Put it back": "元に戻す",
+  "Start again": "最初から書く",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "保存する前にアプリが閉じましたが、書いていた内容は残っています。続けますか？",
+  "Go on writing": "続きを書く",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ この端末の空き容量がありません。レシピはクラウドに送られますが、この端末には保存されません。空き容量を増やしてください。",
+  "Not saved: this device is full": "保存できませんでした：この端末の空き容量がありません",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "この端末にはレシピを保存する空きがありません。まだアプリを閉じないでください。今すぐバックアップファイルを保存してから、端末の空き容量を増やしてください。",
+  "💾 Save a backup file": "💾 バックアップファイルを保存",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ この端末には「{1}」の写真を保存する空きがありません。空き容量を増やしてから、もう一度追加してください。",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ 次の行を元のレシピと見比べてください。元の文章に見つからない数字が含まれています。",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ 読み取れなかった部分があり、[?] で示しています。",
+  "Move this line up or down": "この行を上下に移動",
+  "Delete this line": "この行を削除"
  }
 }

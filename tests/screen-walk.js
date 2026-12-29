@@ -31,6 +31,12 @@ const VARIANTS = {
   'phone-he':   { w: 390, h: 844, mobile: true, scheme: 'light', lang: 'he' },
   'phone-dark': { w: 390, h: 844, mobile: true, scheme: 'dark',  lang: '' },
   'pc-en':      { w: 1280, h: 900, mobile: false, scheme: 'light', lang: '' },
+  // v41.57 (the audit of 29 Dec 2026) — the other widths, when asked for by name: a small phone, large phones, tablets, wide screens
+  'w320-en':  { w: 320,  h: 568,  mobile: true,  scheme: 'light', lang: '' },   'w320-he':  { w: 320,  h: 568,  mobile: true,  scheme: 'light', lang: 'he' },
+  'w375-en':  { w: 375,  h: 667,  mobile: true,  scheme: 'light', lang: '' },   'w430-he':  { w: 430,  h: 932,  mobile: true,  scheme: 'dark',  lang: 'he' },
+  'w768-en':  { w: 768,  h: 1024, mobile: true,  scheme: 'light', lang: '' },   'w768-he':  { w: 768,  h: 1024, mobile: true,  scheme: 'dark',  lang: 'he' },
+  'w1024-he': { w: 1024, h: 768,  mobile: true,  scheme: 'light', lang: 'he' }, 'w1440-en': { w: 1440, h: 900,  mobile: false, scheme: 'dark',  lang: '' },
+  'w1920-he': { w: 1920, h: 1080, mobile: false, scheme: 'light', lang: 'he' },
 };
 const FIX = `
   const l = document.getElementById('loginScreen'); if (l) l.style.display = 'none';

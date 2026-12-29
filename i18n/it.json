@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798540578098,
- "count": 3728,
+ "count": 3746,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3730,6 +3730,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "Preparing the photo…": "Preparazione della foto…",
+  "The photo is not ready yet. Try again in a moment.": "La foto non è ancora pronta. Riprova tra un momento.",
+  "You were writing “{1}”": "Stavi scrivendo “{1}”",
+  "You were writing a recipe": "Stavi scrivendo una ricetta",
+  "It was not saved. Put back what you had written?": "Non è stata salvata. Rimettere quello che avevi scritto?",
+  "Put it back": "Rimettilo",
+  "Start again": "Ricomincia",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "L’app si è chiusa prima del salvataggio, ma quello che avevi scritto è stato conservato. Vuoi continuare?",
+  "Go on writing": "Continua a scrivere",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ Questo dispositivo è pieno. Le tue ricette vanno nel cloud, ma non restano su questo dispositivo: libera un po’ di spazio.",
+  "Not saved: this device is full": "Non salvato: questo dispositivo è pieno",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "Non c’è più spazio per conservare le tue ricette su questo dispositivo. Non chiudere ancora l’app: salva subito un file di backup, poi libera spazio sul dispositivo.",
+  "💾 Save a backup file": "💾 Salva un file di backup",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ Non c’è spazio per la foto di “{1}” su questo dispositivo. Libera un po’ di spazio, poi aggiungila di nuovo.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ Confronta queste righe con l’originale: contengono un numero che non è stato trovato nel testo.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ Qualcosa qui non si è potuto leggere ed è segnato con [?].",
+  "Move this line up or down": "Sposta questa riga su o giù",
+  "Delete this line": "Elimina questa riga"
  }
 }

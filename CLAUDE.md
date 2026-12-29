@@ -11,17 +11,18 @@ conventions that keep the app deliverable, and where things stand now. **The his
 
 Read this section first in a new session — a new session remembers nothing but these files. Then read the rest of
 this file as needed, and `docs/history/` for the long story of anything. `RECONSTRUCTION_PROMPT.md` has the app as a
-specification; `AUDIT-2026-12-26.md` has the latest audit, what is done and what is asked; `ARCHITECTURE.md` what runs
+specification; `audit/` has the latest audit (29 Dec 2026; start with `FINAL_REPORT.md`), `AUDIT-2026-12-26.md` the one before; `ARCHITECTURE.md` what runs
 where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.55**, released 29 Dec 2026, 02:32 Israel
-  time, on 8828ccf (Tony: "After you render and place the clips where they belong please release the version to prod"): 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.56**, released 29 Dec 2026, 12:35 Israel
+  time, on 1fd9ded (Tony: "Yes, release v41.56"): several shopping lists (`shopLists` … `lists`, `of`; `shopListRemove`; recipes always go on the first one; only the owner and admins remove one, the others ask). With v41.55: 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
-- **On Test, not released: v41.56**: several shopping lists (`shopLists` … `lists`, `of`; `shopListRemove`; rules changed). Recipes always go on the first one; only the owner and admins remove one, the others ask.
+- **On Test, not released: v41.57**, the owner's audit of 29 Dec (`audit/FINAL_REPORT.md`): amounts, drafts, photos, a full device, the AI's numbers checked, search, the ingredient table, the restore of a backup.
+  Waiting for a yes: its release, and the server patch in `audit/patches/` (a Worker change is live for every copy at once).
 - **v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
 - **Clips 29 and 30** (the shopping list; its icon): in the app in English since v41.55, for every language. **The Hebrew ones after 13 January 2027**, when the voice service renews; until then no recordings at all (Tony: the credits left are for emergencies): `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
@@ -80,7 +81,7 @@ where.
   `docs/history/2026-12.md`, and update "Live now" here.
 - The Self Tests: **490 pass, 0 fail, 7 skipped** (the network ones) on v39.95, locally (English and Hebrew).
 
-**The audits.** The latest: `AUDIT-2026-12-26.md`; before it `AUDIT-2026-12-23-first-visit.md`, `AUDIT-2026-12-03-selftest.md` and
+**The audits.** The latest: `audit/` (29 Dec 2026); before it `AUDIT-2026-12-26.md`, `AUDIT-2026-12-23-first-visit.md`, `AUDIT-2026-12-03-selftest.md` and
 `AUDIT-2026-11-10.md` (carried out whole; item by item in `docs/history/live-now-until-2026-12-26.md`). What they left standing:
 - **Not doing** (Tony: no): U7 collapsing the help suggestions; F3 dropping `.doc`; the page's own photo for an import (copyright — *Decisions*).
 - Page, video and photo fetches need a verified sign-in (Worker v107); the way back is the Worker variable `SIGNED_FETCH = accept`.

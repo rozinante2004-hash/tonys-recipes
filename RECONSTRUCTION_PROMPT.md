@@ -1234,6 +1234,8 @@ under its plain path only (a `?url=` request goes network-first).
   typing stops; the forms come from this device's `tonys_kitchen_words`, else the Worker's `search-words` — a shared D1
   kitchen dictionary (`kitchen_words`), the AI (Haiku, counted per household) only for a word new in a language, once
   for everyone; "🌐 Also searching: …" under the heading says what was added. Privacy Statement 1.14 says so.
+- **How words are compared (v41.57):** `searchFold` on both sides: lower case, no accents or vowel points, œ/æ/ø/ł/ß in plain letters, no apostrophes or quotes of any kind, a hyphen or maqaf as a space; remembered per text (a map of
+  30,000). The whole phrase anywhere (name, meal type, ingredients, steps), or every one of several words in the name, meal type or ingredients, in any order. Not the steps for the latter: "chocolate cake" would bring whatever goes into a cake tin.
 - **✉️ Invite testers → 📨 Send (v39.38, Worker v101):** each invitation goes to the server (`mail-recipe` with
   `invite: { subject, text, rtl }`, no `hid`), which sends it through Resend (`mailInvite` → `mailOut` with options) from
   "My Kitchen Notes" <contact@ the app's domain> (MAIL_INVITE_FROM to change it), replies to the same address; the owner
@@ -3820,6 +3822,28 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
 
 ---
 
+### 8a. Nothing written is lost, nothing is said to be saved that is not (v41.57, the audit in `audit/`)
+
+- **The photo of the form** (`onPhotoFile`, `photoSettled`): choosing one starts a job (`_photoJob`); the photo there was stays in `pendingPhoto` until the new one is ready; Save waits for it (20 s at most, the button says
+  "Preparing the photo…"); a file the browser cannot show is said and changes nothing; a result whose job is no longer the current one is dropped, so it never enters another recipe's form.
+- **The draft** (`editDraft…`): 0.7 s after a change, and as the page is hidden, the whole form goes to `mkn_edit_draft` (its photo to IndexedDB `editdraft:photo`). Offered once at the start when nothing else is open, and
+  again by the form of the same recipe (a new recipe's draft by any new form). It is put back into the FORM, never into the recipe; `base` is the recipe's time when the form was opened, so a change made elsewhere is still
+  asked about. Gone on Save, on closing without saving, after 14 days, for another account; one of `localCopyKeys()`. A Self Test never touches a person's draft (`editDraftOff`).
+- **A full device** (`localWrite`): on a quota error give up, in this order, the AI's kept answers, the search words, the linked kitchens' copies, the log, trying again after each. `saveLocal()` returns whether it was kept,
+  `saveData()` whether it is anywhere (this device, or a cloud that can be reached); **every "✅ saved" waits for that answer**. Nowhere: a window that says so, with 💾 Save a backup file (`backupSave`); at most once a minute.
+- **Two tabs without the cloud** (`localFromOtherTab`, the `storage` event): take in what is new or newer there, drop what stood in its old list and not in its new one, renumber a new recipe whose number both gave. Not while a
+  Self Test runs in the other tab (`mkn_selftest_at`), nor when the account differs.
+- **The only copy** (`storageKeepAsk`): nobody signed in and recipes here → `navigator.storage.persist()`, not in Firefox (it asks the person).
+- **The ingredient rows:** ⠿ is a button: dragged after 5 px; a tap shows ▲ ▼ (`moveSteps`, also in the Work Planner); ↑ ↓ on a keyboard. Tab from the last row's name makes a new row unless that row is empty: then it leaves
+  the table. Styles by class (`.ing-amt`, `.ing-nm`), never by the hint's words: they are translated.
+- **Emptied steps stay empty** when the form had steps to begin with; 🔒 alone makes the form changed.
+
+### 8b. Amounts are numbers (v41.57)
+
+`amtAt(s, at)` reads the number that begins there: ½, 1½, 1 ½, 1/2, 1 1/2, 1-1/2, 1 and 1/2, 1,5, 1.5, 1,000 and 1.000 (thousands when grams or millilitres follow, or two groups), .5, words in English and Hebrew ("half a", חצי, שלושת
+רבעי, and "וחצי" after a number or a unit), Arabic and full-width digits; `amtRead` takes an amount apart (a sign or "about" before it, a range and what joins it, the rest); `amtMore` finds a second amount ("1 cup + 2 tbsp",
+"200 g / 7 oz"); `amtSay` says a number the way it was written (fractions stay fractions, a comma a comma). `scaleAmt`, `cvtIng`, Dynamic, the meal plan, the shopping list and Bring! all use them. What cannot be read is left as it stands.
+
 ## 9. AI features (all via `aiCall` → Worker → Claude)
 
 - **✅ Verify shortcuts & extensions (v40.54, Tony: an "Installation verification" button "based on the device it was
@@ -4204,6 +4228,11 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
     capped at 80. It must never become a way to make the Worker fetch anywhere on
     anybody's behalf. The host check alone stops `javascript:` and `mailto:` (no
     hostname); the scheme check is what stops `ftp://same-host/…`.
+- **What was read, as it was written (v41.57).** Every reading (page, text, file, photo, screenshots, translation) carries `AI_AS_WRITTEN`: copy amounts, units, times and temperatures as they are, leave empty what is not
+  written, `[?]` where it cannot be read. And the app checks: `readNotThere(recipes, text)` compares every number of the answer (each way it can be meant: "1,500" is 1500 and 1.5) with the numbers of the text, words included
+  (`NUM_WORDS`, twelve languages; 1 is never asked about). What is not there is listed above ✓ Add (`readCheckHtml`): shown, never changed, never stored (`_check` is taken off before the recipe is made).
+  `unEntities` reads "&frac12;", "&#189;", "&deg;" of a page through a `<textarea>` (nothing in it runs), for the page's own data and for what the AI is given.
+- **`normUrl` keeps the address's question** minus what shares and adverts add (`NORM_URL_NOISE`): `Recipe.php?id=7` is not `?id=8`.
 - **Collections and the duplicate check (v36.2).** `confirmImportParsed` routes a
   collection to `confirmImportCollection` and **returns a promise** so a test can await
   the real entry point. `applyParsedOntoRecipe(r, parsed)` is the one place a parse is
@@ -4441,7 +4470,7 @@ deliberately incapable of reaching any function that writes data.
 `fmtAmt` rounds to what a cook can measure: nearest 5 above 100, whole above 20, half above 2,
 quarter above 0.5. `scaleAmt` **preserves the author's spacing** — "200g" → "300g", never
 "300 g"; the old code inserted a space into every scaled amount, including those sent to Bring!.
-`awkwardCount()` flags a bare fractional count of a countable thing ("2.5 eggs") and the view
+(v41.57: thirds are exact below 10, quarters up to 10; see 8b.) `awkwardCount()` flags a bare fractional count of a countable thing ("2.5 eggs") and the view
 shows a note, because that is a rounding decision for the cook, not a measurement.
 
 **Cooking log (3.5):** `markCooked` opens `#cookLogOverlay` for an optional 1–5 star rating and a

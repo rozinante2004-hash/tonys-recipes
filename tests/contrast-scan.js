@@ -275,6 +275,14 @@ const SCAN = `(() => {
   await p.evaluate(() => { chooseCollectionPhoto({ id: 1, name: 'Book' }, [{ name: 'Onion soup', photo: '' }]); });
   await p.waitForTimeout(200);
   await scan('collection photo chooser');
+  // v41.57 — what an import shows before it is added: its button was white on a pale green (3.6 : 1), and no window opened here ever had one
+  await p.evaluate(() => {
+    document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open')); const ask = document.getElementById('askOverlay'); if (ask) ask.remove();
+    document.getElementById('freehandOverlay').classList.add('open');
+    applyParsedRecipe(buildImportFromParsed(readCheck({ recipes: [{ name: 'Cake', servings: '8', ingredients: [{ a: '2 cups', n: 'flour' }, { a: '[?]', n: 'sugar' }], steps: ['Bake at 180°C.'] }] }, 'Flour and sugar. Bake.'), '').recipe, 'freehandResult', 'freehandOverlay');
+  });
+  await p.waitForTimeout(200);
+  await scan('an import, before it is added');
   await p.evaluate(() => { var o = document.getElementById('collPhotoOverlay'); if (o) o.remove(); });
 
   // Global dedupe: the page behind every panel is re-counted otherwise.

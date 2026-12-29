@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798540578098,
- "count": 3821,
+ "count": 3839,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -3823,6 +3823,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب"
+  "🫙 Low FODMAP": "🫙 قليل الفودماب",
+  "Preparing the photo…": "جارٍ تجهيز الصورة…",
+  "The photo is not ready yet. Try again in a moment.": "الصورة ليست جاهزة بعد. حاول مرة أخرى بعد لحظة.",
+  "You were writing “{1}”": "كنت تكتب “{1}”",
+  "You were writing a recipe": "كنت تكتب وصفة",
+  "It was not saved. Put back what you had written?": "لم تُحفظ. هل تريد استعادة ما كتبته؟",
+  "Put it back": "استعادة",
+  "Start again": "البدء من جديد",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "أُغلق التطبيق قبل الحفظ، وما كتبته محفوظ جانبًا. هل تريد المتابعة؟",
+  "Go on writing": "متابعة الكتابة",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ هذا الجهاز ممتلئ. وصفاتك تُرسل إلى السحابة، لكنها لا تُحفظ على هذا الجهاز: أفرغ بعض المساحة فيه.",
+  "Not saved: this device is full": "لم يُحفظ: هذا الجهاز ممتلئ",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "لم يبقَ مكان لحفظ وصفاتك على هذا الجهاز. لا تغلق التطبيق بعد: احفظ ملف نسخة احتياطية الآن، ثم أفرغ بعض المساحة على الجهاز.",
+  "💾 Save a backup file": "💾 حفظ ملف نسخة احتياطية",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ لا يوجد مكان لصورة “{1}” على هذا الجهاز. أفرغ بعض المساحة، ثم أضفها مرة أخرى.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ قارن هذه الأسطر بالأصل: فيها رقم لم يُعثر عليه في النص.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ تعذّرت قراءة شيء هنا، وهو معلَّم بـ [?].",
+  "Move this line up or down": "تحريك هذا السطر لأعلى أو لأسفل",
+  "Delete this line": "حذف هذا السطر"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798540578098,
- "count": 3818,
+ "count": 3836,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -3820,6 +3820,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm"
+  "🫙 Low FODMAP": "🫙 FODMAP-arm",
+  "Preparing the photo…": "Das Foto wird vorbereitet…",
+  "The photo is not ready yet. Try again in a moment.": "Das Foto ist noch nicht fertig. Versuch es gleich noch einmal.",
+  "You were writing “{1}”": "Du hast an „{1}“ geschrieben",
+  "You were writing a recipe": "Du hast an einem Rezept geschrieben",
+  "It was not saved. Put back what you had written?": "Es wurde nicht gespeichert. Soll zurückgeholt werden, was du geschrieben hattest?",
+  "Put it back": "Zurückholen",
+  "Start again": "Neu beginnen",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "Die App wurde vor dem Speichern geschlossen, aber was du geschrieben hattest, ist noch da. Weiterschreiben?",
+  "Go on writing": "Weiterschreiben",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ Dieses Gerät ist voll. Deine Rezepte gehen in die Cloud, bleiben aber nicht auf diesem Gerät: Schaffe dort etwas Platz.",
+  "Not saved: this device is full": "Nicht gespeichert: Dieses Gerät ist voll",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "Auf diesem Gerät ist kein Platz mehr für deine Rezepte. Schließe die App noch nicht: Speichere jetzt eine Sicherungsdatei und schaffe dann Platz auf dem Gerät.",
+  "💾 Save a backup file": "💾 Sicherungsdatei speichern",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ Auf diesem Gerät ist kein Platz für das Foto von „{1}“. Schaffe Platz und füge es dann noch einmal hinzu.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ Vergleiche diese Zeilen mit dem Original: Sie enthalten eine Zahl, die im Text nicht gefunden wurde.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ Etwas konnte hier nicht gelesen werden und ist mit [?] markiert.",
+  "Move this line up or down": "Diese Zeile nach oben oder unten verschieben",
+  "Delete this line": "Diese Zeile löschen"
  }
 }

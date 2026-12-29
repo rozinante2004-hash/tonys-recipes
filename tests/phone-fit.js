@@ -197,6 +197,20 @@ async function windowsFit(page) {
     toastHide(t);
     return out;
   });
+  // v41.57 (the audit of 29 Dec 2026, looked at on 320 px) — a short notice of many words ("✅ Backup saved! 10 recipes, 0 photos, 11 languages") was
+  // kept on one line and ran off the screen; and in the shopping list's 📝 Details nothing was left of the amount between − and +
+  res['a short notice'] = await page.evaluate(async () => {
+    toast('✅ Backup saved! 10 recipes, 0 photos, 11 languages'); await new Promise(r => setTimeout(r, 450));
+    const t = document.getElementById('toast'), r = t.getBoundingClientRect(), vv = window.visualViewport, out = { page: 0 };
+    if (!(vv && Math.abs(vv.scale - 1) > 0.01) && (r.left < -1 || r.right > document.documentElement.clientWidth + 1)) out.problem = `it runs from ${Math.round(r.left)} to ${Math.round(r.right)} px`;
+    toastHide(t); return out;
+  });
+  res['🛒 the amount in 📝 Details'] = await page.evaluate(async () => {
+    openShop(); shopAddMany([{ n: 'Milk', a: '1000 ml' }]); shopChange(shopIdOf('Milk')); await new Promise(r => setTimeout(r, 350));
+    const i = document.getElementById('shopCA'), out = { page: 0 };
+    if (i.scrollWidth > i.clientWidth) out.problem = `1000 does not fit its box of ${i.clientWidth} px`;
+    closeM('shopChangeOverlay'); closeM('shopOverlay'); return out;
+  });
   for (const [label, open, sel, close] of wins) {
     // `void`: a question's window answers only when someone presses a button — not waited for here
     try { await page.evaluate('void (' + open + ')'); } catch (e) { res[label] = { problem: 'could not open: ' + String(e.message || e).slice(0, 80) }; continue; }

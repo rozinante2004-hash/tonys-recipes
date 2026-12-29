@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798540578098,
- "count": 4118,
+ "count": 4136,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4120,6 +4120,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "Preparing the photo…": "Фото готовится…",
+  "The photo is not ready yet. Try again in a moment.": "Фото ещё не готово. Попробуйте снова через минуту.",
+  "You were writing “{1}”": "Вы писали «{1}»",
+  "You were writing a recipe": "Вы писали рецепт",
+  "It was not saved. Put back what you had written?": "Он не был сохранён. Вернуть то, что вы написали?",
+  "Put it back": "Вернуть",
+  "Start again": "Начать заново",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "Приложение закрылось до сохранения, но написанное вами осталось. Продолжить?",
+  "Go on writing": "Продолжить",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ На этом устройстве нет места. Ваши рецепты отправляются в облако, но на устройстве не хранятся: освободите на нём место.",
+  "Not saved: this device is full": "Не сохранено: на этом устройстве нет места",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "На этом устройстве не осталось места для ваших рецептов. Пока не закрывайте приложение: сейчас же сохраните файл резервной копии, а затем освободите место на устройстве.",
+  "💾 Save a backup file": "💾 Сохранить файл резервной копии",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ На этом устройстве нет места для фото «{1}». Освободите место и добавьте его снова.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ Сверьте эти строки с оригиналом: в них есть число, которого нет в тексте.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ Что-то здесь не удалось прочитать, это отмечено знаком [?].",
+  "Move this line up or down": "Переместить эту строку вверх или вниз",
+  "Delete this line": "Удалить эту строку"
  }
 }

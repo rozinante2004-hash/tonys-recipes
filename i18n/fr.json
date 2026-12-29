@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798540578098,
- "count": 3819,
+ "count": 3837,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -3821,6 +3821,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "Preparing the photo…": "Préparation de la photo…",
+  "The photo is not ready yet. Try again in a moment.": "La photo n’est pas encore prête. Réessayez dans un instant.",
+  "You were writing “{1}”": "Vous étiez en train d’écrire « {1} »",
+  "You were writing a recipe": "Vous étiez en train d’écrire une recette",
+  "It was not saved. Put back what you had written?": "Elle n’a pas été enregistrée. Remettre ce que vous aviez écrit ?",
+  "Put it back": "Le remettre",
+  "Start again": "Recommencer",
+  "The app closed before it was saved, and what you had written is kept. Go on with it?": "L’application s’est fermée avant l’enregistrement, et ce que vous aviez écrit a été gardé. Continuer ?",
+  "Go on writing": "Continuer à écrire",
+  "⚠️ This device is full. Your recipes go to the cloud, but are not kept on this device: free some space on it.": "⚠️ Cet appareil est plein. Vos recettes vont dans le cloud, mais ne sont pas gardées sur cet appareil : libérez-y de l’espace.",
+  "Not saved: this device is full": "Non enregistré : cet appareil est plein",
+  "There is no room left to keep your recipes on this device. Do not close the app yet: save a backup file now, then free some space on the device.": "Il n’y a plus de place pour garder vos recettes sur cet appareil. Ne fermez pas encore l’application : enregistrez d’abord un fichier de sauvegarde, puis libérez de l’espace sur l’appareil.",
+  "💾 Save a backup file": "💾 Enregistrer un fichier de sauvegarde",
+  "⚠️ There is no room for the photo of “{1}” on this device. Free some space, then add it again.": "⚠️ Il n’y a pas de place pour la photo de « {1} » sur cet appareil. Libérez de l’espace, puis ajoutez-la de nouveau.",
+  "⚠️ Check these lines against the original: they hold a number that was not found in the text.": "⚠️ Comparez ces lignes avec l’original : elles contiennent un nombre qui n’a pas été trouvé dans le texte.",
+  "⚠️ Something here could not be read, and is marked [?].": "⚠️ Quelque chose ici n’a pas pu être lu et est marqué [?].",
+  "Move this line up or down": "Déplacer cette ligne vers le haut ou vers le bas",
+  "Delete this line": "Supprimer cette ligne"
  }
 }
