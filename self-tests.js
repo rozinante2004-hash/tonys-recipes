@@ -31255,6 +31255,8 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
       var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!OC) return;
       var hear=async function(kind){ var c=new OC(1, 22050, 44100); shopClickInto(c, c.destination, 0.01, kind); var d=(await c.startRendering()).getChannelData(0), top=0, last=0, zero=0; for(var i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>top) top=a; if(a>0.01) last=i/44100; if(i && (d[i]>=0)!==(d[i-1]>=0)) zero++; } return { top:top, last:last, zero:zero }; };
       var tick=await hear('tick'), back=await hear('back'); [tick,back].forEach(function(x){ if(x.top<0.15) throw new Error('hardly to be heard: '+x.top.toFixed(3)); if(x.last>0.2) throw new Error('not a click: '+x.last.toFixed(2)+' s'); }); if(Math.abs(tick.zero-back.zero)<5) throw new Error('bought and put back sound the same');
+      // v41.63 — “too loud … much more subtle”: soft as it is played, and still there
+      [tick,back].forEach(function(x){ var p=x.top*SHOP_LOUD; if(p>0.2) throw new Error('the click is loud: '+p.toFixed(3)); if(p<0.03) throw new Error('the click cannot be heard: '+p.toFixed(3)); }); if(!/g\.gain\.value = SHOP_LOUD/.test(String(shopSound))) throw new Error('the click is not played at its own volume');
       var was=localStorage.getItem(SHOP_MUTE_KEY); try{ localStorage.removeItem(SHOP_MUTE_KEY); if(shopMuted()) throw new Error('silent from the start'); if(!shopMute() || !shopMuted() || shopMute()) throw new Error('🔊 does not switch it'); } finally { if(was===null) localStorage.removeItem(SHOP_MUTE_KEY); else localStorage.setItem(SHOP_MUTE_KEY, was); }
     } },
 
