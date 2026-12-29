@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798553327096,
- "count": 4141,
+ "count": 4140,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -339,7 +339,6 @@
   "Brunch": "ブランチ",
   "Bulk export of selected recipes works": "選択したレシピの一括エクスポートができる",
   "Button": "ボタン",
-  "By department, as in a supermarket": "スーパーのように売り場別に並べる",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "識別子（MKN-…）または参加者のメールアドレスで。",
   "C": "C",
   "CRUD": "CRUD",

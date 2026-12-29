@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798578606517,
- "count": 3627,
+ "count": 3626,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -252,7 +252,6 @@
   "Browse": "Böngészés",
   "Brunch": "Brunch",
   "Button": "Gomb",
-  "By department, as in a supermarket": "Részlegek szerint, mint a szupermarketben",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "Az azonosítója (MKN-…) vagy bármelyik tagjának e-mail címe alapján.",
   "C": "C",
   "Calculator": "Számológép",

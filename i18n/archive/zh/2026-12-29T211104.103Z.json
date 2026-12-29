@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798578606517,
- "count": 3843,
+ "count": 3842,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -272,7 +272,6 @@
   "Browse": "浏览",
   "Brunch": "早午餐",
   "Button": "按钮",
-  "By department, as in a supermarket": "像超市一样按区域排列",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "按识别码（MKN-…）或其中任何人的邮箱地址。",
   "C": "C",
   "Calculator": "计算器",

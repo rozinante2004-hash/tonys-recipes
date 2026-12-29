@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798578606517,
- "count": 3748,
+ "count": 3747,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -263,7 +263,6 @@
   "Browse": "Sfoglia",
   "Brunch": "Brunch",
   "Button": "Pulsante",
-  "By department, as in a supermarket": "Per reparto, come al supermercato",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "Tramite il suo identificativo (MKN-…) o l’e-mail di chi ne fa parte.",
   "C": "C",
   "Calculator": "Calcolatrice",

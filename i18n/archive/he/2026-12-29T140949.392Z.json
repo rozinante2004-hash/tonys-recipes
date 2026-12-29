@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798553327096,
- "count": 4263,
+ "count": 4262,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -346,7 +346,6 @@
   "Brunch": "ברנץ'",
   "Bulk export of selected recipes works": "ייצוא מרוכז של מתכונים נבחרים עובד",
   "Button": "כפתור",
-  "By department, as in a supermarket": "לפי מחלקות, כמו בסופר",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "לפי המזהה שלו (MKN-…) או כתובת האימייל של מישהו מתוכו.",
   "C": "C",
   "CRUD": "CRUD",

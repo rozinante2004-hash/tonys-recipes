@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798578606517,
- "count": 3838,
+ "count": 3837,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -272,7 +272,6 @@
   "Browse": "Durchsuchen",
   "Brunch": "Brunch",
   "Button": "Schaltfläche",
-  "By department, as in a supermarket": "Nach Abteilungen, wie im Supermarkt",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "Anhand der Kennung (MKN-…) oder der E-Mail-Adresse eines Mitglieds.",
   "C": "C",
   "Calculator": "Rechner",
