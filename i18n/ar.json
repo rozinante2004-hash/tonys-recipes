@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 3790,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -1154,6 +1154,7 @@
   "One fewer serving": "حصة واحدة أقل",
   "One last step: confirm your e-mail": "خطوة أخيرة: تأكيد بريدك الإلكتروني",
   "One less": "واحد أقل",
+  "One list for the whole household.": "قائمة واحدة لكل أهل البيت.",
   "One list for the whole kitchen, by department": "قائمة واحدة للمطبخ كله، حسب الأقسام",
   "One more": "واحد أكثر",
   "One more serving": "حصة واحدة أكثر",
@@ -1917,6 +1918,7 @@
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "مجموعة الاختبار الذاتي تنزيل منفصل بحجم ~590 كيلوبايت، أُبقيت خارج التطبيق حتى لا يحمل كل جهاز أداة مطوّرين. هل تريد تنزيلها وإبقاءها متاحة على هذا الجهاز؟",
   "The server test did not run: {1}": "لم يُشغَّل اختبار الخادم: {1}",
   "The shared translations did not accept them from this device.": "لم تقبل الترجمات المشتركة هذه التغييرات من هذا الجهاز.",
+  "The shopping list on your Home Screen, one tap away.": "قائمة المشتريات على شاشتك الرئيسية، على بُعد لمسة واحدة.",
   "The shopping list opens straight from it, at once and without signing in.": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "قائمة المشتريات وخطة الوجبات ومخطط العمل والمؤقت والآلة الحاسبة ومحوّل القياسات",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "الصوت الذي يرنّ به المؤقّت والتطبيق مفتوح — منفصل عن صوت الرسائل. على هذا الجهاز.",
@@ -2057,6 +2059,7 @@
   "To be sure, type its name: {1}": "للتأكيد، اكتب اسمها: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "لإضافة شخص إلى مطبخك أنت بدلاً من ذلك: ⚙️ الإعدادات ← 🏠 منزلي ← 👥 وصول العائلة.",
   "To finish signing in, type the e-mail address the link was sent to.": "لإنهاء تسجيل الدخول، اكتب عنوان البريد الإلكتروني الذي أُرسل إليه الرابط.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "للخروج من القائمة، اسحب إلى أعلى من الحافة السفلية للشاشة، أو اضغط زر الشاشة الرئيسية إن كان في هاتفك. لن يضيع شيء.",
   "To which kitchen?": "إلى أي مطبخ؟",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "إلى {1}. عبر التطبيق، ستظهر له إشعارًا إذا كان عضوًا، أو تنتظر حتى ينضم بذلك العنوان. أو أخبره بنفسك أيضًا:",
   "To:": "إلى:",
@@ -3789,9 +3792,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "للخروج من القائمة، اسحب إلى أعلى من الحافة السفلية للشاشة، أو اضغط زر الشاشة الرئيسية إن كان في هاتفك. لن يضيع شيء.",
-  "One list for the whole household.": "قائمة واحدة لكل أهل البيت.",
-  "The shopping list on your Home Screen, one tap away.": "قائمة المشتريات على شاشتك الرئيسية، على بُعد لمسة واحدة."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

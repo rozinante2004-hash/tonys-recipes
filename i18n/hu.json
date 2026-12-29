@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 3576,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -1085,6 +1085,7 @@
   "One fewer serving": "Eggyel kevesebb adag",
   "One last step: confirm your e-mail": "Egy utolsó lépés: erősítsd meg az e-mail-címedet",
   "One less": "Eggyel kevesebb",
+  "One list for the whole household.": "Egy lista az egész háztartásnak.",
   "One list for the whole kitchen, by department": "Egy lista az egész konyhának, részlegek szerint",
   "One more": "Eggyel több",
   "One more serving": "Eggyel több adag",
@@ -1804,6 +1805,7 @@
   "The second cook": "A második szakács",
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "Az önteszt-csomag egy külön, kb. 590 KB-os letöltés, hogy ne minden eszközre kerüljön rá egy fejlesztői eszköz. Letöltsük, és megtartsuk ezen az eszközön?",
   "The shared translations did not accept them from this device.": "A megosztott fordítások nem fogadták el őket erről az eszközről.",
+  "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra.",
   "The shopping list opens straight from it, at once and without signing in.": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "A bevásárlólista, a heti étrend, a munkatervező, az időzítő, a számológép és a mértékegység-váltó",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Az a hang, amellyel az időzítő megszólal, amíg az alkalmazás nyitva van – külön az üzenetek hangjától. Ezen az eszközön.",
@@ -1933,6 +1935,7 @@
   "To be sure, type its name: {1}": "A biztonság kedvéért írd be a nevét: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "Ha inkább a saját konyhádba hívnál be valakit: ⚙️ Beállítások → 🏠 Háztartásom → 👥 Családi hozzáférés.",
   "To finish signing in, type the e-mail address the link was sent to.": "A bejelentkezés befejezéséhez írd be azt az e-mail címet, amelyre a linket küldtük.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "A lista elhagyásához húzd az ujjadat felfelé a képernyő alsó széléről, vagy nyomd meg a Főgombot, ha van a telefonodon. Semmi sem vész el.",
   "To which kitchen?": "Melyik konyhához?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "{1} számára. Az appon keresztül felugrik neki, ha tag, vagy megvárja, amíg csatlakozik azzal a címmel. Vagy szólj neki te is:",
   "To:": "Címzett:",
@@ -3575,9 +3578,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "A lista elhagyásához húzd az ujjadat felfelé a képernyő alsó széléről, vagy nyomd meg a Főgombot, ha van a telefonodon. Semmi sem vész el.",
-  "One list for the whole household.": "Egy lista az egész háztartásnak.",
-  "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

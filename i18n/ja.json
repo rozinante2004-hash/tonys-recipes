@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 4092,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1308,6 +1308,7 @@
   "One fewer serving": "1人分減らす",
   "One last step: confirm your e-mail": "最後のステップ：メールアドレスの確認",
   "One less": "1つ減らす",
+  "One list for the whole household.": "家族みんなで使う、ひとつのリスト。",
   "One list for the whole kitchen, by department": "キッチンみんなで使う、売り場別のリスト",
   "One more": "1つ増やす",
   "One more serving": "1人分増やす",
@@ -2163,6 +2164,7 @@
   "The server test did not run: {1}": "サーバーテストは実行されませんでした：{1}",
   "The service worker caches the app and nothing else (v{1})": "サービスワーカーはアプリ本体だけをキャッシュします (v{1})",
   "The shared translations did not accept them from this device.": "共有翻訳はこの端末からの変更を受け付けませんでした。",
+  "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。",
   "The shopping list opens straight from it, at once and without signing in.": "買い物リストがここから直接、すぐに、サインインなしで開きます。",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "買い物リスト、週間献立、作業プランナー、タイマー、電卓、計量単位の換算",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "アプリを開いているときにタイマーが鳴らす音 — メッセージの音とは別です。このデバイスの設定。",
@@ -2309,6 +2311,7 @@
   "To be sure, type its name: {1}": "確認のため、名前を入力してください：{1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "自分のキッチンに招待する場合は: ⚙️ 設定 → 🏠 わが家 → 👥 家族アクセス",
   "To finish signing in, type the e-mail address the link was sent to.": "サインインを完了するには、リンクを送信したメールアドレスを入力してください。",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "リストを閉じるには、画面の下端から上にスワイプしてください。ホームボタンのある機種では、ホームボタンを押してください。何も失われません。",
   "To which kitchen?": "どのキッチンへ?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "{1}へ。アプリ経由なら、相手がメンバーならすぐに、まだなら参加したときに届きます。自分で直接伝えることもできます：",
   "To:": "宛先：",
@@ -4091,9 +4094,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "リストを閉じるには、画面の下端から上にスワイプしてください。ホームボタンのある機種では、ホームボタンを押してください。何も失われません。",
-  "One list for the whole household.": "家族みんなで使う、ひとつのリスト。",
-  "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

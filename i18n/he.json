@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 4214,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -1337,6 +1337,7 @@
   "One fewer serving": "מנה אחת פחות",
   "One last step: confirm your e-mail": "צעד אחרון: אישור כתובת המייל",
   "One less": "אחד פחות",
+  "One list for the whole household.": "רשימה אחת לכל בני הבית.",
   "One list for the whole kitchen, by department": "רשימה אחת לכל המטבח, לפי מחלקות",
   "One more": "עוד אחד",
   "One more serving": "מנה אחת נוספת",
@@ -2220,6 +2221,7 @@
   "The server test did not run: {1}": "בדיקת השרת לא רצה: {1}",
   "The service worker caches the app and nothing else (v{1})": "ה-service worker שומר במטמון רק את האפליקציה ולא כלום מעבר לזה (v{1})",
   "The shared translations did not accept them from this device.": "התרגומים המשותפים לא קיבלו אותן מהמכשיר הזה.",
+  "The shopping list on your Home Screen, one tap away.": "רשימת הקניות במסך הבית, במרחק הקשה אחת.",
   "The shopping list opens straight from it, at once and without signing in.": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "רשימת הקניות, התפריט השבועי, מתכנן העבודה, הטיימר, המחשבון וממיר המידות",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "הצליל שבו טיימר מצלצל כשהאפליקציה פתוחה — בנפרד מצליל ההודעות. במכשיר הזה.",
@@ -2368,6 +2370,7 @@
   "To be sure, type its name: {1}": "כדי לוודא, הקלידו את שמו: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "כדי להכניס מישהו למטבח שלכם במקום זאת: ⚙️ הגדרות ← 🏠 משק הבית שלי ← 👥 גישת בני משפחה.",
   "To finish signing in, type the e-mail address the link was sent to.": "כדי לסיים את ההתחברות, הקלידו את כתובת המייל שאליה נשלח הקישור.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "כדי לצאת מהרשימה, החליקו למעלה מתחתית המסך, או לחצו על כפתור הבית אם יש כזה בטלפון שלכם. שום דבר לא הולך לאיבוד.",
   "To which kitchen?": "לאיזה מטבח?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "אל {1}. דרך האפליקציה, זה יופיע אצלם אם הם חברים, או יחכה עד שיצטרפו עם הכתובת הזו. או ספרו להם בעצמכם:",
   "To:": "אל:",
@@ -4213,9 +4216,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "כדי לצאת מהרשימה, החליקו למעלה מתחתית המסך, או לחצו על כפתור הבית אם יש כזה בטלפון שלכם. שום דבר לא הולך לאיבוד.",
-  "One list for the whole household.": "רשימה אחת לכל בני הבית.",
-  "The shopping list on your Home Screen, one tap away.": "רשימת הקניות במסך הבית, במרחק הקשה אחת."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

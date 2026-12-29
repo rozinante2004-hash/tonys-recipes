@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 3792,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -1154,6 +1154,7 @@
   "One fewer serving": "减少一份",
   "One last step: confirm your e-mail": "最后一步：确认你的电子邮件",
   "One less": "减一",
+  "One list for the whole household.": "全家共用一份清单。",
   "One list for the whole kitchen, by department": "全厨房共用的一份清单，按区域排列",
   "One more": "加一",
   "One more serving": "增加一份",
@@ -1917,6 +1918,7 @@
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "自测工具是单独下载的,大小约 590 KB,不随应用内置,这样每台设备就不必带着开发者工具。现在获取并保存到本设备吗?",
   "The server test did not run: {1}": "服务器测试未运行：{1}",
   "The shared translations did not accept them from this device.": "共享翻译未接受此设备的更改。",
+  "The shopping list on your Home Screen, one tap away.": "把购物清单放在主屏幕上，轻点一下就打开。",
   "The shopping list opens straight from it, at once and without signing in.": "从这个图标可直接打开购物清单，立即打开，无需登录。",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "购物清单、一周菜单、烹饪计划、计时器、计算器和计量换算",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "应用打开时计时器响起的声音——与消息提示音分开。仅限本设备。",
@@ -2057,6 +2059,7 @@
   "To be sure, type its name: {1}": "为确认，请输入其名称：{1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "若想邀请某人加入你自己的厨房：⚙️ 设置 → 🏠 我的家庭 → 👥 家庭共享。",
   "To finish signing in, type the e-mail address the link was sent to.": "要完成登录，请输入接收链接的邮箱地址。",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "要离开清单，请从屏幕底部边缘向上轻扫；如果你的手机有主屏幕按钮，请按下它。不会丢失任何内容。",
   "To which kitchen?": "发给哪个厨房？",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "发给 {1}。通过应用，如果对方已是成员会立即收到提醒，否则会等到用该邮箱加入时收到。你也可以亲自告诉他们：",
   "To:": "发送至：",
@@ -3791,9 +3794,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "要离开清单，请从屏幕底部边缘向上轻扫；如果你的手机有主屏幕按钮，请按下它。不会丢失任何内容。",
-  "One list for the whole household.": "全家共用一份清单。",
-  "The shopping list on your Home Screen, one tap away.": "把购物清单放在主屏幕上，轻点一下就打开。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

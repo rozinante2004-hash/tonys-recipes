@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 3563,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -1082,6 +1082,7 @@
   "One fewer serving": "Menos uma dose",
   "One last step: confirm your e-mail": "Um último passo: confirme o seu e-mail",
   "One less": "Menos um",
+  "One list for the whole household.": "Uma só lista para toda a casa.",
   "One list for the whole kitchen, by department": "Uma lista para toda a cozinha, por secções",
   "One more": "Mais um",
   "One more serving": "Mais uma dose",
@@ -1800,6 +1801,7 @@
   "The second cook": "O segundo cozinheiro",
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "O conjunto de testes automáticos é uma descarga separada de ~590 KB, mantida fora da aplicação para que nem todos os dispositivos tenham de carregar uma ferramenta de programador. Transferir e manter disponível neste dispositivo?",
   "The shared translations did not accept them from this device.": "As traduções compartilhadas não as aceitaram a partir deste dispositivo.",
+  "The shopping list on your Home Screen, one tap away.": "A lista de compras no ecrã principal, à distância de um toque.",
   "The shopping list opens straight from it, at once and without signing in.": "A lista de compras abre diretamente a partir dele, de imediato e sem iniciar sessão.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "A lista de compras, a ementa semanal, o planeador de trabalho, o temporizador, a calculadora e o conversor de medidas",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "O som com que um temporizador toca enquanto o app está aberto — separado do som das mensagens. Neste aparelho.",
@@ -1929,6 +1931,7 @@
   "To be sure, type its name: {1}": "Para confirmar, digite o nome: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "Para trazer alguém para a sua própria cozinha: ⚙️ Definições → 🏠 A minha casa → 👥 Acesso da família.",
   "To finish signing in, type the e-mail address the link was sent to.": "Para terminar de entrar, digite o e-mail para o qual o link foi enviado.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Para sair da lista, deslize para cima a partir da margem inferior do ecrã ou prima o botão Início, se o seu telemóvel tiver um. Nada se perde.",
   "To which kitchen?": "Para qual cozinha?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "Para {1}. Pelo app, aparece para a pessoa se ela for membro, ou espera até que ela entre com esse endereço. Ou avise você mesmo:",
   "To:": "Para:",
@@ -3562,9 +3565,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Para sair da lista, deslize para cima a partir da margem inferior do ecrã ou prima o botão Início, se o seu telemóvel tiver um. Nada se perde.",
-  "One list for the whole household.": "Uma só lista para toda a casa.",
-  "The shopping list on your Home Screen, one tap away.": "A lista de compras no ecrã principal, à distância de um toque."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

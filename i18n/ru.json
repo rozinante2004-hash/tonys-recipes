@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 4087,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1307,6 +1307,7 @@
   "One fewer serving": "На одну порцию меньше",
   "One last step: confirm your e-mail": "Последний шаг: подтвердите адрес почты",
   "One less": "На один меньше",
+  "One list for the whole household.": "Один список на всю семью.",
   "One list for the whole kitchen, by department": "Один список на всю кухню, по отделам",
   "One more": "На один больше",
   "One more serving": "На одну порцию больше",
@@ -2161,6 +2162,7 @@
   "The server test did not run: {1}": "Проверка сервера не выполнена: {1}",
   "The service worker caches the app and nothing else (v{1})": "Service worker кеширует только само приложение и ничего больше (v{1})",
   "The shared translations did not accept them from this device.": "Общие переводы не приняли их с этого устройства.",
+  "The shopping list on your Home Screen, one tap away.": "Список покупок на экране «Домой» — в одно касание.",
   "The shopping list opens straight from it, at once and without signing in.": "Список покупок открывается прямо с него — сразу и без входа.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "Список покупок, меню на неделю, планировщик работы, таймер, калькулятор и конвертер мер",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Звук, которым звенит таймер, пока приложение открыто, — отдельно от звука сообщений. На этом устройстве.",
@@ -2306,6 +2308,7 @@
   "To be sure, type its name: {1}": "Чтобы подтвердить, введите его название: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "Чтобы вместо этого добавить кого-то в свою кухню: ⚙️ Настройки → 🏠 Моя семья → 👥 Доступ для семьи.",
   "To finish signing in, type the e-mail address the link was sent to.": "Чтобы завершить вход, введите адрес, на который была отправлена ссылка.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Чтобы выйти из списка, смахните вверх от нижнего края экрана или нажмите кнопку «Домой», если она есть на вашем телефоне. Ничего не потеряется.",
   "To which kitchen?": "В какую кухню?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "Для {1}. Через приложение уведомление придёт сразу, если он уже участник, или будет ждать, пока он присоединится с этим адресом. Можно также написать самому:",
   "To:": "Кому:",
@@ -4086,9 +4089,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Чтобы выйти из списка, смахните вверх от нижнего края экрана или нажмите кнопку «Домой», если она есть на вашем телефоне. Ничего не потеряется.",
-  "One list for the whole household.": "Один список на всю семью.",
-  "The shopping list on your Home Screen, one tap away.": "Список покупок на экране «Домой» — в одно касание."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

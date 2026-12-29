@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1798498112846,
+ "updatedAt": 1798504454902,
  "count": 3787,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -1154,6 +1154,7 @@
   "One fewer serving": "Eine Portion weniger",
   "One last step: confirm your e-mail": "Ein letzter Schritt: Bestätige deine E-Mail-Adresse",
   "One less": "Eins weniger",
+  "One list for the whole household.": "Eine Liste für den ganzen Haushalt.",
   "One list for the whole kitchen, by department": "Eine Liste für die ganze Küche, nach Abteilungen",
   "One more": "Eins mehr",
   "One more serving": "Eine Portion mehr",
@@ -1917,6 +1918,7 @@
   "The self-test suite is a separate ~590 KB download, kept out of the app so every device does not carry a developer tool. Fetch it and keep it available on this device?": "Die Selbsttest-Suite ist ein separater Download von ca. 590 KB, der nicht in der App enthalten ist, damit nicht jedes Gerät ein Entwicklertool mitschleppt. Jetzt herunterladen und auf diesem Gerät verfügbar halten?",
   "The server test did not run: {1}": "Der Servertest wurde nicht ausgeführt: {1}",
   "The shared translations did not accept them from this device.": "Die geteilten Übersetzungen haben sie von diesem Gerät nicht angenommen.",
+  "The shopping list on your Home Screen, one tap away.": "Die Einkaufsliste auf deinem Home-Bildschirm, nur einen Fingertipp entfernt.",
   "The shopping list opens straight from it, at once and without signing in.": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "Die Einkaufsliste, der Wochenplan, der Arbeitsplaner, der Timer, der Rechner und der Einheitenumrechner",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Der Ton, mit dem ein Timer klingelt, solange die App geöffnet ist — getrennt vom Ton für Nachrichten. Auf diesem Gerät.",
@@ -2057,6 +2059,7 @@
   "To be sure, type its name: {1}": "Tippe zur Sicherheit seinen Namen ein: {1}",
   "To bring someone into your own kitchen instead: ⚙️ Settings → 🏠 My household → 👥 Family Access.": "Um stattdessen jemanden in deine eigene Küche zu holen: ⚙️ Einstellungen → 🏠 Mein Haushalt → 👥 Familienzugriff.",
   "To finish signing in, type the e-mail address the link was sent to.": "Um die Anmeldung abzuschließen, gib die E-Mail-Adresse ein, an die der Link geschickt wurde.",
+  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Um die Liste zu verlassen, wische vom unteren Bildschirmrand nach oben oder drücke die Home-Taste, falls dein Telefon eine hat. Es geht nichts verloren.",
   "To which kitchen?": "An welche Küche?",
   "To {1}. Through the app, it pops up for them if they are a member, or waits until they join with that address. Or tell them yourself as well:": "An {1}. Erscheint automatisch in der App, falls sie schon Mitglied sind, sonst sobald sie sich mit dieser Adresse anmelden. Du kannst es ihnen aber auch selbst sagen:",
   "To:": "An:",
@@ -3786,9 +3789,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "To leave the list, swipe up from the bottom edge of the screen, or press the Home button if your phone has one. Nothing is lost.": "Um die Liste zu verlassen, wische vom unteren Bildschirmrand nach oben oder drücke die Home-Taste, falls dein Telefon eine hat. Es geht nichts verloren.",
-  "One list for the whole household.": "Eine Liste für den ganzen Haushalt.",
-  "The shopping list on your Home Screen, one tap away.": "Die Einkaufsliste auf deinem Home-Bildschirm, nur einen Fingertipp entfernt."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }
