@@ -460,12 +460,21 @@ service cloud.firestore {
       // not delete asks them: `deleteAsks/<id>` = { by, name, what: recipe | collection | part, rid, puid, title, at },
       // written by the member in their own name and never changed. The owner and admins read them and answer (they delete
       // the recipe, then the request, or just the request); the member sees and withdraws their own.
+      // v41.56 — `list`: a shopping list (rid = its id in shopLists' `lists`). From the list's own icon nobody is signed in: the request
+      // names the icon's door (`door`), and is in the name of the member whose door it is, one for each list.
       match /deleteAsks/{id} {
         allow read: if (signedIn() && resource.data.by == request.auth.uid) || atLeast(hid, 'admin') || beingDeleted(hid);
-        allow create: if isMember(hid)
-          && request.resource.data.keys().hasOnly(['by', 'name', 'what', 'rid', 'puid', 'title', 'at'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.what in ['recipe', 'collection', 'part']
+        allow create: if ((isMember(hid)
+              && request.resource.data.keys().hasOnly(['by', 'name', 'what', 'rid', 'puid', 'title', 'at'])
+              && request.resource.data.by == request.auth.uid
+              && request.resource.data.what in ['recipe', 'collection', 'part', 'list'])
+            || (request.resource.data.keys().hasOnly(['by', 'name', 'what', 'rid', 'puid', 'title', 'at', 'door'])
+              && request.resource.data.what == 'list' && request.resource.data.name == '' && request.resource.data.puid == ''
+              && request.resource.data.rid.matches('l[0-9a-z]{4,12}') && id == request.resource.data.by + '_' + request.resource.data.rid
+              && request.resource.data.door.matches('[a-z0-9]{40}')
+              && get(/databases/$(database)/documents/shopDoors/$(request.resource.data.door)).data.hid == hid
+              && get(/databases/$(database)/documents/shopDoors/$(request.resource.data.door)).data.uid == request.resource.data.by
+              && exists(memberPath(hid, request.resource.data.by))))
           && request.resource.data.name is string && request.resource.data.name.size() <= 80
           && request.resource.data.rid is string && request.resource.data.rid.size() > 0 && request.resource.data.rid.size() <= 40
           && request.resource.data.puid is string && request.resource.data.puid.size() <= 80
@@ -734,19 +743,30 @@ service cloud.firestore {
     // login. It should open immediately when clicked"). `shopLists/<key>` = { hid, items: { <id>: a thing to buy, or bought and when },
     // deps (the order of the departments), at }: whoever knows its key, 40 random characters, reads and changes this one list, and nothing
     // else. No list of lists; only somebody in the kitchen makes one, and it stays that kitchen's. Its photos are under it.
+    // v41.56 — several lists (Tony, 29 Dec 2026: the supermarket's, "the hardware store or IKEA … a request to remove a list should go to
+    // the admin, just like removing a recipe"): the first one names the others, `lists` = { <lid>: { n, e, k: its key, … } }, and each of those
+    // has `of`, the first one's key. Whoever has the first one's key makes another for the same kitchen. A name goes from `lists`, and a
+    // list itself, only by the owner or an admin.
     function shopKeyOk(k) { return k is string && k.matches('[a-z0-9]{40}'); }
     function shopListPath(key) { return /databases/$(database)/documents/shopLists/$(key); }
     function shopListOk() {
-      return request.resource.data.keys().hasOnly(['hid', 'items', 'deps', 'at'])
+      return request.resource.data.keys().hasOnly(['hid', 'items', 'deps', 'at', 'lists', 'of'])
         && request.resource.data.at is int
-        && request.resource.data.items is map && request.resource.data.items.size() <= 600
+        && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
+        && (!('lists' in request.resource.data) || (request.resource.data.lists is map && request.resource.data.lists.size() <= 30))
+        && (!('of' in request.resource.data) || (shopKeyOk(request.resource.data.of) && !('lists' in request.resource.data)))
         && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
     }
+    // Another list for the kitchen whose first one this is (not one under another)
+    function shopListUnder(of, hid) { return shopKeyOk(of) && get(shopListPath(of)).data.hid == hid && !('of' in get(shopListPath(of)).data); }
     match /shopLists/{key} {
       allow get: if shopKeyOk(key);
-      allow create: if shopKeyOk(key) && isMember(request.resource.data.hid) && shopListOk();
-      allow update: if shopKeyOk(key) && request.resource.data.hid == resource.data.hid && shopListOk();
-      allow delete: if isMember(resource.data.hid) || beingDeleted(resource.data.hid);
+      allow create: if shopKeyOk(key) && shopListOk()
+        && (isMember(request.resource.data.hid) || shopListUnder(request.resource.data.get('of', ''), request.resource.data.hid));
+      allow update: if shopKeyOk(key) && request.resource.data.hid == resource.data.hid && shopListOk()
+        && request.resource.data.get('of', '') == resource.data.get('of', '')
+        && (request.resource.data.get('lists', {}).keys().hasAll(resource.data.get('lists', {}).keys()) || atLeast(resource.data.hid, 'admin'));
+      allow delete: if atLeast(resource.data.hid, 'admin') || beingDeleted(resource.data.hid);
       // A photo of a thing on it (v41.44), named by the thing: a small JPEG and nothing else
       match /photos/{pid} {
         allow get, delete: if shopKeyOk(key);

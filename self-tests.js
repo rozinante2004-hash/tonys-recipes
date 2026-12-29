@@ -119,18 +119,28 @@ async function mealTestStage(fn) {
 // v41.42 — and one for the 🛒 shopping list: nothing on it, no kitchen (T.cloud(hid) for one), the device's own list untouched
 async function shopTestStage(fn) {
   return mealTestStage(async function(T){
-    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown, i:_shopImg, iq:_shopImgQ }, sdb=window.shopDb, dref=window.shopDoorRef, pref=window.shopPointerRef, app=SHOP_APP, door=SHOP_DOOR, iref=window.shopImgRef, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
+    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown, i:_shopImg, iq:_shopImgQ, m:_shopMain, of:_shopOf, l:_shopLid, ls:_shopLists, lq:_shopListsQ, by:_shopBy }, sdb=window.shopDb, dref=window.shopDoorRef, pref=window.shopPointerRef, app=SHOP_APP, door=SHOP_DOOR, iref=window.shopImgRef, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
     window.localScopeRead=function(){ return T.scope||null; };
     T.photos={}; T.gone=[]; window.shopImgRef=function(hid, pid){ return { set:function(d){ if(T.fail) return Promise.reject(new Error('no network')); T.photos[pid]=d; T.writes.push({ photo:pid }); return Promise.resolve(); }, get:function(){ return Promise.resolve({ exists:!!T.photos[pid], data:function(){ return T.photos[pid]; } }); }, delete:function(){ if(T.fail) return Promise.reject(new Error('no network')); delete T.photos[pid]; T.gone.push(pid); return Promise.resolve(); } }; };
     // v41.46 — where the list is: the kitchen's page names its key (T.key), a door too; T.watch(doc) is what either says from now on
     T.key='k'+'0123456789'.repeat(3)+'abcdefghi'; T.at=function(name){ T.asked2=name; return { onSnapshot:function(f, no){ T.watching=true; T.watch=function(d){ f({ exists:!!d, metadata:{ fromCache:false }, data:function(){ return d; } }); }; T.closed=function(){ no({ code:'permission-denied' }); }; if(T.says) T.watch(T.says); return function(){ T.watching=false; }; }, get:function(){ return Promise.resolve({ exists:!!T.says, data:function(){ return T.says; } }); } }; };
     window.shopDb=function(){ return null; }; window.shopPointerRef=function(hid){ return T.at('kitchen '+hid); }; window.shopDoorRef=function(d){ return T.at('door '+d); };
     T.cloud=function(hid){ cloud(hid); T.says={ key:T.key }; window.shopDb=function(){ return {}; }; window.shopRef=function(key){ T.of=key; return window.mealRef(); }; };
+    // v41.56 — several lists: shopLists as a small store of its own (T.docs: key → the document; T.put: what another phone writes)
+    T.many=function(){
+      T.docs={}; T.hear={}; var fv=window.firebase && firebase.firestore && firebase.firestore.FieldValue, DEL={ gone:1 };
+      T.fire=window.firebase; if(!fv) window.firebase={ firestore:{ FieldValue:{ delete:function(){ return DEL; } } } }; fv=firebase.firestore.FieldValue;
+      var isDel=function(v){ return v===DEL || !!(v && typeof v.isEqual==='function' && v.isEqual(fv.delete())); }, merge=function(to, d){ Object.keys(d).forEach(function(k){ var v=d[k]; if(isDel(v)) delete to[k]; else if(v && typeof v==='object' && !Array.isArray(v) && Object.keys(v).length) to[k]=merge(to[k] && typeof to[k]==='object' ? to[k] : {}, v); else to[k]=v; }); return to; };
+      var tell=function(k){ (T.hear[k]||[]).slice().forEach(function(f){ f(snap(k)); }); }, snap=function(k){ var d=T.docs[k]; return { exists:!!d, metadata:{ fromCache:false }, data:function(){ return d && JSON.parse(JSON.stringify(d)); } }; };
+      T.put=function(k, d, whole){ T.docs[k]=whole ? d : merge(T.docs[k]||{}, d); tell(k); }; T.drop=function(k){ delete T.docs[k]; tell(k); };
+      window.shopRef=function(k){ return { k:k, set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); T.put(k, d, !(o && o.merge)); return Promise.resolve(); }, get:function(){ return Promise.resolve(snap(k)); }, delete:function(){ T.drop(k); return Promise.resolve(); }, onSnapshot:function(f){ (T.hear[k]=T.hear[k]||[]).push(f); if(T.docs[k]) f(snap(k)); return function(){ T.hear[k]=T.hear[k].filter(function(x){ return x!==f; }); }; } }; };
+      window.shopDb=function(){ return { batch:function(){ var ops=[]; return { set:function(r, d, o){ ops.push(function(){ r.set(d, o); }); }, delete:function(r){ ops.push(function(){ r.delete(); }); }, commit:function(){ if(T.fail) return Promise.reject(new Error('no network')); ops.forEach(function(f){ f(); }); return Promise.resolve(); } }; } }; };
+    };
     T.names=function(){ return shopOn().map(function(x){ return x.n; }).join(); };
     T.tile=function(n){ return [].filter.call(document.querySelectorAll('#shopBody .sh-tile'), function(x){ return x.querySelector('.sh-name').textContent===n; })[0]; };
     T.tap=function(n){ _shopNoTap=0; var b=T.tile(n); if(!b) throw new Error('no button for '+n); b.click(); return b; };
-    try{ closeShop(); SHOP_APP=false; SHOP_DOOR=''; _shopBack=false; _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopKnown={}; _shopImg={}; _shopImgQ={}; return await fn(T); }
-    finally { closeShop(); SHOP_APP=app; SHOP_DOOR=door; _shopCome=false; _shopState=''; window.shopDb=sdb; window.shopDoorRef=dref; window.shopPointerRef=pref; Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; }
+    try{ closeShop(); SHOP_APP=false; SHOP_DOOR=''; _shopBack=false; _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopMain=''; _shopOf=''; _shopLid=''; _shopLists={}; _shopListsQ={}; _shopListsOut={}; _shopBy=null; _shopKnown={}; _shopImg={}; _shopImgQ={}; return await fn(T); }
+    finally { closeShop(); SHOP_APP=app; SHOP_DOOR=door; _shopCome=false; _shopState=''; window.shopDb=sdb; window.shopDoorRef=dref; window.shopPointerRef=pref; Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; _shopMain=was.m; _shopOf=was.of; _shopLid=was.l; _shopLists=was.ls; _shopListsQ=was.lq; _shopListsOut={}; _shopBy=was.by; if('fire' in T) window.firebase=T.fire; }
   });
 }
 window.SELF_TESTS = [
@@ -30886,6 +30896,53 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           openShop(); var bar=function(){ return id('shopBar').textContent; }; if(id('shopRecipes') || id('shopBar').querySelector('button') || id('shopBody').querySelector('[onclick^="shopIcon"]') || bar()!==waSay(SHOP_LOST)) throw new Error('without a household it says: '+bar());
           closeShop(); SHOP_DOOR='e'.repeat(40); T.says=null; openShop(); if(id('shopRecipes') || !id('shopBar').hidden) throw new Error('with its door it says: '+bar()); T.closed(); if(id('shopBar').querySelector('button') || !/\u{1F4F1}/u.test(bar())) throw new Error('its door closed, it says: '+bar());
         } finally { closeShop(); document.documentElement.classList.toggle('shop-app', /[?&]shop=/.test(location.search)); window._fbAuthSettled=was.s; window._fbAuth=was.a; window.shopDoorMine=was.d; window.shopIos=was.i; window.setupStandalone=was.st; }
+      });
+    } },
+
+  { id:'shop_lists', group:'Sharing', name:'🛒 Several shopping lists: made, switched, named, each with its own things; recipes go on the first one; only the admins remove one, the others ask (v41.56)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var id=function(x){ return document.getElementById(x); }, row=function(){ return [].map.call(document.querySelectorAll('#shopLists [data-list]'), function(b){ return b.querySelector('.sh-lname').textContent+':'+b.querySelector('.sh-n').textContent+(b.classList.contains('on')?'*':''); }).join(' '); }, go=function(l){ var b=document.querySelector('#shopLists [data-list="'+l+'"]'); if(!b) throw new Error('no button for the list '+l); b.click(); };
+        var send=window.delAskSend, hh=window.hhRef, now=Date.now, fine=window.shopFine, asked=[], M=T.key;
+        try{
+          T.cloud('hshop1'); T.many(); T.docs[M]={ hid:'hshop1', items:{}, at:1 }; T.docs[M].items[shopIdOf('Milk')]={ n:'Milk', t:0, o:1 };
+          // one list: no row of buttons, and its title leads to a new one
+          openShop(); await wait(5); if(T.names()!=='Milk' || !id('shopLists').hidden) throw new Error('with one list: '+T.names()+', '+row());
+          document.querySelector('#shopOverlay .sh-title').click(); if(!id('shopListOverlay') || id('shopLX2')) throw new Error('the title does not lead to a new list');
+          var lum=function(h){ var v=[1,3,5].map(function(i){ var x=parseInt(h.slice(i,i+2),16)/255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; }; SHOP_TINTS.forEach(function(c){ var r=1.05/(lum(shopShade(c,0.06))+0.05); if(r<4.5) throw new Error('white on '+c+' is only '+r.toFixed(2)); });
+          document.querySelectorAll('#shopListOverlay .sh-sug')[0].click(); if(id('shopLN').value!==waSay('Hardware store') || !document.querySelector('#shopLE .sh-emo.on')) throw new Error('an offered name is not taken');
+          document.querySelector('#shopListOverlay .pl-go').click(); await wait(5);
+          var lid=_shopLid, K=_shopLists[lid] && _shopLists[lid].k, first=T.docs[M].lists && T.docs[M].lists[lid]; if(!lid || !first || first.n!=='Hardware store' || !first.s || !T.docs[K] || T.docs[K].of!==M || T.docs[K].hid!=='hshop1') throw new Error('the new list is not the household’s: '+JSON.stringify(T.docs));
+          if(id('shopListOverlay') || row()!==waSay('Supermarket')+':1 '+waSay('Hardware store')+':0*') throw new Error('the buttons say '+row());
+          // its own things, together, not in a supermarket's departments; the first list does not know them
+          shopAddMany([{ n:'screws', a:'20' }, { n:'Bread' }]); await shopFlush(); if(T.names()!=='Screws,Bread' || Object.keys(T.docs[K].items||{}).length!==2 || Object.keys(T.docs[M].items).length!==1) throw new Error('on the second list: '+T.names()+' '+JSON.stringify(T.docs[M].items));
+          if(document.querySelectorAll('#shopBody .sh-dep').length!==1 || document.querySelector('#shopBody .sh-dhead')) throw new Error('a hardware store with a dairy department'); shopChange(shopIdOf('Bread')); if(document.querySelector('#shopChangeOverlay .sh-chip')) throw new Error('departments are offered in it'); id('shopCM').value='x'; shopChangeSave(); if(_shop[shopIdOf('Bread')].m!=='x') throw new Error('its details are not kept');
+          shopDrop(shopIdOf('Bread'), 'all', shopIdOf('Screws'), false); if(T.names()!=='Bread,Screws') throw new Error('it cannot be dragged: '+T.names());
+          // switched: the other list at once, nothing of this one to undo there; from another phone, both numbers
+          go('main'); if(T.names()!=='Milk' || !id('shopUndo').disabled || row().indexOf(':1*')<0) throw new Error('switched back: '+T.names()+' '+row());
+          var tea={ items:{}, at:2 }; tea.items[shopIdOf('Tea')]={ n:'Tea', t:0, o:9 }; T.put(K, tea); if(row().indexOf(':3')<0 || T.names()!=='Milk') throw new Error('what is put on the other list is not counted: '+row()); go(lid); if(!T.tile('Tea')) throw new Error('…and not there when one switches');
+          // a tap, and away at once: it is sent, and does not come back as something still to be sent
+          T.tap('Tea'); go('main'); await wait(5); if(!T.docs[K].items[shopIdOf('Tea')].t || Object.keys(shopRead(K).q).length) throw new Error('a tap just before switching: '+JSON.stringify(shopRead(K).q));
+          // from a recipe, with the other list on the screen: the first one, always
+          go(lid); shopPutOn([{ n:'Onions', a:'2', f:'Soup' }]); await shopFlush(); if(_shopLid || T.names()!=='Milk,Onions' || !T.docs[M].items[shopIdOf('Onions')] || T.docs[K].items[shopIdOf('Onions')]) throw new Error('a recipe’s things went elsewhere: '+T.names());
+          // another name: for everyone, with the same key; the first list has one too, and cannot be removed
+          shopListsOpen(); if(document.querySelectorAll('#shopListsBox .sh-lrow').length!==2) throw new Error('the lists’ window does not show them'); shopListEdit(lid); id('shopLN').value='IKEA'; id('shopLD').checked=true; shopListSave(); await wait(5); first=T.docs[M].lists[lid]; if(first.n!=='IKEA' || first.s || first.k!==K || !first.d) throw new Error('another name: '+JSON.stringify(first)); closeM('shopListsOverlay');
+          go(lid); if(!document.querySelector('#shopBody .sh-dhead')) throw new Error('by department was ticked, and there are none'); go('main'); shopListEdit('main'); if(id('shopLX2')) throw new Error('the first list could be removed'); id('shopLN').value='Corner shop'; shopListSave(); await wait(5); if(T.docs[M].lists.main.n!=='Corner shop' || row().indexOf('Corner shop')<0) throw new Error('the first list keeps its old name: '+row());
+          // the list one was on is there again; the next day it is the first one
+          go(lid); closeShop(); openShop(); if(_shopLid!==lid) throw new Error('opened again, it is another list'); var t0=now(); Date.now=function(){ return t0+13*3600000; }; try{ closeShop(); Date.now=function(){ return t0+27*3600000; }; openShop(); if(_shopLid) throw new Error('the next day it is still IKEA'); } finally { Date.now=now; }
+          // moved to other keys (somebody left): the same lists; and an older app that moved only the first one gets the names back
+          var K2='n'+K.slice(1), was=T.docs[K]; go(lid); T.docs[K2]=was; T.put(M, { lists:(function(o){ o[lid]={ k:K2 }; return o; })({}) }); if(_shopHid!==K2 || !T.tile('Screws') || localStorage.getItem('mkn_shop_'+K)) throw new Error('the list did not follow its new key'); T.drop(K);
+          var old=T.docs[M]; T.put(M, { hid:'hshop1', items:old.items, at:9 }, true); await wait(5); if(!T.docs[M].lists || !T.docs[M].lists[lid] || T.docs[M].lists[lid].k!==K2) throw new Error('an older app lost the other lists: '+JSON.stringify(T.docs[M]));
+          // removing: somebody who may not asks, in their own name, as for a recipe
+          window.delAskSend=function(l){ asked=l; return Promise.resolve({ sent:1, again:0 }); }; T.yes=true; if(shopMayRemove()) throw new Error('a reader may remove a list'); shopListEdit(lid); if(id('shopLX2').textContent!==waSay('🗑️ Ask an admin to delete')) throw new Error('a reader is offered “'+id('shopLX2').textContent+'”'); await shopListRemove(lid); if(!asked.length || asked[0].what!=='list' || asked[0].rid!==lid || asked[0].title!=='IKEA' || !T.docs[K2]) throw new Error('asked: '+JSON.stringify(asked));
+          // …from an icon nobody is signed in to, through its door
+          var sent=null; window.planCloud=function(){ return false; }; _shopBy={ door:'d'.repeat(40), hid:'hshop1', uid:'u9' }; window.hhRef=function(h){ return { collection:function(c){ return { doc:function(d){ return { set:function(x){ sent=[h,c,d,x]; return Promise.resolve(); } }; } }; } }; }; await shopListRemove(lid); if(!sent || sent[2]!=='u9_'+lid || sent[3].door!==_shopBy.door || sent[3].by!=='u9' || !T.docs[K2]) throw new Error('from the icon: '+JSON.stringify(sent));
+          // the owner: gone, for everyone, and nothing of it stays on this phone; whoever was on it is on the first one, and is told
+          window.planCloud=function(){ return true; }; window.hhRef=hh; _household.role='owner'; if(!shopMayRemove()) throw new Error('the owner may not remove a list'); go(lid); T.said=''; T.yes=false; await shopListRemove(lid); if(!T.docs[K2]) throw new Error('removed without a yes'); T.yes=true; await shopListRemove(lid); await wait(5);
+          if(T.docs[K2] || T.docs[M].lists[lid] || _shopLid || !/IKEA/.test(T.said) || localStorage.getItem('mkn_shop_'+K2) || !id('shopLists').hidden || T.names()!=='Milk,Onions') throw new Error('removed: '+T.said+' '+row()+' '+T.names());
+          // in the admins' window a list is called by its name, and asked about before it goes
+          var keep=_delAsks.shop; _delAsks.shop={ main:M, l:{ lxxxx1:{ n:'Hardware store', s:1, k:K } } }; try{ var at=delAskTarget({ what:'list', rid:'lxxxx1' }); if(!at || at.name!==waSay('Hardware store') || delAskTarget({ what:'list', rid:'lxxxx2' })) throw new Error('the request does not find its list'); } finally { _delAsks.shop=keep; }
+        } finally { window.delAskSend=send; window.hhRef=hh; Date.now=now; }
       });
     } },
 

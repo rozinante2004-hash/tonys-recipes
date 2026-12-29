@@ -589,7 +589,41 @@ await check('the door of somebody who left does not open',       getDoc(doc(nobo
 await check('…and max closes it',                                deleteDoc(doc(max, 'shopDoors/' + 'g'.repeat(40))), true);
 await check('otto closes his own',                               deleteDoc(doc(otto, 'shopDoors/' + D2)), true);
 await check('…not nora\'s',                                       deleteDoc(doc(otto, 'shopDoors/' + D1)), false);
-await check('nora moves the list (deletes the old one)',         deleteDoc(doc(nora, 'shopLists/' + K1)), true);
+// v41.56 — several lists: the first one names the others; whoever has its key makes and names them, only the owner and the admins remove one
+const K3 = 'p'.repeat(40), K4 = 'q'.repeat(40), LN = (n, k) => ({ n, e: '🔨', k, o: 1, c: 0 }), under = (more) => ({ hid: 'L5', of: K1, at: 9, ...more });
+await check('v41.56: with the key, nobody signed in: a second list',  setDoc(doc(nobody, 'shopLists/' + K3), under()), true);
+await check('…and its name on the first one',                    setDoc(doc(nobody, 'shopLists/' + K1), { lists: { lhard1: LN('Hardware store', K3) }, at: 9 }, { merge: true }), true);
+await check('…both things on the first one are still there',     getDoc(doc(nobody, 'shopLists/' + K1)).then(d => { if (Object.keys(d.data().items).length !== 2 || d.data().lists.lhard1.k !== K3) throw new Error(JSON.stringify(d.data())); }), true);
+await check('…nothing is put on another kitchen\'s first one',    setDoc(doc(nobody, 'shopLists/' + K4), under({ hid: 'L6' })), false);
+await check('…nor under one that is not there',                  setDoc(doc(nobody, 'shopLists/' + K4), under({ of: K4 })), false);
+await check('…nor under one that is itself another one\'s',       setDoc(doc(nobody, 'shopLists/' + K4), under({ of: K3 })), false);
+await check('…without saying whose it is under, not signed in',  setDoc(doc(nobody, 'shopLists/' + K4), list5()), false);
+await check('…a screw is put on the second one',                 setDoc(doc(nobody, 'shopLists/' + K3), { items: { icccc1: thing('Screws') }, at: 9 }, { merge: true }), true);
+await check('…it stays under its first one',                     setDoc(doc(nobody, 'shopLists/' + K3), { of: K2, at: 9 }, { merge: true }), false);
+await check('…and names no others itself',                       setDoc(doc(nobody, 'shopLists/' + K3), { lists: {}, at: 9 }, { merge: true }), false);
+await check('otto (a reader) names it anew',                     setDoc(doc(otto, 'shopLists/' + K1), { lists: { lhard1: { n: 'IKEA', e: '🪑' } }, at: 9 }, { merge: true })
+  .then(() => getDoc(doc(otto, 'shopLists/' + K1))).then(d => { const x = d.data().lists.lhard1; if (x.n !== 'IKEA' || x.k !== K3) throw new Error(JSON.stringify(x)); }), true);
+const gone1 = { lists: { lhard1: deleteField() }, at: 9 };
+await check('nobody removes it with the key alone',              setDoc(doc(nobody, 'shopLists/' + K1), gone1, { merge: true }), false);
+await check('…nor nora (she writes recipes)',                    setDoc(doc(nora, 'shopLists/' + K1), gone1, { merge: true }), false);
+await check('…nor by leaving all of them out',                   setDoc(doc(nora, 'shopLists/' + K1), list5()), false);
+await check('…nor the list itself',                              deleteDoc(doc(nora, 'shopLists/' + K3)), false);
+const askL = (by, more) => ({ by, name: '', what: 'list', rid: 'lhard1', puid: '', title: 'IKEA', at: 9, door: D1, ...more });
+await check('nora asks for it, signed in',                       setDoc(doc(nora, 'households/L5/deleteAsks/nora_lhard1'), { by: 'nora', name: 'Nora', what: 'list', rid: 'lhard1', puid: '', title: 'IKEA', at: 9 }), true);
+await check('…withdraws it',                                     deleteDoc(doc(nora, 'households/L5/deleteAsks/nora_lhard1')), true);
+await check('…and asks from her icon, nobody signed in',         setDoc(doc(nobody, 'households/L5/deleteAsks/nora_lhard1'), askL('nora')), true);
+await check('…once: the one that waits is not written over',     setDoc(doc(nobody, 'households/L5/deleteAsks/nora_lhard1'), askL('nora', { title: 'x' })), false);
+await check('…not in otto\'s name',                              setDoc(doc(nobody, 'households/L5/deleteAsks/otto_lhard1'), askL('otto')), false);
+await check('…not under a name of its own',                      setDoc(doc(nobody, 'households/L5/deleteAsks/another'), askL('nora')), false);
+await check('…not for a recipe',                                 setDoc(doc(nobody, 'households/L5/deleteAsks/nora_12'), askL('nora', { what: 'recipe', rid: '12' })), false);
+await check('…not in another kitchen',                           setDoc(doc(nobody, 'households/L6/deleteAsks/nora_lhard1'), askL('nora')), false);
+await check('…not through a door that is not there',             setDoc(doc(nobody, 'households/L5/deleteAsks/nora_lhard2'), askL('nora', { rid: 'lhard2', door: 'z'.repeat(40) })), false);
+await check('…and reads nobody\'s requests',                     getDoc(doc(nobody, 'households/L5/deleteAsks/nora_lhard1')), false);
+await check('max (the owner) reads it',                          getDoc(doc(max, 'households/L5/deleteAsks/nora_lhard1')), true);
+await check('…removes the list: its name and itself together',   (() => { const b = writeBatch(max); b.set(doc(max, 'shopLists/' + K1), gone1, { merge: true }); b.delete(doc(max, 'shopLists/' + K3)); b.delete(doc(max, 'households/L5/deleteAsks/nora_lhard1')); return b.commit(); })()
+  .then(() => getDoc(doc(max, 'shopLists/' + K1))).then(d => { const x = d.data(); if (!x.lists || Object.keys(x.lists).length || Object.keys(x.items).length !== 2) throw new Error(JSON.stringify(x)); }), true);
+await check('nora does not delete the first list',               deleteDoc(doc(nora, 'shopLists/' + K1)), false);
+await check('…max moves it (deletes the old one)',               deleteDoc(doc(max, 'shopLists/' + K1)), true);
 await check('a stranger does not read the meal plan',            getDoc(doc(carol, 'households/L5/planner/meals')), false);
 await check('…nor write it',                                     setDoc(doc(carol, 'households/L5/planner/meals'), { items: {}, by: 'carol', at: 4 }, { merge: true }), false);
 

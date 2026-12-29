@@ -79,6 +79,10 @@ const SCREENS = [
   ['shop-history', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,bread'.split(',').map(shopParse));['milk','bread','tomatoes'].forEach(function(n){shopTap(shopIdOf(n))});shopShow('past')`],
   ['shop-look', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'));shopLook()`],
   ['shop-change', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'));document.querySelector('#shopChangeOverlay .sh-fold').open=true`],
+  // v41.56 — several lists: the buttons over the list, the window with all of them, one being made
+  ['shop-lists-row', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);_shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\\u{1FA91}',k:'n'.repeat(40),o:2,c:1}};shopRender()`],
+  ['shop-lists', `openShop();_shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\\u{1FA91}',k:'n'.repeat(40),o:2,c:1}};shopRender();shopListsOpen()`],
+  ['shop-list-new', `openShop();_shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\\u{1FA91}',k:'n'.repeat(40),o:2,c:1}};shopListEdit('')`],
   ['shop-order', `openShop();shopOrder()`],
   ['shop-icon', `openShop();shopIcon()`],
   ['shop-pick', `openView(700005);shopFromRecipe(700005)`],

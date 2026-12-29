@@ -65,7 +65,7 @@ const axeSrc = fs.readFileSync(axePath, 'utf8');
     }
     // v41.37 — windows made when they are opened: the weekly meal plan (a dish on a day), its picker and its shopping list, and the accessibility statement
     // (which promises what this scan looks for)
-    const made = ['mealOverlay', 'mealPickOverlay', 'mealShopOverlay', 'aboutOverlay', 'legalDocOverlay', 'mealHistOverlay', 'shopOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopIconOverlay', 'shopPickOverlay', 'shopLookOverlay'];
+    const made = ['mealOverlay', 'mealPickOverlay', 'mealShopOverlay', 'aboutOverlay', 'legalDocOverlay', 'mealHistOverlay', 'shopOverlay', 'shopChangeOverlay', 'shopOrderOverlay', 'shopIconOverlay', 'shopPickOverlay', 'shopLookOverlay', 'shopListsOverlay', 'shopListOverlay'];
     openMeals(); const t = mealToday(), r = recipes.find(x => !isCollection(x) && (x.ingredients || []).length);
     mealApply(Object.assign({ mscan01: { d: t, n: 'A line without a recipe', o: 1 } }, r ? { mscan02: mealMake(t, r) } : {})); await wait(150);
     keep(made[0], await axe.run(document.getElementById(made[0]), opts));
@@ -76,6 +76,7 @@ const axeSrc = fs.readFileSync(axePath, 'utf8');
     // v41.42 — the shopping list and its windows
     openShop(); shopAddMany([{ n: 'Milk', a: '2 l' }, { n: 'Bread', a: '' }, { n: 'Eggs', a: '12' }]); await wait(500); keep(made[6], await axe.run(document.getElementById(made[6]), opts)); shopTap(shopIdOf('Milk')); await wait(650); shopShow('past'); await wait(120); keep(made[6] + ' (history)', await axe.run(document.getElementById(made[6]), opts));
     shopChange(shopIdOf('Eggs')); document.querySelector('#shopChangeOverlay .sh-fold').open = true; await wait(120); keep(made[7], await axe.run(document.getElementById(made[7]), opts)); shopLook(); await wait(120); keep(made[11], await axe.run(document.getElementById(made[11]), opts)); closeM(made[11]); closeM(made[7]); await wait(300); shopOrder(); await wait(120); keep(made[8], await axe.run(document.getElementById(made[8]), opts)); closeM(made[8]);
+    { const was = [_shopMain, _shopHid]; _shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\u{1FA91}',k:'n'.repeat(40),o:2,c:1}}; shopRender(); keep(made[6] + ' (several lists)', await axe.run(document.getElementById(made[6]), opts)); shopListsOpen(); await wait(120); keep(made[12], await axe.run(document.getElementById(made[12]), opts)); shopListEdit('laaaa1'); await wait(120); keep(made[13], await axe.run(document.getElementById(made[13]), opts)); closeM(made[13]); closeM(made[12]); [_shopMain, _shopHid] = was; _shopLists = {}; shopRender(); }   // v41.56
     shopIcon(); await wait(120); keep(made[9], await axe.run(document.getElementById(made[9]), opts)); closeM(made[9]); if (r) { shopFromRecipe(r.id); await wait(120); keep(made[10], await axe.run(document.getElementById(made[10]), opts)); } closeShop(); localStorage.removeItem('mkn_shop_device');
     openAbout(); await wait(150); keep(made[3], await axe.run(document.getElementById(made[3]), opts)); document.getElementById(made[3]).remove();
     openLegalDoc('accessibility'); await wait(600); keep(made[4], await axe.run(document.getElementById(made[4]), opts)); document.getElementById(made[4]).remove();

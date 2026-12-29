@@ -16,12 +16,13 @@ where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.53**, released 29 Dec 2026, 00:47 Israel
-  time, on 2859cdf (Tony: "Once you are done, please release it to prod"): 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.55**, released 29 Dec 2026, 02:32 Israel
+  time, on 8828ccf (Tony: "After you render and place the clips where they belong please release the version to prod"): 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
-- **On Test: v41.55** (to be released: Tony, 29 Dec, "After you render and place the clips where they belong please release the version to prod"). With v41.54: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
+- **On Test, not released: v41.56**: several shopping lists (`shopLists` … `lists`, `of`; `shopListRemove`; rules changed). Recipes always go on the first one; only the owner and admins remove one, the others ask.
+- **v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
 - **Clips 29 and 30** (the shopping list; its icon): in the app in English since v41.55, for every language. **The Hebrew ones after 13 January 2027**, when the voice service renews; until then no recordings at all (Tony: the credits left are for emergencies): `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
