@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3748,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
@@ -603,6 +603,7 @@
   "Finish": "Fine",
   "Finish the {1} translation?": "Terminare la traduzione in {1}?",
   "Finishing the {1} translation": "Completamento della traduzione in {1}",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Sto completando l’accesso… Se hai chiuso tu la finestra, premi di nuovo il pulsante.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase ha sospeso per un po’ l’invio delle email di conferma da questo dispositivo. L’app riproverà da sola — oppure riprova dopo le {1}.",
@@ -1908,6 +1909,7 @@
   "The shopping list on your Home Screen, one tap away.": "La lista della spesa nella schermata Home, a portata di un tocco.",
   "The shopping list opens straight from it, at once and without signing in.": "La lista della spesa si apre direttamente da qui, subito e senza accedere.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "La lista della spesa, il menù settimanale, il pianificatore, il timer, la calcolatrice e il convertitore di misure",
+  "The sign-in did not finish. Press the button to try again.": "L’accesso non è stato completato. Premi il pulsante per riprovare.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Il suono con cui squilla un timer mentre l’app è aperta — separato da quello dei messaggi. Su questo dispositivo.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "La prova apre il menu Condividi: scegli lì «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Impossibile scaricare il pacchetto di test. {1} Si trova in self-tests.js accanto all'app. Tutto il resto funziona anche senza.",
@@ -3748,8 +3750,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Sto completando l’accesso… Se hai chiuso tu la finestra, premi di nuovo il pulsante.",
-  "The sign-in did not finish. Press the button to try again.": "L’accesso non è stato completato. Premi il pulsante per riprovare."
+  "🫙 Low FODMAP": "🫙 Low FODMAP"
  }
 }

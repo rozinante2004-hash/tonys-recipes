@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3843,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -620,6 +620,7 @@
   "Finish": "完成",
   "Finish the {1} translation?": "完成{1}翻译？",
   "Finishing the {1} translation": "完成{1}翻译",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "正在完成登录… 如果是你自己关闭了窗口，请再按一次按钮。",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase 已暂时停止从这台设备发送确认邮件。应用会自动再试一次——或者在 {1} 之后再试。",
@@ -1955,6 +1956,7 @@
   "The shopping list on your Home Screen, one tap away.": "把购物清单放在主屏幕上，轻点一下就打开。",
   "The shopping list opens straight from it, at once and without signing in.": "从这个图标可直接打开购物清单，立即打开，无需登录。",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "购物清单、一周菜单、烹饪计划、计时器、计算器和计量换算",
+  "The sign-in did not finish. Press the button to try again.": "登录未完成。请按按钮重试。",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "应用打开时计时器响起的声音——与消息提示音分开。仅限本设备。",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "测试会打开分享菜单：请在其中选择“Save to My Kitchen Notes”。",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "测试套件下载失败。{1}它位于应用旁的 self-tests.js,没有它其他功能照常运行。",
@@ -3843,8 +3845,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "正在完成登录… 如果是你自己关闭了窗口，请再按一次按钮。",
-  "The sign-in did not finish. Press the button to try again.": "登录未完成。请按按钮重试。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

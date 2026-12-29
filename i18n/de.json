@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3838,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -620,6 +620,7 @@
   "Finish": "Fertig",
   "Finish the {1} translation?": "Die {1}-Übersetzung abschließen?",
   "Finishing the {1} translation": "Die {1}-Übersetzung wird abgeschlossen",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Anmeldung wird abgeschlossen… Falls du das Fenster selbst geschlossen hast, drücke noch einmal auf den Button.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "Firebase hat das Senden von Bestätigungs-E-Mails von diesem Gerät für eine Weile pausiert. Die App versucht es von selbst erneut — oder versuch es nach {1} noch einmal.",
@@ -1955,6 +1956,7 @@
   "The shopping list on your Home Screen, one tap away.": "Die Einkaufsliste auf deinem Home-Bildschirm, nur einen Fingertipp entfernt.",
   "The shopping list opens straight from it, at once and without signing in.": "Die Einkaufsliste öffnet sich damit direkt, sofort und ohne Anmeldung.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "Die Einkaufsliste, der Wochenplan, der Arbeitsplaner, der Timer, der Rechner und der Einheitenumrechner",
+  "The sign-in did not finish. Press the button to try again.": "Die Anmeldung wurde nicht abgeschlossen. Drücke auf den Button, um es noch einmal zu versuchen.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Der Ton, mit dem ein Timer klingelt, solange die App geöffnet ist — getrennt vom Ton für Nachrichten. Auf diesem Gerät.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "Der Test öffnet das Teilen-Menü: Wähle dort „Save to My Kitchen Notes“.",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Die Testsuite konnte nicht geladen werden. {1} Sie liegt als self-tests.js neben der App. Alles andere funktioniert auch ohne sie.",
@@ -3838,8 +3840,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Anmeldung wird abgeschlossen… Falls du das Fenster selbst geschlossen hast, drücke noch einmal auf den Button.",
-  "The sign-in did not finish. Press the button to try again.": "Die Anmeldung wurde nicht abgeschlossen. Drücke auf den Button, um es noch einmal zu versuchen."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }

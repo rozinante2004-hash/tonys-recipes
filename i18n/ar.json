@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3841,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -620,6 +620,7 @@
   "Finish": "إنهاء",
   "Finish the {1} translation?": "إنهاء ترجمة {1}؟",
   "Finishing the {1} translation": "جارٍ إنهاء ترجمة {1}",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "جارٍ إكمال تسجيل الدخول… إذا أغلقت النافذة بنفسك، فاضغط الزر مرة أخرى.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → القواعد",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "أوقف Firebase مؤقتًا إرسال رسائل التأكيد من هذا الجهاز لبعض الوقت. سيحاول التطبيق مرة أخرى من تلقاء نفسه — أو حاول مرة أخرى بعد {1}.",
@@ -1955,6 +1956,7 @@
   "The shopping list on your Home Screen, one tap away.": "قائمة المشتريات على شاشتك الرئيسية، على بُعد لمسة واحدة.",
   "The shopping list opens straight from it, at once and without signing in.": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "قائمة المشتريات وخطة الوجبات ومخطط العمل والمؤقت والآلة الحاسبة ومحوّل القياسات",
+  "The sign-in did not finish. Press the button to try again.": "لم يكتمل تسجيل الدخول. اضغط الزر للمحاولة مرة أخرى.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "الصوت الذي يرنّ به المؤقّت والتطبيق مفتوح — منفصل عن صوت الرسائل. على هذا الجهاز.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "يفتح الاختبار قائمة المشاركة: اختر فيها «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "تعذّر تنزيل مجموعة الاختبارات. {1} يوجد الملف في self-tests.js بجانب التطبيق. كل شيء آخر يعمل بدونه.",
@@ -3841,8 +3843,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "جارٍ إكمال تسجيل الدخول… إذا أغلقت النافذة بنفسك، فاضغط الزر مرة أخرى.",
-  "The sign-in did not finish. Press the button to try again.": "لم يكتمل تسجيل الدخول. اضغط الزر للمحاولة مرة أخرى."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

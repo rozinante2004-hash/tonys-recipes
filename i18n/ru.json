@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 4138,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -729,6 +729,7 @@
   "Finish": "Готово",
   "Finish the {1} translation?": "Завершить перевод на {1}?",
   "Finishing the {1} translation": "Завершение перевода на {1}",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Завершаем вход… Если вы сами закрыли окно, нажмите кнопку ещё раз.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase connection": "Соединение с Firebase",
@@ -2199,6 +2200,7 @@
   "The shopping list on your Home Screen, one tap away.": "Список покупок на экране «Домой» — в одно касание.",
   "The shopping list opens straight from it, at once and without signing in.": "Список покупок открывается прямо с него — сразу и без входа.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "Список покупок, меню на неделю, планировщик работы, таймер, калькулятор и конвертер мер",
+  "The sign-in did not finish. Press the button to try again.": "Вход не завершён. Нажмите кнопку, чтобы попробовать ещё раз.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Звук, которым звенит таймер, пока приложение открыто, — отдельно от звука сообщений. На этом устройстве.",
   "The suite is not inside index.html (v{1})": "Набор тестов не встроен в index.html (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "Журнал синхронизации по умолчанию выключен и дважды ограничен (v{1})",
@@ -4138,8 +4140,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "Завершаем вход… Если вы сами закрыли окно, нажмите кнопку ещё раз.",
-  "The sign-in did not finish. Press the button to try again.": "Вход не завершён. Нажмите кнопку, чтобы попробовать ещё раз."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

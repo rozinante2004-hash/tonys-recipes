@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3627,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -583,6 +583,7 @@
   "Finish": "Befejezés",
   "Finish the {1} translation?": "Befejezed a(z) {1} fordítást?",
   "Finishing the {1} translation": "A(z) {1} fordítás befejezése",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "A bejelentkezés befejezése… Ha te zártad be az ablakot, nyomd meg újra a gombot.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "A Firebase egy időre szüneteltette a megerősítő e-mailek küldését erről az eszközről. Az app magától újra megpróbálja — vagy próbáld újra ennyi után: {1}.",
@@ -1842,6 +1843,7 @@
   "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra.",
   "The shopping list opens straight from it, at once and without signing in.": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "A bevásárlólista, a heti étrend, a munkatervező, az időzítő, a számológép és a mértékegység-váltó",
+  "The sign-in did not finish. Press the button to try again.": "A bejelentkezés nem fejeződött be. Nyomd meg a gombot, és próbáld újra.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Az a hang, amellyel az időzítő megszólal, amíg az alkalmazás nyitva van – külön az üzenetek hangjától. Ezen az eszközön.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "A próba megnyitja a Megosztás menüt: ott válaszd a „Save to My Kitchen Notes” lehetőséget.",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "A tesztcsomagot nem sikerült letölteni. {1} A self-tests.js fájlban található, az app mellett. Enélkül is minden más működik.",
@@ -3627,8 +3629,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "A bejelentkezés befejezése… Ha te zártad be az ablakot, nyomd meg újra a gombot.",
-  "The sign-in did not finish. Press the button to try again.": "A bejelentkezés nem fejeződött be. Nyomd meg a gombot, és próbáld újra."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

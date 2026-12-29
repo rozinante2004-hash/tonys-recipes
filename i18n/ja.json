@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 4143,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -730,6 +730,7 @@
   "Finish": "完了",
   "Finish the {1} translation?": "{1}の翻訳を完了しますか?",
   "Finishing the {1} translation": "{1}の翻訳を完了しています",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "サインインを完了しています… 自分でウィンドウを閉じた場合は、もう一度ボタンを押してください。",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase connection": "Firebase接続",
@@ -2201,6 +2202,7 @@
   "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。",
   "The shopping list opens straight from it, at once and without signing in.": "買い物リストがここから直接、すぐに、サインインなしで開きます。",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "買い物リスト、週間献立、作業プランナー、タイマー、電卓、計量単位の換算",
+  "The sign-in did not finish. Press the button to try again.": "サインインが完了しませんでした。ボタンを押してもう一度お試しください。",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "アプリを開いているときにタイマーが鳴らす音 — メッセージの音とは別です。このデバイスの設定。",
   "The suite is not inside index.html (v{1})": "このテストスイートはindex.htmlには含まれていません (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "同期ログは初期状態でオフで、上限も二重に設けられています (v{1})",
@@ -4143,8 +4145,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "サインインを完了しています… 自分でウィンドウを閉じた場合は、もう一度ボタンを押してください。",
-  "The sign-in did not finish. Press the button to try again.": "サインインが完了しませんでした。ボタンを押してもう一度お試しください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

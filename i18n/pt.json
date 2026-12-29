@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1798553327096,
+ "updatedAt": 1798578606517,
  "count": 3614,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -580,6 +580,7 @@
   "Finish": "Concluir",
   "Finish the {1} translation?": "Terminar a tradução de {1}?",
   "Finishing the {1} translation": "A terminar a tradução de {1}",
+  "Finishing your sign-in… If you closed the window yourself, press the button again.": "A concluir o início de sessão… Se fechou a janela, prima o botão novamente.",
   "Firebase (Google)": "Firebase (Google)",
   "Firebase Console → Firestore Database → Rules": "Firebase Console → Firestore Database → Rules",
   "Firebase has paused confirmation e-mails from this device for a while. The app tries again by itself — or try again after {1}.": "O Firebase pausou por algum tempo o envio de e-mails de confirmação a partir deste dispositivo. A app volta a tentar sozinha — ou tente novamente depois das {1}.",
@@ -1838,6 +1839,7 @@
   "The shopping list on your Home Screen, one tap away.": "A lista de compras no ecrã principal, à distância de um toque.",
   "The shopping list opens straight from it, at once and without signing in.": "A lista de compras abre diretamente a partir dele, de imediato e sem iniciar sessão.",
   "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "A lista de compras, a ementa semanal, o planeador de trabalho, o temporizador, a calculadora e o conversor de medidas",
+  "The sign-in did not finish. Press the button to try again.": "O início de sessão não foi concluído. Prima o botão para tentar novamente.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "O som com que um temporizador toca enquanto o app está aberto — separado do som das mensagens. Neste aparelho.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "O teste abre o menu Partilhar: escolha aí “Save to My Kitchen Notes”.",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "Não foi possível transferir o conjunto de testes. {1} Está em self-tests.js, ao lado da aplicação. Tudo o resto funciona sem ele.",
@@ -3614,8 +3616,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "Finishing your sign-in… If you closed the window yourself, press the button again.": "A concluir o início de sessão… Se fechou a janela, prima o botão novamente.",
-  "The sign-in did not finish. Press the button to try again.": "O início de sessão não foi concluído. Prima o botão para tentar novamente."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }
