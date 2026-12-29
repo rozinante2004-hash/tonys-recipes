@@ -627,7 +627,7 @@ try {
     await Promise.all([inPage(C, () => { shopTap(shopIdOf('Milk')); }), inPage(A, () => { shopAddMany([{ n: 'Eggs', a: '12' }]); })]);
     ok('…bought in the shop while eggs are added at home: both are right on both', await until(async () => await buy(A) === '12 Eggs|2 kg Flour|Bread' && await buy(C) === '12 Eggs|2 kg Flour|Bread'), JSON.stringify([await buy(A), await buy(C)]));
     ok('…and the milk is in the history at home', await inPage(A, () => shopPast().map(x => x.n).join() === 'Milk'));
-    await C.ctx.setOffline(true); await inPage(C, () => { _shopNoTap = 0; shopTap(shopIdOf('Bread')); }); await inPage(A, () => { shopDropDep('dry', 'produce', false); });
+    await C.ctx.setOffline(true); await inPage(C, () => { _shopNoTap = 0; shopTap(shopIdOf('Bread')); }); await inPage(A, () => { const l = shopDepOrder().filter(k => k !== 'dry'); l.splice(l.indexOf('produce'), 0, 'dry'); shopSetDeps(l); });
     ok('…without reception it is ticked on that phone, and not yet at home', (await buy(C)) === '12 Eggs|2 kg Flour' && /Bread/.test(await buy(A)), JSON.stringify([await buy(C), await buy(A)]));
     // Merged in Firestore's way, an empty `items` sent with the new order empties the whole list
     ok('…a department moved at home leaves the list as it is, in the cloud too', await until(async () => (((await theList()) || {}).deps || []).length) && Object.keys((await theList()).items).length === 4, JSON.stringify(await theList()));
