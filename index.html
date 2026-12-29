@@ -16209,6 +16209,7 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 .read-check ul { margin: 6px 0 0; padding-inline-start: 18px; }
 .read-check li { margin: 3px 0; overflow-wrap: anywhere; }
 .read-check-of { opacity: .85; }
+:root[data-theme="dark"] .read-check { background: #33290F; border-color: #6B5620; color: #F0D88A; }
 .save-translation-btn { margin-top: 14px; width: 100%; padding: 10px; background: #65765A; /* v41.57 — white on #7A8C6E was 3.6 : 1 on the button that adds every import */ color: white; border: none; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
 @media (hover: hover) { .save-translation-btn:hover { background: #566849; } }
 
@@ -34313,7 +34314,7 @@ function readNotThere(list, text) {
     if (!r || typeof r !== 'object') return; var of = String(r.name || '');
     (Array.isArray(r.ingredients) ? r.ingredients : []).forEach(function(i){ ask(of, i && typeof i === 'object' ? [i.a, i.n].filter(Boolean).join(' ') : i); });
     (Array.isArray(r.steps) ? r.steps : []).forEach(function(x){ ask(of, x && typeof x === 'object' ? x.sub || x.s || x.t || '' : x, true); });
-    if (r.servings) ask(of, r.servings);
+    if (r.servings) ask(of, '\u{1F37D} ' + r.servings);
   });
   return { odd: odd, dim: dim };
 }
@@ -34331,7 +34332,7 @@ function readCheckHtml(c) {
   var box = function(title, list) {
     if (!list || !list.length) return '';
     return '<div class="read-check" role="note"><strong>' + title + '</strong><ul>' + list.slice(0, READ_CHECK_MAX).map(function(x){
-      var l = x.line.length > 160 ? x.line.slice(0, 157) + '\u2026' : x.line; return '<li dir="auto" data-no-i18n>' + escB(l) + (many && x.of ? ' <span class="read-check-of">\u2014 ' + escH(x.of) + '</span>' : '') + '</li>'; }).join('')
+      var l = x.line.length > 160 ? x.line.slice(0, 157) + '\u2026' : x.line; return '<li data-no-i18n><bdi>' + escB(l) + '</bdi>' + (many && x.of ? ' <span class="read-check-of">\u2014 <bdi>' + escH(x.of) + '</bdi></span>' : '') + '</li>'; }).join('')
       + (list.length > READ_CHECK_MAX ? '<li>+' + (list.length - READ_CHECK_MAX) + '</li>' : '') + '</ul></div>';
   };
   return box('\u26A0\uFE0F Check these lines against the original: they hold a number that was not found in the text.', c.odd) + box('\u26A0\uFE0F Something here could not be read, and is marked [?].', c.dim);

@@ -26118,6 +26118,7 @@ window.SELF_TESTS = [
         window.aiCall=async function(){ return JSON.stringify({ recipes:[{ name:'Cake', ingredients:[{a:'2 cups',n:'flour'},{a:'[?]',n:'sugar'}], steps:['Mix.'] }] }); };
         var built=buildImportFromParsed(await extractRecipesFromText('Flour and [?] sugar. Mix.', 'x'), ''); applyParsedRecipe(built.recipe, 'st-readcheck', '');
         var b=box.querySelectorAll('.read-check'); if(b.length!==2 || !/2 cups flour/.test(b[0].textContent) || !/\[\?\]/.test(b[1].textContent)) throw new Error('the preview does not show what to check');
+        if(!/🍽 8/.test(readCheckHtml(readNotThere([{ name:'x', servings:'8', ingredients:[], steps:[] }], 'flour'))) || /<li dir/.test(readCheckHtml({ odd:[{ of:'', line:'8' }], dim:[] }))) throw new Error('servings that are not in the text stand there as a bare number, or push the line to the other side');
         recipes=[]; window.saveData=function(){ return true; }; window.toast=function(){}; importParsedNow(built.recipe, ''); if(JSON.stringify(recipes[0]).indexOf('_check')>=0) throw new Error('the check was stored in the recipe');
       } finally { window.aiCall=was.a; window.saveData=was.s; window.toast=was.t; recipes=was.r; nextId=was.n; box.remove(); renderFilters(); renderGrid(); }
     } },
