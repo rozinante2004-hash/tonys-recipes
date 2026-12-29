@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798578606517,
- "count": 3748,
+ "count": 3757,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -263,7 +263,6 @@
   "Browse": "Sfoglia",
   "Brunch": "Brunch",
   "Button": "Pulsante",
-  "By department, as in a supermarket": "Per reparto, come al supermercato",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "Tramite il suo identificativo (MKN-…) o l’e-mail di chi ne fa parte.",
   "C": "C",
   "Calculator": "Calcolatrice",
@@ -3750,6 +3749,16 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "Kitchenware": "Articoli per la cucina",
+  "Bedding and textiles": "Biancheria e tessili",
+  "Electrical and electronics": "Elettricità ed elettronica",
+  "Tools and hardware": "Utensili e ferramenta",
+  "Furniture and decoration": "Mobili e decorazione",
+  "Garden and plants": "Giardino e piante",
+  "Clothes, shoes and bags": "Vestiti, scarpe e borse",
+  "Office and school": "Ufficio e scuola",
+  "Toys, sports and gifts": "Giochi, sport e regali",
+  "Show all the departments": "Mostra tutti i reparti"
  }
 }

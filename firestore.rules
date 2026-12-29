@@ -755,7 +755,7 @@ service cloud.firestore {
         && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
         && (!('lists' in request.resource.data) || (request.resource.data.lists is map && request.resource.data.lists.size() <= 30))
         && (!('of' in request.resource.data) || (shopKeyOk(request.resource.data.of) && !('lists' in request.resource.data)))
-        && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 20));
+        && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 40));
     }
     // Another list for the kitchen whose first one this is (not one under another)
     function shopListUnder(of, hid) { return shopKeyOk(of) && get(shopListPath(of)).data.hid == hid && !('of' in get(shopListPath(of)).data); }

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798578606517,
- "count": 4138,
+ "count": 4147,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -338,7 +338,6 @@
   "Brunch": "Поздний завтрак",
   "Bulk export of selected recipes works": "Массовый экспорт выбранных рецептов работает",
   "Button": "Кнопка",
-  "By department, as in a supermarket": "По отделам, как в супермаркете",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "По идентификатору (MKN-…) или e-mail любого участника.",
   "C": "C",
   "CRUD": "CRUD",
@@ -4140,6 +4139,16 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "Kitchenware": "Кухонная утварь",
+  "Bedding and textiles": "Постельное бельё и текстиль",
+  "Electrical and electronics": "Электротовары и электроника",
+  "Tools and hardware": "Инструменты и стройматериалы",
+  "Furniture and decoration": "Мебель и декор",
+  "Garden and plants": "Сад и растения",
+  "Clothes, shoes and bags": "Одежда, обувь и сумки",
+  "Office and school": "Офис и школа",
+  "Toys, sports and gifts": "Игрушки, спорт и подарки",
+  "Show all the departments": "Показать все отделы"
  }
 }

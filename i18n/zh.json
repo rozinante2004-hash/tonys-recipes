@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798578606517,
- "count": 3843,
+ "count": 3852,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -272,7 +272,6 @@
   "Browse": "浏览",
   "Brunch": "早午餐",
   "Button": "按钮",
-  "By department, as in a supermarket": "像超市一样按区域排列",
   "By their identifier (MKN-…) or the e-mail address of anyone in it.": "按识别码（MKN-…）或其中任何人的邮箱地址。",
   "C": "C",
   "Calculator": "计算器",
@@ -3845,6 +3844,16 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Kitchenware": "厨房用具",
+  "Bedding and textiles": "床品和纺织品",
+  "Electrical and electronics": "电器和电子产品",
+  "Tools and hardware": "工具和五金",
+  "Furniture and decoration": "家具和装饰",
+  "Garden and plants": "园艺和植物",
+  "Clothes, shoes and bags": "衣物、鞋和包",
+  "Office and school": "办公和学习用品",
+  "Toys, sports and gifts": "玩具、运动和礼品",
+  "Show all the departments": "显示所有区域"
  }
 }

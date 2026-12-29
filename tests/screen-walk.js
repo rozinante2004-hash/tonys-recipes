@@ -82,6 +82,8 @@ const SCREENS = [
   ['meal-history', `window._mealNow=new Date(2026,11,28,10).getTime();openMeals();(function(){var c=mealCandidates().slice(0,4),o={};[-1,-1,-3,0].forEach(function(w,i){var d=mealWeekDays(w);o['mwalk'+i]=Object.assign(mealMake(d[1+i],c[i].r,{rid:c[i].rid}),{o:i});});o.mwalkz={d:mealWeekDays(-3)[3],n:'Leftovers',e:'✏️',o:9};o.hwalk3=Object.assign({},o.mwalk3,{c:window._mealNow});delete o.mwalk3;mealApply(o);})();mealHistOpen()`],
   // v41.42 — the shopping list, its history, one thing opened to be changed, the order of its departments, its icon, and a recipe's ingredients for it
   ['shop', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,cucumbers,2 kg potatoes,bread,chicken breast,toilet paper x2,frozen peas,orange juice'.split(',').map(shopParse))`],
+  // v41.62 — a list for a home: nine departments more, dark words on light colours
+  ['shop-home', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('2 duvets,6 small plates,8 mugs,microwave,bathroom heater,AAA batteries,dish soap,mop,broom,bucket,dustpan,floor cloths,4 chairs,hammer,flower pots,socks,pens,balloons'.split(',').map(shopParse))`],
   ['shop-history', `window._mealNow=new Date(2026,11,28,17).getTime();openShop();shopAddMany('milk,12 eggs,3 tomatoes,bread'.split(',').map(shopParse));['milk','bread','tomatoes'].forEach(function(n){shopTap(shopIdOf(n))});shopShow('past')`],
   ['shop-look', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'));shopLook()`],
   ['shop-change', `openShop();shopAddMany([{n:'Milk',a:'2 l'}]);shopChange(shopIdOf('Milk'));document.querySelector('#shopChangeOverlay .sh-fold').open=true`],

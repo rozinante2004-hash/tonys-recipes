@@ -550,7 +550,8 @@ await check('…the order alone: every thing is still there',      setDoc(doc(no
 await check('…it stays that kitchen\'s',                          setDoc(doc(nobody, 'shopLists/' + K1), { hid: 'L6', at: 4 }, { merge: true }), false);
 await check('…not with anything else in it',                     setDoc(doc(nobody, 'shopLists/' + K1), { at: 4, phone: '1' }, { merge: true }), false);
 await check('…not more than 600 things',                         setDoc(doc(nobody, 'shopLists/' + K1), list5({ items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])) })), false);
-await check('…no list of departments longer than twenty',        setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 21 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), false);
+await check('…all twenty-four departments in their order',       setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 24 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), true);
+await check('…no list of departments longer than forty',         setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 41 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), false);
 await check('…not deleted by whoever has the key',               deleteDoc(doc(nobody, 'shopLists/' + K1)), false);
 await check('nobody signed in makes no list of their own',       setDoc(doc(nobody, 'shopLists/' + K2), list5()), false);
 await check('…nor a stranger one for this kitchen',              setDoc(doc(carol, 'shopLists/' + K2), list5()), false);
