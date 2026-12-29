@@ -21,4 +21,5 @@
 | 13:06 | Third full run, on the very code that is pushed: 598 passed, 0 failed, in both |
 | 13:12 | The new windows looked at in Hebrew, light and dark: a bare "8" (the servings) stood outside the note, and the note glared in the dark. Mended; both suites again: 598 passed, 0 failed |
 | 13:33 | GitHub's own run of everything on eab1be9: green |
-| 15:55 | The owner: "Yes, release v41.57" |
+| 15:42 | The owner: "Yes, release v41.57" |
+| 16:07 | v41.57 live, on 404fbb7 |

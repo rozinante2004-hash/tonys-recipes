@@ -11,7 +11,7 @@ reason, one waits for the owner's yes. What mattered most:
 - **The AI.** Nothing told it not to make up an amount or a temperature, and nothing looked. Now it is told, and the app itself points at any number that was not in the original.
 - **The backup.** Every night's backup is complete, but it could not have been put back whole. Now it can, and that is tried at every change.
 
-It is all on the Test copy as v41.57. **Nothing of the audit is live**, no real recipe or account was touched, and the server is as it was.
+Live since 29 December, 16:07, as v41.57, on the owner's yes. No real recipe or account was touched, and the server is as it was.
 
 ## 2. Coverage
 
@@ -82,12 +82,12 @@ A first visit shows itself in 1.9 s on a slow phone (target 2.5) and nothing jum
 
 ## 11. Questions for the owner
 
-Three: [`QUESTIONS_FOR_OWNER.md`](QUESTIONS_FOR_OWNER.md): the release, the server's lock, a rehearsal of the restore.
+[`QUESTIONS_FOR_OWNER.md`](QUESTIONS_FOR_OWNER.md): the release (answered: yes), the server's lock, a rehearsal of the restore.
 
 ## 12. Next steps
 
 1. Try v41.57 on the Test copy: double a recipe with "1½ cups"; start writing one and close the app; import a page.
-2. Say whether to release it.
+2. ✅ Released on 29 December, 16:07.
 3. Once, at a computer: the restore rehearsed with a real night's file.
 
 **Protected files:** nothing uncommitted existed at the start; the two ignored folders are as they were (`PROTECTED_FILES.md`).

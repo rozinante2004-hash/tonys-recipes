@@ -16,13 +16,12 @@ where.
 
 **Live now**
 - **Family (`main`, https://rozinante2004-hash.github.io/tonys-recipes/ — it forwards to the community app) and My Kitchen Notes
-  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.56**, released 29 Dec 2026, 12:35 Israel
-  time, on 1fd9ded (Tony: "Yes, release v41.56"): several shopping lists (`shopLists` … `lists`, `of`; `shopListRemove`; recipes always go on the first one; only the owner and admins remove one, the others ask). With v41.55: 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
+  (`beta`, https://mykitchennotes.community, Firebase project my-kitchen-notes-beta): v41.57**, released 29 Dec 2026, 16:07 Israel
+  time, on 404fbb7 (Tony: "Yes, release v41.57"): the owner's audit (`audit/FINAL_REPORT.md`): amounts, drafts, photos, a full device, the AI's numbers checked, search, the ingredient table, the restore of a backup. With v41.56: several shopping lists (`shopLists` … `lists`, `of`; `shopListRemove`; recipes always go on the first one; only the owner and admins remove one, the others ask). With v41.55: 🛒 the Shopping list (v41.42–v41.53), shared by the kitchen: 📝 Details, 110 drawn pictures (`shopArts`) or a
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
-- **On Test, not released: v41.57 (eab1be9, every check green)**, the owner's audit of 29 Dec (`audit/FINAL_REPORT.md`): amounts, drafts, photos, a full device, the AI's numbers checked, search, the ingredient table, the restore of a backup.
-  Waiting for a yes: its release, and the server patch in `audit/patches/` (a Worker change is live for every copy at once).
+- **Waiting for a yes, from the audit:** the server patch in `audit/patches/` (a Worker change is live for every copy at once), and a rehearsal of the restore with a real night's file (his passphrase, at a computer). Asked once, 29 Dec: `audit/QUESTIONS_FOR_OWNER.md`.
 - **v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
 - **Clips 29 and 30** (the shopping list; its icon): in the app in English since v41.55, for every language. **The Hebrew ones after 13 January 2027**, when the voice service renews; until then no recordings at all (Tony: the credits left are for emergencies): `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
