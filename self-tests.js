@@ -4191,6 +4191,35 @@ window.SELF_TESTS = [
       } finally { delete window._ownerFreshUnderTest; window.askConfirm=real.ask; window._fbUser=real.user; _i18nLang=real.lang; _i18nDict=real.dict; }
     } },
 
+  // v41.66 — kitchen-reports #107/#111: on an iPhone Firebase said who is signed in only once its sign-in window's helper had come
+  { id:'who_is_signed_in_comes_first', group:'Security', name:'Who is signed in is known at once on a phone, also when the sign-in window’s helper from Google does not load (v41.66)',
+    test: async()=>{
+      if(typeof firebase==='undefined' || !firebase.auth) throw new Error('the sign-in library is not loaded');
+      var main=firebase.app().auth()._delegate, helper=main && main._popupRedirectResolver;
+      if(!helper || !('_shouldInitProactively' in helper) || !main._initializationPromise || typeof helper._initialize!=='function') throw new Error('this version of the sign-in library is built differently: authAnswerFirst does nothing there');
+      var wasP=Object.getOwnPropertyDescriptor(helper,'_shouldInitProactively'), wasI=Object.getOwnPropertyDescriptor(helper,'_initialize'), apps=[], asked=0;
+      // a phone whose helper never comes: `first` = as the app does it
+      var open=async function(first, ms){
+        asked=0; Object.defineProperty(helper,'_shouldInitProactively',{ value:true, configurable:true });
+        var app=firebase.initializeApp({ apiKey:'self-test', authDomain:'self-test.invalid', projectId:'self-test' }, 'st'+apps.length+'-'+Date.now()); apps.push(app);
+        var au=app.auth(); if(first && authAnswerFirst(au)!==true) throw new Error('authAnswerFirst did nothing');
+        return await Promise.race([new Promise(function(r){ au.onAuthStateChanged(function(){ r('answered'); }); }), wait(ms).then(function(){ return 'no answer'; })]);
+      };
+      try{
+        Object.defineProperty(helper,'_initialize',{ value:function(){ asked++; return new Promise(function(){}); }, configurable:true });
+        if(await open(false, 400)!=='no answer') throw new Error('the library does not wait for its helper any more: this can go');
+        if(await open(true, 5000)!=='answered') throw new Error('no answer while the helper hangs');
+        await wait(20); if(asked!==1) throw new Error('the helper, wanted for the next tap, was asked for '+asked+' times');
+        var src=await (await fetch('index.html')).text();
+        if(!/_fbAuth\s*=\s*firebase\.auth\(\);\s*authAnswerFirst\(_fbAuth\);/.test(src)) throw new Error('not called in the same breath as firebase.auth()');
+        return 'waiting for the helper: no answer; the app’s way: at once, the helper after it';
+      } finally {
+        if(wasP) Object.defineProperty(helper,'_shouldInitProactively',wasP); else delete helper._shouldInitProactively;
+        if(wasI) Object.defineProperty(helper,'_initialize',wasI); else delete helper._initialize;
+        apps.forEach(function(x){ try{ Promise.resolve(x.delete()).catch(function(){}); }catch(e){} });
+      }
+    } },
+
   // v41.59 — kitchen-reports #108/#109 (beta, Chrome on an iPhone): a sign-in whose answer came after Firebase had given its
   // window up was called cancelled, and Firebase's complaint about it was taken for a broken database copy.
   { id:'late_sign_in_is_not_cancelled', group:'Security', name:'Sign in with Google: an answer that comes late still signs in; a window really closed says so plainly, is no error, and holds nobody up (v41.59)',

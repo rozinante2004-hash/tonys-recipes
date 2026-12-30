@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.65 -->
+<!-- Tony's Recipes Collection v41.66 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -508,6 +508,23 @@
 <script src="vendor/firebase-12.19.0/firebase-firestore-compat.js" crossorigin="anonymous" onerror="console.error('Failed to load Firebase firestore SDK')"></script>
 <script>
   var _fbAuth, _fbDb, _fbProvider, _autoLoginTimer;
+  // v41.66 — kitchen-reports #107/#111, Tony's iPhone log of 30 Dec 2026: the app opened at 17:11:16 and Firebase said who was
+  // signed in at 17:35:47. On a phone (and in Safari) Firebase first loads the helper of its sign-in WINDOW (apis.google.com, a
+  // hidden frame) and only then says who is signed in; a load that hangs keeps the answer back with it, over a minute.
+  // Tried with the real library: no answer in 90 s, and 14 ms when it does not wait. The helper is wanted for the next tap on
+  // "Sign in with Google", not for this: so the answer first, the helper right after it. To be called in the same breath
+  // as firebase.auth(), before its first pause. Not there in another version of the library → as before (Self Test).
+  function authAnswerFirst(auth) {
+    try {
+      var core = auth && auth._delegate, helper = core && core._popupRedirectResolver;
+      if (!helper || !core._initializationPromise || !helper._shouldInitProactively) return false;
+      Object.defineProperty(helper, '_shouldInitProactively', { value: false, configurable: true });
+      core._initializationPromise.then(function(){ return helper._initialize(core); })
+        .catch(function(e){ console.warn('The sign-in window’s helper did not load; it is asked for again at the tap.', e && e.code); });
+      return true;
+    } catch (e) { console.warn('authAnswerFirst', e); return false; }
+  }
+  window.authAnswerFirst = authAnswerFirst;
   // A Firestore call carries no timeout of its own. On a wedged connection it
   // neither resolves nor rejects, so the line that clears the status pill never
   // runs and it reads "☁️ Syncing…" for ever — the UI asserting something nothing
@@ -671,6 +688,9 @@
 
       firebase.initializeApp(firebaseConfig);
       _fbAuth     = firebase.auth();
+      authAnswerFirst(_fbAuth);   // v41.66
+      var authAsked = Date.now();
+      setTimeout(function(){ if (!window._fbAuthSettled) try { syncLog('auth', 'Firebase has not said yet who is signed in, after 15 s'); } catch(e) {} }, 15000);
       _fbDb       = firebase.firestore();
       fsReadsCountInstall();   // v38.63
       if (useEmu) {
@@ -722,8 +742,9 @@
         if (u && typeof checkWorkerHealth === 'function') setTimeout(function(){ try { checkWorkerHealth(); } catch(e) {} }, 1500);
       });
       _fbAuth.onAuthStateChanged(function(user) {
+        var late = window._fbAuthSettled ? 0 : Math.round((Date.now() - authAsked) / 1000);   // v41.66 — only the first answer
         window._fbAuthSettled = true;   // v37.70 — Firebase has said who (or nobody) is signed in
-        try { syncLog('auth', user ? 'Signed in' : 'Signed out'); } catch(e) {}
+        try { syncLog('auth', user ? 'Signed in' : 'Signed out', late >= 5 ? { afterSeconds: late } : undefined); } catch(e) {}
         if (user && typeof window.emailVerifyNudge === 'function') try { window.emailVerifyNudge(user); } catch(e) {}
         if (user) {
           var isAutoLogin = !window._justSignedIn;
@@ -13634,7 +13655,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.65';
+var APP_VERSION = 'v41.66';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17955,7 +17976,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.65</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.66</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18047,7 +18068,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.65</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.66</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">

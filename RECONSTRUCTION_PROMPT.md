@@ -1879,6 +1879,8 @@ one: imported at once (a link or text through `handleShareTarget`, pictures thro
 **The AI asks first** (`aiAllowed`, in `aiPrepare` and the two video imports; the iPhone app only, Apple 5.1.2): "May the AI
 read it?" names Anthropic and Google, Allow / Not now; kept in `mkn_ai_ok`; "Do not use it" in 🔒 What leaves this device.
 
+**Who is signed in comes first (v41.66, `authAnswerFirst(firebase.auth())`, in the same breath):** on phones and in Safari the library waits for its sign-in window's helper (apis.google.com) before the first `onAuthStateChanged`; `_shouldInitProactively` is set to false on its resolver and `_initialize` is called after the first answer, so a hanging helper keeps nothing back and a tap still opens the window directly. Log: a line after 15 s without an answer; the seconds, if 5 or more.
+
 **A sign-in that comes late (v41.59, `authWindowSignIn`):** Firebase rejects with auth/popup-closed-by-user 8 s after its window closes, though an answer in hand still signs the person in. The app waits `AUTH_LATE_MS` (10 s) more for `currentUser`, saying "Finishing your sign-in…" with the button free; pressed again, the older wait ends silently (`superseded`). Nothing came: "The sign-in did not finish. Press the button to try again." (log 'auth', not 'error'). Firebase's unhandled "Pending promise was never set" is logged, never reported, and never taken for the broken Firestore copy (`fsIsIdbBreak`). **An AI call refused for want of the household** (`e.signIn`) waits for it and is asked once more (`_aiCallUncached`); with nobody signed in the refusal is no error.
 
 **Names of buttons, and the sign-in screen (v41.10):** `applyAriaLabels` gives a button its title for a name only where it
