@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798504454902,
- "count": 4092,
+ "count": 4091,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2166,7 +2166,6 @@
   "The shared translations did not accept them from this device.": "共有翻訳はこの端末からの変更を受け付けませんでした。",
   "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。",
   "The shopping list opens straight from it, at once and without signing in.": "買い物リストがここから直接、すぐに、サインインなしで開きます。",
-  "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "買い物リスト、週間献立、作業プランナー、タイマー、電卓、計量単位の換算",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "アプリを開いているときにタイマーが鳴らす音 — メッセージの音とは別です。このデバイスの設定。",
   "The suite is not inside index.html (v{1})": "このテストスイートはindex.htmlには含まれていません (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "同期ログは初期状態でオフで、上限も二重に設けられています (v{1})",

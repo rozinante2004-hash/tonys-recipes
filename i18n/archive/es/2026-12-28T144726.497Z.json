@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798469186548,
- "count": 3781,
+ "count": 3780,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1916,7 +1916,6 @@
   "The server test did not run: {1}": "La prueba del servidor no se ejecutó: {1}",
   "The shared translations did not accept them from this device.": "Las traducciones compartidas no los aceptaron desde este dispositivo.",
   "The shopping list opens straight from it, at once and without signing in.": "La lista de la compra se abre directamente desde él, al instante y sin iniciar sesión.",
-  "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "La lista de la compra, el menú semanal, el planificador de trabajo, el temporizador, la calculadora y el conversor de medidas",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "El sonido con el que suena un temporizador mientras la app está abierta, aparte del sonido de los mensajes. En este dispositivo.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "La prueba abre el menú Compartir: elige ahí «Save to My Kitchen Notes».",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "No se pudo descargar el conjunto de pruebas. {1} Está en self-tests.js, junto a la app. Todo lo demás funciona sin él.",

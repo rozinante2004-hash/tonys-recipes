@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798553327096,
- "count": 4262,
+ "count": 4261,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2256,7 +2256,6 @@
   "The shared translations did not accept them from this device.": "התרגומים המשותפים לא קיבלו אותן מהמכשיר הזה.",
   "The shopping list on your Home Screen, one tap away.": "רשימת הקניות במסך הבית, במרחק הקשה אחת.",
   "The shopping list opens straight from it, at once and without signing in.": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.",
-  "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "רשימת הקניות, התפריט השבועי, מתכנן העבודה, הטיימר, המחשבון וממיר המידות",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "הצליל שבו טיימר מצלצל כשהאפליקציה פתוחה — בנפרד מצליל ההודעות. במכשיר הזה.",
   "The suite is not inside index.html (v{1})": "החבילה לא נמצאת בתוך index.html (v{1})",
   "The sync log is off by default and bounded twice (v{1})": "יומן הסנכרון כבוי כברירת מחדל ומוגבל פעמיים (v{1})",

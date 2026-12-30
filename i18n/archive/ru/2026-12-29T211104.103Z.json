@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798578606517,
- "count": 4137,
+ "count": 4136,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2198,7 +2198,6 @@
   "The shared translations did not accept them from this device.": "Общие переводы не приняли их с этого устройства.",
   "The shopping list on your Home Screen, one tap away.": "Список покупок на экране «Домой» — в одно касание.",
   "The shopping list opens straight from it, at once and without signing in.": "Список покупок открывается прямо с него — сразу и без входа.",
-  "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "Список покупок, меню на неделю, планировщик работы, таймер, калькулятор и конвертер мер",
   "The sign-in did not finish. Press the button to try again.": "Вход не завершён. Нажмите кнопку, чтобы попробовать ещё раз.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Звук, которым звенит таймер, пока приложение открыто, — отдельно от звука сообщений. На этом устройстве.",
   "The suite is not inside index.html (v{1})": "Набор тестов не встроен в index.html (v{1})",

@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798553327096,
- "count": 3624,
+ "count": 3623,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1840,7 +1840,6 @@
   "The shared translations did not accept them from this device.": "A megosztott fordítások nem fogadták el őket erről az eszközről.",
   "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra.",
   "The shopping list opens straight from it, at once and without signing in.": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.",
-  "The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter": "A bevásárlólista, a heti étrend, a munkatervező, az időzítő, a számológép és a mértékegység-váltó",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Az a hang, amellyel az időzítő megszólal, amíg az alkalmazás nyitva van – külön az üzenetek hangjától. Ezen az eszközön.",
   "The test opens the Share menu: choose “Save to My Kitchen Notes” there.": "A próba megnyitja a Megosztás menüt: ott válaszd a „Save to My Kitchen Notes” lehetőséget.",
   "The test suite could not be downloaded. {1} It lives at self-tests.js next to the app. Everything else works without it.": "A tesztcsomagot nem sikerült letölteni. {1} A self-tests.js fájlban található, az app mellett. Enélkül is minden más működik.",
