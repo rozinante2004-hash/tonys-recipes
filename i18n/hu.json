@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798585114985,
- "count": 3836,
+ "count": 3837,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -3838,6 +3838,7 @@
   "Beef cut: Hanger": "Onglet",
   "Beef cut: Beef cheek": "Marhapofa",
   "Beef cut: Oxtail": "Ökörfarok",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Ezt most nem sikerült megosztani a háztartásoddal. Ezen az eszközön marad, és később magától elmegy."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Ezt most nem sikerült megosztani a háztartásoddal. Ezen az eszközön marad, és később magától elmegy.",
+  "Number keys": "Számbillentyűk"
  }
 }

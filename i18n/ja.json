@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798585114985,
- "count": 4352,
+ "count": 4353,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4354,6 +4354,7 @@
   "Beef cut: Hanger": "サガリ",
   "Beef cut: Beef cheek": "牛ほほ肉",
   "Beef cut: Oxtail": "牛テール",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "今は家族と共有できませんでした。この端末に保存され、あとで自動的に送られます。"
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "今は家族と共有できませんでした。この端末に保存され、あとで自動的に送られます。",
+  "Number keys": "数字キー"
  }
 }

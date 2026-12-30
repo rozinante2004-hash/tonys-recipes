@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798585114985,
- "count": 4474,
+ "count": 4475,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -4476,6 +4476,7 @@
   "Beef cut: Hanger": "נתח קצבים",
   "Beef cut: Beef cheek": "לחי בקר",
   "Beef cut: Oxtail": "זנב שור",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "לא הצלחנו לשתף את זה עם בני הבית כרגע. זה נשמר במכשיר הזה ויישלח לבד מאוחר יותר."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "לא הצלחנו לשתף את זה עם בני הבית כרגע. זה נשמר במכשיר הזה ויישלח לבד מאוחר יותר.",
+  "Number keys": "מקשי ספרות"
  }
 }

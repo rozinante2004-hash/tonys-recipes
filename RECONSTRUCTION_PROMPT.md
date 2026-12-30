@@ -686,6 +686,12 @@ under its plain path only (a `?url=` request goes network-first).
   its span, so a language change never writes the bare word over the drawing. The page scrolls on a short screen (a
   phone on its side) with its title and ✕ held at the top (`position: sticky`, the same paper behind them, lined up
   through `--kp-sheet`); the tape above them.
+- **🔢 The small number keys (v41.68).** Tony, from his iPhone: "When adding or changing a number, the keyboard is huge and obscures half the screen. Can we create a bespoke small numeric keyboard to show up instead?" and
+  "might look nicer if we use the button design from the calculator we have?" On a touch screen (`npadTouch`: pointer coarse) every input that is type=number or has inputmode numeric/decimal gets inputmode="none" before it is focused
+  (`npadReady`, on pointerdown and focusin) and `#npad` at the foot of the screen: 1–5 ⌫ / 6–0 ✓, with "." (inputmode decimal, a fractional step, or `data-np="."`), "/" or "−" (`data-np`). Not autocomplete="one-time-code". A number box that takes "." or
+  "−" becomes type=text while the keys are used. The keys write with execCommand insertText/delete at the cursor (else at the end) and the box hears `input`, and `change` once when it is left. The number there is tinted (`.np-fresh`): the first digit replaces it, a second tap goes on from it,
+  ⌫ takes one digit, held clears. `screenBox()` subtracts `npadHeight()`, so the window in use is fitted above the keys as above a keyboard (v39.79). `aria-owns` ties the keys to a modal dialog; a CloseWatcher lets Android's Back put them away; a browser that shows its keyboard
+  all the same (over 150 px for two seconds) gets it back (`_npOff`). Drawn with `kpadInkSvg` on the calculator's paper. The converter's large line answers (`calcAnswer`).
 - **🐄 The butcher's cow and 🏺 Slow projects (v41.67).** Tony: "I like #2 and 3. Please make them happen" (of six ideas nobody else's app has). Both in `kitchen-tools.js`, loaded by `loadKitchenTools()` on first use and kept by the service worker (`toolsFile`); index.html
   holds only what is needed before that.
   - **🐄** (`#cowItem` → `openCow({cuts}|{cut})`, `#cowOverlay`). `COW_CUTS` (index.html): [id, Hebrew, English], 1–19 and `picanha`, `skirt`, `hanger`, `cheek`, `tail`. `COW_CUT` (the file): nine lists of names, a line `say`, ways of cooking `how` (g grill, r roast, s slow, k smoke, m mince, d dry). The cow is one SVG, each piece `data-cut`, in the pen of the

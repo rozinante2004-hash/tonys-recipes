@@ -31072,6 +31072,49 @@ window.SELF_TESTS = [
       if(Object.keys(miss).length) throw new Error('not on the list: '+Object.keys(miss).join(' | '));
     } },
 
+  { id:'number_keys', group:'Features', name:'🔢 A number is written with the small keys on a touch screen, and the window ends above them; a computer, words and the six digits of two-step sign-in keep their own keyboard (v41.68)',
+    test: async()=>{
+      var touch=npadTouch, off=_npOff, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, heard=[], ov=document.createElement('div');
+      ov.id='npTestOverlay'; ov.style.cssText='position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4)';
+      ov.innerHTML='<div role="dialog" aria-modal="true" aria-label="Test" style="background:#fff;max-height:94%;overflow:auto;padding:12px"><p id="npWords">words</p><input id="npDays" type="number" min="1" value="12"><input id="npAmt" type="text" inputmode="decimal" maxlength="5" data-np="/" value="300"><input id="npDeg" type="number" data-np=".-"><input id="npHalf" type="number" step="0.5" value="2"><input id="npCode" inputmode="numeric" autocomplete="one-time-code"><input id="npName" type="text" value="Rye"><button type="button" id="npBtn">+</button></div>';
+      var el=function(id){ return document.getElementById(id); }, pad=function(){ var b=el('npad'); return !!b && !b.hidden; };
+      var hold=function(id){ var e=el(id); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(document.activeElement===e) e.blur(); e.focus(); if(!_np && npadReady(e)!==null) npadOpen(e,npadReady(e)); return e; };   // a page that is not in front hears no focus
+      var press=function(list){ list.split(' ').forEach(function(k){ var b=document.querySelector('#npad [data-k="'+k+'"]'); if(!b) throw new Error('no key '+k); b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); b.click(); }); };
+      var is=function(id,v,why){ if(el(id).value!==v) throw new Error(why+': "'+el(id).value+'" and not "'+v+'"'); };
+      ['input','change'].forEach(function(n){ ov.addEventListener(n,function(e){ heard.push(n+':'+e.target.id+':'+e.target.value); }); });
+      document.body.appendChild(ov);
+      try{
+        // a computer: nothing changes
+        window.npadTouch=function(){ return false; }; hold('npDays'); if(pad() || el('npDays').getAttribute('inputmode')) throw new Error('the small keys came up on a computer'); el('npDays').blur();
+        window.npadTouch=function(){ return true; };
+        // whole numbers: the first digit in place of what is there; no "." to press; heard as typing
+        hold('npDays'); if(!pad() || el('npDays').getAttribute('inputmode')!=='none') throw new Error('no small keys for a number'); if(!el('npDays').classList.contains('np-fresh')) throw new Error('what will be replaced is not tinted');
+        if(document.querySelectorAll('#npad button').length!==12) throw new Error(document.querySelectorAll('#npad button').length+' keys for whole numbers'); if(ov.firstChild.getAttribute('aria-owns')!=='npad') throw new Error('a screen reader inside the window cannot reach the keys');
+        document.querySelectorAll('#npad button').forEach(function(b){ var r=b.getBoundingClientRect(); if(r.height<44 || r.width<36 || !(b.textContent.trim()||b.getAttribute('aria-label'))) throw new Error('a key of '+Math.round(r.width)+' x '+Math.round(r.height)); });
+        press('7'); is('npDays','7','7 over 12'); press('3 0'); is('npDays','730','then 3 and 0'); press('back'); is('npDays','73','one digit off'); if(heard.indexOf('input:npDays:7')<0 || heard.indexOf('input:npDays:73')<0) throw new Error('the box did not hear the keys: '+heard);
+        // the window ends where the keys begin
+        await wait(120); var top=el('npad').getBoundingClientRect().top, r=ov.getBoundingClientRect(); if(r.bottom>top+1.5) throw new Error('the window goes on under the keys: '+Math.round(r.bottom)+' and '+Math.round(top)); if(el('npad').offsetHeight>170) throw new Error('the small keys are '+el('npad').offsetHeight+' px high');
+        // from one box into the next: the keys stay, and the first one says it was changed, once
+        hold('npAmt'); if(!pad() || _np.el!==el('npAmt')) throw new Error('the keys did not follow to the next box'); if(heard.filter(function(x){ return x==='change:npDays:73'; }).length!==1) throw new Error('the change was told '+heard.filter(function(x){ return /^change:npDays/.test(x); }).length+' times');
+        press('back'); is('npAmt','30','⌫ on what is tinted: its last digit'); el('npAmt').value=''; press('1 / 2'); is('npAmt','1/2','a half'); press('/ .'); is('npAmt','1/2','one / and no . in it'); press('back back back'); is('npAmt','','all taken off'); press('.'); is('npAmt','0.','a point alone'); press('7 5 5 5'); is('npAmt','0.755','five places at most');
+        // tapped again: goes on from what is there
+        hold('npHalf'); if(el('npHalf').type!=='text') throw new Error('a number box shows nothing for "2."'); el('npHalf').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); el('npHalf').click(); el('npHalf').setSelectionRange(1,1); press('. 5'); is('npHalf','2.5','a second tap goes on');
+        hold('npDeg'); press('- 1 8 . 5'); is('npDeg','-18.5','a temperature'); press('-'); is('npDeg','18.5','− again'); press('back'); npadKey('clear'); is('npDeg','','⌫ held');
+        // a button of the window leaves them; a tap on its words, ✓ and a box for words put them away
+        el('npBtn').click(); if(!pad()) throw new Error('a button of the window put the keys away'); el('npWords').click(); await wait(20); if(pad() || document.activeElement===el('npDeg')) throw new Error('a tap outside left the keys');
+        hold('npDays'); press('0 5'); is('npDays','5','no 05'); press('ok'); await wait(450); if(pad() || document.documentElement.classList.contains('np-open') || ov.firstChild.hasAttribute('aria-owns')) throw new Error('✓ did not put the keys away');
+        if(ov.getBoundingClientRect().bottom<innerHeight-2) throw new Error('the window did not get its place back');
+        hold('npDays'); var nm=el('npName'); nm.focus(); if(_np) document.dispatchEvent(new Event('focusin')); await wait(20); if(npadReady(nm)!==null || nm.getAttribute('inputmode')) throw new Error('words lost their keyboard'); npadClose();
+        if(npadReady(el('npCode'))!==null || el('npCode').getAttribute('inputmode')!=='numeric') throw new Error('the code of two-step sign-in lost the keyboard that fills it in');
+        // its window closed under it
+        hold('npDays'); ov.remove(); npadWatch(); if(pad()) throw new Error('the keys stayed after their window');
+        // the app's own boxes: amounts take 1/2, a temperature takes −, and the answer is written
+        var amt=document.createElement('div'); amt.innerHTML=dynAmountHtml('ing-0','300 g','300 g','flour'); if(npadKeys(amt.querySelector('input'))!=='/.') throw new Error('an amount takes "'+npadKeys(amt.querySelector('input'))+'"');
+        openCalcModal(); setCalcCat('Temp'); if(!/-/.test(npadKeys(el('calcFrom')))) throw new Error('no − for a temperature'); el('calcFrom').value='-18'; doCalc(); if(el('calcResultVal').textContent!=='-0.4 \u00B0F' || el('calcResultUnit').textContent!=='-18 \u00B0C =') throw new Error('the converter answers "'+el('calcResultVal').textContent+'"');
+        setCalcCat('Weight'); if(el('calcResultVal').textContent!=='\u2014' || /-/.test(npadKeys(el('calcFrom')))) throw new Error('a weight keeps the temperature’s answer or its −');
+      } finally { npadClose(); window.npadTouch=touch; _npOff=off; ov.remove(); closeM('calcOverlay'); screenFitOnScreen(); }
+    } },
+
   // ── 📅 the weekly meal plan (v41.37) ──
   { id:'meal_plan_week', group:'Features', name:'📅 Weekly meal plan: a dish on a day, its servings, moved, taken out and back, last week copied (v41.37)',
     test: async()=>{

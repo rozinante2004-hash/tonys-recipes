@@ -1,9 +1,12 @@
-name: iPhone — can a page close itself
+name: iPhone — a page tried in Apple's simulator
 
 # 29 Dec 2026 — Tony, twice: no way to close the shopping list when it is started from its icon. Asked of Apple's own simulator (ios/IconTry/CloseTry.swift):
 # iOS 18 and 26 ignore every way. By hand only: worth asking again when GitHub's Macs have a newer iOS.
+# 30 Dec 2026 — keys: the small number keys in place of the phone's keyboard (KeysTry.swift).
 on:
   workflow_dispatch:
+    inputs:
+      what: { description: What to try, type: choice, options: [close, keys], default: close }
 
 permissions:
   contents: read
@@ -20,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The page, on this machine
         run: |
+          node ios/IconTry/keys.mjs
           (cd ios/IconTry && nohup python3 -m http.server 8137 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 1; curl -fsSI "http://localhost:8137/close.html" | head -1
       - name: The phone
         run: |
@@ -31,12 +35,14 @@ jobs:
           exit "${PIPESTATUS[0]}"
       - name: Each way, tried
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry; export TEST_RUNNER_CLOSE="http://localhost:8137/close.html"
+          mkdir -p "$GITHUB_WORKSPACE/out"; xcrun simctl bootstatus "$PHONE" -b >/dev/null; cd ios/IconTry; 
+          case "${{ inputs.what }}" in keys) page=keys; test=KeysTry; end="^KEYS: all tried";; *) page=close; test=CloseTry; end="^WAY D";; esac
+          export TEST_RUNNER_CLOSE="http://localhost:8137/$page.html"
           for try in 1 2; do
-          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -only-testing:IconTry/CloseTry -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
-          grep -q "^WAY D" ui.log && break; echo "try $try: not all ways tried"; sleep 20
+          TEST_RUNNER_SHOTS="$GITHUB_WORKSPACE/out" xcodebuild -project IconTry.xcodeproj -scheme IconTry -destination "id=$PHONE" -only-testing:IconTry/$test -derivedDataPath "$RUNNER_TEMP/icon" test-without-building > ui.log 2>&1 && code=0 || code=$?
+          grep -q "$end" ui.log && break; echo "try $try: not all ways tried"; sleep 20
           done
-          grep -E "^(ICON|THE ICON|WAY|OPENED|ON THE|NOT FOUND)|error:|Executed" ui.log | cut -c1-700 || true
+          grep -E "^(ICON|THE ICON|WAY|KEYS|OPENED|ON THE|NOT FOUND)|error:|Executed" ui.log | cut -c1-700 || true
           exit $code
       - name: The pictures, small, in this log
         if: always()

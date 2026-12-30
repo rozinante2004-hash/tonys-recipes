@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798585114985,
- "count": 4047,
+ "count": 4048,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -4049,6 +4049,7 @@
   "Beef cut: Hanger": "Nierenzapfen",
   "Beef cut: Beef cheek": "Ochsenbacke",
   "Beef cut: Oxtail": "Ochsenschwanz",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Das konnte gerade nicht mit deinem Haushalt geteilt werden. Es bleibt auf diesem Gerät und geht später von selbst hinaus."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Das konnte gerade nicht mit deinem Haushalt geteilt werden. Es bleibt auf diesem Gerät und geht später von selbst hinaus.",
+  "Number keys": "Zifferntasten"
  }
 }

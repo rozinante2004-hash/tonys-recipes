@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798585114985,
- "count": 4347,
+ "count": 4348,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4349,6 +4349,7 @@
   "Beef cut: Hanger": "Онглет",
   "Beef cut: Beef cheek": "Говяжьи щёки",
   "Beef cut: Oxtail": "Бычий хвост",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Сейчас не удалось поделиться этим с домашними. Оно хранится на этом устройстве и отправится само позже."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Сейчас не удалось поделиться этим с домашними. Оно хранится на этом устройстве и отправится само позже.",
+  "Number keys": "Цифровые клавиши"
  }
 }

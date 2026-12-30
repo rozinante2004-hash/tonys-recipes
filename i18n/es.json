@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798585114985,
- "count": 4047,
+ "count": 4048,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4049,6 +4049,7 @@
   "Beef cut: Hanger": "Solomillo de pulmón",
   "Beef cut: Beef cheek": "Carrillera",
   "Beef cut: Oxtail": "Rabo de toro",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "No se ha podido compartir esto con tu hogar ahora mismo. Se guarda en este dispositivo y se envía solo más tarde."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "No se ha podido compartir esto con tu hogar ahora mismo. Se guarda en este dispositivo y se envía solo más tarde.",
+  "Number keys": "Teclas numéricas"
  }
 }

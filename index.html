@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.67 -->
+<!-- Tony's Recipes Collection v41.68 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13657,7 +13657,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.67';
+var APP_VERSION = 'v41.68';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -16916,6 +16916,26 @@ html[dir="rtl"] .kpad-modal { --kp-sheet: linear-gradient(270deg, transparent 33
   background: var(--warm-brown); border-color: var(--warm-brown);
   color: white;
 }
+/* v41.68 — 🔢 the small number keys (Tony: "the keyboard is huge and obscures half the screen. Can we create a bespoke small numeric keyboard"): npad* */
+/* …drawn as the calculator's keys (Tony: "might look nicer if we use the button design from the calculator"): the same squared page, pen and hand */
+#npad { --kp-ink: #1d3a87; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10600; padding: 9px 8px max(7px, calc(env(safe-area-inset-bottom, 0px) - 8px)); direction: ltr; color: var(--kp-ink); background-color: #fdf8ec;
+  background-image: linear-gradient(rgba(70,110,170,.15) 1px, transparent 1px), linear-gradient(90deg, rgba(70,110,170,.15) 1px, transparent 1px); background-size: 14px 14px; background-position: 0 6px, 6px 0; border-top: 2px solid rgba(193,68,14,.5);
+  box-shadow: 0 -6px 18px rgba(0,0,0,.22); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; animation: npadUp .14s ease-out; }
+#npad[hidden] { display: none; }
+.np-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 460px; margin: 0 auto; }
+.np-keys button { position: relative; height: 47px; min-width: 0; padding: 0; margin: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: inherit;
+  font: 700 33px/1 'Caveat', 'Patrick Hand', system-ui, sans-serif; cursor: pointer; touch-action: none; }
+.np-keys button[data-k="."] { font-size: 50px; }
+.np-keys .kpad-l { left: -2px; }   /* Caveat leans */
+.np-keys .np-2 { grid-column: span 2; }
+.np-keys button.np-hit { transform: translate(1px, 1px); }
+.np-keys button.np-hit .kp1 { fill: rgba(29,58,135,.2); }
+input.np-fresh { box-shadow: inset 0 0 0 99px rgba(26, 95, 180, .17) !important; }
+html[dir="rtl"] .calc-input { direction: ltr; text-align: right; }   /* −18, not 18− */
+html.np-open .toast { bottom: calc(var(--np-h, 0px) + 1rem); }
+@keyframes npadUp { from { transform: translateY(40%); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { #npad { animation: none; } }
+@media print { #npad { display: none; } }
 .calc-input-row {
   display: grid; grid-template-columns: 1fr auto 1fr;
   align-items: center; gap: 8px; margin-bottom: 10px;
@@ -17978,7 +17998,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.67</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.68</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18070,7 +18090,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.67</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.68</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -19048,9 +19068,9 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
     <div class="calc-body">
       <div class="calc-category-row" id="calcCatRow"></div>
       <div class="calc-input-row">
-        <input class="calc-input" id="calcFrom" type="number" placeholder="0" oninput="doCalc()">
+        <input class="calc-input" id="calcFrom" type="number" data-np="." placeholder="0" oninput="doCalc()">
         <div class="calc-arrow">→</div>
-        <input class="calc-input" id="calcTo" type="number" placeholder="0" oninput="doCalcReverse()">
+        <input class="calc-input" id="calcTo" type="number" data-np="." placeholder="0" oninput="doCalcReverse()">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <select class="calc-unit-select" id="calcUnitFrom" onchange="doCalc()" aria-label="Convert from"></select>
@@ -22473,6 +22493,7 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  'Number keys',   // v41.68
   // v41.67 — 🐄 and 🏺: the words of kitchen-tools.js. A cut's name has a key of its own (cowSay). Hebrew by hand; the other ten before the release.
   'This could not be shared with your household just now. It is kept on this device and goes by itself later.',
   'A cow from the side, divided into the butcher’s cuts. Every cut is also in the list below it.', 'At the butcher’s', 'no. {1}', 'Your recipes with it', 'None of your recipes names this cut yet.',
@@ -27970,7 +27991,7 @@ function dynNumber(n) {
 function dynAmountHtml(key, cv, sc, name) {
   var m = [''].concat(dynSplit(sc));
   var shown = (viewDynAnchor && viewDynAnchor.key === key) ? viewDynAnchor.text : m[1];
-  return '<input class="dyn-amt" type="text" inputmode="decimal" autocomplete="off" data-dyn="' + escA(key) + '" data-base="' + dynBase(cv) + '" data-cv="' + escA(cv) + '" value="' + escA(shown) + '"'
+  return '<input class="dyn-amt" type="text" inputmode="decimal" autocomplete="off" data-np="/" data-dyn="' + escA(key) + '" data-base="' + dynBase(cv) + '" data-cv="' + escA(cv) + '" value="' + escA(shown) + '"'
     + ' aria-label="' + escA(name) + '" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" oninput="dynLive(this)" onchange="dynSettle(this)">'
     + (m[2] ? '<span class="dyn-rest">' + escH(m[2]) + '</span>' : '');
 }
@@ -29046,7 +29067,7 @@ function drawView(){
         return `<div class="servings-row">
           <span class="control-label" style="margin:0;">Make it for</span>
           <button class="serv-step" onclick="nudgeServings(-1)" aria-label="One fewer serving">−</button>
-          <input class="serv-input${viewDynamic?' dyn-open':''}" ${viewDynamic ? 'type="text" inputmode="decimal" autocomplete="off" data-dyn="servings" data-base="' + base + '" oninput="dynLive(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}"' : 'type="number" min="1" max="200"'} value="${escA(shown)}"
+          <input class="serv-input${viewDynamic?' dyn-open':''}" ${viewDynamic ? 'type="text" inputmode="decimal" autocomplete="off" data-np="/" data-dyn="servings" data-base="' + base + '" oninput="dynLive(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}"' : 'type="number" min="1" max="200"'} value="${escA(shown)}"
                  onchange="${viewDynamic ? 'dynSettle(this)' : 'servingsInputChanged(this)'}" aria-label="Target servings">
           <button class="serv-step" onclick="nudgeServings(1)" aria-label="One more serving">+</button>
           <span class="control-label" style="margin:0;">servings</span>
@@ -32155,8 +32176,8 @@ window.addEventListener('load', scrollbarRoomNote);
 document.addEventListener('DOMContentLoaded', scrollbarRoomNote);
 function screenBox() {
   var vv = window.visualViewport;
-  if (!vv) return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, scale: 1 };
-  return { left: vv.offsetLeft, top: vv.offsetTop, width: vv.width, height: vv.height, scale: vv.scale || 1 };
+  if (!vv) return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight - npadHeight(), scale: 1 };
+  return { left: vv.offsetLeft, top: vv.offsetTop, width: vv.width, height: vv.height - npadHeight() / (vv.scale || 1), scale: vv.scale || 1 };   // v41.68: the small number keys take their part
 }
 function screenFitOff(r, b) {   // does a box of the page (getBoundingClientRect) differ from what the screen shows?
   return Math.abs(b.scale - 1) > 0.01 || Math.abs(r.left - b.left) > 1.5 || Math.abs(r.top - b.top) > 1.5
@@ -43326,6 +43347,9 @@ var HELP_SYSTEM_PROMPT = [
   "=== 🐄 THE BUTCHER'S COW (v41.67; also asked as 'cuts of beef', 'which cut is number 8', 'what is brisket in Hebrew', 'what do I ask the butcher for', 'vacío', 'picanha') ===",
   "- ··· More → 🧰 Tools → 🐄 The butcher’s cow [GO:butchers-cow] — a drawn cow with every cut of beef. Tap a cut, on the cow or in the list: its number at an Israeli butcher's (1 to 19), its names in Hebrew, English and the other languages of the app, what it is like, how best to cook it, and your own recipes that use it. 🛒 puts it on the shopping list. 🔎 finds a cut by any of its names or its number ('vacío', 'שייטל', '8'). The three buttons under the cow have the drawing's colours and show only the cuts that suit 🔥 grill or pan, ♨️ oven roast or 🍲 slow cooking (tap again for all of them). A cut's card also says when it is good for 💨 smoking, 🍔 mince or 🌬️ drying. A cut that dries well has 'Dry it: start a slow project'.",
   "- FROM A RECIPE: a recipe with beef in it has a 🐄 button with the cut's name under it; it opens at the cut the recipe asks for. Butchers cut differently from country to country, so a name abroad is the nearest one, not always exactly the same piece, and some shops in Israel number a little differently: when in doubt, show the butcher the picture.",
+  "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
+  "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
+  "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more (it goes on from where the number ends) or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",
   "=== 🧮 CALCULATOR (v40.15; the notebook page v40.16) ===",
   "- ··· More → 🧰 Tools → 🧮 Calculator — a page from a squared notebook: each key a square drawn by hand in pen, its figure handwritten with the same pen, = shaded, the answer underlined twice. It works as the phone's calculator does: the sum being typed on top and the answer under it (grey '= …' while typing, firm after =). × and ÷ come before + and − (250 × 3 ÷ 4 = 187.5). % after + or − is a percent of what comes before (200 + 15% = 230); alone it is a hundredth (40% = 0.4). ± changes the sign, ⌫ deletes the last key, C clears. Tap the answer to copy it. On a computer the keyboard types too (Enter is =, Esc clears, Backspace deletes). [GO:calculator] leads there.",
   "",
@@ -51591,7 +51615,7 @@ function shopChange(id) {
   var step = function (by, sign, say) { return '<button type="button" class="sh-b sh-pm" onclick="shopDetStep(' + by + ')" aria-label="' + escA(waSay(say)) + '">' + sign + '</button>'; };
   var ov = mealWindow('shopChangeOverlay', 'ml-shop', mealTop('shopChangeOverlay', '\u{1F4DD} Details')
     + '<div class="sh-det"><button type="button" id="shopCP" onclick="shopLook()" aria-label="' + escA(waSay('\u{1F5BC}\uFE0F Picture or photo')) + '"></button><div class="sh-many"><div class="sh-lab" id="shopCAL">' + mealSay('Amount') + '</div><div class="sh-count" dir="ltr">' + step(-1, '\u2212', 'One less')
-    + '<input type="text" id="shopCA" class="form-input" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="40" aria-labelledby="shopCAL" value="' + escA(a.num) + '" oninput="shopDetNum(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopChangeSave();}">' + step(1, '+', 'One more') + '</div><button type="button" class="pl-btn sh-look" onclick="shopLook()">' + mealSay('\u{1F5BC}\uFE0F Picture or photo') + '</button></div></div>'
+    + '<input type="text" id="shopCA" class="form-input" inputmode="decimal" data-np="/" autocomplete="off" enterkeyhint="done" maxlength="40" aria-labelledby="shopCAL" value="' + escA(a.num) + '" oninput="shopDetNum(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopChangeSave();}">' + step(1, '+', 'One more') + '</div><button type="button" class="pl-btn sh-look" onclick="shopLook()">' + mealSay('\u{1F5BC}\uFE0F Picture or photo') + '</button></div></div>'
     + '<div class="sh-units" role="group" aria-label="' + escA(waSay('Unit of measure')) + '">' + shopMeasures().filter(function (m) { return m.w[ui] || (!SHOP_LANGS.includes(ui) && m.w.en); }).map(function (m) { return '<button type="button" class="sh-b sh-unit" data-k="' + m.k + '" onclick="shopDetUnit(' + jsA(m.k) + ')"></button>'; }).join('')
     + (a.k === null && a.u ? '<button type="button" class="sh-b sh-unit" data-k="own" dir="auto" onclick="shopDetUnit(null)">' + escH(a.u) + '</button>' : '') + '</div>'
     + field('shopCY', 'Type or brand', it.y, 60, 'For example: 3%, whole wheat, sliced') + field('shopCM', 'Note for whoever is shopping', it.m, 120, 'For example: only if it is on sale')
@@ -51878,6 +51902,139 @@ window.shopShow = shopShow; window.shopEditing = shopEditing; window.shopMute = 
 window.shopLook = shopLook; window.shopLookPics = shopLookPics; window.shopLookPick = shopLookPick; window.shopLookDrop = shopLookDrop; window.shopLookFile = shopLookFile; window.shopImgRef = shopImgRef; window.shopImgClear = shopImgClear; window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;
 window.shopPickAdd = shopPickAdd; window.shopPickTick = shopPickTick; window.mealShopPut = mealShopPut; window.shopIcon = shopIcon; window.shopCopyAddress = shopCopyAddress; window.shopRender = shopRender;
 window.shopOrderAll = shopOrderAll; window.shopRef = shopRef; window.shopDb = shopDb; window.shopDoorRef = shopDoorRef; window.shopPointerRef = shopPointerRef; window.shopConnect = shopConnect; window.shopSettled = shopSettled; window.shopSignIn = shopSignIn; window.shopIconOpen = shopIconOpen; window.shopIconNew = shopIconNew; window.shopIconFill = shopIconFill; window.shopAfterLive = shopAfterLive; window.shopSound = shopSound;
+
+// ═══ 🔢 THE SMALL NUMBER KEYS (v41.68) ════════════════════════════════════════
+// Tony, 30 Dec 2026, from his iPhone, changing "from day 1" of a slow project: "When adding or changing a number, the keyboard is huge
+// and obscures half the screen. Can we create a bespoke small numeric keyboard to show up instead?" On a touch screen every box for a
+// number (type=number, or inputmode numeric/decimal) keeps the phone's keyboard away (inputmode="none") and has these keys instead: two
+// low rows at the foot of the screen, 1–5 and 6–0, ⌫ and ✓; "." where parts are possible, "/" for an amount (1/2), "−" for a temperature
+// (data-np names what a box takes besides whole numbers). Not for the six digits of two-step sign-in: the phone offers those over its own
+// keyboard. A computer is as it was. The number already there is tinted: the first digit takes its place, ⌫ takes one digit off it, and
+// another tap in the box goes on from where it is. The window in use ends where the keys begin (screenBox), as it does for a keyboard.
+var _np = null, _npAgain = false, _npOff = false;
+function npadTouch() { try { return !_npOff && window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+function npadHeight() { var b = _np && document.getElementById('npad'); return b ? b.offsetHeight : 0; }
+function npadKeys(t) {   // what the box takes besides digits; null: not a box for a number
+  if (!t || t.tagName !== 'INPUT' || t.readOnly || t.disabled || /one-time-code/.test(t.getAttribute('autocomplete') || '')) return null;
+  var mode = t._npMode || t.getAttribute('inputmode') || '', own = t.getAttribute('data-np');
+  if (own === null && t.type !== 'number' && mode !== 'numeric' && mode !== 'decimal') return null;
+  return (own || '') + (mode === 'decimal' || /\./.test(t.getAttribute('step') || '') ? '.' : '');
+}
+function npadReady(t) {   // before the box is taken in hand, so that the phone's keyboard does not start to come up
+  var k = npadTouch() ? npadKeys(t) : null;
+  if (k === null) return null;
+  if (!t._npMode) { t._npMode = t.getAttribute('inputmode') || 'numeric'; t.setAttribute('inputmode', 'none'); }
+  if (t.type === 'number' && k) t.type = 'text';   // "1." and "−" on the way to a number: a number box shows nothing for them
+  return k;
+}
+function npadFire(el, name) { el.dispatchEvent(new Event(name, { bubbles: true })); }
+function npadFresh(on) { if (_np) { _np.fresh = on; _np.el.classList.toggle('np-fresh', on); } }
+function npadMake() {
+  var b = document.createElement('div'); b.id = 'npad'; b.hidden = true; b.setAttribute('role', 'group'); document.body.appendChild(b);
+  var hold = 0, key = function (e) { return e.target.closest ? e.target.closest('button') : null; };
+  var up = function () { clearTimeout(hold); setTimeout(function () { b.querySelectorAll('.np-hit').forEach(function (x) { x.classList.remove('np-hit'); }); }, 70); };
+  b.addEventListener('mousedown', function (e) { e.preventDefault(); });      // the box stays in hand
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // As a keyboard: at the touch, not when the finger lifts. ✓ waits for the lift: the keys go, and the tap must not land on what was under them
+  b.addEventListener('pointerdown', function (e) {
+    var k = key(e), n = k && k.getAttribute('data-k'); if (!k || e.button > 0) return;
+    k.classList.add('np-hit'); if (n === 'ok') return;
+    k._np = true; npadKey(n);
+    clearTimeout(hold); if (n === 'back') hold = setTimeout(function () { npadKey('clear'); }, 550);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { b.addEventListener(n, up); });
+  b.addEventListener('click', function (e) { var k = key(e); if (!k) return; if (k._np) { k._np = false; return; } npadKey(k.getAttribute('data-k')); });   // a screen reader's tap has no touch before it
+  return b;
+}
+function npadDraw(b, k) {
+  var dot = /\./.test(k), more = /\//.test(k) ? '/' : /-/.test(k) ? '-' : '', i = 0;
+  if (typeof legalFonts === 'function') legalFonts();   // the hand the keys are written in
+  var key = function (n, shown, label, wide) {   // the calculator's own pen (kpadInkSvg), seeded, so that a key is always the same drawing
+    return '<button type="button" tabindex="-1" data-k="' + n + '"' + (wide ? ' class="np-2"' : '') + (label ? ' aria-label="' + escA(waSay(label)) + '"' : '') + '>'
+      + kpadInkSvg(wide ? 108 : 52, 50, kpadRnd(6011 + 97 * i++), KPAD_KEY_BOX, n === 'ok', n === 'ok') + shown + '</button>';
+  };
+  var digits = function (l) { return l.split('').map(function (d) { return key(d, '<span class="kpad-l">' + d + '</span>'); }).join(''); };
+  b.setAttribute('aria-label', waSay('Number keys'));
+  b.innerHTML = '<div class="np-keys">' + digits('12345') + (dot ? key('.', '<span class="kpad-l">.</span>', 'Decimal point') : '') + key('back', KPAD_BACK_SVG, 'Delete', !dot)
+    + digits('67890') + (more ? key(more, '<span class="kpad-l">' + (more === '-' ? '\u2212' : '/') + '</span>', more === '-' ? 'Plus or minus' : 'Divide') : '')
+    + key('ok', '<svg class="kpad-glyph" viewBox="0 0 40 26" aria-hidden="true" focusable="false"><path d="M9.4 13.8 Q12.9 17.1 16.2 21.6 Q22.1 11.9 31.6 4.1" style="stroke-width:3"/></svg>', 'Done', !more) + '</div>';
+}
+function npadPlace() {   // at the foot of what the screen shows, also when the page is zoomed
+  var b = _np && document.getElementById('npad'), vv = window.visualViewport; if (!b) return;
+  var s = (vv && vv.scale) || 1, off = vv && (Math.abs(s - 1) > 0.01 || Math.abs(vv.offsetLeft) > 1.5);
+  b.style.cssText = off ? 'left:' + vv.offsetLeft + 'px;right:auto;bottom:auto;width:' + (vv.width * s) + 'px;top:' + (vv.offsetTop + vv.height - b.offsetHeight / s) + 'px;transform-origin:0 0;transform:scale(' + (1 / s) + ');animation:none' : '';
+}
+function npadOpen(t, k) {
+  if (_np && _np.el === t) return;
+  var b = document.getElementById('npad') || npadMake(), root = document.documentElement;
+  npadLetGo();
+  _np = { el: t, was: t.value, fresh: false, over: 0, dlg: t.closest('[aria-modal="true"]') };
+  npadFresh(t.value !== ''); npadDraw(b, k); b.hidden = false;
+  if (_np.dlg) _np.dlg.setAttribute('aria-owns', 'npad');   // a screen reader stays inside a window: the keys are part of it
+  root.classList.add('np-open'); root.style.setProperty('--np-h', b.offsetHeight + 'px');
+  npadPlace(); screenFitOnScreen();
+  // Android's Back puts the keys away, as it does a keyboard
+  if (window.CloseWatcher) try { _np.back = new CloseWatcher(); _np.back.onclose = function () { npadClose(true); }; } catch (e) {}
+  _np.watch = setInterval(npadWatch, 300);
+}
+function npadWatch() {
+  if (!_np) return;
+  var el = _np.el, vv = window.visualViewport;
+  if (!el.isConnected || document.activeElement !== el || !el.getClientRects().length) { npadClose(); return; }   // its window was closed or drawn again
+  // a browser that brings its keyboard up all the same: then that one is used
+  _np.over = vv && window.innerHeight - vv.height * (vv.scale || 1) > 150 ? _np.over + 1 : 0;
+  if (_np.over > 5) { _npOff = true; el.setAttribute('inputmode', el._npMode || 'numeric'); npadClose(); if (typeof syncLog === 'function') syncLog('system', 'The small number keys were put away: this browser shows its own keyboard'); }
+}
+function npadLetGo() {   // the box is left: its "change" is told once, also where the browser did not see the keys' writing as typing
+  var n = _np; if (!n) return;
+  clearInterval(n.watch); n.el.classList.remove('np-fresh'); if (n.dlg) n.dlg.removeAttribute('aria-owns');
+  if (n.back) { n.back.onclose = null; try { n.back.destroy(); } catch (e) {} }
+  _np = null;
+  if (n.el.isConnected && n.el.value !== n.was) npadFire(n.el, 'change');
+}
+function npadClose(leave) {
+  var n = _np, b = document.getElementById('npad'); if (!n) return false;
+  if (leave && document.activeElement === n.el) n.el.blur();
+  npadLetGo();
+  if (b) b.hidden = true;
+  document.documentElement.classList.remove('np-open'); document.documentElement.style.removeProperty('--np-h');
+  screenFitOnScreen();
+  return true;
+}
+function npadPut(el, s, all, end) {   // s: what is typed ('': one digit off); all: in place of what is there; end: after it, wherever the cursor is
+  if (all) el.value = '';
+  var was = el.value;
+  try { if (!end && document.activeElement === el) document.execCommand(s ? 'insertText' : 'delete', false, s); } catch (e) {}   // at the cursor, and the box hears it as typing
+  if (el.value !== was || (s ? el.maxLength > 0 && (was + s).length > el.maxLength : !was || (!end && el.selectionStart === 0))) return;
+  el.value = s ? was + s : was.slice(0, -1); npadFire(el, 'input');
+}
+function npadKey(k) {
+  var el = _np && _np.el; if (!el) return false;
+  if (k === 'ok') return npadClose(true);
+  var v = el.value, all = _np.fresh; npadFresh(false);
+  if (k === 'clear') { if (v) { el.value = ''; npadFire(el, 'input'); } }
+  else if (k === 'back') npadPut(el, '', false, all);
+  else if (k === '-') { el.value = all ? '-' : v.charAt(0) === '-' ? v.slice(1) : '-' + v; npadFire(el, 'input'); }
+  else if (k === '/') { if (/\d$/.test(v) && !/[.,\/]/.test(v)) npadPut(el, '/', false, all); }
+  else if (k === '.') { if (all || !/\d/.test(v)) npadPut(el, '0.', all); else if (!/[.,\/]/.test(v)) npadPut(el, '.'); }
+  else npadPut(el, k, all || v === '0');
+  return true;
+}
+document.addEventListener('pointerdown', function (e) {
+  var t = e.target, l = t && t.closest && t.closest('label');
+  _npAgain = !!_np && t === _np.el; npadReady(l && l.control ? l.control : t);
+}, true);
+document.addEventListener('focusin', function (e) { var k = npadReady(e.target); if (k !== null) npadOpen(e.target, k); else if (_np && e.target !== _np.el) npadClose(); }, true);
+document.addEventListener('focusout', function (e) { if (_np && e.target === _np.el) setTimeout(function () { if (_np && document.activeElement !== _np.el) npadClose(); }, 0); }, true);
+document.addEventListener('input', function (e) { if (_np && e.target === _np.el) npadFresh(false); }, true);
+document.addEventListener('change', function (e) { if (_np && e.target === _np.el) _np.was = _np.el.value; });
+document.addEventListener('click', function (e) {
+  var t = e.target; if (!_np || !t || !t.closest || t.closest('#npad')) return;
+  if (t === _np.el) { if (_npAgain) npadFresh(false); return; }
+  if (!t.closest('button,a,label,select,input,textarea,summary,[role="button"],[contenteditable]')) npadClose(true);
+}, true);
+if (window.visualViewport) { visualViewport.addEventListener('resize', npadPlace); visualViewport.addEventListener('scroll', npadPlace, { passive: true }); }
+window.npadKeys = npadKeys; window.npadReady = npadReady; window.npadKey = npadKey; window.npadClose = npadClose;
 
 // ═══ 🐄 THE BUTCHER'S COW and 🏺 SLOW PROJECTS (v41.67) ═══════════════════════
 // Tony, 30 Dec 2026, of six ideas for the app: "I like #2 and 3. Please make them happen". Both live in kitchen-tools.js, fetched
@@ -52499,8 +52656,8 @@ function setCalcCat(cat) {
     });
   }
   populateCalcUnits();
-  document.getElementById('calcFrom').value = '';
-  document.getElementById('calcTo').value = '';
+  ['calcFrom', 'calcTo'].forEach(function (id) { var e = document.getElementById(id); e.value = ''; e.setAttribute('data-np', cat === 'Temp' ? '.-' : '.'); });   // −18 °C
+  calcAnswer();
 }
 
 // v36.60 — the unit's NAME beside its symbol. "fl oz" or "tbsp" means nothing
@@ -52520,18 +52677,26 @@ function populateCalcUnits() {
 
 function doCalc() {
   var val = parseFloat(document.getElementById('calcFrom').value);
-  if (isNaN(val)) { document.getElementById('calcTo').value=''; return; }
+  if (isNaN(val)) { document.getElementById('calcTo').value=''; calcAnswer(); return; }
   var from = document.getElementById('calcUnitFrom').value;
   var to   = document.getElementById('calcUnitTo').value;
-  document.getElementById('calcTo').value = convertUnits(val, from, to, _calcCat);
+  var got  = document.getElementById('calcTo').value = convertUnits(val, from, to, _calcCat);
+  calcAnswer(got, to, val, from);
+}
+// v41.68 — the answer in large under the boxes; it had stayed "— Enter a value above" whatever was written
+function calcAnswer(got, unit, of, ofUnit) {
+  var v = document.getElementById('calcResultVal'), u = document.getElementById('calcResultUnit'), on = got !== undefined; if (!v || !u) return;
+  v.textContent = on ? got + ' ' + unit : '\u2014'; u.textContent = on ? of + ' ' + ofUnit + ' =' : waSay('Enter a value above');
+  v.dir = on ? 'ltr' : ''; u.dir = on ? 'ltr' : '';
 }
 
 function doCalcReverse() {
   var val = parseFloat(document.getElementById('calcTo').value);
-  if (isNaN(val)) { document.getElementById('calcFrom').value=''; return; }
+  if (isNaN(val)) { document.getElementById('calcFrom').value=''; calcAnswer(); return; }
   var from = document.getElementById('calcUnitFrom').value;
   var to   = document.getElementById('calcUnitTo').value;
-  document.getElementById('calcFrom').value = convertUnits(val, to, from, _calcCat);
+  var got  = document.getElementById('calcFrom').value = convertUnits(val, to, from, _calcCat);
+  calcAnswer(got, from, val, to);
 }
 
 function convertUnits(val, from, to, catName) {

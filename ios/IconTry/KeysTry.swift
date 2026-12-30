@@ -1,0 +1,32 @@
+import XCTest
+
+/// 🔢 The small number keys (v41.68; Tony, 30 Dec 2026, from his iPhone: "the keyboard is huge and obscures half the screen"), on Apple's own
+/// Safari: does the phone's keyboard stay away, do the keys write, does the box stay in hand? keys.html is made of the app's own code (keys.mjs).
+final class KeysTry: IconCase {
+    private func said() -> String { safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "SAID")).firstMatch.label }
+    private var phoneKeys: Bool { safari.keyboards.keys.count > 0 }
+    private func note(_ what: String) { usleep(700_000); print("KEYS \(what): phone's keyboard \(phoneKeys) | \(said())") }
+    private func press(_ keys: [String]) { for k in keys { let b = safari.buttons.matching(NSPredicate(format: "label ==[c] %@", k)).firstMatch; if b.waitForExistence(timeout: 3) { b.tap() } else { print("KEYS: no key \(k)") } } }
+    private func box(_ name: String) { let f = safari.textFields[name].firstMatch; if f.waitForExistence(timeout: 5) { f.tap(); sleep(1) } else { tell(safari, name) } }
+
+    func testTheSmallKeys() {
+        guard let at = ProcessInfo.processInfo.environment["CLOSE"], let url = URL(string: at) else { XCTFail("no address"); return }
+        safari.launch(); safari.open(url)
+        for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }
+        sleep(4); note("at first")
+        box("Days"); note("Days in hand"); picture("keys-1-days"); XCTAssertFalse(phoneKeys, "the phone's keyboard came up")
+        press(["7"]); note("7: in place of 12"); XCTAssertTrue(said().contains("value 7 "))
+        press(["3", "0"]); note("then 3 0"); XCTAssertTrue(said().contains("value 730 "))
+        press(["Delete"]); note("then ⌫"); XCTAssertTrue(said().contains("value 73 "))
+        box("Amount"); note("Amount in hand"); XCTAssertFalse(phoneKeys)
+        press(["1", "Divide", "2"]); note("1 / 2"); XCTAssertTrue(said().contains("value 1/2 ")); picture("keys-2-amount")
+        press(["Another one"]); note("a button of the page tapped"); picture("keys-3-button")
+        box("Degrees"); press(["Plus or minus", "1", "8", "Decimal point", "5"]); note("−18.5"); XCTAssertTrue(said().contains("value -18.5 ")); picture("keys-4-degrees")
+        press(["Done"]); sleep(1); note("✓"); XCTAssertTrue(said().contains("keys none")); picture("keys-5-done")
+        box("Code"); note("Code: the phone's own"); picture("keys-6-code"); XCTAssertTrue(phoneKeys, "the code's box should have the phone's keyboard")
+        box("Days"); sleep(1); note("from the phone's keyboard to Days"); picture("keys-7-from-code"); XCTAssertFalse(phoneKeys, "the phone's keyboard stayed")
+        press(["9"]); note("9"); press(["Done"]); sleep(1)
+        safari.swipeUp(); box("Low"); note("Low, at the foot of the window"); picture("keys-8-low"); press(["4", "2"]); note("4 2"); XCTAssertTrue(said().contains("value 42 "))
+        print("KEYS: all tried")
+    }
+}

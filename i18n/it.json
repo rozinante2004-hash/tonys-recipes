@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798585114985,
- "count": 3957,
+ "count": 3958,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -3959,6 +3959,7 @@
   "Beef cut: Hanger": "Lombatello",
   "Beef cut: Beef cheek": "Guancia",
   "Beef cut: Oxtail": "Coda",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Non è stato possibile condividerlo con la tua famiglia adesso. Resta su questo dispositivo e parte da solo più tardi."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Non è stato possibile condividerlo con la tua famiglia adesso. Resta su questo dispositivo e parte da solo più tardi.",
+  "Number keys": "Tasti numerici"
  }
 }

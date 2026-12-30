@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798585114985,
- "count": 4052,
+ "count": 4053,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -4054,6 +4054,7 @@
   "Beef cut: Hanger": "封门柳",
   "Beef cut: Beef cheek": "牛脸肉",
   "Beef cut: Oxtail": "牛尾",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "目前无法与家人共享。它保存在这台设备上，稍后会自动发送。"
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "目前无法与家人共享。它保存在这台设备上，稍后会自动发送。",
+  "Number keys": "数字键"
  }
 }

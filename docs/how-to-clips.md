@@ -537,6 +537,9 @@ Tony, on releasing the list: "start working on the clips English and Hebrew) for
 - **The voice key's own limit (50,000 credits, set by Tony) was reached in the middle (29 Dec):** in Hebrew clip 30, lines 4, 5 and 7 have no recording yet and line 6 has one. About 2,000 credits more are needed, after 13 January. The Hebrew recordings made so far (56 takes of 29 and 30) are kept beside the private review page, `keep/he-takes.json`: each entry of its `files` goes back to its path in `clips2/`. `node build.js` says which are missing and skips that clip.
 - **A drawn page inside a real one: its element names must be its own.** "The small arrow" and a paragraph of the page were both `#more`, and the finger tapped the paragraph; seen only on the sheet of every moment (`look28.js`).
 
+## Clips 31 and 32: 🐄 The butcher's cow, and 🏺 Slow projects (to be made after 13 January 2027)
+Tony, 30 Dec 2026: "Please make a note to create clips for these 2 features after 13/1." English and Hebrew; the voice service renews that day (a reminder is set, together with the Hebrew 29 and 30). Pictures from the app as it is then, with the small number keys of v41.68 in the slow project's form. Sketches first; nothing goes in the app before Tony approves it.
+
 ## The buttons' new names (26 Dec 2026)
 The app is a he: its buttons became masculine singular or a noun (`docs/history/2026-12.md`), so every Hebrew clip was made again. New pictures in all of 1–27; new words in 3, 7, 10, 13, 14, 15, 20–25 (and 10 in English: "Files").
 **All approved by Tony's ear (26 Dec) and in `media/`**, the witch clip too (15 with reading C, 25 with reading B: give him three whole readings to choose from). What his ear taught: שמור is *shmor*, שלח *shlach*, שאל *sh-al*, שתף has its stress on the second syllable, אצלם is *ets-lam*,

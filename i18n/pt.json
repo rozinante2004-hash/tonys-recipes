@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798585114985,
- "count": 3823,
+ "count": 3824,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -3825,6 +3825,7 @@
   "Beef cut: Hanger": "Onglet",
   "Beef cut: Beef cheek": "Bochecha de vaca",
   "Beef cut: Oxtail": "Rabo de boi",
-  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Não foi possível partilhar isto com a tua casa agora. Fica guardado neste dispositivo e segue sozinho mais tarde."
+  "This could not be shared with your household just now. It is kept on this device and goes by itself later.": "Não foi possível partilhar isto com a tua casa agora. Fica guardado neste dispositivo e segue sozinho mais tarde.",
+  "Number keys": "Teclas numéricas"
  }
 }
