@@ -31132,6 +31132,10 @@ window.SELF_TESTS = [
         var amt=document.createElement('div'); amt.innerHTML=dynAmountHtml('ing-0','300 g','300 g','flour'); if(npadKeys(amt.querySelector('input'))!=='/.') throw new Error('an amount takes "'+npadKeys(amt.querySelector('input'))+'"');
         openCalcModal(); setCalcCat('Temp'); if(!/-/.test(npadKeys(el('calcFrom')))) throw new Error('no − for a temperature'); el('calcFrom').value='-18'; doCalc(); if(el('calcResultVal').textContent!=='-0.4 \u00B0F' || el('calcResultUnit').textContent!=='-18 \u00B0C =') throw new Error('the converter answers "'+el('calcResultVal').textContent+'"');
         setCalcCat('Weight'); if(el('calcResultVal').textContent!=='\u2014' || /-/.test(npadKeys(el('calcFrom')))) throw new Error('a weight keeps the temperature’s answer or its −');
+        // v41.70 — the phone's keyboard on its way down from a box for words does not put the keys away; one that comes up over them does
+        var np={ over:0 }, times=function(o,up){ var k=0; while(k<40 && !npadOverruled(o,up)) k++; return k+1; };
+        if(times(np,true)!==21) throw new Error('a keyboard still going down put the keys away');
+        np={ over:0 }; npadOverruled(np,true); npadOverruled(np,false); if(times(np,true)!==6) throw new Error('a keyboard over the keys is not seen');
       } finally { npadClose(); window.npadTouch=touch; _npOff=off; ov.remove(); closeM('calcOverlay'); screenFitOnScreen(); }
     } },
 

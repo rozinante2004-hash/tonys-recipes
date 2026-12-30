@@ -15,8 +15,8 @@ ${ink}${css}</style></head><body><div id="underOverlay"><div role="dialog" aria-
 <label>Name <input id="name" aria-label="Name" type="text" autocomplete="off"></label><button id="plus">Another one</button><div id="gap"></div><label>Low <input id="low" aria-label="Low" type="number" inputmode="numeric" value="5"></label></div></div>
 <script>function escA(s){return String(s)}function waSay(s){return s}
 ${pen}${fit}${start}${keys}
-var log=[],full=innerHeight;['input','change'].forEach(function(n){document.addEventListener(n,function(e){log.push(n.charAt(0)+':'+e.target.id+'='+e.target.value);log=log.slice(-4)},true)});
-document.addEventListener('pointerdown',function(e){log.push('p:'+(e.target.id||e.target.tagName));log=log.slice(-4)},true);   // v41.69 — a tap that did nothing: did it reach the page?
+var log=[],full=innerHeight;['input','change'].forEach(function(n){document.addEventListener(n,function(e){log.push(n.charAt(0)+':'+e.target.id+'='+e.target.value);log=log.slice(-6)},true)});
+document.addEventListener('pointerdown',function(e){log.push('p:'+(e.target.id||e.target.tagName));log=log.slice(-6)},true);document.addEventListener('click',function(e){log.push('t:'+(e.target.id||e.target.tagName));log=log.slice(-6)},true);if(/off/.test(location.search))_npOff=true;   // ?off: the phone's own keyboard for every box, to compare. v41.69 — a tap that did nothing: did it reach the page?
 setInterval(function(){var a=document.activeElement,n=document.getElementById('npad'),v=visualViewport,r=a&&a.id?a.getBoundingClientRect():null,p=n&&!n.hidden?n.getBoundingClientRect():null;
 document.getElementById('said').textContent='SAID box '+(a.id||'none')+' value '+(a.value||'')+' keys '+(p?Math.round(p.top)+'-'+Math.round(p.bottom):'none')+' screen '+Math.round(v.height)+'/'+innerHeight+' zoom '+v.scale.toFixed(2)+' at '+(r?Math.round(r.top)+'-'+Math.round(r.bottom):'')+' heard '+log.join(' ')},200);
 </script></body></html>`);
