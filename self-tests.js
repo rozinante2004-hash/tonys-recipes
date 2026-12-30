@@ -31010,6 +31010,28 @@ window.SELF_TESTS = [
       });
     } },
 
+  { id:'names_over_the_keyboard', group:'Features', name:'⌨️ The recipes found while a name is typed are seen over a phone’s keyboard, not covered by the button below (v41.71)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var realBox=window.screenBox, realC=window.mealCandidates, ov=null, pick=null, rel=function(o){ _screenFitted.filter(function(f){ return f.el===o; }).forEach(screenFitRelease); };
+        var seen=function(b, w){ var r=b.getBoundingClientRect(), t=document.elementsFromPoint(r.left+r.width/2, r.top+r.height/2).filter(function(e){ return w.contains(e); })[0]; return !!t && b.contains(t) && r.bottom<=w.getBoundingClientRect().bottom+1; };
+        try{
+          window.mealCandidates=function(){ return ['Pickled cucumbers','Cucumber salad','Cold cucumber soup'].map(function(n, i){ return { name:n, r:{ name:n }, rid:'x'+i }; }); };
+          await openSlow(); slowMake(); ov=document.getElementById('slowEditOverlay'); var n=document.getElementById('slName'), foot=ov.querySelector('.sl-foot'), pos=function(){ return getComputedStyle(foot).position; };
+          if(pos()!=='sticky') throw new Error('with no keyboard the button is not kept in sight');
+          var r=ov.getBoundingClientRect(), box={ left:r.left, top:r.top, width:r.width, height:400, scale:1 }; window.screenBox=function(){ return Object.assign({}, box); };
+          n.focus(); if(!screenFitKeyboard()) throw new Error('the window did not follow the keyboard'); if(!ov.hasAttribute('data-low') || pos()!=='static') throw new Error('over the keyboard the button still lies on the names');
+          n.value='cucum'; slowSuggest(); await new Promise(function(k){ requestAnimationFrame(function(){ requestAnimationFrame(k); }); });
+          var L=[].slice.call(ov.querySelectorAll('#slSug button')), hid=L.filter(function(b){ return !seen(b, ov.querySelector('.sl-card')); }).length; if(L.length!==3 || hid) throw new Error(hid+' of '+L.length+' names are not seen: '+L.map(function(b){ var q=b.getBoundingClientRect(); return Math.round(q.top)+'–'+Math.round(q.bottom); }).join(', ')+'; the card ends at '+Math.round(ov.querySelector('.sl-card').getBoundingClientRect().bottom));
+          if(!seen(n, ov.querySelector('.sl-card'))) throw new Error('the name being typed is not seen');
+          L[2].focus(); screenFitFollow(); if(!seen(L[2], ov.querySelector('.sl-card'))) throw new Error('a name moved from under the finger');
+          box=Object.assign({}, box, { height:r.height }); n.blur(); screenFitFollow(); if(ov.hasAttribute('data-low') || pos()!=='sticky') throw new Error('the keyboard gone, the button is not back');
+          closeM('slowEditOverlay'); closeM('slowOverlay'); window.screenBox=realBox;
+          openMeals(); mealPickOpen(mealToday()); pick=document.getElementById('mealPickOverlay'); pick.toggleAttribute('data-low', true); if(getComputedStyle(pick.querySelector('.ml-foot')).position!=='static') throw new Error('the meal plan’s button lies on the dishes found'); pick.removeAttribute('data-low');
+        } finally { window.screenBox=realBox; window.mealCandidates=realC; [ov, pick].forEach(function(o){ if(o) rel(o); }); ['slowEditOverlay','mealPickOverlay','mealOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); }); }
+      });
+    } },
+
   { id:'slow_project_shared', group:'Features', name:'🏺 Slow projects shared by the kitchen: two phones, no connection, photos, junk refused, who may remove (v41.67)',
     test: async()=>{
       await toolsTestStage(async function(T){

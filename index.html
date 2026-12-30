@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.70 -->
+<!-- Tony's Recipes Collection v41.71 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13657,7 +13657,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.70';
+var APP_VERSION = 'v41.71';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -15681,6 +15681,8 @@ body:has(.modal-overlay.open) .tip-fab, body:has(#askOverlay) .tip-fab { display
 .modal-overlay > :not(.view-sized) { max-height: min(92vh, 100%) !important; }
 /* v39.79 — laid over what the screen shows (the keyboard is up): a hand-sized window too is no taller than the room there is */
 .modal-overlay[data-screen-fit] > .view-sized { max-height: 100% !important; }
+[data-low] { --bottom-safe: 0px; }   /* v41.71 — over a phone's keyboard there is no home bar to keep clear of */
+#mealPickOverlay[data-low] .ml-foot { position: static; }   /* …and the dishes found are seen, not covered by the button under them */
 .calc-overlay > *, .prog-overlay > *, #stDetailOverlay > *, #emailModalOverlay > *, #importErrorModal > *,
 #serviceErrorOverlay > * { max-height: min(90vh, 100%) !important; }
 #helpDetailOverlay > * { max-height: min(85vh, 100%) !important; }
@@ -16370,7 +16372,7 @@ button.share-busy { cursor: progress; opacity: 0.95; }
 .btn-submit:active { box-shadow: 0 1px 0 #7a2b08; transform: translateY(3px); }
 /* v38.87 — Save / Update Recipe floats at the bottom of the editor, as ✕ does at its top: always in reach, never
    over a field (the editor scrolls a focused field clear of it) */
-.edit-save-bar { position: sticky; bottom: 0; z-index: 15; margin: 0 -1.4rem -1.4rem; padding: 14px 1.4rem calc(14px + env(safe-area-inset-bottom, 0px));
+.edit-save-bar { position: sticky; bottom: 0; z-index: 15; margin: 0 -1.4rem -1.4rem; padding: 14px 1.4rem calc(14px + var(--bottom-safe, 0px));
   background: linear-gradient(to bottom, transparent, var(--cream) 12px); }
 .edit-save-bar .btn-submit { margin-top: 0; box-shadow: 0 4px 0 #7a2b08, 0 6px 16px rgba(0,0,0,0.28); }
 #editOverlay .modal { scroll-padding-bottom: 84px; }
@@ -17998,7 +18000,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.70</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.71</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18090,7 +18092,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.70</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.71</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -32201,12 +32203,15 @@ function screenFitApply(f) {
   el.style.width = (b.width * s) + 'px'; el.style.height = (b.height * s) + 'px';
   el.style.transformOrigin = '0 0'; el.style.transform = Math.abs(s - 1) > 0.001 ? 'scale(' + (1 / s) + ')' : '';
   el.style.setProperty('--fit-h', (b.height * s) + 'px');   // v39.79 — the height a window's own parts measure by, in place of the page's (vh)
+  // v41.71 — a phone's keyboard has left the window half the page's height: its parts make room (data-low); the home bar is under the keyboard.
+  // By the height alone, not by the box in hand: a tap on a name takes the hand off the box, and nothing may move under the finger.
+  el.toggleAttribute('data-low', b.height * s < 0.7 * document.documentElement.clientHeight);
   f.scale = s;
 }
 function screenFitRelease(f) {
   SCREEN_FIT_PROPS.forEach(function(p){ f.el.style[p] = f.orig[p]; });
   f.el.style.removeProperty('--fit-h');
-  f.el.removeAttribute('data-screen-fit');
+  f.el.removeAttribute('data-screen-fit'); f.el.removeAttribute('data-low');
   _screenFitted = _screenFitted.filter(function(x){ return x !== f; });
 }
 function screenFitCheck(el, quiet) {
@@ -43367,7 +43372,7 @@ var HELP_SYSTEM_PROMPT = [
   "",
   "=== 🏺 SLOW PROJECTS (v41.67; also asked as 'jerky', 'biltong', 'pickles', 'kimchi', 'sourdough starter', 'cured meat', 'preserved lemons', 'limoncello', 'remind me to turn it', 'something that takes weeks') ===",
   "- WHAT IT IS: ··· More → 🧰 Tools → 🏺 Slow projects [GO:slow-projects] — a shelf for what takes days or weeks: 🥒 pickles, 🥬 sauerkraut and other ferments, 🍞 a sourdough starter, 🥩 dried meat, 🧂 curing in salt, 🍋 preserved lemons, 🍶 liqueurs and other infusions, or 🏺 something else. Each project is a drawn jar, hook or crock that changes as its days go by, with the day it is on (day 5 of 21) and what to do today. The whole household shares the shelf: everyone sees and changes the same projects, also without a connection.",
-  "- STARTING ONE: Start a project, the + on the shelf (or 🏺 Slow project under a recipe that is a pickle, a jerky, a cure and the like; it takes the recipe's name and leads back to it). Choose the kind, give it a name, the day it began and how many days it takes; the kind fills in the usual days and steps ('Turn it over', every day), and you change them as your recipe says (+ Add a step). Dried meat can have its weight at the start and how much it should lose (40% to begin with). The app helps you remember; it does not know whether the food is safe. Follow a recipe you trust for salt, temperature and time.",
+  "- STARTING ONE: Start a project, the + on the shelf (or 🏺 Slow project under a recipe that is a pickle, a jerky, a cure and the like; it takes the recipe's name and leads back to it). Choose the kind, give it a name (as you type, your recipes with that name come up under the box: tap one to link the project to it; on a phone the button 'Put it on the shelf' waits at the end of the form until the keyboard is put away), the day it began and how many days it takes; the kind fills in the usual days and steps ('Turn it over', every day), and you change them as your recipe says (+ Add a step). Dried meat can have its weight at the start and how much it should lose (40% to begin with). The app helps you remember; it does not know whether the food is safe. Follow a recipe you trust for salt, temperature and time.",
   "- EVERY DAY: open the project. Tick what is due today (Undo is offered at once); a step missed stays due until it is done. Under it, the diary: 📷 add a photo, write a note, and for dried meat or a cure put in the weight: the app shows how much it has lost and says when it reaches the goal. When the days are over (or the weight is reached) it says 'It may be ready: taste it': Finish it puts it with the finished ones, Give it more days keeps it going. Finishing asks how it turned out and what you would do differently; a finished project stays under Finished, and Make it again starts a new one with the same steps.",
   "- REMINDERS: Remind me on this phone or computer, when you start a project or change it, with the hour (9:00 unless changed; one hour for all the projects). One notification a day with what is due, on this device only, also when it is locked; the reminders are set about ten at a time and renewed whenever the app is opened, so open the app now and then. They need the same permission as the timers, and an account.",
   "- REMOVING A PROJECT: at the bottom of its page, with its diary and photos, after a question. Whoever started it can, and the household's owner and admins. At most twenty projects run at once; the oldest finished ones make room by themselves when the shelf is very full.",
