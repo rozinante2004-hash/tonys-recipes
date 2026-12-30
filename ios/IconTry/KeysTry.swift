@@ -16,7 +16,9 @@ final class KeysTry: IconCase {
     func testTheFirstTap() {
         guard let at = ProcessInfo.processInfo.environment["CLOSE"] else { XCTFail("no address"); return }
         for n in 1...4 {
-            for (what, name, more) in [("ours", "Days", "?"), ("the phone's", "Days", "?off"), ("letters", "Name", "?")] {
+            // the first of all is without our keys: with them first, one tap in 12 was lost, that very first one, and nothing could be said of it
+            let three = [("the phone's", "Days", "?off"), ("letters", "Name", "?"), ("ours", "Days", "?")]
+            for (what, name, more) in (0...2).map({ three[($0 + n - 1) % 3] }) {
                 safari.terminate(); safari.launch(); safari.open(URL(string: "\(at)\(more)&\(n)")!)
                 if n == 1 { for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1) { b.tap() } } }
                 let f = safari.textFields[name].firstMatch
