@@ -31072,6 +31072,25 @@ window.SELF_TESTS = [
       if(Object.keys(miss).length) throw new Error('not on the list: '+Object.keys(miss).join(' | '));
     } },
 
+  { id:'keyboard_in_the_log', group:'Features', name:'\u{1F4D3} The log says how much of the screen the phone\u2019s keyboard takes in a box, once for each height, and nothing of what is written there (v41.69)',
+    test: async()=>{
+      var full=_kbFull, said=_kbSaid, real=window.syncLog, heard=[], box=document.createElement('input');
+      box.type='text'; box.id='kbTestBox'; box.value='a secret'; box.style.cssText='position:fixed;top:0;left:0;z-index:99999';
+      var at=function(h){ return keyboardNote({ width:393, height:h, scale:1, offsetTop:0 }); };
+      document.body.appendChild(box);
+      try{
+        _kbFull={}; _kbSaid={}; window.syncLog=function(k,m,d){ heard.push(k+' '+m+' '+JSON.stringify(d)); };
+        if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        if(at(852)) throw new Error('a keyboard with no box in hand');
+        box.focus(); if(document.activeElement!==box) return 'skipped: this page is not in front';
+        if(at(852) || at(800)) throw new Error('a bar was taken for a keyboard');
+        if(at(493)!=='The phone\u2019s keyboard takes 359 of 852 px') throw new Error('not measured');
+        if(at(493) || at(495)) throw new Error('the same height said twice');
+        if(!at(398)) throw new Error('a keyboard that grew is not said');
+        if(heard.length!==2 || !/kbTestBox/.test(heard[0]) || /secret/.test(heard.join())) throw new Error('the log has '+heard.join(' | '));
+        box.setAttribute('inputmode','none'); _kbSaid={}; if(at(493)) throw new Error('the small number keys are not the phone\u2019s keyboard');
+      } finally { window.syncLog=real; _kbFull=full; _kbSaid=said; box.remove(); }
+    } },
   { id:'number_keys', group:'Features', name:'🔢 A number is written with the small keys on a touch screen, and the window ends above them; a computer, words and the six digits of two-step sign-in keep their own keyboard (v41.68)',
     test: async()=>{
       var touch=npadTouch, off=_npOff, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, heard=[], ov=document.createElement('div');

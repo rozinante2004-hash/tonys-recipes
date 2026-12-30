@@ -7,7 +7,9 @@ final class KeysTry: IconCase {
     private var phoneKeys: Bool { safari.keyboards.keys.count > 0 }
     private func note(_ what: String) { usleep(700_000); print("KEYS \(what): phone's keyboard \(phoneKeys) | \(said())") }
     private func press(_ keys: [String]) { for k in keys { let b = safari.buttons.matching(NSPredicate(format: "label ==[c] %@", k)).firstMatch; if b.waitForExistence(timeout: 3) { b.tap() } else { print("KEYS: no key \(k)") } } }
-    private func box(_ name: String) { let f = safari.textFields[name].firstMatch; if f.waitForExistence(timeout: 5) { f.tap(); sleep(1) } else { tell(safari, name) } }
+    private func box(_ name: String) { let f = safari.textFields[name].firstMatch; if f.waitForExistence(timeout: 5) { f.tap(); sleep(1) } else { tell(safari, name) }
+        // v41.69 — on iOS 26 the first tap once left no trace: said with what the page heard ("p:…" is a touch that reached it), then once more
+        if f.exists && !said().contains("box \(name.lowercased()) ") { print("KEYS: a tap on \(name) did not take it in hand | \(said())"); f.tap(); sleep(1) } }
 
     func testTheSmallKeys() {
         guard let at = ProcessInfo.processInfo.environment["CLOSE"], let url = URL(string: at) else { XCTFail("no address"); return }
@@ -24,6 +26,7 @@ final class KeysTry: IconCase {
         box("Degrees"); press(["Plus or minus", "1", "8", "Decimal point", "5"]); note("−18.5"); XCTAssertTrue(said().contains("value -18.5 ")); picture("keys-4-degrees")
         press(["Done"]); sleep(1); note("✓"); XCTAssertTrue(said().contains("keys none")); picture("keys-5-done")
         box("Code"); note("Code: the phone's own"); picture("keys-6-code"); XCTAssertTrue(phoneKeys, "the code's box should have the phone's keyboard")
+        box("Name"); note("Name: letters, keyboard at \(safari.keyboards.firstMatch.frame)"); picture("keys-6-name"); XCTAssertTrue(phoneKeys, "the name's box should have the phone's keyboard")
         box("Days"); sleep(1); note("from the phone's keyboard to Days"); picture("keys-7-from-code"); XCTAssertFalse(phoneKeys, "the phone's keyboard stayed")
         press(["9"]); note("9"); press(["Done"]); sleep(1)
         safari.swipeUp(); box("Low"); note("Low, at the foot of the window"); picture("keys-8-low"); press(["4", "2"]); note("4 2"); XCTAssertTrue(said().contains("value 42 "))

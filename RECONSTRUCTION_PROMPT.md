@@ -686,6 +686,7 @@ under its plain path only (a `?url=` request goes network-first).
   its span, so a language change never writes the bare word over the drawing. The page scrolls on a short screen (a
   phone on its side) with its title and ✕ held at the top (`position: sticky`, the same paper behind them, lined up
   through `--kp-sheet`); the tape above them.
+- **The phone's keyboard in the log (v41.69).** On a touch screen, 0.8 s after a box is taken in hand or the visual viewport changes size, `keyboardNote` logs (kind system) "The phone’s keyboard takes K of F px" with the box's id, type, offsetTop, innerHeight and installed/tab; F is the largest height seen with that orientation; under 100 px is no keyboard; once for each box and height (8 px).
 - **🔢 The small number keys (v41.68).** Tony, from his iPhone: "When adding or changing a number, the keyboard is huge and obscures half the screen. Can we create a bespoke small numeric keyboard to show up instead?" and
   "might look nicer if we use the button design from the calculator we have?" On a touch screen (`npadTouch`: pointer coarse) every input that is type=number or has inputmode numeric/decimal gets inputmode="none" before it is focused
   (`npadReady`, on pointerdown and focusin) and `#npad` at the foot of the screen: 1–5 ⌫ / 6–0 ✓, with "." (inputmode decimal, a fractional step, or `data-np="."`), "/" or "−" (`data-np`). Not autocomplete="one-time-code". A number box that takes "." or

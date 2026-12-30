@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.68 -->
+<!-- Tony's Recipes Collection v41.69 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13657,7 +13657,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.68';
+var APP_VERSION = 'v41.69';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17998,7 +17998,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.68</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.69</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18090,7 +18090,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.68</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.69</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -32305,6 +32305,30 @@ function screenFitOnScreen() {   // the screen moved or changed size (a pinch, t
   document.addEventListener('focusin', function() { screenFitOnScreen(); setTimeout(screenFitOnScreen, 350); setTimeout(screenFitOnScreen, 700); }, true);
   document.addEventListener('focusout', function() { setTimeout(screenFitOnScreen, 350); }, true);
 })();
+// v41.69 — how much of the screen the phone's keyboard takes, for each box, in the log. Tony, 30 Dec 2026: his keyboard (SwiftKey) came up
+// too low for its last two rows, and nothing in the log could say in which boxes, or how high. Only the box's own name and sizes: no words of his.
+var _kbFull = {}, _kbSaid = {}, _kbTimer = 0;
+function keyboardBox() {   // the box that has the phone's keyboard, or null
+  var a = document.activeElement;
+  if (!a || !(/^(INPUT|TEXTAREA)$/.test(a.tagName || '') || a.isContentEditable) || a.readOnly || a.getAttribute('inputmode') === 'none') return null;
+  return a.tagName === 'INPUT' && /^(checkbox|radio|button|submit|reset|range|file|color|image|hidden|date|time|month|week|datetime-local)$/i.test(a.type || '') ? null : a;
+}
+function keyboardNote(screenIs) {   // screenIs: a Self Test's own screen
+  var v = screenIs || window.visualViewport, a = keyboardBox(); if (!v || Math.abs((v.scale || 1) - 1) > 0.02) return null;
+  var way = v.width > 600 ? 'wide' : 'tall', h = Math.round(v.height), full = _kbFull[way] = Math.max(_kbFull[way] || 0, h), k = full - h;
+  if (!a || k < 100) return null;                                                 // under 100: a bar over a keyboard of its own, or none
+  var id = String(a.id || a.name || a.type || 'text').slice(0, 40); if (Math.abs((_kbSaid[id + way] || 0) - k) < 8) return null;
+  _kbSaid[id + way] = k;
+  var said = 'The phone\u2019s keyboard takes ' + k + ' of ' + full + ' px';
+  if (typeof syncLog === 'function') syncLog('system', said, { box: id, kind: a.type || 'text', from: Math.round(v.offsetTop || 0), page: window.innerHeight, app: setupStandalone() ? 'installed' : 'tab' });
+  return said;
+}
+(function keyboardWatch() {
+  if (!window.visualViewport) return;
+  var touch = false; try { touch = window.matchMedia('(pointer: coarse)').matches; } catch (e) {} if (!touch) return;
+  var soon = function () { clearTimeout(_kbTimer); _kbTimer = setTimeout(keyboardNote, 800); };   // once it has stopped moving
+  visualViewport.addEventListener('resize', soon); document.addEventListener('focusin', soon, true); soon();
+})();
 window.screenBox = screenBox; window.screenFitCheck = screenFitCheck; window.screenFitFollow = screenFitFollow;
 window.screenFitKeyboard = screenFitKeyboard; window.screenFitOnScreen = screenFitOnScreen;
 
@@ -43501,6 +43525,7 @@ var HELP_SYSTEM_PROMPT = [
   "- 🛒 Bring! Connection (⚙️ → 👑 App owner, where the copy offers it): the connection that sends ingredients straight to the household's Bring! list, instead of opening Bring!'s own page (v39.43).",
   "- The owner's log panel and its pop-up offer 📋 Copy log (everyone else's send the report to the owner)",
   "- The log's report says, under the browser line, who this account is to its household: how it signs in, its role (Read only, Read + Write, Full access, Owner), whether changes are waiting to be sent, and whether it runs as the installed app or in a browser tab — never an address. The log keeps each opening of the app, every message shown on screen as an error, and every save the database refused (what it was writing, and the role).",
+  "- THE KEYBOARD IN THE LOG (v41.69; asked as 'the keyboard is cut off', 'I cannot reach the lowest keys', 'my keyboard sits too low'): on a phone the log says how much of the screen the phone's own keyboard takes in each box (the box's name and sizes only, never what is written). The app cannot move or resize the phone's keyboard; tap the tick above it and the box again, or the globe to change keyboards, and send the log's report.\n" +
   "- WHEN AN ERROR IN THE LOG'S REPORT HAPPENED (v40.39; asked as 'is this error new?', 'the report says BAD but nothing is wrong'): the log keeps 7 days, so an error already sent on can still be listed. Each error line says when it happened (this device's clock, with its difference from UTC) and on which version of the app, and 'None since vX was first opened here' when no error came after the version now running was first opened — then it is an old one, and nothing has gone wrong since. The notice '🪵 The log has something worth reporting' (when it is switched on) tells only of what happened since the version now running was first opened on this device: after an update, the errors of the version before are not told again — the log and its report still list them (v40.48).",
   "",
   "=== IF SOMETHING LOOKS WRONG ===",
