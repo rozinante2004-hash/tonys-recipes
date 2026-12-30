@@ -31089,7 +31089,7 @@ window.SELF_TESTS = [
         window.npadTouch=function(){ return true; };
         // whole numbers: the first digit in place of what is there; no "." to press; heard as typing
         hold('npDays'); if(!pad() || el('npDays').getAttribute('inputmode')!=='none') throw new Error('no small keys for a number'); if(!el('npDays').classList.contains('np-fresh')) throw new Error('what will be replaced is not tinted');
-        if(document.querySelectorAll('#npad button').length!==12) throw new Error(document.querySelectorAll('#npad button').length+' keys for whole numbers'); if(ov.firstChild.getAttribute('aria-owns')!=='npad') throw new Error('a screen reader inside the window cannot reach the keys');
+        if(document.querySelectorAll('#npad button').length!==12) throw new Error(document.querySelectorAll('#npad button').length+' keys for whole numbers'); if(ov.firstChild.getAttribute('aria-owns')!=='npad' || document.querySelector('[aria-modal="true"]')) throw new Error('a screen reader inside the window cannot reach the keys (iOS 18 reads no aria-owns: no window may be closed to them)');
         document.querySelectorAll('#npad button').forEach(function(b){ var r=b.getBoundingClientRect(); if(r.height<44 || r.width<36 || !(b.textContent.trim()||b.getAttribute('aria-label'))) throw new Error('a key of '+Math.round(r.width)+' x '+Math.round(r.height)); });
         press('7'); is('npDays','7','7 over 12'); press('3 0'); is('npDays','730','then 3 and 0'); press('back'); is('npDays','73','one digit off'); if(heard.indexOf('input:npDays:7')<0 || heard.indexOf('input:npDays:73')<0) throw new Error('the box did not hear the keys: '+heard);
         // the window ends where the keys begin
@@ -31102,8 +31102,9 @@ window.SELF_TESTS = [
         hold('npDeg'); press('- 1 8 . 5'); is('npDeg','-18.5','a temperature'); press('-'); is('npDeg','18.5','− again'); press('back'); npadKey('clear'); is('npDeg','','⌫ held');
         // a button of the window leaves them; a tap on its words, ✓ and a box for words put them away
         el('npBtn').click(); if(!pad()) throw new Error('a button of the window put the keys away'); el('npWords').click(); await wait(20); if(pad() || document.activeElement===el('npDeg')) throw new Error('a tap outside left the keys');
-        hold('npDays'); press('0 5'); is('npDays','5','no 05'); press('ok'); await wait(450); if(pad() || document.documentElement.classList.contains('np-open') || ov.firstChild.hasAttribute('aria-owns')) throw new Error('✓ did not put the keys away');
-        if(ov.getBoundingClientRect().bottom<innerHeight-2) throw new Error('the window did not get its place back');
+        hold('npDays'); press('0 5'); is('npDays','5','no 05'); press('ok'); if(pad() || document.documentElement.classList.contains('np-open') || ov.firstChild.hasAttribute('aria-owns') || ov.firstChild.getAttribute('aria-modal')!=='true') throw new Error('✓ did not put the keys away, or left the window open to what is behind it');
+        var foot=function(){ var b=screenBox(); return Math.round(ov.getBoundingClientRect().bottom-(b.top+b.height)); }; for(var t0=Date.now(); foot()<-2 && Date.now()-t0<2500;) await wait(40);
+        if(foot()<-2) throw new Error('the window did not get its place back: it ends '+(-foot())+' px above the foot of the screen ('+[innerHeight,visualViewport.height,visualViewport.scale,npadHeight(),_screenFitted.length,_screenFitRaf]+')');
         hold('npDays'); var nm=el('npName'); nm.focus(); if(_np) document.dispatchEvent(new Event('focusin')); await wait(20); if(npadReady(nm)!==null || nm.getAttribute('inputmode')) throw new Error('words lost their keyboard'); npadClose();
         if(npadReady(el('npCode'))!==null || el('npCode').getAttribute('inputmode')!=='numeric') throw new Error('the code of two-step sign-in lost the keyboard that fills it in');
         // its window closed under it

@@ -16918,7 +16918,7 @@ html[dir="rtl"] .kpad-modal { --kp-sheet: linear-gradient(270deg, transparent 33
 }
 /* v41.68 — 🔢 the small number keys (Tony: "the keyboard is huge and obscures half the screen. Can we create a bespoke small numeric keyboard"): npad* */
 /* …drawn as the calculator's keys (Tony: "might look nicer if we use the button design from the calculator"): the same squared page, pen and hand */
-#npad { --kp-ink: #1d3a87; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10600; padding: 9px 8px max(7px, calc(env(safe-area-inset-bottom, 0px) - 8px)); direction: ltr; color: var(--kp-ink); background-color: #fdf8ec;
+#npad { --kp-ink: #1d3a87; --kp-paper: #fdf8ec; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10600; padding: 9px 8px max(7px, calc(env(safe-area-inset-bottom, 0px) - 8px)); direction: ltr; color: var(--kp-ink); background-color: var(--kp-paper);
   background-image: linear-gradient(rgba(70,110,170,.15) 1px, transparent 1px), linear-gradient(90deg, rgba(70,110,170,.15) 1px, transparent 1px); background-size: 14px 14px; background-position: 0 6px, 6px 0; border-top: 2px solid rgba(193,68,14,.5);
   box-shadow: 0 -6px 18px rgba(0,0,0,.22); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; animation: npadUp .14s ease-out; }
 #npad[hidden] { display: none; }
@@ -22493,7 +22493,7 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
-  'Number keys',   // v41.68
+  'Number keys', 'Enter a value above',   // v41.68
   // v41.67 — 🐄 and 🏺: the words of kitchen-tools.js. A cut's name has a key of its own (cowSay). Hebrew by hand; the other ten before the release.
   'This could not be shared with your household just now. It is kept on this device and goes by itself later.',
   'A cow from the side, divided into the butcher’s cuts. Every cut is also in the list below it.', 'At the butcher’s', 'no. {1}', 'Your recipes with it', 'None of your recipes names this cut yet.',
@@ -32279,10 +32279,13 @@ function screenFitBringIn(a, win, scale) {
   }
   return moved;
 }
-var _screenFitRaf = 0;
+var _screenFitRaf = 0;   // when the frame on its way was asked for; 0: none
 function screenFitOnScreen() {   // the screen moved or changed size (a pinch, the keyboard, a pan): once a frame at most
-  if (_screenFitRaf) return;
-  _screenFitRaf = requestAnimationFrame(function(){ _screenFitRaf = 0; screenFitFollow(); screenFitKeyboard(); });
+  // v41.68 — a frame that never came (a stalled browser; a Self Test plays one) kept every later one away until the page was
+  // loaded again, and no window was fitted above the keyboard any more: after a second it is asked for again
+  if (_screenFitRaf && performance.now() - _screenFitRaf < 1000) return;
+  _screenFitRaf = performance.now();
+  requestAnimationFrame(function(){ _screenFitRaf = 0; screenFitFollow(); screenFitKeyboard(); });
 }
 (function screenFitStart() {
   if (!window.MutationObserver || !document.body) return;
@@ -51970,7 +51973,10 @@ function npadOpen(t, k) {
   npadLetGo();
   _np = { el: t, was: t.value, fresh: false, over: 0, dlg: t.closest('[aria-modal="true"]') };
   npadFresh(t.value !== ''); npadDraw(b, k); b.hidden = false;
-  if (_np.dlg) _np.dlg.setAttribute('aria-owns', 'npad');   // a screen reader stays inside a window: the keys are part of it
+  // a screen reader stays inside a window: the keys are part of it. Safari on iOS 18 does not read aria-owns there and hid every key
+  // from VoiceOver (Apple's simulator, 30 Dec 2026), so no open window is a closed room while the keys are up; the one under it neither
+  if (_np.dlg) _np.dlg.setAttribute('aria-owns', 'npad');
+  _np.rooms = [].slice.call(document.querySelectorAll('[aria-modal="true"]')); _np.rooms.forEach(function (d) { d.setAttribute('aria-modal', 'false'); });
   root.classList.add('np-open'); root.style.setProperty('--np-h', b.offsetHeight + 'px');
   npadPlace(); screenFitOnScreen();
   // Android's Back puts the keys away, as it does a keyboard
@@ -51988,6 +51994,7 @@ function npadWatch() {
 function npadLetGo() {   // the box is left: its "change" is told once, also where the browser did not see the keys' writing as typing
   var n = _np; if (!n) return;
   clearInterval(n.watch); n.el.classList.remove('np-fresh'); if (n.dlg) n.dlg.removeAttribute('aria-owns');
+  n.rooms.forEach(function (d) { d.setAttribute('aria-modal', 'true'); });
   if (n.back) { n.back.onclose = null; try { n.back.destroy(); } catch (e) {} }
   _np = null;
   if (n.el.isConnected && n.el.value !== n.was) npadFire(n.el, 'change');
