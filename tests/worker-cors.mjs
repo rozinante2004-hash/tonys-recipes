@@ -3660,6 +3660,18 @@ console.log('\nChat notifications when the app is closed (v108): devices kept pe
     await minute();
     const rings = pushed.map(x => decrypt(x.body, devT).ring);
     expect('v109: the second ring, and the third 30 s after it within the same minute — then it is gone', rings.join() === '2,3' && !timers().length, JSON.stringify([rings, timers()]));
+    // v128 — a reminder (🏺 slow projects) rings once, and may arrive hours late
+    await setT({ idToken: tA, sub: devT.sub, key: 'slow:2026-12-31', inMs: 50000, title: '🏺 Turn it over', body: 'Biltong', rings: 1 });
+    raw.prepare('UPDATE push_timers SET due = ? WHERE tkey = ?').run(Date.now() - 1000, 'slow:2026-12-31');
+    pushed = [];
+    await minute(); await minute();
+    const once = pushed.map(x => decrypt(x.body, devT));
+    expect('v128: a reminder rings once (1 of 1) and is gone', once.length === 1 && once[0].ring === 1 && once[0].of === 1 && once[0].timer === 'slow:2026-12-31' && !timers().length, JSON.stringify([once, timers()]));
+    expect('v128: …and is kept six hours for a phone out of reach', pushed[0] && pushed[0].headers.TTL === '21600', JSON.stringify(pushed[0] && pushed[0].headers.TTL));
+    await setT({ idToken: tA, sub: devT.sub, key: 'slow:x', inMs: 50000, title: 'a', body: '', rings: 1 });
+    await setT({ idToken: tA, sub: devT.sub, key: 'slow:x', inMs: 50000, title: 'a', body: '', rings: 7 });
+    expect('v128: …any other number of rings is an ordinary timer', timers().length === 1 && timers()[0].ring === 0, JSON.stringify(timers()));
+    raw.prepare('DELETE FROM push_timers').run(); pushed = [];
     // let go before it rings
     await setT({ idToken: tA, sub: devT.sub, key: 'egg', inMs: 50000, title: 'Egg', body: '' });
     r = await call({ action: 'push-timer-cancel', endpoint: devT.sub.endpoint, keys: ['egg', 'not there', 'x'.repeat(200)] });
@@ -3716,6 +3728,17 @@ console.log('\nChat notifications when the app is closed (v108): devices kept pe
     const noKey = Object.assign({}, envT); delete noKey.VAPID_JWK;
     r = await setT({ idToken: tA, sub: devT.sub, key: 'n', inMs: 60000 }, noKey);
     expect('v109: without the server\'s key a timer is refused as not set up (the app then keeps it to itself)', r.status === 503 && r.d.needsConfig === true, JSON.stringify(r));
+  } finally { globalThis.fetch = realFetch; }
+}
+
+// v128 — only ordinary public addresses are fetched
+console.log('\npublic addresses only (v128):');
+{ const realFetch = globalThis.fetch, asked = [], env128 = { APP_SHARED_KEY: 'secret-k' }; globalThis.fetch = async u => { asked.push(String(u && u.url || u)); return new Response('<html><body><p>Cake</p></body></html>', { status: 200, headers: { 'content-type': 'text/html' } }); };
+  try {
+    const ask = (action, url) => worker.fetch(post({ action, url, appKey: 'secret-k' }), env128);
+    for (const u of ['http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://169.254.169.254/latest/meta-data/', 'http://10.0.0.8/a.png', 'http://[::1]/', 'http://localhost:8080/', 'http://printer.local/', 'http://db.internal/', 'http://intranet/', 'https://name:word@example.org/'])
+      for (const action of ['fetch-url', 'photo-fetch']) { asked.length = 0; const r = await ask(action, u); expect(`v128: ${action} refuses ${u}`, r.status === 400 && !asked.length, r.status + ' ' + asked.join()); }
+    asked.length = 0; const ok = await ask('fetch-url', 'https://www.allrecipes.com/recipe/1'); expect('v128: a real site is read as before', ok.status === 200 && asked.length === 1, ok.status);
   } finally { globalThis.fetch = realFetch; }
 }
 

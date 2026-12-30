@@ -74,6 +74,23 @@ function isVersionedAsset(url) {
   return p.indexOf(BASE + 'vendor/') === 0 || (p.indexOf(BASE + 'fonts/') === 0 && /\.woff2$/.test(p))
     || (p.indexOf(BASE + 'sounds/') === 0 && /\.mp3$/.test(p));
 }
+// v41.67 — kitchen-tools.js (🐄 the butcher's cow, 🏺 slow projects), asked for with the app's version in its address: this version's copy
+// is kept and the ones before it go; without a connection, whichever is here.
+function isToolsFile(url) {
+  return swPath(url) === BASE + 'kitchen-tools.js';
+}
+function toolsFile(request) {
+  return caches.open(CACHE_NAME).then(function(cache) {
+    return cache.match(request).then(function(kept) {
+      return kept || fetch(request).then(function(response) {
+        if (!response || !response.ok) return response;
+        return cache.delete(request, { ignoreSearch: true }).then(function() { return cache.put(request, response.clone()); }).then(function() { return response; });
+      }).catch(function(e) {
+        return cache.match(request, { ignoreSearch: true }).then(function(old) { if (old) return old; throw e; });
+      });
+    });
+  });
+}
 function isFontSheet(url) {
   var p = swPath(url);
   return p.indexOf(BASE + 'fonts/') === 0 && /\.css$/.test(p);
@@ -186,6 +203,7 @@ self.addEventListener('fetch', function(event) {
     }));
     return;
   }
+  if (isToolsFile(event.request.url)) { event.respondWith(toolsFile(event.request)); return; }
   if (isFontSheet(event.request.url)) {
     event.respondWith(fetch(event.request).then(function(response) {
       if (response && response.ok) { var c = response.clone(); caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, c); }); }

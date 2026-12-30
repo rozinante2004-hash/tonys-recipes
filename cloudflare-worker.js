@@ -1,4 +1,9 @@
-// Tony's Recipes — Cloudflare Worker v127
+// Tony's Recipes — Cloudflare Worker v128
+// v128: THE AUDIT OF 29 DEC 2026 (audit/APPLICATION_AUDIT.md, AUD-19). A page or a picture is fetched only from an ordinary public address
+//   (publicAddress): numbers standing for a machine, names inside a private network, and addresses with a password in them are refused in words.
+//   Cloudflare does not let a Worker reach such machines anyway; this is a second lock. Nothing changes for any recipe site.
+//   And (app v41.67, 🏺 slow projects) push-timer takes `rings: 1`: a reminder ("Turn it over") rings once, not three times as a timer
+//   does, and reaches a phone that was off or out of reach for up to 6 hours. Without `rings`, everything is as before.
 // v127: THE AUDIT OF 26 DEC 2026 (AUDIT-2026-12-26.md). (A3) A device of someone who has left a kitchen — removed, moved on,
 //   or their account deleted — went on hearing the kitchens linked with it until it was next opened (45 days at most): a
 //   linked kitchen cannot read the other's members, so nobody checked. Now every household's own report, which lists its
@@ -669,7 +674,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v127';
+const WORKER_VERSION = 'v128';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -1732,7 +1737,7 @@ async function handleRequest(request, env, ctx) {
 
     if (body.action === 'fetch-url') {
       const url = body.url;
-      if (typeof url !== 'string' || url.length > 4000 || !/^https?:\/\//i.test(url)) return jsonResp({ error: 'Invalid URL' }, 400);
+      if (typeof url !== 'string' || url.length > 4000 || !/^https?:\/\//i.test(url) || !publicAddress(url)) return jsonResp({ error: 'Invalid URL' }, 400);
 
       // Check if it's a YouTube URL — use Data API instead
       const ytId = extractYouTubeId(url);
@@ -1910,6 +1915,7 @@ async function handleRequest(request, env, ctx) {
       if (target.protocol !== 'https:' && target.protocol !== 'http:') {
         return jsonResp({ error: 'PHOTO_FETCH: only http(s) can be fetched' }, 400);
       }
+      if (!publicAddress(raw)) return jsonResp({ error: 'PHOTO_FETCH: not a public address' }, 400);   // v128
       const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
       let r;
       try {
@@ -3030,6 +3036,7 @@ const TIMER_RING_GAP = 30e3;              // …30 s apart, unless let go first
 const TIMER_SOON_MS = 28e3;               // due this soon: rung from the request that set it (the sweep runs once a minute)
 const TIMERS_PER_DEVICE = 20, TIMERS_PER_PERSON = 40;
 const TIMER_TTL_SEC = 1800;               // a phone out of reach for half an hour: that ring is not worth delivering late
+const TIMER_ONCE = 9, REMINDER_TTL_SEC = 6 * 3600;   // v128 — a reminder (rings: 1): kept as a ring past the third, so its first is its last; and worth delivering hours late
 function timerSleep(env, ms) { return env.__sleep ? env.__sleep(ms) : new Promise(r => setTimeout(r, Math.max(0, ms))); }
 async function timerSet(env, db, claims, body, ctx) {
   const sub = body.sub || {}, keys = sub.keys || {}, key = String(body.key || '');
@@ -3041,9 +3048,9 @@ async function timerSet(env, db, claims, body, ctx) {
   if (!(inMs >= 1000 && inMs <= TIMER_MAX_MS)) return jsonResp({ error: 'PUSH: a timer runs from a second to 31 days.' }, 400);
   const title = pushText(String(body.title || '')).slice(0, 80) || '\u23F0', text = pushText(String(body.body || '')).slice(0, 200);
   const now = Date.now(), due = now + inMs, id = sub.endpoint + '#' + key, project = claims.aud, me = claims.sub;
-  await db.prepare('INSERT INTO push_timers (id, endpoint, project, uid, p256dh, auth, due, ring, title, body, tkey, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9, ?10, ?11) '
-    + 'ON CONFLICT (id) DO UPDATE SET project = ?3, uid = ?4, p256dh = ?5, auth = ?6, due = ?7, ring = 0, title = ?8, body = ?9, at = ?11')
-    .bind(id, sub.endpoint, project, me, String(keys.p256dh), String(keys.auth), due, title, text, key, now).run();
+  await db.prepare('INSERT INTO push_timers (id, endpoint, project, uid, p256dh, auth, due, ring, title, body, tkey, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?12, ?8, ?9, ?10, ?11) '
+    + 'ON CONFLICT (id) DO UPDATE SET project = ?3, uid = ?4, p256dh = ?5, auth = ?6, due = ?7, ring = ?12, title = ?8, body = ?9, at = ?11')
+    .bind(id, sub.endpoint, project, me, String(keys.p256dh), String(keys.auth), due, title, text, key, now, body.rings === 1 ? TIMER_ONCE : 0).run();
   // At most twenty a device and forty a person: the ones set longest ago go.
   const dev = (await db.prepare('SELECT id FROM push_timers WHERE endpoint = ?1 ORDER BY at DESC').bind(sub.endpoint).all()).results || [];
   for (const r of dev.slice(TIMERS_PER_DEVICE)) await db.prepare('DELETE FROM push_timers WHERE id = ?1').bind(r.id).run();
@@ -3071,11 +3078,11 @@ async function timerRing(env, v, db, row) {
   if (!ch || !ch.meta || !ch.meta.changes) return null;
   let status = 0;
   try {
-    const payload = { kind: 'timer', title: row.title, body: row.body, tag: 'mkn-timer-' + row.tkey, timer: row.tkey, ring: next, of: TIMER_RINGS };
+    const payload = { kind: 'timer', title: row.title, body: row.body, tag: 'mkn-timer-' + row.tkey, timer: row.tkey, ring: next > TIMER_RINGS ? 1 : next, of: next > TIMER_RINGS ? 1 : TIMER_RINGS };
     const enc = await pushEncrypt(JSON.stringify(payload), row.p256dh, row.auth);
     const r = await (env.__fetch || fetch)(row.endpoint, { method: 'POST', body: enc, signal: AbortSignal.timeout(8000),
       headers: { Authorization: await vapidAuth(v, row.endpoint), 'Content-Encoding': 'aes128gcm',
-        'Content-Type': 'application/octet-stream', TTL: String(TIMER_TTL_SEC), Urgency: 'high' } });
+        'Content-Type': 'application/octet-stream', TTL: String(next > TIMER_RINGS ? REMINDER_TTL_SEC : TIMER_TTL_SEC), Urgency: 'high' } });
     status = r.status;
   } catch (e) { status = -1; }
   if (status === 404 || status === 410) { try { await db.prepare('DELETE FROM push_timers WHERE endpoint = ?1').bind(row.endpoint).run(); } catch (e) {} }
@@ -4749,6 +4756,16 @@ function decodeLegacy(bytes, cs) {
 // v117 (kitchen-reports #96) — the addresses fetch-url tries for a page, in order: as given; with a stray second '?'
 // in the query made an '&' ("?r=1?Source=…" → "?r=1&Source=…", how Walla's app shares a recipe); without its query.
 // Only addresses that differ from the ones before; the fragment is never sent.
+// v128 (the audit of 29 Dec 2026) — a page or a picture is fetched only from an ordinary public address: no numbers standing for a machine
+// of a private network, no "localhost", no names that exist only inside one, no user name and password in the address. (Cloudflare itself
+// does not let a Worker reach such machines; this is the second lock, and it says so in words.)
+function publicAddress(url) {
+  let u; try { u = new URL(url); } catch (e) { return false; }
+  if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return false;
+  const h = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (h[0] === '[' || /^\d+(\.\d+){3}$/.test(h)) return false;                                   // (new URL has turned 2130706433 and 0x7f.1 into numbers with dots)
+  return h.indexOf('.') > 0 && !/(^|\.)(localhost|local|internal|intranet|lan|home|corp|onion|home\.arpa)$/.test(h);
+}
 function pageUrlTries(url) {
   const out = [url];
   let u;
@@ -5759,4 +5776,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v127 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v128 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

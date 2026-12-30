@@ -531,6 +531,25 @@ await check('…not with anything else in it',                     setDoc(doc(no
 await check('v41.40: three months of history fit',               setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 600 }, (x, i) => [(i % 2 ? 'h' : 'm') + 'cccc' + i.toString(36), Object.assign(dish('2026-10-01', 'A dish with quite a long name, as people do write them'), i % 2 ? { c: 1798400000000 } : {})])), by: 'nora', at: 4 }), true);
 await check('…not more than 600 dishes',                         setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['mcccc' + i.toString(36), dish('2026-12-29', 'x')])), by: 'nora', at: 4 }), false);
 await check('…the Work Planner\'s document takes no meal plan',   setDoc(doc(nora, 'households/L5/planner/current'), { items: {}, by: 'nora', at: 4 }), false);
+// v41.67 — 🏺 slow projects: planner/slow like the meal plan; their photos beside it, for the kitchen's people only.
+const slow = (by, more) => ({ items: { pabc123: { n: 'Biltong', k: 'dry', at: 5 } }, by, at: 5, ...more }), SLOWP = 'households/L5/planner/slow', SPH = 'households/L5/slowPhotos/';
+const snap = (more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), at: 5, ...more });
+await check('a member writes the slow projects',                  setDoc(doc(nora, SLOWP), slow('nora')), true);
+await check('…and reads them',                                    getDoc(doc(nora, SLOWP)), true);
+await check('…not in another person\'s name',                     setDoc(doc(nora, SLOWP), slow('olga')), false);
+await check('…nor with a field of its own',                       setDoc(doc(nora, SLOWP), slow('nora', { x: 1 })), false);
+await check('…nor without end',                                   setDoc(doc(nora, SLOWP), slow('nora', { items: Object.fromEntries(Array.from({ length: 701 }, (_, i) => ['e' + i, 1])) })), false);
+await check('…nobody outside reads them',                         getDoc(doc(nobody, SLOWP)), false);
+await check('…or writes them',                                    setDoc(doc(nobody, SLOWP), slow('nobody')), false);
+await check('a member adds a photo to a project',                 setDoc(doc(nora, SPH + 'xabc12345'), snap()), true);
+await check('…reads it',                                          getDoc(doc(nora, SPH + 'xabc12345')), true);
+await check('…it must be a picture',                              setDoc(doc(nora, SPH + 'xabc12346'), snap({ d: 'https://evil.example/x.jpg' })), false);
+await check('…of a sensible size',                                setDoc(doc(nora, SPH + 'xabc12347'), snap({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(60000) })), false);
+await check('…and nothing beside it',                             setDoc(doc(nora, SPH + 'xabc12348'), snap({ by: 'nora' })), false);
+await check('…under a name of the right kind',                    setDoc(doc(nora, SPH + 'photo'), snap()), false);
+await check('…nobody outside sees it',                            getDoc(doc(nobody, SPH + 'xabc12345')), false);
+await check('…or removes it',                                     deleteDoc(doc(nobody, SPH + 'xabc12345')), false);
+await check('…a member removes it',                               deleteDoc(doc(nora, SPH + 'xabc12345')), true);
 // v41.46 — 🛒 the shopping list: planner/shop says where it is; shopLists/<key> is read and changed by whoever has the key, signed in or not.
 const thing = (n, t) => ({ n, a: '', d: '', t: t || 0, o: 1, k: 0, f: '' }), K1 = 'k'.repeat(40), K2 = 'm'.repeat(40), D1 = 'd'.repeat(40), D2 = 'e'.repeat(40);
 const at5 = (by, more) => ({ key: K1, by, at: 5, ...more }), list5 = (more) => ({ hid: 'L5', items: { iaaaa1: thing('Milk') }, at: 1, ...more });

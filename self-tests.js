@@ -143,6 +143,38 @@ async function shopTestStage(fn) {
     finally { closeShop(); SHOP_APP=app; SHOP_DOOR=door; _shopCome=false; _shopState=''; window.shopDb=sdb; window.shopDoorRef=dref; window.shopPointerRef=pref; Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; _shopMain=was.m; _shopOf=was.of; _shopLid=was.l; _shopLists=was.ls; _shopListsQ=was.lq; _shopListsOut={}; _shopBy=was.by; if('fire' in T) window.firebase=T.fire; }
   });
 }
+// v41.67 — a stage for 🐄 and 🏺 (kitchen-tools.js): the meal plan's (its recipes, its Monday 28 December 2026), and the device's own projects
+// put aside. T.cloud(hid): a kitchen whose document (T.doc) and photos (T.pics) are stood in for; T.fail refuses; T.other(items) is another phone.
+async function toolsTestStage(fn) {
+  await loadKitchenTools();
+  return mealTestStage(async function(T){
+    var keep={}, real={}, names=['askPrompt','shopPutOn','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
+    Object.keys(localStorage).forEach(function(k){ if(/^mkn_slow_/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
+    names.forEach(function(n){ real[n]=window[n]; });
+    window.askPrompt=function(){ return Promise.resolve(T.prompt); }; T.put=[]; window.shopPutOn=function(l){ T.put=T.put.concat(l); return true; };
+    var DEL={ gone:1 }; T.pics={}; T.sent=[];
+    if(!(fire && fire.firestore && fire.firestore.FieldValue)) window.firebase={ firestore:{ FieldValue:{ delete:function(){ return DEL; } } } };
+    var isDel=function(v){ var d=firebase.firestore.FieldValue.delete(); return v===DEL || !!(v && typeof v.isEqual==='function' && v.isEqual(d)); };
+    var snap=function(){ return { exists:!!T.doc, metadata:{ fromCache:false }, data:function(){ return JSON.parse(JSON.stringify(T.doc)); } }; };
+    T.other=function(items){ T.doc=T.doc||{ items:{} }; Object.keys(items).forEach(function(k){ if(items[k]===null) delete T.doc.items[k]; else T.doc.items[k]=items[k]; }); if(T.hear) T.hear(snap()); };
+    window.slowRef=function(hid){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); T.sent.push(d); if(!o || !o.merge) throw new Error('written over the whole document'); T.doc=T.doc||{ items:{} };
+        Object.keys(d.items).forEach(function(k){ if(isDel(d.items[k])) delete T.doc.items[k]; else T.doc.items[k]=JSON.parse(JSON.stringify(d.items[k])); }); return Promise.resolve(); },
+      get:function(){ return T.fail ? Promise.reject(new Error('no network')) : Promise.resolve(snap()); }, onSnapshot:function(f){ T.hear=f; if(T.doc) f(snap()); return function(){ T.hear=null; }; } }; };
+    window.slowPhotoRef=function(hid, pid){ return { set:function(d){ if(T.fail) return Promise.reject(new Error('no network')); T.pics[pid]=d; return Promise.resolve(); }, delete:function(){ if(T.fail) return Promise.reject(new Error('no network')); delete T.pics[pid]; return Promise.resolve(); }, get:function(){ return Promise.resolve({ exists:!!T.pics[pid], data:function(){ return T.pics[pid]; } }); } }; };
+    T.of=function(c){ var M=slowState().M; return Object.keys(M).filter(function(k){ return k.charAt(0)===c; }).map(function(k){ return Object.assign({ id:k }, M[k]); }); };
+    T.day=function(n){ window._mealNow=new Date(2026,11,28+n,10).getTime(); };
+    T.text=function(id){ var e=document.getElementById(id); return e ? e.textContent : ''; };
+    T.mute=function(sel){ return [].filter.call(document.querySelectorAll(sel+' button, '+sel+' input:not([type=file]), '+sel+' select, '+sel+' textarea'), function(x){ return !(x.getAttribute('aria-label') || (x.labels && x.labels.length) || (x.tagName==='BUTTON' && x.textContent.replace(/[^\p{L}\p{N}]/gu,''))); }).map(function(x){ return x.id || x.className || x.tagName; }); };
+    slowTest.reset(); slowTest.load();
+    try{ return await fn(T); }
+    finally {
+      ['slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
+      T.of('e').forEach(function(e){ if(e.i) kvDel('slowimg:'+e.i).catch(function(){}); });
+      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); window._bellUnderTest=false;
+      Object.keys(localStorage).forEach(function(k){ if(/^mkn_slow_/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
+    }
+  });
+}
 window.SELF_TESTS = [
   // ── THE APP'S PARTS (v40.40: twenty-two tests in one) ───────────────────────
   { id:'app_parts_present', group:'Core', name:'The app’s parts are all there: the header, filters, grid and search drawn; its windows, styles and version; storage on this device; the functions every feature starts from (v40.40: 22 tests in one)',
@@ -2338,7 +2370,8 @@ window.SELF_TESTS = [
       // …and the old way is gone from the page and the owner's window.
       var src=await (await fetch(new URL('index.html?t='+Date.now(), location.href), {cache:'no-store'})).text();
       var man=await (await fetch(new URL('manage.js?t='+Date.now(), location.href), {cache:'no-store'})).text();
-      [['index.html',src],['manage.js',man]].forEach(function(f){
+      var kit=await (await fetch(new URL('kitchen-tools.js?t='+Date.now(), location.href), {cache:'no-store'})).text();
+      [['index.html',src],['manage.js',man],['kitchen-tools.js',kit]].forEach(function(f){
         if(/\\'' \+ esc[AH]?\(/.test(f[1]) || /&quot;' \+ escA\(/.test(f[1])) throw new Error(f[0]+' still puts an escaped value between quotes in a handler (use jsA)');
       });
       // 2. A recipe's id goes into buttons as a bare number; its colour into a style.
@@ -6230,7 +6263,7 @@ window.SELF_TESTS = [
       if(appSupportEmail()!==APP_CONFIG.supportMailbox[0]+'@'+APP_CONFIG.supportMailbox[1] || !/@/.test(appSupportEmail())) throw new Error('the contact address does not join: '+appSupportEmail());
       // The page and the owner's page write out no address but the examples in input boxes.
       var ok=function(a){ return /@example\.(com|org|net|invalid)$/i.test(a) || ['your@gmail.com','their@gmail.com','recipient@email.com'].indexOf(a.toLowerCase())!==-1; };
-      for(var f of [location.pathname.replace(/[^/]*$/,'')+'index.html', 'manage.js']){
+      for(var f of [location.pathname.replace(/[^/]*$/,'')+'index.html', 'manage.js', 'kitchen-tools.js']){
         var src=await (await fetch(f+'?t='+Date.now(), { cache:'no-store' })).text();
         var found=(src.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)||[]).filter(function(a){ return !ok(a); });
         if(found.length) throw new Error(f+' writes out '+found.length+' e-mail address(es)');
@@ -16785,7 +16818,7 @@ window.SELF_TESTS = [
       var where={ openExploreModal:'ideas', openSuggestModal:'ideas', openWhatCanIMake:'ideas', openCalcModal:'tools', openConnectHousehold:'people',
         openFamilyChat:'people', openKitchenChats:'people', openGiftsIn:'people', openGiftsOut:'people', openDeleteAsks:'people', openShareAppModal:'people',
         openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools', openShop:'tools',
-        openKitchenTimer:'tools', openCalcPad:'tools' };
+        openKitchenTimer:'tools', openCalcPad:'tools', openSlow:'tools', openCow:'tools' };
       Object.keys(where).forEach(function(f){
         var it=m.querySelectorAll('[onclick*="'+f+'("]');
         if(it.length!==1) throw new Error(f+' is in ··· More '+it.length+' times');
@@ -16794,8 +16827,8 @@ window.SELF_TESTS = [
       });
       // v39.55 — 15 with 🗑️ Requests to delete (shown to the owner and admins while there are requests); v40.05 — 16 with 🗓️ Work Planner;
       // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan;
-      // v41.42 — 20 with 🛒 Shopping list
-      if(m.querySelectorAll('.set-body .drop-item').length!==20) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 20');
+      // v41.42 — 20 with 🛒 Shopping list; v41.67 — 22 with 🏺 Slow projects and 🐄 The butcher's cow
+      if(m.querySelectorAll('.set-body .drop-item').length!==22) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 22');
       // v39.30 — Tony: "the titles … to become the only menu items under More. Clicking any of them will open a sub menu
       // with whatever is under the same title right now … in the same menu, expanding downwards, pushing the next title down."
       var seen=function(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden'; };
@@ -30880,6 +30913,163 @@ window.SELF_TESTS = [
         if(_ingsFilling) throw new Error('left as "filling": a new row would not get the cursor');
       } finally { document.removeEventListener('focusin', on, true); while(tb.firstChild) tb.removeChild(tb.firstChild); keep.forEach(function(x){ tb.appendChild(x); });
         ov.className=was; if(wasStyle===null) ov.removeAttribute('style'); else ov.setAttribute('style', wasStyle); }
+    } },
+
+  // ── 🐄 the butcher's cow and 🏺 slow projects (v41.67) ──
+  { id:'cow_tool', group:'Features', name:'🐄 The butcher’s cow: every cut drawn, named and found in any language; how to cook it; the shopping list; the kitchen’s own recipes (v41.67)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        recipes=recipes.concat([ normalizeRecipe({ id:990411, uid:'u-cow-1', name:'Smoked brisket', category:'Dinner', ingredients:[{a:'2 kg',n:'brisket'}], steps:['Smoke.'] }) ]);
+        await openCow(); var ov=document.getElementById('cowOverlay'); if(!ov) throw new Error('it does not open');
+        // the table is whole: nineteen numbers and five letters, each with its names, a line, a way to cook it, a piece of the drawing and a line in the list
+        var bad=[], nums=COW_CUTS.map(function(c){ return c[0]; });
+        if(nums.length!==24 || nums.slice(0,19).join()!==Array.from({length:19},function(_,i){ return i+1; }).join()) throw new Error('the cuts are '+nums);
+        COW_CUTS.forEach(function(c){ var d=COW_CUT[c[0]]; if(!d || !d.say || !/^[grskmd]+$/.test(d.how) || d.n.length!==9 || !d.n[0] || !d.n[1]) bad.push(c[0]+' in the table');
+          if(ov.querySelectorAll('svg [data-cut="'+c[0]+'"]').length<1) bad.push(c[0]+' in the drawing'); });
+        if(ov.querySelectorAll('.cw-item').length!==24) bad.push(ov.querySelectorAll('.cw-item').length+' lines in the list'); if(bad.length) throw new Error('missing: '+bad.join(', '));
+        // the keyboard does not jump up over the drawing
+        await wait(90); if(document.activeElement && document.activeElement.id==='cwQ') throw new Error('the search box takes the focus by itself');
+        // found by a name in any language, without its accents too, or by its number
+        var first=function(q){ var r=cowFind(q); return r && r[0] ? String(r[0].id) : ''; };
+        [['vacío','17'],['vacio','17'],['Vac','17'],['בריסקט','3'],['brisket','3'],['5','5'],['19','19'],['picaña','picanha'],['entraña','skirt'],['Tafelspitz','picanha'],['onglet','hanger'],['שייטל','13'],['osso buco','18'],['20',''],['zzz','']].forEach(function(x){ if(first(x[0])!==x[1]) bad.push(x[0]+' gives '+(first(x[0])||'nothing')); });
+        if(bad.length) throw new Error('found wrongly: '+bad.join(', '));
+        var q=document.getElementById('cwQ'), type=function(w){ q.value=w; q.dispatchEvent(new Event('input')); };
+        type('zzz'); if(ov.querySelectorAll('.cw-item').length || !/No cut has that name|1/.test(ov.textContent)) throw new Error('a name nobody knows still shows cuts');
+        type(''); if(ov.querySelectorAll('.cw-item').length!==24) throw new Error('an emptied box does not bring all the cuts back');
+        // a way of cooking shows its cuts, tapped again: all of them
+        cowHow('r'); var n=ov.querySelectorAll('.cw-item').length; if(!n || n>=24) throw new Error('oven roast shows '+n+' cuts'); cowHow('r'); if(ov.querySelectorAll('.cw-item').length!==24) throw new Error('a second tap does not show them all');
+        // tapped on the drawing: its number, its names, the kitchen's recipe with it
+        var piece=ov.querySelector('svg [data-cut="3"]'); piece.dispatchEvent(new MouseEvent('click', { bubbles:true })); var card=document.getElementById('cwCut');
+        if(!card || !/pecho/.test(card.textContent) || !/בריסקט/.test(card.textContent) || !/Smoked brisket/.test(card.textContent)) throw new Error('the card of 3 says: '+(card ? card.textContent.slice(0,200) : 'nothing'));
+        cowBuy(); if(T.put.length!==1 || !T.put[0].n || T.put[0].d!=='meat') throw new Error('the shopping list got '+JSON.stringify(T.put));
+        var mute=T.mute('#cowOverlay'); if(mute.length) throw new Error('without a name to be read out: '+mute);
+        // its recipe opens over it, and closing the cow leaves nothing behind
+        cowRecipe(0); var v=document.getElementById('viewOverlay'); if(!v.classList.contains('open') || viewId!==990411) throw new Error('its recipe does not open'); if(!(ov.compareDocumentPosition(v)&4)) throw new Error('the recipe opens behind the cow'); closeM('viewOverlay');
+        closeM('cowOverlay'); if(document.getElementById('cowOverlay')) throw new Error('✕ leaves the window behind');
+        // lean cuts that dry well lead to a slow project of their own
+        await openCow({ cut:'15' }); cowDry(); var f=slowState().form; if(!f || f.k!=='dry') throw new Error('“Dry it” does not start a drying project'); closeM('slowEditOverlay');
+      });
+    } },
+
+  { id:'cow_in_recipes', group:'Features', name:'🐄 A cut of beef recognised in a recipe, in many languages, and nothing that only sounds like one (v41.67)',
+    test: async()=>{
+      var bad=[];
+      // [the line, the recipe's name, the cuts]
+      [['1 kg brisket','','3'],['200 g al vacío beef','',''],['Vacío entero','','17'],['2 chicken fillets','',''],['פילה בקר','','12'],['פילה סלמון','',''],['500 גרם כתף מספר 5','','5'],['2 כפות שמן','',''],['בשר מספר 8','צ׳ולנט','8'],['1 ק"ג שריר','קדירת בקר','18'],['1 ק"ג שריר','קדירה',''],['1 lb beef short ribs','','9'],['pork ribs','',''],
+        ['Entrecôte de bœuf','','1'],['filet mignon','','12'],['1 kg beef shin','','18'],['neck of the bottle','',''],['lamb neck','',''],['600 g Tafelspitz','','picanha'],['1 kg de aguja de ternera','','2'],['говяжья грудинка','','3'],['отварная грудинка куриная','',''],['牛バラ肉 200g カルビ','','9'],['אסאדו עם עצם','','9'],['צלעות טלה','',''],['chuck','Beef stew','2'],
+        ['chopped shank ends of leek','',''],['באנטריקוט','','1'],['Roast beef slices','',''],['5 oxtails','','tail'],['צוואר','תבשיל בקר','10'],['חזה עוף','',''],['1 rump steak','','13'],['flat iron steak','','5'],['sirloin tip','','14'],['top round','','16'],['Noix de Saint-Jacques','',''],['pork tenderloin','',''],['cheeks','Braised ox cheeks','cheek'],['flank steak with porcini','','17'],['филе индейки','',''],['говяжья вырезка','','12']
+      ].forEach(function(x){ var got=cowCutsInLine(x[0], x[1]).join(); if(got!==x[2]) bad.push('“'+x[0]+'” gives '+(got||'nothing')+', not '+(x[2]||'nothing')); });
+      [['Quick pickled onions','pickle'],['מלפפונים חמוצים','pickle'],['Biltong','dry'],['ג׳רקי ביתי','dry'],['ビーフジャーキー','dry'],['Kimchi','ferment'],['לימונים כבושים','preserve'],['מחמצת','starter'],['לחם מחמצת',''],['Sourdough bread',''],['Gravlax','cure'],['Curry',''],['Chicken soup',''],['Limoncello','infuse'],['Настойка из вишни','infuse'],['Kimchi fried rice',''],['Pastrami sandwich','']
+      ].forEach(function(x){ var got=slowKindOf({ name:x[0] }); if(got!==x[1]) bad.push('🏺 “'+x[0]+'” gives '+(got||'nothing')+', not '+(x[1]||'nothing')); });
+      if(bad.length) throw new Error(bad.join('; '));
+      await toolsTestStage(async function(T){
+        recipes=recipes.concat([ normalizeRecipe({ id:990412, uid:'u-cow-2', name:'Biltong', category:'Dinner', ingredients:[{a:'2 kg',n:'beef silverside'}], steps:['Dry.'] }) ]);
+        var btn=function(rx){ return [].filter.call(document.querySelectorAll('#viewOverlay .action-btn'), function(b){ return rx.test(b.getAttribute('onclick')||''); }); };
+        openView(990403); if(btn(/openCow|slowFromRecipe/).length) throw new Error('a soup without beef has a 🐄 or 🏺 button'); closeM('viewOverlay');
+        openView(990412); if(btn(/openCow/).length!==1 || btn(/slowFromRecipe/).length!==1) throw new Error('biltong of silverside has '+btn(/openCow/).length+' 🐄 and '+btn(/slowFromRecipe/).length+' 🏺 buttons');
+        await openCow({ cuts:'15' }); var ov=document.getElementById('cowOverlay'); if(!ov.querySelector('#cwCut')) throw new Error('🐄 does not open at the recipe’s cut'); closeM('cowOverlay');
+        await slowFromRecipe(990412); var f=slowState().form; if(!f || f.k!=='dry' || f.n!=='Biltong' || !f.r) throw new Error('🏺 starts '+JSON.stringify(f && { k:f.k, n:f.n, r:f.r }));
+        var id=slowSave(); closeM('viewOverlay'); await openSlow({ id:id }); if(!/Biltong/.test(T.text('slowOneBody'))) throw new Error('the project does not lead back to its recipe');
+        slowRecipe(); if(viewId!==990412 || !document.getElementById('viewOverlay').classList.contains('open')) throw new Error('its recipe does not open'); closeM('viewOverlay');
+      });
+    } },
+
+  { id:'slow_project', group:'Features', name:'🏺 A slow project: its days, what to do today, done and undone, its weight, longer, finished, made again, removed (v41.67)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        await openSlow(); if(!document.getElementById('slowOverlay')) throw new Error('it does not open');
+        slowMake(); slowKind('dry'); var f=slowState().form; if(f.l!==7 || f.o!==40 || f.steps.length!==1) throw new Error('dried meat comes with '+JSON.stringify(f));
+        if(slowSave()!==false) throw new Error('a project without a name was kept');
+        document.getElementById('slName').value='Biltong'; document.getElementById('slG').value='1000'; document.getElementById('slBell').checked=false; slowBell(false);
+        slowStepAdd(); var rows=document.querySelectorAll('#slowEditOverlay .sl-step'); rows[1].querySelector('.sl-st').value='Wipe the rack'; rows[1].querySelector('.sl-sd').value='3'; rows[1].querySelector('.sl-sv').value='2';
+        var mute=T.mute('#slowEditOverlay'); if(mute.length) throw new Error('the form has fields without a name: '+mute);
+        var id=slowSave(), P=function(){ return Object.assign({ id:id }, slowState().M[id]); }, due=function(){ return slowTest.tasks(P()).map(function(x){ return x.t; }).join(); };
+        if(!id || !document.getElementById('slowOneOverlay')) throw new Error('its page does not open'); if(due()) throw new Error('something is due on the first day: '+due());
+        // day 2: weigh it; day 3: the rack as well, every second day from then on
+        T.day(1); if(due()!=='Weigh it') throw new Error('due on day 2: '+due()); T.day(2); if(due()!=='Weigh it,Wipe the rack') throw new Error('due on day 3: '+due());
+        var rack=T.of('s').filter(function(s){ return s.t==='Wipe the rack'; })[0].id; slowDone(rack); if(due()!=='Weigh it') throw new Error('done, it is still due'); T.toastAction(); if(due()!=='Weigh it,Wipe the rack') throw new Error('Undo did not bring it back'); slowDone(rack);
+        T.day(3); if(due()!=='Weigh it') throw new Error('due on day 4: '+due()); T.day(4); if(due()!=='Weigh it,Wipe the rack') throw new Error('due on day 5: '+due());
+        // weighed: the diary has it, the task is done, the share lost is told; 40% lost: it may be ready before its days are over
+        slowTest.apply({}); document.getElementById('slW').value='750'; slowWeigh(); if(due()!=='Wipe the rack' || slowTest.lost(P())!==25 || slowTest.isReady(P())) throw new Error('750 of 1000: '+JSON.stringify([due(), slowTest.lost(P()), slowTest.isReady(P())]));
+        document.getElementById('slW').value='600'; slowWeigh(); if(!slowTest.isReady(P())) throw new Error('40% lighter and not told that it may be ready');
+        // a note; what is half written stays when another phone's change redraws the page
+        var note=document.getElementById('slNote'); note.value='Smells <b>good</b>'; slowTest.apply({}); if(document.getElementById('slNote').value!=='Smells <b>good</b>') throw new Error('a half written note was lost'); slowNote();
+        if(document.querySelector('#slowOneBody .sl-log b') || !/Smells <b>good<\/b>/.test(T.text('slowOneBody'))) throw new Error('a note is not shown as written');
+        var line=T.of('e').filter(function(e){ return e.y==='n'; })[0].id; await slowDrop(line); if(slowState().M[line]) throw new Error('a line does not go'); T.toastAction(); if(!slowState().M[line]) throw new Error('…or come back');
+        mute=T.mute('#slowOneOverlay'); if(mute.length) throw new Error('its page has buttons without a name: '+mute);
+        // longer, finished with a note, made again (its steps, not its diary), removed with all that is its own
+        T.choose='3'; await slowLonger(); if(P().l!==7 || P().o!==0 || slowTest.isReady(P())) throw new Error('three more days: '+JSON.stringify([P().l, P().o]));
+        T.prompt=null; await slowFinish(); if(P().z) throw new Error('“Not yet” finished it'); T.prompt='Less salt'; await slowFinish(); if(P().z!=='2027-01-01' || P().m!=='Less salt' || due()) throw new Error('finished: '+JSON.stringify(P()));
+        slowAgain(); f=slowState().form; if(f.id || f.n!=='Biltong' || f.steps.length!==2 || f.b!=='2027-01-01') throw new Error('made again: '+JSON.stringify(f)); var two=slowSave(); if(!two || two===id || T.of('e').some(function(e){ return e.p===two; })) throw new Error('the new one has the old one’s diary');
+        slowOne(id); T.yes=false; await slowRemove(); if(!slowState().M[id]) throw new Error('removed though the answer was no'); T.yes=true; await slowRemove();
+        if(slowState().M[id] || T.of('s').concat(T.of('e')).some(function(x){ return x.p===id; }) || !slowState().M[two]) throw new Error('what is left after removing it: '+Object.keys(slowState().M));
+        // each kind draws its own vessel, young and ripe
+        Object.keys(slowTest.KIND).forEach(function(k){ [0,1].forEach(function(t){ if(!/^<svg/.test(slowTest.art(k,t)) || /NaN|undefined/.test(slowTest.art(k,t))) throw new Error('the drawing of '+k+' is broken'); }); });
+        // a shelf holds twenty at once
+        var many={}; for(var i=0;i<19;i++) many['pmany00'+(10+i)]={ n:'x'+i, k:'other', b:'2026-12-28', l:5, at:i }; slowTest.apply(many); if(slowMake()!==false) throw new Error('a twenty-first project was started');
+      });
+    } },
+
+  { id:'slow_project_shared', group:'Features', name:'🏺 Slow projects shared by the kitchen: two phones, no connection, photos, junk refused, who may remove (v41.67)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        // begun without an account: on this device; after signing in it is the kitchen's
+        slowTest.apply({ pdevice01:{ n:'Limoncello', k:'infuse', b:'2026-12-20', l:21, w:'', at:1 } });
+        if(!/"pdevice01":/.test(localStorage.getItem('mkn_slow_device')||'')) throw new Error('not kept on the device'); if(T.sent.length) throw new Error('sent without an account');
+        T.cloud('hslow1'); await openSlow(); await wait(10); if(!T.doc || !T.doc.items.pdevice01) throw new Error('not given to the kitchen after signing in'); if(localStorage.getItem('mkn_slow_device')) throw new Error('still kept as the device’s own');
+        if(T.sent[0].by!=='u-meal' || Object.keys(T.sent[0]).sort().join()!=='at,by,items') throw new Error('sent as '+Object.keys(T.sent[0]));
+        // another phone adds; junk in the document is refused
+        T.other({ pother001:{ n:'Kimchi', k:'ferment', b:'2026-12-28', l:21, w:'u-else', at:2 }, pbad:{ n:'x' }, eodd00001:{ p:'pother001', y:'i', d:'2026-12-28', i:'"><img', t:'' }, 'p<b>12345':{ n:'x', b:'2026-12-28' }, pnodate01:{ n:'x', b:'soon' } });
+        var M=slowState().M; if(!M.pother001 || M.pbad || M['p<b>12345'] || M.pnodate01) throw new Error('taken in: '+Object.keys(M)); if(M.eodd00001 && M.eodd00001.i) throw new Error('a photo’s name that is none was taken in'); slowTest.apply({ eodd00001:null });
+        // no connection: kept, not lost when the kitchen's document comes again, and sent later
+        T.fail=true; slowOne('pdevice01'); document.getElementById('slNote').value='Shaken'; slowNote(); await wait(10); var e=T.of('e')[0].id; if(T.doc.items[e]) throw new Error('the test’s own server took it'); T.other({}); if(!slowState().M[e]) throw new Error('a line written without a connection was lost');
+        T.fail=false; await slowTest.flush(); if(!T.doc.items[e] || Object.keys(slowState().Q).length) throw new Error('not sent when the connection came back');
+        // a photo: a small JPEG of its own, on the page, for the kitchen; taken out, it is deleted there
+        var cv=document.createElement('canvas'); cv.width=900; cv.height=600; cv.getContext('2d').fillRect(0,0,900,600); var blob=await new Promise(function(ok){ cv.toBlob(ok, 'image/png'); });
+        await slowPhoto({ files:[blob], value:'' }); await wait(30); var pid=Object.keys(T.pics)[0]; if(!pid || !/^data:image\/jpeg;base64,/.test(T.pics[pid].d) || Object.keys(T.pics[pid]).sort().join()!=='at,d') throw new Error('the photo is not the kitchen’s'); if(!/^x[0-9a-z]{7,20}$/.test(pid) || T.pics[pid].d.length>200000) throw new Error('its name or size is not what the rules take');
+        for(var i=0;i<40 && !document.querySelector('#slowOneBody img.sl-photo');i++) await wait(10); if(!document.querySelector('#slowOneBody img.sl-photo')) throw new Error('the photo is not on the page');
+        var pe=T.of('e').filter(function(x){ return x.i===pid; })[0].id; T.yes=true; await slowDrop(pe); await wait(10); if(T.pics[pid] || T.doc.items[pe]) throw new Error('the photo is still with the kitchen');
+        // not everybody removes: whoever started it does, or the kitchen's owner and admins
+        slowOne('pother001'); T.confirm=null; await slowRemove(); if(T.confirm || !slowState().M.pother001) throw new Error('somebody else’s project can be removed by a member'); _household.role='admin'; await slowRemove(); await wait(10); if(T.doc.items.pother001) throw new Error('an admin cannot remove it');
+        // another account on this device sees nothing of it
+        closeM('slowOverlay'); if(!T.clearedKeys().some(function(k){ return k==='mkn_slow_hslow1'; })) throw new Error('the kitchen’s projects stay on the device for the next account'); slowTest.reset(); if(Object.keys(slowState().M).length) throw new Error('…or in the page');
+      });
+    } },
+
+  { id:'slow_reminders', group:'Features', name:'🏺 Slow projects’ reminders: one a day at the chosen hour, one ring, taken back when done; a tap opens the project (v41.67)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var now=new Date(2026,11,28,8).getTime();
+        slowTest.apply({ pbell0001:{ n:'Biltong', k:'dry', b:'2026-12-28', l:4, at:1 }, sbell0001:{ p:'pbell0001', t:'Weigh it', d:2, v:1, z:'', o:0 }, pbell0002:{ n:'Beef', k:'cure', b:'2026-12-28', l:3, at:2 }, sbell0002:{ p:'pbell0002', t:'Turn it over', d:1, v:1, z:'', o:0 } });
+        if(slowTest.bellPlan(now).length) throw new Error('reminders nobody asked for');
+        localStorage.setItem('mkn_slow_bell', JSON.stringify({ h:'09:00', on:{ pbell0001:1, pbell0002:1 } }));
+        var plan=slowTest.bellPlan(now), day=function(iso){ return plan.filter(function(x){ return x.key.indexOf('slow:'+iso)===0; }); };
+        if(plan.length!==10) throw new Error(plan.length+' reminders are set at once, not ten'); if(plan.some(function(x, i){ return i && x.at<=plan[i-1].at; })) throw new Error('two reminders on one day');
+        if(day('2026-12-28')[0].key!=='slow:2026-12-28:pbell0002' || new Date(day('2026-12-28')[0].at).getHours()!==9) throw new Error('today’s is '+JSON.stringify(day('2026-12-28')));
+        if(day('2026-12-29')[0].key!=='slow:2026-12-29' || !/Biltong/.test(day('2026-12-29')[0].text) || !/Beef/.test(day('2026-12-29')[0].text)) throw new Error('two projects on one day: '+JSON.stringify(day('2026-12-29')));
+        slowDone('sbell0002'); if(slowTest.bellPlan(now)[0].key.indexOf('slow:2026-12-28')===0) throw new Error('done, and still to be reminded of today'); if(slowTest.bellPlan(new Date(2026,11,28,9,30).getTime()).some(function(x){ return x.key.indexOf('slow:2026-12-28')===0; })) throw new Error('a reminder for an hour that is past');
+        // handed over once, with one ring; changed, set again; not wanted, taken back
+        var set=[], gone=[]; window._bellUnderTest=true; window.bellSet=function(k, ms, t, b, r){ set.push([k, r, b]); return Promise.resolve(true); }; window.bellCancel=function(k){ gone=gone.concat(k); }; var real=Date.now; Date.now=function(){ return now; };
+        try{
+          await slowTest.bells(); if(set.length!==10 || set.some(function(x){ return x[1]!==1; })) throw new Error('handed over: '+JSON.stringify(set.slice(0,3)));
+          set=[]; await slowTest.bells(); if(set.length || gone.length) throw new Error('handed over twice');
+          slowTest.apply({ pbell0002:null, sbell0002:null }); await slowTest.bells(); if(!set.length || set.some(function(x){ return /Beef/.test(x[2]); })) throw new Error('a removed project is still in the reminders');
+          localStorage.setItem('mkn_slow_bell','{}'); await slowTest.bells(); if(!gone.length || localStorage.getItem('mkn_slow_sent')!=='{}') throw new Error('switched off, and not taken back');
+        } finally { Date.now=real; }
+        // the notification's tap
+        await slowFromBell('slow:2026-12-29:pbell0001'); if(!/Biltong/.test(T.text('slowOneOverlayTitle'))) throw new Error('a tap on the reminder does not open its project');
+      });
+    } },
+
+  { id:'kitchen_tools_words', group:'Languages', name:'🐄 🏺 Every word of kitchen-tools.js is on the list that gets translated, and each cut’s name under a key of its own (v41.67)',
+    test: async()=>{
+      await loadKitchenTools(); var src=await (await fetch(new URL('kitchen-tools.js?t='+Date.now(), location.href), { cache:'no-store' })).text(), miss={}, has={}; I18N_EXTRA.concat(['Done','Undo','Open','Remove','How often','Something else','\u{1F3FA} Slow projects','\u{1F404} The butcher\u2019s cow']).forEach(function(k){ has[k]=1; });
+      var need=function(k){ if(!has[k]) miss[k]=1; }, rx=/\b(?:waSay|say)\('((?:[^'\\]|\\.)+)'/g, m, n=0; while((m=rx.exec(src))){ n++; need(JSON.parse('"'+m[1].replace(/\\'/g,"'").replace(/"/g,'\\"').replace(/\\u\{([0-9A-F]+)\}/g,function(_,h){ return String.fromCodePoint(parseInt(h,16)); })+'"')); }
+      if(n<60) throw new Error('only '+n+' phrases found: the search no longer fits the file');
+      Object.keys(slowTest.KIND).forEach(function(k){ need(slowTest.KIND[k][1]); slowTest.KIND[k][5].forEach(function(s){ need(s[0]); }); }); COW_CUTS.forEach(function(c){ need('Beef cut: '+c[2]); need(COW_CUT[c[0]].say); });
+      // what is chosen before it is said: '…' ? '…' : '…' and the like (three words or more, or with a {1})
+      (src.match(/(?:\? |: |\|\| |return )'[A-Z{](?:[^'\\\n]|\\.)*'/g)||[]).map(function(x){ return x.replace(/^[^']*'|'$/g,''); }).filter(function(x){ return !/[<>=;"]/.test(x) && (/\{1\}/.test(x) || x.split(' ').length>2); }).forEach(function(x){ need(x.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){ return String.fromCharCode(parseInt(h,16)); }).replace(/\\'/g,"'")); });
+      if(Object.keys(miss).length) throw new Error('not on the list: '+Object.keys(miss).join(' | '));
     } },
 
   // ── 📅 the weekly meal plan (v41.37) ──

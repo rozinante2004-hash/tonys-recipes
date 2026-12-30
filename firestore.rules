@@ -431,6 +431,14 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int
           && request.resource.data.items is map && request.resource.data.items.size() <= 600;
+        // v41.67 — 🏺 the slow projects (Tony, 30 Dec 2026: "I like #2 and 3. Please make them happen"), `planner/slow` = { items:
+        // { <id>: a project (p…), a step of it (s…) or a line of its diary (e…) }, by (the writer), at }: the meal plan's way,
+        // merged in by id, by everyone in the kitchen.
+        allow create, update: if isMember(hid) && doc == 'slow'
+          && request.resource.data.keys().hasOnly(['items', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is int
+          && request.resource.data.items is map && request.resource.data.items.size() <= 700;
         // v41.46 — 🛒 where the kitchen's shopping list is: `planner/shop` = { key (shopLists/<key>, below), turn (somebody left:
         // the app of whoever runs the kitchen moves the list), by, at }. Everyone in the kitchen reads it; the first one makes it.
         allow create, update: if isMember(hid) && doc == 'shop'
@@ -439,6 +447,16 @@ service cloud.firestore {
           && request.resource.data.at is int
           && shopKeyOk(request.resource.data.key)
           && (!('turn' in request.resource.data) || request.resource.data.turn is bool);
+      }
+      // v41.67 — the photos of a slow project's diary, each a small JPEG and nothing else, for the kitchen's members only
+      match /slowPhotos/{pid} {
+        allow read: if isMember(hid) || beingDeleted(hid);
+        allow create, update: if isMember(hid) && pid.matches('x[0-9a-z]{7,20}')
+          && request.resource.data.keys().hasOnly(['d', 'at'])
+          && request.resource.data.at is int
+          && request.resource.data.d is string && request.resource.data.d.size() <= 200000
+          && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+        allow delete: if isMember(hid) || beingDeleted(hid);
       }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);

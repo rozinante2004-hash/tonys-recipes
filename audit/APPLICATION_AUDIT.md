@@ -315,8 +315,8 @@ Asked for by the owner (Master prompt V3.1). **What was found, how it is known, 
 - **Effort:** S
 - **Dependencies:** **the owner’s yes: one server serves every copy, so it is live for everybody at once**
 - **Risk:** none known; every existing check of the server passes with it
-- **Validation:** `audit/patches/worker-v128-public-addresses.patch`, tried in a copy
-- **Status:** DEFERRED (the owner, 29 Dec: with the next change of the server)
+- **Validation:** `tests/worker-cors.mjs`
+- **Status:** FIXED (Worker v128, 30 Dec, with v41.67, as the owner asked)
 
 ### AUD-20 — A browser short of space may clear the recipes of someone who is not signed in
 

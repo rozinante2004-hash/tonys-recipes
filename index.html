@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.66 -->
+<!-- Tony's Recipes Collection v41.67 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7534,7 +7534,7 @@ async function bellSubscription() {
   return sub;
 }
 // Hand a timer to the server: it rings `ms` from now unless let go. False when it cannot (then it rings only in the app).
-async function bellSet(key, ms, title, body) {
+async function bellSet(key, ms, title, body, rings) {   // rings: 1 — a reminder, not a timer (v41.67)
   if (window._selfTestRunning && !window._bellUnderTest) return false;
   if (bellState() !== 'on' || !bellServerOn() || !(window._fbUser || iosCan('timers')) || !(ms >= 1000)) return false;
   try {
@@ -7546,7 +7546,7 @@ async function bellSet(key, ms, title, body) {
     var sub = await bellSubscription();
     if (!sub) return false;
     var r = await pushWorker({ action: 'push-timer', key: key, inMs: Math.round(ms), title: String(title || '').slice(0, 80),
-      body: String(body || '').slice(0, 200), sub: sub.toJSON() });
+      body: String(body || '').slice(0, 200), sub: sub.toJSON(), rings: rings === 1 ? 1 : undefined });
     if (!r.ok) { syncLog('error', 'A timer will ring only while the app is open', { status: r.status, reason: String(r.d.error || '').slice(0, 140) }); return false; }
     var ks = bellKeys(); ks[key] = Date.now() + ms; bellKeys(ks);
     return true;
@@ -7675,11 +7675,11 @@ document.addEventListener('visibilitychange', function(){
   if (/^[A-Za-z0-9_.:-]{1,80}$/.test(t)) {
     var rest = location.search.replace(/[?&]timer=[^&]*/, '').replace(/^&/, '?');
     try { history.replaceState(history.state, '', location.pathname + rest + location.hash); } catch(e) {}
-    setTimeout(function(){ bellQuietDone(); if (t === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); }, 600);
+    setTimeout(function(){ bellQuietDone(); if (t === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (typeof slowFromBell === 'function') slowFromBell(t); }, 600);
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
     var d = e.data || {};
-    if (d.type === 'mkn-timer') { bellQuietDone(); if (d.timer === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); }
+    if (d.type === 'mkn-timer') { bellQuietDone(); if (d.timer === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (typeof slowFromBell === 'function') slowFromBell(String(d.timer || '')); }
   });
 })();
 window.bellSet = bellSet; window.bellCancel = bellCancel; window.bellState = bellState; window.bellOffer = bellOffer;
@@ -8658,6 +8658,7 @@ function openLinkedRecipeObj(r, hid) {
     +     '<button class="action-btn" id="linkedCopyBtn" onclick="saveLinkedCopy()">\u{1F4E5} Save a copy to my recipes</button>'
     +     '<button class="action-btn" onclick="shopFromRecipe(null,true)">\u{1F6D2} Shopping list</button>'   // v41.42
     +     (isCollection(r) ? '' : '<button class="action-btn" onclick="mealFromRecipe(null,true)" title="Put it on a day of the weekly meal plan">\u{1F4C5} Meal plan</button>')   // v41.37
+    +     slowBtn(r, 0, true) + cowBtn(r)   // v41.67
     +   '</div>'
     + '</div>';
   var ov = document.getElementById('linkedViewOverlay');
@@ -10320,7 +10321,7 @@ function localUnsent() {
 // Planner's and the meal plan's copy (the next account to sign in here met the last one's plan, and could save it into its own kitchen).
 function localCopyKeys() {
   var out = [];
-  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|edit_draft|shop_(?!mute$))/.test(k)) out.push(k); }
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|slow_|edit_draft|shop_(?!mute$))/.test(k)) out.push(k); }
   return out;
 }
 async function localCopyClear(why) {
@@ -10332,6 +10333,7 @@ async function localCopyClear(why) {
   } catch(e) {}
   try { await idbClearAll(); } catch(e) {}
   if (typeof shopImgClear === 'function') await shopImgClear();   // v41.44 — the shopping list's photos too
+  if (typeof slowForget === 'function') await slowForget();   // v41.67 — and the slow projects' photos and reminders
   recipes = []; nextId = 10; _offlineQueue = false; _pendingCloudDeletes = {};
   _cloudRecipeBase = {}; _cloudRecipeStamp = {}; _lastCloudMetaAt = null;
   _cloudPhotoStamps = {}; _cloudPhotoIds = {}; _cloudPhotoSums = {}; _photoAwaited = {};   // v40.38 — kept between openings now: another account's go too
@@ -10478,12 +10480,12 @@ async function householdWipe(hid, onStep) {
     }
   }
   try { await shopWipe(hid, inBatches); } catch (e) { shopLog('The household’s shopping list could not be deleted')(e); }   // v41.46 — before the page that says where it is
-  var kinds = ['recipes', 'photos', 'secretRecipes', 'secretPhotos', 'chats', 'state', 'planner'];   // v38.96 — 🔒 the secret ones too; v40.05 — the Work Planner
+  var kinds = ['recipes', 'photos', 'secretRecipes', 'secretPhotos', 'chats', 'state', 'planner', 'slowPhotos'];   // v38.96 — 🔒 the secret ones too; v40.05 — the Work Planner
   for (var k = 0; k < kinds.length; k++) {
     if (onStep) onStep(k, 'Deleting the ' + kinds[k] + '…');
     var snap, refs = [];
     try { snap = await hhRef(hid).collection(kinds[k]).get(); }
-    catch (e) { if (/^secret|^planner$/.test(kinds[k]) && e && e.code === 'permission-denied') continue; throw e; }   // v38.99 — rules not yet there
+    catch (e) { if (/^secret|^planner$|^slowPhotos$/.test(kinds[k]) && e && e.code === 'permission-denied') continue; throw e; }   // v38.99 — rules not yet there
     snap.forEach(function(d){ refs.push(d.ref); });
     await inBatches(refs);
   }
@@ -13655,7 +13657,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.66';
+var APP_VERSION = 'v41.67';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -17976,7 +17978,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.66</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.67</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18068,7 +18070,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.66</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.67</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18254,7 +18256,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             </div>
           </div>
           <div class="more-sec set-group" data-sec="tools" data-group="tools">
-            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, the timer, the calculator and the measurement converter" onclick="moreGroup('tools')">🧰 Tools</button>
+            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter and the butcher’s cow" onclick="moreGroup('tools')">🧰 Tools</button>
             <div class="set-body">
             <!-- v41.42 — Tony, 27 Dec 2026: "a shopping list app inside the Tools menu, which could be opened independently by clicking an icon" -->
             <button class="drop-item" id="shopMenuItem" title="One list for the whole kitchen, by department" onclick="closeDrop('moreDrop');openShop()">🛒 Shopping list</button>
@@ -18262,10 +18264,13 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             <button class="drop-item" id="mealItem" title="Seven days of dishes, and one shopping list for all of them" onclick="closeDrop('moreDrop');openMeals()">📅 Weekly Meal Plan</button>
             <!-- v40.05 — Tony: "a Work Planner, located under More…" -->
             <button class="drop-item" id="planItem" onclick="closeDrop('moreDrop');openPlanner()">🗓️ Work Planner</button>
+            <!-- v41.67 — Tony, 30 Dec 2026, of six ideas: "I like #2 and 3. Please make them happen" -->
+            <button class="drop-item" id="slowItem" title="Pickles, dried meat, a cure, a sourdough starter: their days, what to do today, notes, photos and weight" onclick="closeDrop('moreDrop');openSlow()">🏺 Slow projects</button>
             <!-- v40.15 — Tony: "I would like to add 2 tools under the Tools menu: A simple calculator and a timer." -->
             <button class="drop-item" id="ktmItem" onclick="closeDrop('moreDrop');openKitchenTimer()">⏳ Timer</button>
             <button class="drop-item" id="kpadItem" onclick="closeDrop('moreDrop');openCalcPad()">🧮 Calculator</button>
             <button class="drop-item" onclick="closeDrop('moreDrop');openCalcModal()">⚖️ Measurement converter</button>
+            <button class="drop-item" id="cowItem" title="Every cut of beef: its number, its name in other countries, how to cook it, and your recipes with it" onclick="closeDrop('moreDrop');openCow()">🐄 The butcher’s cow</button>
             </div>
           </div>
           <div class="more-sec set-group" data-sec="people" data-group="people">
@@ -22468,6 +22473,47 @@ window.i18nTemplatesOf = i18nTemplatesOf; window.i18nTemplateCovers = i18nTempla
 // translating a string nobody sees. A `{1}` makes it a shape, matched the same
 // way a built toast is.
 var I18N_EXTRA = [
+  // v41.67 — 🐄 and 🏺: the words of kitchen-tools.js. A cut's name has a key of its own (cowSay). Hebrew by hand; the other ten before the release.
+  'This could not be shared with your household just now. It is kept on this device and goes by itself later.',
+  'A cow from the side, divided into the butcher’s cuts. Every cut is also in the list below it.', 'At the butcher’s', 'no. {1}', 'Your recipes with it', 'None of your recipes names this cut yet.',
+  'Put it on the shopping list', 'Dry it: start a slow project', 'All the cuts', 'No cut has that name here. Try another language, or a number from 1 to 19.', 'The cuts this recipe asks for:',
+  'The numbers are the ones butchers in Israel use; the letters are cuts without a number. Every country cuts its beef a little differently, so these are the closest names, not exact twins.',
+  'A name or a number: vacío, brisket, 5…', 'Find a cut by its name in any language, or by its number', 'How to cook it', 'A photo of the project', 'The photo is not here yet.', 'today', 'tomorrow', 'yesterday',
+  'Starts {1}', 'Day {1}', 'Day {1} of {2}', 'One day, ready on {1}', '{1} days, ready on {2}', 'since {1}', 'It may be ready',
+  'For what takes days or weeks: pickles, dried meat, a cure, a sourdough starter. Each one stands on this shelf, says what to do today, and keeps its notes, photos and weight.', 'To do today',
+  'Nothing to do today. They are doing it by themselves.', 'Start a project', 'Finished', 'Remind me on this phone or computer', 'At what time', '{1}% lighter', '{1}% heavier', 'Take this line out',
+  'Began on {1}, should be ready on {2}', 'It weighs {1}: {2}% less than at the start', 'The aim is {1}%', 'It may be ready: taste it', 'Finish it', 'Give it more days', 'What comes next', 'Diary', 'Ounces', 'Grams',
+  'What it weighs now', 'Write the weight', 'What you did, how it smells, how it tastes…', 'A note for the diary', 'Write it down', 'Add a photo', 'Nothing written yet.', 'Reminders', 'Make it again',
+  'Change the project', 'Write what it weighs now.', 'Done: {1}', 'The slow projects are full. Remove a finished one to make room.', 'This diary is full. Take a line out to add another.',
+  'This photo could not be read. Try another one.', 'Take this photo out?', 'It is deleted for the whole kitchen.', 'Take it out', 'Taken out of the diary.', 'One more day', 'Two more days', 'Three more days',
+  'One more week', 'How much longer?', 'How did it turn out? What would you do differently next time? (You may leave it empty.)', 'Put it with the finished ones', 'Not yet',
+  'Enjoy it! It is kept under Finished, and can be made again with one tap.', 'Only the person who started it, or whoever runs the kitchen, can remove it.', 'Remove this project?',
+  '“{1}” goes for the whole kitchen, with its diary and photos. This cannot be undone.', 'What to do', 'from day', 'Take this step out', 'What is it?', 'Its name', 'A name, or one of your recipes', 'Without the recipe',
+  'Began on', 'Ready after (days)', 'Weight at the start (ounces)', 'Weight at the start (grams)', 'Ready when it is lighter by (%)', 'What to do along the way', '+ Add a step',
+  'The app counts the days and reminds you. It cannot tell whether food is safe to eat: follow a tested recipe for the salt, the temperature and the time, and when in doubt, throw it out.', 'Save the changes',
+  'Put it on the shelf', 'The shelf is full: {1} projects at once. Finish or remove one first.', 'Give it a name.', 'On the shelf: {1}', 'Open it', 'Slow projects',
+  'This tool could not be fetched. Check your connection and try again.', 'Which part of the cow it is, and what to ask the butcher for', 'Counts its days, reminds you what to do, and keeps notes, photos and weight',
+  'Slow project', 'Pickles', 'See that everything is under the brine', 'Taste one', 'Sauerkraut, kimchi, ferments', 'Press it down under its liquid', 'Let the gas out', 'Taste it', 'Sourdough starter', 'Feed it',
+  'Dried meat: biltong, jerky', 'Weigh it', 'Curing in salt', 'Turn it over', 'Preserved lemons', 'Turn the jar over', 'Liqueur, vinegar, vanilla', 'Shake the bottle',
+  'Well marbled and tender. Grill or fry it hot and fast, or roast it whole.', 'Full of flavour, with fat and sinew between the muscles. Stew it slowly, or mince it for burgers.',
+  'It needs hours: braise it, smoke it, or pickle it into corned beef. Slice it across the grain.', 'Lean, with little sinew. A pot roast that slices neatly.',
+  'A sinew runs through its middle and melts in long cooking. With the sinew taken out, it gives flat iron steaks for the grill.',
+  'It looks like a tenderloin, but it is firm. Braise it whole, or cut it into cubes for a stew.', 'A fatty sheet that lies over the ribs. Cook it slowly, or mince it.',
+  'Full of sinew, which turns into gelatine. For soups, stews and dishes that cook all night.', 'Meat and fat on the bone. Braise them slowly, or have them cut thin across the bones for the grill.',
+  'Inexpensive and full of flavour. For stock, stew and mince.', 'Tender, with a strip of fat along one side. For steaks and for roast beef.',
+  'The most tender of all, and very lean. Sear it quickly and keep it pink: it dries out fast.', 'Lean and tasty. For steaks, skewers and roast beef, sliced thin across the grain.',
+  'Round and lean. For pot roast and stew, or sliced thin for schnitzel.', 'Lean and coarse. For a long pot roast, for pickling, and for drying: biltong and jerky.',
+  'Lean and even. For schnitzel, thin slices and roast beef, and for jerky.',
+  'Long fibres and a lot of flavour. Grill it hot, let it rest, and slice it thin across the grain. A whole vacío cooks slowly over low coals.', 'The meatier of the two shanks. Sliced across the bone, it is osso buco.',
+  'Lean, and shaped like a salami. Roast it pink and slice it paper thin, pickle it, or dry it.', 'The cap of the rump, under a thick layer of fat. Grill it fat side first, and slice it across the grain.',
+  'Thin, loose and very beefy. A very hot grill, two minutes a side, then slice it across the grain.', 'The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.',
+  'A muscle that works all day. Three hours or more in wine or stock, and it melts.', 'Bones, meat and gelatine. Cook it slowly a day ahead, and lift off the fat when it is cold.', 'only once', 'every day',
+  'every 2 days', 'every 3 days', 'every week', 'every 2 weeks', 'once in {1} days', 'Israel', 'United States', 'Britain', 'Argentina', 'Spain', 'Brazil', 'France', 'Germany', 'Italy', 'Grill or pan', 'Oven roast',
+  'Slow cooking', 'Smoking', 'Mince', 'Drying', 'On an iPhone or iPad, reminders need the app on the Home Screen: Share → Add to Home Screen, then open it from there.',
+  'Notifications from this app are blocked in this device’s settings, so it reminds you only when you open it.', 'On this device it reminds you when you open the app.', 'Start a slow project', 'Beef cut: Rib eye',
+  'Beef cut: Chuck', 'Beef cut: Brisket', 'Beef cut: Shoulder', 'Beef cut: Blade roast', 'Beef cut: Mock tender', 'Beef cut: Rib cap', 'Beef cut: Fore shank', 'Beef cut: Short ribs', 'Beef cut: Neck',
+  'Beef cut: Strip loin', 'Beef cut: Tenderloin', 'Beef cut: Rump', 'Beef cut: Knuckle', 'Beef cut: Silverside', 'Beef cut: Topside', 'Beef cut: Flank', 'Beef cut: Hind shank', 'Beef cut: Eye of round',
+  'Beef cut: Picanha', 'Beef cut: Skirt', 'Beef cut: Hanger', 'Beef cut: Beef cheek', 'Beef cut: Oxtail',
   // v41.59 — a sign-in whose answer comes late (kitchen-reports #108). Hebrew by hand; the other ten before the release.
   'Finishing your sign-in\u2026 If you closed the window yourself, press the button again.',
   'The sign-in did not finish. Press the button to try again.',
@@ -28337,6 +28383,7 @@ function partActionsHtml(coll, p) {
     + 'onclick="openBringModal(' + q + ')">🛒 Bring!</button>'
     + '<button class="action-btn" onclick="shopFromRecipe(' + q + ')">🛒 Shopping list</button>'
     + '<button class="action-btn" onclick="mealFromRecipe(' + q + ')" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>'
+    + slowBtn(p, q) + cowBtn(p)   // v41.67
     + '<button class="action-btn" onclick="promotePartToRecipe(' + coll.id + ',' + jsA(p.uid) + ')" '
     + 'title="Make this a recipe of its own">⤴ Make its own</button>'
     + (hhMayDelete()
@@ -29086,6 +29133,7 @@ function drawView(){
         <button class="action-btn action-btn-bring" data-feature="bring" onclick="openBringModal(${r.id})">🛒 Send to Bring!</button>
         <button class="action-btn" onclick="shopFromRecipe(${r.id})">🛒 Shopping list</button>
         ${isCollection(r) ? '' : `<button class="action-btn" onclick="mealFromRecipe(${r.id})" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>`}
+        ${slowBtn(r, r.id)}${cowBtn(r)}
         ${r.originalPhoto ? `<button class="action-btn" id="origPhotoBtn-${r.id}" onclick="toggleOriginalPhoto(${r.id})">📸 Show Original</button>` : ''}
         ${r.originalPhoto ? `<button class="action-btn" style="color:var(--danger);" onclick="removeOriginalPhoto(${r.id})">🗑️ Remove Original</button>` : ''}
       </div>
@@ -32262,6 +32310,7 @@ function closeM(id){
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
   if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay' || id === 'mealHistOverlay') { mealCloseOne(id); return; }   // v41.37
   if (/^shop(Change|Order|Pick|Icon|Look|Lists|List)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
+  if (/^(cow|slow|slowOne|slowEdit)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -43132,7 +43181,7 @@ var HELP_SYSTEM_PROMPT = [
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
   "It stores recipes in Firebase Firestore (cloud) and localStorage (offline). All AI features route through a Cloudflare Worker.",
   "THE HEADER'S MENUS: ··· More, 📁 Files & backup (📁 Files on a narrow phone) and + Add Recipe; ⚙️ is Settings.",
-  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
+  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, 🏺 slow projects, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter, 🐄 the butcher’s cow), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
   "",
   "=== BROWSING & FILTERING ===",
   "- Recipes are shown in List or Grid view (toggle top-right)",
@@ -43268,6 +43317,15 @@ var HELP_SYSTEM_PROMPT = [
   "- ⏲️ THE TIMERS' OWN SOUND (v40.19): while the app is open, the hourglass and the ⏱ step timers in recipes ring with a sound of their own, apart from the messages' — ⏲️ A wind-up kitchen timer (its little bell rattling twice; the first choice), 📟 An oven's beeps, or 🛎️ The kitchen's service bell, each with ▶ Listen — in ⚙️ → ♿ Accessibility → ⏲️ Timer sound [GO:timer-sound]. Muting the messages (🔔 Sound for messages and requests) does not silence a timer. On this device only. When the phone is locked or another app is in front, a timer rings through a notification with the phone's own sound, which an app cannot choose (on Android it is the app's notification sound in the phone's settings, shared with the chats; an iPhone does not let a single app choose — from iOS 17.2, Settings → Sounds & Haptics → Default Alerts changes it for every app).",
   "- ⏰ A TIMER RINGS WHEN THE PHONE IS LOCKED (v40.15): the hourglass and the ⏱ step timers in recipes ring on this device even when it is locked or you are in another app — a notification with the phone's own sound, three times 30 seconds apart, unless you open the app (or tap the notification) first. The first time a timer starts the app asks 'Ring when the phone is locked?' (Allow / Not now); a device that already allows notifications (the chats') is not asked. To turn it on or off later: ⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked [GO:timer-bell]. On an iPhone or iPad it works only in the app on the Home Screen (Share → Add to Home Screen, iOS 16.4 or later); on Android the sound is the phone's notification sound for the app (Settings → Apps → the app, or Chrome → Notifications). Pausing, resetting, or closing a recipe with a running step timer stops it there too. Signed out, a timer rings only while the app is open.",
   "",
+  "=== 🏺 SLOW PROJECTS (v41.67; also asked as 'jerky', 'biltong', 'pickles', 'kimchi', 'sourdough starter', 'cured meat', 'preserved lemons', 'limoncello', 'remind me to turn it', 'something that takes weeks') ===",
+  "- WHAT IT IS: ··· More → 🧰 Tools → 🏺 Slow projects [GO:slow-projects] — a shelf for what takes days or weeks: 🥒 pickles, 🥬 sauerkraut and other ferments, 🍞 a sourdough starter, 🥩 dried meat, 🧂 curing in salt, 🍋 preserved lemons, 🍶 liqueurs and other infusions, or 🏺 something else. Each project is a drawn jar, hook or crock that changes as its days go by, with the day it is on (day 5 of 21) and what to do today. The whole household shares the shelf: everyone sees and changes the same projects, also without a connection.",
+  "- STARTING ONE: Start a project, the + on the shelf (or 🏺 Slow project under a recipe that is a pickle, a jerky, a cure and the like; it takes the recipe's name and leads back to it). Choose the kind, give it a name, the day it began and how many days it takes; the kind fills in the usual days and steps ('Turn it over', every day), and you change them as your recipe says (+ Add a step). Dried meat can have its weight at the start and how much it should lose (40% to begin with). The app helps you remember; it does not know whether the food is safe. Follow a recipe you trust for salt, temperature and time.",
+  "- EVERY DAY: open the project. Tick what is due today (Undo is offered at once); a step missed stays due until it is done. Under it, the diary: 📷 add a photo, write a note, and for dried meat or a cure put in the weight: the app shows how much it has lost and says when it reaches the goal. When the days are over (or the weight is reached) it says 'It may be ready: taste it': Finish it puts it with the finished ones, Give it more days keeps it going. Finishing asks how it turned out and what you would do differently; a finished project stays under Finished, and Make it again starts a new one with the same steps.",
+  "- REMINDERS: Remind me on this phone or computer, when you start a project or change it, with the hour (9:00 unless changed; one hour for all the projects). One notification a day with what is due, on this device only, also when it is locked; the reminders are set about ten at a time and renewed whenever the app is opened, so open the app now and then. They need the same permission as the timers, and an account.",
+  "- REMOVING A PROJECT: at the bottom of its page, with its diary and photos, after a question. Whoever started it can, and the household's owner and admins. At most twenty projects run at once; the oldest finished ones make room by themselves when the shelf is very full.",
+  "=== 🐄 THE BUTCHER'S COW (v41.67; also asked as 'cuts of beef', 'which cut is number 8', 'what is brisket in Hebrew', 'what do I ask the butcher for', 'vacío', 'picanha') ===",
+  "- ··· More → 🧰 Tools → 🐄 The butcher’s cow [GO:butchers-cow] — a drawn cow with every cut of beef. Tap a cut, on the cow or in the list: its number at an Israeli butcher's (1 to 19), its names in Hebrew, English and the other languages of the app, what it is like, how best to cook it, and your own recipes that use it. 🛒 puts it on the shopping list. 🔎 finds a cut by any of its names or its number ('vacío', 'שייטל', '8'). The buttons over the list show only what suits a way of cooking: 🔥 grill or pan, ♨️ oven roast, 🍲 slow cooking, 💨 smoking, 🍔 mince, 🌬️ drying. A cut that dries well has 'Dry it: start a slow project'.",
+  "- FROM A RECIPE: a recipe with beef in it has a 🐄 button with the cut's name under it; it opens at the cut the recipe asks for. Butchers cut differently from country to country, so a name abroad is the nearest one, not always exactly the same piece, and some shops in Israel number a little differently: when in doubt, show the butcher the picture.",
   "=== 🧮 CALCULATOR (v40.15; the notebook page v40.16) ===",
   "- ··· More → 🧰 Tools → 🧮 Calculator — a page from a squared notebook: each key a square drawn by hand in pen, its figure handwritten with the same pen, = shaded, the answer underlined twice. It works as the phone's calculator does: the sum being typed on top and the answer under it (grey '= …' while typing, firm after =). × and ÷ come before + and − (250 × 3 ÷ 4 = 187.5). % after + or − is a percent of what comes before (200 + 15% = 230); alone it is a hundredth (40% = 0.4). ± changes the sign, ⌫ deletes the last key, C clears. Tap the answer to copy it. On a computer the keyboard types too (Enter is =, Esc clears, Backspace deletes). [GO:calculator] leads there.",
   "",
@@ -44152,6 +44210,8 @@ var HELP_PLACES = [
   ['converter', '··· More → 🧰 Tools → ⚖️ Measurement converter', 'openCalcModal', 'open'],
   ['timer', '··· More → 🧰 Tools → ⏳ Timer', 'openKitchenTimer', 'open'],   // v40.15
   ['calculator', '··· More → 🧰 Tools → 🧮 Calculator', 'openCalcPad', 'open'],
+  ['slow-projects', '··· More → 🧰 Tools → 🏺 Slow projects', 'openSlow', 'open'],   // v41.67
+  ['butchers-cow', '··· More → 🧰 Tools → 🐄 The butcher’s cow', 'openCow', 'open'],
   ['timer-bell', '⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked', '#bellToggleItem', 'show'],
   ['timer-sound', '⚙️ → ♿ Accessibility → ⏲️ Timer sound', '#timerSoundItem', 'show'],   // v40.19
   ['accessibility-statement', '⚙️ → ♿ Accessibility → ♿ Accessibility statement', '#accessDocItem', 'open'],   // v41.37
@@ -51818,6 +51878,147 @@ window.shopShow = shopShow; window.shopEditing = shopEditing; window.shopMute = 
 window.shopLook = shopLook; window.shopLookPics = shopLookPics; window.shopLookPick = shopLookPick; window.shopLookDrop = shopLookDrop; window.shopLookFile = shopLookFile; window.shopImgRef = shopImgRef; window.shopImgClear = shopImgClear; window.shopDetDraw = shopDetDraw; window.shopDetNum = shopDetNum; window.shopDetStep = shopDetStep; window.shopDetUnit = shopDetUnit; window.shopChangeDep = shopChangeDep; window.shopChangeSave = shopChangeSave; window.shopForget = shopForget; window.shopOrder = shopOrder; window.shopDepStep = shopDepStep; window.shopFromRecipe = shopFromRecipe;
 window.shopPickAdd = shopPickAdd; window.shopPickTick = shopPickTick; window.mealShopPut = mealShopPut; window.shopIcon = shopIcon; window.shopCopyAddress = shopCopyAddress; window.shopRender = shopRender;
 window.shopOrderAll = shopOrderAll; window.shopRef = shopRef; window.shopDb = shopDb; window.shopDoorRef = shopDoorRef; window.shopPointerRef = shopPointerRef; window.shopConnect = shopConnect; window.shopSettled = shopSettled; window.shopSignIn = shopSignIn; window.shopIconOpen = shopIconOpen; window.shopIconNew = shopIconNew; window.shopIconFill = shopIconFill; window.shopAfterLive = shopAfterLive; window.shopSound = shopSound;
+
+// ═══ 🐄 THE BUTCHER'S COW and 🏺 SLOW PROJECTS (v41.67) ═══════════════════════
+// Tony, 30 Dec 2026, of six ideas for the app: "I like #2 and 3. Please make them happen". Both live in kitchen-tools.js, fetched
+// (and kept for offline, sw.js) the first time somebody opens one; here is only what the rest of the app needs: the two doors, the
+// cuts' names, and the finding of a cut in a recipe ("vacío", "brisket", "בשר מספר 5"), for the 🐄 button of an open recipe.
+var _kitchenToolsLoading = null;
+function loadKitchenTools() {
+  if (window._kitchenToolsLoaded) return Promise.resolve(true);
+  if (_kitchenToolsLoading) return _kitchenToolsLoading;
+  _kitchenToolsLoading = new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = 'kitchen-tools.js?v=' + encodeURIComponent(APP_VERSION);
+    s.onload = function () { window._kitchenToolsLoaded ? resolve(true) : reject(new Error('kitchen-tools.js loaded but did nothing')); };
+    s.onerror = function () { s.remove(); reject(new Error('kitchen-tools.js could not be downloaded')); };
+    document.head.appendChild(s);
+  });
+  _kitchenToolsLoading.catch(function () { _kitchenToolsLoading = null; });
+  return _kitchenToolsLoading;
+}
+async function kitchenTool(run) {
+  try { await loadKitchenTools(); }
+  catch (e) { syncLog('error', 'A tool could not be opened', String((e && e.message) || e).slice(0, 120)); toast(waSay('This tool could not be fetched. Check your connection and try again.'), 6000); return null; }
+  return run();
+}
+function openCow(what) { return kitchenTool(function () { return window.cowOpen(what); }); }
+function openSlow(what) { return kitchenTool(function () { return window.slowOpen(what); }); }
+// [the cut, its number in Israel or a letter of ours, its name, the words that say it]. A word with ? before it says it only of beef
+// (fillet, shoulder, neck): when beef, veal or a steak is named beside it or in the recipe's name. No accents, small letters.
+var COW_CUTS = [
+  ['1', '1', 'Rib eye', 'rib eye,ribeye,rib-eye,prime rib,scotch fillet,entrecote,cowboy steak,tomahawk,ojo de bife,bife ancho,lomo alto,cote de boeuf,hohe rippe,hochrippe,?costata,אנטריקוט,סטייק עין,ורד הצלע,טומהוק,рибай,антрекот,толстый край,rostelyos,リブロース,リブアイ,肋眼,眼肉,ريب اي,انتريكوت,انتركوت'],
+  ['2', '2', 'Chuck', 'chuck roast,chuck roll,chuck eye,chuck steak,beef chuck,ground chuck,?chuck,?aguja,acem,basses cotes,fehlrippe,?reale,אונטריב,אונטר ריב,ריפען,肩ロース'],
+  ['3', '3', 'Brisket', 'brisket,?pecho,?peito,?poitrine,rinderbrust,?brust,punta di petto,בריסקט,בריסט,חזה בקר,?חזה,?грудинка,marhaszegy,?szegy,ブリスケット,牛胸,牛腩,بريسكت'],
+  ['4', '4', 'Shoulder', 'shoulder clod,ranch steak,?paleta,?espaldilla,macreuse,dickes bugstuck,dicker bug,fesa di spalla,כתף מרכזית,כתף מרכזי,?лопатка,?marhalapocka'],
+  ['5', '5', 'Blade roast', 'flat iron,top blade,blade roast,blade steak,feather blade,featherblade,marucha,paleron,?raquete,schaufelstuck,schulterscherzel,cappello del prete,פלאט איירון,צלי כתף,?כתף,?shoulder,ミスジ,板腱'],
+  ['6', '6', 'Mock tender', 'mock tender,chuck tender,פילה מדומה,פלשה פילה,chingolo,peixinho,falsches filet,schulterfilet,fusello,girello di spalla'],
+  ['7', '7', 'Rib cap', 'rib cap,top rib,tapa de asado,capa de file,dessus de cotes,rippendeckel,מכסה הצלע,מכסה צלע,מכסה אנטריקוט'],
+  ['8', '8', 'Fore shank', 'fore shank,foreshank,שריר קדמי,שריר הזרוע,vorderhesse'],
+  ['9', '9', 'Short ribs', 'short ribs,short rib,beef ribs,?ribs,asado de tira,tira de asado,?asado,flanken,plat de cotes,querrippe,spannrippe,zwerchrippe,costela bovina,?costela,?costillas,?costillar,biancostato,שפונדרה,אסאדו,קשתית,צלעות בקר,говяжьи ребра,marhaborda,カルビ,牛小排,牛仔骨'],
+  ['10', '10', 'Neck', '?neck,?collier,?pescuezo,?pescoco,?cogote,?rinderhals,?צוואר,?шея,?nyak'],
+  ['11', '11', 'Strip loin', 'strip loin,striploin,new york strip,strip steak,sirloin,bife de chorizo,bife angosto,lomo bajo,contrafile,contre-filet,faux-filet,faux filet,controfiletto,סינטה,тонкий край,hatszin,サーロイン,西冷'],
+  ['12', '12', 'Tenderloin', 'beef tenderloin,filet mignon,file mignon,chateaubriand,tournedos,beef fillet,fillet steak,fillet of beef,?tenderloin,?fillet,?filet,?solomillo,?lomo,?filetto,rinderfilet,rinderlende,פילה בקר,?פילה,?вырезка,belszin,牛ヒレ,牛里脊,菲力,?فيليه'],
+  ['13', '13', 'Rump', 'rump steak,?rump,top sirloin,tri-tip,tri tip,colita de cuadril,cuadril,maminha,alcatra,rumsteck,?cadera,scamone,huftsteak,rinderhufte,burgermeisterstuck,שייטל,кострец,?farto,ランプ肉'],
+  ['14', '14', 'Knuckle', '?knuckle,sirloin tip,round tip,thick flank,top rump,bola de lomo,babilla,patinho,tranche grasse,rindernuss,אווזית'],
+  ['15', '15', 'Silverside', 'silverside,bottom round,outside round,cuadrada,coxao duro,gite a la noix,unterschale,sottofesa,controfesa,צ\'אך,צאך,?ירכה'],
+  ['16', '16', 'Topside', 'topside,top round,inside round,nalga,coxao mole,cha de dentro,tende de tranche,oberschale,?fesa,marhafelsal,?felsal'],
+  ['17', '17', 'Flank', 'flank steak,flank,vacio,bavette,bavetta,flap steak,flap meat,fraldinha,flanchet,dunnung,?falda,כסלים,?פלדה,פלאנק,ואסיו,וואסיו,ואציו,пашина,牛腹'],
+  ['18', '18', 'Hind shank', 'hind shank,osso buco,ossobuco,osobuco,?shank,?shanks,?shin,beinscheibe,hinterhesse,?jarret,?morcillo,?jarrete,?musculo,?muscolo,אוסובוקו,שריר אחורי,?שריר,?голяшка,marhalabszar,?labszar,牛すね,牛腱'],
+  ['19', '19', 'Eye of round', 'eye of round,eye round,peceto,?redondo,?lagarto,rond de gite,semerrolle,schwanzrolle,magatello,?girello,וייסבראטן,ויסבראטן,ראש ירכה,feherpecsenye'],
+  ['picanha', 'A', 'Picanha', 'picanha,picana,rump cap,sirloin cap,coulotte,tapa de cuadril,tapilla,tafelspitz,codone,פיקניה,פיקנייה,שפיץ צ\'אך,пиканья,イチボ'],
+  ['skirt', 'B', 'Skirt', 'skirt steak,?skirt,entrana,arrachera,?hampe,kronfleisch,?diaframma,אנטרניה,אנטרנייה,ハラミ'],
+  ['hanger', 'C', 'Hanger', 'hanger steak,?hanger,onglet,entrana gruesa,solomillo de pulmon,nierenzapfen,lombatello,נתח קצבים,אונגלה'],
+  ['cheek', 'D', 'Beef cheek', 'beef cheek,beef cheeks,ox cheek,ox cheeks,?cheek,?cheeks,?carrillera,?carrilleras,?bochecha,joue de boeuf,joues de boeuf,ochsenbacke,ochsenbacken,rinderbackchen,?guancia,לחי בקר,לחיי בקר,?לחי,говяжьи щеки,marhapofa,牛颊,牛ほほ'],
+  ['tail', 'E', 'Oxtail', 'oxtail,oxtails,ox tail,rabo de toro,rabo de buey,rabada,queue de boeuf,ochsenschwanz,coda di bue,coda alla vaccinara,זנב שור,זנב בקר,זנב עגל,бычий хвост,okorfarok,牛尾,牛テール']
+];
+var COW_BEEF = /beef|veal|steak|\box\b|בקר|עגל|סטייק|boeuf|veau|rind|kalb|manzo|vitell|ternera|vacuno|\bres\b|buey|novillo|\bboi\b|bovin|marha|borju|говя|теля|بقر|عجل|牛/;
+var COW_OTHER = /pork|\bham\b|lamb|mutton|goat|chicken|turkey|duck|goose|fish|salmon|tuna|\bcod\b|trout|חזיר|כבש|טלה|עוף|הודו|פרגי|ברווז|אווז|דג|סלמון|טונה|אמנון|לברק|דניס|\bporc\b|agneau|poulet|dinde|canard|saumon|poisson|schwein|\blamm|huhn|hahnchen|\bputen?|\bente\b|lachs|fisch|maiale|agnello|pollo|tacchino|salmone|pesce|cerdo|cordero|\bpavo\b|pescado|frango|\bperu\b|borrego|cordeiro|peixe|свин|барани|ягн|куриц|курин|инде[йи]|лосос|рыб|sertes|barany|csirke|pulyka|\bhal\b|دجاج|غنم|خروف|سمك|豚|鶏|羊|鮭|魚|猪|鸡|鱼/;
+function cowPlain(t) {   // no accents and no vowel points: the same letters in the words and in the recipes
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f]/g, '').replace(/ł/g, 'l').replace(/œ/g, 'oe').replace(/ß/g, 'ss').replace(/[’׳`]/g, '\'').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').normalize('NFC');   // (NFC: ジ is one letter again; й has become и)
+}
+var _cowWords = null, _cowRx = null;
+function cowWords() {
+  if (_cowWords) return _cowWords;
+  _cowWords = {};
+  COW_CUTS.forEach(function (c) { c[3].split(',').forEach(function (w) { var weak = w.charAt(0) === '?', k = cowPlain(weak ? w.slice(1) : w); if (!_cowWords[k]) _cowWords[k] = { id: c[0], weak: weak }; }); });
+  _cowRx = new RegExp(Object.keys(_cowWords).sort(function (a, b) { return b.length - a.length; }).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
+  return _cowWords;
+}
+// The cuts one line names; `title`: the recipe's own name, which may say that it is beef
+function cowCutsInLine(line, title) {
+  var words = cowWords(), t = cowPlain(line).replace(/al vacio/g, ' '), out = [], m;   // (al vacío: in a vacuum bag)
+  if (!t.trim() || COW_OTHER.test(t)) return out;
+  var beef = COW_BEEF.test(t) || COW_BEEF.test(cowPlain(title));
+  _cowRx.lastIndex = 0;
+  while ((m = _cowRx.exec(t))) {
+    var w = m[0], a = m.index, z = a + w.length, cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(w);
+    var before = t.slice(0, a).match(/[\p{L}\p{N}]*$/u)[0], after = /^[\p{L}\p{N}]/u.test(t.slice(z));
+    if (!cjk && (after || (before && !(/[\u05d0-\u05ea]/.test(w) && /^[והבלמכש]{1,3}$/.test(before)) && !(/[\u0621-\u064a]/.test(w) && /^[وبل]?(ال)?$/.test(before))))) { _cowRx.lastIndex = a + 1; continue; }
+    var x = words[w]; if ((!x.weak || beef) && out.indexOf(x.id) < 0) out.push(x.id);
+  }
+  if (/בשר|בקר|כתף|צלי|נתח|סטייק/.test(t)) { var n = t.match(/(?:מספר|מס'?|#)\s*(\d{1,2})(?!\d)/); if (n && +n[1] >= 1 && +n[1] <= 19) out = [String(+n[1])]; }   // "כתף מספר 5"
+  return out;
+}
+function cowCutsOf(r) {   // …and a whole recipe: its name and each of its ingredients
+  var out = [], title = String((r && r.name) || '');
+  if (!r) return out;
+  [title].concat(allIngredients(r).map(function (i) { return noBold(i.n || ''); })).forEach(function (l) { cowCutsInLine(l, title).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
+  return out;
+}
+function cowCut(id) { return COW_CUTS.filter(function (c) { return c[0] === id; })[0] || null; }
+// Its name in the reader's language. Under a key of its own ("Beef cut: Chuck"): Chuck is also a person's name, a skirt also clothing.
+function cowSay(id) { var c = cowCut(id), k = 'Beef cut: ' + (c ? c[2] : ''), t = c ? waSay(k) : ''; return t === k ? c[2] : t; }
+// The 🐄 button of an open recipe: only where the recipe names a cut of beef
+function cowBtn(r) {
+  var ids = []; try { ids = isCollection(r) ? [] : cowCutsOf(r); } catch (e) { ids = []; }
+  if (!ids.length) return '';
+  return '<button class="action-btn" data-no-i18n onclick="openCow({cuts:\'' + ids.join(' ') + '\'})" title="' + escA(waSay('Which part of the cow it is, and what to ask the butcher for')) + '">\u{1F404} ' + escH(ids.slice(0, 2).map(function (id) { return cowSay(id); }).join(', ') + (ids.length > 2 ? '\u2026' : '')) + '</button>';
+}
+// ── 🏺 what the app needs of the slow projects while their file is not here ──
+var SLOW_WORDS = [   // a recipe whose name says that it takes days: the kind of project it is (the first that fits)
+  ['starter', /sourdough starter|levain|masa madre|lievito madre|sauerteig(?:ansatz)?$|massa mae|закваск|kovasz|סטרטר|^מחמצת|サワー種|酸种|酸種/],
+  ['preserve', /preserved lemon|lemons? in salt|citrons? confits?|לימו(?:ן|נים) כבוש|солен\p{L}* лимон|塩レモン|ليمون مخلل/u],
+  ['ferment', /sauerkraut|kimchi|kombucha|ferment|choucroute|chucrut|כרוב כבוש|קימ['׳]?צ['׳]?י|קומבוצ|מותסס|התססה|квашен|savanyu kaposzta|キムチ|发酵|泡菜|كيمتشي/],
+  ['dry', /jerky|biltong|droewors|bresaola|cecina|charqui|basturma|pastirma|dried (?:beef|meat|sausage)|בילטונג|ג['׳]?רקי|ברזאולה|בסטורמה|בשר מיובש|бильтонг|джерки|вялен|ジャーキー|牛肉干|قديد/],
+  ['cure', /gravlax|gravad|\bcur(?:ed|ing)\b|corned beef|pastrami|salt beef|pancetta|guanciale|prosciutto|גרבלקס|קורנד ביף|פסטרמה|בשר כבוש|לשון כבושה|משומר במלח|гравлакс|солонин|グラブラックス/],
+  ['infuse', /limoncello|liqueur|vanilla extract|infused|likor|licor de|liquore|לימונצ|ליקר|תמצית וניל|насто[йи]к|リキュール|梅酒/],
+  ['pickle', /pickl|gherkin|cornichon|encurtid|sottacet|eingelegte|חמוצ|מלפפונ\S* כבוש|כבוש|מוחמצ|маринованн|солен|savanyu|ピクルス|漬け|腌|مخلل/]
+];
+var SLOW_NOT = /sandwich|soup|stew|\brice\b|salad|pancake|fried|\bpie\b|pizza|pasta|omelet|quiche|burger|reuben|כריך|מרק|אורז|סלט|פנקייק|מטוגן|פשטיד|פיצה|פסטה|חבית|תבשיל|קדיר|המבורגר|суп|рис\b|салат|チャーハン|鍋|炒/;   // a dish made with it is not the project
+function slowKindOf(r) { var t = cowPlain((r && r.name) || ''), k = SLOW_NOT.test(t) ? null : SLOW_WORDS.filter(function (x) { return x[1].test(t); })[0]; return k ? k[0] : ''; }
+function slowBtn(r, ref, linked) {   // 🏺 on an open recipe that takes days
+  var k = isCollection(r) ? '' : slowKindOf(r); if (!k) return '';
+  return '<button class="action-btn" data-no-i18n onclick="slowFromRecipe(' + (linked ? 'null,true' : ref) + ')" title="' + escA(waSay('Counts its days, reminds you what to do, and keeps notes, photos and weight')) + '">\u{1F3FA} ' + escH(waSay('Slow project')) + '</button>';
+}
+function slowFromRecipe(ref, linked) { var got = mealRecipeOf(ref, linked), r = got && got.r; return r ? openSlow({ make: slowKindOf(r) || 'other', name: r.name || '', rid: planRidOf(r) }) : false; }
+function kitchenToolClose(id) {   // closeM's: each window is made when opened
+  var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); }
+  if (typeof window.slowClosed === 'function') window.slowClosed(id);
+}
+function slowKept() {   // a project in this kitchen, as this device last knew it?
+  var d = ''; try { d = localStorage.getItem('mkn_slow_' + (planCloud() ? _household.hid : 'device')) || ''; } catch (e) {}
+  return /"p[0-9a-z]{6,24}":\{/.test(d);
+}
+var _slowWokeAt = 0;
+function slowWake() {   // the app opened, or came back to the front: today's line, and the reminders renewed
+  if (window._selfTestRunning || SHOP_APP || Date.now() - _slowWokeAt < 6e5 || !slowKept()) return false;
+  _slowWokeAt = Date.now();
+  return loadKitchenTools().then(function () { return window.slowTick(); }).catch(function (e) { dlog('[slow]', e && e.message); return false; });
+}
+[9000, 40000].forEach(function (ms) { setTimeout(slowWake, ms); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(slowWake, 3000); });
+setTimeout(function () {   // both tools work without a connection too: their file is kept by the service worker, once a version
+  if (!window._selfTestRunning && !SHOP_APP && !window._kitchenToolsLoaded && 'serviceWorker' in navigator && navigator.serviceWorker.controller && navigator.onLine !== false) fetch('kitchen-tools.js?v=' + encodeURIComponent(APP_VERSION)).catch(function () {});
+}, 25000);
+function slowForget() {   // another account on this device: its photos, its reminders and its page's memory go (its lists: localCopyKeys)
+  bellCancel(Object.keys(bellKeys()).filter(function (k) { return /^slow:/.test(k); }));
+  if (typeof window.slowForgetHere === 'function') window.slowForgetHere();
+  return kvKeys('slowimg:').then(function (l) { return Promise.all(l.map(kvDel)); }).catch(function () {});
+}
+function slowFromBell(key) { var m = /^slow:[0-9-]{10}(?::(p[0-9a-z]{6,24}))?$/.exec(key); return m ? openSlow(m[1] ? { id: m[1] } : null) : false; }
+window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
+window.slowBtn = slowBtn; window.slowKindOf = slowKindOf; window.slowFromRecipe = slowFromRecipe; window.slowWake = slowWake; window.slowKept = slowKept; window.slowForget = slowForget; window.slowFromBell = slowFromBell; window.kitchenToolClose = kitchenToolClose;
 
 function openCalcModal() {
   // Build category buttons

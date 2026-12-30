@@ -21,14 +21,14 @@ where.
   photo, 🛒 beside + Add Recipe, and an icon of its own that opens it without signing in (`shopLists`, `shopDoors`; an iPhone's is made from `shopping-list.html`: Safari ignores a
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
-- **With the next change of the Worker, whatever it is:** put in `audit/patches/worker-v128-public-addresses.patch` too (Tony, 29 Dec: "Keep it for later"; not a push of its own, don't ask again; take the next free version number).
+- **On `test`: v41.67 + Worker v128** (30 Dec): 🐄 The butcher's cow and 🏺 Slow projects (`kitchen-tools.js`, loaded on first use; what the page needs before that is in index.html, `openCow`/`openSlow`, `cowCutsOf`, `slowKindOf`). A cut's name goes through `cowSay(id)`, never `waSay('Chuck')`. The Worker's part is live for every copy (one-ring reminders; the audit's second lock). Not released: Tony tries it first.
 - **Still open from the audit:** a rehearsal of the restore with a real night's file (his passphrase, when he is at a computer; `ARCHITECTURE.md` § 8). Asked 29 Dec: don't ask again before.
 - **v41.54**: ✕ on the list from its own icon on an iPhone (`shopLeave`). Apple lets no page close itself there (tried on iOS 18 and 26): ✕ shows the way out, a swipe up.
 - **Clips 29 (v41.61) and 30 (v41.62) have new pictures**, the list as falling blocks, over the same recordings.
 - **Clips 29 and 30** (the shopping list; its icon): in the app in English since v41.55, for every language. **The Hebrew ones after 13 January 2027**, when the voice service renews; until then no recordings at all (Tony: the credits left are for emergencies): `docs/how-to-clips.md`.
 - Still to try on a real phone: the shortcut on Android's app icon. `shopping/` only
   forwards icons made from v41.47 on the Test copy: it can go with any later version. Later, for the store apps: the Android shell has no shortcut of its own yet, the iPhone shell no quick action.
-- **Worker v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
+- **Worker v128** (30 Dec: `rings`, `publicAddress`) after **v127** (live for every copy from `test`, 26 Dec): the audit's server part (AUDIT-2026-12-26.md: A0, A3, A6, B3).
 - **The small new AI model (Haiku 5.5)** is on in the TEST copy only (`AI_MODEL_SMALL`) and stays so until Tony says otherwise (26 Dec). Compared with
   Sonnet 5 at reading twenty made-up pages: as good, 17 times cheaper, twice as fast — on short, easy pages (`tools/ai-compare/RESULT-2026-12-26.md`).
   Tony's answer: **"Keep Sonnet 5"** — it reads recipes on every copy, Test too; the small model keeps only its small jobs. Settled: don't propose it again unasked.

@@ -686,6 +686,18 @@ under its plain path only (a `?url=` request goes network-first).
   its span, so a language change never writes the bare word over the drawing. The page scrolls on a short screen (a
   phone on its side) with its title and ✕ held at the top (`position: sticky`, the same paper behind them, lined up
   through `--kp-sheet`); the tape above them.
+- **🐄 The butcher's cow and 🏺 Slow projects (v41.67).** Tony: "I like #2 and 3. Please make them happen" (of six ideas nobody else's app has). Both in `kitchen-tools.js`, loaded by `loadKitchenTools()` on first use and kept by the service worker (`toolsFile`); index.html
+  holds only what is needed before that.
+  - **🐄** (`#cowItem` → `openCow({cuts}|{cut})`, `#cowOverlay`). `COW_CUTS` (index.html): [id, Hebrew, English], 1–19 and `picanha`, `skirt`, `hanger`, `cheek`, `tail`. `COW_CUT` (the file): nine lists of names, a line `say`, ways of cooking `how` (g grill, r roast, s slow, k smoke, m mince, d dry). The cow is one SVG, each piece `data-cut`, in the pen of the
+    farm animals; the list under it holds every cut too (an SVG alone is nothing for a screen reader). `cowFind(q)`: by name in any language, accents or not, or by number. The card: `cowPick`; ways: `cowHow` (all that suit); `cowBuy` → `shopPutOn` on the supermarket list, department meat; `cowDry` → a drying project; the kitchen's own recipes with it: `cowRecipe(i)` opens one over the cow.
+  - **`cowCutsInLine(line, name)`** says which cuts an ingredient line asks for: `COW_BEEF` (what makes a line or a recipe beef) and `COW_OTHER` (pork, lamb, chicken, fish … which rules it out; short words with borders: "ente" is in "entero"). A cut's name that is also something else (neck, shank, צוואר) needs beef in the line or in the recipe's name. `cowBtn(r)` on the open recipe.
+    **`cowSay(id)`**: the name in the app's language, under the key "Beef cut: …" ("Chuck" alone is a person, "Skirt" a garment).
+  - **🏺** (`#slowItem` → `openSlow({id}|{make,name,rid})`): the shelf `#slowOverlay`, one project `#slowOneOverlay`, the form `#slowEditOverlay`. Records in one map `M`, by the first letter of the id: `p…` a project {n name, k kind, r recipe, b began, l days, g weight, o share to lose, z finished, m what to change, w who}, `s…` a step {p, t, d from day, v every n days or 0, z last done, o},
+    `e…` a line of the diary {p, y: n note / w weight / i photo / s step done, d, t, g, i}. `tasks(p)` what is due (a missed step stays due), `isReady(p)` (days over, or the weight reached), `lost(p)`. Dates are the household's calendar days (`mealToday`, `window._mealNow` in tests).
+  - **Shared** like the meal plan: `households/{hid}/planner/slow` = {items, by, at}, written with merge, one record at a time; what could not be sent waits (`Q`) and wins over an older answer. Without an account `mkn_slow_device`, given to the kitchen after signing in. At most 660 records and twenty projects at once (`room`: the oldest finished ones go). Photos: `slowPhotos/{pid}` = {d, at}, a JPEG of about 100 KB, and on the device `slowimg:<pid>`.
+    Who removes: whoever started it, the owner and admins (`hhMayDelete`).
+  - **Reminders** (`bellPlan`, `bells`): on this device (`mkn_slow_bell` {h, on}), one a day, the next ten days that have something due, key `slow:<day>[:<project>]`, `bellSet(…, 1)`: one ring; the Worker keeps it six hours for a phone that is off. Renewed at each opening (`slowWake`); a tap: `slowFromBell`. Another account on the device: `slowForget`.
+  - Self Tests `cow_tool`, `cow_in_recipes`, `slow_project`, `slow_project_shared`, `slow_reminders`, `kitchen_tools_words` (every phrase of the file is in `I18N_EXTRA`); stage: `toolsTestStage`.
 - **⏲️ The timers' own sound (v40.19).** Tony: "give timers their own in-app sound, for example a mechanical
   kitchen-timer bell, separate from the message sound. That would at least work while the app is open". While the app
   is open a timer that ends (`timerRingHere`: the hourglass, a recipe's ⏱) rings with `timerSoundPlay()` — not the
@@ -2280,6 +2292,7 @@ notebook page, a Hebrew invitation link that opens the app in Hebrew.
 |---|---|
 | `index.html` | The entire app — HTML + CSS + JS in one file. ~33,000 lines. |
 | `self-tests.js` | The Self Test suite (§13), loaded on first use so everyday visits do not download it. |
+| `kitchen-tools.js` | 🐄 The butcher's cow and 🏺 Slow projects, loaded when first opened. |
 | `ARCHITECTURE.md` | Deployments and connections: every component, where it lives, who deploys it, what depends on what. |
 | `manifest.json` | PWA manifest. `start_url`/`scope` = `/tonys-recipes/`. Includes a `share_target`. |
 | `sw.js` | Service worker. Stale‑while‑revalidate for **the app document only**, cache‑first for the pre‑cached assets, everything else straight to the network (see 2.3 — it used to claim every html page in scope). Since v40.02 also `push` and `notificationclick`: the chat notifications when the app is closed (2.3). |
