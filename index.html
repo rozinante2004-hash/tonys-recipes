@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.74 -->
+<!-- Tony's Recipes Collection v41.75 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8666,6 +8666,7 @@ function openLinkedRecipeObj(r, hid) {
   ov.scrollTop = 0;
   if (typeof trapFocus === 'function') trapFocus('linkedViewOverlay');
   viewSizeApply('linked');    // v39.58 — as wide as one's own, and the same corner to drag
+  recipeExtras('linkedViewModal');   // v41.75
   return true;
 }
 // A copy is the reader's own recipe from then on: a new number and identity,
@@ -9339,6 +9340,7 @@ async function giftLook(g, signedOut) {
   ov.scrollTop = 0;
   if (typeof trapFocus === 'function') trapFocus('linkedViewOverlay');
   viewSizeApply('linked');    // v39.58 — a sent recipe opens in the same window: the same size and corner
+  recipeExtras('linkedViewModal');   // v41.75
   return 'looked';
 }
 function giftSaveViewing() { return _gifts.lookAt ? giftSave(_gifts.lookAt) : false; }
@@ -13657,7 +13659,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.74';
+var APP_VERSION = 'v41.75';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18009,7 +18011,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.74</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.75</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18101,7 +18103,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.74</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.75</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18287,7 +18289,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             </div>
           </div>
           <div class="more-sec set-group" data-sec="tools" data-group="tools">
-            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow and the kitchen fire brigade" onclick="moreGroup('tools')">🧰 Tools</button>
+            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade" onclick="moreGroup('tools')">🧰 Tools</button>
             <div class="set-body">
             <!-- v41.42 — Tony, 27 Dec 2026: "a shopping list app inside the Tools menu, which could be opened independently by clicking an icon" -->
             <button class="drop-item" id="shopMenuItem" title="One list for the whole kitchen, by department" onclick="closeDrop('moreDrop');openShop()">🛒 Shopping list</button>
@@ -18302,6 +18304,9 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             <button class="drop-item" id="kpadItem" onclick="closeDrop('moreDrop');openCalcPad()">🧮 Calculator</button>
             <button class="drop-item" onclick="closeDrop('moreDrop');openCalcModal()">⚖️ Measurement converter</button>
             <button class="drop-item" id="cowItem" title="Every cut of beef: its number, its name in other countries, how to cook it, and your recipes with it" onclick="closeDrop('moreDrop');openCow()">🐄 The butcher’s cow</button>
+            <!-- v41.75 — Tony, 31 Dec 2026, of six ideas: "I like 3 and 6" -->
+            <button class="drop-item" id="spiceItem" title="Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar" onclick="closeDrop('moreDrop');openSpice()">🧂 The spice merchant</button>
+            <button class="drop-item" id="whyItem" title="Why rest the meat? Why cold butter? Short answers to what a recipe does not explain" onclick="closeDrop('moreDrop');openWhy()">🦉 The wise owl</button>
             <button class="drop-item" id="fireItem" title="Too salty, a split sauce, hard caramel: what to do now, even without a connection" onclick="closeDrop('moreDrop');openFire()">🚒 Kitchen fire brigade</button>
             </div>
           </div>
@@ -29184,6 +29189,7 @@ function drawView(){
   clearCookTimers();
   applyTicks();   // ticks survive a re-render (scaling, units) within the session
   applyContentLang(document.getElementById('viewModal'));   // v36.25 — Hebrew is marked as Hebrew
+  recipeExtras('viewModal');   // v41.75
   requestAnimationFrame(function(){ positionLineMarker(false); });
 }
 
@@ -32378,7 +32384,7 @@ function closeM(id){
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
   if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay' || id === 'mealHistOverlay') { mealCloseOne(id); return; }   // v41.37
   if (/^shop(Change|Order|Pick|Icon|Look|Lists|List|Own)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
-  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
+  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit|spice|spiceOne|why)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -43249,7 +43255,7 @@ var HELP_SYSTEM_PROMPT = [
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
   "It stores recipes in Firebase Firestore (cloud) and localStorage (offline). All AI features route through a Cloudflare Worker.",
   "THE HEADER'S MENUS: ··· More, 📁 Files & backup (📁 Files on a narrow phone) and + Add Recipe; ⚙️ is Settings.",
-  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, 🏺 slow projects, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter, 🐄 the butcher’s cow, 🚒 the kitchen fire brigade), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
+  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, 🏺 slow projects, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter, 🐄 the butcher’s cow, 🧂 the spice merchant, 🦉 the wise owl, 🚒 the kitchen fire brigade), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
   "",
   "=== BROWSING & FILTERING ===",
   "- Recipes are shown in List or Grid view (toggle top-right)",
@@ -43399,6 +43405,15 @@ var HELP_SYSTEM_PROMPT = [
   "- HOW: a drawn house with a window for each of 39 troubles, on seven floors: the taste, pots and sauces, sweets, dough and baking, rice pasta and vegetables, meat and fish, the cupboard. Tap a window: the ladder goes up to it, and the answer opens: what to do now, and something good to know for the next time. Saved! puts a flower in that window, until the app is opened again; Something else went wrong goes back to the house.",
   "- A REAL EMERGENCY: four buttons at the top open at once: fire in a pan or in the oven, a smell of gas, a burn or a scald (with a button that starts the 20 minutes under cool water on the ⏳ timer), a cut that bleeds. Fire and gas also show the fire brigade's number in several countries; a tap calls it on a phone. These are first steps, not medical advice: when in doubt, call for help.",
   "- YOUR KITCHEN'S OWN ADVICE (v41.73; also asked as 'add my own tip', 'add advice', 'grandma's trick', 'my own trouble is not there', 'add a department to the house'): + Add your own advice, over the roof or at the foot of the house. Write what went wrong, what to do now (each line is a step of its own, up to eight) and, if there is something, what is good to know. Choose its department: one of the seven floors, or + A new department, which gets a floor of its own under the others. Another picture shows all the drawings to choose from. Put it in the house: it gets a window with a small pencil on it, for everyone in the household, and works without a connection like the others. Open it for Change it and Remove: everyone can change it; whoever wrote it, the owner and the admins can remove it. A tap on the name of a department of your own gives it another name; it goes by itself when the last advice in it is removed. Closed the form by mistake? Open it again: what you wrote is still there. Up to 120. Without an account it is kept on this device.",
+  "=== 🧂 THE SPICE MERCHANT (v41.75; also asked as 'baharat', 'hawaij', 'ras el hanout', 'garam masala', 'curry powder', 'za'atar', 'make my own spice mix', 'what is in chili powder', 'I am missing a spice', 'how many spoons in a jar') ===",
+  "- WHERE: ··· More → 🧰 Tools → 🧂 The spice merchant [GO:spice-merchant]. A drawn stall with twenty open sacks, by the part of the world they come from. It works without a connection, asks for no typing, and does not use the AI.",
+  "- HOW: tap a sack: its card says what is in the mix, what it is good for and what allergies should know (sesame, nuts, mustard), with a jar that shows each spice as a layer. Choose How big is your jar?: 30, 60, 100 or 200 ml (1, 2, 4 or 8 fl oz with American measures), and the card says how many level spoons of each. The numbers are rounded down so that the whole mix fits in the jar. Shake the jar mixes the layers. Every kitchen has its own version of such a mix: it is a good one to start from, not the only right one.",
+  "- A SPICE IS MISSING: tap it in the list: the card says what to use in its place, and how much, or that the mix is good without it. What is missing: to the shopping list sends only those to the 🛒 shopping list; All of it sends every spice.",
+  "- FROM A RECIPE: an ingredient that is one of these mixes (baharat, garam masala, Hawaij for soup) has a small sack beside it. A tap opens the card with one jar size more: Just for the recipe, so that you can mix only the 2 teaspoons it asks for. The card also lists your own recipes with that mix.",
+  "=== 🦉 THE WISE OWL (v41.75; also asked as 'why do I rest the meat', 'why cold butter', 'explain this step', 'the small owl beside a step', 'the small face beside a step', 'how do I turn off the owl') ===",
+  "- WHAT IT IS: a small owl beside a step of an open recipe, where the step asks for something without saying why: rest the meat, cold butter, one egg at a time. Tap it: two short sentences answer under the step. Tap again, or ✕, to close it. More questions opens the owl's own window. It explains before something goes wrong; the 🚒 fire brigade helps after.",
+  "- THE OWL'S WINDOW: ··· More → 🧰 Tools → 🦉 The wise owl [GO:wise-owl]: all 56 questions as notes on a fridge door, in six groups: meat and fish, pots and pans, pasta rice and beans, dough and bread, cakes and biscuits, cream chocolate and sugar.",
+  "- GOOD TO KNOW: the app reads the words of the step on your device, in all twelve languages of the app; no AI, no connection needed. It would rather say nothing than guess, so a step can have a reason and no owl. Each question stands beside one step of a recipe only. Not wanted? Switch off Show the owl beside the steps of a recipe, on the fridge door in the owl's window (for this device); the window itself stays.",
   "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
   "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
   "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more (it goes on from where the number ends) or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",
@@ -44291,6 +44306,8 @@ var HELP_PLACES = [
   ['slow-projects', '··· More → 🧰 Tools → 🏺 Slow projects', 'openSlow', 'open'],   // v41.67
   ['butchers-cow', '··· More → 🧰 Tools → 🐄 The butcher’s cow', 'openCow', 'open'],
   ['fire-brigade', '··· More → 🧰 Tools → 🚒 Kitchen fire brigade', 'openFire', 'open'],   // v41.72
+  ['spice-merchant', '··· More → 🧰 Tools → 🧂 The spice merchant', 'openSpice', 'open'],   // v41.75
+  ['wise-owl', '··· More → 🧰 Tools → 🦉 The wise owl', 'openWhy', 'open'],
   ['timer-bell', '⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked', '#bellToggleItem', 'show'],
   ['timer-sound', '⚙️ → ♿ Accessibility → ⏲️ Timer sound', '#timerSoundItem', 'show'],   // v40.19
   ['accessibility-statement', '⚙️ → ♿ Accessibility → ♿ Accessibility statement', '#accessDocItem', 'open'],   // v41.37
@@ -52304,6 +52321,14 @@ function openSlow(what) { return kitchenTool(function () { return window.slowOpe
 // v41.72 — 🚒 THE KITCHEN FIRE BRIGADE. Tony, 31 Dec 2026, of seven ideas: "5" ("One red button for when something goes wrong… and it
 // works without a connection"). The red button stands under the method of an open recipe (fireBtn) and in 🧰 Tools.
 function openFire(what) { return kitchenTool(function () { return window.fireOpen(what); }); }
+// v41.75 — 🧂 THE SPICE MERCHANT and 🦉 THE WISE OWL (kitchen-tools.js). Tony, 31 Dec 2026, of six ideas: "I like 3 and 6". Each has its
+// window, and a small door in every open recipe: 🧂 beside a spice mix, the owl's face beside a step it has a question about.
+function openSpice(what) { return kitchenTool(function () { return window.spiceOpen(what); }); }
+function openWhy(what) { return kitchenTool(function () { return window.whyOpen(what); }); }
+function recipeExtras(id) {   // after a recipe is drawn; without the file (no connection yet) the recipe is as it always was
+  var m = document.getElementById(id); if (!m || !m.querySelector('.recipe-columns')) return Promise.resolve(false);
+  return loadKitchenTools().then(function () { return window.recipeTools(m); }).catch(function (e) { dlog('[tools]', e && e.message); return false; });
+}
 function fireBtn(r) { return !(isCollection(r) || (r.steps || []).length) ? '' : '<p class="fire-door"><button type="button" class="fire-btn" onclick="openFire({over:1})" title="Too salty, a split sauce, hard caramel: what to do now, even without a connection">\u{1F692} Something went wrong?</button></p>'; }
 // It has to be here before it is needed: fetched once for each version, while nobody waits for it, and kept by sw.js
 function fetchToolsAhead() {
@@ -52403,6 +52428,7 @@ function kitchenToolClose(id) {   // closeM's: each window is made when opened
   var o = document.getElementById(id); if (o) { releaseFocus(id); o.remove(); }
   if (typeof window.slowClosed === 'function') window.slowClosed(id);
   if (typeof window.fireClosed === 'function') window.fireClosed(id);
+  if (typeof window.spiceClosed === 'function') window.spiceClosed(id);
 }
 function slowKept() {   // a project in this kitchen, as this device last knew it?
   var d = ''; try { d = localStorage.getItem('mkn_slow_' + (planCloud() ? _household.hid : 'device')) || ''; } catch (e) {}
@@ -52430,7 +52456,7 @@ function slowForget() {   // another account on this device: its photos, its rem
   return kvKeys('slowimg:').then(function (l) { return Promise.all(l.map(kvDel)); }).catch(function () {});
 }
 function slowFromBell(key) { var m = /^slow:[0-9-]{10}(?::(p[0-9a-z]{6,24}))?$/.exec(key); return m ? openSlow(m[1] ? { id: m[1] } : null) : false; }
-window.openFire = openFire; window.fireBtn = fireBtn; window.fetchToolsAhead = fetchToolsAhead; window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
+window.openSpice = openSpice; window.openWhy = openWhy; window.recipeExtras = recipeExtras; window.openFire = openFire; window.fireBtn = fireBtn; window.fetchToolsAhead = fetchToolsAhead; window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
 window.slowBtn = slowBtn; window.slowKindOf = slowKindOf; window.slowFromRecipe = slowFromRecipe; window.slowWake = slowWake; window.slowKept = slowKept; window.fireWaits = fireWaits; window.slowForget = slowForget; window.slowFromBell = slowFromBell; window.kitchenToolClose = kitchenToolClose;
 
 function openCalcModal() {

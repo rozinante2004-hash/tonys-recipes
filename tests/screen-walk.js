@@ -61,6 +61,8 @@ const FIX = `
     { uid: 'p3', name: 'Apple cake', category: 'Dessert', ingredients: [{ a: '3', n: 'apples' }, { a: '2', n: 'eggs' }], steps: ['Bake 50 minutes.'] } ] }));
   recipes.push(mk(700008, 'Granola', 'Breakfast', { diets: ['Vegan'] }));
   recipes.push(mk(700009, 'Lemon chicken with potatoes', 'Dinner', {}));
+  // v41.75 — steps the wise owl has a question about, and a mix the spice merchant has
+  recipes.push(mk(700011, 'Beef stew with baharat', 'Dinner', { ingredients: [{ a: '1 kg', n: 'beef chuck' }, { a: '2 tsp', n: 'baharat' }, { a: '2', n: 'onions' }], steps: ['Pat the meat dry with paper towels.', 'Brown the meat in batches, without crowding the pan.', 'Let the meat rest for 10 minutes before slicing against the grain.'] }));
   recipes.push(mk(700010, 'Green salad with za’atar', 'Lunch', { diets: ['Vegan'], time: '10m', difficulty: 'Easy' }));
   try { renderFilters(); renderGrid(); householdBrand(); } catch (e) {}
 `;
@@ -104,6 +106,14 @@ const SCREENS = [
   ['fire-add', `openFire().then(function(){fireAdd();document.getElementById('fbN').value='The rolls came out flat';document.getElementById('fbS').value='Cut them open and toast them.';fireDep('new');document.getElementById('fbT').value='Family corner'})`],
   ['fire-pictures', `openFire().then(function(){fireAdd();firePics()})`],
   ['fire-own', `openFire().then(function(){fireAdd();document.getElementById('fbN').value='The rolls came out flat';document.getElementById('fbS').value='Cut them open and toast them.';fireDep('new');document.getElementById('fbT').value='Family corner';fireSave()})`],
+  // v41.75 — 🧂 and 🦉
+  ['spice', `openSpice()`],
+  ['spice-jar', `openSpice({mix:'garam'})`],
+  ['spice-missing', `openSpice({mix:'baharat'}).then(function(){spiceOut('cumin');spiceOut('nutmeg')})`],
+  ['spice-recipe', `openView(700011);setTimeout(function(){var b=document.querySelector('#viewOverlay .sp-door');if(b) b.click()},900)`],
+  ['why', `openWhy()`],
+  ['why-note', `openWhy({id:'rest'})`],
+  ['why-step', `openView(700011);setTimeout(function(){var b=document.querySelectorAll('#viewOverlay .wy-ask');if(b.length){b[b.length-1].click()}},900)`],
   ['cow', `openCow()`],
   ['cow-cut', `openCow({cut:'5'})`],
   ['slow', `(async function(){window._mealNow=new Date(2026,11,28,10).getTime();await loadKitchenTools();slowTest.load();var t=mealToday(),k=['pickle','ferment','starter','dry','cure','preserve','infuse','other'],o={};k.forEach(function(x,i){o['pwalk000'+i]={n:['Cucumbers in brine','Kimchi','Rye starter','Biltong with coriander','Corned beef','Preserved lemons','Limoncello','Something else'][i],k:x,b:mealPlus(t,-i-1),l:7+i,g:x==='dry'?1200:0,o:x==='dry'?45:0,at:i}});o.swalk0001={p:'pwalk0003',t:'Weigh it',d:2,v:1,z:'',o:0};o.ewalk0001={p:'pwalk0003',y:'w',d:mealPlus(t,-1),g:900,o:1};o.ewalk0002={p:'pwalk0003',y:'n',d:mealPlus(t,-3),t:'Vinegar, coriander seeds and black pepper.',o:2};slowTest.apply(o);await openSlow();})()`],
