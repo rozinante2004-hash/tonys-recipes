@@ -36,8 +36,8 @@ const FIX = ({ recs, w }) => {
 };
 async function start({ lang, out, computer }) {
   fs.mkdirSync(out, { recursive: true });
-  const b = await chromium.launch(), rects = {}, w = W[lang];
-  const recs = HH[lang].map(r => { const c = r.slice(); c[2] = photo(r[2]); return c; });
+  const b = await chromium.launch({ args: ['--lang=' + (lang === 'he' ? 'he' : 'en-GB')], env: Object.assign({}, process.env, { LANGUAGE: lang === 'he' ? 'he' : 'en_GB' }) }), rects = {}, w = W[lang];
+  const recs = HH[lang].map(r => { const c = r.slice(), own = `${r[2]}-${lang}`; c[2] = photo(fs.existsSync(`${PH}/p${own}.jpg`) ? own : r[2]); return c; });   // (tools/clips/photos29.py)
   const c = await b.newContext(computer
     ? { viewport: { width: computer.width || 1280, height: computer.height || 800 }, deviceScaleFactor: computer.dpr || 1, colorScheme: 'light', locale: lang === 'he' ? 'he-IL' : 'en-GB', timezoneId: 'Asia/Jerusalem' }
     : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'light', locale: lang === 'he' ? 'he-IL' : 'en-GB', timezoneId: 'Asia/Jerusalem', userAgent: IPHONE });

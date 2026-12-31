@@ -1848,7 +1848,7 @@ invitation-only (unless adding to the tester's household)."
 
 **The built copies carry no comments (v38.72):** `tools/build.js` runs `tools/strip-comments.js` (an exact lexer for
 JavaScript, CSS and markup comments) on every copy but the family's, refusing a build whose scripts no longer parse;
-`tools/check-strip.js` proves in CI that the comments found are exactly acorn's. The page budget (1,800 KB) is for what
+`tools/check-strip.js` proves in CI that the comments found are exactly acorn's. The page budget (1,800 KB then; 3,200 since v41.74, `node tools/lean-size.js <built page>` before a push) is for what
 a device downloads. Comments stay in the source — never let code or a test depend on one.
 
 **Link requests, asked again (v38.70 – v38.74):** asking by e-mail offers 📨 Via My Kitchen Notes (recommended),
