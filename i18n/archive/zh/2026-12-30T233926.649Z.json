@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798673906357,
- "count": 4052,
+ "count": 4051,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2115,7 +2115,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "架子已满：同时最多 {1} 个项目。请先完成或移除一个。",
   "The shopping list on your Home Screen, one tap away.": "把购物清单放在主屏幕上，轻点一下就打开。",
   "The shopping list opens straight from it, at once and without signing in.": "从这个图标可直接打开购物清单，立即打开，无需登录。",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter and the butcher’s cow": "购物清单、一周菜单、烹饪计划、慢做项目、计时器、计算器、计量换算和肉铺的牛",
   "The sign-in did not finish. Press the button to try again.": "登录未完成。请按按钮重试。",
   "The slow projects are full. Remove a finished one to make room.": "慢做项目已满。移除一个已完成的来腾出位置。",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "应用打开时计时器响起的声音——与消息提示音分开。仅限本设备。",

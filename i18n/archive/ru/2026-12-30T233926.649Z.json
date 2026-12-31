@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798673906357,
- "count": 4347,
+ "count": 4346,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2359,7 +2359,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "Полка заполнена: {1} проектов одновременно. Сначала завершите или удалите один.",
   "The shopping list on your Home Screen, one tap away.": "Список покупок на экране «Домой» — в одно касание.",
   "The shopping list opens straight from it, at once and without signing in.": "Список покупок открывается прямо с него — сразу и без входа.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter and the butcher’s cow": "Список покупок, меню на неделю, планировщик работы, медленные проекты, таймер, калькулятор, конвертер мер и корова мясника",
   "The sign-in did not finish. Press the button to try again.": "Вход не завершён. Нажмите кнопку, чтобы попробовать ещё раз.",
   "The slow projects are full. Remove a finished one to make room.": "Для медленных проектов больше нет места. Удалите один из завершённых.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Звук, которым звенит таймер, пока приложение открыто, — отдельно от звука сообщений. На этом устройстве.",
