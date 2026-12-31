@@ -169,7 +169,7 @@ slide‑up modal animation.
 
 Everything in this section came after the single-collection design described in the rest of the
 file. Where the two disagree, **this section wins**. The working notes hold the long version of each item: `docs/history/traps.md` (the bullet
-"WP-D — HOUSEHOLDS" and the traps under it) and `docs/history/2026-10.md`, `2026-11.md`, `2026-12.md` (the release notes;
+"WP-D — HOUSEHOLDS" and the traps under it) and `docs/history/2026-10.md`, `2026-11.md`, `2026-12.md`, `2027-01.md` (the release notes;
 split out of `CLAUDE.md` on 11 Nov 2026 — `CLAUDE.md` keeps the rules and "where things stand").
 
 ### 1b.1 Three copies, three branches, three Firebase projects
@@ -2219,7 +2219,7 @@ while a page of the welcome is open, CSS keeps it hidden (`body:has(> #setupWiz)
 (`_setupDeviceGoOn`); the older device offer never shows over the wizard or the rules. Every window after it — the
 kitchen's welcome, "Name your kitchen", "Your collection is ready", the e-mail confirmation windows, the beta's
 welcome, the tour — is on the same notebook page (`askChoice`/`askConfirm` `notebook: true` → `.ask-card.nb-page`).
-Words in Patrick Hand (Hebrew: Varela Round), only big titles in Caveat — the owner found Caveat hard to read.
+Words in Patrick Hand (Hebrew: Varela Round), only big titles in Caveat — the owner found Caveat hard to read. In Hebrew, Caveat's "?" and "!" come from the Hebrew hand (`handMarks`, v41.77): its own lean onto the letter before.
 A refused secret save (rules not yet there) returns `secret-not-ready`: nothing moves, the rest keeps saving.
 
 **Every translated language is offered (v39.05 – v39.06; taken at once since v41.14).** The first visit starts in the device's own

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.76 -->
+<!-- Tony's Recipes Collection v41.77 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13659,7 +13659,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.76';
+var APP_VERSION = 'v41.77';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18011,7 +18011,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.76</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.77</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18103,7 +18103,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.76</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.77</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -24539,8 +24539,19 @@ function i18nApplyDirection() {
   document.documentElement.setAttribute('dir', rtl ? 'rtl' : 'ltr');
   document.documentElement.setAttribute('lang', _i18nLang || 'en');
   document.body.classList.toggle('ui-rtl', rtl);
+  handMarks();
 }
 window.i18nApplyDirection = i18nApplyDirection;
+// v41.77 — the handwritten headings are in Caveat and, where it has no letter, in a Hebrew hand. "?" and "!" it has, and they lean to the right:
+// in a Hebrew line that is onto the last letter ("מוקדם?" read like a blot). In Hebrew these two come from the Hebrew hand too (1.6 KB, cut out of its file).
+function handMarks() {
+  var on = _i18nLang === 'he' && !!document.getElementById('legalFonts'), s = document.getElementById('handMarks');
+  if (!on) { if (s) s.remove(); return; }
+  if (s) return;
+  s = document.createElement('style'); s.id = 'handMarks';
+  s.textContent = [600, 700].map(function (w) { return "@font-face{font-family:'Caveat';font-style:normal;font-weight:" + w + ";font-display:swap;src:url(fonts/playpensanshebrew-v8-marks.woff2) format('woff2');unicode-range:U+21,U+3F}"; }).join('');
+  document.head.appendChild(s);   // after the fonts' own file: of two for the same sign the later one is taken
+}
 
 // ─── THE GLOBE ───────────────────────────────────────────────────────────────
 function renderLangMenu() {
@@ -40553,7 +40564,7 @@ function legalFonts() {
   // rounded print (Varela Round) for the long text, which in cursive was hard going.
   // Each is fetched only for letters actually shown (unicode-range).
   l.href = 'fonts/legal-fonts.css';   // v38.29 — the app's own copy (fonts/), not Google Fonts
-  document.head.appendChild(l);
+  document.head.appendChild(l); handMarks();
 }
 function legalShowGate(user, opts) {
   var preview = !!(opts && opts.preview);   // v38.97 — the owner's preview of the first-visit setup

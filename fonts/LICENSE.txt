@@ -11,7 +11,8 @@ under the SIL Open Font License, Version 1.1, by its authors:
   Playpen Sans Hebrew, Playpen Sans Arabic — Copyright 2023 The Playpen Sans Project Authors
   Varela Round        — Copyright 2011 Joe Prince, Admix Designs
 
-The files are unmodified (Google Fonts' subsets). The licence follows.
+The files are unmodified (Google Fonts' subsets), but for playpensanshebrew-v8-marks.woff2: "!" and "?" cut out of
+Playpen Sans Hebrew with fontTools (v41.77). The licence follows.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

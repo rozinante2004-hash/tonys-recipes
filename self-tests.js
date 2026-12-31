@@ -31212,6 +31212,20 @@ window.SELF_TESTS = [
         } finally { window.fetch=net; ['whyOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
       });
     } },
+  { id:'hebrew_question_mark_beside_the_word', group:'UI', name:'"?" and "!" of a handwritten Hebrew heading come from the Hebrew hand: Caveat\u2019s lean onto the last letter; in other languages they are Caveat\u2019s (v41.77)',
+    test: async()=>{
+      var was=_i18nLang, has=function(){ return document.getElementById('handMarks'); };
+      var loaded=function(){ return Array.from(document.fonts).filter(function(f){ return f.family.replace(/["']/g,'')==='Caveat' && /^U\+0*21,\s*U\+0*3F$/i.test(f.unicodeRange); }); };
+      try{
+        legalFonts(); _i18nLang='he'; handMarks(); if(!has()) throw new Error('not there in Hebrew');
+        var f=loaded(); if(f.length!==2) throw new Error('its two weights are '+f.length); await Promise.all(f.map(function(x){ return x.load(); }));
+        if(f.some(function(x){ return x.status!=='loaded'; })) throw new Error('the file does not load');
+        // the two signs only, in both weights the headings have; the last word: after the fonts' own file
+        if(!(document.getElementById('legalFonts').compareDocumentPosition(has()) & Node.DOCUMENT_POSITION_FOLLOWING)) throw new Error('it stands before the file it has to win over');
+        handMarks(); if(document.querySelectorAll('#handMarks').length!==1) throw new Error('put in twice');
+        ['en','ar'].forEach(function(l){ _i18nLang=l; handMarks(); if(has()) throw new Error('left in '+l); });
+      } finally { _i18nLang=was; handMarks(); }
+    } },
   { id:'wise_owl_own_questions', group:'Features', name:'\u{1F989} The kitchen’s own questions of the wise owl: added, under a department of the fridge or a new one, and beside the steps with its words; changed, removed by the writer or whoever runs the kitchen; shared, also when written without a connection (v41.76)',
     test: async()=>{
       await toolsTestStage(async function(T){

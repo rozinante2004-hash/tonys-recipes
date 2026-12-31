@@ -5,7 +5,7 @@ conventions that keep the app deliverable, and where things stand now. **The his
 (split out on 11 Nov 2026, audit item H6: this file was 742 KB and was read into every session before any work):
 `docs/history/traps.md` — every trap this codebase has sprung (v36–v38.27, newest first); `docs/history/2026-10.md`
 — the move, the alpha, the pre-launch audit, the testers' first week; `docs/history/2026-11.md` — the beta, November;
-`docs/history/2026-12.md` — the beta, December, newest first, **where new entries go**. Search those files for a bold title (the *Index* below lists them by topic).
+`docs/history/2026-12.md` — the beta, December; `docs/history/2027-01.md` — January 2027, newest first, **where new entries go**. Search those files for a bold title (the *Index* below lists them by topic).
 
 ## START HERE — where things stand (26 Dec 2026)
 
@@ -22,7 +22,7 @@ where.
   manifest changed by a script; `ios/IconTry` proves the icon in Apple's simulator); Privacy Statement 1.24. The rules on both projects, 90 phrases in each of the eleven languages, none lost, every job green.
 - **The list's icon on an iPhone (v41.52)** is described in full by the server (`share/list-icon.mjs`, `my-list?k=…`): iOS 27 opened the app's welcome from an icon with anything left out. Tried by Tony on the Test copy, 29 Dec; an icon made before has to be made again. With it: the list connects by itself after a start without a connection; a type under a name counts for the picture (`shopKnowIt`).
 - **What v41.67–v41.71 brought (released 31 Dec; Worker v128):** v41.71: a window over a phone's keyboard is marked `data-low`: no room for the home bar, and the button of a slow project and of the meal plan's dish picker does not lie on the names found. v41.70: the small number keys stay after a box for words on a slow phone (`npadOverruled`). v41.69: the log says how much of the screen the phone's keyboard takes (`keyboardNote`), for Tony's SwiftKey that came up too low (gone after the app was started anew; the cause is not known). v41.68: 🔢 small number keys on a touch screen for every box for a number (`npad*`; a box is known by type=number or inputmode numeric/decimal, `data-np` adds "/" or "−"; the open keys shorten `screenBox()`); drawn with the calculator's pen. v41.67: 🐄 The butcher's cow and 🏺 Slow projects (`kitchen-tools.js`, loaded on first use; what the page needs before that is in index.html, `openCow`/`openSlow`, `cowCutsOf`, `slowKindOf`). A cut's name goes through `cowSay(id)`, never `waSay('Chuck')`. The Worker's part is live for every copy (one-ring reminders; the audit's second lock).
-- **On the Test copy, waiting for Tony's yes: v41.76** (31 Dec; no change of the Worker, one of the rules): 🚒's title bar no longer lies aside on an iPhone in Hebrew (the truck began its drive outside the window: `overflow-x: clip`; nothing in a right-to-left window may stick out on the left, test `windows_open_no_wider_than_the_screen`); 🦉 the kitchen's own questions (`ownStore` serves both; `planner/why`), also beside the steps with words written with them. **With v41.75:** 🧂 The spice merchant (`openSpice`: twenty mixes, spoons for a jar's size, what replaces a missing spice; a small sack beside such an ingredient) and 🦉 The wise owl (`openWhy`: 56 questions; the owl's face beside a recipe's step, found by word lists in twelve languages, `recipeTools`), both in `kitchen-tools.js`, by hand and without AI; and degrees that read right in Hebrew and Arabic in that file (`say`). Facts there: check against a source before changing. Clips for both: silent sketches now, voices after 13 January.
+- **On the Test copy, waiting for Tony's yes: v41.77** (1 Jan 2027; no change of the Worker, one of the rules): the wise owl's Hebrew in Tony's own words (all 90 cards of his review; what he wrote stays as he wrote it). **With v41.76:** 🚒's title bar no longer lies aside on an iPhone in Hebrew (the truck began its drive outside the window: `overflow-x: clip`; nothing in a right-to-left window may stick out on the left, test `windows_open_no_wider_than_the_screen`); 🦉 the kitchen's own questions (`ownStore` serves both; `planner/why`), also beside the steps with words written with them. **With v41.75:** 🧂 The spice merchant (`openSpice`: twenty mixes, spoons for a jar's size, what replaces a missing spice; a small sack beside such an ingredient) and 🦉 The wise owl (`openWhy`: 56 questions; the owl's face beside a recipe's step, found by word lists in twelve languages, `recipeTools`), both in `kitchen-tools.js`, by hand and without AI; and degrees that read right in Hebrew and Arabic in that file (`say`). Facts there: check against a source before changing. Clips for both: silent sketches now, voices after 13 January.
 - **What v41.72–v41.74 brought (released 31 Dec; no server change;** v41.74: only the page's size limit, 3,200 KB, and two words): 🚒 The kitchen fire brigade (`openFire`, in `kitchen-tools.js`, which is now fetched ahead 20 s after the start so that it works offline), with the kitchen's own advice and departments (`OWN`, `planner/fire`); 🛒 "+" as the last button of the lists line (`#shopLAdd`; not over the lists: Tony, 31 Dec), and departments of one's own in the shopping list (`own` on the first list's page, `shopOwnEdit`); Privacy Statement 1.26.
 - **Clips (Tony, 31 Dec):** all the missing ones are sketched without voices (31 🐄, 32 🏺, 33 🚒, 34 🗂️ more lists; the Hebrew 29 and 30); **he approves them once there is narration** ("I'll approve thd clips once there is narration", 31 Dec): don't ask before; the recordings after 13 January 2027: `docs/how-to-clips.md`.
 - **Still open from the audit:** a rehearsal of the restore with a real night's file (his passphrase, when he is at a computer; `ARCHITECTURE.md` § 8). Asked 29 Dec: don't ask again before.
@@ -53,7 +53,7 @@ where.
   Worker while a release of an older commit is on its way (the release would put the older one back).
 - `firestore.rules` pushed to `test` go to the test project only; the live copies get theirs with the release (last: v41.50, 28 Dec).
 - **Each change:** Self Tests and a knock-out of each new one, the local checks, Help and `RECONSTRUCTION_PROMPT.md`, its phrases, a note in
-  `docs/history/2026-12.md` (newest on top), then a push to `test`.
+  `docs/history/2027-01.md` (newest on top; each month its own file), then a push to `test`.
 - A sentence drawn by `waSay` must be in `I18N_EXTRA`, or the release job takes it out of every language; a listed shape must be narrow
   (`i18n_listed_shapes_stay_narrow`); a sentence with a number is `waSay('… {1} …', n)`, never `+ (n === 1 ? '' : 's')`; a label the code
   gives an element is `i18nLabel(el, 'English')`. Good news is `showNote`, not `showServiceError`. An `<option>` always has a `value`.
@@ -82,7 +82,7 @@ where.
   change it back once we launch officially").
 - **Every release needs Tony's typed yes for that build**, with CI green on that commit. Then push the SHA to `main`
   AND `beta` (release-on-green.sh below), check every job (jobs-on.sh), record the release at the top of
-  `docs/history/2026-12.md`, and update "Live now" here.
+  `docs/history/2027-01.md`, and update "Live now" here.
 - The Self Tests: **490 pass, 0 fail, 7 skipped** (the network ones) on v39.95, locally (English and Hebrew).
 
 **The audits.** The latest: `audit/` (29 Dec 2026); before it `AUDIT-2026-12-26.md`, `AUDIT-2026-12-23-first-visit.md`, `AUDIT-2026-12-03-selftest.md` and
@@ -214,7 +214,7 @@ today's network plus cdn.sheetjs.com). The "Default" one works too, without that
 The traps live in `docs/history/traps.md` — each entry a mistake that was made once, bullets
 newest first. **Search that file for the bold title named below** (Ctrl+F) rather than
 scrolling. The versions' notes and release records are in `docs/history/2026-10.md`,
-`docs/history/2026-11.md` and `docs/history/2026-12.md`. Sections of this file: *What this is* · *How to verify work* ·
+`docs/history/2026-11.md`, `docs/history/2026-12.md` and `docs/history/2027-01.md`. Sections of this file: *What this is* · *How to verify work* ·
 *Conventions* · *Decisions that must not be silently reverted* · *Traps — the standing
 rules, distilled* · *Outstanding*.
 
@@ -510,7 +510,7 @@ Look at the screenshots — that is what it is for. Not in CI (about 10 minutes)
 ## Traps — the standing rules, distilled
 
 One line each; the full story of every one is in `docs/history/traps.md` under the same bold title (and the notes of
-v38.30 on in `docs/history/2026-10.md`, `2026-11.md` and `2026-12.md`). A new trap gets its full entry there and, if it is a rule
+v38.30 on in `docs/history/2026-10.md`, `2026-11.md`, `2026-12.md` and `2027-01.md`). A new trap gets its full entry there and, if it is a rule
 every session needs, a line here.
 
 - **A LIBRARY VOICE THAT SPEAKS THROUGH THE ELEVENLABS API IS ADDED TO TONY'S MY VOICES** (17 Nov 2026: 42 farm
