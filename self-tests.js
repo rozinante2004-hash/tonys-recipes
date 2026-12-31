@@ -74,6 +74,11 @@ async function netSignedBody(payload){
   if(!JSON.parse(body).idToken) throw new Error('this needs a signed-in person: the Worker serves page, video and photo fetches only with a sign-in (since Worker v107)');
   return body;
 }
+// v41.76 — what the app asks by itself, at moments of its own: Firebase keeps trying its connection again through window.fetch (twenty times in
+// one run of this suite, each in another test), and a first start puts the fonts and Firebase's files away for offline (swKeepFirst). A test that
+// counts requests leaves these out, and says which address it saw.
+function netAside(u){ return /^https:\/\/firestore\.googleapis\.com\/google\.firestore\.|\/(fonts|vendor)\//.test(String((u && u.url) || u || '')); }
+function netWatch(seen, go){ return function(u){ if(!netAside(u)) seen.push(String((u && u.url) || u).slice(0,120)); return go.apply(window, arguments); }; }
 function stAsOwner(){ var was=APP_OWNER_KEYS; APP_OWNER_KEYS=[ownerKeyOf(ST_OWNER)]; return function(){ APP_OWNER_KEYS=was; }; }
 
 // v41.37 — a stage for the 📅 meal plan's tests: four recipes, Monday 28 December 2026, nothing of the device's own touched,
@@ -2453,11 +2458,11 @@ window.SELF_TESTS = [
         if(b.idToken!==undefined) throw new Error('the sign-in is sent where it is not needed');
         var calls=0, settled0=window._fbAuthSettled; window._fbAuthSettled=true;
         window._fbUser=null;
-        window.fetch=async function(u, init){ calls++; return new Response(JSON.stringify({ error:'AI_ALLOWANCE: this month\u2019s AI allowance for your household is used up ($2.01 of $2.00). It renews on the 1st.', rateLimited:true, allowance:true }), { status:429, headers:{ 'Content-Type':'application/json' } }); };
+        window.fetch=async function(u, init){ if(!netAside(arguments[0])) calls++; return new Response(JSON.stringify({ error:'AI_ALLOWANCE: this month\u2019s AI allowance for your household is used up ($2.01 of $2.00). It renews on the 1st.', rateLimited:true, allowance:true }), { status:429, headers:{ 'Content-Type':'application/json' } }); };
         var msg='';
         try{ await _aiCallUncached('hello', 50, null, null, null, null); }catch(e){ msg=e.message; }
         if(!/^This month.s AI allowance for your household is used up/.test(msg) || /AI_ALLOWANCE/.test(msg) || calls!==1) throw new Error('the allowance was not said plainly, or was retried ('+calls+' calls): '+msg);
-        window.fetch=async function(){ calls++; return new Response(JSON.stringify({ error:'AI_ALLOWANCE: the AI could not be checked against your household\u2019s allowance (expired).', rateLimited:true, allowance:true }), { status:403, headers:{ 'Content-Type':'application/json' } }); };
+        window.fetch=async function(){ if(!netAside(arguments[0])) calls++; return new Response(JSON.stringify({ error:'AI_ALLOWANCE: the AI could not be checked against your household\u2019s allowance (expired).', rateLimited:true, allowance:true }), { status:403, headers:{ 'Content-Type':'application/json' } }); };
         calls=0; msg='';
         try{ await _aiCallUncached('hello', 50, null, null, null, null); }catch(e){ msg=e.message; }
         if(/API key/i.test(msg) || !/^The AI could not be checked/.test(msg) || calls!==1) throw new Error('a 403 from the allowance read as a bad API key: '+msg);
@@ -4342,7 +4347,7 @@ window.SELF_TESTS = [
       try{
         window.syncLog=function(k,m){ logs.push([k,String(m)]); }; window.cloudLayout=function(){ return 'households'; };
         window.aiPrepare=async function(){}; window.aiWaitForHousehold=async function(){ return open; };
-        window.fetch=async function(){ calls++; return calls<=refuse
+        window.fetch=async function(){ if(!netAside(arguments[0])) calls++; return calls<=refuse
           ? new Response(JSON.stringify({ error:'sign in to use the AI — it is counted per household.', allowance:true }), { status:401 })
           : new Response(JSON.stringify({ content:[{ type:'text', text:'Dairy' }], stop_reason:'end_turn' }), { status:200 }); };
         var errs=function(){ return logs.filter(function(l){ return l[0]==='error'; }).length; };
@@ -8406,7 +8411,7 @@ window.SELF_TESTS = [
       var realFetch=window.fetch, realToast=window.toast, calls=0, said=[], realR=recipes, wasOver=Object.assign({}, _featureOverride);
       var fix=normalizeRecipe({ id:888985, name:'Switch test', ingredients:[{a:'1',n:'egg'}], steps:['x'] });
       try{
-        window.fetch=function(){ calls++; return Promise.reject(new Error('no network in this test')); };
+        window.fetch=function(){ if(!netAside(arguments[0])) calls++; return Promise.reject(new Error('no network in this test')); };
         window.toast=function(t){ said.push(String(t)); };
         recipes=realR.concat([fix]);
         for(var f in ENTRY){
@@ -8915,7 +8920,7 @@ window.SELF_TESTS = [
       var realCloud=window.loadCloudChatText, realFetch=window.fetch;
       var cloudCalls=0, fetchCalls=0, slug='selftest-cloud-'+Date.now();
       window.loadCloudChatText=function(){ cloudCalls++; return Promise.resolve('1/2/2026, 10:00 - Dana: shakshuka'); };
-      window.fetch=function(){ fetchCalls++; return Promise.reject(new Error('the cloud source fell through to the network')); };
+      window.fetch=function(){ if(!netAside(arguments[0])) fetchCalls++; return Promise.reject(new Error('the cloud source fell through to the network')); };
       var got;
       try{
         got=await waLoadOneChat({source:'cloud', slug:slug, group:'G', id:'cloud:'+slug});
@@ -9878,7 +9883,7 @@ window.SELF_TESTS = [
         if(late) late(); await first;
         if(_photoSearchResults[0].url!=='https://x.example/new.jpg') throw new Error('the older search\u2019s answer replaced the newer one');
         // A refusal is not kept: asked again next time.
-        var n=0; window.fetch=function(url, opt){ n++; return Promise.resolve({ json:function(){ return Promise.resolve(n===1 ? { error:'Pixabay error 500: x' } : { images:[{ url:'https://x.example/p.jpg' }] }); } }); };
+        var n=0; window.fetch=function(url, opt){ if(!netAside(url)) n++; return Promise.resolve({ json:function(){ return Promise.resolve(n===1 ? { error:'Pixabay error 500: x' } : { images:[{ url:'https://x.example/p.jpg' }] }); } }); };
         _photoCache={}; _photoQuery='retry';
         var d1=await photoFetch('pixabay', 1), d2=await photoFetch('pixabay', 1);
         if(!d1.error || !d2.images || n!==2) throw new Error('a refusal was kept instead of asked again: '+n);
@@ -11226,7 +11231,7 @@ window.SELF_TESTS = [
       var real={ fetch:window.fetch, confirm:window.askConfirm, ok:pushLs(AI_OK_KEY), health:_workerHealth }, sent=0, windows=[], say=false, kept=_aiCacheParkForTest();
       try{
         pushLs(AI_OK_KEY,null); _workerHealth={}; _aiNoAt=0;
-        window.fetch=async function(u,o){ sent++; return { ok:true, status:200, headers:{ get:function(){ return null; } }, json:async function(){ return { content:[{ type:'text', text:'yes' }], usage:{} }; }, text:async function(){ return ''; } }; };
+        window.fetch=async function(u,o){ if(!netAside(u)) sent++; return { ok:true, status:200, headers:{ get:function(){ return null; } }, json:async function(){ return { content:[{ type:'text', text:'yes' }], usage:{} }; }, text:async function(){ return ''; } }; };
         window.askConfirm=async function(o){ windows.push(o.message); return say; };
         if(await aiAllowed()!==true || windows.length) throw new Error('a browser is asked');
         window._aiAskUnderTest=true; window._iosAppForTest={ os:'ios', can:[], call:async function(){} };
@@ -22553,7 +22558,7 @@ window.SELF_TESTS = [
         // It must not re-ask on every render — the panel re-renders repeatedly
         // while it is open, and this is a network call.
         var calls=0;
-        window.fetch=function(){ calls++; return Promise.resolve({ json:function(){
+        window.fetch=function(){ if(!netAside(arguments[0])) calls++; return Promise.resolve({ json:function(){
           return Promise.resolve({ ok:true, version:'v40' }); } }); };
         _workerHealth=null; await checkWorkerHealth();
         await checkWorkerHealth(); await checkWorkerHealth();
@@ -31117,10 +31122,10 @@ window.SELF_TESTS = [
   { id:'fire_brigade', group:'Features', name:'\u{1F692} The kitchen fire brigade: a drawn window for every trouble, the ladder goes up and the answer opens; the emergencies open at once; it waits on the device for a kitchen without a connection (v41.72)',
     test: async()=>{
       await toolsTestStage(async function(T){
-        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, real={}, asked=0, step=null;
+        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, real={}, asked=[], step=null;
         ['fetch','aiPost','openKitchenTimer','ktmSetChosen','ktmFlip'].forEach(function(n){ real[n]=window[n]; });
         try{
-          await loadKitchenTools(); window.fetch=function(){ asked++; return real.fetch.apply(window, arguments); };
+          await loadKitchenTools(); window.fetch=netWatch(asked, real.fetch);
           await openFire(); var F=fireTest.FIX, ids=Object.keys(F), ov=el('fireOverlay'); if(!ov) throw new Error('it does not open');
           // the table is whole: each trouble with its drawing, a floor of the house, two to four things to do, and its window with a name
           var floors=fireTest.HOUSE.map(function(h){ return h[0]; }), real4=ids.filter(function(k){ return !F[k][0]; }), bad=ids.filter(function(k){ return !fireTest.PIC[k] || (F[k][0] && (floors.indexOf(F[k][0])<0 || !F[k][3])) || F[k][2].length<2 || F[k][2].length>4; });
@@ -31138,21 +31143,21 @@ window.SELF_TESTS = [
           document.querySelector('.fb-win[data-fix=salty]').click(); if(firePick('hot')!==false) throw new Error('two ladders at once'); for(var i=0;i<30 && !el('fireOneOverlay');i++) await wait(50); if(T.text('fireOneOverlayTitle')!==waSay('Too salty')) throw new Error('the ladder brought '+T.text('fireOneOverlayTitle'));
           el('fireOneOverlay').querySelector('.fb-btn.go').click(); if(el('fireOneOverlay') || !document.querySelector('.fb-win.ok[data-fix=salty]')) throw new Error('saved, and no flower'); closeM('fireOverlay'); if(el('fireOverlay')) throw new Error('\u2715 leaves the house behind');
           await openFire({ fix:'sunk' }); if(!document.querySelector('.fb-win.ok[data-fix=salty]') || T.text('fireOneOverlayTitle')!==waSay(F.sunk[1])) throw new Error('opened again: the flower or the answer is missing'); closeM('fireOverlay'); if(el('fireOneOverlay')) throw new Error('the answer stays without its house');
-          if(asked) throw new Error('it asked the network '+asked+' times'); delete fireTest.saved.salty;
+          if(asked.length) throw new Error('it asked the network: '+asked.join(', ')); delete fireTest.saved.salty;
           // from a recipe: one red button under the method, and the house stands over the recipe
           recipes=recipes.concat([ normalizeRecipe({ id:990431, uid:'u-fire-1', name:'Soup of the day', category:'Dinner', ingredients:[{a:'1 l',n:'water'}], steps:['Boil.'] }) ]); openView(990431); var b=el('viewOverlay').querySelectorAll('.fire-btn'); if(b.length!==1) throw new Error('a recipe has '+b.length+' red buttons');
           b[0].click(); await wait(30); if(!el('fireOverlay')) throw new Error('the red button opens nothing'); var z=function(i){ return +getComputedStyle(el(i)).zIndex||0; }; if(z('fireOverlay')<=z('viewOverlay')) throw new Error('the house is behind the recipe: '+z('fireOverlay')+' and '+z('viewOverlay')); closeM('fireOverlay');
           // fetched ahead once, so that sw.js has it for a day without a connection; not when it is here already
-          if(typeof fetchToolsAhead!=='function' || (await fetchToolsAhead())!==false || asked) throw new Error('fetched again although it is here');
+          if(typeof fetchToolsAhead!=='function' || (await fetchToolsAhead())!==false || asked.length) throw new Error('fetched again although it is here');
         } finally { Object.keys(real).forEach(function(n){ window[n]=real[n]; }); ['fireOneOverlay','fireOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
       });
     } },
   { id:'spice_merchant', group:'Features', name:'\u{1F9C2} The spice merchant: every mix with its parts, the spoons for a jar of any size or for what a recipe asks, and what to use when one is missing (v41.75)',
     test: async()=>{
       await toolsTestStage(async function(T){
-        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, S=spiceTest, unit=viewUnit, asked=0, net=window.fetch;
+        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, S=spiceTest, unit=viewUnit, asked=[], net=window.fetch;
         try{
-          window.fetch=function(){ asked++; return net.apply(window, arguments); };
+          window.fetch=netWatch(asked, net);
           // the table is whole: every spice has a colour and something to use instead; every mix a shelf, a land, parts that exist, and a few words
           var sp=Object.keys(S.SP), mix=Object.keys(S.MIX), bad=sp.filter(function(k){ return !/^#[0-9a-f]{6}$/i.test(S.SP[k][1]) || S.SP[k][2].length<8; }).concat(mix.filter(function(k){ var m=S.MIX[k], p=Object.keys(m[3]); return !S.STALL[m[1]] || m[2].length<4 || m[4].length<15 || p.length<3 || p.some(function(x){ return !S.SP[x] || !(m[3][x]>0); }) || !S.NAMES[k]; }));
           if(bad.length || mix.length<20) throw new Error('not whole: '+bad.join(', ')); var idle=sp.filter(function(k){ return !mix.some(function(m){ return S.MIX[m][3][k]; }); }); if(idle.length) throw new Error('in no mix: '+idle);
@@ -31177,16 +31182,16 @@ window.SELF_TESTS = [
           // from a recipe: a small sack beside the mix, and it opens with the spoons the recipe asks for, over the recipe
           openView(990501); await recipeExtras('viewModal'); var d=el('viewModal').querySelectorAll('.sp-door'); if(d.length!==1 || !d[0].getAttribute('aria-label')) throw new Error(d.length+' small sacks'); d[0].click(); await wait(20); one=el('spiceOneOverlay'); if(!one || Math.abs(S.state.need-2)>1e-6) throw new Error('the recipe\u2019s two teaspoons: '+S.state.need);
           if((+getComputedStyle(one).zIndex||0)<=(+getComputedStyle(el('viewOverlay')).zIndex||0)) throw new Error('it opens behind the recipe'); if(el('viewModal').querySelector('.line-done,.ticked')) throw new Error('the tap ticked the line too'); drawView(); await recipeExtras('viewModal'); if(el('viewModal').querySelectorAll('.sp-door').length!==1) throw new Error('drawn again: not one small sack');
-          closeM('spiceOneOverlay'); closeM('viewOverlay'); if(asked) throw new Error('it asked the network '+asked+' times');
+          closeM('spiceOneOverlay'); closeM('viewOverlay'); if(asked.length) throw new Error('it asked the network: '+asked.join(', '));
         } finally { window.fetch=net; viewUnit=unit; ['spiceOneOverlay','spiceOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
       });
     } },
   { id:'wise_owl', group:'Features', name:'\u{1F989} The wise owl: a small owl beside a step it has a question about, the answer under the step, all its questions in one window, and a switch (v41.75)',
     test: async()=>{
       await toolsTestStage(async function(T){
-        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, W=whyTest, ids=Object.keys(W.ASK), asked=0, net=window.fetch, $$=function(q, in1){ return [].slice.call((in1||el('viewModal')).querySelectorAll(q)); };
+        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, W=whyTest, ids=Object.keys(W.ASK), asked=[], net=window.fetch, $$=function(q, in1){ return [].slice.call((in1||el('viewModal')).querySelectorAll(q)); };
         try{
-          window.fetch=function(){ asked++; return net.apply(window, arguments); };
+          window.fetch=netWatch(asked, net);
           var shelves=W.SHELF.map(function(s){ return s[0]; }), bad=ids.filter(function(k){ var a=W.ASK[k]; return shelves.indexOf(a[0])<0 || !/\?$/.test(a[1]) || a[2].length<40 || a[2].length>175 || !a[3]; }); if(bad.length || ids.length<50) throw new Error('not whole: '+bad.join(', '));
           // the window: every question once, its answer at a tap, one open at a time
           await openWhy(); var ov=el('whyOverlay'), notes=$$('[data-why]', ov).map(function(x){ return x.getAttribute('data-why'); }); if(notes.slice().sort().join()!==ids.slice().sort().join()) throw new Error('the door has '+notes.length+' of '+ids.length); if(T.mute('#whyOverlay').length) throw new Error('without a name to be read out: '+T.mute('#whyOverlay'));
@@ -31203,7 +31208,7 @@ window.SELF_TESTS = [
           // a collection: each recipe in it asks for itself, in its own language; a recipe received or of a linked kitchen is asked about too
           var A={ name:'Lamb', ingredients:[{a:'1',n:'leg of lamb'}], steps:['Let the meat rest for 20 minutes.'] }, H={ name:'\u05e1\u05d8\u05d9\u05d9\u05e7', ingredients:[{a:'1',n:'\u05e1\u05d8\u05d9\u05d9\u05e7 \u05e1\u05d9\u05e0\u05d8\u05d4'}], steps:['\u05e0\u05d5\u05ea\u05e0\u05d9\u05dd \u05dc\u05e1\u05d8\u05d9\u05d9\u05e7 \u05dc\u05e0\u05d5\u05d7 5 \u05d3\u05e7\u05d5\u05ea \u05dc\u05e4\u05e0\u05d9 \u05e9\u05e4\u05d5\u05e8\u05e1\u05d9\u05dd.'] };
           var two={ name:'Two', parts:[A, H], ingredients:[], steps:[] }, box=document.createElement('div'); if(!isCollection(two)) throw new Error('the test\u2019s collection is none'); box.innerHTML='<div class="modal-title">Two</div>'+linkedLinesHtml(two); document.body.appendChild(box); try{ recipeTools(box); await wait(30); var got=$$('.wy-ask', box).map(function(x){ return x.getAttribute('data-why'); }).join(); if(got!=='rest,rest') throw new Error('two recipes together: '+got); } finally { box.remove(); }
-          if(asked) throw new Error('it asked the network '+asked+' times');
+          if(asked.length) throw new Error('it asked the network: '+asked.join(', '));
         } finally { window.fetch=net; ['whyOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
       });
     } },
