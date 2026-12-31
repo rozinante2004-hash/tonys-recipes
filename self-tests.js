@@ -15717,8 +15717,8 @@ window.SELF_TESTS = [
         // Grabbed and moved: it follows, lifted, legs still, silent.
         var to={ x:Math.round(W*.3), y:Math.round(H*.35) };
         pe('pointermove', cx+(to.x-r0.left)/2, cy+(to.y-r0.top)/2); pe('pointermove', cx+(to.x-r0.left), cy+(to.y-r0.top));
-        await wait(80);
-        var r1=el.getBoundingClientRect();
+        // It moves with the next frame, and a busy computer can be late with one (a run on GitHub, 31 Dec 2026): up to 2 s to get there.
+        var r1=null; for(var tries=0; tries<25; tries++){ await wait(80); r1=el.getBoundingClientRect(); if(Math.abs(r1.left-to.x)<=18 && Math.abs(r1.top-to.y)<=18) break; }
         if(!el.classList.contains('fv-held') || el.querySelector('.fv-art').classList.contains('walking')) throw new Error('held, it is not lifted, or it keeps walking');
         if(Math.abs(r1.left-to.x)>18 || Math.abs(r1.top-to.y)>18) throw new Error('it does not follow the pointer: at '+[Math.round(r1.left),Math.round(r1.top)]+', not '+[to.x,to.y]);
         await wait(250);
