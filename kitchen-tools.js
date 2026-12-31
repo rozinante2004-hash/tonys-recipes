@@ -773,6 +773,15 @@
     sugar: function () { return q('M8 46L14 25L30 16L49 22L57 43L41 56L18 56Z', '#a56a36') + q('M14 25L28 32L49 22M28 32L24 56M28 32L45 40L57 43M45 40L41 56', '', 1.8) + o(20, 41, 1.5, '#e9c79f', 0) + o(35, 45, 1.5, '#e9c79f', 0) + o(34, 25, 1.5, '#e9c79f', 0) + q('M50 14l3-5M56 19l5-2M44 11V6', '', 2.2); },
     honey: function () { return q('M12 24H52Q58 42 47 58H17Q6 42 12 24Z', '#f2b233') + q('M9 17H55V24H9Z', '#f8dc93') + q('M32 17V-1', '', 4) + q('M20 38H44V48H20Z', '#fff8e4', 1.8) + q('M25 43H39', '', 2) + q('M16 24Q15 33 19 33Q22 32 21 24', '#ffd84a', 1.6); }
   };
+  // v41.73 — seven more, for the kitchen's own advice (its form offers the others too)
+  var MORE = { note: 'A note', apot: 'A pot', apan: 'A pan', abowl: 'A bowl', fridge: 'The fridge', knife: 'A knife', clock: 'A clock' };
+  PIC.note = function () { return at(32, 33, -4, q('M-21 -22H21V15L11 25H-21Z', '#fffdf6') + q('M21 15H11V25', '#efe3c6', 1.8) + q('M-13 -8H12M-13 0H13M-13 8H4', '', 1.9)) + o(32, 11, 5, '#e2442f', 2); };
+  PIC.apot = function () { return steam(26, 20) + pot('#7fb3c8') + q('M14 27Q32 18 50 27', '#cfd8dc', 2) + o(32, 21, 2.6, '#fff', 1.7); };
+  PIC.apan = function () { return steam(18, 32) + pan(); };
+  PIC.abowl = function () { return bowl('#7fb3c8') + o(32, 32, 24, '#fff3da', 2.3, 6) + at(46, 20, 28, q('M0 14V-14', '', 4)); };
+  PIC.fridge = function () { return q('M16 5H48V57H16Z', '#dff1fa') + q('M16 24H48M21 57v4M43 57v4', '', 2.4) + q('M22 12v7M22 30v11', '', 3) + q('M34 34l5 5M39 34l-5 5', '', 1.8, ' style="stroke:#e2442f"'); };
+  PIC.knife = function () { return at(32, 34, -38, q('M-28 5H12V-8Q-12 -10 -28 5Z', '#dfe6ea') + q('M12 -7H29Q32 -1 29 5H12Z', '#8a4d2b') + o(18, -1, 1.2, '#fff', 0) + o(25, -1, 1.2, '#fff', 0)); };
+  PIC.clock = function () { return o(32, 34, 22, '#fff', 2.6) + q('M32 20V34L42 39', '', 3) + q('M32 14v3M32 51v3M12 34h3M49 34h3', '', 2) + q('M14 13L20 8M50 13L44 8', '', 3.4); };
   function pic(id, cls) { return '<svg class="' + (cls || 'fb-pic') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + PIC[id]() + '</svg>'; }
   // the fire engine, with the cow at the wheel; its blue light goes round; and the hen, who goes up the ladder
   function hat(x, y, turn) { return at(x, y, turn || 0, q('M-13 2Q-12 -12 0 -12Q12 -12 13 2Z', '#d8301f') + q('M-17 2Q0 7 17 2', '', 3.4) + q('M-3 -9H3V-2Q0 1 -3 -2Z', '#ffd84a', 1.5)); }
@@ -785,10 +794,10 @@
   }
   function hen() { return '<svg viewBox="0 0 60 70" aria-hidden="true" focusable="false">' + q('M25 58V67M35 58V67', '', 3, ' style="stroke:#e39a2b"') + q('M9 34Q2 22 12 18Q15 28 21 31Q26 24 31 24Q50 26 49 44Q46 60 30 60Q11 58 9 34Z', '#f3efe6') + q('M23 40Q31 38 35 45Q29 53 21 48Z', '#ded5c4', 1.8) + o(38, 24, 11.5, '#f3efe6', 2.2) + q('M48 22L58 26L48 29Z', '#f2b233', 1.8) + o(42, 22, 2, INK, 0) + q('M44 31Q42 38 47 37Q50 34 47 30Z', '#e0372b', 1.5) + hat(36, 15, -6) + '</svg>'; }
 
-  var CSS3 = ':is(#fireOverlay,#fireOneOverlay){padding:0}.fb-card{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;color-scheme:light;color:#2f2a26;font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;text-align:start;--sl-edge:max(14px,var(--left-safe,0px),var(--right-safe,0px))}'
+  var CSS3 = ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay){padding:0}.fb-card{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;color-scheme:light;color:#2f2a26;font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;text-align:start;--sl-edge:max(14px,var(--left-safe,0px),var(--right-safe,0px))}'
     + '#fireOverlay>.fb-card{width:100%;max-width:none;height:100%;max-height:100%!important;margin:0;border-radius:0;box-shadow:none;padding:0;background:#bfe3f2 radial-gradient(circle at 88% 130px,#fff6c9 0 26px,#fff6c955 27px 44px,transparent 45px)}'
-    + ':is(#fireOverlay,#fireOneOverlay) .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;padding:max(10px,var(--top-safe,0px)) var(--sl-edge) 8px;background:#bfe3f2;border-bottom:2.5px solid #2f2a26}'
-    + '#fireOverlay .ask-title,#fireOneOverlay .ask-title{text-align:start}.fb-card .ask-title{flex:1;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1.1;color:#8a1c10;margin:0;overflow-wrap:anywhere}.fb-card .ask-title:focus{outline:none}.fb-card .modal-close{background:#fff;color:#2f2a26;border:1.5px solid #2f2a26}'
+    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;padding:max(10px,var(--top-safe,0px)) var(--sl-edge) 8px;background:#bfe3f2;border-bottom:2.5px solid #2f2a26}'
+    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .ask-title{text-align:start}.fb-card .ask-title{flex:1;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1.1;color:#8a1c10;margin:0;overflow-wrap:anywhere}.fb-card .ask-title:focus{outline:none}.fb-card .modal-close{background:#fff;color:#2f2a26;border:1.5px solid #2f2a26}'
     + '.fb-in{max-width:1000px;margin:0 auto;padding:12px var(--sl-edge) 0}.fb-real{background:#b3200f;border:2.5px solid #2f2a26;border-radius:14px 11px 15px 12px;padding:8px 10px 11px;color:#fff}.fb-real h3{font:inherit;font-size:18px;font-weight:700;margin:0 2px 7px;color:#fff}'
     + '.fb-sos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fb-sos button{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 7px;border:2px solid #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;color:#2f2a26;font:inherit;font-size:17px;font-weight:700;line-height:1.15;text-align:start;cursor:pointer;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:9 4 4}.fb-sos svg{flex:none;width:40px;height:40px}.fb-sos span{min-width:0}'
     + '.fb-ask{font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:27px;font-weight:700;line-height:1.1;text-align:center;margin:14px 0 0;color:#2f2a26}'
@@ -800,38 +809,125 @@
     + '.fb-puff{position:absolute;top:-13px;left:50%;width:34px;height:30px;pointer-events:none;opacity:0}.fb-win.ok .fb-puff{display:none}'
     + '.fb-street{position:sticky;bottom:0;z-index:3;pointer-events:none;height:calc(74px + var(--bottom-safe,0px));background:linear-gradient(transparent 46px,#2f2a26 46px 49px,#a9a49c 49px)}.fb-truck{position:absolute;bottom:calc(9px + var(--bottom-safe,0px));left:max(16px,calc(50% - 480px));width:158px;height:auto;overflow:visible}'
     + '.fb-ladder{position:absolute;z-index:4;height:20px;margin-top:-10px;width:0;transform-origin:0 50%;pointer-events:none;border:solid #2f2a26;border-width:3.4px 0;background:repeating-linear-gradient(90deg,transparent 0 11px,#2f2a26 11px 14px),linear-gradient(#d9c9a8,#d9c9a8);background-size:auto,100% 4px;background-repeat:repeat,no-repeat;background-position:0 0,0 -9px;opacity:0;transition:width .42s cubic-bezier(.3,.8,.4,1),opacity .1s}.fb-ladder.up{opacity:1}.fb-ladder>span{position:absolute;right:-22px;top:50%;width:48px;height:56px;margin-top:-28px}.fb-ladder svg{width:100%;height:100%;overflow:visible}'
-    + '#fireOneOverlay>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}#fireOneOverlay .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone){background:#b3200f}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone) .ask-title{color:#fff}'
+    + ':is(#fireOneOverlay,#fireEditOverlay)>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}:is(#fireOneOverlay,#fireEditOverlay) .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone){background:#b3200f}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone) .ask-title{color:#fff}'
     + '.fb-one{padding:12px 18px 0}.fb-hero{float:inline-end;width:104px;height:104px;margin:0 0 6px 10px;margin-inline:10px 0;border:2.6px solid #2f2a26;border-radius:32px 30px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-hero svg{width:82px;height:82px}'
     + '.fb-do{list-style:none;margin:0;padding:0;counter-reset:fb}.fb-do li{counter-increment:fb;position:relative;padding-inline-start:46px;margin:0 0 15px;min-height:36px;font-size:21px;line-height:1.36;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:10 5 4}.fb-do li:before{content:counter(fb);position:absolute;inset-inline-start:0;top:-2px;width:33px;height:33px;border:2.3px solid #2f2a26;border-radius:50% 46% 52% 48%;background:#d8301f;color:#fff;font:700 25px/31px Caveat,cursive;text-align:center}'
     + '.fb-know{clear:both;background:#fff3c4;border:2px dashed #2f2a26;border-radius:12px 9px 13px 10px;padding:9px 13px 10px;margin:4px 0 0;font-size:18.5px;line-height:1.4}.fb-know b{display:block;color:#8a1c10}'
     + '.fb-acts{clear:both;display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.fb-btn{min-height:48px;border-radius:22px 18px 24px 16px;border:2px solid #2f2a26;background:#fff;color:#2f2a26;font:inherit;font-size:19px;padding:6px 20px;cursor:pointer}.fb-btn.go{background:#1f7a3a;border-color:#1f7a3a;color:#fff;box-shadow:0 3px 0 #0f4f22}.fb-btn.red{background:#b3200f;border-color:#b3200f;color:#fff;box-shadow:0 3px 0 #6d1208}'
     + '.fb-nums{clear:both;border-top:2px dashed #2f2a26;margin-top:14px;padding-top:10px}.fb-nums ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.fb-nums a{display:inline-flex;gap:7px;align-items:center;min-height:44px;padding:2px 13px;border:2px solid #2f2a26;border-radius:20px 17px 21px 18px;background:#fff;color:#2f2a26;text-decoration:none;font-size:17px}.fb-nums a b{font-size:20px;color:#b3200f}'
-    + '.fb-card :is(button,a):focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}@media (hover:hover){.fb-win:hover .fb-pane{background:#ffe9a6}}'
+    // v41.73 — the kitchen's own: a floor with one or two windows has them in its middle; the form
+    + '.fb-row.few{display:flex;justify-content:center}.fb-row.few .fb-win{flex:0 1 min(150px,calc((100% - 18px)/3))}.fb-more{display:block;margin:7px auto 0}.fb-door{padding:14px 10px 16px}.fb-door .fb-more{margin:0 auto}.fb-pen{position:absolute;inset-inline-start:3px;bottom:3px;width:21px;height:21px}'
+    + '.fb-sign button{font:inherit;color:inherit;background:none;border:none;padding:4px 8px;margin:-4px -8px;min-height:44px;cursor:pointer}.fb-mine{clear:both;margin:14px 0 0;padding-top:11px;border-top:2px dashed #2f2a26;font-size:17px;color:#5c4a3d}.fb-mine+.fb-acts{margin-top:8px}.fb-know,.fb-do li{white-space:pre-line}.fb-do li>span{display:block}'
+    + '.fb-f{display:block;margin:0 0 15px}.fb-f>span,.fb-lab{display:block;font-size:19px;font-weight:700;line-height:1.25;margin:0 0 4px}.fb-f small,.fb-lab small{display:block;font-size:16.5px;font-weight:400;color:#5c4a3d}.fb-f :is(input,textarea){box-sizing:border-box;width:100%;min-height:48px;border:2px solid #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;color:#2f2a26;font:inherit;font-size:19px;line-height:1.35;padding:7px 12px}.fb-f textarea{min-height:128px;resize:vertical}.fb-f textarea.low{min-height:78px}'
+    + '.fb-deps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}.fb-dep{min-height:44px;border:2px solid #2f2a26;border-radius:3px 3px 12px 10px;background:var(--w,#fff);color:#2f2a26;font:inherit;font-size:17.5px;line-height:1.2;padding:5px 13px;cursor:pointer;overflow-wrap:anywhere;text-align:center}.fb-dep.on{background:#8a1c10;color:#fff;box-shadow:0 0 0 2.5px #ffd84a,0 0 0 4.5px #2f2a26}'
+    + '.fb-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;margin:0 0 15px}.fb-pics button{height:58px;border:2px solid rgba(47,42,38,.45);border-radius:12px 10px 3px 3px;background:#fff7dc;padding:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}.fb-pics svg{width:46px;height:46px}.fb-pics .on{background:#ffe27a;border-color:#2f2a26;box-shadow:0 0 0 2px #2f2a26}.fb-now{display:flex;align-items:center;gap:14px;margin:0 0 12px}.fb-now>span{flex:none;width:74px;height:74px;border:2.6px solid #2f2a26;border-radius:23px 21px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-now svg{width:58px;height:58px}'
+    + '.fb-card :is(button,a,input,textarea):focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}@media (hover:hover){.fb-win:hover .fb-pane{background:#ffe9a6}}'
     + '@media (prefers-reduced-motion:no-preference){.fb-light{transform-origin:190px 14px;animation:fbLight 1.1s linear infinite}.fb-puff{animation:fbPuff 4.2s ease-out infinite}.fb-win:nth-child(3n+2) .fb-puff{animation-delay:-1.3s}.fb-win:nth-child(3n) .fb-puff{animation-delay:-2.7s}.fb-floor:nth-child(even) .fb-puff{animation-duration:5.1s}.fb-truck{animation:fbCome .7s cubic-bezier(.2,.8,.3,1)}.fb-hop{animation:fbHop .5s ease-in-out 3}}'
     + '@keyframes fbLight{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}@keyframes fbPuff{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}25%{opacity:.75}100%{opacity:0;transform:translate(-30%,-14px) scale(1.15)}}@keyframes fbCome{from{transform:translateX(-300px)}to{transform:none}}@keyframes fbHop{50%{transform:translateY(-9px)}}'
-    + '@media (min-width:760px){.fb-sos{grid-template-columns:repeat(4,minmax(0,1fr))}.fb-row{grid-template-columns:repeat(6,minmax(0,1fr))}.fb-floor:last-child .fb-row{grid-template-columns:repeat(3,minmax(0,150px));justify-content:center}.fb-roof{height:104px}.fb-top{padding-top:30px}.fb-cat{width:130px;height:65px}.fb-pane{height:96px}.fb-pic{width:72px;height:72px}.fb-truck{width:190px}.fb-street{height:calc(88px + var(--bottom-safe,0px));background:linear-gradient(transparent 56px,#2f2a26 56px 59px,#a9a49c 59px)}}'
-    + '@media (max-height:520px){.fb-street{position:relative}:is(#fireOverlay,#fireOneOverlay) .pl-top{padding-top:max(5px,var(--top-safe,0px));padding-bottom:4px}}@media (max-width:399px){.fb-sos button{font-size:16px}.fb-sos svg{width:34px;height:34px}}@media (max-width:359px){.fb-hero{width:72px;height:72px}.fb-hero svg{width:60px;height:60px}.fb-do li{font-size:20px;padding-inline-start:42px}.fb-sos button{font-size:15px}.fb-sos svg{width:28px;height:28px}.fb-row{gap:12px 6px}.fb-name{font-size:15px}.fb-floor{padding-inline:6px}.fb-house{margin:0 6px}}';
+    + '@media (min-width:760px){.fb-sos{grid-template-columns:repeat(4,minmax(0,1fr))}.fb-row{grid-template-columns:repeat(6,minmax(0,1fr))}.fb-roof{height:104px}.fb-top{padding-top:30px}.fb-cat{width:130px;height:65px}.fb-pane{height:96px}.fb-pic{width:72px;height:72px}.fb-truck{width:190px}.fb-street{height:calc(88px + var(--bottom-safe,0px));background:linear-gradient(transparent 56px,#2f2a26 56px 59px,#a9a49c 59px)}}'
+    + '@media (max-height:520px){.fb-street{position:relative}:is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .pl-top{padding-top:max(5px,var(--top-safe,0px));padding-bottom:4px}}@media (max-width:399px){.fb-sos button{font-size:16px}.fb-sos svg{width:34px;height:34px}}@media (max-width:359px){.fb-hero{width:72px;height:72px}.fb-hero svg{width:60px;height:60px}.fb-do li{font-size:20px;padding-inline-start:42px}.fb-sos button{font-size:15px}.fb-sos svg{width:28px;height:28px}.fb-row{gap:12px 6px}.fb-name{font-size:15px}.fb-floor{padding-inline:6px}.fb-house{margin:0 6px}}';
 
-  var saved = {}, one3 = '';
+  // ── the kitchen's own advice (v41.73) ── Tony, 31 Dec 2026: "add to it an option to add more such advice and allow associating it with
+  // the relevant department (or create one if none of the existing ones applies)". Shared the slow projects' way: one document,
+  // households/<hid>/planner/fire = { items: { a…: an advice, f…: a department of the kitchen's own }, by, at }, every change merged in by id;
+  // what could not be sent yet waits in the queue; without an account it is this device's.
+  var OWN = (function () {
+    var KEY = 'mkn_fire_', ID = /^[af][0-9a-z]{9,24}$/, TINTS = ['#f3d9c0', '#d5e8d0', '#d6def2', '#f4d3dc', '#ece3b8'], M = {}, Q = {}, HID = null, unsub = null;
+    function has(m, k) { return Object.prototype.hasOwnProperty.call(m, k); }
+    function para(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
+    function clean1(id, x) {
+      if (!x || typeof x !== 'object') return null;
+      if (id.charAt(0) === 'f') { var t = para(x.t, 30); return t ? { t: t, c: Math.round(num(x.c, 0, TINTS.length - 1)), at: num(x.at, 0, 9e15) } : null; }
+      var n = para(x.n, 60), s = (Array.isArray(x.s) ? x.s : []).map(function (l) { return para(l, 300); }).filter(Boolean).slice(0, 8);
+      return n && s.length ? { n: n, f: para(x.f, 30), s: s, k: para(x.k, 400), p: has(PIC, x.p) ? x.p : 'note', w: str(x.w, 60), at: num(x.at, 0, 9e15) } : null;
+    }
+    function clean(m) { var out = {}; if (m && typeof m === 'object') Object.keys(m).slice(0, 200).forEach(function (id) { var x = ID.test(id) && clean1(id, m[id]); if (x) out[id] = x; }); return out; }
+    function kept(hid) {
+      var d = null, q = {}; try { d = JSON.parse(localStorage.getItem(KEY + (hid || 'device')) || 'null'); } catch (e) {}
+      if (d && d.q) Object.keys(d.q).forEach(function (id) { var x = d.q[id] === null ? null : clean1(id, d.q[id]); if (ID.test(id) && (x || d.q[id] === null)) q[id] = x; });
+      return { items: clean(d && d.items), q: q };
+    }
+    function keep() { try { localStorage.setItem(KEY + (HID || 'device'), JSON.stringify({ items: M, q: Q })); } catch (e) { syncLog('error', 'An advice of the fire brigade could not be kept on this device', String((e && e.name) || e)); } }
+    function ref(hid) { return window.fireRef ? window.fireRef(hid) : hhRef(hid).collection('planner').doc('fire'); }
+    function load() {
+      var hid = planCloud() ? _household.hid : '', d; if (hid === HID) return hid;
+      d = kept(hid); HID = hid; Q = d.q; M = mealOver(d.items, d.q);
+      if (hid) {   // written on this device before signing in: the kitchen's from now on
+        var dev = kept('').items, ids = Object.keys(dev);
+        if (ids.length) { ids.forEach(function (id) { if (!M[id]) M[id] = Q[id] = dev[id]; }); try { localStorage.removeItem(KEY + 'device'); } catch (e) {} keep(); }
+      }
+      return hid;
+    }
+    function live(hid) { return !!(hid && planCloud() && _household.hid === hid); }
+    async function flush() {
+      if (!live(HID)) return 'device';
+      var hid = HID, sent = Object.assign({}, Q), ids = Object.keys(sent), items = {}; if (!ids.length) return 'cloud';
+      ids.forEach(function (id) { items[id] = sent[id] === null ? firebase.firestore.FieldValue.delete() : sent[id]; });
+      try { await ref(hid).set({ items: items, by: _fbUser.uid, at: Date.now() }, { merge: true }); }
+      catch (e) { syncLog('error', 'An advice of the fire brigade could not be saved for the household', String((e && (e.code || e.message)) || e).slice(0, 160)); toast(waSay('This could not be shared with your household just now. It is kept on this device and goes by itself later.'), 7000); return 'device'; }
+      if (HID === hid) { ids.forEach(function (id) { if (Q[id] === sent[id]) delete Q[id]; }); keep(); }
+      return 'cloud';
+    }
+    function floors() { return Object.keys(M).filter(function (id) { return id.charAt(0) === 'f'; }).map(function (id) { return Object.assign({ id: id, w: TINTS[M[id].c] }, M[id]); }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }); }
+    function all() { return Object.keys(M).filter(function (id) { return id.charAt(0) === 'a'; }).map(function (id) { return Object.assign({ id: id }, M[id]); }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }); }
+    // ops: { id: the thing, or null to take it out }; a department of one's own goes with the last advice in it
+    function apply(ops) {
+      Object.keys(ops).forEach(function (id) { var x = ops[id] === null ? null : clean1(id, ops[id]); if (x) M[id] = x; else delete M[id]; if (HID) Q[id] = x; });
+      var used = all().map(function (a) { return a.f; }); floors().forEach(function (f) { if (used.indexOf(f.id) < 0) { delete M[f.id]; if (HID) Q[f.id] = null; } });
+      keep(); houseDraw(); return flush();
+    }
+    function stop() { if (unsub) { try { unsub(); } catch (e) {} } unsub = null; }
+    function listen() {
+      stop(); if (!live(HID)) return false; var hid = HID;
+      try {
+        unsub = ref(hid).onSnapshot(function (snap) { if (HID !== hid || !snap || !snap.exists) return; M = mealOver(mealSeen(snap, M, clean((snap.data() || {}).items)), Q); keep(); houseDraw(); },
+          function (e) { syncLog('error', 'Could not listen to the fire brigade\u2019s own advice', String((e && (e.code || e.message)) || e).slice(0, 120)); });
+      } catch (e) { return false; }
+      return true;
+    }
+    return { MAX: 120, TINTS: TINTS, load: load, flush: flush, listen: listen, stop: stop, floors: floors, all: all, apply: apply, clean: clean, para: para,
+      get: function (id) { return id.charAt(0) === 'a' && has(M, id) ? M[id] : null; }, floor: function (id) { return id.charAt(0) === 'f' && has(M, id) ? M[id] : null; },
+      mayRemove: function (a) { return !HID || hhMayDelete() || (!!a.w && a.w === (window._fbUser && _fbUser.uid)); },
+      reset: function () { stop(); M = {}; Q = {}; HID = null; draft = form3 = null; }, state: function () { return { M: M, Q: Q, HID: HID }; } };
+  })();
+  var saved = {}, one3 = '', late = false, form3 = null, draft = null;
+  function isOwn(id) { return !FIX[id] && !!OWN.get(id); }
+  function floorsNow() {   // the house's floors, then the kitchen's own; an advice whose department is gone stands in the cupboard
+    var out = HOUSE.map(function (f) { return { id: f[0], name: say(f[1]), w: f[2], ids: Object.keys(FIX).filter(function (id) { return FIX[id][0] === f[0]; }) }; }), home = out[out.length - 1];
+    OWN.floors().forEach(function (f) { out.push({ id: f.id, name: '<bdi>' + escH(f.t) + '</bdi>', w: f.w, ids: [], own: true }); });
+    OWN.all().forEach(function (a) { (out.filter(function (f) { return f.id === a.f; })[0] || home).ids.push(a.id); });
+    return out.filter(function (f) { return f.ids.length; });
+  }
+  function houseHtml() {
+    return floorsNow().map(function (f) { return '<section class="fb-floor" data-floor="' + f.id + '" style="--w:' + f.w + '"><h3 class="fb-sign">' + (f.own ? '<button type="button" onclick="fireRename(\'' + f.id + '\')" title="' + escA(waSay('Another name for this department')) + '">' + f.name + ' <span aria-hidden="true">\u270E</span></button>' : f.name) + '</h3><div class="fb-row' + (f.ids.length < 3 ? ' few' : '') + '">' + f.ids.map(winHtml).join('') + '</div></section>'; }).join('')
+      + '<section class="fb-floor fb-door" style="--w:#fffdf6">' + addBtn() + '</section>';
+  }
+  function addBtn() { return '<button type="button" class="fb-btn fb-more" onclick="fireAdd()">' + say('+ Add your own advice') + '</button>'; }
+  function houseDraw() {   // …drawn again when something of the kitchen's own changed; not while the ladder is up
+    var h = document.querySelector('#fireOverlay .fb-house'), f = document.activeElement, k; if (!h) return false; if (one3) return !(late = true);
+    late = false; k = f && h.contains(f) ? f.getAttribute('data-fix') : ''; h.innerHTML = houseHtml(); if (k && (k = h.querySelector('[data-fix="' + k + '"]'))) focusQuietly(k); return true;
+  }
   function roof() {   // the roof is as wide as the house; what stands on it keeps its shape
     return '<div class="fb-top"><svg class="fb-roof" viewBox="0 0 400 78" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 76L52 16H348L398 76Z" fill="#c4552f" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M38 34H362M22 54H378M80 16L70 34M130 16L126 34M180 16V34M230 16L232 34M280 16L286 34M322 16L332 34M50 34L36 54M100 34L92 54M155 34L152 54M210 34V54M260 34L266 54M310 34L320 54M350 34L364 54M28 54L10 76M75 54L64 76M125 54L118 76M185 54L183 76M240 54L244 76M295 54L304 76M345 54L358 76" fill="none" stroke="' + INK + '" stroke-width="1.6" opacity=".5" vector-effect="non-scaling-stroke"/></svg>'
       + '<svg class="fb-cat" viewBox="0 0 120 60" aria-hidden="true" focusable="false">' + q('M74 58V18H102V58Z', '#b9674a') + q('M70 10H106V19H70Z', '#d9d2c6') + q('M74 30H102M74 42H102M88 19V30M81 30V42M95 30V42M88 42V54', '', 1.4)
       + q('M14 52Q2 50 5 38Q8 30 14 35', '', 4.4) + q('M16 58Q12 36 26 32Q42 34 42 58Z', '#8d8794') + q('M20 32Q15 24 18 13L25 18Q30 16 35 18L42 13Q45 24 40 31Q30 38 20 32Z', '#8d8794') + o(25.5, 25, 1.9, INK, 0) + o(35, 25, 1.9, INK, 0) + q('M30 28.5v1.5q-3 3-5 1M30 30q3 3 5 1', '', 1.5) + q('M23 42q3 2 6 0M31 47q3 2 6 0', '', 1.6) + '</svg></div>';
   }
   function winHtml(id) {
-    return '<button type="button" class="fb-win' + (saved[id] ? ' ok' : '') + '" data-fix="' + id + '" onclick="firePick(\'' + id + '\')"><span class="fb-pane"><svg class="fb-puff" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 26Q1 25 4 18Q3 10 11 11Q14 3 21 7Q29 5 29 13Q34 20 27 25Z" fill="#b9b3ac" stroke="' + INK + '" stroke-width="1.6"/></svg>' + pic(id)
-      + '<svg class="fb-pot" viewBox="0 0 26 36" aria-hidden="true">' + q('M13 22V14', '', 2, ' style="stroke:#4f8a35"') + o(13, 5, 3.4, '#f27a9b', 1.4) + o(8, 9, 3.4, '#f27a9b', 1.4) + o(18, 9, 3.4, '#f27a9b', 1.4) + o(13, 9, 3, '#ffd84a', 1.4) + q('M5 22H21L19 34H7Z', '#d9773f', 1.8) + '</svg></span><span class="fb-name">' + say(FIX[id][1]) + '</span></button>';
+    var a = FIX[id] ? null : OWN.get(id);
+    return '<button type="button" class="fb-win' + (saved[id] ? ' ok' : '') + '" data-fix="' + id + '" onclick="firePick(\'' + id + '\')"><span class="fb-pane"><svg class="fb-puff" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 26Q1 25 4 18Q3 10 11 11Q14 3 21 7Q29 5 29 13Q34 20 27 25Z" fill="#b9b3ac" stroke="' + INK + '" stroke-width="1.6"/></svg>' + pic(a ? a.p : id) + (a ? '<svg class="fb-pen" viewBox="0 0 24 24" aria-hidden="true">' + q('M3 21L5 15L16 4L20 8L9 19Z', '#ffd84a', 1.8) + '</svg>' : '')
+      + '<svg class="fb-pot" viewBox="0 0 26 36" aria-hidden="true">' + q('M13 22V14', '', 2, ' style="stroke:#4f8a35"') + o(13, 5, 3.4, '#f27a9b', 1.4) + o(8, 9, 3.4, '#f27a9b', 1.4) + o(18, 9, 3.4, '#f27a9b', 1.4) + o(13, 9, 3, '#ffd84a', 1.4) + q('M5 22H21L19 34H7Z', '#d9773f', 1.8) + '</svg></span><span class="fb-name"' + (a ? ' dir="auto">' + escH(a.n) : '>' + say(FIX[id][1])) + '</span></button>';
   }
   window.fireOpen = function (what) {
-    css('fireCss', CSS3); legalFonts();
+    css('fireCss', CSS3); legalFonts(); OWN.load();
     var ov = mealWindow('fireOverlay', 'fb-card', mealTop('fireOverlay', '\u{1F692} Kitchen fire brigade') + '<div class="fb-in"><section class="fb-real"><h3>' + say('A real emergency') + '</h3><div class="fb-sos">'
-      + ['fire', 'gas', 'burn', 'cut'].map(function (id) { return '<button type="button" data-fix="' + id + '" onclick="firePick(\'' + id + '\')">' + pic(id) + '<span>' + say(FIX[id][1]) + '</span></button>'; }).join('') + '</div></section><p class="fb-ask">' + say('Or what went wrong? Tap its window.') + '</p>' + roof()
-      + '<div class="fb-house">' + HOUSE.map(function (f) { return '<section class="fb-floor" style="--w:' + f[2] + '"><h3 class="fb-sign">' + say(f[1]) + '</h3><div class="fb-row">' + Object.keys(FIX).filter(function (id) { return FIX[id][0] === f[0]; }).map(winHtml).join('') + '</div></section>'; }).join('') + '</div></div>'
+      + ['fire', 'gas', 'burn', 'cut'].map(function (id) { return '<button type="button" data-fix="' + id + '" onclick="firePick(\'' + id + '\')">' + pic(id) + '<span>' + say(FIX[id][1]) + '</span></button>'; }).join('') + '</div></section><p class="fb-ask">' + say('Or what went wrong? Tap its window.') + '</p>' + addBtn() + roof()
+      + '<div class="fb-house">' + houseHtml() + '</div></div>'
       + '<div class="fb-street">' + truck() + '</div>', what && what.over ? 1250 : 0), vw = el('viewOverlay');
     ov.insertAdjacentHTML('beforeend', '<div class="fb-ladder" id="fbLadder" aria-hidden="true"><span>' + hen() + '</span></div>');
     if (!(what && what.over) && vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
     if (typeof insightCount === 'function') insightCount('fire');
-    if (what && FIX[what.fix]) answer(what.fix); else atTitle(ov);
+    OWN.listen(); OWN.flush();
+    if (what && what.fix && (FIX[what.fix] || isOwn(what.fix))) answer(what.fix); else atTitle(ov);
     return ov;
   };
   // The ladder from the engine's roof to the sill of the window that was tapped; what it says when it is there
@@ -846,18 +942,20 @@
   }
   function down() { var l = el('fbLadder'); if (!l) return; l.style.width = '0'; setTimeout(function () { if (!one3) l.classList.remove('up'); }, 430); Array.prototype.forEach.call(document.querySelectorAll('.fb-win.on'), function (x) { x.classList.remove('on'); }); }
   window.firePick = function (id) {
-    if (!FIX[id] || one3) return false; one3 = id;   // (a second tap while the ladder goes up opens nothing twice)
-    if (!FIX[id][0]) { answer(id); return true; }
+    if (!(FIX[id] || isOwn(id)) || one3) return false; one3 = id;   // (a second tap while the ladder goes up opens nothing twice)
+    if (FIX[id] && !FIX[id][0]) { answer(id); return true; }
     climb(id, function () { if (el('fireOverlay')) answer(id); else one3 = ''; }); return true;
   };
   var CALL = [['Israel', '102'], ['European Union', '112'], ['Britain', '999'], ['United States', '911'], ['Brazil', '193'], ['Russia', '112'], ['Japan', '119'], ['China', '119']];
   function answer(id) {
-    var f = FIX[id], real = !f[0]; one3 = id;
-    var ov = mealWindow('fireOneOverlay', 'fb-card', mealTop('fireOneOverlay', f[1]) + '<div class="fb-one' + (real ? ' fb-sosone' : '') + '"><div class="fb-hero" aria-hidden="true">' + pic(id) + '</div><ol class="fb-do">' + f[2].map(function (s) { return '<li>' + say(s) + '</li>'; }).join('') + '</ol>'
-      + (f[3] ? '<p class="fb-know"><b>' + say('Good to know') + '</b>' + say(f[3]) + '</p>' : '')
+    var a = FIX[id] ? null : OWN.get(id), f = a ? [a.f || 'own', '', a.s, a.k] : FIX[id], real = !!f && !f[0], dir = a ? ' dir="auto"' : '', words = a ? escH : say; if (!f) { one3 = ''; return false; } one3 = id;
+    var ov = mealWindow('fireOneOverlay', 'fb-card', mealTop('fireOneOverlay', f[1]) + '<div class="fb-one' + (real ? ' fb-sosone' : '') + '"><div class="fb-hero" aria-hidden="true">' + pic(a ? a.p : id) + '</div><ol class="fb-do">' + f[2].map(function (s) { return '<li>' + (a ? '<span dir="auto">' + escH(s) + '</span>' : say(s)) + '</li>'; }).join('') + '</ol>'
+      + (f[3] ? '<div class="fb-know"><b>' + say('Good to know') + '</b><span' + dir + '>' + words(f[3]) + '</span></div>' : '')
       + (id === 'burn' ? '<div class="fb-acts"><button type="button" class="fb-btn red" onclick="fireTimer()">\u23F3 ' + say('Start 20 minutes') + '</button></div>' : '')
       + (id === 'fire' || id === 'gas' ? '<div class="fb-nums"><b>' + say('The fire brigade\u2019s number') + '</b><ul>' + CALL.map(function (n) { return '<li><a href="tel:' + n[1] + '">' + say(n[0]) + ' <b dir="ltr">' + n[1] + '</b></a></li>'; }).join('') + '</ul></div>' : '')
-      + (real ? '' : '<div class="fb-acts"><button type="button" class="fb-btn go" onclick="fireSaved()">' + say('Saved!') + '</button><button type="button" class="fb-btn" onclick="closeM(\'fireOneOverlay\')">' + say('Something else went wrong') + '</button></div>') + '</div>', 1260);
+      + (real ? '' : '<div class="fb-acts"><button type="button" class="fb-btn go" onclick="fireSaved()">' + say('Saved!') + '</button><button type="button" class="fb-btn" onclick="closeM(\'fireOneOverlay\')">' + say('Something else went wrong') + '</button></div>')
+      + (a ? '<p class="fb-mine">' + say('Your kitchen\u2019s own advice') + '</p><div class="fb-acts"><button type="button" class="fb-btn" onclick="fireAdd({id:\'' + id + '\'})">' + say('Change it') + '</button><button type="button" class="fb-btn" onclick="fireRemove(\'' + id + '\')">' + say('Remove') + '</button></div>' : '') + '</div>', 1260);
+    if (a) { var t = ov.querySelector('.ask-title'); t.textContent = a.n; t.dir = 'auto'; }
     document.body.appendChild(ov); return atTitle(ov);
   }
   window.fireSaved = function () {
@@ -866,10 +964,81 @@
     toast('\u{1F33C} ' + waSay('Well done! The fire is out.'), 3500); return true;
   };
   window.fireTimer = function () { openKitchenTimer(); if (ktmSetChosen(20 * 6e4)) ktmFlip(); return true; };   // (a timer that is already running stays as it is, and is shown)
-  window.fireClosed = function (id) { if (id === 'fireOneOverlay') { one3 = ''; down(); } if (id === 'fireOverlay') { var x = el('fireOneOverlay'); if (x) x.remove(); one3 = ''; } };
-  window.firePhrases = function () { var out = HOUSE.map(function (f) { return f[1]; }).concat(CALL.map(function (n) { return n[0]; }), FIREWORDS); Object.keys(FIX).forEach(function (id) { out = out.concat(FIX[id][1], FIX[id][2], FIX[id][3] || []); }); return out.filter(function (x, i) { return out.indexOf(x) === i; }); };
-  var FIREWORDS = ['\u{1F692} Kitchen fire brigade', 'A real emergency', 'Or what went wrong? Tap its window.', 'Good to know', 'Start 20 minutes', 'The fire brigade\u2019s number', 'Saved!', 'Something else went wrong', 'Well done! The fire is out.'];
-  window.fireTest = { FIX: FIX, HOUSE: HOUSE, PIC: PIC, pic: pic, saved: saved, answer: answer };
+  // ── adding one, changing one ──
+  function formRead() {
+    if (!form3 || !el('fbN')) return form3;
+    form3.n = OWN.para(el('fbN').value, 60); form3.s = el('fbS').value.slice(0, 2400); form3.k = OWN.para(el('fbK').value, 400); if (el('fbT')) form3.t = OWN.para(el('fbT').value, 30);
+    return form3;
+  }
+  function depBtn(id, name, w) { return '<button type="button" class="fb-dep' + (form3.f === id ? ' on' : '') + '" aria-pressed="' + (form3.f === id) + '" style="--w:' + w + '" data-dep="' + id + '" onclick="fireDep(\'' + id + '\')">' + name + '</button>'; }
+  function formDraw3(focus) {
+    var b = el('fireEditBody'), f = form3; if (!b || !f) return false;
+    b.innerHTML = '<label class="fb-f"><span>' + say('What went wrong?') + '</span><input type="text" id="fbN" dir="auto" maxlength="60" autocomplete="off" value="' + escA(f.n) + '" placeholder="' + escA(waSay('For example: the rolls came out flat')) + '"></label>'
+      + '<label class="fb-f"><span>' + say('What to do now') + ' <small>' + say('Each line is a step of its own.') + '</small></span><textarea id="fbS" dir="auto" maxlength="2400"></textarea></label>'
+      + '<label class="fb-f"><span>' + say('Good to know') + ' <small>' + say('Only if there is something.') + '</small></span><textarea id="fbK" class="low" dir="auto" maxlength="400"></textarea></label>'
+      + '<div class="fb-lab" id="fbDepL">' + say('Its department') + '</div><div class="fb-deps" role="group" aria-labelledby="fbDepL">' + HOUSE.map(function (h) { return depBtn(h[0], say(h[1]), h[2]); }).join('') + OWN.floors().map(function (o) { return depBtn(o.id, '<bdi>' + escH(o.t) + '</bdi>', o.w); }).join('') + depBtn('new', say('+ A new department'), '#fff') + '</div>'
+      + (f.f === 'new' ? '<label class="fb-f"><span>' + say('The name of the new department') + '</span><input type="text" id="fbT" dir="auto" maxlength="30" autocomplete="off" value="' + escA(f.t) + '"></label>' : '')
+      + '<div class="fb-lab" id="fbPicL">' + say('Its picture') + '</div><div class="fb-now"><span>' + pic(f.p) + '</span>' + (f.more ? '' : '<button type="button" class="fb-btn" id="fbPicMore" onclick="firePics()">' + say('Another picture') + '</button>') + '</div>'
+      + (f.more ? '<div class="fb-pics" role="group" aria-labelledby="fbPicL">' + Object.keys(MORE).concat(Object.keys(FIX).filter(function (id) { return FIX[id][0]; })).map(function (id) { return '<button type="button"' + (id === f.p ? ' class="on"' : '') + ' aria-pressed="' + (id === f.p) + '" data-pic="' + id + '" onclick="firePicture(\'' + id + '\')" aria-label="' + escA(waSay(MORE[id] || FIX[id][1])) + '">' + pic(id) + '</button>'; }).join('') + '</div>' : '')
+      + '<div class="fb-acts"><button type="button" class="fb-btn go" id="fbGo" onclick="fireSave()">' + say(f.id ? 'Save the changes' : 'Put it in the house') + '</button></div>';
+    el('fbS').value = f.s; el('fbK').value = f.k;   // (not through escH: it makes a <br> of a new line)
+    if (focus && (focus = b.querySelector(focus))) focus.focus();
+    return true;
+  }
+  window.fireAdd = function (what) {
+    var id = (what && what.id) || '', a = id && OWN.get(id); if (id && !a) return false;
+    if (!id && OWN.all().length >= OWN.MAX) { toast(waSay('The house is full: {1} pieces of advice of your own. Remove one to make room.', OWN.MAX), 6000); return false; }
+    form3 = draft && draft.id === id ? draft : a ? { id: id, n: a.n, s: a.s.join('\n'), k: a.k, f: OWN.floor(a.f) || HOUSE.some(function (h) { return h[0] === a.f; }) ? a.f : 'shelf', t: '', p: a.p } : { id: '', n: '', s: '', k: '', f: '', t: '', p: 'note' };
+    draft = null; form3.more = false;
+    var ov = mealWindow('fireEditOverlay', 'fb-card', mealTop('fireEditOverlay', id ? 'Change the advice' : 'Your own advice') + '<div class="fb-one" id="fireEditBody"></div>', 1270);
+    ov.addEventListener('input', formRead); document.body.appendChild(ov); atTitle(ov); return formDraw3();
+  };
+  function keepDraft() { if (form3 && (form3.n || form3.s.trim())) draft = form3; form3 = null; }   // closed by mistake: the words are there when it is opened again
+  window.fireDep = function (id) { formRead(); form3.f = id; return formDraw3(id === 'new' ? '#fbT' : '.fb-dep.on'); };
+  window.firePics = function () { formRead(); form3.more = true; return formDraw3('.fb-pics .on'); };
+  window.firePicture = function (id) { if (!PIC[id]) return false; formRead(); form3.p = id; form3.more = false; return formDraw3('#fbPicMore'); };
+  window.fireSave = function () {
+    var f = formRead(), steps, miss, same; if (!f) return false;
+    steps = f.s.split(/\r?\n/).map(function (l) { return OWN.para(l, 300); }).filter(Boolean);
+    miss = !f.n ? ['Write what went wrong.', '#fbN'] : !steps.length ? ['Write what to do: one step is enough.', '#fbS'] : !f.f ? ['Choose a department.', '.fb-dep'] : f.f === 'new' && !f.t ? ['Write the name of the new department.', '#fbT'] : null;
+    if (miss) { toast(waSay(miss[0]), 4000); miss = el('fireEditBody').querySelector(miss[1]); if (miss) miss.focus(); return false; }
+    if (steps.length > 8) { toast(waSay('Eight steps are the most. Join some of the lines.'), 5000); el('fbS').focus(); return false; }
+    var id = f.id || newId('a'), was = OWN.get(f.id) || {}, ops = {}, to = f.f;
+    if (to === 'new') {   // a name that is there already is that department
+      same = cowPlain(f.t); same = HOUSE.filter(function (h) { return cowPlain(waSay(h[1])) === same || cowPlain(h[1]) === same; }).map(function (h) { return h[0]; }).concat(OWN.floors().filter(function (o) { return cowPlain(o.t) === same; }).map(function (o) { return o.id; }))[0];
+      to = same || newId('f'); if (!same) ops[to] = { t: f.t, c: OWN.floors().length % OWN.TINTS.length, at: Date.now() };
+    }
+    ops[id] = { n: f.n, f: to, s: steps, k: f.k, p: f.p, w: was.w || (window._fbUser && _fbUser.uid) || '', at: was.at || Date.now() };
+    form3 = draft = null; closeM('fireEditOverlay'); OWN.apply(ops);
+    if (f.id) { if (el('fireOneOverlay')) answer(id); return id; }
+    if (typeof insightCount === 'function') insightCount('fire.add');
+    var w = document.querySelector('.fb-win[data-fix="' + id + '"]');   // seen where it now stands
+    if (w) { w.scrollIntoView({ block: 'center' }); w.classList.add('on'); focusQuietly(w); setTimeout(function () { if (one3 !== id) w.classList.remove('on'); }, 2500); }
+    toast(waSay('In the house: {1}', f.n), 4000); return id;
+  };
+  window.fireRemove = async function (id) {
+    var a = OWN.get(id); if (!a) return false;
+    if (!OWN.mayRemove(a)) { toast(waSay('Only the person who wrote it, or whoever runs the kitchen, can remove it.'), 6000); return false; }
+    if (await askConfirm({ icon: '\u{1F5D1}\uFE0F', title: waSay('Remove this advice?'), message: waSay('\u201c{1}\u201d goes for the whole kitchen. This cannot be undone.', a.n), okLabel: waSay('Remove'), danger: true }) !== true || !OWN.get(id)) return false;
+    var ops = {}; ops[id] = null; if (el('fireOneOverlay')) closeM('fireOneOverlay'); OWN.apply(ops); return true;
+  };
+  window.fireRename = async function (id) {
+    var f = OWN.floor(id); if (!f) return false;
+    var t = OWN.para(await askPrompt('', f.t, { icon: '\u270F\uFE0F', title: waSay('Another name for this department'), okLabel: waSay('Save') }) || '', 30), ops = {}; if (!t || t === f.t || !OWN.floor(id)) return false;
+    ops[id] = Object.assign({}, OWN.floor(id), { t: t }); OWN.apply(ops); return true;
+  };
+  window.fireSend = function () { OWN.load(); return OWN.flush(); };   // what waited on this device, as the app opens (slowWake)
+  window.fireForgetHere = function () { OWN.reset(); saved = {}; window.fireTest.saved = saved; };   // another account signs in on this device
+  window.fireClosed = function (id) {
+    if (id === 'fireOneOverlay') { one3 = ''; down(); if (late) houseDraw(); }
+    if (id === 'fireEditOverlay') keepDraft();
+    if (id === 'fireOverlay') { OWN.stop(); ['fireEditOverlay', 'fireOneOverlay'].forEach(function (i) { var x = el(i); if (x) x.remove(); }); one3 = ''; keepDraft(); }
+  };
+  window.firePhrases = function () { var out = HOUSE.map(function (f) { return f[1]; }).concat(CALL.map(function (n) { return n[0]; }), Object.keys(MORE).map(function (k) { return MORE[k]; }), FIREWORDS); Object.keys(FIX).forEach(function (id) { out = out.concat(FIX[id][1], FIX[id][2], FIX[id][3] || []); }); return out.filter(function (x, i) { return out.indexOf(x) === i; }); };
+  var FIREWORDS = ['\u{1F692} Kitchen fire brigade', 'A real emergency', 'Or what went wrong? Tap its window.', 'Good to know', 'Start 20 minutes', 'The fire brigade\u2019s number', 'Saved!', 'Something else went wrong', 'Well done! The fire is out.',
+    '+ Add your own advice', 'Your own advice', 'Change the advice', 'What went wrong?', 'For example: the rolls came out flat', 'What to do now', 'Each line is a step of its own.', 'Only if there is something.', 'Its department', '+ A new department', 'The name of the new department', 'Its picture', 'Another picture', 'Put it in the house', 'Save the changes', 'Your kitchen\u2019s own advice', 'Change it', 'Remove',
+    'Write what went wrong.', 'Write what to do: one step is enough.', 'Choose a department.', 'Write the name of the new department.', 'Eight steps are the most. Join some of the lines.', 'In the house: {1}', 'The house is full: {1} pieces of advice of your own. Remove one to make room.', 'Only the person who wrote it, or whoever runs the kitchen, can remove it.', 'Remove this advice?', '\u201c{1}\u201d goes for the whole kitchen. This cannot be undone.', 'Another name for this department', 'Save'];
+  window.fireTest = { FIX: FIX, HOUSE: HOUSE, PIC: PIC, MORE: MORE, pic: pic, saved: saved, answer: answer, OWN: OWN };
   // Its two hundred phrases are listed for the translations here and not in index.html, which every device downloads at every update
   if (Array.isArray(window.I18N_EXTRA)) { window.firePhrases().forEach(function (k) { if (I18N_EXTRA.indexOf(k) < 0) I18N_EXTRA.push(k); }); if (typeof i18nRegisterExtra === 'function') i18nRegisterExtra(); }
   window._kitchenToolsLoaded = true;

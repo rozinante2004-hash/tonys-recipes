@@ -92,12 +92,18 @@ const SCREENS = [
   ['shop-lists', `openShop();_shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\\u{1FA91}',k:'n'.repeat(40),o:2,c:1}};shopRender();shopListsOpen()`],
   ['shop-list-new', `openShop();_shopMain=_shopHid='k'.repeat(40);_shopLists={laaaa1:{n:'Hardware store',s:1,e:'\\u{1F528}',k:'m'.repeat(40),o:1,c:0},laaaa2:{n:'IKEA',e:'\\u{1FA91}',k:'n'.repeat(40),o:2,c:1}};shopListEdit('')`],
   ['shop-order', `openShop();shopOrder()`],
+  // v41.73 — a department of one's own; the fire brigade's own advice: the form, the pictures, in the house
+  ['shop-own', `openShop();shopAddMany([{n:'Eggs',a:'12'}]);shopOwnEdit('',shopIdOf('Eggs'));document.getElementById('shopON').value='Cheese counter';shopOwnName()`],
+  ['shop-own-order', `openShop();_shopOwn={ownwalk001:{n:'Cheese counter by the entrance',e:'\\u{1F9C0}',c:SHOP_OWN_TINTS[0],o:1},ownwalk002:{n:'Coffee and tea',s:1,e:'\\u2615',c:SHOP_OWN_TINTS[1],o:2}};shopOrder()`],
   ['shop-icon', `openShop();shopIcon()`],
   ['shop-pick', `openView(700005);shopFromRecipe(700005)`],
   // v41.67 — 🐄 and 🏺
   ['fire', `openFire()`],
   ['fire-answer', `openFire({fix:'mayo'})`],
   ['fire-emergency', `openFire({fix:'fire'})`],
+  ['fire-add', `openFire().then(function(){fireAdd();document.getElementById('fbN').value='The rolls came out flat';document.getElementById('fbS').value='Cut them open and toast them.';fireDep('new');document.getElementById('fbT').value='Family corner'})`],
+  ['fire-pictures', `openFire().then(function(){fireAdd();firePics()})`],
+  ['fire-own', `openFire().then(function(){fireAdd();document.getElementById('fbN').value='The rolls came out flat';document.getElementById('fbS').value='Cut them open and toast them.';fireDep('new');document.getElementById('fbT').value='Family corner';fireSave()})`],
   ['cow', `openCow()`],
   ['cow-cut', `openCow({cut:'5'})`],
   ['slow', `(async function(){window._mealNow=new Date(2026,11,28,10).getTime();await loadKitchenTools();slowTest.load();var t=mealToday(),k=['pickle','ferment','starter','dry','cure','preserve','infuse','other'],o={};k.forEach(function(x,i){o['pwalk000'+i]={n:['Cucumbers in brine','Kimchi','Rye starter','Biltong with coriander','Corned beef','Preserved lemons','Limoncello','Something else'][i],k:x,b:mealPlus(t,-i-1),l:7+i,g:x==='dry'?1200:0,o:x==='dry'?45:0,at:i}});o.swalk0001={p:'pwalk0003',t:'Weigh it',d:2,v:1,z:'',o:0};o.ewalk0001={p:'pwalk0003',y:'w',d:mealPlus(t,-1),g:900,o:1};o.ewalk0002={p:'pwalk0003',y:'n',d:mealPlus(t,-3),t:'Vinegar, coriander seeds and black pepper.',o:2};slowTest.apply(o);await openSlow();})()`],

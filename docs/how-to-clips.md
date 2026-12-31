@@ -537,7 +537,10 @@ Tony, on releasing the list: "start working on the clips English and Hebrew) for
 - **The voice key's own limit (50,000 credits, set by Tony) was reached in the middle (29 Dec):** in Hebrew clip 30, lines 4, 5 and 7 have no recording yet and line 6 has one. About 2,000 credits more are needed, after 13 January. The Hebrew recordings made so far (56 takes of 29 and 30) are kept beside the private review page, `keep/he-takes.json`: each entry of its `files` goes back to its path in `clips2/`. `node build.js` says which are missing and skips that clip.
 - **A drawn page inside a real one: its element names must be its own.** "The small arrow" and a paragraph of the page were both `#more`, and the finger tapped the paragraph; seen only on the sheet of every moment (`look28.js`).
 
-## Clips 31 and 32: 🐄 The butcher's cow, and 🏺 Slow projects (to be made after 13 January 2027)
+## All the missing clips: pictures now, voices after 13 January 2027
+Tony, 31 Dec 2026: "let's create all the missing clips right after we conclude the development and keep only the voice recordings for after Jan 13th." So: texts, screens and sketches in English and Hebrew now, without a voice, for his notes; the recordings when the voice service renews (the reminder is for these only). Which: 31 🐄, 32 🏺, 33 🚒 (with the kitchen's own advice), and the shopping list's several lists, "+" and own departments (v41.56–v41.73). The Hebrew 29 and 30 lack only recordings.
+
+## Clips 31 and 32: 🐄 The butcher's cow, and 🏺 Slow projects
 Tony, 30 Dec 2026: "Please make a note to create clips for these 2 features after 13/1." English and Hebrew; the voice service renews that day (a reminder is set, together with the Hebrew 29 and 30). Pictures from the app as it is then, with the small number keys of v41.68 in the slow project's form. Sketches first; nothing goes in the app before Tony approves it.
 
 ## The buttons' new names (26 Dec 2026)

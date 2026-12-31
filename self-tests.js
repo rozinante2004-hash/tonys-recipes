@@ -119,7 +119,7 @@ async function mealTestStage(fn) {
 // v41.42 — and one for the 🛒 shopping list: nothing on it, no kitchen (T.cloud(hid) for one), the device's own list untouched
 async function shopTestStage(fn) {
   return mealTestStage(async function(T){
-    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown, i:_shopImg, iq:_shopImgQ, m:_shopMain, of:_shopOf, l:_shopLid, ls:_shopLists, lq:_shopListsQ, by:_shopBy }, sdb=window.shopDb, dref=window.shopDoorRef, pref=window.shopPointerRef, app=SHOP_APP, door=SHOP_DOOR, iref=window.shopImgRef, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
+    var was={ s:_shop, q:_shopQ, d:_shopDeps, dq:_shopDepsQ, h:_shopHid, u:_shopUndo, v:_shopView, e:_shopEdit, k:_shopKnown, i:_shopImg, iq:_shopImgQ, m:_shopMain, of:_shopOf, l:_shopLid, ls:_shopLists, lq:_shopListsQ, ow:_shopOwn, owq:_shopOwnQ, by:_shopBy }, sdb=window.shopDb, dref=window.shopDoorRef, pref=window.shopPointerRef, app=SHOP_APP, door=SHOP_DOOR, iref=window.shopImgRef, ref=window.shopRef, scope=window.localScopeRead, cloud=T.cloud;
     window.localScopeRead=function(){ return T.scope||null; };
     T.photos={}; T.gone=[]; window.shopImgRef=function(hid, pid){ return { set:function(d){ if(T.fail) return Promise.reject(new Error('no network')); T.photos[pid]=d; T.writes.push({ photo:pid }); return Promise.resolve(); }, get:function(){ return Promise.resolve({ exists:!!T.photos[pid], data:function(){ return T.photos[pid]; } }); }, delete:function(){ if(T.fail) return Promise.reject(new Error('no network')); delete T.photos[pid]; T.gone.push(pid); return Promise.resolve(); } }; };
     // v41.46 — where the list is: the kitchen's page names its key (T.key), a door too; T.watch(doc) is what either says from now on
@@ -139,8 +139,8 @@ async function shopTestStage(fn) {
     T.names=function(){ return shopOn().map(function(x){ return x.n; }).join(); };
     T.tile=function(n){ return [].filter.call(document.querySelectorAll('#shopBody .sh-tile'), function(x){ return x.querySelector('.sh-name').textContent===n; })[0]; };
     T.tap=function(n){ _shopNoTap=0; var b=T.tile(n); if(!b) throw new Error('no button for '+n); b.click(); return b; };
-    try{ closeShop(); SHOP_APP=false; SHOP_DOOR=''; _shopBack=false; _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopMain=''; _shopOf=''; _shopLid=''; _shopLists={}; _shopListsQ={}; _shopListsOut={}; _shopBy=null; _shopKnown={}; _shopImg={}; _shopImgQ={}; return await fn(T); }
-    finally { closeShop(); SHOP_APP=app; SHOP_DOOR=door; _shopCome=false; _shopState=''; window.shopDb=sdb; window.shopDoorRef=dref; window.shopPointerRef=pref; Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; _shopMain=was.m; _shopOf=was.of; _shopLid=was.l; _shopLists=was.ls; _shopListsQ=was.lq; _shopListsOut={}; _shopBy=was.by; if('fire' in T) window.firebase=T.fire; }
+    try{ closeShop(); SHOP_APP=false; SHOP_DOOR=''; _shopBack=false; _shop={}; _shopQ={}; _shopDeps=[]; _shopDepsQ=false; _shopHid=null; _shopMain=''; _shopOf=''; _shopLid=''; _shopLists={}; _shopListsQ={}; _shopListsOut={}; _shopOwn={}; _shopOwnQ={}; _shopOwnOut={}; _shopBy=null; _shopKnown={}; _shopImg={}; _shopImgQ={}; return await fn(T); }
+    finally { closeShop(); SHOP_APP=app; SHOP_DOOR=door; _shopCome=false; _shopState=''; window.shopDb=sdb; window.shopDoorRef=dref; window.shopPointerRef=pref; Object.keys(_shopImg).forEach(shopImgForget); _shopImg=was.i; _shopImgQ=was.iq; window.shopImgRef=iref; clearTimeout(_shopSendT); _shopSendT=null; window.shopRef=ref; window.localScopeRead=scope; _shop=was.s; _shopQ=was.q; _shopDeps=was.d; _shopDepsQ=was.dq; _shopHid=was.h; _shopUndo=was.u; _shopView=was.v; _shopEdit=was.e; _shopKnown=was.k; _shopNoTap=0; _shopMain=was.m; _shopOf=was.of; _shopLid=was.l; _shopLists=was.ls; _shopListsQ=was.lq; _shopListsOut={}; _shopOwn=was.ow; _shopOwnQ=was.owq; _shopOwnOut={}; _shopBy=was.by; if('fire' in T) window.firebase=T.fire; }
   });
 }
 // v41.67 — a stage for 🐄 and 🏺 (kitchen-tools.js): the meal plan's (its recipes, its Monday 28 December 2026), and the device's own projects
@@ -148,8 +148,8 @@ async function shopTestStage(fn) {
 async function toolsTestStage(fn) {
   await loadKitchenTools();
   return mealTestStage(async function(T){
-    var keep={}, real={}, names=['askPrompt','shopPutOn','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
-    Object.keys(localStorage).forEach(function(k){ if(/^mkn_slow_/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
+    var keep={}, real={}, names=['askPrompt','shopPutOn','fireRef','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
+    Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire)_/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
     names.forEach(function(n){ real[n]=window[n]; });
     window.askPrompt=function(){ return Promise.resolve(T.prompt); }; T.put=[]; window.shopPutOn=function(l){ T.put=T.put.concat(l); return true; };
     var DEL={ gone:1 }; T.pics={}; T.sent=[];
@@ -165,13 +165,17 @@ async function toolsTestStage(fn) {
     T.day=function(n){ window._mealNow=new Date(2026,11,28+n,10).getTime(); };
     T.text=function(id){ var e=document.getElementById(id); return e ? e.textContent : ''; };
     T.mute=function(sel){ return [].filter.call(document.querySelectorAll(sel+' button, '+sel+' input:not([type=file]), '+sel+' select, '+sel+' textarea'), function(x){ return !(x.getAttribute('aria-label') || (x.labels && x.labels.length) || (x.tagName==='BUTTON' && x.textContent.replace(/[^\p{L}\p{N}]/gu,''))); }).map(function(x){ return x.id || x.className || x.tagName; }); };
-    slowTest.reset(); slowTest.load();
+    // v41.73 — the fire brigade's own advice, the same way: T.fire is its document, T.fireOther(items) another phone
+    var fsnap=function(){ return { exists:!!T.fireDoc, metadata:{ fromCache:false }, data:function(){ return JSON.parse(JSON.stringify(T.fireDoc)); } }; }, fput=function(items){ T.fireDoc=T.fireDoc||{ items:{} }; Object.keys(items).forEach(function(k){ if(items[k]===null || isDel(items[k])) delete T.fireDoc.items[k]; else T.fireDoc.items[k]=JSON.parse(JSON.stringify(items[k])); }); };
+    T.fireOther=function(items){ fput(items); if(T.fireHear) T.fireHear(fsnap()); };
+    window.fireRef=function(){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); if(!o || !o.merge || !Object.keys(d.items).length) throw new Error('written over the whole document'); T.fireSent=d; fput(d.items); return Promise.resolve(); }, onSnapshot:function(f){ T.fireHear=f; if(T.fireDoc) f(fsnap()); return function(){ T.fireHear=null; }; } }; };
+    slowTest.reset(); slowTest.load(); fireTest.OWN.reset();
     try{ return await fn(T); }
     finally {
-      ['slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
+      ['fireEditOverlay','fireOneOverlay','fireOverlay','slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
       T.of('e').forEach(function(e){ if(e.i) kvDel('slowimg:'+e.i).catch(function(){}); });
-      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); window._bellUnderTest=false;
-      Object.keys(localStorage).forEach(function(k){ if(/^mkn_slow_/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
+      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); fireTest.OWN.reset(); window._bellUnderTest=false;
+      Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire)_/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
     }
   });
 }
@@ -31116,6 +31120,45 @@ window.SELF_TESTS = [
         } finally { Object.keys(real).forEach(function(n){ window[n]=real[n]; }); ['fireOneOverlay','fireOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
       });
     } },
+  { id:'fire_own_advice', group:'Features', name:'\u{1F692} The kitchen’s own advice in the fire brigade: added, under a department of the house or a new one; changed, removed by its writer or whoever runs the kitchen; shared, also when written without a connection (v41.73)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var el=function(id){ return document.getElementById(id); }, set=function(id, v){ el(id).value=v; el(id).dispatchEvent(new Event('input',{ bubbles:true })); }, F=fireTest, items=function(){ return (T.fireDoc||{ items:{} }).items; }, may=window.hhMayDelete;
+        var floor=function(id){ var b=document.querySelector('.fb-win[data-fix="'+id+'"]'); return b ? b.closest('.fb-floor').getAttribute('data-floor') : ''; };
+        try{
+          T.cloud('hfire1'); await openFire(); var adds=[].filter.call(document.querySelectorAll('#fireOverlay button'), function(b){ return /fireAdd\(\)/.test(b.getAttribute('onclick')||''); }); if(adds.length!==2) throw new Error(adds.length+' buttons to add'); adds[0].click(); if(!el('fireEditOverlay')) throw new Error('nothing opens');
+          // what is missing is said, and nothing is stored
+          if(fireSave()!==false || document.activeElement!==el('fbN')) throw new Error('without a name'); set('fbN','The rolls came out flat'); if(fireSave()!==false || document.activeElement!==el('fbS')) throw new Error('without a step'); set('fbS','Cut them open and toast them.\n\n  Serve them with soup. '); if(fireSave()!==false || Object.keys(items()).length) throw new Error('without a department');
+          // the lines stay lines when a department or a picture is chosen (they became “<br>”)
+          var mute=T.mute('#fireEditOverlay'); if(mute.length) throw new Error('without a name to be read out: '+mute); document.querySelector('#fireEditOverlay [data-dep=oven]').click(); if(!/^Cut them open and toast them\.\n\n  Serve them with soup\. $/.test(el('fbS').value) || el('fbN').value!=='The rolls came out flat') throw new Error('the words changed: '+JSON.stringify(el('fbS').value));
+          el('fbPicMore').click(); var pics=document.querySelectorAll('#fireEditOverlay [data-pic]'); if(pics.length!==Object.keys(F.FIX).length-4+Object.keys(F.MORE).length || T.mute('#fireEditOverlay').length) throw new Error(pics.length+' pictures'); document.querySelector('#fireEditOverlay [data-pic=clock]').click(); if(document.querySelector('.fb-pics')) throw new Error('the pictures stay open');
+          var a=fireSave(); await wait(5); var x=items()[a]; if(!x || x.f!=='oven' || x.s.join('|')!=='Cut them open and toast them.|Serve them with soup.' || x.p!=='clock' || !x.w || floor(a)!=='oven' || el('fireEditOverlay')) throw new Error('stored: '+JSON.stringify(x)+' on '+floor(a));
+          F.answer(a); if(T.text('fireOneOverlayTitle')!=='The rolls came out flat' || el('fireOneOverlay').querySelectorAll('.fb-do li').length!==2 || T.mute('#fireOneOverlay').length) throw new Error('its answer is not whole'); if(el('fireOneOverlay').querySelector('li[dir]')) throw new Error('its number follows the language of the words, not of the app: it would lie on the drawing'); closeM('fireOneOverlay');
+          // a new department; its name is that of one that is there: that one
+          fireAdd(); set('fbN','The cat ate the fish'); set('fbS','Give the cat water.'); fireDep('new'); if(document.activeElement!==el('fbT') || fireSave()!==false) throw new Error('a department without a name'); set('fbT','Grandma’s corner'); var b=fireSave(); await wait(5); var f=items()[b].f; if(f.charAt(0)!=='f' || items()[f].t!=='Grandma’s corner' || floor(b)!==f || !document.querySelector('.fb-floor[data-floor="'+f+'"] .few')) throw new Error('a new department: '+JSON.stringify(items()));
+          fireAdd(); set('fbN','Too much garlic'); set('fbS','Add cream.'); fireDep('new'); set('fbT',' grandma’s CORNER'); var c=fireSave(); if(floor(c)!==f || F.OWN.floors().length!==1) throw new Error('the same department twice'); fireAdd(); set('fbN','No salt in the house'); set('fbS','Soy sauce.'); fireDep('new'); set('fbT',waSay(F.HOUSE[0][1])); var d=fireSave(); if(floor(d)!==F.HOUSE[0][0]) throw new Error('one of the house’s made again: '+floor(d));
+          // closed by mistake: the words are there
+          fireAdd(); set('fbN','Half written'); closeM('fireEditOverlay'); fireAdd(); if(el('fbN').value!=='Half written') throw new Error('the words are lost'); set('fbN',''); set('fbS',''); closeM('fireEditOverlay');
+          // changed; another name for its department
+          fireAdd({ id:a }); if(el('fbS').value!=='Cut them open and toast them.\nServe them with soup.') throw new Error('to change: '+JSON.stringify(el('fbS').value)); set('fbK','Next time an hour.'); if(fireSave()!==a) throw new Error('another one instead'); await wait(5); if(items()[a].k!=='Next time an hour.' || items()[a].at!==x.at) throw new Error('changed: '+JSON.stringify(items()[a])); T.prompt='The attic'; await fireRename(f); await wait(5); if(items()[f].t!=='The attic') throw new Error('its department keeps its old name');
+          // from another phone: there at once; and what is written there is words, whatever it is
+          T.fireOther({ aother12345:{ n:'<img src=x onerror=1>', f:'meat', s:['<b>one</b>'], k:'', p:'nothing', w:'u7', at:9 }, 'a"bad123456':{ n:'x', s:['x'] }, aempty12345:{ n:'x', s:[] } }); if(floor('aother12345')!=='meat' || F.OWN.all().length!==5 || F.OWN.get('aother12345').p!=='note' || document.querySelector('#fireOverlay img')) throw new Error('from another phone: '+F.OWN.all().length); F.answer('aother12345'); if(el('fireOneOverlay').querySelector('img,.fb-do b')) throw new Error('it became part of the page');
+          // removed: not somebody else's, unless one runs the kitchen; the department goes with the last advice in it
+          window.hhMayDelete=function(){ return false; }; if(await fireRemove('aother12345')!==false || !items().aother12345) throw new Error('somebody else’s was removed'); closeM('fireOneOverlay'); if(await fireRemove(b)!==true || await fireRemove(c)!==true) throw new Error('one’s own cannot be removed'); await wait(5); if(items()[b] || items()[c] || items()[f] || floor(b)) throw new Error('something of it stays: '+Object.keys(items())); window.hhMayDelete=function(){ return true; }; if(await fireRemove('aother12345')!==true) throw new Error('whoever runs the kitchen cannot remove it');
+          // its department is gone on another phone: the cupboard
+          T.fireOther({ alost123456:{ n:'Lost', f:'fgone1234567', s:['x'], w:'u7', at:9 } }); if(floor('alost123456')!=='shelf') throw new Error('without its department it stands on '+floor('alost123456'));
+          // no connection: here at once, here after a restart, sent as the app opens again
+          T.fail=true; fireAdd(); set('fbN','The oven is dead'); set('fbS','The pan will do.'); fireDep('oven'); var e=fireSave(); await wait(5); closeM('fireOverlay'); F.OWN.reset(); if(items()[e]) throw new Error('sent without a connection'); T.fail=false; if(!window.fireWaits()) throw new Error('nobody knows that something waits'); await fireSend(); if(!items()[e] || Object.keys(F.OWN.state().Q).length) throw new Error('not sent afterwards');
+          // another account on this device: nothing of this kitchen stays
+          if(localCopyKeys().indexOf('mkn_fire_hfire1')<0) throw new Error('it would stay for the next account');
+        } finally { window.hhMayDelete=may; }
+      });
+      // without a kitchen: this device's; with one, the kitchen's
+      await toolsTestStage(async function(T){
+        await openFire(); fireAdd(); document.getElementById('fbN').value='Mine'; document.getElementById('fbS').value='Smile.'; fireDep('taste'); var a=fireSave(); if(!localStorage.getItem('mkn_fire_device')) throw new Error('not kept on the device'); closeM('fireOverlay'); T.cloud('hfire2'); await openFire(); await wait(5); if(!T.fireDoc || !T.fireDoc.items[a] || localStorage.getItem('mkn_fire_device')) throw new Error('it did not go to the kitchen');
+      });
+    } },
+
   { id:'kitchen_tools_words', group:'Languages', name:'🐄 🏺 Every word of kitchen-tools.js is on the list that gets translated, and each cut’s name under a key of its own (v41.67)',
     test: async()=>{
       await loadKitchenTools(); var src=await (await fetch(new URL('kitchen-tools.js?t='+Date.now(), location.href), { cache:'no-store' })).text(), miss={}, has={}; I18N_EXTRA.concat(['Done','Undo','Open','Remove','How often','Something else','\u{1F3FA} Slow projects','\u{1F404} The butcher\u2019s cow']).forEach(function(k){ has[k]=1; });
@@ -31653,6 +31696,53 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
       });
     } },
 
+  { id:'shop_own_departments', group:'Sharing', name:'🛒 A department of one’s own in the shopping list: a name, with a picture and a colour that are proposed and can be changed; on every list and phone, also made without a connection; removed, its things go back where they were (v41.73)',
+    test: async()=>{
+      await shopTestStage(async function(T){
+        var id=function(x){ return document.getElementById(x); }, M=T.key, S=shopIdOf('Salami'), deps=function(){ return [].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(x){ return x.getAttribute('data-dep'); }).sort().join(); }, own=function(){ return (T.docs[M]||{}).own||{}; };
+        // the colours: more of them than departments, none twice, and the words on each can be read
+        var lum=function(h){ var v=[1,3,5].map(function(i){ var x=parseInt(h.slice(i,i+2),16)/255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; }, seen={}; SHOP_DEPS.forEach(function(d){ seen[d[3]]=1; });
+        SHOP_OWN_TINTS.forEach(function(c){ if(seen[c]) throw new Error(c+' is taken'); seen[c]=1; var dark=/--t:(#[0-9A-F]{6})/.exec(shopTint(c)); [c, shopShade(c,0.06)].forEach(function(x){ var r=dark ? (lum(x)+0.05)/(lum(dark[1])+0.05) : 1.05/(lum(x)+0.05); if(r<4.5) throw new Error('the words on '+c+' are only '+r.toFixed(2)); }); }); if(SHOP_OWN_TINTS.length<=SHOP_OWN_MAX || SHOP_DEPS.length+SHOP_OWN_MAX>40) throw new Error('too many departments for the colours or for the database');
+        // the picture that goes with a name
+        [['Cheese counter','\u{1F9C0}'],['Organic','\u{1F33F}'],['For the car','\u{1F697}'],['Cards',''],['Ice cream','\u{1F368}'],['לרכב','\u{1F697}'],['אורגני','\u{1F33F}'],['Autozubehör','\u{1F697}']].forEach(function(x){ var e=shopOwnLike(x[0])[0]||''; if(e!==x[1]) throw new Error('“'+x[0]+'” is offered '+(e||'nothing')); });
+        if(SHOP_OWN_IDEAS.some(function(i){ return shopOwnLike(i[0])[0]!==i[1]; })) throw new Error('an offered name and its picture do not go together');
+        T.cloud('hshop1'); T.many(); T.docs[M]={ hid:'hshop1', items:{}, at:1 }; T.docs[M].items[S]={ n:'Salami', t:0, o:1 }; T.docs[M].items[shopIdOf('Milk')]={ n:'Milk', t:0, o:2 };
+        openShop(); await wait(5); var home=shopDepOf(_shop[S]); shopChange(S); var plus=document.querySelector('#shopCD [data-new]'); if(!plus || plus!==id('shopCD').lastElementChild) throw new Error('no new department in the details'); plus.click(); if(!id('shopOwnOverlay')) throw new Error('it opens nothing');
+        // proposed while the name is written; what was chosen by hand stays
+        id('shopON').value='Cheese counter'; shopOwnName(); if(_shopOwnEd.e!=='\u{1F9C0}' || _shopOwnEd.c!==SHOP_OWN_TINTS[0] || id('shopOP').textContent.indexOf('Cheese counter')<0 || !document.querySelector('#shopOE .sh-emo.on')) throw new Error('proposed: '+JSON.stringify(_shopOwnEd));
+        document.querySelector('#shopOE [data-e="\u{1F9FA}"]').click(); id('shopON').value='Organic corner'; shopOwnName(); if(_shopOwnEd.e!=='\u{1F9FA}') throw new Error('the chosen picture went'); id('shopOQ').value='\u{1F984}'; shopOwnPics(); if(_shopOwnEd.e!=='\u{1F984}') throw new Error('no emoji of one’s own'); document.querySelector('#shopOC [data-c="'+SHOP_OWN_TINTS[3]+'"]').click(); if(_shopOwnEd.c!==SHOP_OWN_TINTS[3] || document.querySelectorAll('#shopOC .on').length!==1) throw new Error('the colour is not taken');
+        var mute=[].filter.call(document.querySelectorAll('#shopOwnOverlay button, #shopOwnOverlay input'), function(b){ return !(b.getAttribute('aria-label') || (b.labels && b.labels.length) || b.textContent.trim()); }); if(mute.length) throw new Error('without a name to be read out: '+mute[0].outerHTML.slice(0,120));
+        document.querySelector('#shopOwnOverlay .pl-go').click(); await wait(5); var k=Object.keys(_shopOwn)[0], d=own()[k]; if(id('shopOwnOverlay') || !d || d.n!=='Organic corner' || d.e!=='\u{1F984}' || d.c!==SHOP_OWN_TINTS[3] || d.s) throw new Error('not the household’s: '+JSON.stringify(T.docs[M]));
+        if(document.querySelector('#shopCD .on').getAttribute('data-drop')!==k) throw new Error('the thing does not go into it'); shopChangeSave(); await shopFlush(); if(T.docs[M].items[S].d!==k || deps()!=='dairy,'+k || T.tile('Salami').getAttribute('style').indexOf(SHOP_OWN_TINTS[3])<0) throw new Error('on the list: '+deps());
+        // one that is there already is taken, not made twice
+        shopOwnEdit('','order'); id('shopON').value=' organic  corner '; if(shopOwnSave()!==k) throw new Error('the same name twice'); shopOwnEdit('','order'); id('shopON').value=waSay('Fish'); if(shopOwnSave()!=='fish' || Object.keys(_shopOwn).length!==1) throw new Error('one of the app’s made again'); shopOwnEdit('','order'); id('shopON').value='  '; if(shopOwnSave()!==false || !id('shopOwnOverlay')) throw new Error('without a name');
+        // a name the app offers is read by each in their own language; dropped on “+”: the thing goes in; the colour is another one
+        closeM('shopOwnOverlay'); shopOwnEdit('', shopIdOf('Milk')); shopOwnIdea(2); if(_shopOwnEd.c===SHOP_OWN_TINTS[3]) throw new Error('the same colour is offered again'); var k2=shopOwnSave(); await shopFlush(); if(!own()[k2] || own()[k2].n!=='Coffee and tea' || !own()[k2].s || T.docs[M].items[shopIdOf('Milk')].d!==k2 || deps()!==[k,k2].sort().join()) throw new Error('dropped on the +: '+deps()+' '+JSON.stringify(own()));
+        // the order: at the end before “Other things”, always there with ✏️, moved like any other
+        if(shopDepOrder().slice(-3).join()!==[k,k2,'other'].join()) throw new Error('its place: '+shopDepOrder().slice(-3)); shopDrop(shopIdOf('Milk'),'dairy'); _shopNoTap=0; shopOrder(); if([].map.call(document.querySelectorAll('#shopOrderList [data-own]'), function(b){ return b.getAttribute('data-own'); }).join()!==[k,k2].join()) throw new Error('the order does not show them'); shopDepStep(k2,-1); await shopFlush(); var o=shopDepOrder(); if(o.indexOf(k2)>o.indexOf(k) || T.docs[M].deps.indexOf(k2)<0) throw new Error('it cannot be moved: '+o.slice(-4));
+        if(shopLookPics===undefined || JSON.stringify(shopCleanDeps(o))!==JSON.stringify(o)) throw new Error('the order loses them');
+        // from another phone: another name, picture and colour; and nothing written there gets into the page as anything but words
+        var nu={ own:{} }; nu.own[k]={ n:'Deli <b>x</b>', e:'\u{1F96A}', c:SHOP_OWN_TINTS[12], o:1 }; nu.own.ownbad00001={ n:'Odd', e:'<img src=x>', c:'red;background:url(x)', o:3 }; nu.own['own"x']={ n:'No', o:4 }; T.put(M, nu); if(T.tile('Salami').getAttribute('style').indexOf(SHOP_OWN_TINTS[12])<0 || id('shopOrderList').querySelector('b') || id('shopOrderList').textContent.indexOf('Deli <b>x</b>')<0) throw new Error('changed on another phone: '+id('shopOrderList').textContent); if(_shopOwn.ownbad00001.e!==SHOP_OWN_PIC || SHOP_OWN_TINTS.indexOf(_shopOwn.ownbad00001.c)<0 || Object.keys(_shopOwn).length!==3) throw new Error('what is not a department came in: '+JSON.stringify(_shopOwn));
+        T.shared=null; var share=window.shareMessage; window.shareMessage=function(m){ T.shared=m.text; }; try{ shopShare(); } finally { window.shareMessage=share; } if(T.shared.indexOf('\u{1F96A} Deli <b>x</b>\n')<0) throw new Error('sent: '+T.shared);
+        // on every list
+        closeM('shopOrderOverlay'); shopListEdit(''); id('shopLN').value='IKEA'; var lid=shopListSave(); shopAddMany([{ n:'Chairs' }]); shopDrop(shopIdOf('Chairs'), k2); await shopFlush(); if(deps()!==k2 || T.docs[_shopLists[lid].k].own) throw new Error('on another list: '+deps()); shopSwitch('main');
+        // changed here; removed: its things go back, and undone they return
+        shopOwnEdit(k,'order'); if(id('shopON').value!=='Deli <b>x</b>') throw new Error('its name does not stand there'); id('shopON').value='Delicatessen'; shopOwnSave(); await wait(5); if(own()[k].n!=='Delicatessen' || own()[k].e!=='\u{1F96A}' || own()[k].o!==1) throw new Error('changed: '+JSON.stringify(own()[k]));
+        shopOwnEdit(k,'order'); [].filter.call(document.querySelectorAll('#shopOwnOverlay .ml-foot .pl-btn'), function(b){ return !b.classList.contains('pl-go'); })[0].click(); await wait(5); if(own()[k] || _shopOwn[k] || shopDepOf(_shop[S])!==home || !T.tile('Salami') || deps().indexOf(k)>=0) throw new Error('removed: '+deps()+' '+JSON.stringify(own())); shopUndo(); await wait(5); if(!own()[k] || deps().indexOf(k)<0) throw new Error('Undo does not bring it back: '+deps());
+        // an app older than this moved the list and left them behind: said again. (The last one taken out is another matter: an empty `own`)
+        var old=T.docs[M]; T.put(M, { hid:'hshop1', items:old.items, lists:old.lists, at:9 }, true); await wait(5); if(!own()[k] || !own()[k2]) throw new Error('an older app lost them: '+JSON.stringify(own())); T.put(M, { hid:'hshop1', items:old.items, lists:old.lists, own:{}, at:9 }, true); await wait(5); if(Object.keys(_shopOwn).length || Object.keys(own()).length) throw new Error('taken out elsewhere, they come back');
+        // no connection: it is here at once, still here after a restart, and goes when there is one
+        T.fail=true; shopOwnEdit('','order'); id('shopON').value='Bulk'; var k3=shopOwnSave(); await wait(5); shopDrop(S,k3); closeShop(); await wait(5); _shopOwn={}; _shopOwnQ={}; _shopMain=''; openShop(); if(deps()!=='dairy,'+k3 || own()[k3]) throw new Error('without a connection: '+deps()); await wait(5); T.fail=false; await shopFlush(); await wait(5); if(!own()[k3] || Object.keys(_shopOwnQ).length || T.docs[M].items[S].d!==k3) throw new Error('not sent afterwards: '+JSON.stringify(own()));
+        // full
+        var keep=Object.assign({}, _shopOwn); for(var i=0;i<SHOP_OWN_MAX;i++) _shopOwn['ownfull'+(10+i)]={ n:'F'+i, e:'\u2B50', c:SHOP_OWN_TINTS[i], o:9+i }; if(shopOwnEdit('','order')!==false || id('shopOwnOverlay')) throw new Error('one more than there is room for'); _shopOwn=keep; closeShop();
+      });
+      // on a phone without a kitchen: kept there, and the kitchen’s from the moment there is one
+      await shopTestStage(async function(T){
+        openShop(); shopAddMany([{ n:'Milk' }]); shopOwnEdit('', shopIdOf('Milk')); document.getElementById('shopON').value='Fridge door'; var k=shopOwnSave(); closeShop(); _shopOwn={}; openShop(); if(!_shopOwn[k] || shopDepOf(_shop[shopIdOf('Milk')])!==k) throw new Error('not kept on the device'); closeShop();
+        T.cloud('hshop2'); T.many(); T.docs[T.key]={ hid:'hshop2', items:{}, at:1 }; openShop(); await wait(5); await shopFlush(); await wait(5); if(!(T.docs[T.key].own||{})[k] || localStorage.getItem('mkn_shop_lists_device')) throw new Error('it did not go to the kitchen: '+JSON.stringify(T.docs[T.key]));
+      });
+    } },
+
   { id:'shop_lists', group:'Sharing', name:'🛒 Several shopping lists: made, switched, named, each with its own things; recipes go on the first one; only the admins remove one, the others ask (v41.56)',
     test: async()=>{
       await shopTestStage(async function(T){
@@ -31668,13 +31758,14 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           document.querySelector('#shopListOverlay .pl-go').click(); await wait(5);
           var lid=_shopLid, K=_shopLists[lid] && _shopLists[lid].k, first=T.docs[M].lists && T.docs[M].lists[lid]; if(!lid || !first || first.n!=='Hardware store' || !first.s || !T.docs[K] || T.docs[K].of!==M || T.docs[K].hid!=='hshop1') throw new Error('the new list is not the household’s: '+JSON.stringify(T.docs));
           if(id('shopListOverlay') || row()!==waSay('Supermarket')+':1 '+waSay('Hardware store')+':0*') throw new Error('the buttons say '+row());
-          // v41.72 — the + at the end of their line: a new list from there, in sight although the line is longer than the screen, and the place one had in the line is kept
-          var plus=function(){ return id('shopLAdd'); }, line=id('shopLists'), keepL=_shopLists; if(!plus() || line.lastElementChild!==plus().parentNode || !plus().getAttribute('aria-label')) throw new Error('no + at the end of the lists');
-          try{ _shopLists=Object.assign({}, keepL); 'abcdefgh'.split('').forEach(function(c,i){ _shopLists['ltest'+c]={ n:'Another long name '+c, k:c.repeat(40), o:90+i, c:1 }; }); shopRender(); var pr=plus().getBoundingClientRect(), lr=line.getBoundingClientRect(); if(line.scrollWidth<=line.clientWidth || pr.left<lr.left-1 || pr.right>lr.right+1 || pr.width<44 || pr.height<44) throw new Error('the + goes out of sight: '+[pr.left,pr.right,lr.left,lr.right].map(Math.round)); } finally { _shopLists=keepL; shopRender(); }
+          // v41.72, v41.73 — the + at the end of their line: a new list from there. An ordinary button after the last list, it moves with them and covers none (Tony, 31 Dec 2026: "The + hides the lists bars")
+          var plus=function(){ return id('shopLAdd'); }, line=id('shopLists'), keepL=_shopLists; if(!plus() || line.lastElementChild!==plus() || !plus().classList.contains('sh-list') || !plus().getAttribute('aria-label')) throw new Error('no + at the end of the lists');
+          try{ _shopLists=Object.assign({}, keepL); 'abcdefgh'.split('').forEach(function(c,i){ _shopLists['ltest'+c]={ n:'Another long name '+c, k:c.repeat(40), o:90+i, c:1 }; }); shopRender(); var rtl=getComputedStyle(line).direction==='rtl', all=[].map.call(line.children, function(b){ return b.getBoundingClientRect(); }), pr=all[all.length-1], over=function(){ return all.slice(0,-1).some(function(r){ return Math.min(r.right,pr.right)-Math.max(r.left,pr.left)>0.5; }); }; line.scrollLeft=0; if(line.scrollWidth<=line.clientWidth || pr.width<44 || pr.height<44 || over()) throw new Error('the + covers a list: '+all.map(function(r){ return Math.round(r.left)+'-'+Math.round(r.right); }).join(' '));
+            line.scrollLeft=rtl ? -line.scrollWidth : line.scrollWidth; var pe=plus().getBoundingClientRect(), lr=line.getBoundingClientRect(); if(pe.left<lr.left-1 || pe.right>lr.right+1 || Math.abs(pe.left-pr.left)<10) throw new Error('the + is not at the end of the line, or stands still over it: '+[pr.left,pe.left,pe.right,lr.left,lr.right].map(Math.round)); } finally { _shopLists=keepL; shopRender(); }
           plus().click(); if(!id('shopListOverlay') || id('shopLX2') || id('shopLN').value) throw new Error('the + does not open a new list'); closeM('shopListOverlay');
           // its own things, by category and colour as on the first list (v41.62), which does not know them
           shopAddMany([{ n:'screws', a:'20' }, { n:'Bread' }]); await shopFlush(); if(T.names()!=='Screws,Bread' || Object.keys(T.docs[K].items||{}).length!==2 || Object.keys(T.docs[M].items).length!==1) throw new Error('on the second list: '+T.names()+' '+JSON.stringify(T.docs[M].items));
-          if([].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(x){ return x.getAttribute('data-dep'); }).sort().join()!=='bakery,tools' || !first.d) throw new Error('the things of a second list have no category'); shopChange(shopIdOf('Bread')); if(document.querySelectorAll('#shopChangeOverlay .sh-chip').length!==SHOP_DEPS.length) throw new Error('its departments cannot be chosen'); id('shopCM').value='x'; shopChangeSave(); if(_shop[shopIdOf('Bread')].m!=='x') throw new Error('its details are not kept');
+          if([].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(x){ return x.getAttribute('data-dep'); }).sort().join()!=='bakery,tools' || !first.d) throw new Error('the things of a second list have no category'); shopChange(shopIdOf('Bread')); if(document.querySelectorAll('#shopCD [data-drop]').length!==SHOP_DEPS.length) throw new Error('its departments cannot be chosen'); id('shopCM').value='x'; shopChangeSave(); if(_shop[shopIdOf('Bread')].m!=='x') throw new Error('its details are not kept');
           shopDrop(shopIdOf('Bread'), 'tools', shopIdOf('Screws'), false); if(T.names()!=='Bread,Screws' || document.querySelectorAll('#shopBody .sh-dep').length!==1) throw new Error('it cannot be dragged: '+T.names()); shopDrop(shopIdOf('Bread'), 'bakery');
           // a list made before v41.62 says nothing of departments: it has them all the same
           delete _shopLists[lid].d; shopRender(); if(document.querySelectorAll('#shopBody .sh-dep').length!==2) throw new Error('an older list stays without categories'); _shopLists[lid].d=1;

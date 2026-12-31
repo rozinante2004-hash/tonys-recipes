@@ -91,7 +91,7 @@ address (`authDomain`) — each copy signs in **on its own address** (§6).
 | Recipes | `households/{hid}/recipes/<id>` (the family's first layout, `shared/recipe_<id>`, is kept for the copy that forwards) | `localStorage`, photo-free |
 | Photos | `households/{hid}/photos/<id>` | IndexedDB (`photos`) |
 | Meal plan | `households/{hid}/state/…` | `localStorage` |
-| **Shopping lists** | `shopLists/<key>` — the key is the right: whoever has a list's icon needs no account; `shopDoors` leads from a member to it | `localStorage` |
+| **Shopping lists** | `shopLists/<key>` — the key is the right: whoever has a list's icon needs no account; `shopDoors` leads from a member to it; the first list also names the others (`lists`) and holds the kitchen's own departments (`own`) | `localStorage` |
 | What is being written and not saved (v41.57) | — | `mkn_edit_draft`; its photo in IndexedDB |
 | Interface languages | made in `i18n/<lang>` (anyone reads, the owner writes), published as `i18n/<lang>.json` with each copy | the one language in use |
 | **Backups** | the nightly encrypted file (§2); a person's own: a `.json` file (download, or a chosen folder, by itself each day) with recipes, photos and languages | the folder handle |

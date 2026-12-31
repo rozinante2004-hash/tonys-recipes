@@ -531,6 +531,17 @@ await check('…not with anything else in it',                     setDoc(doc(no
 await check('v41.40: three months of history fit',               setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 600 }, (x, i) => [(i % 2 ? 'h' : 'm') + 'cccc' + i.toString(36), Object.assign(dish('2026-10-01', 'A dish with quite a long name, as people do write them'), i % 2 ? { c: 1798400000000 } : {})])), by: 'nora', at: 4 }), true);
 await check('…not more than 600 dishes',                         setDoc(doc(nora, 'households/L5/planner/meals'), { items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['mcccc' + i.toString(36), dish('2026-12-29', 'x')])), by: 'nora', at: 4 }), false);
 await check('…the Work Planner\'s document takes no meal plan',   setDoc(doc(nora, 'households/L5/planner/current'), { items: {}, by: 'nora', at: 4 }), false);
+// v41.73 — 🚒 the kitchen's own advice of the fire brigade: planner/fire, like the meal plan
+const fire = (by, more) => ({ items: { aabc1234567: { n: 'The rolls came out flat', f: 'oven', s: ['Toast them.'], k: '', p: 'note', w: by, at: 5 } }, by, at: 5, ...more }), FIREP = 'households/L5/planner/fire';
+await check('a member adds an advice to the fire brigade',        setDoc(doc(nora, FIREP), fire('nora')), true);
+await check('…a reader reads it',                                 getDoc(doc(otto, FIREP)), true);
+await check('…another one is merged in, the first is still there', setDoc(doc(otto, FIREP), { items: { fabc1234567: { t: 'Grandma\'s corner', c: 0, at: 6 } }, by: 'otto', at: 6 }, { merge: true })
+  .then(() => getDoc(doc(nora, FIREP))).then(d => { if (Object.keys(d.data().items).length !== 2) throw new Error(JSON.stringify(d.data())); }), true);
+await check('…not in another person\'s name',                     setDoc(doc(nora, FIREP), fire('olga')), false);
+await check('…nor with a field of its own',                       setDoc(doc(nora, FIREP), fire('nora', { x: 1 })), false);
+await check('…nor without end',                                   setDoc(doc(nora, FIREP), fire('nora', { items: Object.fromEntries(Array.from({ length: 201 }, (_, i) => ['a' + i, 1])) })), false);
+await check('…nobody outside reads it',                           getDoc(doc(nobody, FIREP)), false);
+await check('…or writes it',                                      setDoc(doc(nobody, FIREP), fire('nobody')), false);
 // v41.67 — 🏺 slow projects: planner/slow like the meal plan; their photos beside it, for the kitchen's people only.
 const slow = (by, more) => ({ items: { pabc123: { n: 'Biltong', k: 'dry', at: 5 } }, by, at: 5, ...more }), SLOWP = 'households/L5/planner/slow', SPH = 'households/L5/slowPhotos/';
 const snap = (more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), at: 5, ...more });
@@ -571,6 +582,10 @@ await check('…not with anything else in it',                     setDoc(doc(no
 await check('…not more than 600 things',                         setDoc(doc(nobody, 'shopLists/' + K1), list5({ items: Object.fromEntries(Array.from({ length: 601 }, (x, i) => ['icccc' + i.toString(36), thing('x')])) })), false);
 await check('…all twenty-four departments in their order',       setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 24 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), true);
 await check('…no list of departments longer than forty',         setDoc(doc(nobody, 'shopLists/' + K1), { deps: Array.from({ length: 41 }, (x, i) => 'd' + i), at: 4 }, { merge: true }), false);
+await check('v41.73: a department of the kitchen\'s own',            setDoc(doc(nobody, 'shopLists/' + K1), { own: { ownabc12345: { n: 'Cheese counter', e: '🧀', c: '#00B4B4', o: 4 }, owndef12345: { n: 'Bulk', e: '🥜', c: '#4B0F87', o: 5 } }, at: 4 }, { merge: true }), true);
+await check('…one alone is changed, one alone is taken out',      setDoc(doc(nobody, 'shopLists/' + K1), { own: { ownabc12345: { n: 'Delicatessen' }, owndef12345: deleteField() }, at: 4 }, { merge: true })
+  .then(() => getDoc(doc(max, 'shopLists/' + K1))).then(d => { const x = d.data(); if (Object.keys(x.own).join() !== 'ownabc12345' || x.own.ownabc12345.n !== 'Delicatessen' || x.own.ownabc12345.e !== '🧀' || Object.keys(x.items).length !== 2) throw new Error(JSON.stringify(x)); }), true);
+await check('…not more than forty of them',                       setDoc(doc(nobody, 'shopLists/' + K1), { own: Object.fromEntries(Array.from({ length: 41 }, (x, i) => ['ownxxxx' + i, { n: 'x' }])), at: 4 }, { merge: true }), false);
 await check('…not deleted by whoever has the key',               deleteDoc(doc(nobody, 'shopLists/' + K1)), false);
 await check('nobody signed in makes no list of their own',       setDoc(doc(nobody, 'shopLists/' + K2), list5()), false);
 await check('…nor a stranger one for this kitchen',              setDoc(doc(carol, 'shopLists/' + K2), list5()), false);
@@ -620,6 +635,7 @@ await check('…nor under one that is itself another one\'s',       setDoc(doc(n
 await check('…without saying whose it is under, not signed in',  setDoc(doc(nobody, 'shopLists/' + K4), list5()), false);
 await check('…a screw is put on the second one',                 setDoc(doc(nobody, 'shopLists/' + K3), { items: { icccc1: thing('Screws') }, at: 9 }, { merge: true }), true);
 await check('…it stays under its first one',                     setDoc(doc(nobody, 'shopLists/' + K3), { of: K2, at: 9 }, { merge: true }), false);
+await check('v41.73: …and no departments: they stand on the first', setDoc(doc(nobody, 'shopLists/' + K3), { own: { ownabc12345: { n: 'x' } }, at: 9 }, { merge: true }), false);
 await check('…and names no others itself',                       setDoc(doc(nobody, 'shopLists/' + K3), { lists: {}, at: 9 }, { merge: true }), false);
 await check('otto (a reader) names it anew',                     setDoc(doc(otto, 'shopLists/' + K1), { lists: { lhard1: { n: 'IKEA', e: '🪑' } }, at: 9 }, { merge: true })
   .then(() => getDoc(doc(otto, 'shopLists/' + K1))).then(d => { const x = d.data().lists.lhard1; if (x.n !== 'IKEA' || x.k !== K3) throw new Error(JSON.stringify(x)); }), true);

@@ -439,6 +439,13 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int
           && request.resource.data.items is map && request.resource.data.items.size() <= 700;
+        // v41.73 — 🚒 the kitchen's own advice for the fire brigade (Tony, 31 Dec 2026), `planner/fire` = { items: { <id>: an advice (a…)
+        // or a department of the kitchen's own (f…) }, by (the writer), at }: the same way, by everyone in the kitchen.
+        allow create, update: if isMember(hid) && doc == 'fire'
+          && request.resource.data.keys().hasOnly(['items', 'by', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at is int
+          && request.resource.data.items is map && request.resource.data.items.size() <= 200;
         // v41.46 — 🛒 where the kitchen's shopping list is: `planner/shop` = { key (shopLists/<key>, below), turn (somebody left:
         // the app of whoever runs the kitchen moves the list), by, at }. Everyone in the kitchen reads it; the first one makes it.
         allow create, update: if isMember(hid) && doc == 'shop'
@@ -765,13 +772,16 @@ service cloud.firestore {
     // the admin, just like removing a recipe"): the first one names the others, `lists` = { <lid>: { n, e, k: its key, … } }, and each of those
     // has `of`, the first one's key. Whoever has the first one's key makes another for the same kitchen. A name goes from `lists`, and a
     // list itself, only by the owner or an admin.
+    // v41.73 — `own` on the first one: departments of the kitchen's own { <id>: { n: name, e: picture, c: colour, o: since when } }. Whoever has
+    // the list makes, changes and removes one, as with the things on it (a thing of a removed department goes back where the app puts it).
     function shopKeyOk(k) { return k is string && k.matches('[a-z0-9]{40}'); }
     function shopListPath(key) { return /databases/$(database)/documents/shopLists/$(key); }
     function shopListOk() {
-      return request.resource.data.keys().hasOnly(['hid', 'items', 'deps', 'at', 'lists', 'of'])
+      return request.resource.data.keys().hasOnly(['hid', 'items', 'deps', 'at', 'lists', 'of', 'own'])
         && request.resource.data.at is int
         && (!('items' in request.resource.data) || (request.resource.data.items is map && request.resource.data.items.size() <= 600))
         && (!('lists' in request.resource.data) || (request.resource.data.lists is map && request.resource.data.lists.size() <= 30))
+        && (!('own' in request.resource.data) || (request.resource.data.own is map && request.resource.data.own.size() <= 40 && !('of' in request.resource.data)))
         && (!('of' in request.resource.data) || (shopKeyOk(request.resource.data.of) && !('lists' in request.resource.data)))
         && (!('deps' in request.resource.data) || (request.resource.data.deps is list && request.resource.data.deps.size() <= 40));
     }
