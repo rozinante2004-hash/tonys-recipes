@@ -13,12 +13,13 @@ final class BarTry: IconCase {
         safari.launch(); safari.open(url)
         for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }
         let ready = wait("READY", 90); print("BAR \(ready)"); if ready != "READY" { picture("bar-0"); tell(safari, "READY"); XCTFail("the page is not ready"); return }
-        for n in 1...13 {
-            next().tap(); let l = wait("OPEN", 20); if l == "END" { break }
-            sleep(1); let bar = safari.buttons.matching(NSPredicate(format: "label == %@", "סגירה")).allElementsBoundByIndex.last
-            print("BAR \(l) | ✕ at \(bar.map { "\($0.frame)" } ?? "?")"); picture("bar-\(n)-" + l.split(separator: " ").dropFirst().prefix(1).joined())
-            next().tap(); _ = wait("SHUT", 8); usleep(600_000)
-        }
+        // an open window hides the rest of the page from this reader, the button too: from here on it is tapped by its place, and the picture says which opening it is
+        let f = next().frame, spot = safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.maxX - 22, dy: f.midY)); print("BAR the button at \(f)")
+        var n = 0
+        for way in ["was", "now"] { for from in ["home", "recipe"] { for time in 1...3 {
+            n += 1; spot.tap(); usleep(from == "home" ? 3_800_000 : 6_200_000); picture("bar-\(n)-\(way)-\(from)-\(time)")
+            spot.tap(); usleep(1_500_000)
+        } } }
         print("BAR: all tried")
     }
 }
