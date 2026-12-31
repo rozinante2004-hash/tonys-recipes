@@ -95,6 +95,9 @@ const SCREENS = [
   ['shop-icon', `openShop();shopIcon()`],
   ['shop-pick', `openView(700005);shopFromRecipe(700005)`],
   // v41.67 — 🐄 and 🏺
+  ['fire', `openFire()`],
+  ['fire-answer', `openFire({fix:'mayo'})`],
+  ['fire-emergency', `openFire({fix:'fire'})`],
   ['cow', `openCow()`],
   ['cow-cut', `openCow({cut:'5'})`],
   ['slow', `(async function(){window._mealNow=new Date(2026,11,28,10).getTime();await loadKitchenTools();slowTest.load();var t=mealToday(),k=['pickle','ferment','starter','dry','cure','preserve','infuse','other'],o={};k.forEach(function(x,i){o['pwalk000'+i]={n:['Cucumbers in brine','Kimchi','Rye starter','Biltong with coriander','Corned beef','Preserved lemons','Limoncello','Something else'][i],k:x,b:mealPlus(t,-i-1),l:7+i,g:x==='dry'?1200:0,o:x==='dry'?45:0,at:i}});o.swalk0001={p:'pwalk0003',t:'Weigh it',d:2,v:1,z:'',o:0};o.ewalk0001={p:'pwalk0003',y:'w',d:mealPlus(t,-1),g:900,o:1};o.ewalk0002={p:'pwalk0003',y:'n',d:mealPlus(t,-3),t:'Vinegar, coriander seeds and black pepper.',o:2};slowTest.apply(o);await openSlow();})()`],

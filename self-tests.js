@@ -16818,7 +16818,7 @@ window.SELF_TESTS = [
       var where={ openExploreModal:'ideas', openSuggestModal:'ideas', openWhatCanIMake:'ideas', openCalcModal:'tools', openConnectHousehold:'people',
         openFamilyChat:'people', openKitchenChats:'people', openGiftsIn:'people', openGiftsOut:'people', openDeleteAsks:'people', openShareAppModal:'people',
         openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools', openShop:'tools',
-        openKitchenTimer:'tools', openCalcPad:'tools', openSlow:'tools', openCow:'tools' };
+        openKitchenTimer:'tools', openCalcPad:'tools', openSlow:'tools', openCow:'tools', openFire:'tools' };
       Object.keys(where).forEach(function(f){
         var it=m.querySelectorAll('[onclick*="'+f+'("]');
         if(it.length!==1) throw new Error(f+' is in ··· More '+it.length+' times');
@@ -16828,7 +16828,7 @@ window.SELF_TESTS = [
       // v39.55 — 15 with 🗑️ Requests to delete (shown to the owner and admins while there are requests); v40.05 — 16 with 🗓️ Work Planner;
       // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan;
       // v41.42 — 20 with 🛒 Shopping list; v41.67 — 22 with 🏺 Slow projects and 🐄 The butcher's cow
-      if(m.querySelectorAll('.set-body .drop-item').length!==22) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 22');
+      if(m.querySelectorAll('.set-body .drop-item').length!==23) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 23');
       // v39.30 — Tony: "the titles … to become the only menu items under More. Clicking any of them will open a sub menu
       // with whatever is under the same title right now … in the same menu, expanding downwards, pushing the next title down."
       var seen=function(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden'; };
@@ -31083,6 +31083,39 @@ window.SELF_TESTS = [
       });
     } },
 
+  { id:'fire_brigade', group:'Features', name:'\u{1F692} The kitchen fire brigade: a drawn window for every trouble, the ladder goes up and the answer opens; the emergencies open at once; it waits on the device for a kitchen without a connection (v41.72)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, real={}, asked=0, step=null;
+        ['fetch','aiPost','openKitchenTimer','ktmSetChosen','ktmFlip'].forEach(function(n){ real[n]=window[n]; });
+        try{
+          await loadKitchenTools(); window.fetch=function(){ asked++; return real.fetch.apply(window, arguments); };
+          await openFire(); var F=fireTest.FIX, ids=Object.keys(F), ov=el('fireOverlay'); if(!ov) throw new Error('it does not open');
+          // the table is whole: each trouble with its drawing, a floor of the house, two to four things to do, and its window with a name
+          var floors=fireTest.HOUSE.map(function(h){ return h[0]; }), real4=ids.filter(function(k){ return !F[k][0]; }), bad=ids.filter(function(k){ return !fireTest.PIC[k] || (F[k][0] && (floors.indexOf(F[k][0])<0 || !F[k][3])) || F[k][2].length<2 || F[k][2].length>4; });
+          if(bad.length || real4.length!==4 || ids.length<43) throw new Error('not whole: '+bad.join(', ')+' ('+ids.length+')');
+          var wins=[].map.call(ov.querySelectorAll('[data-fix]'), function(b){ return b.getAttribute('data-fix'); }); if(wins.slice().sort().join()!==ids.slice().sort().join()) throw new Error('the house has '+wins.length+' of '+ids.length);
+          var mute=T.mute('#fireOverlay'); if(mute.length) throw new Error('without a name to be read out: '+mute);
+          // every answer: its name, its steps in a list, nothing empty, no button without a name
+          ids.forEach(function(k){ fireTest.answer(k); var one=el('fireOneOverlay'), li=one.querySelectorAll('.fb-do li'); if(T.text('fireOneOverlayTitle')!==waSay(F[k][1]) || li.length!==F[k][2].length || [].some.call(li,function(x){ return x.textContent.length<5; }) || T.mute('#fireOneOverlay').length) throw new Error('the answer to '+k+' is not whole'); closeM('fireOneOverlay'); if(el('fireOneOverlay')) throw new Error('\u2715 leaves '+k+' behind'); });
+          // a real emergency: at once, and what must never be left out
+          firePick('fire'); if(!el('fireOneOverlay')) throw new Error('a fire waits for the ladder'); if(!/never pour water on burning oil/i.test(F.fire[2][0]) || !/cool running water for 20 minutes/.test(F.burn[2][0])) throw new Error('the first thing to do is missing');
+          var tel=[].map.call(el('fireOneOverlay').querySelectorAll('a[href^="tel:"]'), function(a){ return a.getAttribute('href').slice(4); }); if(tel.length<6 || tel.indexOf('102')<0 || tel.indexOf('112')<0 || tel.some(function(t){ return !/^\d{3}$/.test(t); })) throw new Error('the numbers: '+tel); closeM('fireOneOverlay');
+          // a burn: twenty minutes on the timer, with one tap
+          var set=[]; window.openKitchenTimer=function(){ set.push('open'); }; window.ktmSetChosen=function(ms){ set.push(ms); return true; }; window.ktmFlip=function(){ set.push('go'); }; firePick('burn'); el('fireOneOverlay').querySelector('.fb-btn.red').click(); if(set.join()!=='open,1200000,go') throw new Error('the timer: '+set.join()); closeM('fireOneOverlay');
+          // a window: a second tap while the ladder goes up opens nothing twice; saved, a flower stands in it, also the next time
+          document.querySelector('.fb-win[data-fix=salty]').click(); if(firePick('hot')!==false) throw new Error('two ladders at once'); for(var i=0;i<30 && !el('fireOneOverlay');i++) await wait(50); if(T.text('fireOneOverlayTitle')!==waSay('Too salty')) throw new Error('the ladder brought '+T.text('fireOneOverlayTitle'));
+          el('fireOneOverlay').querySelector('.fb-btn.go').click(); if(el('fireOneOverlay') || !document.querySelector('.fb-win.ok[data-fix=salty]')) throw new Error('saved, and no flower'); closeM('fireOverlay'); if(el('fireOverlay')) throw new Error('\u2715 leaves the house behind');
+          await openFire({ fix:'sunk' }); if(!document.querySelector('.fb-win.ok[data-fix=salty]') || T.text('fireOneOverlayTitle')!==waSay(F.sunk[1])) throw new Error('opened again: the flower or the answer is missing'); closeM('fireOverlay'); if(el('fireOneOverlay')) throw new Error('the answer stays without its house');
+          if(asked) throw new Error('it asked the network '+asked+' times'); delete fireTest.saved.salty;
+          // from a recipe: one red button under the method, and the house stands over the recipe
+          recipes=recipes.concat([ normalizeRecipe({ id:990431, uid:'u-fire-1', name:'Soup of the day', category:'Dinner', ingredients:[{a:'1 l',n:'water'}], steps:['Boil.'] }) ]); openView(990431); var b=el('viewOverlay').querySelectorAll('.fire-btn'); if(b.length!==1) throw new Error('a recipe has '+b.length+' red buttons');
+          b[0].click(); await wait(30); if(!el('fireOverlay')) throw new Error('the red button opens nothing'); var z=function(i){ return +getComputedStyle(el(i)).zIndex||0; }; if(z('fireOverlay')<=z('viewOverlay')) throw new Error('the house is behind the recipe: '+z('fireOverlay')+' and '+z('viewOverlay')); closeM('fireOverlay');
+          // fetched ahead once, so that sw.js has it for a day without a connection; not when it is here already
+          if(typeof fetchToolsAhead!=='function' || (await fetchToolsAhead())!==false || asked) throw new Error('fetched again although it is here');
+        } finally { Object.keys(real).forEach(function(n){ window[n]=real[n]; }); ['fireOneOverlay','fireOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
+      });
+    } },
   { id:'kitchen_tools_words', group:'Languages', name:'🐄 🏺 Every word of kitchen-tools.js is on the list that gets translated, and each cut’s name under a key of its own (v41.67)',
     test: async()=>{
       await loadKitchenTools(); var src=await (await fetch(new URL('kitchen-tools.js?t='+Date.now(), location.href), { cache:'no-store' })).text(), miss={}, has={}; I18N_EXTRA.concat(['Done','Undo','Open','Remove','How often','Something else','\u{1F3FA} Slow projects','\u{1F404} The butcher\u2019s cow']).forEach(function(k){ has[k]=1; });
@@ -31635,6 +31668,10 @@ var settled=window._fbAuthSettled, auth=window._fbAuth; try{ window._fbAuthSettl
           document.querySelector('#shopListOverlay .pl-go').click(); await wait(5);
           var lid=_shopLid, K=_shopLists[lid] && _shopLists[lid].k, first=T.docs[M].lists && T.docs[M].lists[lid]; if(!lid || !first || first.n!=='Hardware store' || !first.s || !T.docs[K] || T.docs[K].of!==M || T.docs[K].hid!=='hshop1') throw new Error('the new list is not the household’s: '+JSON.stringify(T.docs));
           if(id('shopListOverlay') || row()!==waSay('Supermarket')+':1 '+waSay('Hardware store')+':0*') throw new Error('the buttons say '+row());
+          // v41.72 — the + at the end of their line: a new list from there, in sight although the line is longer than the screen, and the place one had in the line is kept
+          var plus=function(){ return id('shopLAdd'); }, line=id('shopLists'), keepL=_shopLists; if(!plus() || line.lastElementChild!==plus().parentNode || !plus().getAttribute('aria-label')) throw new Error('no + at the end of the lists');
+          try{ _shopLists=Object.assign({}, keepL); 'abcdefgh'.split('').forEach(function(c,i){ _shopLists['ltest'+c]={ n:'Another long name '+c, k:c.repeat(40), o:90+i, c:1 }; }); shopRender(); var pr=plus().getBoundingClientRect(), lr=line.getBoundingClientRect(); if(line.scrollWidth<=line.clientWidth || pr.left<lr.left-1 || pr.right>lr.right+1 || pr.width<44 || pr.height<44) throw new Error('the + goes out of sight: '+[pr.left,pr.right,lr.left,lr.right].map(Math.round)); } finally { _shopLists=keepL; shopRender(); }
+          plus().click(); if(!id('shopListOverlay') || id('shopLX2') || id('shopLN').value) throw new Error('the + does not open a new list'); closeM('shopListOverlay');
           // its own things, by category and colour as on the first list (v41.62), which does not know them
           shopAddMany([{ n:'screws', a:'20' }, { n:'Bread' }]); await shopFlush(); if(T.names()!=='Screws,Bread' || Object.keys(T.docs[K].items||{}).length!==2 || Object.keys(T.docs[M].items).length!==1) throw new Error('on the second list: '+T.names()+' '+JSON.stringify(T.docs[M].items));
           if([].map.call(document.querySelectorAll('#shopBody .sh-dep'), function(x){ return x.getAttribute('data-dep'); }).sort().join()!=='bakery,tools' || !first.d) throw new Error('the things of a second list have no category'); shopChange(shopIdOf('Bread')); if(document.querySelectorAll('#shopChangeOverlay .sh-chip').length!==SHOP_DEPS.length) throw new Error('its departments cannot be chosen'); id('shopCM').value='x'; shopChangeSave(); if(_shop[shopIdOf('Bread')].m!=='x') throw new Error('its details are not kept');
