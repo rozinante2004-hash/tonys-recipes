@@ -441,7 +441,8 @@ service cloud.firestore {
           && request.resource.data.items is map && request.resource.data.items.size() <= 700;
         // v41.73 — 🚒 the kitchen's own advice for the fire brigade (Tony, 31 Dec 2026), `planner/fire` = { items: { <id>: an advice (a…)
         // or a department of the kitchen's own (f…) }, by (the writer), at }: the same way, by everyone in the kitchen.
-        allow create, update: if isMember(hid) && doc == 'fire'
+        // v41.76 — 🦉 the kitchen's own questions of the wise owl, `planner/why`: the same shape (q… a question, f… a department).
+        allow create, update: if isMember(hid) && doc in ['fire', 'why']
           && request.resource.data.keys().hasOnly(['items', 'by', 'at'])
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at is int

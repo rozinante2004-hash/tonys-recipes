@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798727658634,
- "count": 4578,
+ "count": 4598,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -4580,6 +4580,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "قائمة المشتريات وخطة الوجبات ومخطط العمل والمشاريع البطيئة والمؤقت والآلة الحاسبة ومحوّل القياسات وبقرة الجزّار وتاجر التوابل والبومة الحكيمة وإطفائية المطبخ",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "بهارات وحوايج وغارام ماسالا وغيرها: ماذا في كل خلطة، وكم ملعقة لبرطمانك",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "لماذا نريح اللحم؟ لماذا الزبدة باردة؟ أجوبة قصيرة عمّا لا تشرحه الوصفة",
-  "Your recipes with this mix": "وصفاتك بهذه الخلطة"
+  "Your recipes with this mix": "وصفاتك بهذه الخلطة",
+  "Your kitchen’s own question": "سؤال من مطبخك",
+  "Change the question": "تغيير السؤال",
+  "+ Add your own question": "+ أضف سؤالًا من عندك",
+  "Your own question": "سؤال من عندك",
+  "The question": "السؤال",
+  "For example: why do we warm the plates?": "مثلًا: لماذا نسخّن الصحون؟",
+  "The answer": "الجواب",
+  "Two short sentences are best.": "جملتان قصيرتان هما الأفضل.",
+  "Where does it belong?": "إلى أي قسم ينتمي؟",
+  "Beside which steps of a recipe?": "بجانب أي خطوات من الوصفة؟",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "اكتب كلمات ترد في خطوة كهذه، وبينها فاصلة. أو اتركه فارغًا: عندها يظهر السؤال في هذه القائمة فقط.",
+  "For example: warm the plates, hot plates": "مثلًا: سخّن الصحون، صحون ساخنة",
+  "Put it on the fridge": "علّقه على الثلاجة",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "الثلاجة ممتلئة: عليها {1} من أسئلتك. أزل واحدًا لتوفير مكان.",
+  "Write the question.": "اكتب السؤال.",
+  "Write the answer.": "اكتب الجواب.",
+  "These words are too short: the owl would be beside too many steps.": "هذه الكلمات قصيرة جدًا: ستظهر البومة بجانب خطوات أكثر من اللازم.",
+  "On the fridge: {1}": "على الثلاجة: {1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "لا يستطيع إزالة السؤال إلا من كتبه أو من يدير المطبخ.",
+  "Remove this question?": "هل تريد إزالة هذا السؤال؟"
  }
 }

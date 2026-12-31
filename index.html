@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.75 -->
+<!-- Tony's Recipes Collection v41.76 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10323,7 +10323,7 @@ function localUnsent() {
 // Planner's and the meal plan's copy (the next account to sign in here met the last one's plan, and could save it into its own kitchen).
 function localCopyKeys() {
   var out = [];
-  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|slow_|fire_|edit_draft|shop_(?!mute$))/.test(k)) out.push(k); }
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mkn_(linked_|cloud_sync_|planner|meals_|slow_|fire_|why_own_|edit_draft|shop_(?!mute$))/.test(k)) out.push(k); }
   return out;
 }
 async function localCopyClear(why) {
@@ -13659,7 +13659,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.75';
+var APP_VERSION = 'v41.76';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18011,7 +18011,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.75</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.76</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18103,7 +18103,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.75</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.76</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -32384,7 +32384,7 @@ function closeM(id){
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
   if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay' || id === 'mealHistOverlay') { mealCloseOne(id); return; }   // v41.37
   if (/^shop(Change|Order|Pick|Icon|Look|Lists|List|Own)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
-  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit|spice|spiceOne|why)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
+  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit|spice|spiceOne|why|whyEdit)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -43412,8 +43412,10 @@ var HELP_SYSTEM_PROMPT = [
   "- FROM A RECIPE: an ingredient that is one of these mixes (baharat, garam masala, Hawaij for soup) has a small sack beside it. A tap opens the card with one jar size more: Just for the recipe, so that you can mix only the 2 teaspoons it asks for. The card also lists your own recipes with that mix.",
   "=== 🦉 THE WISE OWL (v41.75; also asked as 'why do I rest the meat', 'why cold butter', 'explain this step', 'the small owl beside a step', 'the small face beside a step', 'how do I turn off the owl') ===",
   "- WHAT IT IS: a small owl beside a step of an open recipe, where the step asks for something without saying why: rest the meat, cold butter, one egg at a time. Tap it: two short sentences answer under the step. Tap again, or ✕, to close it. More questions opens the owl's own window. It explains before something goes wrong; the 🚒 fire brigade helps after.",
-  "- THE OWL'S WINDOW: ··· More → 🧰 Tools → 🦉 The wise owl [GO:wise-owl]: all 56 questions as notes on a fridge door, in six groups: meat and fish, pots and pans, pasta rice and beans, dough and bread, cakes and biscuits, cream chocolate and sugar.",
+  "- THE OWL'S WINDOW: ··· More → 🧰 Tools → 🦉 The wise owl [GO:wise-owl]: all 56 questions of the owl as notes on a fridge door, in six groups: meat and fish, pots and pans, pasta rice and beans, dough and bread, cakes and biscuits, cream chocolate and sugar.",
   "- GOOD TO KNOW: the app reads the words of the step on your device, in all twelve languages of the app; no AI, no connection needed. It would rather say nothing than guess, so a step can have a reason and no owl. Each question stands beside one step of a recipe only. Not wanted? Switch off Show the owl beside the steps of a recipe, on the fridge door in the owl's window (for this device); the window itself stays.",
+  "- YOUR KITCHEN'S OWN QUESTIONS (v41.76; also asked as 'add my own question to the owl', 'teach the owl', 'explain a step of mine to the family', 'grandma's reason', 'add a department to the fridge'): + Add your own question, on the upper door of the fridge or at the end of all the notes. Write the question and its answer (two short sentences are best), and choose where it belongs: one of the six departments, or + A new department, which gets a magnet and a place of its own under the others. Tap an own note (it has a small pencil) for Change the question and Remove; ✎ beside a new department's name changes the name, and the department goes when its last question does. Everyone in the kitchen sees them and can add and change them; the person who wrote a question, or whoever runs the kitchen, can remove it. Without a connection it is kept on the device and shared as soon as there is one.",
+  "- YOUR OWN QUESTION BESIDE A STEP: Beside which steps of a recipe?, the last box of the form, may stay empty; then the question is only in the owl's window. Or write words that such a step has, with commas between them (warm the plates, hot plates), and the owl stands beside a step with those words, in every recipe. The app looks for the words as they are written, from the beginning of a word (warm also finds warming, not lukewarm); three letters at least. Where the owl has a question of its own for the same step, yours takes its place.",
   "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
   "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
   "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more (it goes on from where the number ends) or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",
@@ -52429,20 +52431,22 @@ function kitchenToolClose(id) {   // closeM's: each window is made when opened
   if (typeof window.slowClosed === 'function') window.slowClosed(id);
   if (typeof window.fireClosed === 'function') window.fireClosed(id);
   if (typeof window.spiceClosed === 'function') window.spiceClosed(id);
+  if (typeof window.whyClosed === 'function') window.whyClosed(id);
 }
 function slowKept() {   // a project in this kitchen, as this device last knew it?
   var d = ''; try { d = localStorage.getItem('mkn_slow_' + (planCloud() ? _household.hid : 'device')) || ''; } catch (e) {}
   return /"p[0-9a-z]{6,24}":\{/.test(d);
 }
-function fireWaits() {   // v41.73 — an advice of the kitchen's own that could not be sent yet
-  var d = ''; try { d = localStorage.getItem('mkn_fire_' + (planCloud() ? _household.hid : '')) || ''; } catch (e) {}
+function fireWaits(key) {   // v41.73 — an advice of the kitchen's own that could not be sent yet; v41.76 — or a question of the owl's
+  var d = ''; try { d = localStorage.getItem((key || 'mkn_fire_') + (planCloud() ? _household.hid : '')) || ''; } catch (e) {}
   return /"q":\{"/.test(d);
 }
+function whyWaits() { return fireWaits('mkn_why_own_'); }
 var _slowWokeAt = 0;
 function slowWake() {   // the app opened, or came back to the front: today's line, and the reminders renewed
-  if (window._selfTestRunning || SHOP_APP || Date.now() - _slowWokeAt < 6e5 || !(slowKept() || fireWaits())) return false;
+  if (window._selfTestRunning || SHOP_APP || Date.now() - _slowWokeAt < 6e5 || !(slowKept() || fireWaits() || whyWaits())) return false;
   _slowWokeAt = Date.now();
-  return loadKitchenTools().then(function () { if (fireWaits()) window.fireSend(); return slowKept() ? window.slowTick() : 0; }).catch(function (e) { dlog('[slow]', e && e.message); return false; });
+  return loadKitchenTools().then(function () { if (fireWaits()) window.fireSend(); if (whyWaits()) window.whySend(); return slowKept() ? window.slowTick() : 0; }).catch(function (e) { dlog('[slow]', e && e.message); return false; });
 }
 [9000, 40000].forEach(function (ms) { setTimeout(slowWake, ms); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(slowWake, 3000); });
@@ -52453,11 +52457,12 @@ function slowForget() {   // another account on this device: its photos, its rem
   bellCancel(Object.keys(bellKeys()).filter(function (k) { return /^slow:/.test(k); }));
   if (typeof window.slowForgetHere === 'function') window.slowForgetHere();
   if (typeof window.fireForgetHere === 'function') window.fireForgetHere();
+  if (typeof window.whyForgetHere === 'function') window.whyForgetHere();
   return kvKeys('slowimg:').then(function (l) { return Promise.all(l.map(kvDel)); }).catch(function () {});
 }
 function slowFromBell(key) { var m = /^slow:[0-9-]{10}(?::(p[0-9a-z]{6,24}))?$/.exec(key); return m ? openSlow(m[1] ? { id: m[1] } : null) : false; }
 window.openSpice = openSpice; window.openWhy = openWhy; window.recipeExtras = recipeExtras; window.openFire = openFire; window.fireBtn = fireBtn; window.fetchToolsAhead = fetchToolsAhead; window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
-window.slowBtn = slowBtn; window.slowKindOf = slowKindOf; window.slowFromRecipe = slowFromRecipe; window.slowWake = slowWake; window.slowKept = slowKept; window.fireWaits = fireWaits; window.slowForget = slowForget; window.slowFromBell = slowFromBell; window.kitchenToolClose = kitchenToolClose;
+window.slowBtn = slowBtn; window.slowKindOf = slowKindOf; window.slowFromRecipe = slowFromRecipe; window.slowWake = slowWake; window.slowKept = slowKept; window.fireWaits = fireWaits; window.whyWaits = whyWaits; window.slowForget = slowForget; window.slowFromBell = slowFromBell; window.kitchenToolClose = kitchenToolClose;
 
 function openCalcModal() {
   // Build category buttons

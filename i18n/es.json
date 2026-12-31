@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798727658634,
- "count": 4575,
+ "count": 4595,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4577,6 +4577,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "La lista de la compra, el menú semanal, el planificador de trabajo, los proyectos lentos, el temporizador, la calculadora, el conversor de medidas, la vaca del carnicero, el mercader de especias, el búho sabio y los bomberos de la cocina",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "Baharat, hawaij, garam masala y más: qué lleva cada mezcla y cuántas cucharadas van en tu bote",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "¿Por qué reposa la carne? ¿Por qué mantequilla fría? Respuestas cortas a lo que una receta no explica",
-  "Your recipes with this mix": "Tus recetas con esta mezcla"
+  "Your recipes with this mix": "Tus recetas con esta mezcla",
+  "Your kitchen’s own question": "Una pregunta de tu cocina",
+  "Change the question": "Cambiar la pregunta",
+  "+ Add your own question": "+ Añade tu propia pregunta",
+  "Your own question": "Tu propia pregunta",
+  "The question": "La pregunta",
+  "For example: why do we warm the plates?": "Por ejemplo: ¿por qué calentamos los platos?",
+  "The answer": "La respuesta",
+  "Two short sentences are best.": "Lo mejor son dos frases cortas.",
+  "Where does it belong?": "¿Dónde va?",
+  "Beside which steps of a recipe?": "¿Junto a qué pasos de una receta?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "Escribe palabras que tenga un paso así, separadas por comas. O déjalo vacío: entonces solo estará en esta lista.",
+  "For example: warm the plates, hot plates": "Por ejemplo: calentar los platos, platos calientes",
+  "Put it on the fridge": "Pégala en la nevera",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "La nevera está llena: {1} preguntas tuyas. Quita una para hacer sitio.",
+  "Write the question.": "Escribe la pregunta.",
+  "Write the answer.": "Escribe la respuesta.",
+  "These words are too short: the owl would be beside too many steps.": "Estas palabras son demasiado cortas: el búho saldría junto a demasiados pasos.",
+  "On the fridge: {1}": "En la nevera: {1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Solo puede quitar la pregunta quien la escribió o quien lleva la cocina.",
+  "Remove this question?": "¿Quitar esta pregunta?"
  }
 }

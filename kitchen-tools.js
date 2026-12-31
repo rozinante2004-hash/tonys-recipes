@@ -795,10 +795,10 @@
   }
   function hen() { return '<svg viewBox="0 0 60 70" aria-hidden="true" focusable="false">' + q('M25 58V67M35 58V67', '', 3, ' style="stroke:#e39a2b"') + q('M9 34Q2 22 12 18Q15 28 21 31Q26 24 31 24Q50 26 49 44Q46 60 30 60Q11 58 9 34Z', '#f3efe6') + q('M23 40Q31 38 35 45Q29 53 21 48Z', '#ded5c4', 1.8) + o(38, 24, 11.5, '#f3efe6', 2.2) + q('M48 22L58 26L48 29Z', '#f2b233', 1.8) + o(42, 22, 2, INK, 0) + q('M44 31Q42 38 47 37Q50 34 47 30Z', '#e0372b', 1.5) + hat(36, 15, -6) + '</svg>'; }
 
-  var CSS3 = ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay){padding:0}.fb-card{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;color-scheme:light;color:#2f2a26;font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;text-align:start;--sl-edge:max(14px,var(--left-safe,0px),var(--right-safe,0px))}'
+  var CSS3 = ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay,#whyEditOverlay){padding:0}.fb-card{box-sizing:border-box;overflow-y:auto;overflow-x:hidden;color-scheme:light;color:#2f2a26;font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;text-align:start;--sl-edge:max(14px,var(--left-safe,0px),var(--right-safe,0px))}'
     + '#fireOverlay>.fb-card{width:100%;max-width:none;height:100%;max-height:100%!important;margin:0;border-radius:0;box-shadow:none;padding:0;background:#bfe3f2 radial-gradient(circle at 88% 130px,#fff6c9 0 26px,#fff6c955 27px 44px,transparent 45px)}'
-    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;padding:max(10px,var(--top-safe,0px)) var(--sl-edge) 8px;background:#bfe3f2;border-bottom:2.5px solid #2f2a26}'
-    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .ask-title{text-align:start}.fb-card .ask-title{flex:1;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1.1;color:#8a1c10;margin:0;overflow-wrap:anywhere}.fb-card .ask-title:focus{outline:none}.fb-card .modal-close{background:#fff;color:#2f2a26;border:1.5px solid #2f2a26}'
+    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay,#whyEditOverlay) .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;padding:max(10px,var(--top-safe,0px)) var(--sl-edge) 8px;background:#bfe3f2;border-bottom:2.5px solid #2f2a26}'
+    + ':is(#fireOverlay,#fireOneOverlay,#fireEditOverlay,#whyEditOverlay) .ask-title{text-align:start}.fb-card .ask-title{flex:1;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:30px;font-weight:700;line-height:1.1;color:#8a1c10;margin:0;overflow-wrap:anywhere}.fb-card .ask-title:focus{outline:none}html .fb-card .pl-top .modal-close{background:#fff;color:#2f2a26;border:1.5px solid #2f2a26}'
     + '.fb-in{max-width:1000px;margin:0 auto;padding:12px var(--sl-edge) 0}.fb-real{background:#b3200f;border:2.5px solid #2f2a26;border-radius:14px 11px 15px 12px;padding:8px 10px 11px;color:#fff}.fb-real h3{font:inherit;font-size:18px;font-weight:700;margin:0 2px 7px;color:#fff}'
     + '.fb-sos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fb-sos button{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 7px;border:2px solid #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;color:#2f2a26;font:inherit;font-size:17px;font-weight:700;line-height:1.15;text-align:start;cursor:pointer;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:9 4 4}.fb-sos svg{flex:none;width:40px;height:40px}.fb-sos span{min-width:0}'
     + '.fb-ask{font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:27px;font-weight:700;line-height:1.1;text-align:center;margin:14px 0 0;color:#2f2a26}'
@@ -808,9 +808,11 @@
     + '.fb-pane{position:relative;display:flex;align-items:center;justify-content:center;height:84px;border:2.6px solid #2f2a26;border-radius:26px 24px 3px 3px;background:#fff7dc;box-shadow:inset 0 0 0 3px #fff,inset 0 9px 14px rgba(47,42,38,.13)}.fb-pane:after{content:"";position:absolute;inset:auto -5px -7px;height:7px;border:2.3px solid #2f2a26;border-radius:3px;background:#b9773d;box-sizing:border-box}.fb-pic{width:62px;height:62px}'
     + '.fb-name{margin-top:11px;font-size:16.5px;line-height:1.15;font-weight:700;text-align:center;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:10 5 4}.fb-win.on .fb-pane{background:#ffe27a}.fb-pot{display:none;position:absolute;inset-inline-end:2px;bottom:0;width:26px;height:36px}.fb-win.ok .fb-pot{display:block}.fb-win.ok .fb-pane{background:#e3f4d3}'
     + '.fb-puff{position:absolute;top:-13px;left:50%;width:34px;height:30px;pointer-events:none;opacity:0}.fb-win.ok .fb-puff{display:none}'
-    + '.fb-street{position:sticky;bottom:0;z-index:3;pointer-events:none;height:calc(74px + var(--bottom-safe,0px));background:linear-gradient(transparent 46px,#2f2a26 46px 49px,#a9a49c 49px)}.fb-truck{position:absolute;bottom:calc(9px + var(--bottom-safe,0px));left:max(16px,calc(50% - 480px));width:158px;height:auto;overflow:visible}'
+    // v41.76 — the truck drives in from outside the street, and the street cuts it off there. In Hebrew and Arabic what lies outside on the left makes a window
+    // wider, and the iPhone then left the window's title bar as far aside as the truck had stood (Tony, 31 Dec: 284 points, 16 − 300 exactly).
+    + '.fb-street{position:sticky;bottom:0;z-index:3;overflow-x:clip;pointer-events:none;height:calc(74px + var(--bottom-safe,0px));background:linear-gradient(transparent 46px,#2f2a26 46px 49px,#a9a49c 49px)}.fb-truck{position:absolute;bottom:calc(9px + var(--bottom-safe,0px));left:max(16px,calc(50% - 480px));width:158px;height:auto;overflow:visible}'
     + '.fb-ladder{position:absolute;z-index:4;height:20px;margin-top:-10px;width:0;transform-origin:0 50%;pointer-events:none;border:solid #2f2a26;border-width:3.4px 0;background:repeating-linear-gradient(90deg,transparent 0 11px,#2f2a26 11px 14px),linear-gradient(#d9c9a8,#d9c9a8);background-size:auto,100% 4px;background-repeat:repeat,no-repeat;background-position:0 0,0 -9px;opacity:0;transition:width .42s cubic-bezier(.3,.8,.4,1),opacity .1s}.fb-ladder.up{opacity:1}.fb-ladder>span{position:absolute;right:-22px;top:50%;width:48px;height:56px;margin-top:-28px}.fb-ladder svg{width:100%;height:100%;overflow:visible}'
-    + ':is(#fireOneOverlay,#fireEditOverlay)>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}:is(#fireOneOverlay,#fireEditOverlay) .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone){background:#b3200f}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone) .ask-title{color:#fff}'
+    + ':is(#fireOneOverlay,#fireEditOverlay,#whyEditOverlay)>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}:is(#fireOneOverlay,#fireEditOverlay,#whyEditOverlay) .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone){background:#b3200f}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone) .ask-title{color:#fff}'
     + '.fb-one{padding:12px 18px 0}.fb-hero{float:inline-end;width:104px;height:104px;margin:0 0 6px 10px;margin-inline:10px 0;border:2.6px solid #2f2a26;border-radius:32px 30px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-hero svg{width:82px;height:82px}'
     + '.fb-do{list-style:none;margin:0;padding:0;counter-reset:fb}.fb-do li{counter-increment:fb;position:relative;padding-inline-start:46px;margin:0 0 15px;min-height:36px;font-size:21px;line-height:1.36;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:10 5 4}.fb-do li:before{content:counter(fb);position:absolute;inset-inline-start:0;top:-2px;width:33px;height:33px;border:2.3px solid #2f2a26;border-radius:50% 46% 52% 48%;background:#d8301f;color:#fff;font:700 25px/31px Caveat,cursive;text-align:center}'
     + '.fb-know{clear:both;background:#fff3c4;border:2px dashed #2f2a26;border-radius:12px 9px 13px 10px;padding:9px 13px 10px;margin:4px 0 0;font-size:18.5px;line-height:1.4}.fb-know b{display:block;color:#8a1c10}'
@@ -819,28 +821,29 @@
     // v41.73 — the kitchen's own: a floor with one or two windows has them in its middle; the form
     + '.fb-row.few{display:flex;justify-content:center}.fb-row.few .fb-win{flex:0 1 min(150px,calc((100% - 18px)/3))}.fb-more{display:block;margin:7px auto 0}.fb-door{padding:14px 10px 16px}.fb-door .fb-more{margin:0 auto}.fb-pen{position:absolute;inset-inline-start:3px;bottom:3px;width:21px;height:21px}'
     + '.fb-sign button{font:inherit;color:inherit;background:none;border:none;padding:4px 8px;margin:-4px -8px;min-height:44px;cursor:pointer}.fb-mine{clear:both;margin:14px 0 0;padding-top:11px;border-top:2px dashed #2f2a26;font-size:17px;color:#5c4a3d}.fb-mine+.fb-acts{margin-top:8px}.fb-know,.fb-do li{white-space:pre-line}.fb-do li>span{display:block}'
-    + '.fb-f{display:block;margin:0 0 15px}.fb-f>span,.fb-lab{display:block;font-size:19px;font-weight:700;line-height:1.25;margin:0 0 4px}.fb-f small,.fb-lab small{display:block;font-size:16.5px;font-weight:400;color:#5c4a3d}.fb-f :is(input,textarea){box-sizing:border-box;width:100%;min-height:48px;border:2px solid #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;color:#2f2a26;font:inherit;font-size:19px;line-height:1.35;padding:7px 12px}.fb-f textarea{min-height:128px;resize:vertical}.fb-f textarea.low{min-height:78px}'
+    + '.fb-f{display:block;margin:0 0 15px}.fb-f>span,.fb-lab{display:block;font-size:19px;font-weight:700;line-height:1.25;margin:0 0 4px}.fb-f small,.fb-lab small{display:block;font-size:16.5px;font-weight:400;color:#5c4a3d}.fb-f :is(input,textarea){box-sizing:border-box;width:100%;min-height:48px;border:2px solid #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;color:#2f2a26;font:inherit;font-size:19px;line-height:1.35;padding:7px 12px}.fb-f :is(input,textarea)::placeholder{color:#6d5c4e;opacity:1}.fb-f textarea{min-height:128px;resize:vertical}.fb-f textarea.low{min-height:78px}'
     + '.fb-deps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}.fb-dep{min-height:44px;border:2px solid #2f2a26;border-radius:3px 3px 12px 10px;background:var(--w,#fff);color:#2f2a26;font:inherit;font-size:17.5px;line-height:1.2;padding:5px 13px;cursor:pointer;overflow-wrap:anywhere;text-align:center}.fb-dep.on{background:#8a1c10;color:#fff;box-shadow:0 0 0 2.5px #ffd84a,0 0 0 4.5px #2f2a26}'
     + '.fb-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;margin:0 0 15px}.fb-pics button{height:58px;border:2px solid rgba(47,42,38,.45);border-radius:12px 10px 3px 3px;background:#fff7dc;padding:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}.fb-pics svg{width:46px;height:46px}.fb-pics .on{background:#ffe27a;border-color:#2f2a26;box-shadow:0 0 0 2px #2f2a26}.fb-now{display:flex;align-items:center;gap:14px;margin:0 0 12px}.fb-now>span{flex:none;width:74px;height:74px;border:2.6px solid #2f2a26;border-radius:23px 21px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-now svg{width:58px;height:58px}'
     + '.fb-card :is(button,a,input,textarea):focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}@media (hover:hover){.fb-win:hover .fb-pane{background:#ffe9a6}}'
-    + '@media (prefers-reduced-motion:no-preference){.fb-light{transform-origin:190px 14px;animation:fbLight 1.1s linear infinite}.fb-puff{animation:fbPuff 4.2s ease-out infinite}.fb-win:nth-child(3n+2) .fb-puff{animation-delay:-1.3s}.fb-win:nth-child(3n) .fb-puff{animation-delay:-2.7s}.fb-floor:nth-child(even) .fb-puff{animation-duration:5.1s}.fb-truck{animation:fbCome .7s cubic-bezier(.2,.8,.3,1)}.fb-hop{animation:fbHop .5s ease-in-out 3}}'
+    + '@media (prefers-reduced-motion:no-preference){.fb-light{transform-origin:190px 14px;animation:fbLight 1.1s linear infinite}.fb-puff{animation:fbPuff 4.2s ease-out infinite}.fb-win:nth-child(3n+2) .fb-puff{animation-delay:-1.3s}.fb-win:nth-child(3n) .fb-puff{animation-delay:-2.7s}.fb-floor:nth-child(even) .fb-puff{animation-duration:5.1s}.fb-hop{animation:fbHop .5s ease-in-out 3}}@supports (overflow-x:clip){@media (prefers-reduced-motion:no-preference){.fb-truck{animation:fbCome .7s cubic-bezier(.2,.8,.3,1)}}}'
     + '@keyframes fbLight{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}@keyframes fbPuff{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}25%{opacity:.75}100%{opacity:0;transform:translate(-30%,-14px) scale(1.15)}}@keyframes fbCome{from{transform:translateX(-300px)}to{transform:none}}@keyframes fbHop{50%{transform:translateY(-9px)}}'
     + '@media (min-width:760px){.fb-sos{grid-template-columns:repeat(4,minmax(0,1fr))}.fb-row{grid-template-columns:repeat(6,minmax(0,1fr))}.fb-roof{height:104px}.fb-top{padding-top:30px}.fb-cat{width:130px;height:65px}.fb-pane{height:96px}.fb-pic{width:72px;height:72px}.fb-truck{width:190px}.fb-street{height:calc(88px + var(--bottom-safe,0px));background:linear-gradient(transparent 56px,#2f2a26 56px 59px,#a9a49c 59px)}}'
-    + '@media (max-height:520px){.fb-street{position:relative}:is(#fireOverlay,#fireOneOverlay,#fireEditOverlay) .pl-top{padding-top:max(5px,var(--top-safe,0px));padding-bottom:4px}}@media (max-width:399px){.fb-sos button{font-size:16px}.fb-sos svg{width:34px;height:34px}}@media (max-width:359px){.fb-hero{width:72px;height:72px}.fb-hero svg{width:60px;height:60px}.fb-do li{font-size:20px;padding-inline-start:42px}.fb-sos button{font-size:15px}.fb-sos svg{width:28px;height:28px}.fb-row{gap:12px 6px}.fb-name{font-size:15px}.fb-floor{padding-inline:6px}.fb-house{margin:0 6px}}';
+    + '@media (max-height:520px){.fb-street{position:relative}:is(#fireOverlay,#fireOneOverlay,#fireEditOverlay,#whyEditOverlay) .pl-top{padding-top:max(5px,var(--top-safe,0px));padding-bottom:4px}}@media (max-width:399px){.fb-sos button{font-size:16px}.fb-sos svg{width:34px;height:34px}}@media (max-width:359px){.fb-hero{width:72px;height:72px}.fb-hero svg{width:60px;height:60px}.fb-do li{font-size:20px;padding-inline-start:42px}.fb-sos button{font-size:15px}.fb-sos svg{width:28px;height:28px}.fb-row{gap:12px 6px}.fb-name{font-size:15px}.fb-floor{padding-inline:6px}.fb-house{margin:0 6px}}';
 
   // ── the kitchen's own advice (v41.73) ── Tony, 31 Dec 2026: "add to it an option to add more such advice and allow associating it with
   // the relevant department (or create one if none of the existing ones applies)". Shared the slow projects' way: one document,
   // households/<hid>/planner/fire = { items: { a…: an advice, f…: a department of the kitchen's own }, by, at }, every change merged in by id;
   // what could not be sent yet waits in the queue; without an account it is this device's.
-  var OWN = (function () {
-    var KEY = 'mkn_fire_', ID = /^[af][0-9a-z]{9,24}$/, TINTS = ['#f3d9c0', '#d5e8d0', '#d6def2', '#f4d3dc', '#ece3b8'], M = {}, Q = {}, HID = null, unsub = null;
-    function has(m, k) { return Object.prototype.hasOwnProperty.call(m, k); }
-    function para(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
+  // v41.76 — the wise owl's own questions are kept the same way: planner/why, q… (Tony: "As with the fire brigade, please add an option to add more
+  // questions and answers to the list"). `o`: doc, key (on the device), letter (of an id), one (cleans one), draw (something changed), forget, log (its name in the log).
+  function has(m, k) { return Object.prototype.hasOwnProperty.call(m, k); }
+  function para(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
+  function ownStore(o) {
+    var KEY = o.key, LET = o.letter, ID = new RegExp('^[' + LET + 'f][0-9a-z]{9,24}$'), TINTS = ['#f3d9c0', '#d5e8d0', '#d6def2', '#f4d3dc', '#ece3b8'], M = {}, Q = {}, HID = null, unsub = null, seen = {};
     function clean1(id, x) {
       if (!x || typeof x !== 'object') return null;
       if (id.charAt(0) === 'f') { var t = para(x.t, 30); return t ? { t: t, c: Math.round(num(x.c, 0, TINTS.length - 1)), at: num(x.at, 0, 9e15) } : null; }
-      var n = para(x.n, 60), s = (Array.isArray(x.s) ? x.s : []).map(function (l) { return para(l, 300); }).filter(Boolean).slice(0, 8);
-      return n && s.length ? { n: n, f: para(x.f, 30), s: s, k: para(x.k, 400), p: has(PIC, x.p) ? x.p : 'note', w: str(x.w, 60), at: num(x.at, 0, 9e15) } : null;
+      return o.one(x);
     }
     function clean(m) { var out = {}; if (m && typeof m === 'object') Object.keys(m).slice(0, 200).forEach(function (id) { var x = ID.test(id) && clean1(id, m[id]); if (x) out[id] = x; }); return out; }
     function kept(hid) {
@@ -848,8 +851,8 @@
       if (d && d.q) Object.keys(d.q).forEach(function (id) { var x = d.q[id] === null ? null : clean1(id, d.q[id]); if (ID.test(id) && (x || d.q[id] === null)) q[id] = x; });
       return { items: clean(d && d.items), q: q };
     }
-    function keep() { try { localStorage.setItem(KEY + (HID || 'device'), JSON.stringify({ items: M, q: Q })); } catch (e) { syncLog('error', 'An advice of the fire brigade could not be kept on this device', String((e && e.name) || e)); } }
-    function ref(hid) { return window.fireRef ? window.fireRef(hid) : hhRef(hid).collection('planner').doc('fire'); }
+    function keep() { try { localStorage.setItem(KEY + (HID || 'device'), JSON.stringify({ items: M, q: Q })); } catch (e) { syncLog('error', 'Could not be kept on this device: ' + o.log, String((e && e.name) || e)); } }
+    function ref(hid) { var stand = window[o.doc + 'Ref']; return stand ? stand(hid) : hhRef(hid).collection('planner').doc(o.doc); }
     function load() {
       var hid = planCloud() ? _household.hid : '', d; if (hid === HID) return hid;
       d = kept(hid); HID = hid; Q = d.q; M = mealOver(d.items, d.q);
@@ -865,32 +868,43 @@
       var hid = HID, sent = Object.assign({}, Q), ids = Object.keys(sent), items = {}; if (!ids.length) return 'cloud';
       ids.forEach(function (id) { items[id] = sent[id] === null ? firebase.firestore.FieldValue.delete() : sent[id]; });
       try { await ref(hid).set({ items: items, by: _fbUser.uid, at: Date.now() }, { merge: true }); }
-      catch (e) { syncLog('error', 'An advice of the fire brigade could not be saved for the household', String((e && (e.code || e.message)) || e).slice(0, 160)); toast(waSay('This could not be shared with your household just now. It is kept on this device and goes by itself later.'), 7000); return 'device'; }
+      catch (e) { syncLog('error', 'Could not be saved for the household: ' + o.log, String((e && (e.code || e.message)) || e).slice(0, 160)); toast(waSay('This could not be shared with your household just now. It is kept on this device and goes by itself later.'), 7000); return 'device'; }
       if (HID === hid) { ids.forEach(function (id) { if (Q[id] === sent[id]) delete Q[id]; }); keep(); }
       return 'cloud';
     }
     function floors() { return Object.keys(M).filter(function (id) { return id.charAt(0) === 'f'; }).map(function (id) { return Object.assign({ id: id, w: TINTS[M[id].c] }, M[id]); }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }); }
-    function all() { return Object.keys(M).filter(function (id) { return id.charAt(0) === 'a'; }).map(function (id) { return Object.assign({ id: id }, M[id]); }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }); }
+    function all() { return Object.keys(M).filter(function (id) { return id.charAt(0) === LET; }).map(function (id) { return Object.assign({ id: id }, M[id]); }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }); }
     // ops: { id: the thing, or null to take it out }; a department of one's own goes with the last advice in it
     function apply(ops) {
       Object.keys(ops).forEach(function (id) { var x = ops[id] === null ? null : clean1(id, ops[id]); if (x) M[id] = x; else delete M[id]; if (HID) Q[id] = x; });
       var used = all().map(function (a) { return a.f; }); floors().forEach(function (f) { if (used.indexOf(f.id) < 0) { delete M[f.id]; if (HID) Q[f.id] = null; } });
-      keep(); houseDraw(); return flush();
+      keep(); o.draw(); return flush();
     }
     function stop() { if (unsub) { try { unsub(); } catch (e) {} } unsub = null; }
+    function took(hid, snap) {
+      if (HID !== hid || !snap || !snap.exists) return false; var was = JSON.stringify(M);
+      M = mealOver(mealSeen(snap, M, clean((snap.data() || {}).items)), Q); if (JSON.stringify(M) === was) return false; keep(); o.draw(); return true;
+    }
     function listen() {
-      stop(); if (!live(HID)) return false; var hid = HID;
+      stop(); if (!live(HID)) return false; var hid = HID; seen[hid] = Date.now();
       try {
-        unsub = ref(hid).onSnapshot(function (snap) { if (HID !== hid || !snap || !snap.exists) return; M = mealOver(mealSeen(snap, M, clean((snap.data() || {}).items)), Q); keep(); houseDraw(); },
-          function (e) { syncLog('error', 'Could not listen to the fire brigade\u2019s own advice', String((e && (e.code || e.message)) || e).slice(0, 120)); });
+        unsub = ref(hid).onSnapshot(function (snap) { took(hid, snap); }, function (e) { syncLog('error', 'Could not listen: ' + o.log, String((e && (e.code || e.message)) || e).slice(0, 120)); });
       } catch (e) { return false; }
       return true;
     }
-    return { MAX: 120, TINTS: TINTS, load: load, flush: flush, listen: listen, stop: stop, floors: floors, all: all, apply: apply, clean: clean, para: para,
-      get: function (id) { return id.charAt(0) === 'a' && has(M, id) ? M[id] : null; }, floor: function (id) { return id.charAt(0) === 'f' && has(M, id) ? M[id] : null; },
+    async function peek() {   // what the others wrote, without a window that listens: read once an hour at the most, and only when something asks
+      if (!live(HID) || unsub || Date.now() - (seen[HID] || 0) < 36e5) return false; var hid = HID; seen[hid] = Date.now();
+      try { return took(hid, await ref(hid).get()); } catch (e) { dlog('[' + o.doc + ']', e && (e.code || e.message)); return false; }
+    }
+    return { MAX: 120, TINTS: TINTS, load: load, flush: flush, listen: listen, peek: peek, stop: stop, floors: floors, all: all, apply: apply, clean: clean, para: para,
+      get: function (id) { return id.charAt(0) === LET && has(M, id) ? M[id] : null; }, floor: function (id) { return id.charAt(0) === 'f' && has(M, id) ? M[id] : null; },
       mayRemove: function (a) { return !HID || hhMayDelete() || (!!a.w && a.w === (window._fbUser && _fbUser.uid)); },
-      reset: function () { stop(); M = {}; Q = {}; HID = null; draft = form3 = null; }, state: function () { return { M: M, Q: Q, HID: HID }; } };
-  })();
+      reset: function () { stop(); M = {}; Q = {}; HID = null; seen = {}; o.forget(); }, state: function () { return { M: M, Q: Q, HID: HID }; } };
+  }
+  var OWN = ownStore({ doc: 'fire', key: 'mkn_fire_', letter: 'a', log: 'an advice of the fire brigade', draw: function () { houseDraw(); }, forget: function () { draft = form3 = null; }, one: function (x) {
+    var n = para(x.n, 60), s = (Array.isArray(x.s) ? x.s : []).map(function (l) { return para(l, 300); }).filter(Boolean).slice(0, 8);
+    return n && s.length ? { n: n, f: para(x.f, 30), s: s, k: para(x.k, 400), p: has(PIC, x.p) ? x.p : 'note', w: str(x.w, 60), at: num(x.at, 0, 9e15) } : null;
+  } });
   var saved = {}, one3 = '', late = false, form3 = null, draft = null;
   function isOwn(id) { return !FIX[id] && !!OWN.get(id); }
   function floorsNow() {   // the house's floors, then the kitchen's own; an advice whose department is gone stands in the cupboard
@@ -1040,6 +1054,8 @@
     '+ Add your own advice', 'Your own advice', 'Change the advice', 'What went wrong?', 'For example: the rolls came out flat', 'What to do now', 'Each line is a step of its own.', 'Only if there is something.', 'Its department', '+ A new department', 'The name of the new department', 'Its picture', 'Another picture', 'Put it in the house', 'Save the changes', 'Your kitchen\u2019s own advice', 'Change it', 'Remove',
     'Write what went wrong.', 'Write what to do: one step is enough.', 'Choose a department.', 'Write the name of the new department.', 'Eight steps are the most. Join some of the lines.', 'In the house: {1}', 'The house is full: {1} pieces of advice of your own. Remove one to make room.', 'Only the person who wrote it, or whoever runs the kitchen, can remove it.', 'Remove this advice?', '\u201c{1}\u201d goes for the whole kitchen. This cannot be undone.', 'Another name for this department', 'Save'];
   window.fireTest = { FIX: FIX, HOUSE: HOUSE, PIC: PIC, MORE: MORE, pic: pic, saved: saved, answer: answer, OWN: OWN };
+
+
 
 
 
@@ -1478,6 +1494,7 @@
       + '.wy-part{margin:0 0 16px;scroll-margin-top:72px}.wy-sign{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:26px;font-weight:700;line-height:1.05;color:#1c5a44}.wy-sign .wy-mag{width:40px;height:40px;flex:none}.wy-sign .wy-mag svg{width:27px;height:27px}.wy-notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 10px;grid-auto-flow:dense}'
       + '.wy-notes li{position:relative;background:var(--w);border:2px solid #2f2a26;border-radius:3px 2px 4px 16px;box-shadow:2px 3px 0 #2f2a2626}.wy-notes li:nth-child(4n+1){transform:rotate(-.7deg)}.wy-notes li:nth-child(4n+3){transform:rotate(.8deg)}.wy-notes li:before{content:"";position:absolute;z-index:1;top:-8px;left:50%;width:14px;height:14px;margin-left:-8px;border:2px solid #2f2a26;border-radius:50%;background:var(--m)}.wy-notes li.on{grid-column:1/-1;transform:none;background:#fffdf6}'
       + '.wy-note{display:flex;align-items:center;width:100%;height:100%;min-height:74px;padding:11px 10px 9px;background:none;border:none;color:#2f2a26;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:21.5px;font-weight:700;line-height:1.08;text-align:start;cursor:pointer;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:10 5 4;-webkit-tap-highlight-color:transparent}.on>.wy-note{height:auto;min-height:48px;font-size:25px;color:#8a1c10;padding-bottom:2px}.wy-ans{margin:0;padding:3px 13px 13px;font-size:19.5px;line-height:1.38}'
+      + '.wy-notes li.own .wy-note{padding-inline-end:29px}.wy-notes .fb-pen{inset-inline-start:auto;inset-inline-end:3px;top:3px;bottom:auto;width:19px;height:19px}.wy-notes .fb-mine{margin:0 13px;font-size:16px}.wy-notes .fb-acts{margin:8px 13px 13px}.wy-notes .fb-btn{font-size:18px;padding:5px 16px}.wy-sign button{font:inherit;color:inherit;background:none;border:none;padding:4px 8px;margin:-4px -8px;min-height:44px;text-align:start;cursor:pointer;overflow-wrap:anywhere}.wy-jump span[dir]{overflow-wrap:anywhere}.wy-door .fb-more{margin:13px auto 0}.wy-door.low>.fb-more{margin:4px auto 0}'
       // …beside a step
       + '.wy-ask{flex:none;width:44px;height:44px;margin:-8px -8px -12px -9px;padding:5px;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.wy-ask svg{display:block;width:34px;height:34px;overflow:visible;border-radius:50%}.wy-ask:focus-visible{outline:3px solid #1a5fb4;outline-offset:-3px;border-radius:12px}.wy-j,.wy-ask[aria-expanded=true] :is(.wy-o,.wy-hook){display:none}.wy-ask[aria-expanded=true] .wy-j{display:inline}'
       + '.steps-list li.wy-li{display:block;margin:0 0 14px;padding:0}.wy-bub{--pap:#fffdf6;--pen:#2f2a26;position:relative;margin-inline:8px 0;padding:9px 14px 11px;border:2.2px solid var(--pen);border-radius:17px 14px 18px 15px;background:var(--pap);color:var(--pen);font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;line-height:1.36;text-align:start;overflow-wrap:break-word}.wy-bub:before{content:"";position:absolute;top:-9px;inset-inline-end:15px;width:14px;height:14px;background:var(--pap);border:solid var(--pen);border-width:2.2px 0 0 2.2px;transform:rotate(45deg) skew(6deg,6deg)}'
@@ -1489,16 +1506,48 @@
     var OFF = 'mkn_why_off', TINT = { meat: ['#ffdcd3', '#d8301f', 'drymeat'], pan: ['#dbe9f6', '#2f6fa8', 'apot'], side: ['#dff0cf', '#4b8a2e', 'veg'], dough: ['#fbe6bd', '#d08a1d', 'norise'], cake: ['#f3dcef', '#a3478f', 'drycake'], sweet: ['#e9dccf', '#7a4527', 'seized'] };
     function isOff() { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } }
     function styles() { css('fireCss', CSS3); css('whyCss', CSS5); legalFonts(); }
-    function mag(s) { return '<span class="wy-mag" style="--w:' + TINT[s][0] + '">' + pic(TINT[s][2]) + '</span>'; }
-    function noteHtml(id, on) { return '<button type="button" class="wy-note" aria-expanded="' + !!on + '" onclick="whyNote(\'' + id + '\')">' + say(ASK[id][1]) + '</button>' + (on ? '<p class="wy-ans">' + say(ASK[id][2]) + '</p>' : ''); }
+    // ── the kitchen's own questions (v41.76) ── q… { n: the question, s: the answer, f: its group, m: words of the steps it stands beside }, f… a group
+    var own = ownStore({ doc: 'why', key: 'mkn_why_own_', letter: 'q', log: 'a question of the wise owl', draw: function () { doorDraw(); facesAgain(); }, forget: function () { form4 = draft4 = null; }, one: function (x) {
+      var n = para(x.n, 90), a = para(x.s, 400); return n && a ? { n: n, f: para(x.f, 30), s: a, m: para(x.m, 120), w: str(x.w, 60), at: num(x.at, 0, 9e15) } : null;
+    } }), PIN = ['#b5622a', '#3f7d3a', '#4257a8', '#b23a63', '#8a7a1e'], form4 = null, draft4 = null;
+    function mine(id) { return ASK[id] ? null : own.get(id); }
+    function shelf(id) { return SHELF.some(function (s) { return s[0] === id; }); }
+    function parts() {   // the door's six groups, then the kitchen's own; a question whose group is gone hangs with the pots
+      var out = SHELF.map(function (s) { return { id: s[0], name: say(s[1]), w: TINT[s[0]][0], m: TINT[s[0]][1], p: TINT[s[0]][2], ids: Object.keys(ASK).filter(function (id) { return ASK[id][0] === s[0]; }) }; });
+      own.floors().forEach(function (f) { out.push({ id: f.id, name: '<bdi>' + escH(f.t) + '</bdi>', w: f.w, m: PIN[f.c], p: 'note', ids: [], own: true }); });
+      own.all().forEach(function (a) { (out.filter(function (g) { return g.id === a.f; })[0] || out[1]).ids.push(a.id); });
+      return out.filter(function (g) { return g.ids.length; });
+    }
+    function mag(g) { return '<span class="wy-mag" style="--w:' + g.w + '">' + pic(g.p) + '</span>'; }
+    function noteHtml(id, on) {
+      var a = mine(id), dir = a ? ' dir="auto"' : '';
+      return '<button type="button" class="wy-note" aria-expanded="' + !!on + '" onclick="whyNote(\'' + id + '\')"' + dir + '>' + (a ? escH(a.n) : say(ASK[id][1])) + '</button>' + (a ? '<svg class="fb-pen" viewBox="0 0 24 24" aria-hidden="true">' + q('M3 21L5 15L16 4L20 8L9 19Z', '#ffd84a', 1.8) + '</svg>' : '')
+        + (on ? '<p class="wy-ans"' + dir + '>' + (a ? escH(a.s) : say(ASK[id][2])) + '</p>' + (a ? '<p class="fb-mine">' + say('Your kitchen\u2019s own question') + '</p><div class="fb-acts"><button type="button" class="fb-btn" onclick="whyAdd({id:\'' + id + '\'})">' + say('Change the question') + '</button><button type="button" class="fb-btn" onclick="whyRemove(\'' + id + '\')">' + say('Remove') + '</button></div>' : '') : '');
+    }
+    function addBtn4() { return '<button type="button" class="fb-btn fb-more" onclick="whyAdd()">' + say('+ Add your own question') + '</button>'; }
+    function jumpHtml() { return parts().map(function (g) { return '<button type="button" onclick="whyShelf(\'' + g.id + '\')">' + mag(g) + '<span' + (g.own ? ' dir="auto"' : '') + '>' + g.name + '</span></button>'; }).join(''); }
+    function lowHtml(on) {
+      return parts().map(function (g) {
+        return '<section class="wy-part" id="wy-' + g.id + '" style="--w:' + g.w + ';--m:' + g.m + '" aria-labelledby="wyH-' + g.id + '"><h3 class="wy-sign" id="wyH-' + g.id + '">' + mag(g) + (g.own ? '<button type="button" onclick="whyRename(\'' + g.id + '\')" title="' + escA(waSay('Another name for this department')) + '">' + g.name + ' <span aria-hidden="true">\u270E</span></button>' : g.name) + '</h3><ul class="wy-notes">'
+          + g.ids.map(function (id) { return '<li data-why="' + id + '" class="' + (mine(id) ? 'own' : '') + (on === id ? ' on' : '') + '">' + noteHtml(id, on === id) + '</li>'; }).join('') + '</ul></section>';
+      }).join('') + addBtn4();
+    }
+    function doorDraw() {   // drawn again when something of the kitchen's own changed: the open note stays open, and what is under the eyes stays there
+      var ov = el('whyOverlay'), low = ov && ov.querySelector('.wy-door.low'); if (!low) return false;
+      var f = document.activeElement, on = low.querySelector('li.on'), card = ov.querySelector('.fb-card'), top = card.getBoundingClientRect().top, mark = Array.prototype.filter.call(low.querySelectorAll('[data-why]'), function (n) { return n.getBoundingClientRect().bottom > top + 70; })[0], y = mark && mark.getBoundingClientRect().top, k = f && low.contains(f) && f.closest('[data-why]');
+      on = on ? on.getAttribute('data-why') : ''; k = k ? k.getAttribute('data-why') : ''; mark = mark && mark.getAttribute('data-why');
+      ov.querySelector('.wy-jump').innerHTML = jumpHtml(); low.innerHTML = lowHtml(on);
+      if (mark && (mark = low.querySelector('[data-why="' + mark + '"]'))) card.scrollTop += mark.getBoundingClientRect().top - y;
+      if (k && (k = low.querySelector('[data-why="' + k + '"] button'))) focusQuietly(k); return true;
+    }
     window.whyOpen = function (what) {
-      what = what || {}; styles(); if (typeof insightCount === 'function') insightCount('why');
+      what = what || {}; styles(); own.load(); if (typeof insightCount === 'function') insightCount('why');
       var ov = mealWindow('whyOverlay', 'fb-card', mealTop('whyOverlay', '\u{1F989} The wise owl') + '<div class="wy-in"><div class="wy-hi">' + big() + '<div class="wy-big"><b>' + say('But why?') + '</b>' + say('Tap a question.') + '</div></div>'
-        + '<div class="wy-door up"><div class="wy-jump">' + SHELF.map(function (s) { return '<button type="button" onclick="whyShelf(\'' + s[0] + '\')">' + mag(s[0]) + '<span>' + say(s[1]) + '</span></button>'; }).join('') + '</div><button type="button" class="wy-sw" id="wySw" role="switch" aria-checked="' + !isOff() + '" onclick="whyBeside()"><i aria-hidden="true"></i><span>' + say('Show the owl beside the steps of a recipe') + '</span></button></div>'
-        + '<div class="wy-door low">' + SHELF.map(function (s) { return '<section class="wy-part" id="wy-' + s[0] + '" style="--w:' + TINT[s[0]][0] + ';--m:' + TINT[s[0]][1] + '" aria-labelledby="wyH-' + s[0] + '"><h3 class="wy-sign" id="wyH-' + s[0] + '">' + mag(s[0]) + say(s[1]) + '</h3><ul class="wy-notes">' + Object.keys(ASK).filter(function (id) { return ASK[id][0] === s[0]; }).map(function (id) { return '<li data-why="' + id + '"' + (what.id === id ? ' class="on"' : '') + '>' + noteHtml(id, what.id === id) + '</li>'; }).join('') + '</ul></section>'; }).join('') + '</div></div>', what.over ? 1250 : 0), vw = el('viewOverlay');
+        + '<div class="wy-door up"><div class="wy-jump">' + jumpHtml() + '</div>' + addBtn4() + '<button type="button" class="wy-sw" id="wySw" role="switch" aria-checked="' + !isOff() + '" onclick="whyBeside()"><i aria-hidden="true"></i><span>' + say('Show the owl beside the steps of a recipe') + '</span></button></div>'
+        + '<div class="wy-door low">' + lowHtml(what.id) + '</div></div>', what.over ? 1250 : 0), vw = el('viewOverlay');
       if (!what.over && vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
       atTitle(ov); var at1 = what.id && ov.querySelector('[data-why="' + what.id + '"]'); if (at1) at1.scrollIntoView({ block: 'center' });
-      return ov;
+      own.listen(); own.flush(); return ov;
     };
     window.whyShelf = function (s) { var p = el('wy-' + s), h = el('wyH-' + s); if (!p) return false; p.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.setAttribute('tabindex', '-1'); focusQuietly(h); return true; };
     window.whyNote = function (id) {   // one open at a time: the page stays short, and the question tapped stays under the finger
@@ -1511,9 +1560,81 @@
     window.whyBeside = function () {
       var off = !isOff(); try { off ? localStorage.setItem(OFF, '1') : localStorage.removeItem(OFF); } catch (e) {}
       var b = el('wySw'); if (b) b.setAttribute('aria-checked', String(!off));
-      ['viewModal', 'linkedViewModal'].forEach(function (id) { var m = el(id); if (!m) return; Array.prototype.forEach.call(m.querySelectorAll('.wy-ask,.wy-li'), function (n) { n.remove(); }); faces(m); });
-      return !off;
+      facesAgain(); return !off;
     };
+    function facesAgain() { ['viewModal', 'linkedViewModal'].forEach(function (id) { var m = el(id); if (!m || !m.querySelector('ol.steps-list')) return; Array.prototype.forEach.call(m.querySelectorAll('.wy-ask,.wy-li'), function (n) { n.remove(); }); faces(m); }); }
+    // ── adding one, changing one ── the fire brigade's form, with other fields
+    function read4() {
+      if (!form4 || !el('wyN')) return form4;
+      form4.n = para(el('wyN').value, 90); form4.s = el('wyS').value.slice(0, 400); form4.m = para(el('wyM').value, 120); if (el('wyT')) form4.t = para(el('wyT').value, 30);
+      return form4;
+    }
+    function depBtn4(id, name, w) { return '<button type="button" class="fb-dep' + (form4.f === id ? ' on' : '') + '" aria-pressed="' + (form4.f === id) + '" style="--w:' + w + '" data-dep="' + id + '" onclick="whyDep(\'' + id + '\')">' + name + '</button>'; }
+    function draw4(focus) {
+      var b = el('whyEditBody'), f = form4; if (!b || !f) return false;
+      b.innerHTML = '<label class="fb-f"><span>' + say('The question') + '</span><input type="text" id="wyN" dir="auto" maxlength="90" autocomplete="off" value="' + escA(f.n) + '" placeholder="' + escA(waSay('For example: why do we warm the plates?')) + '"></label>'
+        + '<label class="fb-f"><span>' + say('The answer') + ' <small>' + say('Two short sentences are best.') + '</small></span><textarea id="wyS" dir="auto" maxlength="400"></textarea></label>'
+        + '<div class="fb-lab" id="wyDepL">' + say('Where does it belong?') + '</div><div class="fb-deps" role="group" aria-labelledby="wyDepL">' + SHELF.map(function (h) { return depBtn4(h[0], say(h[1]), TINT[h[0]][0]); }).join('') + own.floors().map(function (o) { return depBtn4(o.id, '<bdi>' + escH(o.t) + '</bdi>', o.w); }).join('') + depBtn4('new', say('+ A new department'), '#fff') + '</div>'
+        + (f.f === 'new' ? '<label class="fb-f"><span>' + say('The name of the new department') + '</span><input type="text" id="wyT" dir="auto" maxlength="30" autocomplete="off" value="' + escA(f.t) + '"></label>' : '')
+        + '<label class="fb-f"><span>' + say('Beside which steps of a recipe?') + ' <small>' + say('Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.') + '</small></span><input type="text" id="wyM" dir="auto" maxlength="120" autocomplete="off" value="' + escA(f.m) + '" placeholder="' + escA(waSay('For example: warm the plates, hot plates')) + '"></label>'
+        + '<div class="fb-acts"><button type="button" class="fb-btn go" id="wyGo" onclick="whySave()">' + say(f.id ? 'Save the changes' : 'Put it on the fridge') + '</button></div>';
+      el('wyS').value = f.s;
+      if (focus && (focus = b.querySelector(focus))) focus.focus();
+      return true;
+    }
+    window.whyAdd = function (what) {
+      var id = (what && what.id) || '', a = id && own.get(id); if (id && !a) return false;
+      if (!id && own.all().length >= own.MAX) { toast(waSay('The fridge is full: {1} questions of your own. Remove one to make room.', own.MAX), 6000); return false; }
+      form4 = draft4 && draft4.id === id ? draft4 : a ? { id: id, n: a.n, s: a.s, m: a.m, f: own.floor(a.f) || shelf(a.f) ? a.f : 'pan', t: '' } : { id: '', n: '', s: '', m: '', f: '', t: '' };
+      draft4 = null;
+      var ov = mealWindow('whyEditOverlay', 'fb-card', mealTop('whyEditOverlay', id ? 'Change the question' : 'Your own question') + '<div class="fb-one" id="whyEditBody"></div>', 1270);
+      ov.addEventListener('input', read4); document.body.appendChild(ov); atTitle(ov); return draw4();
+    };
+    window.whyDep = function (id) { read4(); form4.f = id; return draw4(id === 'new' ? '#wyT' : '.fb-dep.on'); };
+    window.whySave = function () {
+      var f = read4(), a, miss, same; if (!f) return false; a = para(f.s, 400);
+      miss = !f.n ? ['Write the question.', '#wyN'] : !a ? ['Write the answer.', '#wyS'] : !f.f ? ['Choose a department.', '.fb-dep'] : f.f === 'new' && !f.t ? ['Write the name of the new department.', '#wyT'] : words(f.m).some(short) ? ['These words are too short: the owl would be beside too many steps.', '#wyM'] : null;
+      if (miss) { toast(waSay(miss[0]), 4500); miss = el('whyEditBody').querySelector(miss[1]); if (miss) miss.focus(); return false; }
+      var id = f.id || newId('q'), was = own.get(f.id) || {}, ops = {}, to = f.f;
+      if (to === 'new') {   // a name that is there already is that group
+        same = cowPlain(f.t); same = SHELF.filter(function (h) { return cowPlain(waSay(h[1])) === same || cowPlain(h[1]) === same; }).map(function (h) { return h[0]; }).concat(own.floors().filter(function (o) { return cowPlain(o.t) === same; }).map(function (o) { return o.id; }))[0];
+        to = same || newId('f'); if (!same) ops[to] = { t: f.t, c: own.floors().length % own.TINTS.length, at: Date.now() };
+      }
+      ops[id] = { n: f.n, f: to, s: a, m: f.m, w: was.w || (window._fbUser && _fbUser.uid) || '', at: was.at || Date.now() };
+      form4 = draft4 = null; closeM('whyEditOverlay'); own.apply(ops); if (!f.id && typeof insightCount === 'function') insightCount('why.add');
+      var ov = el('whyOverlay'), li = ov && ov.querySelector('[data-why="' + id + '"]');   // seen where it now hangs, and open
+      if (li) { if (!li.classList.contains('on')) window.whyNote(id); li.scrollIntoView({ block: 'center' }); }
+      toast(waSay('On the fridge: {1}', f.n), 4000); return id;
+    };
+    window.whyRemove = async function (id) {
+      var a = own.get(id); if (!a) return false;
+      if (!own.mayRemove(a)) { toast(waSay('Only the person who wrote the question, or whoever runs the kitchen, can remove it.'), 6000); return false; }
+      if (await askConfirm({ icon: '\u{1F5D1}\uFE0F', title: waSay('Remove this question?'), message: waSay('\u201c{1}\u201d goes for the whole kitchen. This cannot be undone.', a.n), okLabel: waSay('Remove'), danger: true }) !== true || !own.get(id)) return false;
+      var ops = {}; ops[id] = null; own.apply(ops); return true;
+    };
+    window.whyRename = async function (id) {
+      var f = own.floor(id); if (!f) return false;
+      var t = para(await askPrompt('', f.t, { icon: '\u270F\uFE0F', title: waSay('Another name for this department'), okLabel: waSay('Save') }) || '', 30), ops = {}; if (!t || t === f.t || !own.floor(id)) return false;
+      ops[id] = Object.assign({}, own.floor(id), { t: t }); own.apply(ops); return true;
+    };
+    function keep4() { if (form4 && (form4.n || form4.s.trim())) draft4 = form4; form4 = null; }   // closed by mistake: the words are there when it is opened again
+    window.whySend = function () { own.load(); return own.flush(); };   // what waited on this device, as the app opens (slowWake)
+    window.whyForgetHere = function () { own.reset(); known = {}; };   // another account signs in on this device
+    window.whyClosed = function (id) {
+      if (id === 'whyEditOverlay') keep4();
+      if (id === 'whyOverlay') { own.stop(); var x = el('whyEditOverlay'); if (x) x.remove(); keep4(); }
+    };
+    // The words of one's own question → does a step have them? From the beginning of a word ("fold" finds "folding"), with the small words that Hebrew
+    // and Arabic write together with the next one; Japanese and Chinese anywhere.
+    var CJK = /[\u3040-\u30ff\u3400-\u9fff]/, rxOwn = {};
+    function words(m) { return cowPlain(m).split(/[,;\u060c\u3001\uff0c]/).map(function (w) { return w.trim(); }).filter(Boolean).slice(0, 8); }
+    function short(w) { return w.replace(/[^\p{L}\p{N}]/gu, '').length < (CJK.test(w) ? 2 : 3); }
+    function besides(m, step) {
+      if (!(m in rxOwn)) rxOwn[m] = words(m).filter(function (w) { return !short(w); }).map(function (w) {
+        var t = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return new RegExp((CJK.test(w) ? '' : WORD + (/[\u05d0-\u05ea]/.test(w) ? '[\u05d5\u05d4\u05d1\u05dc\u05de\u05db\u05e9]{0,3}' : /[\u0621-\u064a]/.test(w) ? '[\u0648\u0641\u0628\u0644\u0643]{0,2}(?:\u0627\u0644|\u0644\u0644)?' : '')) + t, 'u');
+      });
+      return rxOwn[m].some(function (x) { return x.test(step); });
+    }
     // The faces of a recipe on the screen: each question once, at the first step it is about, and no more than one beside a step. A collection of a
     // hundred recipes is done a little at a time.
     var known = {}, knownN = 0;
@@ -1525,27 +1646,30 @@
       var lis = Array.prototype.filter.call(ol.children, function (li) { return li.querySelector('.step-num') && li.querySelector('.step-text'); }), txt = lis.map(function (li) { return plain(li.querySelector('.step-text')); });
       var whole = (name ? plain(name) : '') + '\n' + (cols ? Array.prototype.map.call(cols.querySelectorAll('.ingredients-list .line-text'), plain).join('\n') : '') + '\n' + txt.join('\n'), ids = known[whole];
       if (!ids) {
-        var home = textLangOf(whole), all = {}, used = {};
+        var home = textLangOf(whole), all = {};
         if (++knownN > 400) { known = {}; knownN = 0; }
         ids = known[whole] = txt.map(function (t) {
           var l = textLangOf(t); if (/^(en|de|es|fr|it|pt|hu)$/.test(l)) l = /^(en|de|es|fr|it|pt|hu)$/.test(home) ? home : l;   // (a short step says little about its language)
-          if (!LEX[l]) return ''; all[l] = all[l] || tidy(l, whole);
-          var id = asks(t, l, all[l]).filter(function (x) { return !used[x]; })[0] || ''; used[id] = 1; return id;
+          if (!LEX[l]) return []; all[l] = all[l] || tidy(l, whole);
+          return asks(t, l, all[l]);
         });
       }
-      return { lis: lis, ids: ids };
+      var used = {}, ours = own.all().filter(function (a) { return a.m; });   // the kitchen's own question comes before the owl's
+      return { lis: lis, ids: ids.map(function (can, i) {
+        var t = ours.length ? cowPlain(txt[i]) : '', id = ours.filter(function (a) { return !used[a.id] && besides(a.m, t); }).map(function (a) { return a.id; })[0] || can.filter(function (x) { return !used[x]; })[0] || ''; used[id] = 1; return id;
+      }) };
     }
     function put(ol, modal) {
       var f = find(ol, modal), n = 0;
       f.lis.forEach(function (li, i) {
         if (!f.ids[i] || li.querySelector('.wy-ask')) return; n++;
-        var b = document.createElement('button'), ask = waSay(ASK[f.ids[i]][1]); b.type = 'button'; b.className = 'wy-ask'; b.setAttribute('data-no-i18n', ''); b.setAttribute('data-why', f.ids[i]); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', ask); b.title = ask; b.innerHTML = small();
+        var b = document.createElement('button'), ask = (mine(f.ids[i]) || {}).n || waSay(ASK[f.ids[i]][1]); b.type = 'button'; b.className = 'wy-ask'; b.setAttribute('data-no-i18n', ''); b.setAttribute('data-why', f.ids[i]); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', ask); b.title = ask; b.innerHTML = small();
         b.onclick = function (e) { e.stopPropagation(); answer(b, li); }; li.querySelector('.step-text').insertAdjacentElement('afterend', b);
       });
       return n;
     }
     function faces(modal) {
-      if (!modal || isOff()) return; styles();
+      if (!modal || isOff()) return; styles(); own.load(); own.peek();
       var all = Array.prototype.slice.call(modal.querySelectorAll('ol.steps-list')), i = 0, any = 0;
       (function go() {
         var t = Date.now();
@@ -1557,14 +1681,15 @@
       var id = b.getAttribute('data-why'), now = li.nextElementSibling, open = now && now.classList.contains('wy-li'), done = function () { if (li.closest('#viewModal')) positionLineMarker(false); };
       if (open) { now.remove(); b.setAttribute('aria-expanded', 'false'); done(); return false; }
       var n = document.createElement('li'); n.className = 'wy-li'; n.setAttribute('data-no-i18n', ''); n.setAttribute('dir', document.documentElement.dir || 'ltr');
-      n.innerHTML = '<div class="wy-bub" role="status"><p class="wy-q">' + say(ASK[id][1]) + '</p><p>' + say(ASK[id][2]) + '</p><button type="button" class="wy-all">' + say('More questions') + '</button><button type="button" class="wy-x" aria-label="' + escA(waSay('Close')) + '">\u2715</button></div>';
+      var a = mine(id), dir = a ? ' dir="auto"' : ''; if (!a && !ASK[id]) return false;
+      n.innerHTML = '<div class="wy-bub" role="status"><p class="wy-q"' + dir + '>' + (a ? escH(a.n) : say(ASK[id][1])) + '</p><p' + dir + '>' + (a ? escH(a.s) : say(ASK[id][2])) + '</p><button type="button" class="wy-all">' + say('More questions') + '</button><button type="button" class="wy-x" aria-label="' + escA(waSay('Close')) + '">\u2715</button></div>';
       n.onclick = function (e) { e.stopPropagation(); };
       n.querySelector('.wy-x').onclick = function () { answer(b, li); focusQuietly(b); };
       n.querySelector('.wy-all').onclick = function () { window.whyOpen({ over: true, id: id }); };
       li.insertAdjacentElement('afterend', n); b.setAttribute('aria-expanded', 'true'); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); if (typeof insightCount === 'function') insightCount('why.step'); done(); return true;
     }
     function phrases() { var out = SHELF.map(function (s) { return s[1]; }); Object.keys(ASK).forEach(function (k) { out.push(ASK[k][1], ASK[k][2]); }); return out; }
-    return { ASK: ASK, SHELF: SHELF, LEX: LEX, KEYS: KEYS, build: build, asks: asks, tidy: tidy, faces: faces, phrases: phrases, isOff: isOff };
+    return { ASK: ASK, SHELF: SHELF, LEX: LEX, KEYS: KEYS, build: build, asks: asks, tidy: tidy, faces: faces, phrases: phrases, isOff: isOff, own: own, besides: besides, words: words };
   })();
   window.whyTest = WHY;
   // Everything these two put into an open recipe (index.html's recipeExtras, after each drawing of it)
@@ -1572,7 +1697,8 @@
 
   // Their phrases are listed for the translations here and not in index.html, which every device downloads at every update
   var WORDS2 = ['\u{1F9C2} The spice merchant', 'Which sack shall I open?', 'For allergies:', 'Back to the layers', 'Shake the jar', 'How big is your jar?', 'My jar', 'Just for the recipe: {1}', 'None at home? Use this:', 'One of them is not at home? Tap it.', 'What is missing: to the shopping list', 'All of it: to the shopping list', 'All the sacks', 'Your recipes with this mix', 'Every kitchen has its own version of this mix. This is a good one to start from.', 'Everything is ground or dried, and the spoons are level. Whole spices? Toast each kind by itself in a dry pan, let it cool, then grind.', 'Ground spices are at their best for 3 to 6 months. Write the date on the jar.', 'What is in it, and how to make it', 'a pinch',
-    '\u{1F989} The wise owl', 'But why?', 'Tap a question.', 'Show the owl beside the steps of a recipe', 'More questions'];
+    '\u{1F989} The wise owl', 'But why?', 'Tap a question.', 'Show the owl beside the steps of a recipe', 'More questions',
+    'Your kitchen\u2019s own question', 'Change the question', '+ Add your own question', 'Your own question', 'The question', 'For example: why do we warm the plates?', 'The answer', 'Two short sentences are best.', 'Where does it belong?', 'Beside which steps of a recipe?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.', 'For example: warm the plates, hot plates', 'Put it on the fridge', 'The fridge is full: {1} questions of your own. Remove one to make room.', 'Write the question.', 'Write the answer.', 'These words are too short: the owl would be beside too many steps.', 'On the fridge: {1}', 'Only the person who wrote the question, or whoever runs the kitchen, can remove it.', 'Remove this question?'];
   if (Array.isArray(window.I18N_EXTRA)) { window.firePhrases().concat(WORDS2, SPICE.phrases(), WHY.phrases()).forEach(function (k) { if (I18N_EXTRA.indexOf(k) < 0) I18N_EXTRA.push(k); }); if (typeof i18nRegisterExtra === 'function') i18nRegisterExtra(); }
   window._kitchenToolsLoaded = true;
 })();

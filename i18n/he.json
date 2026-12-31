@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798727658634,
- "count": 5002,
+ "count": 5022,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -5004,6 +5004,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "רשימת הקניות, התפריט השבועי, מתכנן העבודה, פרויקטים איטיים, הטיימר, המחשבון, ממיר המידות, הפרה של הקצב, סוחר התבלינים, הינשוף החכם ומכבי האש של המטבח",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "בהרט, חוואיג׳, גראם מסאלה ועוד: מה יש בכל תערובת, וכמה כפות לצנצנת שלכם",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "למה נותנים לבשר לנוח? למה חמאה קרה? תשובות קצרות למה שהמתכון לא מסביר",
-  "Your recipes with this mix": "המתכונים שלכם עם התערובת הזאת"
+  "Your recipes with this mix": "המתכונים שלכם עם התערובת הזאת",
+  "Your kitchen’s own question": "שאלה של המטבח שלכם",
+  "Change the question": "שינוי השאלה",
+  "+ Add your own question": "+ הוסף שאלה משלך",
+  "Your own question": "שאלה משלכם",
+  "The question": "השאלה",
+  "For example: why do we warm the plates?": "למשל: למה מחממים את הצלחות?",
+  "The answer": "התשובה",
+  "Two short sentences are best.": "הכי טוב: שני משפטים קצרים.",
+  "Where does it belong?": "לאן היא שייכת?",
+  "Beside which steps of a recipe?": "ליד אילו שלבים במתכון?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "כתבו מילים שמופיעות בשלב כזה, עם פסיק ביניהן. או השאירו ריק: אז השאלה תופיע רק ברשימה הזאת.",
+  "For example: warm the plates, hot plates": "למשל: מחממים את הצלחות, צלחות חמות",
+  "Put it on the fridge": "תלה על המקרר",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "המקרר מלא: יש עליו {1} שאלות משלכם. הסירו אחת כדי לפנות מקום.",
+  "Write the question.": "כתבו את השאלה.",
+  "Write the answer.": "כתבו את התשובה.",
+  "These words are too short: the owl would be beside too many steps.": "המילים האלה קצרות מדי: הינשוף יופיע ליד יותר מדי שלבים.",
+  "On the fridge: {1}": "על המקרר: {1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "רק מי שכתב את השאלה, או מי שמנהל את המטבח, יכול להסיר אותה.",
+  "Remove this question?": "להסיר את השאלה הזאת?"
  }
 }

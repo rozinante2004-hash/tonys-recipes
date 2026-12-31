@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798727658634,
- "count": 4880,
+ "count": 4900,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4882,6 +4882,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "買い物リスト、週間献立、作業プランナー、じっくりプロジェクト、タイマー、電卓、計量単位の換算、精肉店の牛、スパイス商人、ものしりフクロウ、キッチン消防隊",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "バハラット、ハワイジ、ガラムマサラなど：それぞれのミックスの中身と、びんに入れるスプーンの数",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "どうしてお肉を休ませるの？どうしてバターは冷たいの？レシピに書かれていないことへの短い答え",
-  "Your recipes with this mix": "このミックスを使うあなたのレシピ"
+  "Your recipes with this mix": "このミックスを使うあなたのレシピ",
+  "Your kitchen’s own question": "あなたのキッチンの質問",
+  "Change the question": "質問を変更",
+  "+ Add your own question": "+ 自分の質問を追加",
+  "Your own question": "自分の質問",
+  "The question": "質問",
+  "For example: why do we warm the plates?": "例：お皿を温めるのはなぜ？",
+  "The answer": "答え",
+  "Two short sentences are best.": "短い文を2つくらいがいちばんです。",
+  "Where does it belong?": "どこに入れますか？",
+  "Beside which steps of a recipe?": "レシピのどの手順の横に出しますか？",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "そのような手順に出てくる言葉を、コンマで区切って書いてください。空のままなら、この一覧だけに入ります。",
+  "For example: warm the plates, hot plates": "例：お皿を温め、温かい皿",
+  "Put it on the fridge": "冷蔵庫に貼る",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "冷蔵庫がいっぱいです。自分の質問が{1}件あります。1件外すと場所が空きます。",
+  "Write the question.": "質問を書いてください。",
+  "Write the answer.": "答えを書いてください。",
+  "These words are too short: the owl would be beside too many steps.": "言葉が短すぎます。フクロウが多くの手順の横に出てしまいます。",
+  "On the fridge: {1}": "冷蔵庫に貼りました：{1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "質問を外せるのは、書いた人かキッチンの管理者だけです。",
+  "Remove this question?": "この質問を外しますか？"
  }
 }

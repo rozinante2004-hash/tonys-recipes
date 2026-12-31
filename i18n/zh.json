@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798727658634,
- "count": 4580,
+ "count": 4600,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -4582,6 +4582,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "购物清单、一周菜单、烹饪计划、慢做项目、计时器、计算器、计量换算、肉铺的牛、香料商人、智慧猫头鹰和厨房消防队",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "巴哈拉特、哈瓦伊杰、葛拉姆马萨拉等等：每种混合香料里有什么，你的罐子要放几勺",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "为什么肉要休息？为什么黄油要冷的？简短回答食谱没有解释的事",
-  "Your recipes with this mix": "用到这种混合香料的食谱"
+  "Your recipes with this mix": "用到这种混合香料的食谱",
+  "Your kitchen’s own question": "你厨房自己的问题",
+  "Change the question": "更改问题",
+  "+ Add your own question": "+ 添加你自己的问题",
+  "Your own question": "你自己的问题",
+  "The question": "问题",
+  "For example: why do we warm the plates?": "例如：为什么要先把盘子加热？",
+  "The answer": "回答",
+  "Two short sentences are best.": "两句短话最好。",
+  "Where does it belong?": "放在哪个区域？",
+  "Beside which steps of a recipe?": "显示在食谱的哪些步骤旁？",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "写下这类步骤里会出现的词，用逗号隔开。也可以留空：那样它只出现在这个列表里。",
+  "For example: warm the plates, hot plates": "例如：加热盘子，热盘子",
+  "Put it on the fridge": "贴到冰箱上",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "冰箱贴满了：上面有{1}个你自己的问题。移除一个才能腾出位置。",
+  "Write the question.": "请写下问题。",
+  "Write the answer.": "请写下回答。",
+  "These words are too short: the owl would be beside too many steps.": "这些词太短：猫头鹰会出现在太多步骤旁。",
+  "On the fridge: {1}": "已贴到冰箱上：{1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "只有写下问题的人或管理厨房的人才能移除它。",
+  "Remove this question?": "要移除这个问题吗？"
  }
 }

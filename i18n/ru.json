@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798727658634,
- "count": 4875,
+ "count": 4895,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4877,6 +4877,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "Список покупок, меню на неделю, планировщик работы, медленные проекты, таймер, калькулятор, конвертер мер, корова мясника, торговец специями, мудрая сова и кухонная пожарная команда",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "Бахарат, хаваидж, гарам масала и другие: что в каждой смеси и сколько ложек нужно на вашу банку",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "Почему мясу дают отдохнуть? Почему масло холодное? Короткие ответы на то, чего рецепт не объясняет",
-  "Your recipes with this mix": "Ваши рецепты с этой смесью"
+  "Your recipes with this mix": "Ваши рецепты с этой смесью",
+  "Your kitchen’s own question": "Вопрос вашей кухни",
+  "Change the question": "Изменить вопрос",
+  "+ Add your own question": "+ Добавить свой вопрос",
+  "Your own question": "Ваш собственный вопрос",
+  "The question": "Вопрос",
+  "For example: why do we warm the plates?": "Например: зачем греть тарелки?",
+  "The answer": "Ответ",
+  "Two short sentences are best.": "Лучше всего два коротких предложения.",
+  "Where does it belong?": "Куда его поместить?",
+  "Beside which steps of a recipe?": "Рядом с какими шагами рецепта?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "Напишите через запятую слова, которые есть в таком шаге. Или оставьте поле пустым: тогда вопрос будет только в этом списке.",
+  "For example: warm the plates, hot plates": "Например: подогрейте тарелки, горячие тарелки",
+  "Put it on the fridge": "Повесить на холодильник",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "Холодильник заполнен: ваших вопросов на нём {1}. Уберите один, чтобы освободить место.",
+  "Write the question.": "Напишите вопрос.",
+  "Write the answer.": "Напишите ответ.",
+  "These words are too short: the owl would be beside too many steps.": "Эти слова слишком короткие: сова появилась бы рядом со слишком многими шагами.",
+  "On the fridge: {1}": "На холодильнике: {1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Убрать вопрос может только тот, кто его написал, или тот, кто управляет кухней.",
+  "Remove this question?": "Убрать этот вопрос?"
  }
 }

@@ -113,6 +113,8 @@ const SCREENS = [
   ['spice-recipe', `openView(700011);setTimeout(function(){var b=document.querySelector('#viewOverlay .sp-door');if(b) b.click()},900)`],
   ['why', `openWhy()`],
   ['why-note', `openWhy({id:'rest'})`],
+  ['why-add', `openWhy().then(function(){whyAdd();document.getElementById('wyN').value='Why do we warm the plates?';document.getElementById('wyS').value='A cold plate cools the food at once. Two minutes in the oven are enough.';whyDep('new');document.getElementById('wyT').value='At the table'})`],
+  ['why-own', `openWhy().then(function(){whyAdd();document.getElementById('wyN').value='Why do we warm the plates?';document.getElementById('wyS').value='A cold plate cools the food at once. Two minutes in the oven are enough.';whyDep('new');document.getElementById('wyT').value='At the table';whySave()})`],
   ['why-step', `openView(700011);setTimeout(function(){var b=document.querySelectorAll('#viewOverlay .wy-ask');if(b.length){b[b.length-1].click()}},900)`],
   ['cow', `openCow()`],
   ['cow-cut', `openCow({cut:'5'})`],

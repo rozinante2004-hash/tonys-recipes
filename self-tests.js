@@ -168,7 +168,7 @@ var WHY_NOT={
 async function toolsTestStage(fn) {
   await loadKitchenTools();
   return mealTestStage(async function(T){
-    var keep={}, real={}, names=['askPrompt','shopPutOn','fireRef','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
+    var keep={}, real={}, names=['askPrompt','askConfirm','shopPutOn','fireRef','whyRef','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
     Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire|spice|why)_/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
     names.forEach(function(n){ real[n]=window[n]; });
     window.askPrompt=function(){ return Promise.resolve(T.prompt); }; T.put=[]; window.shopPutOn=function(l){ T.put=T.put.concat(l); return true; };
@@ -185,16 +185,19 @@ async function toolsTestStage(fn) {
     T.day=function(n){ window._mealNow=new Date(2026,11,28+n,10).getTime(); };
     T.text=function(id){ var e=document.getElementById(id); return e ? e.textContent : ''; };
     T.mute=function(sel){ return [].filter.call(document.querySelectorAll(sel+' button, '+sel+' input:not([type=file]), '+sel+' select, '+sel+' textarea'), function(x){ return !(x.getAttribute('aria-label') || (x.labels && x.labels.length) || (x.tagName==='BUTTON' && x.textContent.replace(/[^\p{L}\p{N}]/gu,''))); }).map(function(x){ return x.id || x.className || x.tagName; }); };
-    // v41.73 — the fire brigade's own advice, the same way: T.fire is its document, T.fireOther(items) another phone
-    var fsnap=function(){ return { exists:!!T.fireDoc, metadata:{ fromCache:false }, data:function(){ return JSON.parse(JSON.stringify(T.fireDoc)); } }; }, fput=function(items){ T.fireDoc=T.fireDoc||{ items:{} }; Object.keys(items).forEach(function(k){ if(items[k]===null || isDel(items[k])) delete T.fireDoc.items[k]; else T.fireDoc.items[k]=JSON.parse(JSON.stringify(items[k])); }); };
-    T.fireOther=function(items){ fput(items); if(T.fireHear) T.fireHear(fsnap()); };
-    window.fireRef=function(){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); if(!o || !o.merge || !Object.keys(d.items).length) throw new Error('written over the whole document'); T.fireSent=d; fput(d.items); return Promise.resolve(); }, onSnapshot:function(f){ T.fireHear=f; if(T.fireDoc) f(fsnap()); return function(){ T.fireHear=null; }; } }; };
-    slowTest.reset(); slowTest.load(); fireTest.OWN.reset();
+    // v41.73 — the fire brigade's own advice, the same way: T.fireDoc is its document, T.fireOther(items) another phone; v41.76 — and the owl's own questions (T.whyDoc, T.whyOther)
+    ['fire','why'].forEach(function(n){
+      var osnap=function(){ return { exists:!!T[n+'Doc'], metadata:{ fromCache:false }, data:function(){ return JSON.parse(JSON.stringify(T[n+'Doc'])); } }; }, put=function(items){ var d=T[n+'Doc']=T[n+'Doc']||{ items:{} }; Object.keys(items).forEach(function(k){ if(items[k]===null || isDel(items[k])) delete d.items[k]; else d.items[k]=JSON.parse(JSON.stringify(items[k])); }); };
+      T[n+'Doc']=T[n+'Hear']=T[n+'Sent']=null; T[n+'Read']=0; T[n+'Other']=function(items, quiet){ put(items); if(T[n+'Hear'] && !quiet) T[n+'Hear'](osnap()); };
+      window[n+'Ref']=function(){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); if(!o || !o.merge || !Object.keys(d.items).length) throw new Error('written over the whole document'); T[n+'Sent']=d; put(d.items); return Promise.resolve(); },
+        get:function(){ T[n+'Read']++; return T.fail ? Promise.reject(new Error('no network')) : Promise.resolve(osnap()); }, onSnapshot:function(f){ T[n+'Hear']=f; if(T[n+'Doc']) f(osnap()); return function(){ T[n+'Hear']=null; }; } }; };
+    });
+    slowTest.reset(); slowTest.load(); fireTest.OWN.reset(); whyTest.own.reset();
     try{ return await fn(T); }
     finally {
-      ['whyOverlay','spiceOneOverlay','spiceOverlay','fireEditOverlay','fireOneOverlay','fireOverlay','slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
+      ['whyEditOverlay','whyOverlay','spiceOneOverlay','spiceOverlay','fireEditOverlay','fireOneOverlay','fireOverlay','slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
       T.of('e').forEach(function(e){ if(e.i) kvDel('slowimg:'+e.i).catch(function(){}); });
-      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); fireTest.OWN.reset(); window._bellUnderTest=false;
+      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); fireTest.OWN.reset(); whyTest.own.reset(); window._bellUnderTest=false;
       Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire|spice|why)_/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
     }
   });
@@ -31202,6 +31205,63 @@ window.SELF_TESTS = [
           var two={ name:'Two', parts:[A, H], ingredients:[], steps:[] }, box=document.createElement('div'); if(!isCollection(two)) throw new Error('the test\u2019s collection is none'); box.innerHTML='<div class="modal-title">Two</div>'+linkedLinesHtml(two); document.body.appendChild(box); try{ recipeTools(box); await wait(30); var got=$$('.wy-ask', box).map(function(x){ return x.getAttribute('data-why'); }).join(); if(got!=='rest,rest') throw new Error('two recipes together: '+got); } finally { box.remove(); }
           if(asked) throw new Error('it asked the network '+asked+' times');
         } finally { window.fetch=net; ['whyOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
+      });
+    } },
+  { id:'wise_owl_own_questions', group:'Features', name:'\u{1F989} The kitchen’s own questions of the wise owl: added, under a department of the fridge or a new one, and beside the steps with its words; changed, removed by the writer or whoever runs the kitchen; shared, also when written without a connection (v41.76)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var el=function(id){ return document.getElementById(id); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }, set=function(id, v){ el(id).value=v; el(id).dispatchEvent(new Event('input',{ bubbles:true })); }, W=whyTest, items=function(){ return (T.whyDoc||{ items:{} }).items; }, may=window.hhMayDelete;
+        var part=function(id){ var n=document.querySelector('#whyOverlay [data-why="'+id+'"]'); return n ? n.closest('.wy-part').id.slice(3) : ''; }, at=function(){ return [].map.call(el('viewModal').querySelectorAll('.steps-list li[data-line]'), function(li){ var b=li.querySelector('.wy-ask'); return b ? b.getAttribute('data-why') : ''; }).join(); };
+        try{
+          T.cloud('hwhy1'); await openWhy(); var adds=[].filter.call(document.querySelectorAll('#whyOverlay button'), function(b){ return /whyAdd\(\)/.test(b.getAttribute('onclick')||''); }); if(adds.length!==2) throw new Error(adds.length+' buttons to add'); adds[0].click(); if(!el('whyEditOverlay')) throw new Error('nothing opens'); if(T.mute('#whyEditOverlay').length) throw new Error('without a name to be read out: '+T.mute('#whyEditOverlay'));
+          // what is missing is said, and nothing is stored
+          if(whySave()!==false || document.activeElement!==el('wyN')) throw new Error('without a question'); set('wyN','Why do we warm the plates?'); if(whySave()!==false || document.activeElement!==el('wyS')) throw new Error('without an answer'); set('wyS','A cold plate cools the food.\n\n Two minutes in the oven are enough. '); if(whySave()!==false) throw new Error('without a department');
+          document.querySelector('#whyEditOverlay [data-dep=side]').click(); if(!/food\.\n\n Two minutes/.test(el('wyS').value) || el('wyN').value!=='Why do we warm the plates?') throw new Error('the words changed: '+JSON.stringify(el('wyS').value)); set('wyM','warm the plates, a'); if(whySave()!==false || document.activeElement!==el('wyM') || Object.keys(items()).length) throw new Error('beside every step with an “a”'); set('wyM','warm the plates,  Garnish');
+          var a=whySave(); await wait(5); var x=items()[a]; if(!x || x.f!=='side' || x.s!=='A cold plate cools the food. Two minutes in the oven are enough.' || x.m!=='warm the plates, Garnish' || !x.w || part(a)!=='side' || el('whyEditOverlay')) throw new Error('stored: '+JSON.stringify(x)+' under '+part(a));
+          var li=document.querySelector('#whyOverlay [data-why="'+a+'"]'); if(!li.classList.contains('on') || li.querySelector('.wy-ans').textContent!==x.s || !li.querySelector('.fb-pen') || T.mute('#whyOverlay').length) throw new Error('its note is not open, or not whole');
+          // a new department, with a magnet of its own; a name that is there already is that one
+          whyAdd(); set('wyN','Why is it Grandma’s pot?'); set('wyS','It has never let anything burn.'); whyDep('new'); if(document.activeElement!==el('wyT') || whySave()!==false) throw new Error('a department without a name'); set('wyT','At the table'); var b=whySave(); await wait(5); var f=items()[b].f; if(f.charAt(0)!=='f' || items()[f].t!=='At the table' || part(b)!==f || whyShelf(f)!==true || document.querySelectorAll('#whyOverlay .wy-jump button').length!==W.SHELF.length+1) throw new Error('a new department: '+JSON.stringify(items()));
+          whyAdd(); set('wyN','Why candles?'); set('wyS','They are pretty.'); whyDep('new'); set('wyT',' at the TABLE'); var c=whySave(); if(part(c)!==f || W.own.floors().length!==1) throw new Error('the same department twice'); whyAdd(); set('wyN','Why so much oil?'); set('wyS','It is not much.'); whyDep('new'); set('wyT',waSay(W.SHELF[1][1])); var d=whySave(); if(part(d)!==W.SHELF[1][0]) throw new Error('one of the fridge’s made again: '+part(d));
+          // closed by mistake: the words are there
+          whyAdd(); set('wyN','Half written'); closeM('whyEditOverlay'); whyAdd(); if(el('wyN').value!=='Half written') throw new Error('the words are lost'); set('wyN',''); set('wyS',''); closeM('whyEditOverlay');
+          // changed; another name for its department; a department goes with its last question
+          whyAdd({ id:a }); if(el('wyS').value!==x.s || el('wyM').value!==x.m) throw new Error('to change: '+JSON.stringify(el('wyS').value)); set('wyS','Because.'); if(whySave()!==a) throw new Error('another one instead'); await wait(5); if(items()[a].s!=='Because.' || items()[a].at!==x.at) throw new Error('changed: '+JSON.stringify(items()[a])); T.prompt='On the balcony'; await whyRename(f); await wait(5); if(items()[f].t!=='On the balcony' || el('wyH-'+f).textContent.indexOf('On the balcony')<0) throw new Error('its department keeps its old name');
+          // from another phone: there at once, the open note stays open; and what is written there is words, whatever it is
+          if(!document.querySelector('#whyOverlay [data-why="'+a+'"].on')) whyNote(a); T.whyOther({ qother12345:{ n:'<img src=x onerror=1>', f:'meat', s:'<b>one</b>', m:'(slice+', w:'u7', at:9 }, 'q"bad123456':{ n:'x', s:'x' }, qempty12345:{ n:'x', s:'' }, qlost123456:{ n:'Lost?', f:'fgone123456', s:'Its department is gone.', at:3 } }); if(part('qother12345')!=='meat' || part('qlost123456')!=='pan' || W.own.all().length!==6 || document.querySelector('#whyOverlay .wy-door.low img')) throw new Error('from another phone: '+W.own.all().length); if(!document.querySelector('#whyOverlay [data-why="'+a+'"].on')) throw new Error('the open note closed'); whyNote('qother12345'); if(document.querySelector('#whyOverlay .wy-ans b')) throw new Error('it became part of the page');
+          // removed: not somebody else's, unless one runs the kitchen
+          window.askConfirm=function(){ return Promise.resolve(true); }; window.hhMayDelete=function(){ return false; }; if(await whyRemove('qother12345')!==false || !items().qother12345) throw new Error('somebody else’s was removed'); if(await whyRemove(b)!==true || await whyRemove(c)!==true) throw new Error('one’s own cannot be removed'); await wait(5); if(items()[b] || items()[c] || items()[f] || part(b) || el('wy-'+f)) throw new Error('something of it stays: '+Object.keys(items())); window.hhMayDelete=function(){ return true; }; if(await whyRemove('qother12345')!==true) throw new Error('whoever runs the kitchen cannot remove it');
+          // without a connection: here at once, and sent when there is one
+          T.fail=1; whyAdd(); set('wyN','Why no bell?'); set('wyS','The baby sleeps.'); whyDep('meat'); set('wyM','ring'); var g=whySave(); await wait(5); if(part(g)!=='meat' || items()[g] || !whyWaits()) throw new Error('without a connection'); T.fail=0; closeM('whyOverlay'); if(T.whyHear) throw new Error('closed, and it goes on listening'); await whySend(); if(!items()[g] || whyWaits()) throw new Error('it was never sent');
+          // beside the steps: from the beginning of a word, before the owl's own question, each once; one tap shows the answer
+          recipes=recipes.concat([ normalizeRecipe({ id:990503, uid:'u-why-2', name:'Roast beef', category:'Dinner', ingredients:[{a:'1 kg',n:'beef sirloin'}], steps:['Let the meat rest and warm the plates.','Bring it to the table.','Garnish and warm the plates again.','During this time, ring the bell.'] }) ]); openView(990503); await recipeExtras('viewModal'); if(at()!==[a,'','',g].join()) throw new Error('beside the steps: '+at());
+          var face=el('viewModal').querySelector('.wy-ask'); if(face.getAttribute('aria-label')!=='Why do we warm the plates?') throw new Error('the owl has no name here'); face.click(); if(el('viewModal').querySelector('.wy-li').textContent.indexOf('Because.')<0) throw new Error('its answer is not under the step'); el('viewModal').querySelector('.wy-all').click(); if(!document.querySelector('#whyOverlay [data-why="'+a+'"].on')) throw new Error('more questions: not at this one'); if(await whyRemove(a)!==true || at()!=='rest,,,'+g) throw new Error('removed, and the recipe still has it: '+at()); closeM('whyOverlay');
+          // somebody else's, without opening the window: read once, and no more in the same hour
+          T.whyRead=0; whyTest.own.reset(); T.whyOther({ qpeek123456:{ n:'Why this table?', f:'meat', s:'It is the only one.', m:'table', w:'u7', at:9 } }, 1); drawView(); await recipeExtras('viewModal'); await wait(20); if(at()!=='rest,qpeek123456,,'+g) throw new Error('somebody else’s question is not here: '+at()); drawView(); await recipeExtras('viewModal'); if(T.whyRead!==1) throw new Error('the cloud was read '+T.whyRead+' times'); closeM('viewOverlay');
+          // Hebrew writes its small words together with the next one; three letters at the least, two signs in Japanese
+          var y=function(m, t){ return W.besides(m, cowPlain(t)); }; if(!y('צלחות','מחממים את הצלחות') || y('חות','הצלחות') || !y('皿','お皿を')===false || !y('お皿','温かいお皿') || y('warm','lukewarm') || !y('warm','Warming up')) throw new Error('its words are not found as they are written');
+          // another account on this device
+          localStorage.setItem('mkn_why_own_x','{}'); if(localCopyKeys().indexOf('mkn_why_own_x')<0) throw new Error('it stays for the next account'); localStorage.removeItem('mkn_why_own_x'); whyForgetHere(); if(W.own.all().length) throw new Error('forgotten, and still there');
+        } finally { window.hhMayDelete=may; ['whyEditOverlay','whyOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
+      });
+    } },
+  { id:'windows_open_no_wider_than_the_screen', group:'UI', name:'\u{1F4F1} In Hebrew and Arabic no tool’s window is wider than the screen at any moment while it opens (on an iPhone the fire brigade’s title bar stayed 284 points aside, v41.76)',
+    test: async()=>{
+      // Tony, 31 Dec 2026: "I've opened the fire brigade from within a recipe and its title was shifted. It happened twice." The truck begins its drive 300 points
+      // outside; in a right-to-left window what lies outside on the left can be scrolled to, and Safari leaves the sticky bar as far aside as that was.
+      await toolsTestStage(async function(){
+        var root=document.documentElement, dir=root.dir, out=[], seen=0; root.dir='rtl';
+        try{
+          var all=[['fire', function(){ return openFire(); }], ['owl', function(){ return openWhy({ id:'rest' }); }], ['spices', function(){ return openSpice(); }], ['a jar', function(){ return openSpice({ mix:'garam' }); }], ['cow', function(){ return openCow({ cut:'5' }); }], ['projects', function(){ return openSlow(); }], ['meals', function(){ return openMeals(); }]];
+          for(var i=0;i<all.length;i++){
+            await all[i][1](); var ovs=[].filter.call(document.querySelectorAll('.modal-overlay'), function(o){ return o.classList.contains('open') && getComputedStyle(o).display!=='none'; }); if(!ovs.length) throw new Error(all[i][0]+' does not open');
+            ovs.forEach(function(ov){
+              var an=ov.getAnimations ? ov.getAnimations({ subtree:true }) : [], box=[].filter.call(ov.querySelectorAll('*'), function(e){ return e.clientWidth>200 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowX) && !/table|wrap/i.test(e.className); });
+              [0, 150, 400, 900].forEach(function(t){ an.forEach(function(a){ try{ a.pause(); a.currentTime=t; }catch(e){} }); box.forEach(function(e){ seen++; if(e.scrollWidth>e.clientWidth+1) out.push(all[i][0]+' ('+(e.className||e.id)+') at '+t+' ms: '+(e.scrollWidth-e.clientWidth)); }); }); an.forEach(function(a){ try{ a.play(); }catch(e){} });
+            });
+            ovs.reverse().forEach(function(o){ if(document.getElementById(o.id)) closeM(o.id); });
+          }
+          if(out.length || seen<all.length) throw new Error('wider than the screen: '+out.join('; ')+' ('+seen+')');
+        } finally { root.dir=dir; }
       });
     } },
   { id:'wise_owl_reads_steps', group:'Languages', name:'\u{1F989} The wise owl knows its question in a step of a recipe in all twelve languages, and keeps quiet about the others (v41.75)',

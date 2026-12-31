@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798727658634,
- "count": 4364,
+ "count": 4384,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -4366,6 +4366,26 @@
   "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "A bevásárlólista, a heti étrend, a munkatervező, a lassú projektek, az időzítő, a számológép, a mértékegység-váltó, a hentes tehene, a fűszerkereskedő, a bölcs bagoly és a konyhai tűzoltóság",
   "Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar": "Baharat, hawaij, garam maszala és mások: mi van az egyes keverékekben, és hány kanál kell az üvegedbe",
   "Why rest the meat? Why cold butter? Short answers to what a recipe does not explain": "Miért pihen a hús? Miért hideg vaj? Rövid válaszok arra, amit egy recept nem magyaráz el",
-  "Your recipes with this mix": "A receptjeid ezzel a keverékkel"
+  "Your recipes with this mix": "A receptjeid ezzel a keverékkel",
+  "Your kitchen’s own question": "A saját konyhád kérdése",
+  "Change the question": "A kérdés módosítása",
+  "+ Add your own question": "+ Saját kérdés hozzáadása",
+  "Your own question": "A saját kérdésed",
+  "The question": "A kérdés",
+  "For example: why do we warm the plates?": "Például: miért melegítjük meg a tányérokat?",
+  "The answer": "A válasz",
+  "Two short sentences are best.": "Két rövid mondat a legjobb.",
+  "Where does it belong?": "Hová tartozik?",
+  "Beside which steps of a recipe?": "A recept melyik lépései mellett?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.": "Írj be olyan szavakat, amelyek egy ilyen lépésben szerepelnek, vesszővel elválasztva. Vagy hagyd üresen: akkor csak ebben a listában lesz.",
+  "For example: warm the plates, hot plates": "Például: melegítsd meg a tányérokat, forró tányér",
+  "Put it on the fridge": "Fel a hűtőre",
+  "The fridge is full: {1} questions of your own. Remove one to make room.": "A hűtő megtelt: {1} saját kérdés van rajta. Vegyél le egyet, hogy legyen hely.",
+  "Write the question.": "Írd be a kérdést.",
+  "Write the answer.": "Írd be a választ.",
+  "These words are too short: the owl would be beside too many steps.": "Ezek a szavak túl rövidek: a bagoly túl sok lépés mellett jelenne meg.",
+  "On the fridge: {1}": "A hűtőn: {1}",
+  "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "A kérdést csak az veheti le, aki írta, vagy aki a konyhát vezeti.",
+  "Remove this question?": "Leveszed ezt a kérdést?"
  }
 }

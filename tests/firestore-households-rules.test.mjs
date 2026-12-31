@@ -542,6 +542,15 @@ await check('…nor with a field of its own',                       setDoc(doc(n
 await check('…nor without end',                                   setDoc(doc(nora, FIREP), fire('nora', { items: Object.fromEntries(Array.from({ length: 201 }, (_, i) => ['a' + i, 1])) })), false);
 await check('…nobody outside reads it',                           getDoc(doc(nobody, FIREP)), false);
 await check('…or writes it',                                      setDoc(doc(nobody, FIREP), fire('nobody')), false);
+// v41.76 — 🦉 the kitchen's own questions of the wise owl: planner/why, by the same rule
+const why = (by, more) => ({ items: { qabc1234567: { n: 'Why do we warm the plates?', f: 'side', s: 'A cold plate cools the food.', m: 'warm the plates', w: by, at: 5 } }, by, at: 5, ...more }), WHYP = 'households/L5/planner/why';
+await check('a member adds a question to the wise owl',           setDoc(doc(nora, WHYP), why('nora')), true);
+await check('…a reader reads it, and adds one',                   getDoc(doc(otto, WHYP)).then(() => setDoc(doc(otto, WHYP), { items: { qabc7654321: { n: 'Why candles?', f: 'side', s: 'They are pretty.', m: '', w: 'otto', at: 6 } }, by: 'otto', at: 6 }, { merge: true })), true);
+await check('…not in another person\'s name',                     setDoc(doc(nora, WHYP), why('olga')), false);
+await check('…nor with a field of its own',                       setDoc(doc(nora, WHYP), why('nora', { x: 1 })), false);
+await check('…nor without end',                                   setDoc(doc(nora, WHYP), why('nora', { items: Object.fromEntries(Array.from({ length: 201 }, (_, i) => ['q' + i, 1])) })), false);
+await check('…nobody outside reads it',                           getDoc(doc(nobody, WHYP)), false);
+await check('…or writes it',                                      setDoc(doc(nobody, WHYP), why('nobody')), false);
 // v41.67 — 🏺 slow projects: planner/slow like the meal plan; their photos beside it, for the kitchen's people only.
 const slow = (by, more) => ({ items: { pabc123: { n: 'Biltong', k: 'dry', at: 5 } }, by, at: 5, ...more }), SLOWP = 'households/L5/planner/slow', SPH = 'households/L5/slowPhotos/';
 const snap = (more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(20000), at: 5, ...more });
