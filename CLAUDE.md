@@ -134,7 +134,7 @@ today's network plus cdn.sheetjs.com). The "Default" one works too, without that
    - Rules suites on the emulator (Java is installed): in a scratch folder `npm i firebase-tools@13
      @firebase/rules-unit-testing@5 firebase@12.19.0`, copy firestore.rules and tests/firestore-households-rules.test.mjs
      there (tests/ subfolder), then `npx firebase emulators:exec --only firestore --project demo-households "node
-     tests/firestore-households-rules.test.mjs"` (329 checks) — and tests/firestore-rules.test.mjs (35). Household
+     tests/firestore-households-rules.test.mjs"` (628 checks on 31 Dec 2026) — and tests/firestore-rules.test.mjs (35). Household
      identifiers in a test must avoid I, L, O, U (`MKN-[A-HJKMNP-Z2-9]{4}-…`).
    - **Never `pkill -f` a pattern that appears in your own command line** — it kills your shell (exit 144).
 4. What this environment can reach:
