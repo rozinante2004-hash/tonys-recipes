@@ -18,7 +18,7 @@ final class OwlTry: IconCase {
         for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }
         // the steps' own box: the recipe's name is a large box too, and comes first
         let box = safari.textViews.matching(NSPredicate(format: "value CONTAINS %@", "Beat the eggs")).firstMatch, owls = safari.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add a question of your own"))
-        for _ in 1...20 { if box.exists && box.frame.width > 200 && said().contains("SAID") { break }; sleep(2) }
+        for _ in 1...20 { if box.exists && box.frame.width > 200 && box.frame.minY < 400 && said().contains("SAID") { break }; sleep(2) }
         print("OWL at first: \(said()) | \(owls.count) owls, the steps at \(box.exists ? "\(box.frame)" : "nowhere")"); picture("owl-0")
         guard box.exists else { tell(safari, "the steps"); return }
         var n = 0
