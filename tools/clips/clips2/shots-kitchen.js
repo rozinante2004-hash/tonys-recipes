@@ -160,4 +160,36 @@ async function keys() { const k = await K.start({ lang, out: `39/${lang}/shots` 
   await k.kitchen(); await now(p); await p.evaluate(() => { slowTest.load(); openSlow(); }); await p.waitForTimeout(900); await p.evaluate(() => slowMake()); await p.waitForTimeout(700); await p.evaluate(n => { slowKind('pickle'); document.getElementById('slName').value = n; }, T('Pickled cucumbers', 'מלפפונים חמוצים')); await past(k, '#slName', 190); await take('#slDays', true); await k.snap('slow0', 700); await p.evaluate(() => window.npadClose(true)); await held(k, false); await k.snap('slow1', 500); await k.box('name', '#slName'); await p.evaluate(() => { closeM('slowEditOverlay'); closeM('slowOverlay'); });
   await k.kitchen(); await p.evaluate(() => openCalcModal()); await p.waitForTimeout(900); await p.evaluate(() => { const o = document.getElementById('calcOverlay'), i = [...o.querySelectorAll('input')].filter(x => x.getClientRects().length)[0]; i.id = i.id || 'cvIn'; window.__cv = '#' + i.id; }); const cv = await p.evaluate(() => window.__cv); console.log(lang, 'converter', cv); await held(k, true); await take(cv, true); await k.snap('conv0', 700); await held(k, false);
   console.log(lang, 39, 'English left:', JSON.stringify(await k.done())); }
-(async () => { for (const [n, f] of [['31', cow], ['32', slow], ['33', fire], ['34', lists], ['35', spice], ['36', owl], ['37', ask], ['38', scan], ['39', keys]]) if (!only.length || only.includes(n)) await f(); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });
+const RECS4 = {   // a recipe with a fish, and one that boils eggs
+  en: [['Salmon with lemon', 'Dinner', 8, '25 min', 4, [['800 g', 'salmon fillet'], ['1', 'lemon'], ['2 tbsp', 'olive oil'], ['1 tsp', 'coarse salt']], ['Lay the fish in a dish, with the oil and the salt.', 'Roast for 12 minutes, and squeeze the lemon over it.'], 800044],
+    ['Egg salad', 'Salad', 8, '20 min', 4, [['6', 'hard-boiled eggs'], ['3 tbsp', 'mayonnaise'], ['1 tsp', 'mustard'], ['2', 'spring onions, chopped']], ['Peel the eggs and chop them.', 'Mix with everything else.'], 800045]],
+  he: [['סלמון בלימון', 'Dinner', 8, '25 דק׳', 4, [['800 גרם', 'פילה סלמון'], ['1', 'לימון'], ['2 כפות', 'שמן זית'], ['1 כפית', 'מלח גס']], ['מניחים את הדג בתבנית, עם השמן והמלח.', 'צולים 12 דקות, וסוחטים מעל את הלימון.'], 800044],
+    ['סלט ביצים', 'Salad', 8, '20 דק׳', 4, [['6', 'ביצים קשות'], ['3 כפות', 'מיונז'], ['1 כפית', 'חרדל'], ['2', 'בצלים ירוקים קצוצים']], ['מקלפים את הביצים וקוצצים.', 'מערבבים עם כל השאר.'], 800045]] };
+const mix4 = (k, i) => { const c = RECS4[lang][i].slice(); c[2] = K.photo(c[2]); k.recs.push(c); };
+const up = (p, sel, y) => p.evaluate(([s, y]) => { document.querySelector(s).scrollTop = y; }, [sel, y]);
+async function fish() { const k = await K.start({ lang, out: `40/${lang}/shots` }), { p } = k;
+  await k.menu('tools', '#fishItem'); await now(p); await p.evaluate(() => loadKitchenTools());
+  await p.evaluate(() => openFish()); await k.snap('ice', 1000); await k.box('few', '#fiKeys [data-k="few"]'); await k.box('fresh', '#fishOverlay .fi-fresh');
+  await p.evaluate(() => fishHow('few')); await k.snap('few', 600); const seen = await p.evaluate(() => [...document.querySelectorAll('#fishOverlay [data-fish]')].map(e => e.dataset.fish + Math.round(e.getBoundingClientRect().top))); console.log(lang, 'few bones:', seen.join(' '));
+  await k.box('pick', '#fishOverlay [data-fish="halibut"]');
+  await p.evaluate(() => fishPick('halibut')); await k.snap('one0', 1000); await around(k, 'hows', '#fishOneOverlay .cw-how'); await k.box('bones', '#fishOneOverlay .fi-bone');
+  await k.scrollTo('#fishOneOverlay .fi-alts', 330); await k.snap('one1', 500); await k.box('alts', '#fishOneOverlay .fi-alts'); await k.scrollTo('#fishOneOverlay .cw-names', 240); await k.snap('one2', 500); await k.box('names', '#fishOneOverlay .cw-names');
+  await p.evaluate(() => { closeM('fishOneOverlay'); fishHow('few'); fishFresh(); }); await k.snap('fresh0', 900); for (const i of [1, 2, 3, 4]) await k.box('f' + i, `#fishFreshOverlay .fi-list li:nth-child(${i})`);
+  await p.evaluate(() => { closeM('fishFreshOverlay'); closeM('fishOverlay'); });
+  mix4(k, 0); await k.kitchen(); await now(p); await p.evaluate(() => openView(800044)); await p.waitForTimeout(1200); await past(k, '#viewOverlay .kt-fish', 420); await k.snap('view', 500); await k.box('door', '#viewOverlay .kt-fish');
+  await p.evaluate(() => document.querySelector('#viewOverlay .kt-fish').click()); await k.snap('over', 1000);
+  console.log(lang, 40, 'English left:', JSON.stringify(await k.done())); }
+async function egg() { const k = await K.start({ lang, out: `41/${lang}/shots` }), { p } = k;
+  await k.menu('tools', '#eggItem'); await now(p); await p.evaluate(() => { localStorage.removeItem('mkn_egg'); return loadKitchenTools(); }); await p.evaluate(() => { eggTest.forget(); window.timerRingHere = () => true; });
+  await p.evaluate(() => openEgg()); await p.evaluate(() => eggTo(5, 1)); await k.snap('egg0', 1000); await k.box('slider', '#egAt'); await k.box('size', '#egBody .sp-size[onclick*="eggSize(78)"]'); await k.box('counter', '#egBody .sp-size[onclick*="eggCold(0)"]'); await k.box('mins', '#egGo');
+  let i = 1; for (const b of [6.5, 8.5, 11.5]) { await p.evaluate(b => eggTo(b, 1), b); await k.snap('egg' + i++, 500); }
+  await p.evaluate(() => { const c = document.querySelector('#eggOverlay .fb-card'); c.scrollTop = 9999; document.querySelector('#egIn') && (document.querySelector('#egIn').scrollTop = 9999); }); await k.snap('egg4', 500); await k.box('size', '#egBody .sp-size[onclick*="eggSize(78)"]'); await k.box('counter', '#egBody .sp-size[onclick*="eggCold(0)"]'); await k.box('mins', '#egGo');
+  await p.evaluate(() => eggSize(78)); await k.snap('egg5', 400); await p.evaluate(() => eggCold(0)); await k.snap('egg6', 400);
+  await p.evaluate(() => eggGo()); await k.snap('boil0', 1200); await p.evaluate(() => { const r = eggTest.state().r; r.e -= 440000; }); await k.snap('boil1', 1500); await k.box('x', '#eggOverlay .modal-close');
+  await p.evaluate(() => { closeM('eggOverlay'); window.scrollTo(0, 0); }); await k.snap('head', 1300); await k.box('pill', '#eggPill'); await p.evaluate(() => { openEgg(); eggTest.state().r.e = Date.now() - 5; eggTest.check(); }); await k.snap('ready', 900);
+  await p.evaluate(() => { eggAgain(); closeM('eggOverlay'); });
+  mix4(k, 1); await k.kitchen(); await now(p); await p.evaluate(() => openView(800045)); await p.waitForTimeout(1200); await past(k, '#viewOverlay .kt-egg', 420); await k.snap('view', 500); await k.box('door', '#viewOverlay .kt-egg');
+  await p.evaluate(() => document.querySelector('#viewOverlay .kt-egg').click()); await k.snap('over', 1000);
+  console.log(lang, 41, 'English left:', JSON.stringify(await k.done())); }
+
+(async () => { for (const [n, f] of [['31', cow], ['32', slow], ['33', fire], ['34', lists], ['35', spice], ['36', owl], ['37', ask], ['38', scan], ['39', keys], ['40', fish], ['41', egg]]) if (!only.length || only.includes(n)) await f(); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });
