@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.78 -->
+<!-- Tony's Recipes Collection v41.79 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13659,7 +13659,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.78';
+var APP_VERSION = 'v41.79';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18014,7 +18014,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.78</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.79</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18106,7 +18106,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.78</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.79</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -28826,7 +28826,7 @@ function askChoice(message, options, opts) {
           + escA(i18nAsk(opts.search)) + '" aria-label="' + escA(i18nAsk(opts.search)) + '"></div>' : '')
       + '<div class="ask-actions" id="askChoices">'
       + options.map(function(o, i) {   // v38.53 — o.primary: highlighted (the recommended one); o.title: its tool tip
-          return '<button class="ask-btn' + (o.primary ? '' : ' ghost') + '" data-i="' + i + '" dir="auto"' + (o.title ? ' title="' + escA(i18nAsk(o.title)) + '"' : '') + '>' + escH(i18nAsk(o.label)) + '</button>'
+          return '<button class="ask-btn' + (o.primary ? '' : ' ghost') + '" data-i="' + i + '" dir="auto"' + (o.title ? ' title="' + escA(i18nAsk(o.title)) + '"' : '') + '>' + escH(o.own ? o.label : i18nAsk(o.label)) + '</button>'   // v41.79 — o.own: a person's own words, never translated
             + (o.hint ? '<div class="ask-opt-hint" dir="auto">' + escH(i18nAsk(o.hint)) + '</div>' : '');
         }).join('')
       // v38.47 — opts.cancelLabel: say what Cancel does (Tony: on the welcome it signed people out unannounced).
@@ -43017,7 +43017,7 @@ function owlTouched() {
 function owlTool(where) {
   owlFollow(); var i = where === 'ings' ? 1 : 0, l = owlTouched();
   if (l && !(l.i !== i && l.owl)) return owlWrite(l);   // (back from an ingredient's question, and now the steps' owl: that line is done)
-  var num = 0, list = [1, 0].map(function (x) { return _owlWas[x].map(function (w, k) { return w ? { value: [x, k], label: x ? [owlAmount(k), w].join(' ').trim() : ++num + '. ' + owlKey(w) } : null; }).filter(Boolean); });
+  var num = 0, list = [1, 0].map(function (x) { return _owlWas[x].map(function (w, k) { return w ? { value: [x, k], own: true, label: x ? [owlAmount(k), w].join(' ').trim() : ++num + '. ' + (w.length > 80 ? owlKey(w).replace(/\s+\S*$/, '') + '…' : w) } : null; }).filter(Boolean); });
   list = i ? list[0].concat(list[1]) : list[1].concat(list[0]);
   if (!list.length) { toast('Write an ingredient or a step first, then 🦉', 4500); return false; }
   return askChoice('', list, { icon: '🦉', title: 'Beside which line?' }).then(function (v) { owlFollow(); var l = v && owlAt(v[0], v[1]); return l ? owlWrite(l) : false; });
@@ -43577,7 +43577,7 @@ var HELP_SYSTEM_PROMPT = [
   "- GOOD TO KNOW: the app reads the words of the step on your device, in all twelve languages of the app; no AI, no connection needed. It would rather say nothing than guess, so a step can have a reason and no owl. Each question stands beside one step of a recipe only. Not wanted? Switch off Show the owl beside the steps of a recipe, on the fridge door in the owl's window (for this device); the window itself stays.",
   "- YOUR KITCHEN'S OWN QUESTIONS (v41.76; also asked as 'add my own question to the owl', 'teach the owl', 'explain a step of mine to the family', 'grandma's reason', 'add a department to the fridge'): + Add your own question, on the upper door of the fridge or at the end of all the notes. Write the question and its answer (two short sentences are best), and choose where it belongs: one of the six departments, or + A new department, which gets a magnet and a place of its own under the others. Tap an own note (it has a small pencil) for Change the question and Remove; ✎ beside a new department's name changes the name, and the department goes when its last question does. Everyone in the kitchen sees them and can add and change them; the person who wrote a question, or whoever runs the kitchen, can remove it. Without a connection it is kept on the device and shared as soon as there is one.",
   "- YOUR OWN QUESTION BESIDE A STEP: Beside which steps of a recipe?, the last box of the form, may stay empty; then the question is only in the owl's window. Or write words that such a step has, with commas between them (warm the plates, hot plates), and the owl stands beside a step with those words, in every recipe. The app looks for the words as they are written, from the beginning of a word (warm also finds warming, not lukewarm); three letters at least. Where the owl has a question of its own for the same step, yours takes its place. For one line of one recipe, use 🦉 in that recipe's editor (next point).",
-  "- 🦉 IN THE RECIPE'S EDITOR: A QUESTION FOR ONE INGREDIENT OR ONE STEP (v41.78; also asked as 'put an owl beside an ingredient', 'explain why this ingredient', 'add an owl to a step', 'a note beside one step'): open the recipe → ✏️ Edit. Tap the ingredient, or put the cursor in the step, then tap 🦉 (beside B and 🔗, under the ingredients and above the Steps box). Your own question opens, with the line it will be beside at its top. Write the question and the answer, choose where it belongs, and tap Save: you are back in the editor, at the place where you were. Save the recipe as usual, and the owl is there, beside that ingredient or step only. The owl goes with its line when you move it, reword it or add lines before it.",
+  "- 🦉 IN THE RECIPE'S EDITOR: A QUESTION FOR ONE INGREDIENT OR ONE STEP (v41.78; also asked as 'put an owl beside an ingredient', 'explain why this ingredient', 'add an owl to a step', 'a note beside one step'): open the recipe → ✏️ Edit. Tap the ingredient, or put the cursor in the step, then tap 🦉 (beside B and 🔗, under the ingredients and above the Steps box; either one takes the line you touched last, an ingredient or a step). If no line was touched, it asks Beside which line? and lists them all. Your own question opens, with the line it will be beside at its top. Write the question and the answer, choose where it belongs, and tap Save: you are back in the editor, at the place where you were. Save the recipe as usual, and the owl is there, beside that ingredient or step only. The owl goes with its line when you move it, reword it or add lines before it.",
   "- CHANGE IT OR TAKE IT AWAY: in the editor, 🦉 The wise owl in this recipe, under the links, lists each line that has an owl with its question: tap the question to change it, ✕ takes the owl off this line. The question itself stays on the fridge door in the owl's window, where it can be changed or removed for good. The last box of the form, Beside steps of other recipes too?, may stay empty. A recipe that is sent to another kitchen goes without your owls, because your questions stay in your kitchen. Not seen beside the line? Look whether Show the owl beside the steps of a recipe is off on this device.",
   "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
   "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
