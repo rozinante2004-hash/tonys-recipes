@@ -250,7 +250,8 @@ jobs:
         run: |
           mkdir -p /tmp/rules && cd /tmp/rules
           npm init -y >/dev/null 2>&1
-          npm install --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
+          # --before: nothing published in the last week (1 Jan 2027: a helper four minutes old was not on every server yet, and the run stopped)
+          npm install --before="$(date -u -d '7 days ago' +%F)" --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
           # The emulator wants a startable rules file; the test loads the real
           # template itself and fills in the member lists.
           sed -e "s/{{READ}}/'a@b'/g; s/{{WRITE}}/'a@b'/g; s/{{ADMIN}}/'a@b'/g; s/{{APP_ADMINS}}/'a@b'/g" \
@@ -266,7 +267,7 @@ jobs:
         run: |
           mkdir -p /tmp/hh && cd /tmp/hh
           npm init -y >/dev/null 2>&1
-          npm install --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
+          npm install --before="$(date -u -d '7 days ago' +%F)" --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
           sed -e "s/{{READ}}/'a@b'/g; s/{{WRITE}}/'a@b'/g; s/{{ADMIN}}/'a@b'/g; s/{{APP_ADMINS}}/'a@b'/g" "$GITHUB_WORKSPACE/firestore.rules" > boot.rules
           echo '{"firestore":{"rules":"boot.rules"},"emulators":{"firestore":{"port":8085},"ui":{"enabled":false}}}' > firebase.json
           mkdir -p tests && cp "$GITHUB_WORKSPACE/tests/firestore-households-rules.test.mjs" tests/
@@ -331,7 +332,7 @@ jobs:
         run: |
           mkdir -p /tmp/e2e && cd /tmp/e2e
           npm init -y >/dev/null 2>&1
-          npm install --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@5 firebase@12.19.0 playwright@1.56.1 >/dev/null
+          npm install --before="$(date -u -d '7 days ago' +%F)" --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@5 firebase@12.19.0 playwright@1.56.1 >/dev/null
           sed -e "s/{{READ}}/'a@b'/g; s/{{WRITE}}/'a@b'/g; s/{{ADMIN}}/'a@b'/g; s/{{APP_ADMINS}}/'a@b'/g" \
             "$GITHUB_WORKSPACE/firestore.rules" > boot.rules
           echo '{"firestore":{"rules":"boot.rules"},"emulators":{"firestore":{"port":8085},"auth":{"port":9099},"ui":{"enabled":false}}}' > firebase.json

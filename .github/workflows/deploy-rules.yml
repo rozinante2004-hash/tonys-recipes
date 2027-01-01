@@ -55,7 +55,8 @@ jobs:
         run: |
           mkdir -p /tmp/rules && cd /tmp/rules
           npm init -y >/dev/null 2>&1
-          npm install --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
+          # --before: nothing published in the last week (1 Jan 2027: a helper four minutes old was not on every server yet, and the run stopped)
+          npm install --before="$(date -u -d '7 days ago' +%F)" --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 >/dev/null
           sed -e "s/{{READ}}/'a@b'/g; s/{{WRITE}}/'a@b'/g; s/{{ADMIN}}/'a@b'/g; s/{{APP_ADMINS}}/'a@b'/g" "$GITHUB_WORKSPACE/firestore.rules" > boot.rules
           echo '{"firestore":{"rules":"boot.rules"},"emulators":{"firestore":{"port":8085},"ui":{"enabled":false}}}' > firebase.json
           mkdir -p tests && cp "$GITHUB_WORKSPACE/tests/firestore-rules.test.mjs" "$GITHUB_WORKSPACE/tests/firestore-households-rules.test.mjs" tests/
