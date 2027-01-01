@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.82 -->
+<!-- Tony's Recipes Collection v41.83 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12204,10 +12204,11 @@ window.iosInboxTitle = iosInboxTitle; window.iosAppNews = iosAppNews; window.aiA
 // language, a narrow phone, large letters). Watched, so it follows the language, the window and the phone's letter size.
 function headerFit() {
   var row = document.querySelector('.header-actions'); if (!row) return false;
-  row.classList.remove('hdr-tight');
+  row.classList.remove('hdr-tight', 'hdr-time');
   var on = Array.prototype.filter.call(row.children, function(c) { return c.offsetWidth > 0; }), last = on[on.length - 1];
-  var tight = on.length > 1 && (last.offsetTop > on[0].offsetTop + 4 || row.scrollWidth > row.clientWidth + 1);
+  var broken = function() { return on.length > 1 && (last.offsetTop > on[0].offsetTop + 4 || row.scrollWidth > row.clientWidth + 1); }, tight = broken();
   if (tight) row.classList.add('hdr-tight');
+  if (tight && on.some(function(c) { return c.classList.contains('ktm-pill'); }) && broken()) { row.classList.add('hdr-time'); if (broken()) row.classList.remove('hdr-time'); }   // v41.83 — a running time stands there too: the buttons move closer, so that 🛒 is not pushed to a line of its own
   return tight;
 }
 function headerFitWatch() {
@@ -13672,7 +13673,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.82';
+var APP_VERSION = 'v41.83';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -15031,6 +15032,7 @@ body.banner-shown #envRibbon.env-beta { padding-top: 2px; }
 .add-short { display: none; }
 .header-actions.hdr-tight .add-full { display: none; }
 .header-actions.hdr-tight .add-short { display: inline; }
+.header-actions.hdr-time { gap: 4px; } .header-actions.hdr-time .btn { padding: 0 4px; } .header-actions.hdr-time .btn.hdr-shop { width: 42px; flex-basis: 42px; padding: 0; }
 @media (max-width: 340px) { .header-actions.hdr-tight { gap: 4px; } .header-actions.hdr-tight .btn { padding: 0 3px; } .header-actions.hdr-tight .btn.hdr-shop { width: 40px; flex-basis: 40px; padding: 0; } }
 .btn { border: none; padding: 8px 13px; border-radius: 6px; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; box-sizing: border-box; }
 .btn-primary { background: var(--terracotta-fill); color: white; border: 1px solid transparent; }
@@ -18027,7 +18029,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.82</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.83</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18119,7 +18121,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.82</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.83</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">

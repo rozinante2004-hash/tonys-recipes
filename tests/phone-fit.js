@@ -366,7 +366,14 @@ async function windowsFit(page) {
       const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.header-actions .drop-group > .btn, .header-actions > .hdr-shop')], R = b.map(x => x.getBoundingClientRect());
         return { n: b.length, out: R.some(x => x.right > innerWidth - 2 || x.left < 2), cut: b.some(x => x.scrollWidth > x.clientWidth + 1), lines: new Set(R.map(x => Math.round(x.top))).size, side: document.documentElement.scrollWidth - innerWidth }; });
       if (r.n !== 4 || r.out || r.cut || r.side > 0 || r.lines > 1) wrong.push(w + ' px: ' + JSON.stringify(r)); }
-    expect(`${lang}: all four inside the screen, on one line`, !wrong.length, wrong.join('; ')); await ctx.close();
+    expect(`${lang}: all four inside the screen, on one line`, !wrong.length, wrong.join('; '));
+    // v41.83 — and while a time runs beside them (⏳ or 🥚): 🛒 stays in the row (it was pushed to a line of its own)
+    await page.evaluate(() => { document.getElementById('ktmPill').style.display = ''; document.getElementById('ktmPillTime').textContent = '12:30'; }); const late = [];
+    for (const w of [360, 390, 412]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(80);
+      const r = await page.evaluate(() => { headerFit(); const b = [...document.querySelectorAll('.header-actions .drop-group > .btn, .header-actions > .hdr-shop, #ktmPill')], R = b.map(x => x.getBoundingClientRect());
+        return { n: b.length, out: R.some(x => x.right > innerWidth - 2 || x.left < 2), cut: b.filter(x => x.scrollWidth > x.clientWidth + 1).length, lines: new Set(R.map(x => Math.round(x.top))).size }; });
+      if (r.n !== 5 || r.out || r.cut || r.lines > 1) late.push(w + ' px: ' + JSON.stringify(r)); }
+    expect(`${lang}: with a running time beside them, still one line`, !late.length, late.join('; ')); await ctx.close();
   });
   // v41.23 — the welcome's title: the app's name in one piece, its wave beside it (Tony, 25 Dec 2026, in Hebrew: "My kitchen
   // notes is broken into 2 lines")
