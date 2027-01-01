@@ -10,11 +10,13 @@ final class OwlTry: IconCase {
         safari.launch(); safari.open(url)
         for w in ["Continue", "Not Now", "Done"] { if let b = first(safari, [w], wait: 1.5) { b.tap() } }
         sleep(8); print("OWL at first: \(said())"); picture("owl-0")
-        let box = safari.textViews.firstMatch, owls = safari.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add a question of your own"))
+        // the steps' own box: the recipe's name is a large box too, and comes first. And Safari's tip about its menu, which lies over the page and takes the first tap
+        let box = safari.textViews.matching(NSPredicate(format: "value CONTAINS %@", "Beat the eggs")).firstMatch, owls = safari.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add a question of your own"))
         guard box.waitForExistence(timeout: 10) else { tell(safari, "the steps"); return }
         print("OWL: \(owls.count) owls, \(safari.textViews.count) large boxes")
+        box.tap(); sleep(2); picture("owl-0-tip"); if let b = first(safari, ["Close", "Dismiss"], wait: 2) { print("OWL: a tip closed: \(b.label)"); b.tap(); sleep(1) }
         var n = 0
-        for (what, owl, away) in [("the steps' owl", 1, false), ("the ingredients' owl", 0, false), ("the steps' owl, the keyboard put away", 1, true), ("the ingredients' owl, the keyboard put away", 0, true)] {
+        for (what, owl, away) in [("the steps' owl", 1, false), ("the ingredients' owl", 0, false), ("the steps' owl, the keyboard put away", 1, true), ("the ingredients' owl, the keyboard put away", 0, true), ("the steps' owl once more", 1, false)] {
             n += 1; box.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: n % 2 == 1 ? 0.45 : 0.2)).tap(); sleep(2); picture("owl-\(n)-a-step")
             if away { if let b = first(safari, ["Done", "selected", "checkmark"], wait: 2) { b.tap(); sleep(1) } else { print("OWL: no Done over the keyboard") } }
             let b = owls.element(boundBy: owl); if b.exists { b.tap() } else { print("OWL: no such owl") }

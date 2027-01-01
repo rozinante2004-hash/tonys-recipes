@@ -11,6 +11,8 @@ const walk = `<script>
     var real=window.owlTool, ta=el('f-steps'); ta.parentNode.insertBefore(said, ta.nextSibling); ta.scrollIntoView({ block:'center' });
     window.owlTool=function(where){ var a=document.activeElement, r=stepLineRange(ta), one='['+where+': in hand '+(a&&(a.id||a.className)||'none')+', letter '+ta.selectionStart+', remembered '+_stepCaret+', line '+(r?ta.value.slice(r[0],r[1]):'none'), t=el('toast'); if(t) t.textContent='';
       var out=real(where); setTimeout(function(){ var w=document.querySelector('#whyEditOverlay .wy-by'), q=document.querySelector('#askOverlay .ask-title'); log.push(one+' -> '+(w?w.textContent:q?'asks: '+q.textContent:'nothing opens')+']'); said.textContent='SAID '+log.join(' '); setTimeout(function(){ if(el('whyEditOverlay')) closeM('whyEditOverlay'); if(el('askCancel')) el('askCancel').click(); }, 3000); }, 900); return out; };
+    // a touch that reached the page is written down too: a tap that did nothing may never have come (Safari's own tip over the page took one, iOS 26)
+    document.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('.owl-tool-btn'); if(!b && e.target!==ta) return; log.push(b?'owl '+Array.prototype.indexOf.call(document.querySelectorAll('.owl-tool-btn'),b)+' touched':'steps touched'); said.textContent='SAID '+log.join(' '); },true);
     said.textContent='SAID READY'; }
   var t=setInterval(function(){ if(typeof owlTool!=='function' || typeof normalizeRecipe!=='function' || document.readyState!=='complete') return; clearInterval(t); setTimeout(function(){ loadKitchenTools().then(ready, function(e){ said.textContent='SAID FAILED '+e; document.body.prepend(said); }); },2500); },200);
 })();
