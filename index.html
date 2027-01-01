@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.80 -->
+<!-- Tony's Recipes Collection v41.81 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2336,7 +2336,7 @@ function toggleOriginalPhoto(ref) {
 async function removeOriginalPhoto(ref) {
   if (!scanAt(ref)) return;
   if (!await askConfirm({ icon:'📸', title:'Remove the original photo?',
-      message:'The edited photo stays; only the original scan is discarded. This cannot be undone.',
+      message:'The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.',
       okLabel:'Remove', danger:true })) return;
   var f = findPart(ref), x = scanAt(ref), r = f ? f.coll : x; if (!x) return;
   if (x.scan) scanDrop({ scan: x.scan });
@@ -13671,7 +13671,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.80';
+var APP_VERSION = 'v41.81';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18026,7 +18026,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.80</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.81</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18118,7 +18118,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.80</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.81</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -23094,6 +23094,7 @@ var I18N_EXTRA = [
   // v41.03 — inside the iPhone app
   'Reading, translating and suggesting recipes is done by an AI service. What you ask about \u2014 a recipe, a page, a picture you choose, a question \u2014 is sent to Anthropic (Claude), and a video to Google (Gemini), to answer you.',
   'Nothing is sent before you allow it, and the rest of the app works without it. You can change your mind in ? \u2192 \u2139\uFE0F About \u2192 \u{1F512} What leaves this device.',
+  'Original scan',   // v41.81 — over 📸 Show Original's picture; it stayed in English until then
   'May the AI read it?', 'The AI was not asked', 'You chose not to use the AI, so nothing was sent. Try again to be asked again.',
   '\u{1F916} You allowed the app to use the AI on this device.', 'Do not use it',
   'This way of signing in does not work in the iPhone app yet. Use your e-mail address, or open the app in Safari.',
@@ -31733,7 +31734,7 @@ function scanBtns(ref, x) {
     + (readerHere() ? '' : '<button class="action-btn" style="color:var(--danger);" onclick="removeOriginalPhoto(' + q + ')">🗑️ Remove Original</button>');
 }
 function scanBox(ref, x) {
-  return !scanHas(x) ? '' : '<div id="origPhotoBox-' + escA(ref) + '" style="display:none;margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px;">ORIGINAL SCAN</div>'
+  return !scanHas(x) ? '' : '<div id="origPhotoBox-' + escA(ref) + '" style="display:none;margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px;text-transform:uppercase;">Original scan</div>'
     + '<img\u0020' + (x.originalPhoto ? 'src="' + escA(x.originalPhoto) + '" ' : '') + 'style="width:100%;border-radius:8px;border:1px solid var(--border);" alt="Original recipe photo"></div>';
 }
 window.scanOf = scanOf; window.scanNew = scanNew; window.scanGet = scanGet; window.scansTake = scansTake; window.scansCarry = scansCarry; window.scansSeen = scansSeen; window.scanFlush = scanFlush;
@@ -43623,19 +43624,19 @@ var HELP_SYSTEM_PROMPT = [
   "- Clicking 'All' resets all filters",
   "- ☑ SELECT (at the end of the filter bar): tap recipes to pick several (each shows a tick; the bar at the bottom counts them), then for all of them at once: 🍳 Cooked, 📄 Word, 📤 Share, 🖨️ Print, 📚 New collection (makes a collection of them), 📚 Add to collection, or 🗑️ Delete. ✕ Cancel ends it (v39.43).",
   "- ✓ ADD ALL AS ONE COLLECTION, IN YOUR LANGUAGE (v40.68): when an import finds several recipes, each is ticked; the button under them says what it will add — all of them as one collection, the ones still ticked as one collection, the one recipe left, or (none ticked) to tick the ones to keep. Until v40.68 that button stayed in English in every language; it now speaks the app's language like the rest of the window",
-  "- 📚 COLLECTIONS: one recipe that holds several — a magazine article's ten chestnut dishes, a holiday menu. Its card shows 📚 and how many recipes are in it; 📚 Collections in the filter bar shows only collections. To make one: ☑ Select the recipes → 📚 New collection (it asks for a name; the chosen recipes move into it), or 📚 Add to collection to put them into one you have (its list scrolls; with more than five collections a 🔍 Search collections… box at its top keeps only the ones whose names match what you type, and Enter takes the first — v40.62); importing a page with several recipes offers ✓ Add all N as one collection. In an open collection each recipe has its own 📄 Word, 🖨️ Print, 📤 Share, 🛒 Bring! and ⤴ Make its own (takes that one out as a recipe of its own); ✂️ Split them up turns every one back into its own recipe (v39.43).",
+  "- 📚 COLLECTIONS: one recipe that holds several — a magazine article's ten chestnut dishes, a holiday menu. Its card shows 📚 and how many recipes are in it; 📚 Collections in the filter bar shows only collections. To make one: ☑ Select the recipes → 📚 New collection (it asks for a name; the chosen recipes move into it, each with the page it was scanned from, if it has one), or 📚 Add to collection to put them into one you have (its list scrolls; with more than five collections a 🔍 Search collections… box at its top keeps only the ones whose names match what you type, and Enter takes the first — v40.62); importing a page with several recipes offers ✓ Add all N as one collection. In an open collection each recipe has its own 📄 Word, 🖨️ Print, 📤 Share, 🛒 Bring! and ⤴ Make its own (takes that one out as a recipe of its own); ✂️ Split them up turns every one back into its own recipe (v39.43).",
   "- ON A PHONE, SWIPE a recipe card sideways (left or right) to ❤ favourite it; swipe again to take the heart off (v39.43).",
   "- Favourites shows only hearted recipes; Clips shows only video bookmarks",
   "- With linked households: 🏠 Kitchens ▾ in the filter bar lists your kitchen and each linked one, each with a tick — untick a kitchen to hide its recipes, tick it to bring them back (the menu stays open while you tick). The other filters act only on the kitchens ticked. ✦ All ticks them all again. On a phone: 🏠 Kitchens ▾ beside Meal and Diet",
   "",
   "=== ADDING & EDITING RECIPES ===",
-  "- Click '+ Add Recipe ▾' (on a narrow phone it may say '+ Recipe ▾') → ✏️ Fill in manually, ✍️ Paste free-hand text, 🔗 Import from URL, or 📷 Scan recipe (camera/photo) — which asks: 📸 Take a photo now, 🖼️ Choose from gallery (a photo or screenshots), or 🎬 A video (e.g. a screen recording of a reel)",
+  "- Click '+ Add Recipe ▾' (on a narrow phone it may say '+ Recipe ▾') → ✏️ Fill in manually, ✍️ Paste free-hand text, 🔗 Import from URL, or 📷 Scan recipe (camera/photo) — which asks: 📸 Take a photo now, 🖼️ Choose from gallery (a photo or screenshots), or 🎬 A video (e.g. a screen recording of a reel). The photo of the page stays with the recipe: 📸 Show Original",
   "- Edit a recipe by opening it and clicking the ✏️ Edit button",
   "- Fields: name, emoji, category, difficulty, prep time, servings, source URL, diet tags, notes, ingredients (drag-to-reorder), steps",
   "- Diet tags: tap Keto/Carnivore/Vegetarian/Vegan/Omnivore; Omnivore cancels others",
   "- Notes field: personal tips, variations — shown as amber panel in view mode if not empty",
   "- Ingredients are a drag-and-drop table; use Tab to move between amount/name fields",
-  "- Steps — one per line. The buttons above the Steps box: ▸ Sub-title (a heading line, no step number), ⇥ indent, ⇤ outdent. They act on the line your cursor is in — or on every line you select (select several lines first, then press). The lines stay selected, so you can press another button straight away. Sub-titles are never indented; ▸ Sub-title on lines that are all sub-titles turns them back into steps",
+  "- Steps — one per line. The buttons above the Steps box: B (bold), 🔗 (a link to another recipe), 🦉 (a question of your own beside this step), ▸ Sub-title (a heading line, no step number), ⇥ indent, ⇤ outdent. They act on the line your cursor is in — or on every line you select (select several lines first, then press). The lines stay selected, so you can press another button straight away. Sub-titles are never indented; ▸ Sub-title on lines that are all sub-titles turns them back into steps",
   "- BOLD (v38.87): B — beside ▸ Sub-title above the Steps box, and beside + Add ingredient — or Ctrl+B (⌘B on a Mac) makes the selected words bold, or the word the cursor is in; pressed again on bold words, it takes the bold off. Several Method lines selected: each line bold (or, if all are, none). The editor shows bold words between two stars, **like this**; the recipe shows them bold — on the screen, printed, in Word, in an e-mail and on a shared page; shared as text (WhatsApp) they come out as *bold*. Search, the pantry and Bring! ignore the stars. A bold amount is still scaled and converted.",
   "- SAVE / UPDATE RECIPE (v38.87): the button floats at the bottom of the editor, as ✕ does at its top — no need to scroll to the end to save.",
   "- UNSAVED CHANGES: closing the editor (✕, or outside it) with changes not saved asks — 💾 Save changes, 🗑️ Discard changes, or ✏️ Keep editing (v39.43).",
@@ -43645,7 +43646,7 @@ var HELP_SYSTEM_PROMPT = [
   "Via + Add Recipe ▾ (and 📁 Files & backup ▾ for a file):",
   "- 🔗 Import from URL: paste any recipe website URL — app fetches and extracts the recipe via AI (the recipe's words — never the page's photo, see the next line)",
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
-  "- 📸 THE PAGE A RECIPE WAS SCANNED FROM (v41.80; also asked as 'where is my scan', 'the handwritten recipe', 'the original photo is gone'): a recipe read with 📷 Scan recipe keeps the picture it was read from. In the open recipe, 📸 Show Original shows it, 🙈 Hide Original puts it away, and 🗑️ Remove Original discards the picture only. The picture belongs to its recipe: it goes with it into a 📚 collection (there each recipe has its own 📸 Show Original, among its buttons under 'This recipe only') and out of it again (⤴ Make its own, ✂️ Split them up, ↩︎ Undo). When several recipes were read from one page, the page is the collection's. Signed in, it is kept in the cloud as well, for the members of your own kitchen only (a linked kitchen, or somebody you share the recipe with, does not get it), so every device can show it. A scan made before v41.80 was on the scanning device alone: open the app once on THAT device and it goes to the cloud by itself; until then another device says 'The original has not reached the cloud yet'. A 💾 backup holds the scans too. When a recipe is deleted its scan is deleted an hour later, so ↩︎ Undo brings back both.",
+  "- 📸 THE PAGE A RECIPE WAS SCANNED FROM (v41.80; also asked as 'where is my scan', 'the handwritten recipe', 'the original photo is gone'): a recipe read with 📷 Scan recipe keeps the picture it was read from. In the open recipe, 📸 Show Original shows it, 🙈 Hide Original puts it away, and 🗑️ Remove Original discards the picture only, for everyone in the kitchen, after a question; the recipe stays. The picture belongs to its recipe: it goes with it into a 📚 collection (there each recipe has its own 📸 Show Original, among its buttons under 'This recipe only') and out of it again (⤴ Make its own, ✂️ Split them up, ↩︎ Undo). When several recipes were read from one page, the page is the collection's. Signed in, it is kept in the cloud as well, for the members of your own kitchen only (a linked kitchen, or somebody you share the recipe with, does not get it), so every device can show it. A scan made before v41.80 was on the scanning device alone: open the app once on THAT device and it goes to the cloud by itself; until then another device says 'The original has not reached the cloud yet'. A 💾 backup holds the scans too. When a recipe is deleted its scan is deleted an hour later, so ↩︎ Undo brings back both.",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
   "- 📜 A LONG PAGE WITH ONE RECIPE IS READ WHOLE (v40.67): a long article (a story, then the recipe, then many comments) is first outlined to find its recipes, then each is read on its own. A recipe whose method is set out under its own headings — 'cooking the beans:', 'preparing the vegetables:', 'to serve:' — used to have those headings taken for recipes, and parts of the method were lost. Now a recipe's own sections stay with it, the whole page is read in one go when it holds one recipe, and every step is copied in full and in order, each section kept as a sub-heading in the method. A page that still comes in with steps missing: look in the sync log (⚙️ → 🔧 Troubleshooting → Logging & debugging) — its 'import' lines say how the page was read — and tell us the page's link",
   "- ✕ STOPS AN IMPORT (v40.51): closing an import window with ✕ (or Escape on a computer, or the phone's Back) while it is still working stops that import at once — from a link (a page, a collection, a video read by Google), pasted text, a photo or screenshots, or a video file. No more pages are opened and nothing more is asked of the AI; nothing was saved (an import adds a recipe only when you press ✓ Add to My Collection), and the next import starts clean. Something already sent (the AI reading a page, Google watching a video) still finishes on the server and counts towards the AI allowance; its answer is dropped. While an import is working, a tap outside its window does not close it — use ✕. Starting another import in the same window stops the one before it too. The sync log notes 'The import was stopped'.",
@@ -43715,7 +43716,7 @@ var HELP_SYSTEM_PROMPT = [
   "=== EXPORT & BACKUP ===",
   "Via 📁 Files & backup ▾ (on a narrow phone: 📁 Files ▾):",
   "- 📄 All to Word: exports all recipes to a .docx file",
-  "- 💾 Backup — Save: saves all recipes + photos to a timestamped JSON file — on a computer, a phone or a tablet. On an iPhone, tap Download if asked: the file is kept in Files › Downloads; on Android, in Downloads",
+  "- 💾 Backup — Save: saves all recipes + photos (and the pages recipes were scanned from, 📸) to a timestamped JSON file — on a computer, a phone or a tablet. On an iPhone, tap Download if asked: the file is kept in Files › Downloads; on Android, in Downloads",
   "- 📂 Backup — Restore: restores from a backup JSON file (on a phone, pick it from Files or Downloads)",
   "- 💾 THE BACKUP REMINDER: when no backup has been taken (or the last is over a month old), a notice says so with 💾 Back up now — once a day at most, and only when no window or menu is open. After 60 days it stays until you close it; after 90 days it asks.",
   "- One recipe: open it → 📄 Word (or 🖨️ Print)",
@@ -43775,7 +43776,7 @@ var HELP_SYSTEM_PROMPT = [
   "- CHANGE IT OR TAKE IT AWAY: in the editor, 🦉 The wise owl in this recipe, under the links, lists each line that has an owl with its question: tap the question to change it, ✕ takes the owl off this line. The question itself stays on the fridge door in the owl's window, where it can be changed or removed for good. The last box of the form, Beside steps of other recipes too?, may stay empty. A recipe that is sent to another kitchen goes without your owls, because your questions stay in your kitchen. Not seen beside the line? Look whether Show the owl beside the steps of a recipe is off on this device.",
   "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
   "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
-  "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more (it goes on from where the number ends) or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",
+  "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more, at the end of the number, and go on from there, or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",
   "=== 🧮 CALCULATOR (v40.15; the notebook page v40.16) ===",
   "- ··· More → 🧰 Tools → 🧮 Calculator — a page from a squared notebook: each key a square drawn by hand in pen, its figure handwritten with the same pen, = shaded, the answer underlined twice. It works as the phone's calculator does: the sum being typed on top and the answer under it (grey '= …' while typing, firm after =). × and ÷ come before + and − (250 × 3 ÷ 4 = 187.5). % after + or − is a percent of what comes before (200 + 15% = 230); alone it is a hundredth (40% = 0.4). ± changes the sign, ⌫ deletes the last key, C clears. Tap the answer to copy it. On a computer the keyboard types too (Enter is =, Esc clears, Backspace deletes). [GO:calculator] leads there.",
   "",

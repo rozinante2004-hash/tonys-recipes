@@ -3417,6 +3417,8 @@ as it was taken; in the cloud `households/{hid}/scans/{name}` = `{d, at}`, a JPE
 `scanSoon`) sends, and deletes one an hour old that no recipe, part or earlier version names. `scanGet` reads the device's, else the cloud's
 once. `scansTake` moves old `originalPhoto`s over (the old copy goes once the new one is stored). `scansSeen`/`scansCarry`: after a cloud
 read, a scan only this device holds follows its recipe (by `uid`) into a collection made on another device. Backups carry `scans`.
+The heading over the picture is "Original scan" (capitals by style, so that it is translated: v41.81); 🗑️ Remove Original asks first and
+says that the recipe stays and the picture goes for everyone in the kitchen.
 `idbClearAll` clears them with the photos. Until v41.80 the scan was kept under the recipe's number on the scanning device alone, and gathering
 the recipe into a collection lost it.
 Save errors are classified honestly (`handleFirestoreSaveError`/`isSizeError`): size vs.

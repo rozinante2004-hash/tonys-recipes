@@ -7,9 +7,9 @@ The recordings and the pictures are in the sketch page itself (its `clips/<n>-<l
 In `clips2/`, in this order (the app served at 127.0.0.1:8168, `node`, Playwright, ffmpeg, Python with numpy):
 1. `spec.js` — the one place for the texts in both languages, the words each picture waits for, and the voice's spellings.
    `node spec.js` says how long each clip will be and which mark is not in its text.
-2. `node shots-ideas.js <en|he> [13 14 15 16]`, `node shots-people.js <en|he> [17 … 23]`, `node shots-tidy.js <en|he> [24 … 27]`, `node shots-meals.js <en|he>` (28), `node shots-shop.js` and `node shots-icon.js <en|he>` (29, 30), `node shots-kitchen.js <en|he>` (31–34) — the app's real screens on a made-up
+2. `node shots-ideas.js <en|he> [13 14 15 16]`, `node shots-people.js <en|he> [17 … 23]`, `node shots-tidy.js <en|he> [24 … 27]`, `node shots-meals.js <en|he>` (28), `node shots-shop.js` and `node shots-icon.js <en|he>` (29, 30), `node shots-kitchen.js <en|he>` (31–39) — the app's real screens on a made-up
    kitchen (`kit.js`), and **every English word left on a Hebrew screen**.
-   No voice yet: `node silent.js 31-en …` instead of 3 and 4, and `page31.js` for the review page (31 Dec 2026).
+   No voice yet: `node silent.js 31-en …` instead of 3 and 4, and `page31.js` for the review page (31 Dec 2026); `page31test.js phone 0/3` … `desk 2/3`, side by side, try it.
 3. `python3 rec.py <en|he> [clip[:scene]]` — the voices (ElevenLabs; the key is the environment's, never in a file).
    `TAKE=b` records again only the lines in `ell.json`, with a marked pause at the commas named there.
 4. `python3 proc.py` — edges, level, pauses, timings mapped onto the captions; `python3 choose.py` — the best take of each line.

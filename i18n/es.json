@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798798165975,
- "count": 4610,
+ "count": 4611,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2423,7 +2423,6 @@
   "The dough is too sticky": "La masa está demasiado pegajosa",
   "The e-mail was not sent: {1}": "No se envió el correo: {1}",
   "The eastern Mediterranean": "El Mediterráneo oriental",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "La foto editada se conserva; solo se descarta el escaneo original. Esto no se puede deshacer.",
   "The egg whites do not whip": "Las claras no montan",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "No se pudo poner la extensión en una carpeta: {1} Usa “o descargar el zip” en su lugar.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "Las recetas de la familia se abren para {1} en cuanto se confirme desde el correo que enviamos (revisa también spam). Tu cambio está a salvo en este dispositivo y se sube en cuanto se confirme.",
@@ -4612,6 +4611,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
+  "Original scan": "Escaneo original",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "La receta se queda. Solo se quita la imagen de la que se leyó, para todos en tu cocina. Esto no se puede deshacer."
  }
 }
