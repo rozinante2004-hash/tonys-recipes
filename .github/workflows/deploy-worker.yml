@@ -146,6 +146,10 @@ jobs:
           APNS_TEAM_ID: ${{ secrets.APNS_TEAM_ID }}
           SIGNIN_KEY: ${{ secrets.SIGNIN_KEY }}      # v129 — signing in with a code by e-mail: a service account that may only make sign-in links (docs/signin-code.md)
         run: |
+          # the sign-in code's key must be the whole file Google gave; anything else is said here and not sent (1 Jan 2027)
+          if [ -n "$SIGNIN_KEY" ] && ! printf '%s' "$SIGNIN_KEY" | python3 -c 'import json,sys; k=json.load(sys.stdin); sys.exit(0 if k.get("client_email") and "BEGIN PRIVATE KEY" in k.get("private_key","") else 1)' 2>/dev/null; then
+            echo "::warning::SIGNIN_KEY is not the whole key file from Google (docs/signin-code.md, steps 6 and 7) — not sent"; SIGNIN_KEY=""
+          fi
           for name in WHATSAPP_PHONE WHATSAPP_KEY CF_ANALYTICS_TOKEN PEXELS_API_KEY UNSPLASH_ACCESS_KEY REPORTS_GITHUB_TOKEN NTFY_TOPIC NTFY_TOKEN PUSHOVER_TOKEN PUSHOVER_USER RESEND_API_KEY MAIL_FROM RESEND_DAILY_QUOTA RESEND_MONTHLY_QUOTA APNS_KEY APNS_KEY_ID APNS_TEAM_ID SIGNIN_KEY; do
             value="${!name}"
             if [ -n "$value" ]; then printf '%s' "$value" | npx --yes wrangler@4 secret put "$name" --config worker/wrangler.jsonc >/dev/null; echo "$name is set"
