@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798727658634,
- "count": 4912,
+ "count": 4913,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4904,7 +4904,6 @@
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "質問を外せるのは、書いた人かキッチンの管理者だけです。",
   "Remove this question?": "この質問を外しますか？",
   "Add a question of your own to this ingredient or step": "この材料や手順に自分の質問を追加",
-  "Tap an ingredient or a step first, then 🦉": "先に材料か手順をタップしてから、🦉をタップしてください",
   "🦉 The wise owl in this recipe": "🦉 このレシピのものしりフクロウ",
   "this question is no longer there": "この質問はもうありません",
   "Take the owl off this line": "この行からフクロウを外す",
@@ -4914,6 +4913,8 @@
   "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "そのような手順に出てくる言葉を、コンマで区切って書いてください。空のままなら、ここと、フクロウの画面だけに出ます。",
   "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "質問は保存されました。この端末ではフクロウがオフになっているので、ここではレシピの横に表示されません。",
   "Changed.": "変更しました。",
-  "The owl will be there once the recipe is saved.": "レシピを保存すると、そこにフクロウが現れます。"
+  "The owl will be there once the recipe is saved.": "レシピを保存すると、そこにフクロウが現れます。",
+  "Write an ingredient or a step first, then 🦉": "先に材料か手順を書いてから、🦉をタップしてください",
+  "Beside which line?": "どの行の横に置きますか？"
  }
 }

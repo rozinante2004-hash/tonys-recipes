@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798727658634,
- "count": 4383,
+ "count": 4384,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4375,7 +4375,6 @@
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Só quem escreveu a pergunta, ou quem gere a cozinha, a pode retirar.",
   "Remove this question?": "Retirar esta pergunta?",
   "Add a question of your own to this ingredient or step": "Adicionar uma pergunta tua a este ingrediente ou passo",
-  "Tap an ingredient or a step first, then 🦉": "Toca primeiro num ingrediente ou num passo e depois em 🦉",
   "🦉 The wise owl in this recipe": "🦉 O mocho sábio nesta receita",
   "this question is no longer there": "esta pergunta já não existe",
   "Take the owl off this line": "Tirar o mocho desta linha",
@@ -4385,6 +4384,8 @@
   "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Escreve palavras que um passo desses tenha, separadas por vírgulas. Ou deixa vazio: então fica só aqui e na janela do mocho.",
   "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "A pergunta está guardada. O mocho está desligado neste dispositivo, por isso aqui não a vês ao lado das receitas.",
   "Changed.": "Alteração guardada.",
-  "The owl will be there once the recipe is saved.": "O mocho estará lá quando guardares a receita."
+  "The owl will be there once the recipe is saved.": "O mocho estará lá quando guardares a receita.",
+  "Write an ingredient or a step first, then 🦉": "Escreve primeiro um ingrediente ou um passo e depois toca em 🦉",
+  "Beside which line?": "Ao lado de que linha?"
  }
 }

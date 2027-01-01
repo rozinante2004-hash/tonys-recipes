@@ -22979,7 +22979,7 @@ var I18N_EXTRA = [
   '\uD83D\uDD17 Link to a recipe', 'The words:', 'Search your recipes', 'No recipe by that name', 'not among your recipes now',
   'Remove this link', '\u2190 Back', 'Back to the recipe you came from', 'Link to a recipe', 'That recipe is no longer here',
   'Mark words in an ingredient, the method or the notes, then tap \uD83D\uDD17 to link them to another recipe.',
-  'Add a question of your own to this ingredient or step', 'Tap an ingredient or a step first, then \uD83E\uDD89', '\uD83E\uDD89 The wise owl in this recipe', 'this question is no longer there', 'Take the owl off this line',
+  'Add a question of your own to this ingredient or step', 'Write an ingredient or a step first, then \uD83E\uDD89', 'Beside which line?', '\uD83E\uDD89 The wise owl in this recipe', 'this question is no longer there', 'Take the owl off this line',
   'Tap an ingredient or a step, then \uD83E\uDD89, to put a question and an answer of your own beside it.',
   'Mark the words first \u2014 in an ingredient, the method or the notes \u2014 then tap \uD83D\uDD17',
   'Mark words on one line', 'Mark a few words, not a whole sentence', '\uD83D\uDD17 Linked to \u201C{1}\u201D',
@@ -42998,17 +42998,34 @@ function owlEditLoad(owls) {   // after the lines are in the form
   [0, 1].forEach(function (i) { owlsPlace(owls, function () { return _owlWas[i]; }, i).forEach(function (q, k) { _editOwls.push({ q: q, i: i, k: k, t: '' }); }); });
   owlEditDraw();
 }
-// 🦉 beside B and 🔗: the ingredient one is in, or the step the cursor is in
+// 🦉 beside B and 🔗: the line touched last, an ingredient or a step, whichever of the two owls is tapped. (v41.79 — the one under the ingredients
+// refused a step: "it insisted that I first click the step, which I already did. repeatedly." Tony, 1 Jan 2027.) No such line: it asks which.
+function owlAt(i, k) {   // a line of the editor, if there are words in it: its box, and the letters one was at
+  var line = k >= 0 ? _owlWas[i][k] : '', f = i ? document.querySelectorAll('#ingsRows .ing-row')[k] : document.getElementById('f-steps'), from, to;
+  if (!line || !f) return null;
+  if (i) { f = f.contains(_boldField) ? _boldField : f.querySelector('.ing-nm'); from = f.selectionStart; to = f.selectionEnd; }
+  else { var r = stepLineRange(f), at = f.value.split('\n').slice(0, k + 1).join('\n').length, live = document.activeElement === f;
+    if (r && f.value.slice(0, r[0]).split('\n').length - 1 === k) { from = live ? f.selectionStart : _stepCaret; to = live ? f.selectionEnd : _stepCaretEnd; } else from = to = at; }
+  return { i: i, k: k, line: line, f: f, from: from, to: to, owl: _editOwls.filter(function (o) { return o.i === i && o.k === k; })[0] };
+}
+function owlAmount(k) { var r = document.querySelectorAll('#ingsRows .ing-row')[k], a = r && r.querySelector('.ing-amt'), n = r && r.querySelector('.ing-nm'); return a && n && n.value.trim() ? noBold(a.value).trim() : ''; }
+function owlTouched() {
+  var f = boldFieldOk(_boldField) ? _boldField : null, r; if (!f) return null;
+  if (f.id !== 'f-steps') return owlAt(1, Array.prototype.indexOf.call(document.querySelectorAll('#ingsRows .ing-row'), f.closest('.ing-row')));
+  return (r = stepLineRange(f)) ? owlAt(0, f.value.slice(0, r[0]).split('\n').length - 1) : null;
+}
 function owlTool(where) {
-  var i = where === 'ings' ? 1 : 0, ta = document.getElementById('f-steps'), f, k = -1, r;
-  if (i) { f = boldFieldOk(_boldField) && _boldField !== ta ? _boldField : null; if (f) k = Array.prototype.indexOf.call(document.querySelectorAll('#ingsRows .ing-row'), f.closest('.ing-row')); }
-  else if (ta && (r = stepLineRange(ta))) { f = ta; k = ta.value.slice(0, r[0]).split('\n').length - 1; }
-  owlFollow(); var line = k >= 0 ? _owlWas[i][k] : '';
-  if (!line) { toast('Tap an ingredient or a step first, then 🦉', 4500); return false; }
-  var from = f === document.activeElement || i ? f.selectionStart : _stepCaret, to = f === document.activeElement || i ? f.selectionEnd : _stepCaretEnd, here = _editOwls.filter(function (o) { return o.i === i && o.k === k; })[0];
+  owlFollow(); var i = where === 'ings' ? 1 : 0, l = owlTouched();
+  if (l && !(l.i !== i && l.owl)) return owlWrite(l);   // (back from an ingredient's question, and now the steps' owl: that line is done)
+  var num = 0, list = [1, 0].map(function (x) { return _owlWas[x].map(function (w, k) { return w ? { value: [x, k], label: x ? [owlAmount(k), w].join(' ').trim() : ++num + '. ' + owlKey(w) } : null; }).filter(Boolean); });
+  list = i ? list[0].concat(list[1]) : list[1].concat(list[0]);
+  if (!list.length) { toast('Write an ingredient or a step first, then 🦉', 4500); return false; }
+  return askChoice('', list, { icon: '🦉', title: 'Beside which line?' }).then(function (v) { owlFollow(); var l = v && owlAt(v[0], v[1]); return l ? owlWrite(l) : false; });
+}
+function owlWrite(l) {
   return kitchenTool(function () {
-    return window.whyAdd({ id: here && window.whyOf(here.q) ? here.q : '', line: line, back: function () { try { f.focus({ preventScroll: true }); f.setSelectionRange(from, to); } catch (e) {} },
-      done: function (id) { if (here) here.q = id; else _editOwls.push(here = { q: id, i: i, k: k, t: line }); owlEditDraw(); editDraftSoon(); } });
+    return window.whyAdd({ id: l.owl && window.whyOf(l.owl.q) ? l.owl.q : '', line: l.line, back: function () { try { l.f.focus({ preventScroll: true }); l.f.setSelectionRange(l.from, l.to); } catch (e) {} },
+      done: function (id) { if (l.owl) l.owl.q = id; else _editOwls.push(l.owl = { q: id, i: l.i, k: l.k, t: l.line }); owlEditDraw(); editDraftSoon(); } });
   });
 }
 // The recipe's owls, listed under its links: which line → which question, each with ✕ (the question itself stays on the fridge)

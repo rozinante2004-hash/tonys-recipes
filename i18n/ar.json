@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798727658634,
- "count": 4610,
+ "count": 4611,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -4602,7 +4602,6 @@
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "لا يستطيع إزالة السؤال إلا من كتبه أو من يدير المطبخ.",
   "Remove this question?": "هل تريد إزالة هذا السؤال؟",
   "Add a question of your own to this ingredient or step": "أضف سؤالًا من عندك إلى هذا المكوّن أو هذه الخطوة",
-  "Tap an ingredient or a step first, then 🦉": "اضغط أولًا على مكوّن أو خطوة، ثم على 🦉",
   "🦉 The wise owl in this recipe": "🦉 البومة الحكيمة في هذه الوصفة",
   "this question is no longer there": "هذا السؤال لم يعد موجودًا",
   "Take the owl off this line": "إزالة البومة من هذا السطر",
@@ -4612,6 +4611,8 @@
   "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "اكتب كلمات ترد في خطوة كهذه، وبينها فاصلة. أو اتركه فارغًا: عندها يظهر السؤال هنا وفي نافذة البومة فقط.",
   "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "تم حفظ السؤال. البومة مطفأة على هذا الجهاز، لذلك لن تراه بجانب الوصفات هنا.",
   "Changed.": "تم حفظ التغيير.",
-  "The owl will be there once the recipe is saved.": "ستظهر البومة هناك بعد حفظ الوصفة."
+  "The owl will be there once the recipe is saved.": "ستظهر البومة هناك بعد حفظ الوصفة.",
+  "Write an ingredient or a step first, then 🦉": "اكتب أولًا مكوّنًا أو خطوة، ثم اضغط 🦉",
+  "Beside which line?": "بجانب أي سطر؟"
  }
 }

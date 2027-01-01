@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798727658634,
- "count": 4608,
+ "count": 4609,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -4600,7 +4600,6 @@
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Seuls la personne qui a écrit la question et les responsables de la cuisine peuvent la retirer.",
   "Remove this question?": "Retirer cette question ?",
   "Add a question of your own to this ingredient or step": "Ajouter votre propre question à cet ingrédient ou à cette étape",
-  "Tap an ingredient or a step first, then 🦉": "Touchez d’abord un ingrédient ou une étape, puis 🦉",
   "🦉 The wise owl in this recipe": "🦉 Le hibou savant dans cette recette",
   "this question is no longer there": "cette question n’existe plus",
   "Take the owl off this line": "Retirer le hibou de cette ligne",
@@ -4610,6 +4609,8 @@
   "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Écrivez des mots qui figurent dans une telle étape, séparés par des virgules. Ou laissez vide : la question ne sera qu’ici et dans la fenêtre du hibou.",
   "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "La question est enregistrée. Le hibou est désactivé sur cet appareil, vous ne la verrez donc pas à côté des recettes ici.",
   "Changed.": "Modification enregistrée.",
-  "The owl will be there once the recipe is saved.": "Le hibou y sera une fois la recette enregistrée."
+  "The owl will be there once the recipe is saved.": "Le hibou y sera une fois la recette enregistrée.",
+  "Write an ingredient or a step first, then 🦉": "Écrivez d’abord un ingrédient ou une étape, puis touchez 🦉",
+  "Beside which line?": "À côté de quelle ligne ?"
  }
 }

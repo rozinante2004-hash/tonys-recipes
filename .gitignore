@@ -20,6 +20,7 @@ whatsapp/*.zip
 dist/
 ios/IconTry/keys.html
 bar-try.html
+owl-try.html
 dist-extension/
 .wrangler/
 

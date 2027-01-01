@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798727658634,
- "count": 5034,
+ "count": 5035,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -5026,7 +5026,6 @@
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "רק מי שכתב את השאלה, או מי שמנהל את המטבח, יכול להסיר אותה.",
   "Remove this question?": "להסיר את השאלה הזאת?",
   "Add a question of your own to this ingredient or step": "הוספת שאלה משלכם למרכיב או לשלב הזה",
-  "Tap an ingredient or a step first, then 🦉": "הקישו קודם על מרכיב או על שלב, ואז על 🦉",
   "🦉 The wise owl in this recipe": "🦉 הינשוף החכם במתכון הזה",
   "this question is no longer there": "השאלה הזאת כבר לא קיימת",
   "Take the owl off this line": "הסרת הינשוף מהשורה הזאת",
@@ -5036,6 +5035,8 @@
   "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "כתבו מילים שמופיעות בשלב כזה, מופרדות בפסיק. או השאירו ריק: אז השאלה תופיע רק כאן ובחלון של הינשוף.",
   "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "השאלה נשמרה. הינשוף כבוי במכשיר הזה, ולכן לא תראו אותה כאן ליד מתכונים.",
   "Changed.": "השינוי נשמר.",
-  "The owl will be there once the recipe is saved.": "הינשוף יופיע שם אחרי שתשמרו את המתכון."
+  "The owl will be there once the recipe is saved.": "הינשוף יופיע שם אחרי שתשמרו את המתכון.",
+  "Write an ingredient or a step first, then 🦉": "כתבו קודם מרכיב או שלב, ואז הקישו על 🦉",
+  "Beside which line?": "ליד איזו שורה?"
  }
 }

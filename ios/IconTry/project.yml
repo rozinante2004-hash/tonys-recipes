@@ -7,7 +7,7 @@ targets:
   IconTry:
     type: bundle.ui-testing
     platform: iOS
-    sources: [AddTheIcon.swift, CloseTry.swift, KeysTry.swift, BarTry.swift]
+    sources: [AddTheIcon.swift, CloseTry.swift, KeysTry.swift, BarTry.swift, OwlTry.swift]
     settings: { PRODUCT_BUNDLE_IDENTIFIER: community.mykitchennotes.icontry }
 schemes:
   IconTry:
