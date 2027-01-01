@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798801912492,
- "count": 4614,
+ "count": 4613,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2538,7 +2538,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "الرف ممتلئ: {1} مشروعًا في وقت واحد. أنهِ واحدًا أو أزله أولًا.",
   "The shopping list on your Home Screen, one tap away.": "قائمة المشتريات على شاشتك الرئيسية، على بُعد لمسة واحدة.",
   "The shopping list opens straight from it, at once and without signing in.": "تُفتح قائمة التسوق منها مباشرةً، فورًا ودون تسجيل الدخول.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "قائمة المشتريات وخطة الوجبات ومخطط العمل والمشاريع البطيئة والمؤقت والآلة الحاسبة ومحوّل القياسات وبقرة الجزّار وتاجر التوابل والبومة الحكيمة وإطفائية المطبخ",
   "The sign-in did not finish. Press the button to try again.": "لم يكتمل تسجيل الدخول. اضغط الزر للمحاولة مرة أخرى.",
   "The slow projects are full. Remove a finished one to make room.": "امتلأ مكان المشاريع البطيئة. أزل مشروعًا منتهيًا لإفساح المجال.",
   "The smell of soft leaves flies away with the heat. Thyme, rosemary and bay are tougher, so they can go in early.": "رائحة الأوراق الطرية تطير مع الحرارة. أما الزعتر وإكليل الجبل والغار فأقوى، ويمكن إضافتها باكرًا.",
