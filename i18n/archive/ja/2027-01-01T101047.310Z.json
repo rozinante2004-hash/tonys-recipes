@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798798165975,
- "count": 4914,
+ "count": 4913,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2782,7 +2782,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "棚がいっぱいです：同時に{1}件まで。まず一つ完成させるか削除してください。",
   "The shopping list on your Home Screen, one tap away.": "買い物リストをホーム画面から、ワンタップで。",
   "The shopping list opens straight from it, at once and without signing in.": "買い物リストがここから直接、すぐに、サインインなしで開きます。",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "買い物リスト、週間献立、作業プランナー、じっくりプロジェクト、タイマー、電卓、計量単位の換算、精肉店の牛、スパイス商人、ものしりフクロウ、キッチン消防隊",
   "The sign-in did not finish. Press the button to try again.": "サインインが完了しませんでした。ボタンを押してもう一度お試しください。",
   "The slow projects are full. Remove a finished one to make room.": "じっくりプロジェクトがいっぱいです。完成したものを一つ削除して場所を空けてください。",
   "The smell of soft leaves flies away with the heat. Thyme, rosemary and bay are tougher, so they can go in early.": "やわらかい葉の香りは熱で飛んでしまいます。タイム、ローズマリー、ローリエは丈夫なので、早く入れてもだいじょうぶです。",

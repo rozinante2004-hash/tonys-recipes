@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798801912492,
- "count": 4400,
+ "count": 4399,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2425,7 +2425,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "A polc megtelt: egyszerre {1} projekt fér el. Előbb fejezz be vagy távolíts el egyet.",
   "The shopping list on your Home Screen, one tap away.": "A bevásárlólista a kezdőképernyődön, egyetlen koppintásra.",
   "The shopping list opens straight from it, at once and without signing in.": "A bevásárlólista közvetlenül innen nyílik, azonnal és bejelentkezés nélkül.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "A bevásárlólista, a heti étrend, a munkatervező, a lassú projektek, az időzítő, a számológép, a mértékegység-váltó, a hentes tehene, a fűszerkereskedő, a bölcs bagoly és a konyhai tűzoltóság",
   "The sign-in did not finish. Press the button to try again.": "A bejelentkezés nem fejeződött be. Nyomd meg a gombot, és próbáld újra.",
   "The slow projects are full. Remove a finished one to make room.": "A lassú projektek helye betelt. Távolíts el egy befejezettet, hogy legyen hely.",
   "The smell of soft leaves flies away with the heat. Thyme, rosemary and bay are tougher, so they can go in early.": "A puha levelek illata elszáll a hőtől. A kakukkfű, a rozmaring és a babér erősebb, azok korán is mehetnek.",

@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798801912492,
- "count": 5038,
+ "count": 5037,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2841,7 +2841,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "המדף מלא: {1} פרויקטים בבת אחת. סיימו או הסירו אחד קודם.",
   "The shopping list on your Home Screen, one tap away.": "רשימת הקניות במסך הבית, במרחק הקשה אחת.",
   "The shopping list opens straight from it, at once and without signing in.": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade": "רשימת הקניות, התפריט השבועי, מתכנן העבודה, פרויקטים איטיים, הטיימר, המחשבון, ממיר המידות, הפרה של הקצב, סוחר התבלינים, הינשוף החכם ומכבי האש של המטבח",
   "The sign-in did not finish. Press the button to try again.": "ההתחברות לא הושלמה. לחצו על הכפתור כדי לנסות שוב.",
   "The slow projects are full. Remove a finished one to make room.": "אין יותר מקום לפרויקטים איטיים. הסירו אחד שהסתיים כדי לפנות מקום.",
   "The smell of soft leaves flies away with the heat. Thyme, rosemary and bay are tougher, so they can go in early.": "ריח של עלים רכים מתנדף בחום. תימין, רוזמרין ועלי דפנה חזקים יותר, וניתן להוסיף אותם מוקדם יותר.",
