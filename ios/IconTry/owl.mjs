@@ -5,7 +5,7 @@ const root = new URL('../../', import.meta.url), app = readFileSync(new URL('ind
 const walk = `<script>
 (function(){ var said=document.createElement('p'), log=[]; said.style.cssText='font:13px system-ui;margin:0 0 8px;overflow-wrap:anywhere'; said.textContent='nothing yet'; said.setAttribute('data-no-i18n','1');
   function el(x){ return document.getElementById(x); }
-  function gates(){ ['termsGate','loginScreen'].forEach(function(x){ var e=el(x); if(e) e.style.display='none'; }); document.querySelectorAll('.modal-overlay.open').forEach(function(o){ if(['editOverlay','whyEditOverlay','askOverlay'].indexOf(o.id)<0) o.remove(); }); }
+  function gates(){ ['termsGate','loginScreen'].forEach(function(x){ var e=el(x); if(e) e.style.display='none'; }); if(el('setupWiz')) el('setupWiz').remove(); document.querySelectorAll('.modal-overlay.open').forEach(function(o){ if(['editOverlay','whyEditOverlay','askOverlay'].indexOf(o.id)<0) o.remove(); }); }
   function ready(){ gates(); setInterval(gates,250); window.saveData=function(){ return true; };
     recipes=[normalizeRecipe({ id:990601, uid:'u-owl-try', name:'Omelette', category:'Dinner', ingredients:[{a:'4',n:'eggs'},{a:'1 tbsp',n:'butter'}], steps:['Beat the eggs.','Melt the butter in a pan.','Pour the eggs in and wait.'] })]; openAddModal(990601);
     var real=window.owlTool, ta=el('f-steps'); ta.parentNode.insertBefore(said, ta.nextSibling);
