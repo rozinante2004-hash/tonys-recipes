@@ -466,6 +466,17 @@ service cloud.firestore {
           && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
         allow delete: if isMember(hid) || beingDeleted(hid);
       }
+      // v41.80 — the pictures recipes were read from (a handwritten page), each a JPEG and nothing else, under a name the recipe carries into a
+      // collection and out of it. For the kitchen's own members: no linked kitchen reads them, so a secret recipe's scan is as safe as the others.
+      match /scans/{id} {
+        allow read: if isMember(hid) || beingDeleted(hid);
+        allow create, update: if atLeast(hid, 'editor') && id.matches('s[0-9a-z]{9,20}')
+          && request.resource.data.keys().hasOnly(['d', 'at'])
+          && request.resource.data.at is int
+          && request.resource.data.d is string && request.resource.data.d.size() <= 600000
+          && request.resource.data.d.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+        allow delete: if atLeast(hid, 'editor') || beingDeleted(hid);
+      }
       match /talkIds/{id} {
         allow read: if isMember(hid) || beingDeleted(hid);
         allow create: if isMember(hid) && request.resource.data.keys().size() == 0

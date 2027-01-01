@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798796220900,
- "count": 4913,
+ "count": 4915,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -4915,6 +4915,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "元の画像はまだクラウドに届いていません。スキャンした端末でアプリを開くと、ここにも届きます。",
+  "The original could not be loaded just now. Check your connection and try again.": "今は元の画像を読み込めませんでした。接続を確認して、もう一度お試しください。"
  }
 }

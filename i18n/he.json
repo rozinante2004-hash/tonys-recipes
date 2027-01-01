@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798796220900,
- "count": 5035,
+ "count": 5037,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -5037,6 +5037,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "המקור עוד לא הגיע לענן. פתחו את האפליקציה במכשיר שבו הוא נסרק, והוא יגיע לכאן.",
+  "The original could not be loaded just now. Check your connection and try again.": "לא הצלחנו לטעון את המקור כרגע. בדקו את החיבור ונסו שוב."
  }
 }

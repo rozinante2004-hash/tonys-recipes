@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.79 -->
+<!-- Tony's Recipes Collection v41.80 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1833,7 +1833,7 @@ async function deleteSelected() {
 
   // 5.4 — each recipe has its own cloud document now, so a deletion has to be
   // stated rather than inferred from its absence.
-  removed.forEach(function(entry) { queueCloudDelete(entry.recipe.id); });
+  removed.forEach(function(entry) { queueCloudDelete(entry.recipe.id); scanDrop(entry.recipe); });
   recipes = recipes.filter(function(r) { return !selectedIds.has(r.id); });
   selectedIds.clear();
   cancelSelectMode();
@@ -1884,6 +1884,7 @@ function deleteRecipeNow(id) {
   var r = recipes[idx];
   _pendingUndo = { items: [{ idx: idx, recipe: r }], at: Date.now() };
   queueCloudDelete(r.id);   // 5.4 — remove its own document too, not just the entry
+  scanDrop(r);              // v41.80 — and its scan, an hour from now (undone by then: it stays)
   recipes.splice(idx, 1);
   saveData();
   renderFilters();
@@ -2310,28 +2311,39 @@ window.toggleNutrition = toggleNutrition;
 // ─── PHOTO TOGGLE ─────────────────────────────────────────────────────────────
 // Show/hide the original full-res scan beneath the recipe. (It lives in
 // #origPhotoBox-<id>, rendered hidden by drawView.) The button label tracks state.
-function toggleOriginalPhoto(id) {
-  var r = recipes.find(function(x) { return x.id===id; });
-  if (!r || !r.originalPhoto) return;
-  var box = document.getElementById('origPhotoBox-' + id);
-  if (!box) return;
-  var showing = box.style.display !== 'none';
-  box.style.display = showing ? 'none' : 'block';
-  var btn = document.getElementById('origPhotoBtn-' + id);
-  if (btn) btn.textContent = showing ? '📸 Show Original' : '🙈 Hide Original';
-  if (!showing && box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+// v41.80 — also of one recipe inside a collection; the picture is read when it is asked for (see scanGet).
+function toggleOriginalPhoto(ref) {
+  var x = scanAt(ref), box = document.getElementById('origPhotoBox-' + ref), btn = document.getElementById('origPhotoBtn-' + ref);
+  if (!x || !box) return;
+  var showing = box.style.display !== 'none', img = box.querySelector('img');
+  var turn = function() {
+    box.style.display = showing ? 'none' : 'block';
+    if (btn) btn.textContent = showing ? '📸 Show Original' : '🙈 Hide Original';
+    if (!showing && box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  if (showing || img.getAttribute('src')) return turn();
+  if (btn) btn.disabled = true;
+  return scanGet(x.scan).then(function(d) {
+    if (!d) { toast('The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.', 9000); return; }
+    img.onload = function() { img.onload = null; if (box.style.display !== 'none') box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    img.src = d; turn();
+  }, function(e) {
+    syncLog('error', 'A scan could not be read', String((e && (e.code || e.message)) || e).slice(0, 120));
+    toast('The original could not be loaded just now. Check your connection and try again.', 7000);
+  }).then(function() { if (btn) btn.disabled = false; });
 }
 
-async function removeOriginalPhoto(id) {
-  var r = recipes.find(function(x) { return x.id===id; });
-  if (!r) return;
+async function removeOriginalPhoto(ref) {
+  if (!scanAt(ref)) return;
   if (!await askConfirm({ icon:'📸', title:'Remove the original photo?',
       message:'The edited photo stays; only the original scan is discarded. This cannot be undone.',
       okLabel:'Remove', danger:true })) return;
-  delete r.originalPhoto;
+  var f = findPart(ref), x = scanAt(ref), r = f ? f.coll : x; if (!x) return;
+  if (x.scan) scanDrop({ scan: x.scan });
+  delete x.scan; delete x.originalPhoto;
   r.updatedAt = Date.now();
   saveData();
-  drawView(id);
+  drawView(r.id);
   toast('✅ Original photo removed');
 }
 
@@ -8679,7 +8691,7 @@ function saveLinkedCopy() {
     return false;
   }
   var c = JSON.parse(JSON.stringify(v.r));
-  ['_ph', '_po', 'hp', 'originalPhoto', 'history', 'cookLog', 'lastCooked', 'cookCount'].forEach(function(k){ delete c[k]; });
+  ['_ph', '_po', 'hp', 'originalPhoto', 'scan', 'history', 'cookLog', 'lastCooked', 'cookCount'].forEach(function(k){ delete c[k]; });
   c.id = nextId++; c.uid = newUid(); c.fav = false; c.photo = v.photo || ''; c.updatedAt = Date.now();
   if (Array.isArray(c.parts)) c.parts.forEach(function(p){ p.uid = newUid(); p.fav = false; delete p.cookCount; delete p.lastCooked; });
   rlRehome(c, v.hid);   // v39.53 — its links lead to their recipes still
@@ -8803,11 +8815,11 @@ function giftLive(d) { return giftMs(d && d.expireAt) > Date.now(); }
 // the secret mark or who in the kitchen added it.
 function giftPayload(r) {
   var c = JSON.parse(JSON.stringify(r || {}));
-  ['id', 'uid', 'fav', 'photo', 'originalPhoto', 'hp', 'history', 'cookLog', 'lastCooked', 'cookCount', 'secret', 'updatedAt',
+  ['id', 'uid', 'fav', 'photo', 'originalPhoto', 'scan', 'hp', 'history', 'cookLog', 'lastCooked', 'cookCount', 'secret', 'updatedAt',
    'by', 'addedBy'].forEach(function(k){ delete c[k]; });
   Object.keys(c).forEach(function(k){ if (k.charAt(0) === '_') delete c[k]; });
   if (Array.isArray(c.parts)) c.parts.forEach(function(p){
-    ['uid', 'fav', 'cookCount', 'lastCooked', 'cookLog', 'history'].forEach(function(k){ delete p[k]; });
+    ['uid', 'fav', 'cookCount', 'lastCooked', 'cookLog', 'history', 'scan'].forEach(function(k){ delete p[k]; });
   });
   return c;
 }
@@ -10482,12 +10494,12 @@ async function householdWipe(hid, onStep) {
     }
   }
   try { await shopWipe(hid, inBatches); } catch (e) { shopLog('The household’s shopping list could not be deleted')(e); }   // v41.46 — before the page that says where it is
-  var kinds = ['recipes', 'photos', 'secretRecipes', 'secretPhotos', 'chats', 'state', 'planner', 'slowPhotos'];   // v38.96 — 🔒 the secret ones too; v40.05 — the Work Planner
+  var kinds = ['recipes', 'photos', 'secretRecipes', 'secretPhotos', 'chats', 'state', 'planner', 'slowPhotos', 'scans'];   // v38.96 — 🔒 the secret ones too; v40.05 — the Work Planner
   for (var k = 0; k < kinds.length; k++) {
     if (onStep) onStep(k, 'Deleting the ' + kinds[k] + '…');
     var snap, refs = [];
     try { snap = await hhRef(hid).collection(kinds[k]).get(); }
-    catch (e) { if (/^secret|^planner$|^slowPhotos$/.test(kinds[k]) && e && e.code === 'permission-denied') continue; throw e; }   // v38.99 — rules not yet there
+    catch (e) { if (/^secret|^planner$|^slowPhotos$|^scans$/.test(kinds[k]) && e && e.code === 'permission-denied') continue; throw e; }   // v38.99 — rules not yet there
     snap.forEach(function(d){ refs.push(d.ref); });
     await inBatches(refs);
   }
@@ -10549,7 +10561,7 @@ function sameTypedName(a, b) {
 window.sameTypedName = sameTypedName;
 function householdUnsent() {
   return (typeof _offlineQueue !== 'undefined' && _offlineQueue)
-    || Object.keys(typeof _pendingCloudDeletes === 'object' && _pendingCloudDeletes || {}).length;
+    || Object.keys(typeof _pendingCloudDeletes === 'object' && _pendingCloudDeletes || {}).length || scansWaiting();   // v41.80
 }
 async function householdDelete(opts) {
   opts = opts || {};
@@ -13659,7 +13671,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.79';
+var APP_VERSION = 'v41.80';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18014,7 +18026,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.79</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.80</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18106,7 +18118,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.79</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.80</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20843,12 +20855,13 @@ function historySnapshot(r) {
   // have restored nothing over the top of the real thing.
   if (Array.isArray(r.parts) && r.parts.length) snap.parts = JSON.parse(JSON.stringify(r.parts));
   if (r.owls && r.owls.length) snap.owls = JSON.parse(JSON.stringify(r.owls));   // v41.78 — an owl is found by the words its line had then
+  if (r.scan) snap.scan = r.scan;   // v41.80
   return snap;
 }
 function pushHistory(r) {
   if (!Array.isArray(r.history)) r.history = [];
   r.history.unshift(historySnapshot(r));
-  if (r.history.length > HISTORY_MAX) r.history = r.history.slice(0, HISTORY_MAX);
+  if (r.history.length > HISTORY_MAX) { r.history.slice(HISTORY_MAX).forEach(scanDrop); r.history = r.history.slice(0, HISTORY_MAX); }   // v41.80 — a scan only that version named goes
 }
 // Restoring is itself an edit, so the current state is pushed onto history
 // first — restoring the wrong version must never be a one-way door.
@@ -20868,6 +20881,7 @@ async function restoreVersion(id, idx) {
   // Restoring across the collection boundary in either direction: a snapshot
   // with parts puts them back, and one without must clear any that are there,
   // or the old parts would outlive the version that held them.
+  if (v.scan) r.scan = v.scan; else if (Array.isArray(v.parts) && v.parts.length && !isCollection(r)) delete r.scan;   // v41.80 — one recipe's scan is not the collection's
   if (Array.isArray(v.parts) && v.parts.length) r.parts = JSON.parse(JSON.stringify(v.parts));
   else delete r.parts;
   if (v.owls) r.owls = v.owls.concat(r.owls || []);   // v41.78 — those of that version, and today's where their line is the same
@@ -28344,7 +28358,7 @@ function rlBackForget() {
 // They lead somewhere while that kitchen is linked with ours, and read as plain words otherwise.
 function rlRehome(rec, from) {
   var one = function(x) {
-    if (x) delete x.owls;                      // v41.78 — their owl's questions are in their kitchen
+    if (x) { delete x.owls; delete x.scan; }   // v41.78 — their owl's questions are in their kitchen; v41.80 — and so is the picture
     if (!x || !Array.isArray(x.links)) return;
     x.links = x.links.map(function(l) {
       var h = (l && l.h) || from || '', o = { t: l && l.t, to: l && l.to };
@@ -28453,6 +28467,7 @@ function partActionsHtml(coll, p) {
     + '<button class="action-btn" onclick="shopFromRecipe(' + q + ')">🛒 Shopping list</button>'
     + '<button class="action-btn" onclick="mealFromRecipe(' + q + ')" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>'
     + slowBtn(p, q) + cowBtn(p)   // v41.67
+    + scanBtns(ref, p)            // v41.80
     + '<button class="action-btn" onclick="promotePartToRecipe(' + coll.id + ',' + jsA(p.uid) + ')" '
     + 'title="Make this a recipe of its own">⤴ Make its own</button>'
     + (hhMayDelete()
@@ -28461,7 +28476,7 @@ function partActionsHtml(coll, p) {
       : '<button class="action-btn" style="color:var(--danger);border-color:#E8B0B0;" '   // v39.55
         + 'onclick="askAdminDelete(' + coll.id + ',' + jsA(p.uid) + ')" title="Only your kitchen’s owner and admins delete recipes — this asks them to">🗑️ Ask an admin to delete</button>')
     + cooked
-    + '</div></div>';
+    + '</div>' + scanBox(ref, p) + '</div>';
 }
 window.partActionsHtml = partActionsHtml;
 
@@ -28555,7 +28570,8 @@ function recipeToPart(r) {
     // Dessert, rather than both becoming whatever the first one was.
     category: r.category, difficulty: r.difficulty,
     links: r.links,                   // v39.53 — and its links to other recipes
-    owls: r.owls                      // v41.78 — and the owls beside its lines
+    owls: r.owls,                     // v41.78 — and the owls beside its lines
+    scan: scanOf(r)                   // v41.80 — and the picture it was read from
   }, 0);
 }
 // A selected COLLECTION contributes its recipes rather than becoming a part of
@@ -28564,7 +28580,7 @@ function recipeToPart(r) {
 function selectionAsParts(list) {
   var out = [];
   list.forEach(function(r) {
-    if (isCollection(r)) recipeParts(r).forEach(function(p){ out.push(p); });
+    if (isCollection(r)) recipeParts(r).forEach(function(p){ var all = scanOf(p) || scanOf(r); if (all) p = Object.assign({}, p, { scan: all }); out.push(p); });   // v41.80 — a page read as a collection is each one's source
     else out.push(recipeToPart(r));
   });
   return out;
@@ -28583,6 +28599,7 @@ async function collectSelectedInto(targetId) {
     toast('A collection cannot be added to itself'); return;
   }
 
+  if (chosen.some(function(r){ return r._po; })) await hydratePhotosFromIDB();   // v41.80 — a scan of before, still in this device's store
   var incoming = selectionAsParts(chosen);
   if (!incoming.length) { toast('Nothing in those recipes to collect'); return; }
   // The photos have to be copied out HERE, before the originals leave the list:
@@ -28888,6 +28905,7 @@ function recipeFromPart(coll, part) {
     uid: part.uid,                    // the identity it has carried since import
     links: part.links,                // v39.53 — its links to other recipes
     owls: part.owls,                  // v41.78
+    scan: scanOf(part) || scanOf(coll),   // v41.80 — the picture it was read from, or the page they all were
     name: part.name,
     emoji: emojiFor(part.name, part.category || coll.category),
     category: part.category || coll.category,
@@ -28962,6 +28980,7 @@ function collapseCollectionIfThin(coll) {
     coll.steps = last.steps;
     if (last.links && last.links.length) coll.links = last.links; else delete coll.links;   // v39.53
     if (last.owls && last.owls.length) coll.owls = last.owls; else delete coll.owls;        // v41.78
+    if (scanOf(last)) coll.scan = scanOf(last);                                              // v41.80
     if (last.servings) coll.servings = last.servings;
     if (last.prep) coll.prep = last.prep;
     coll.parts = [];
@@ -29208,10 +29227,9 @@ function drawView(){
         <button class="action-btn" onclick="shopFromRecipe(${r.id})">🛒 Shopping list</button>
         ${isCollection(r) ? '' : `<button class="action-btn" onclick="mealFromRecipe(${r.id})" title="Put it on a day of the weekly meal plan">📅 Meal plan</button>`}
         ${slowBtn(r, r.id)}${cowBtn(r)}
-        ${r.originalPhoto ? `<button class="action-btn" id="origPhotoBtn-${r.id}" onclick="toggleOriginalPhoto(${r.id})">📸 Show Original</button>` : ''}
-        ${r.originalPhoto ? `<button class="action-btn" style="color:var(--danger);" onclick="removeOriginalPhoto(${r.id})">🗑️ Remove Original</button>` : ''}
+        ${scanBtns(r.id, r)}
       </div>
-      ${r.originalPhoto ? `<div id="origPhotoBox-${r.id}" style="display:none;margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px;">ORIGINAL SCAN</div><img\u0020src="${escA(r.originalPhoto)}" style="width:100%;border-radius:8px;border:1px solid var(--border);" alt="Original recipe photo"></div>` : ''}
+      ${scanBox(r.id, r)}
       
     </div>`;
   document.getElementById('viewOverlay').classList.add('open');
@@ -31553,6 +31571,173 @@ function kvKeys(prefix) {
   }); });
 }
 window.kvGet = kvGet; window.kvPut = kvPut; window.kvDel = kvDel; window.kvKeys = kvKeys;
+
+// ─── THE PICTURE A RECIPE WAS READ FROM (v41.80) ─────────────────────────────
+// Tony, 1 Jan 2027: a recipe scanned from a handwritten page was gathered into a collection and its scan was gone, and
+// undoing it on another device did not bring it back. It was kept under the recipe's number, on the scanning device
+// only, and a part had no room for it. Now the picture has a name of its own (`scan`, on the recipe or on the part),
+// which goes wherever the recipe goes; the picture stays where it is:
+//  · on the device, `tonys_kv` `scan:<name>` as it was taken — read only when somebody asks to see it;
+//  · in the cloud, households/{hid}/scans/{name} = { d: a JPEG small enough for a document, at } — for the kitchen's own
+//    members (linked kitchens never read it, so a 🔒 recipe's scan needs no second place).
+// `mkn_scan_q`: what this device still has to do there — 1 to send, a negative time = no longer wanted since then: it is
+// deleted an hour later, and only if no recipe, no part and no earlier version names it by then (Undo, a copy of it).
+var SCAN_ID = /^s[0-9a-z]{9,20}$/, SCAN_KV = 'scan:', SCAN_Q_KEY = 'mkn_scan_q', SCAN_MAX = 600000, SCAN_WAIT = 36e5;
+var _scanMem = {}, _scanMoved = false, _scanRun = null, _scanTimer = null;
+function scanQ() { try { var q = JSON.parse(localStorage.getItem(SCAN_Q_KEY) || '{}'); return q && typeof q === 'object' && !Array.isArray(q) ? q : {}; } catch (e) { return {}; } }
+function scanQSet(id, v) {
+  var q = scanQ(); if (v === null) delete q[id]; else q[id] = v;
+  try { if (Object.keys(q).length) localStorage.setItem(SCAN_Q_KEY, JSON.stringify(q)); else localStorage.removeItem(SCAN_Q_KEY); } catch (e) {}
+}
+function scanNew(url) {
+  var id = 's' + Date.now().toString(36) + (Math.random().toString(36).slice(2) + '000000').slice(0, 6);
+  _scanMem[id] = url; scanQSet(id, 1);   // in memory until the device has it
+  kvPut(SCAN_KV + id, url).then(function () { delete _scanMem[id]; }).catch(function (e) { syncLog('error', 'A scan could not be kept on this device', String((e && (e.name || e.message)) || e).slice(0, 120)); });
+  scanSoon();
+  return id;
+}
+// The name of a recipe's (or a part's) scan; one of before v41.80 gets its name here, whatever is about to happen to it.
+function scanOf(x) {
+  if (!x) return undefined;
+  if (!SCAN_ID.test(x.scan || '')) {
+    if (!/^data:image\//.test(x.originalPhoto || '')) return undefined;
+    x.scan = scanNew(x.originalPhoto);
+  }
+  return x.scan;
+}
+function scansIn(x, out) {
+  if (x && SCAN_ID.test(x.scan || '')) out[x.scan] = 1;
+  ((x && x.parts) || []).concat((x && x.history) || []).forEach(function (y) { scansIn(y, out); });
+  return out;
+}
+function scansUsed() { var u = {}; recipes.forEach(function (r) { scansIn(r, u); }); return u; }
+function scanDrop(x) { Object.keys(scansIn(x, {})).forEach(function (id) { scanQSet(id, -Date.now()); }); }
+function scanRef(hid, id) { return hhRef(hid).collection('scans').doc(id); }
+function scanCloud() { return !!(_cloudLayout === 'households' && _cloudHid && window._fbDb && window._fbUser && navigator.onLine && (!window._selfTestRunning || window._scanUnderTest)); }
+function scansWaiting() { var q = scanQ(), u = scansUsed(); return !readerHere() && Object.keys(q).some(function (id) { return q[id] === 1 && u[id]; }); }
+// Small enough for a document, and still readable: the largest that fits. '' = not a picture this browser can open.
+function scanShrink(url) {
+  return new Promise(function (res) {
+    if (url.length <= SCAN_MAX && SHOP_JPEG.test(url)) return res(url);
+    var img = new Image(), out = '';
+    img.onerror = function () { res(''); };
+    img.onload = function () {
+      [[1800, 0.8], [1800, 0.65], [1600, 0.6], [1400, 0.55], [1200, 0.5], [900, 0.45]].some(function (a) {
+        var k = Math.min(1, a[0] / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', a[1]); return out.length <= SCAN_MAX;
+      });
+      res(out.length <= SCAN_MAX && SHOP_JPEG.test(out) ? out : '');
+    };
+    img.src = url;
+  });
+}
+// The picture itself: this device's, else the cloud's (kept here from then on). '' = the device that holds it has not sent it yet.
+async function scanGet(id) {
+  var d = _scanMem[id] || await kvGet(SCAN_KV + id).catch(function () { return ''; });
+  if (d) return d;
+  if (!scanCloud()) throw new Error('no connection to the cloud');
+  var s = await scanRef(_cloudHid, id).get(); countCloudRead();
+  d = (s.exists && (s.data() || {}).d) || '';
+  if (!SHOP_JPEG.test(d)) return '';
+  kvPut(SCAN_KV + id, d).catch(function () {});
+  return d;
+}
+// The scans kept the old way move over: the old copy goes once the new one is on the device.
+async function scansTake() {
+  if (readerHere() || (window._selfTestRunning && !window._scanUnderTest)) return 0;
+  if (recipes.some(function (r) { return r._po && !r.originalPhoto; })) await hydratePhotosFromIDB();   // (a read of the cloud can come before this device's own pictures)
+  var n = 0, list = cloudBound(recipes).filter(function (r) { return /^data:image\//.test(r.originalPhoto || ''); });
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i], url = r.originalPhoto, id = scanOf(r);
+    try { if (!(await kvGet(SCAN_KV + id))) await kvPut(SCAN_KV + id, url); } catch (e) { continue; }   // no room: it stays as it was
+    r.originalPhoto = ''; delete r._po; r.updatedAt = (r.updatedAt || 0) + 1; n++;
+  }
+  if (n) syncLog('photo', n + ' scan(s) kept on this device now belong to their recipes, and go to the cloud');
+  if (n || _scanMoved) { _scanMoved = false; saveData(); }
+  return n;
+}
+// After a read of the cloud: a scan only this device holds, whose recipe was gathered into a collection or changed on
+// another device meanwhile, goes to where the recipe is now (a part keeps the recipe's uid).
+function scansSeen() {
+  var out = [], one = function (x) { if (x.uid && (x.scan || x.originalPhoto)) out.push({ uid: x.uid, scan: x.scan, url: x.originalPhoto }); };
+  recipes.forEach(function (r) { one(r); recipeParts(r).forEach(one); });
+  return out;
+}
+function scansCarry(was) {
+  var q = scanQ(), at = {}, n = 0;
+  if (!was.length || readerHere()) return 0;
+  recipes.forEach(function (r) { [r].concat(recipeParts(r)).forEach(function (x) { if (x.uid) at[x.uid] = { x: x, r: r }; }); });
+  was.forEach(function (w) {
+    var t = at[w.uid]; if (!t || t.x.scan || t.x.originalPhoto) return;
+    var id = q[w.scan] === 1 ? w.scan : (!w.scan && w.url ? scanOf({ originalPhoto: w.url }) : '');
+    if (!id) return;                     // sent before: the cloud's word stands (removed on another device)
+    t.x.scan = id; t.r.updatedAt = (t.r.updatedAt || 0) + 1; n++;
+  });
+  if (n) _scanMoved = true;
+  return n;
+}
+function scanFlush() {
+  if (!_scanRun) _scanRun = scanSend().catch(function (e) { syncLog('photo', 'Sending the scans stopped', String((e && (e.code || e.message)) || e).slice(0, 120)); return 0; }).then(function (n) { _scanRun = null; return n; });
+  return _scanRun;
+}
+async function scanSend() {
+  if (!scanCloud() || readerHere()) return 0;
+  var hid = _cloudHid, q = scanQ(), ids = Object.keys(q), sent = 0;
+  for (var i = 0; i < ids.length && hid === _cloudHid; i++) {
+    var id = ids[i], u = scansUsed(), d = '', small = '';
+    if (q[id] === 1) {
+      if (!u[id]) continue;
+      d = _scanMem[id] || await kvGet(SCAN_KV + id); small = d ? await scanShrink(d) : '';
+      if (hid !== _cloudHid) break;
+      if (small) { await scanRef(hid, id).set({ d: small, at: Date.now() }); sent++; }
+      else syncLog('photo', d ? 'A scan could not be made small enough for the cloud: it stays on this device' : 'A scan to be sent is no longer on this device');
+      scanQSet(id, null);
+    } else if (u[id]) scanQSet(id, (_scanMem[id] || await kvGet(SCAN_KV + id)) ? 1 : null);   // wanted again: sent again, if it is here
+    else if (Date.now() + q[id] > SCAN_WAIT && recipes.length) { await scanRef(hid, id).delete(); await kvDel(SCAN_KV + id); scanQSet(id, null); }
+  }
+  if (sent) syncLog('photo', 'Sent ' + sent + ' scan(s) to the cloud');
+  return sent;
+}
+function scanSoon() {
+  clearTimeout(_scanTimer);
+  if (window._selfTestRunning) return;
+  _scanTimer = setTimeout(function () { scansTake().then(scanFlush).catch(function () {}); }, 2500);
+}
+function scanForget() {
+  var q = scanQ(), aside = ''; _scanMem = {};
+  try { aside = localStorage.getItem(LOCAL_SETASIDE_KEY) || ''; } catch (e) {}   // changes kept for an account that left before sending them: their scans wait with them
+  Object.keys(q).forEach(function (id) { if (q[id] !== 1 || aside.indexOf(id) === -1) { delete q[id]; scanQSet(id, null); } });
+  return kvKeys(SCAN_KV).then(function (l) { return Promise.all(l.filter(function (k) { return q[k.slice(SCAN_KV.length)] !== 1; }).map(kvDel)); }).catch(function () {});
+}
+// In a backup file: every scan the recipes name, this device's or the cloud's.
+async function scansForBackup() {
+  var out = {}, ids = Object.keys(scansUsed()), miss = 0;
+  for (var i = 0; i < ids.length; i++) { var d = ''; try { d = await scanGet(ids[i]); } catch (e) {} if (d) out[ids[i]] = d; else miss++; }
+  if (miss) syncLog('photo', miss + ' scan(s) could not be put into the backup', 'not on this device, and not in the cloud or no connection');
+  return ids.length > miss ? out : null;
+}
+async function scansFromBackup(got) {
+  var ids = Object.keys(got && typeof got === 'object' ? got : {}).filter(function (id) { return SCAN_ID.test(id) && /^data:image\//.test(got[id]); }), n = 0;
+  for (var i = 0; i < ids.length; i++) { try { if (!(await kvGet(SCAN_KV + ids[i]))) { await kvPut(SCAN_KV + ids[i], got[ids[i]]); } scanQSet(ids[i], 1); n++; } catch (e) {} }
+  if (n) scanSoon();
+  return n;
+}
+// The buttons and the picture under a recipe, and under one recipe of a collection (`ref`: its number, or partRef's words).
+function scanAt(ref) { var f = findPart(ref); return f ? f.part : recipes.find(function (x) { return x.id === ref; }) || null; }
+function scanHas(x) { return !!(x && (SCAN_ID.test(x.scan || '') || x.originalPhoto)); }
+function scanBtns(ref, x) {
+  var q = typeof ref === 'number' ? ref : jsA(ref);
+  return !scanHas(x) ? '' : '<button class="action-btn" id="origPhotoBtn-' + escA(ref) + '" onclick="toggleOriginalPhoto(' + q + ')">📸 Show Original</button>'
+    + (readerHere() ? '' : '<button class="action-btn" style="color:var(--danger);" onclick="removeOriginalPhoto(' + q + ')">🗑️ Remove Original</button>');
+}
+function scanBox(ref, x) {
+  return !scanHas(x) ? '' : '<div id="origPhotoBox-' + escA(ref) + '" style="display:none;margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px;">ORIGINAL SCAN</div>'
+    + '<img\u0020' + (x.originalPhoto ? 'src="' + escA(x.originalPhoto) + '" ' : '') + 'style="width:100%;border-radius:8px;border:1px solid var(--border);" alt="Original recipe photo"></div>';
+}
+window.scanOf = scanOf; window.scanNew = scanNew; window.scanGet = scanGet; window.scansTake = scansTake; window.scansCarry = scansCarry; window.scansSeen = scansSeen; window.scanFlush = scanFlush;
+window.scanShrink = scanShrink; window.scanDrop = scanDrop; window.scanQ = scanQ; window.scanQSet = scanQSet; window.scansUsed = scansUsed; window.scansForBackup = scansForBackup; window.scansFromBackup = scansFromBackup; window.scanForget = scanForget;
 
 var _aiCacheHits = 0, _aiCacheMisses = 0;
 
@@ -34376,6 +34561,7 @@ function applyParsedOntoRecipe(r, parsed) {
   if (parsed.servings) r.servings = parsed.servings;
   if (parsed.source)   r.source = parsed.source;
   if (parsed.notes)    r.notes = parsed.notes;
+  if (parsed._originalPhoto) { scanDrop({ scan: r.scan }); r.scan = scanNew(parsed._originalPhoto); delete r.originalPhoto; }   // v41.80 — the page just read is its source now
   // Deliberately NOT `by`: a byline is a part's field, and an ordinary recipe
   // has nowhere to show one. Writing it here would add a key that nothing
   // reads, normalises or exports.
@@ -34959,7 +35145,7 @@ function importParsedNow(parsed, overlayId) {
     // v38.90 — nothing given is nothing, not "-": the editor showed "-" in Prep time and the cards "⏱ -"
     prep: parsed.prep || '', servings: parsed.servings || '',
     source: parsed.source || '',
-    originalPhoto: parsed._originalPhoto || '',
+    scan: parsed._originalPhoto ? scanNew(parsed._originalPhoto) : undefined,   // v41.80 — (it was `originalPhoto`, on this device alone)
     bg: rndBg(), fav: false,
     notes: parsed.notes || '',
     ingredients: parsed.ingredients || [],
@@ -35063,6 +35249,7 @@ function idbGetAll() {
 }
 // Wipe every stored photo (used by Reset — otherwise photos would be orphaned in IDB).
 function idbClearAll() {
+  scanForget();   // v41.80 — every place that clears the recipes' photos clears the scans
   if (!_idbAvailable) return Promise.resolve();
   return idbStore('readwrite').then(function(s) { return new Promise(function(res) {
     var r = s.clear(); r.onsuccess = function(){res();}; r.onerror = function(){res();}; }); })
@@ -35279,6 +35466,7 @@ function normalizePart(p, idx) {
   var plk = recipeLinksClean(p.links);
   if (plk.length) out.links = plk;
   var pow = recipeOwlsClean(p.owls); if (pow.length) out.owls = pow;   // v41.78
+  if (SCAN_ID.test(p.scan)) out.scan = p.scan;                         // v41.80 — the picture it was read from
   // The SAME coercion as a flat recipe, not a second subtly different one. The
   // AI returns ingredients as bare strings often enough that this matters, and
   // since v36.4 it is also what turns the article's own `g` sub-headings into
@@ -35576,6 +35764,7 @@ function normalizeRecipe(r) {
   // v39.53 — its links to other recipes: only when it has some, so the thousands without carry no new field
   if (r.links !== undefined) { var lks = recipeLinksClean(r.links); if (lks.length) r.links = lks; else delete r.links; }
   if (r.owls !== undefined) { var ows = recipeOwlsClean(r.owls); if (ows.length) r.owls = ows; else delete r.owls; }   // v41.78
+  if (r.scan !== undefined && !SCAN_ID.test(r.scan)) delete r.scan;   // v41.80 — the name of the picture it was read from
   // 3.4 — last few revisions, capped. See pushHistory for why the cap matters.
   if (!Array.isArray(r.history)) r.history = [];
   r.history = r.history.filter(function(v){ return v && typeof v === 'object' && v.name !== undefined; }).slice(0, 3);
@@ -37905,7 +38094,7 @@ async function refreshRecipeFromCloud(id) {
   pushHistory(local);
   var keptHistory  = local.history;
   var keptPhoto    = local.photo;
-  var keptOriginal = local.originalPhoto;
+  var keptOriginal = local.originalPhoto, scansWere = scansSeen();   // v41.80
 
   // Mutate in place: `recipes`, `viewId` and any open dialog all hold this exact
   // object, and replacing the array entry would leave them pointing at the old one.
@@ -37918,6 +38107,7 @@ async function refreshRecipeFromCloud(id) {
   // "deleted". Keeping the local one is the same rule loadFromFirestore follows.
   if (!local.photo && keptPhoto) local.photo = keptPhoto;
   if (!local.originalPhoto && keptOriginal) local.originalPhoto = keptOriginal;
+  scansCarry(scansWere);   // v41.80 — a scan not sent yet stays with it
 
   _cloudRecipeBase[id]  = d.updatedAt === undefined ? null : d.updatedAt;
   _cloudRecipeStamp[id] = hashStr(d.r || '');
@@ -38129,6 +38319,7 @@ async function saveToFirestore() {
     _cloudSaveStep = '';
 
     setTimeout(function() { window._justSaved = false; }, 5000);
+    scanSoon();        // v41.80
     _offlineQueue = false;
     try { localStorage.removeItem('tonys_offline_queue'); } catch(e) {}
 
@@ -38249,7 +38440,7 @@ async function _loadFromFirestoreInner(user) {
   // taken for a device without them, and what it alone held was not kept (nor sent)
   if (window._photosBack) { try { await Promise.race([window._photosBack, new Promise(function(r){ setTimeout(r, 8000); })]); } catch(e) {} }
   // originalPhoto is local-only (never synced) — remember it so a cloud load doesn't drop it
-  var _localOrig = {};
+  var _localOrig = {}, _scansWere = scansSeen();   // v41.80 — and where the scans were
   recipes.forEach(function(r) { if (r.originalPhoto) _localOrig[r.id] = r.originalPhoto; });
   // History DOES travel per-recipe (v32.3 — it is the only cloud shape now), but
   // a document written before 5.4, or one whose recipe was too large to write, has
@@ -38433,6 +38624,7 @@ async function _loadFromFirestoreInner(user) {
       }
     }
 
+    if (scansCarry(_scansWere) || hasData || skipFanout) scanSoon();   // v41.80
     if (hasData || skipFanout) setTimeout(function(){ photosAfterLoad(meta); }, 1500);   // v41.19 — asked for, and sent
 
     // Step 2: Set up listeners for FUTURE remote changes only.
@@ -40715,7 +40907,8 @@ async function signOut() {
       message:'Your recipes stay safe in the cloud and come back when you sign in again.', okLabel:'Sign out' })) return;
   // v38.40 — and they are not left on this device for whoever uses it next (a shared computer or tablet),
   // unless changes made here have not reached the cloud yet: those stay, kept for this account.
-  var keep = typeof localUnsent === 'function' && localUnsent();
+  if (scansWaiting()) await Promise.race([scanFlush(), new Promise(function(r){ setTimeout(r, 6000); })]);   // v41.80 — a scan not sent yet goes first
+  var keep = typeof localUnsent === 'function' && (localUnsent() || scansWaiting());
   signOutNow();
   if (!keep && typeof localCopyClear === 'function' && (!window._selfTestRunning || window._localScopeTest)) localCopyClear('signed out').catch(function(){});
   else if (keep) toast('Changes not yet sent stay on this device until you sign in again.', 7000);
@@ -43452,6 +43645,7 @@ var HELP_SYSTEM_PROMPT = [
   "Via + Add Recipe ▾ (and 📁 Files & backup ▾ for a file):",
   "- 🔗 Import from URL: paste any recipe website URL — app fetches and extracts the recipe via AI (the recipe's words — never the page's photo, see the next line)",
   "- AN IMPORT NEVER BRINGS A PHOTO (v39.73): importing — from a link (a website, YouTube, Instagram, Facebook, TikTok), a file, pasted text or a scan — brings the recipe's words only: its name, ingredients, steps, notes and the link it came from. The page's own photo is NOT copied, taken or saved — on purpose: a photo belongs to whoever took it. So a newly imported recipe has no photo, and shows an emoji in its place. To give it one: open the recipe and tap 📷 Add photo on its picture — upload your own from the device, or 🔍 search the web's free photo libraries (the photographer's credit is kept with it); for many recipes at once, ··· More → 🧹 Tidy up → 📸 Auto-fetch missing photos. NEVER say that an import copies, takes, saves or adds the recipe's photo automatically — it does not. (A scan keeps the picture YOU took of the page, under 📸 Show Original in the recipe; that is your own picture of the page, not a photo of the dish.)",
+  "- 📸 THE PAGE A RECIPE WAS SCANNED FROM (v41.80; also asked as 'where is my scan', 'the handwritten recipe', 'the original photo is gone'): a recipe read with 📷 Scan recipe keeps the picture it was read from. In the open recipe, 📸 Show Original shows it, 🙈 Hide Original puts it away, and 🗑️ Remove Original discards the picture only. The picture belongs to its recipe: it goes with it into a 📚 collection (there each recipe has its own 📸 Show Original, among its buttons under 'This recipe only') and out of it again (⤴ Make its own, ✂️ Split them up, ↩︎ Undo). When several recipes were read from one page, the page is the collection's. Signed in, it is kept in the cloud as well, for the members of your own kitchen only (a linked kitchen, or somebody you share the recipe with, does not get it), so every device can show it. A scan made before v41.80 was on the scanning device alone: open the app once on THAT device and it goes to the cloud by itself; until then another device says 'The original has not reached the cloud yet'. A 💾 backup holds the scans too. When a recipe is deleted its scan is deleted an hour later, so ↩︎ Undo brings back both.",
   "- 📄 A PAGE THAT PUBLISHES ITS RECIPE (v39.68): most recipe sites describe their recipe in a standard form (the one search engines read). When the page has it, the recipe is taken from it as the site wrote it — at once, without the AI — and the preview says '📄 Taken as the site itself publishes it'. A page without it is read by the AI as before",
   "- 📜 A LONG PAGE WITH ONE RECIPE IS READ WHOLE (v40.67): a long article (a story, then the recipe, then many comments) is first outlined to find its recipes, then each is read on its own. A recipe whose method is set out under its own headings — 'cooking the beans:', 'preparing the vegetables:', 'to serve:' — used to have those headings taken for recipes, and parts of the method were lost. Now a recipe's own sections stay with it, the whole page is read in one go when it holds one recipe, and every step is copied in full and in order, each section kept as a sub-heading in the method. A page that still comes in with steps missing: look in the sync log (⚙️ → 🔧 Troubleshooting → Logging & debugging) — its 'import' lines say how the page was read — and tell us the page's link",
   "- ✕ STOPS AN IMPORT (v40.51): closing an import window with ✕ (or Escape on a computer, or the phone's Back) while it is still working stops that import at once — from a link (a page, a collection, a video read by Google), pasted text, a photo or screenshots, or a video file. No more pages are opened and nothing more is asked of the AI; nothing was saved (an import adds a recipe only when you press ✓ Add to My Collection), and the next import starts clean. Something already sent (the AI reading a page, Google watching a video) still finishes on the server and counts towards the AI allowance; its answer is dropped. While an import is working, a tap outside its window does not close it — use ✕. Starting another import in the same window stops the one before it too. The sync log notes 'The import was stopped'.",
@@ -47991,6 +48185,7 @@ async function backupPayloadWithLanguages() {
   var payload = backupPayload();
   var langs = await backupLanguages();
   if (langs) payload.languages = langs;
+  var scans = await scansForBackup(); if (scans) payload.scans = scans;   // v41.80
   return payload;
 }
 window.backupLanguages = backupLanguages; window.backupPayloadWithLanguages = backupPayloadWithLanguages;
@@ -48184,7 +48379,7 @@ async function backupRestoreFile(event) {
       return;
     }
     var added;
-    try { added = await applyBackupMerge(plan); }
+    try { added = await applyBackupMerge(plan); await scansFromBackup(backup.scans); }
     catch(err){ toast('\u274c Could not add them: '+err.message); return; }
     toast('\u2705 Added '+added.length+' recipe'+(added.length===1?'':'s')+' back'
       +(plan.already.length?' \u2014 the other '+plan.already.length
@@ -48202,6 +48397,7 @@ async function backupRestoreFile(event) {
   // \u2500\u2500 the destructive one, unchanged except for how it was reached \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   try {
     recipes=migrateRecipes(restored);
+    await scansFromBackup(backup.scans);   // v41.80
     // Math.max.apply on an empty list yields -Infinity, and on a very large one
     // can overflow the argument limit. reduce is safe on both.
     var maxId=recipes.reduce(function(m,r){ return Math.max(m, r.id||0); }, 0);

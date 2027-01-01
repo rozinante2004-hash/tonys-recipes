@@ -383,6 +383,19 @@ await check('jo, in L2, reads the secrets of her own kitchen', Promise.all([getD
   getDocs(collection(jo, 'households/L2/secretRecipes')), getDoc(doc(jo, 'households/L2/state/secretIndex'))]), true);
 await check('…but, a viewer, writes none',                   setDoc(doc(jo, 'households/L2/secretRecipes/3'), { name: 'Y' }), false);
 await check('ivy, its owner, deletes one',                   deleteDoc(doc(ivy, 'households/L2/secretPhotos/3')), true);
+// v41.80 — the pictures recipes were read from: the household's own, never a linked household's; each a JPEG that fits a document
+const scanPic = (more) => ({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(149990), at: 5, ...more }), SCN = 'households/L2/scans/';
+await check('a scan: ivy keeps one, as large as they get',   setDoc(doc(ivy, SCN + 'sabc1234567'), scanPic()), true);
+await check('…jo, a viewer in L2, sees it',                  getDoc(doc(jo, SCN + 'sabc1234567')), true);
+await check('…but keeps none',                               setDoc(doc(jo, SCN + 'sabc1234568'), scanPic()), false);
+await check('…nor removes it',                               deleteDoc(doc(jo, SCN + 'sabc1234567')), false);
+await check('…hank, whose kitchen is linked, does not see it', getDoc(doc(hank, SCN + 'sabc1234567')), false);
+await check('…nor list them',                                getDocs(collection(hank, 'households/L2/scans')), false);
+await check('…it must be a picture',                         setDoc(doc(ivy, SCN + 'sabc1234569'), scanPic({ d: 'https://evil.example/x.jpg' })), false);
+await check('…of a size that fits',                          setDoc(doc(ivy, SCN + 'sabc1234569'), scanPic({ d: 'data:image/jpeg;base64,' + 'QUJD'.repeat(150100) })), false);
+await check('…with nothing beside it',                       setDoc(doc(ivy, SCN + 'sabc1234569'), scanPic({ name: 'Soup' })), false);
+await check('…under a name of the right kind',               setDoc(doc(ivy, SCN + 'photo'), scanPic()), false);
+await check('…ivy removes it',                               deleteDoc(doc(ivy, SCN + 'sabc1234567')), true);
 await check('jo, in L2, reads L1\'s recipes too', (async () => { await setDoc(doc(jo, 'homes/jo'), { hid: 'L2', at: 1 });
   await getDoc(doc(jo, 'households/L1/recipes/7')); })(), true);
 await check('a household not linked reads nothing', (async () => { await setDoc(doc(kim, 'homes/kim'), { hid: 'L3', at: 1 });

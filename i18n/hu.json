@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798796220900,
- "count": 4397,
+ "count": 4399,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -2380,6 +2380,8 @@
   "The older route: {1} files committed to the repo's {2} folder. Still read, and still fine from a computer. {3} — reading and uploading both go through the same API — so prefer Synced above unless you have a reason not to.": "A régebbi út: {1} fájl a repó {2} mappájába commitolva. Így is olvasható, és számítógépről továbbra is jó. {3} — az olvasás és a feltöltés is ugyanazon az API-n megy keresztül — ezért inkább a Szinkronizáltat válaszd, hacsak nincs rá okod, hogy ne.",
   "The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.": "Ezt a hentesek régen maguknak tartották meg: minden tehénben csak egy van. Grillezd forrón és gyorsan.",
   "The order of the departments": "A részlegek sorrendje",
+  "The original could not be loaded just now. Check your connection and try again.": "Az eredetit most nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "Az eredeti még nem ért fel a felhőbe. Nyisd meg az alkalmazást azon a készüléken, amelyen beszkennelték, és ide is megérkezik.",
   "The owl will be there once the recipe is saved.": "A bagoly ott lesz, amint elmented a receptet.",
   "The page links to {1} more recipe(s)": "Az oldal {1} további receptre hivatkozik",
   "The password was not changed: {1}": "A jelszó nem változott meg: {1}",

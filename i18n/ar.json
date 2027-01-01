@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798796220900,
- "count": 4611,
+ "count": 4613,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2489,6 +2489,8 @@
   "The older route: {1} files committed to the repo's {2} folder. Still read, and still fine from a computer. {3} — reading and uploading both go through the same API — so prefer Synced above unless you have a reason not to.": "الطريقة القديمة: ملفات {1} تُحفظ في مجلد {2} بالمستودع. لا تزال تُقرأ، ولا تزال تعمل من الحاسوب. {3} — فالقراءة والرفع يمران عبر نفس الواجهة البرمجية — لذا يُفضَّل استخدام \"متزامن\" أعلاه ما لم يكن لديك سبب لغير ذلك.",
   "The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.": "القطعة التي كان الجزّارون يحتفظون بها لأنفسهم: في كل بقرة واحدة فقط. تُشوى بسرعة على نار قوية.",
   "The order of the departments": "ترتيب الأقسام",
+  "The original could not be loaded just now. Check your connection and try again.": "تعذّر تحميل الأصل الآن. تحقق من الاتصال وحاول مرة أخرى.",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "لم يصل الأصل إلى السحابة بعد. افتح التطبيق على الجهاز الذي مُسح عليه، وسيصل إلى هنا.",
   "The owl will be there once the recipe is saved.": "ستظهر البومة هناك بعد حفظ الوصفة.",
   "The page links to {1} more recipe(s)": "تحتوي هذه الصفحة على روابط لـ {1} وصفة إضافية",
   "The password was not changed: {1}": "لم تُغيَّر كلمة المرور: {1}",

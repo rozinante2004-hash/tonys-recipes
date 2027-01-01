@@ -532,7 +532,9 @@ try {
     console.log('A writer gathers recipes into a collection');
     const pair = await inPage(B, () => {
       const a = nextId++, b = nextId++;
-      recipes.push(normalizeRecipe({ id: a, name: 'E2E gather one', ingredients: [{ a: '1', n: 'leek' }], steps: ['cook'], updatedAt: Date.now() }));
+      // v41.80 — the first was scanned from a page, by an app of before: its scan is on this device only, under the recipe's number
+      const c = document.createElement('canvas'); c.width = 300; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 400); x.fillStyle = '#123'; x.fillRect(40, 60, 200, 12);
+      recipes.push(normalizeRecipe({ id: a, name: 'E2E gather one', originalPhoto: c.toDataURL('image/jpeg', 0.8), ingredients: [{ a: '1', n: 'leek' }], steps: ['cook'], updatedAt: Date.now() }));
       recipes.push(normalizeRecipe({ id: b, name: 'E2E gather two', ingredients: [{ a: '2', n: 'onions' }], steps: ['fry'], updatedAt: Date.now() }));
       saveData(); return [a, b];
     });
@@ -548,6 +550,11 @@ try {
     ok('…and reaches the cloud, with both recipes in it', await until(async () => {
       const c = await cloudRecipe(collId); return !!(c && Array.isArray(c.parts) && c.parts.length === 2);
     }));
+    // v41.80 — Tony, 1 Jan 2027: "the source photo was not included and has disappeared"
+    const scanName = ((await cloudRecipe(collId)) || { parts: [] }).parts.map(p => p.scan).filter(Boolean)[0];
+    const cloudScan = async () => scanName ? restDoc('households/' + HID + '/scans/' + scanName) : null;
+    ok('the scan of the first went into the collection with it', !!scanName);
+    ok('…and the picture itself is in the cloud, by itself', await until(async () => !!(await cloudScan())));
     ok('the two recipes leave the cloud — moved, not refused', await until(async () => !(await cloudRecipe(pair[0])) && !(await cloudRecipe(pair[1]))),
        JSON.stringify([!!(await cloudRecipe(pair[0])), !!(await cloudRecipe(pair[1]))]));
     ok('…and nobody is told off (no "not permitted")', await inPage(B, () => !document.getElementById('serviceErrorOverlay')));
@@ -557,6 +564,9 @@ try {
     ok('the owner\'s device has the collection, not the two on their own', await until(async () => {
       const n = await names(A); return n.includes('E2E gathered') && !n.includes('E2E gather one') && !n.includes('E2E gather two');
     }), JSON.stringify(await names(A)));
+    ok('…and can show the page it was scanned from, which was never on this device', await until(() => inPage(A, async (n) => {
+      const c = recipes.find(r => r.name === 'E2E gathered'), p = c && c.parts.find(x => x.scan === n); return !!p && /^data:image\/jpeg/.test(await scanGet(p.scan).catch(() => ''));
+    }, scanName)));
     console.log('…and splits it up again');
     await inPage(B, async (id) => { window.askConfirm = async () => true; await splitCollection(id); }, collId);
     ok('the collection leaves the cloud — moved into its recipes, not refused', await until(async () => !(await cloudRecipe(collId))));
@@ -565,6 +575,7 @@ try {
     ok('the owner\'s device has the two recipes again, and no collection', await until(async () => {
       const n = await names(A); return !n.includes('E2E gathered') && n.includes('E2E gather one') && n.includes('E2E gather two');
     }), JSON.stringify(await names(A)));
+    ok('…and the first still has its scan, in the recipe and in the cloud', (await inPage(A, () => (recipes.find(r => r.name === 'E2E gather one') || {}).scan)) === scanName && !!(await cloudScan()));
   }
 
   console.log('A read-only member');

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798796220900,
- "count": 4908,
+ "count": 4910,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4910,6 +4910,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "Оригинал ещё не попал в облако. Откройте приложение на устройстве, где его отсканировали, и он появится здесь.",
+  "The original could not be loaded just now. Check your connection and try again.": "Сейчас не удалось загрузить оригинал. Проверьте соединение и попробуйте ещё раз."
  }
 }

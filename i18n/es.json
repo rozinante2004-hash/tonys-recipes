@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798796220900,
- "count": 4608,
+ "count": 4610,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -2489,6 +2489,8 @@
   "The older route: {1} files committed to the repo's {2} folder. Still read, and still fine from a computer. {3} — reading and uploading both go through the same API — so prefer Synced above unless you have a reason not to.": "La ruta antigua: archivos {1} subidos a la carpeta {2} del repositorio. Se siguen leyendo, y sigue estando bien desde un ordenador. {3} — leer y subir pasan por la misma API — así que usa Sincronizado a menos que tengas un motivo para no hacerlo.",
   "The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.": "El que los carniceros se guardaban para ellos: solo hay uno en cada vaca. A la parrilla, fuerte y rápido.",
   "The order of the departments": "El orden de las secciones",
+  "The original could not be loaded just now. Check your connection and try again.": "No se ha podido cargar el original en este momento. Comprueba la conexión y vuelve a intentarlo.",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "El original aún no ha llegado a la nube. Abre la aplicación en el dispositivo donde se escaneó y llegará aquí.",
   "The owl will be there once the recipe is saved.": "El búho estará ahí cuando guardes la receta.",
   "The page links to {1} more recipe(s)": "La página enlaza a {1} receta(s) más",
   "The password was not changed: {1}": "No se cambió la contraseña: {1}",

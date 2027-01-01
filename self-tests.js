@@ -170,6 +170,27 @@ var WHY_NOT={
 };
 // v41.67 — a stage for 🐄 and 🏺 (kitchen-tools.js): the meal plan's (its recipes, its Monday 28 December 2026), and the device's own projects
 // put aside. T.cloud(hid): a kitchen whose document (T.doc) and photos (T.pics) are stood in for; T.fail refuses; T.other(items) is another phone.
+// v41.80 — scans: the recipes, the queue and the cloud's shelf are the test's own (T.docs; T.fail = no network)
+async function scanTestStage(fn) {
+  var real={ rec:recipes, next:nextId, ref:window.hhRef, save:window.saveData, toast:window.toast, ask:window.askConfirm, db:window._fbDb, user:window._fbUser, lay:_cloudLayout, hid:_cloudHid, hh:_household, q:localStorage.getItem('mkn_scan_q') }, before=await kvKeys('scan:'), sync=window._cloudSnapshotForTest();   // (a read of the fake cloud is counted like any other)
+  var c=document.createElement('canvas'); c.width=60; c.height=80; c.getContext('2d').fillRect(5,5,20,30);
+  var T={ docs:{}, reads:0, fail:false, saved:0, toast:'', pic:c.toDataURL('image/jpeg',0.8) }, bad=function(){ return Promise.reject(new Error('no network')); };
+  localStorage.removeItem('mkn_scan_q'); window.saveData=function(){ T.saved++; return true; }; window.toast=function(t){ T.toast=String(t); }; window.askConfirm=async function(){ return true; };
+  T.cloud=function(){
+    _cloudLayout='households'; _cloudHid='h-scan'; _household={ hid:'h-scan', role:'owner', name:'Test' }; window._fbDb={}; window._fbUser={ uid:'u-scan', email:'owner@example.com' };
+    window.hhRef=function(h){ if(h!=='h-scan') throw new Error('another kitchen: '+h); return { collection:function(k){ if(k!=='scans') throw new Error('not the scans: '+k); return { doc:function(id){ return {
+      set:function(d){ if(T.fail) return bad(); T.docs[id]=JSON.parse(JSON.stringify(d)); return Promise.resolve(); }, delete:function(){ if(T.fail) return bad(); delete T.docs[id]; return Promise.resolve(); },
+      get:function(){ if(T.fail) return bad(); T.reads++; return Promise.resolve({ exists:!!T.docs[id], data:function(){ return T.docs[id]; } }); } }; } }; } }; };
+  };
+  window._scanUnderTest=true;
+  try{ return await fn(T); }
+  finally {
+    window._scanUnderTest=false; window._cloudRestoreForTest(sync); recipes=real.rec; nextId=real.next; window.hhRef=real.ref; window.saveData=real.save; window.toast=real.toast; window.askConfirm=real.ask; window._fbDb=real.db; window._fbUser=real.user; _cloudLayout=real.lay; _cloudHid=real.hid; _household=real.hh;
+    await wait(20); var now=await kvKeys('scan:'); await Promise.all(now.filter(function(k){ return before.indexOf(k)===-1; }).map(kvDel));
+    if(real.q===null) localStorage.removeItem('mkn_scan_q'); else localStorage.setItem('mkn_scan_q', real.q);
+    var o=document.getElementById('viewOverlay'); if(o && o.classList.contains('open')) closeM('viewOverlay'); renderGrid();
+  }
+}
 async function toolsTestStage(fn) {
   await loadKitchenTools();
   return mealTestStage(async function(T){
@@ -26409,6 +26430,81 @@ window.SELF_TESTS = [
         if(box.style.display!=='none') throw new Error('second tap should hide the original again');
         closeM('viewOverlay');
       } finally { recipes=recipes.filter(function(r){return r.id!==testId;}); renderGrid(); }
+    } },
+  // v41.80 — Tony, 1 Jan 2027: two recipes gathered into a collection, and the handwritten page one of them was scanned from was gone
+  { id:'scan_travels', group:'Features', name:'📸 A recipe’s scan goes with it: into a collection, out of it, split, one left, an earlier version, a copy — and never to another kitchen (v41.80)',
+    test: async()=>{
+      await scanTestStage(async function(T){
+        var A='sabcdefgh1', B='sabcdefgh2', r=normalizeRecipe({ id:5001, uid:'u-scan-a', name:'Grandma’s kugel', scan:A, ingredients:[{a:'1',n:'noodle'}], steps:['Bake'], updatedAt:5 });
+        if(r.scan!==A) throw new Error('normalizeRecipe lost it'); if('scan' in normalizeRecipe({ id:5002, name:'x', scan:'"><img src=x>' })) throw new Error('a name that is none was kept');
+        if(!/"scan":"sabcdefgh1"/.test(JSON.stringify(slimRecipeForCloud(r)))) throw new Error('the cloud’s recipe does not name it');
+        var p=recipeToPart(r); if(p.scan!==A || p.uid!=='u-scan-a') throw new Error('not carried into a collection: '+JSON.stringify(p));
+        var coll=normalizeRecipe({ id:5003, uid:'u-scan-c', name:'Both', parts:[p, { uid:'u-scan-b', name:'Soup', ingredients:[{a:'1',n:'leek'}], steps:['Cook'] }], updatedAt:5 });
+        if(coll.parts[0].scan!==A || coll.parts[1].scan) throw new Error('lost in the collection'); if(recipeFromPart(coll, coll.parts[0]).scan!==A) throw new Error('not carried out of it'); if(recipeFromPart(coll, coll.parts[1]).scan) throw new Error('the other recipe got it');
+        // a page read as a collection is the source of each of its recipes
+        var page=normalizeRecipe(Object.assign(JSON.parse(JSON.stringify(coll)), { id:5004, scan:B })), parts=selectionAsParts([page]); if(parts[0].scan!==A || parts[1].scan!==B) throw new Error('a scanned page of several recipes: '+parts.map(function(x){ return x.scan; })); if(page.parts[1].scan) throw new Error('…and the page itself was changed'); if(recipeFromPart(page, page.parts[1]).scan!==B) throw new Error('…not carried out of it');
+        // an earlier version brings it back; one left in the collection keeps it
+        recipes=[coll]; pushHistory(coll); coll.parts=[coll.parts[0]]; if(collapseCollectionIfThin(coll)!=='collapsed' || coll.scan!==A) throw new Error('the last recipe of a collection lost it');
+        var ask=window.askConfirm; window.askConfirm=async function(){ return true; }; try{ await restoreVersion(5003, 0); } finally { window.askConfirm=ask; } if(!isCollection(coll) || coll.parts[0].scan!==A || coll.scan) throw new Error('an earlier version: '+coll.scan+' / '+(coll.parts||[]).map(function(x){ return x.scan; }));
+        // not to another kitchen
+        if(/sabcdefgh/.test(JSON.stringify(giftPayload(page)))) throw new Error('a shared recipe names it'); if(/sabcdefgh/.test(JSON.stringify(rlRehome(JSON.parse(JSON.stringify(page)), 'h-other')))) throw new Error('a copy from a linked kitchen names it');
+        // an import onto a recipe one has: the page just read is its source now
+        recipes=[r]; applyParsedOntoRecipe(r, { ingredients:[{a:'2',n:'egg'}], steps:['Mix'], _originalPhoto:T.pic }); if(!r.scan || r.scan===A) throw new Error('not taken from the import'); if(!(scanQ()[A]<0) || scanQ()[r.scan]!==1) throw new Error('the queue: '+JSON.stringify(scanQ()));
+      });
+    } },
+  { id:'scan_old_and_gathered', group:'Features', name:'📸 A scan of before v41.80 gets its name as the recipe is gathered; one only this device holds goes to where the recipe went on another (v41.80)',
+    test: async()=>{
+      await scanTestStage(async function(T){
+        var r=normalizeRecipe({ id:5001, uid:'u-scan-a', name:'Grandma’s kugel', originalPhoto:T.pic, ingredients:[{a:'1',n:'noodle'}], steps:['Bake'], updatedAt:5 }); recipes=[r];
+        var p=recipeToPart(r); if(!/^s[0-9a-z]{9,20}$/.test(p.scan||'')) throw new Error('gathered before it had a name, it is lost'); await wait(30); if(await kvGet('scan:'+p.scan)!==T.pic) throw new Error('the picture is not on the device');
+        // those not gathered move over by themselves, and the old copy goes only then
+        await scansTake(); if(r.originalPhoto || r.scan!==p.scan || r.updatedAt!==6 || !T.saved) throw new Error('not moved over: '+JSON.stringify([!!r.originalPhoto, r.scan, r.updatedAt, T.saved]));
+        // gathered on another device before this one named it: by the recipe's own identity
+        var q=normalizeRecipe({ id:5005, uid:'u-scan-q', name:'Soup', originalPhoto:T.pic, ingredients:[{a:'1',n:'leek'}], steps:['Cook'], updatedAt:5 }); recipes=[q]; var were=scansSeen();
+        recipes=[normalizeRecipe({ id:5006, uid:'u-scan-d', name:'Soups', updatedAt:9, parts:[{ uid:'u-scan-q', name:'Soup', ingredients:[{a:'1',n:'leek'}], steps:['Cook'] },{ uid:'u-scan-z', name:'Other', ingredients:[{a:'1',n:'egg'}], steps:['Cook'] }] })];
+        if(scansCarry(were)!==1 || !recipes[0].parts[0].scan || recipes[0].parts[1].scan || recipes[0].updatedAt!==10) throw new Error('the scan did not follow its recipe into the other device’s collection');
+        // one that was sent, and that the cloud's recipe no longer names, was removed elsewhere: it stays removed
+        recipes=[normalizeRecipe({ id:5001, uid:'u-scan-a', name:'K', scan:'sabcdefgh1', updatedAt:5 })]; were=scansSeen(); recipes=[normalizeRecipe({ id:5001, uid:'u-scan-a', name:'K', updatedAt:7 })]; if(scansCarry(were) || recipes[0].scan) throw new Error('a scan removed on another device came back');
+      });
+    } },
+  { id:'scan_kept_in_the_cloud', group:'Cloud', name:'📸 Scans in the cloud: sent small enough by the device that holds it, read only when asked for, deleted an hour after its recipe — not when undone; in backups (v41.80)',
+    test: async()=>{
+      await scanTestStage(async function(T){
+        // a large page, as a phone takes it: what goes to the cloud fits a document and is still a page one can read
+        var c=document.createElement('canvas'), x; c.width=2400; c.height=3200; x=c.getContext('2d'); var im=x.createImageData(2400,3200); for(var i=0;i<im.data.length;i+=4){ var v=180+((i*7919)%76); im.data[i]=v; im.data[i+1]=(v*3)%256; im.data[i+2]=(i>>5)%256; im.data[i+3]=255; } x.putImageData(im,0,0);
+        var big=c.toDataURL('image/png'), r=normalizeRecipe({ id:5001, uid:'u-scan-a', name:'Kugel', scan:scanNew(big), ingredients:[{a:'1',n:'noodle'}], steps:['Bake'], updatedAt:5 }), id=r.scan; recipes=[r];
+        T.cloud(); if(await scanFlush()!==1) throw new Error('not sent'); var d=T.docs[id]; if(!d || Object.keys(d).sort().join()!=='at,d' || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(d.d) || d.d.length>600000) throw new Error('what was sent is not what the rules take: '+(d ? d.d.length : 'nothing'));
+        if(Object.keys(scanQ()).length) throw new Error('still to be sent: '+JSON.stringify(scanQ())); if(await kvGet('scan:'+id)!==big) throw new Error('the device no longer has the page as it was taken');
+        // another device: read when asked for, once
+        await kvDel('scan:'+id); T.reads=0; if(await scanGet(id)!==d.d) throw new Error('not read from the cloud'); await wait(20); await scanGet(id); if(T.reads!==1) throw new Error('read '+T.reads+' times');
+        // the recipe deleted: an hour later the scan goes too; undone within it, it stays
+        recipes=[]; scanDrop(r); recipes=[normalizeRecipe({ id:5009, name:'Another' })]; await scanFlush(); if(!T.docs[id]) throw new Error('deleted at once: Undo has nothing to bring back');
+        recipes=[r]; await scanFlush(); if(scanQ()[id]<0) throw new Error('undone, it still waits to be deleted'); await scanFlush();
+        recipes=[normalizeRecipe({ id:5009, name:'Another' })]; scanQSet(id, -(Date.now()-3.7e6)); recipes[0].history=[{ at:1, name:'x', parts:[{ uid:'u-scan-a', scan:id }] }]; await scanFlush(); if(!T.docs[id]) throw new Error('an earlier version still names it, and it was deleted');
+        recipes[0].history=[]; scanQSet(id, -(Date.now()-3.7e6)); await scanFlush(); if(T.docs[id] || await kvGet('scan:'+id)) throw new Error('left behind'); if(Object.keys(scanQ()).length) throw new Error('the queue is not done');
+        // no connection: it waits. Somebody who only reads sends nothing
+        var n=scanNew(T.pic); recipes=[normalizeRecipe({ id:5001, name:'K', scan:n })]; T.fail=true; await scanFlush(); if(scanQ()[n]!==1) throw new Error('a send that failed was forgotten'); T.fail=false; _household.role='viewer'; await scanFlush(); if(T.docs[n]) throw new Error('a reader sent one'); _household.role='owner'; await scanFlush(); if(!T.docs[n]) throw new Error('not sent when the connection came back');
+        // a backup holds it, and a restore brings it back to a kitchen that has none
+        var b=await backupPayloadWithLanguages(); if(!b.scans || b.scans[n]!==T.pic) throw new Error('not in the backup'); await kvDel('scan:'+n); T.docs={}; await scansFromBackup(JSON.parse(JSON.stringify(b.scans))); await scanFlush(); if(!T.docs[n] || await kvGet('scan:'+n)!==T.pic) throw new Error('not restored');
+        // another account on this device: gone with the recipes
+        await scanForget(); if(await kvGet('scan:'+n) || Object.keys(scanQ()).length) throw new Error('left on the device for the next account');
+      });
+    } },
+  { id:'scan_shown_in_a_collection', group:'Features', name:'📸 Show Original under each recipe of a collection: its own scan, asked for once, removed from that recipe alone (v41.80)',
+    test: async()=>{
+      await scanTestStage(async function(T){
+        var n=scanNew(T.pic), m='sabcdefgh9'; await wait(20);
+        recipes=[normalizeRecipe({ id:5003, uid:'u-scan-c', name:'Both', updatedAt:5, parts:[{ uid:'u-scan-a', name:'Kugel', scan:n, ingredients:[{a:'1',n:'noodle'}], steps:['Bake'] },{ uid:'u-scan-b', name:'Soup', scan:m, ingredients:[{a:'1',n:'leek'}], steps:['Cook'] },{ uid:'u-scan-d', name:'Plain', ingredients:[{a:'1',n:'egg'}], steps:['Fry'] }] })];
+        openView(5003); await wait(60); var ref=partRef(5003,'u-scan-a'), box=document.getElementById('origPhotoBox-'+ref), btn=document.getElementById('origPhotoBtn-'+ref);
+        if(!box || !btn) throw new Error('no 📸 Show Original under the recipe'); if(document.getElementById('origPhotoBtn-'+partRef(5003,'u-scan-d')) || document.getElementById('origPhotoBtn-5003')) throw new Error('shown where there is no scan');
+        if(box.querySelector('img').getAttribute('src')) throw new Error('the picture is read before anyone asks');
+        btn.click(); await wait(60); if(box.style.display!=='block' || box.querySelector('img').src!==T.pic) throw new Error('not shown'); btn.click(); if(box.style.display!=='none') throw new Error('not hidden');
+        // one the device that scanned it has not sent yet, and no connection: said, in words
+        T.cloud(); var b2=document.getElementById('origPhotoBtn-'+partRef(5003,'u-scan-b')); b2.click(); await wait(40); if(!/has not reached the cloud yet/.test(T.toast) || b2.disabled) throw new Error('said: '+T.toast); T.fail=true; b2.click(); await wait(40); if(!/could not be loaded/.test(T.toast)) throw new Error('said: '+T.toast); T.fail=false;
+        // removed: from this recipe alone
+        await removeOriginalPhoto(ref); var c=recipes[0]; if(c.parts[0].scan || c.parts[1].scan!==m || !(scanQ()[n]<0)) throw new Error('removed: '+JSON.stringify(c.parts.map(function(x){ return x.scan; }))); if(document.getElementById('origPhotoBtn-'+ref)) throw new Error('the button stays');
+        closeM('viewOverlay');
+      });
     } },
   { id:'feat_duplicate', group:'CRUD', name:'Duplicate recipe',
     test: async()=>{

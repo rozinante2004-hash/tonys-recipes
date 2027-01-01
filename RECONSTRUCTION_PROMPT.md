@@ -3116,7 +3116,8 @@ must be checked against the empty string, because most character-class predicate
   name: String,               // may be Hebrew (RTL auto-detected)
   emoji: String,              // fallback tile glyph when no photo
   photo: String,              // '' or a data: URL (compressed) 
-  originalPhoto: String,      // '' or a data: URL — full-res backup of a scanned photo
+  originalPhoto: String,      // '' or a data: URL — a scan of before v41.80, not yet moved to its own store
+  scan: String,               // v41.80 — the NAME of the picture it was read from (`s` + 9–20 of [0-9a-z]), absent when none; a part has it too
   source: String,             // URL, "AI generated", or ''
   category: String,           // one of CATS
   difficulty: 'Easy'|'Medium'|'Hard',
@@ -3403,8 +3404,21 @@ nothing clears `_ph`, and the code falls back to per-document reads rather than 
 "no photos". A read helper that answers failure with an empty collection hands every
 destructive branch downstream a confident, wrong "empty".
 Photos remain inline in memory + localStorage, so rendering/backup/export are unchanged.
-**`originalPhoto` (the full‑res scan backup, potentially many MB) is never synced — local‑only**;
-it is captured before a cloud load and re‑attached afterward so a load doesn't drop it.
+**`originalPhoto` (the scan as kept until v41.80, potentially many MB) is never in a recipe's document**;
+it is captured before a cloud load and re‑attached afterward so a load doesn't drop it, and moves over as below.
+
+**📸 The picture a recipe was read from (v41.80; "THE PICTURE A RECIPE WAS READ FROM" in index.html).** The recipe, or the
+part of a collection, carries only a name (`scan`), which goes wherever the recipe goes: `recipeToPart`, `selectionAsParts`
+(a scanned page of several recipes is the source of each), `recipeFromPart`, `collapseCollectionIfThin`, version history;
+never in `giftPayload` or `rlRehome` (another kitchen). The picture lies still: on the device in `tonys_kv`, `scan:<name>`,
+as it was taken; in the cloud `households/{hid}/scans/{name}` = `{d, at}`, a JPEG of at most 600,000 characters
+(`scanShrink`: 1800 px downwards). Rules: read by members only (no linked kitchen), written and deleted by editors, shape checked.
+`mkn_scan_q` is what this device still has to do: 1 = send, a negative time = not wanted since then; `scanFlush` (after each read and save,
+`scanSoon`) sends, and deletes one an hour old that no recipe, part or earlier version names. `scanGet` reads the device's, else the cloud's
+once. `scansTake` moves old `originalPhoto`s over (the old copy goes once the new one is stored). `scansSeen`/`scansCarry`: after a cloud
+read, a scan only this device holds follows its recipe (by `uid`) into a collection made on another device. Backups carry `scans`.
+`idbClearAll` clears them with the photos. Until v41.80 the scan was kept under the recipe's number on the scanning device alone, and gathering
+the recipe into a collection lost it.
 Save errors are classified honestly (`handleFirestoreSaveError`/`isSizeError`): size vs.
 `permission-denied` vs. quota vs. genuine `unavailable`/offline — only real network errors get the
 auto‑retry; oversized photos are named and skipped while the rest sync.
@@ -3845,7 +3859,7 @@ buttons ×0.5 ×1–×4 and **Dynamic** (persisted per recipe in `scale_<id>` an
 (`cvtIng`/`M2I`/`I2M` conversion + `scaleAmt`/`parseFraction`), diet tags, cook‑count line, a
 NOTES callout, **Ingredients** list, **Method** (per‑step RTL detection for Hebrew), and an
 action bar: ✏️ Edit · 🍳 Cooked! · 🌐 Translate · 📊 Excel · 📄 Word · 🖨️ Print · 📤 Share ·
-🛒 Send to Bring! · (📸 Show/🗑️ Remove Original when an `originalPhoto` exists). Opening a recipe
+🛒 Send to Bring! · (📸 Show/🗑️ Remove Original when it has a `scan`: `scanBtns`, `scanBox`; also under each recipe of a collection). Opening a recipe
 records it in `recent_views` and requests a **screen wake lock** (re‑acquired on visibility).
 
 **A collection (v39.52)** opens with 📑 Contents (`collectionTocHtml`: each line a link that jumps to its recipe,
@@ -4188,7 +4202,7 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
 - **Free‑hand text import** (`runFreehandImport`): same JSON extraction from pasted text.
 - **Camera/photo scan** (`openCameraImport`/`processCameraImage`): downscale image
   (`resizeImageForVision`) and send to Claude vision to extract the recipe; keeps the original
-  photo as `originalPhoto`.
+  photo as its `scan` (v41.80).
 - **Translate** (`openTranslate`/`runTranslate`/`applyTranslation`): translate name/ingredients/
   steps/notes to a chosen language and optionally apply back to the recipe.
 - **Explore** (`runExplore`) and **Suggest** (`runSuggest`): brainstorm meal ideas / generate new
