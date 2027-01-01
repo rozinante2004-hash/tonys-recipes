@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1798796220900,
+ "updatedAt": 1798798165975,
  "count": 5037,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -2782,6 +2782,8 @@
   "The older route: {1} files committed to the repo's {2} folder. Still read, and still fine from a computer. {3} — reading and uploading both go through the same API — so prefer Synced above unless you have a reason not to.": "השיטה הישנה: קבצי {1} שמוטמעים בתיקיית {2} של המאגר. עדיין נקראים, ועדיין בסדר ממחשב. {3} — קריאה והעלאה שתיהן עוברות דרך אותו API — אז עדיף להעדיף את 'מסונכרן' למעלה אלא אם יש לכם סיבה שלא.",
   "The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.": "הנתח שהקצבים היו שומרים לעצמם: יש רק אחד בכל פרה. צולים בחום גבוה ומהר.",
   "The order of the departments": "סדר המחלקות",
+  "The original could not be loaded just now. Check your connection and try again.": "לא הצלחנו לטעון את המקור כרגע. בדקו את החיבור ונסו שוב.",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "המקור עוד לא הגיע לענן. פתחו את האפליקציה במכשיר שבו הוא נסרק, והוא יגיע לכאן.",
   "The owl will be there once the recipe is saved.": "הינשוף יופיע שם אחרי שתשמרו את המתכון.",
   "The page links to {1} more recipe(s)": "הדף מקשר ל-{1} מתכונים נוספים",
   "The password was not changed: {1}": "הסיסמה לא שונתה: {1}",
@@ -5037,8 +5039,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "המקור עוד לא הגיע לענן. פתחו את האפליקציה במכשיר שבו הוא נסרק, והוא יגיע לכאן.",
-  "The original could not be loaded just now. Check your connection and try again.": "לא הצלחנו לטעון את המקור כרגע. בדקו את החיבור ונסו שוב."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

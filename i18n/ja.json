@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798796220900,
+ "updatedAt": 1798798165975,
  "count": 4915,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -2726,6 +2726,8 @@
   "The older route: {1} files committed to the repo's {2} folder. Still read, and still fine from a computer. {3} — reading and uploading both go through the same API — so prefer Synced above unless you have a reason not to.": "旧方式：{1} ファイルはリポジトリの {2} フォルダにコミットされます。読み込みは可能で、パソコンからなら今も問題ありません。{3} — 読み込みもアップロードも同じAPIを通るので、理由がなければ上の「同期」を使ってください。",
   "The one butchers used to keep for themselves: there is only one in each cow. Grill it hot and fast.": "昔は精肉店が自分用に取っておいた部位。一頭に一つしかありません。強火で手早く。",
   "The order of the departments": "売り場の順番",
+  "The original could not be loaded just now. Check your connection and try again.": "今は元の画像を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "元の画像はまだクラウドに届いていません。スキャンした端末でアプリを開くと、ここにも届きます。",
   "The owl will be there once the recipe is saved.": "レシピを保存すると、そこにフクロウが現れます。",
   "The page links to {1} more recipe(s)": "このページには他に{1}件のレシピへのリンクがあります",
   "The password was not changed: {1}": "パスワードを変更できませんでした：{1}",
@@ -4915,8 +4917,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "The original has not reached the cloud yet. Open the app on the device it was scanned on, and it will arrive here.": "元の画像はまだクラウドに届いていません。スキャンした端末でアプリを開くと、ここにも届きます。",
-  "The original could not be loaded just now. Check your connection and try again.": "今は元の画像を読み込めませんでした。接続を確認して、もう一度お試しください。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }
