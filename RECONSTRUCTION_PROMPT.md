@@ -2209,6 +2209,21 @@ only that through) with `fetch-url` / `facebook-fetch` / `instagram-fetch`; a pa
 none | video | unread | later}`; never the page's words. A day: 3 a connection (counted by sha256(day|address)), 40 a copy, 10 AI readings in
 all copies. Sign-in: the e-mail button says "Use any e-mail address"; an invitation to an address that is not gmail.com puts it before Google.
 
+**Three shorter ways in (v41.84, Worker v129; 1 Jan 2027, ideas 1, 4 and 7 of seven; 5, "tap the invitation and you are in", refused: a forwarded link would let its holder in).**
+*The recipe is the invitation.* `giftSignedOutMaybe` asks the Worker `gift-invite {gift, look: true, project}` → `{open}` beside reading the recipe (4 s at most; `giftDoorOpen`,
+true at once on an open copy). Open: `giftLook(g, true, true)` shows "This recipe is your invitation" + 📥 Save this recipe (`giftKeepIt`) above the recipe and under it; else the
+request for an invitation as before. The recipe's own page (`/r/<id>`) and the message's line for the app (`appPitchLine(true, id)`, where health says `giftInvite`) link to `?recipe=<id>&keep=1`:
+`mkn_gift_go`, straight to the welcome. `giftKeep` keeps `{id, name, open, at}` in localStorage `mkn_gift_keep` (a week); the welcome names it (`SETUP_TEXT.giftWaits`) in place of "by
+invitation" and "Ask for one". Door: `householdMayFoundHere(user)` = `householdMayFound()`, else `giftLetsIn` (a confirmed address, `gift-invite {gift, idToken}` → `{invited}`) and the question again. In the
+kitchen `giftFromUrl` saves it without a question, after the first sync and the examples, and opens it. Worker: open while `auto_invite` is on for the copy and the recipe is live (`recipeGifts`, read by the key's
+own rules); `autoInviteRecord` by the helper account; 10 a link, 40 a day, 3 a person in 30 days; the owner is told without the address. The rules are unchanged.
+*A code by e-mail.* `swGo` → `setupMail`: `codesMay()` (health `codes` and `signInOn('emailLink')`) → `setupCode` (address) → `codeSend` → Worker `code-send {project, email, lang}` → `{ticket, minutes}` → `codePage`
+(`#swCode`, `autocomplete="one-time-code"`, the sixth digit submits) → `code-check {project, email, ticket, code}` → `{link}` | `{wrong, left}` | `{over}` → `signInWithEmailLink(email, link)`, `mfaResolve` if asked. Otherwise
+`setupAccount` (password). The sign-in screen's "one-time sign-in link" becomes "six-digit code" with it. Worker: `SIGNIN_KEY` (a service account with `firebaseauth.users.sendEmail` only; `docs/signin-code.md`) makes
+Firebase's own link (`accounts:sendOobCode`, `returnOobLink`); D1 `signin_codes(ticket, who, code, at, until, tries, used)`, fingerprints only; 10 minutes, 5 tries, 25 s apart, 6 an address, 10 wrong an address, 10 a connection, 50 in all a day; the e-mail's words are the server's (`CODE_MAIL`, 12 languages).
+*Google's card.* `googleCard()` from `setupWelcome` where `'IdentityCredential' in window` (FedCM): `google.accounts.id.initialize({use_fedcm_for_prompt, auto_select: false})` + `prompt()`; its tap → `setupProvider('google', idToken)` → `startGoogleSignIn(idToken)` → `signInWithCredential`; `googleCardGone()` with the page. Not in a preview, a Self Test, an
+in-app browser, the iPhone app. CSP `style-src https://accounts.google.com/gsi/style`. The copy's address must be an authorised JavaScript origin of its OAuth client. Counts: `setup.gift`, `gift-in`, `code`, `code-in`, `card`; `signin.code`. Self Tests `gift_is_the_invitation`, `sign_in_with_a_code`, `google_card_on_the_welcome`; `tests/worker-cors.mjs`. Privacy Statement 1.29.
+
 **A first visit, walked for real (v41.13).** The setup's words come from `setupTextNow()` (each line is `dir="auto"`, which the page's
 translator leaves alone). While founding is closed (`config/founding.open === false`), an account whose address is not confirmed
 (any made with a password) meets `hhConfirmFirst(user)` before the kitchen question: "One last step: confirm your e-mail", `user.reload()`
@@ -3704,7 +3719,7 @@ The body is "Save as a web page" grown up: photo (`/r/<id>/photo`), name, catego
 by <kitchen>" and the note, Ingredients (sub-headings, indented lines, **bold**), Method (numbering carried across
 headings), a collection's contents and parts with ↑ Contents, Notes, Source as a link, and a box: "Keep it for good in
 My Kitchen Notes — …", 📥 Save to my recipes (→ `<site>?recipe=<id>`, the app's own gift flow: signed in, save;
-signed out, the closed beta's ✉️ Ask for an invitation), "This link keeps until <date>", What is My Kitchen Notes?.
+signed out, 📥 Save this recipe or the closed beta's ✉️ Ask for an invitation: v41.84; the link carries `&keep=1`), "This link keeps until <date>", What is My Kitchen Notes?.
 The page's own words in 12 languages (WORDS, the app's own terms: he מרכיבים / אופן ההכנה, plural address); the
 language is `?l=` (the sender's) else the browser's `Accept-Language` else English; the page's chrome follows that
 language's direction while the recipe follows its own (`recipeDir`: Hebrew/Arabic letters against Latin/Cyrillic).

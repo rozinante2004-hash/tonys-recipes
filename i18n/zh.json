@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798816212037,
- "count": 4750,
+ "count": 4768,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -4752,6 +4752,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "This recipe is your invitation.": "这份食谱就是你的邀请。",
+  "Open a kitchen of your own, and it is the first recipe in it.": "开一间自己的厨房，它就是里面的第一份食谱。",
+  "📥 Save this recipe": "📥 保存这份食谱",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 “{1}”就是你的邀请：打开你的厨房，它就是里面的第一份食谱。",
+  "No password to make up: we e-mail you six digits, and you type them here.": "不用想密码：我们会把六位数字发到你的邮箱，在这里输入就行。",
+  "Send me the code ✉️": "把验证码发给我 ✉️",
+  "Look in your e-mail 📬": "看看你的邮箱 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "六位数字正在发往 {1}，{2} 分钟内有效。（如果它们害羞，也看看垃圾邮件。）",
+  "The six digits": "六位数字",
+  "Send another code": "再发一个验证码",
+  "I would rather use a password": "我想用密码",
+  "Those are not the digits. Tries left: {1}": "数字不对。还可以试 {1} 次",
+  "That code is used up. Ask for another one.": "这个验证码已失效，请再要一个。",
+  "One was sent a moment ago — give it a few seconds.": "刚刚已经发了一个，请等几秒。",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "今天的验证码已经用完。请用密码，或明天再来。",
+  "It did not work just now. Try again in a moment.": "这次没有成功，请稍后再试。",
+  "Or e-mail me a six-digit code (no password)": "或者把六位验证码发到我的邮箱（不用密码）",
+  "📨 Sent by {1} · keeps until {2}": "📨 来自 {1} · 保留至 {2}"
  }
 }

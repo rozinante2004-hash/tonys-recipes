@@ -338,7 +338,7 @@ export function recipePage(g, id, lang, cfg, url, dict, clipLang) {
     + (bits.length ? (g.note || kitchen ? ' · ' : '') + bits.join(' · ') : '');
   const meta = [r.category ? tr(String(r.category)) : '', r.difficulty ? tr(String(r.difficulty)) : '', r.prep, r.servings ? w(lang, 'serves', r.servings) : '']
     .filter(Boolean).map(function (x) { return '<bdi>' + bidiFrac(esc(x)) + '</bdi>'; }).join(' · ');
-  const save = cfg.site + '?recipe=' + id, pageDir = RTL[lang] ? 'rtl' : 'ltr';
+  const save = cfg.site + '?recipe=' + id + '&keep=1', pageDir = RTL[lang] ? 'rtl' : 'ltr';
   // v40.31 — "What is My Kitchen Notes?" plays the one-minute clip (clip.html on this copy's address), not the app's
   // address, which opened the sign-in screen or the first-visit welcome (Tony, 28 Nov: "None are relevant. It should,
   // instead, open the 1-minute clip linked in the initial Help page"). v40.32 — in the language of the reader's phone

@@ -59,7 +59,7 @@ ok(/<li class="ind"><span dir="auto">eggs<\/span><b dir="auto"><strong>4<\/stron
 ok(/<ol class="steps"><li><span class="n">1<\/span><div class="t" dir="auto">Cook the tomatoes\.<\/div><\/li><\/ol><h4 dir="auto">Eggs<\/h4><ol class="steps"><li><span class="n">2<\/span><div class="t" dir="auto">Crack the eggs in\.<\/div>/.test(p.text), 'the steps count on across a heading, each number a badge beside its text');
 ok(!/<ol start=|list-style:decimal/.test(p.text) && /ol\.steps\{list-style:none/.test(p.text), 'no browser list numbers (a narrow margin cut them, the text ran over them)');
 ok(/<q dir="auto">The <strong>best<\/strong> one<\/q>/.test(p.text) && /Sent by Tony’s Kitchen Notes/.test(p.text), 'the sender and their note');
-ok(p.text.indexOf('href="https://mykitchennotes.community/?recipe=' + ID + '"') > 0 && /📥 Save to my recipes/.test(p.text), 'Save leads into the app with the recipe');
+ok(p.text.indexOf('href="https://mykitchennotes.community/?recipe=' + ID + '&amp;keep=1"') > 0 && /📥 Save to my recipes/.test(p.text), 'Save leads into the app with the recipe');
 ok(p.text.indexOf('<a href="https://mykitchennotes.community/clip.html">What is My Kitchen Notes?</a>') > 0, 'What is My Kitchen Notes? plays the one-minute clip (v40.31), not the app\u2019s sign-in or welcome');
 ok(/This link keeps until \d{1,2} \w+ 20\d\d\./.test(p.text), 'it says until when the link keeps');
 ok(/<img class="hero" src="https:\/\/mykitchennotes\.community\/r\/[A-Za-z]+\/photo"/.test(p.text), 'the photo, from this address');

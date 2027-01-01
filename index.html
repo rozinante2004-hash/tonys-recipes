@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.83 -->
+<!-- Tony's Recipes Collection v41.84 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +53,7 @@
      If photo selection ever starts failing with a CSP error in the console, the
      Worker is the thing to check first: ⚙️ → 📡 Sync Health reports its live
      version. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://lively-bread-273a.rozinante2004.workers.dev https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://*.firebaseapp.com https://*.googleapis.com https://*.google.com https://*.firebaseio.com wss://*.firebaseio.com https://accounts.google.com; frame-src 'self' https://accounts.google.com https://content.googleapis.com https://*.firebaseapp.com https://*.web.app https://www.youtube-nocookie.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://www.tiktok.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://lively-bread-273a.rozinante2004.workers.dev https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://*.firebaseapp.com https://*.googleapis.com https://*.google.com https://*.firebaseio.com wss://*.firebaseio.com https://accounts.google.com; frame-src 'self' https://accounts.google.com https://content.googleapis.com https://*.firebaseapp.com https://*.web.app https://www.youtube-nocookie.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://www.tiktok.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='40' fill='%235C3D2E'/><circle cx='40' cy='40' r='34' fill='none' stroke='%23D4A843' stroke-width='1.5'/><line x1='28' y1='18' x2='28' y2='58' stroke='%23FAF7F2' stroke-width='2.5' stroke-linecap='round'/><line x1='23' y1='18' x2='23' y2='30' stroke='%23FAF7F2' stroke-width='2' stroke-linecap='round'/><line x1='28' y1='18' x2='28' y2='30' stroke='%23FAF7F2' stroke-width='2' stroke-linecap='round'/><line x1='33' y1='18' x2='33' y2='30' stroke='%23FAF7F2' stroke-width='2' stroke-linecap='round'/><path d='M44 58 C36 46 34 36 42 24 C45 30 43 35 47 31 C51 24 49 14 54 8 C58 18 57 30 52 37 C55 33 57 28 56 36 C59 44 55 54 48 58 Z' fill='%23C1440E'/><path d='M46 58 C42 50 43 42 47 36 C49 40 47 44 50 41 C53 36 52 28 55 24 C57 31 55 40 58 36 C60 44 57 54 51 58 Z' fill='%23D4A843'/></svg>">
 <script id="frameGuard">
   // v36.59 — CLICKJACKING. `frame-ancestors 'none'` is in the CSP above, but a
@@ -8737,19 +8737,20 @@ var GIFT_SWEEP_KEY = 'mkn_gift_sweep_';       // + kitchen: when this device las
 var _gifts = { hid: '', list: [], unsub: null, asking: false, viewing: null };
 // v39.11 — …#for=<address>: whom it was e-mailed to (the part after # never reaches a server), so asking for an
 // invitation needs no typing. Kept for this visit only, and taken out of the address bar with the rest.
-var GIFT_FOR_KEY = 'mkn_gift_for';
+var GIFT_FOR_KEY = 'mkn_gift_for', GIFT_GO_KEY = 'mkn_gift_go';
 (function captureGift() {
   try {
     var m = /[?&]recipe=([A-Za-z0-9]{20,40})(?=&|$)/.exec(location.search);
     if (!m) return;
     sessionStorage.setItem(GIFT_KEY, m[1]);
+    if (/[?&]keep=1(&|$)/.test(location.search)) sessionStorage.setItem(GIFT_GO_KEY, '1');   // v41.84 — its page's Save was tapped: no second look at it
     var f = /(?:^#|&)for=([^&]+)/.exec(location.hash), hash = location.hash;
     if (f) {
       var em = ''; try { em = decodeURIComponent(f[1]).trim().toLowerCase(); } catch(e2) {}
       if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(em)) sessionStorage.setItem(GIFT_FOR_KEY, em);
       hash = hash.replace(/(^#|&)for=[^&]*/, '$1').replace(/^#&/, '#').replace(/^#$/, '');
     }
-    history.replaceState(null, '', location.pathname + location.search.replace(/([?&])recipe=[^&]*&?/, '$1').replace(/[?&]$/, '') + hash);
+    history.replaceState(null, '', location.pathname + location.search.replace(/([?&])recipe=[^&]*&?/, '$1').replace(/([?&])keep=1(&|$)/, '$1').replace(/[?&]$/, '') + hash);
   } catch(e) {}
 })();
 // v40.21 — …/?invite-me: the link at the end of a shared recipe's WhatsApp message while newcomers come by invitation only
@@ -8957,13 +8958,15 @@ async function giftForShare(r, key, via) {
 }
 // The line for the app, and where its link leads: the invitation request while newcomers come by invitation only
 // (📊 Households), else the app itself. The family's copy points at the community copy it moved into.
-async function appPitchLine(withLink) {
+async function appPitchLine(withLink, id) {
   var closed = true;
   if (typeof window._pitchOpenForTest === 'boolean') closed = !window._pitchOpenForTest;   // tests: never the copy's real setting
   else if (!(typeof _selfTestRunning !== 'undefined' && _selfTestRunning)) {
     try { if (giftCanSend()) closed = (await hhFoundingOpen()) === false; } catch(e) {}
   }
   var home = APP_CONFIG.movedTo || (APP_CONFIG.siteOrigin + APP_CONFIG.sitePath);
+  // v41.84 — where a sent recipe lets its reader in (the recipe is the invitation), the app's link brings the recipe along
+  if (withLink && id && !APP_CONFIG.movedTo && (!closed || (_workerHealth && _workerHealth.giftInvite === true))) { closed = false; home = giftUrl(id) + '&keep=1'; }
   // v40.35 — how long the link lasts comes first (Tony, 29 Nov: "הקישור יהיה בתוקף לחצי שנה - הורידו את My Kitchen Notes
   // ושמרו את המתכון לתמיד. בקשו הזמנה:" in place of "📲 הורידו את My Kitchen Notes ושמרו את המתכון לתמיד — הקישור הזה
   // בתוקף חצי שנה. בקשו הזמנה:"), in every language
@@ -8993,7 +8996,7 @@ async function recipeShareText(r, key, via) {
     catch(e) { why = giftErrText(e); syncLog('error', 'The recipe’s link could not be made — sent as text', { name: r.name, why: why }); }
   }
   // v40.22 — no emoji before the name: the photo is the picture (Tony: "keeps the emoji picture placeholder … We do not need it")
-  if (made) return noBold(made.name || r.name) + '\n' + made.page + '\n\n' + await appPitchLine(true);
+  if (made) return noBold(made.name || r.name) + '\n' + made.page + '\n\n' + await appPitchLine(true, made.id);
   if (why) toast('The link could not be made, so the recipe goes as text.', 8000);
   return rText(r) + '\n\n' + await appPitchLine(false);
 }
@@ -9134,7 +9137,7 @@ async function openSendRecipe(rid) {
     var text = kname + ' sent you a recipe for “' + made.name + '” from My Kitchen Notes'
       + (note.trim() ? ': “' + note.trim() + '”' : '.')
       + '\n\nOpen it to see it, and save it to your recipes with one tap (the link keeps for 6 months):\n' + (mailTo ? giftUrl(made.id, mailTo) : giftShareUrl(made.id))
-      + '\n\n' + await appPitchLine(true);
+      + '\n\n' + await appPitchLine(true, made.id);
     var did = await shareDo(how === 'email' ? mailHow : how, { to: mailTo, subject: 'A recipe for you: ' + made.name, text: text, copyText: text });
     if (did === ASK_BACK) { step = 3; continue; }                 // no mail program: the e-mail choices again (sent once)
     if (!did) { toast('Not sent. The link is kept: ··· More → 🏡 Kitchens and people → \u{1F4E4} Recipes I sent copies it or sends it again.', 8000, openGiftsOut); return made; }   // v39.16
@@ -9313,20 +9316,69 @@ async function giftBlock(g) {
   syncLog('save', 'Blocked a household', d.fromCode || d.fromName || '');
   return 'blocked';
 }
+// ─── THE RECIPE IS THE INVITATION (v41.84, Worker v129) ───────────────────────────────────────────────────────────────
+// Tony, 1 Jan 2027, idea 1 of seven ("I like 1, 4 and 7"). Whoever opened a sent recipe and wanted to keep it asked for an
+// invitation, waited for its e-mail, registered, looked for the recipe's link again and was asked whether to save it. Now one
+// button, 📥 Save this recipe: the welcome (the recipe's name on it), a sign-in, the rules, and their kitchen opens with the
+// recipe in it. At the door the server invites the signed-in address (gift-invite: while the owner's automatic invitations
+// are on; ten people a link), so the rules' own check stays as it was. Kept on the device for a week, in case the address is
+// confirmed in another tab. Where the server says no, the invitation is asked for as before.
+var GIFT_KEEP_KEY = 'mkn_gift_keep', _giftDoors = {};
+function giftKept() {
+  try { var k = JSON.parse(localStorage.getItem(GIFT_KEEP_KEY) || 'null'); return k && /^[A-Za-z0-9]{20,40}$/.test(k.id) && Date.now() - k.at < 7 * 864e5 ? k : null; } catch(e) { return null; }
+}
+function giftKeep(g, open) { try { if (g) localStorage.setItem(GIFT_KEEP_KEY, JSON.stringify({ id: g.id, name: String((g.d || {}).name || '').slice(0, 200), open: !!open, at: Date.now() })); else localStorage.removeItem(GIFT_KEEP_KEY); } catch(e) {} }
+function giftHere() { var k = giftKept(); if (k) return k.id; try { return sessionStorage.getItem(GIFT_KEY) || ''; } catch(e) { return ''; } }
+async function giftAskServer(id, user) {
+  var b = { action: 'gift-invite', gift: id, project: APP_CONFIG.firebase.projectId };
+  if (user) b.idToken = await user.getIdToken(); else b.look = true;
+  var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), signal: AbortSignal.timeout(15000), body: workerBody(b) }), j = (await r.json()) || {};
+  if (!r.ok) throw new Error(j.error || ('the server answered ' + r.status));
+  return j;
+}
+// May whoever holds this link open a kitchen with it? (A copy open to all: yes.)
+async function giftDoorOpen(id) {
+  if (!setupWizAllowed() && !window._giftDoorUnderTest) return false;
+  if (!joinByInvitation()) return true;
+  if (_giftDoors[id] === undefined) try { _giftDoors[id] = (await giftAskServer(id)).open === true; } catch(e) { return false; }
+  return _giftDoors[id];
+}
+// 📥 Save this recipe, signed out: it waits, and the welcome opens (`have`: the sign-in screen).
+function giftKeepIt(have) {
+  var g = _gifts.lookAt; if (!g) return false;
+  giftKeep(g, g.open); if (!have) setupStepCount('gift');
+  giftSignInInstead(!have);
+  if (!have) setupWelcome();
+  return true;
+}
+// At the door, signed in: the recipe they came with invites them. True: invited — the door may be tried again.
+async function giftLetsIn(user) {
+  var id = giftHere();
+  if (!id || !user || user.emailVerified === false || !joinByInvitation()) return false;
+  try {
+    var j = await giftAskServer(id, user);
+    if (j.invited) { setupStepCount('gift-in'); syncLog('auth', 'Invited by the recipe they were sent'); }
+    return !!j.invited;
+  } catch(e) { syncLog('auth', 'The sent recipe could not invite', String((e && e.message) || e).slice(0, 160)); return false; }
+}
+async function householdMayFoundHere(user) { return (await householdMayFound()) || ((await giftLetsIn(user)) && await householdMayFound()); }
+window.giftKept = giftKept; window.giftKeep = giftKeep; window.giftKeepIt = giftKeepIt; window.giftLetsIn = giftLetsIn; window.giftDoorOpen = giftDoorOpen; window.giftAskServer = giftAskServer;
 // The recipe itself, read-only, in the linked kitchens' view (its photo, ingredients, steps, notes); signed out, with
-// what the closed beta allows instead of Save.
-async function giftLook(g, signedOut) {
+// what the closed beta allows instead of Save — or, where the recipe is an invitation (`open`), Save.
+async function giftLook(g, signedOut, open) {
   var d = g.d || {}, r = normalizeRecipe(JSON.parse(JSON.stringify(Object.assign({ name: d.name }, d.recipe || {}))));
   var photo = await giftPhoto(g);
   _gifts.viewing = g.id; _linkedViewing = null;
   var btn = 'padding:9px 14px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;';
-  var actions = signedOut
-    ? '<div id="giftClosedBeta" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:16px;font-size:13px;line-height:1.55;">'
+  var box = '<div id="giftClosedBeta" style="border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55;margin-', row = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">',
+      have = '<button type="button" class="action-btn" id="giftHaveAccount" onclick="giftKeepIt(true)" style="' + btn + 'background:var(--card-bg);color:var(--heading);border:1px solid var(--border);">I already have an account — sign in</button></div></div>';
+  var keep = signedOut && open ? box + 'bottom:14px;">\u{1F381} <b>This recipe is your invitation.</b> <span>Open a kitchen of your own, and it is the first recipe in it.</span>' + row
+        + '<button type="button" class="action-btn" id="giftKeepBtn" onclick="giftKeepIt()" style="' + btn + 'background:var(--terracotta-fill);color:#fff;border:none;">\u{1F4E5} Save this recipe</button>' + have : '';
+  var actions = keep ? '<div class="recipe-actions" style="margin-top:16px;"><button type="button" class="action-btn" onclick="giftKeepIt()">\u{1F4E5} Save this recipe</button></div>'
+    : signedOut
+    ? box + 'top:16px;">'
         + '\u{1F512} <b>My Kitchen Notes is a closed beta for now</b> — new kitchens by invitation. To save this recipe, you need an account.'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">'
-        + '<button type="button" class="action-btn" id="giftAskInvite" onclick="giftAskInvitation()" style="' + btn + '">✉️ Ask for an invitation</button>'
-        + '<button type="button" class="action-btn" id="giftHaveAccount" onclick="giftSignInInstead()" style="' + btn + 'background:var(--card-bg);color:var(--heading);border:1px solid var(--border);">I already have an account — sign in</button>'
-        + '</div></div>'
+        + row + '<button type="button" class="action-btn" id="giftAskInvite" onclick="giftAskInvitation()" style="' + btn + '">✉️ Ask for an invitation</button>' + have
     : '<div class="recipe-actions" style="margin-top:16px;"><button class="action-btn" id="giftSaveBtn" onclick="giftSaveViewing()">\u{1F4E5} Save to my recipes</button></div>';
   document.getElementById('linkedViewModal').innerHTML =
       '<div style="position:sticky;top:60px;display:flex;justify-content:flex-end;padding:0 8px;z-index:20;pointer-events:none;">'
@@ -9335,8 +9387,8 @@ async function giftLook(g, signedOut) {
     +   (photo ? '<img\u0020src="' + escA(photo) + '" alt="">' : '<span class="emoji-over">' + escH(r.emoji) + '</span>') + '</div>'
     + '<div class="modal-content' + (recipeIsRTL(r) ? ' rtl-recipe' : '') + '">'
     +   '<div id="giftFrom" style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;color:var(--ink);">'
-    +     '\u{1F4E8} <span>Sent by</span> <b data-no-i18n dir="auto">' + escH(d.fromName || '') + '</b> · <span>keeps until</span> <span data-no-i18n>' + escH(giftDay(d.expireAt)) + '</span>'
-    +     (d.note ? '<div dir="auto" data-no-i18n style="margin-top:4px;">\u{1F4AC} “' + escH(d.note) + '”</div>' : '') + '</div>'
+    +     '<span data-no-i18n>' + giftSay('\u{1F4E8} Sent by {1} · keeps until {2}', [d.fromName || '', giftDay(d.expireAt)]) + '</span>'   // v41.84 — whole, so that it is translated: a newcomer reads it first
+    +     (d.note ? '<div dir="auto" data-no-i18n style="margin-top:4px;">\u{1F4AC} “' + escH(d.note) + '”</div>' : '') + '</div>' + keep
     +   '<div class="modal-category">' + escH(r.category) + '</div>'
     +   '<div class="modal-title" dir="auto" data-no-i18n>' + escH(r.name) + '</div>'
     +   '<div class="modal-meta">' + (isCollection(r) ? '<span>\u{1F4DA} <span data-no-i18n>' + recipeParts(r).length + '</span> recipes</span>'
@@ -9359,13 +9411,13 @@ async function giftLook(g, signedOut) {
 function giftSaveViewing() { return _gifts.lookAt ? giftSave(_gifts.lookAt) : false; }
 // …?recipe=<id>, once this person's kitchen is open.
 async function giftFromUrl() {
-  var id = '';
-  try { id = sessionStorage.getItem(GIFT_KEY) || ''; } catch(e) {}
-  if (!id || !_household || !window._fbUser || !hhDb()) return false;
-  try { sessionStorage.removeItem(GIFT_KEY); } catch(e) {}
+  var id = giftHere(), kept = giftKept();
+  if (!id || !_household || !window._fbUser || !hhDb() || _gifts.keeping) return false;
+  try { sessionStorage.removeItem(GIFT_KEY); sessionStorage.removeItem(GIFT_GO_KEY); } catch(e) {}
   if (document.getElementById('linkedViewOverlay') && _gifts.viewing === id) closeM('linkedViewOverlay');
   for (var w = 0; w < 300 && document.getElementById('askOverlay'); w++) await wait(200);
   var g = await giftGet(id);
+  if (!g || g.d.from === _household.hid) giftKeep(null);
   if (!g) {
     await askConfirm({ icon: '\u{1F4E8}', title: 'This recipe is no longer here',
       message: 'The link has expired — a sent recipe keeps for 4 weeks in the app, 6 months as a link — or the kitchen that sent it took it back. Ask them to send it again.', okLabel: 'OK' });
@@ -9374,6 +9426,17 @@ async function giftFromUrl() {
   if (g.d.from === _household.hid) { toast('\u{1F4E4} That is a recipe your own kitchen sent.', 6000, openGiftsOut); return 'own'; }
   if (!g.d.to) giftRememberLink(id, false);
   giftMarkSeen(id);
+  if (kept && !readerHere()) {   // v41.84 — they tapped Save before they came in: saved, and opened; a new kitchen's examples first (they come only to an empty one)
+    _gifts.keeping = true;
+    try {
+      for (var t = 0; t < (window._giftWaitMs || 25000) && !(_lastSyncOkAt && recipes.length); t += 500) await wait(500);
+      giftKeep(null);
+      var made = await giftSave(g);
+      if (made) setTimeout(function(){ if (!document.querySelector('#askOverlay, #setupWiz, #termsGate')) goRecipe(made); }, 300);
+      return made ? 'saved' : 'not';
+    } finally { _gifts.keeping = false; }
+  }
+  giftKeep(null);
   return await giftAsk(g);
 }
 // Signed out (someone without an account, or not signed in on this device): the recipe, and the ways in.
@@ -9383,7 +9446,7 @@ async function giftSignedOutMaybe() {
   if (!id || !window._fbDb) return false;
   for (var i = 0; i < 40 && !window._fbAuthSettled; i++) await wait(250);
   if (fbSignedInUser()) return false;
-  var g = null;
+  var g = null, door = giftDoorOpen(id);
   try { var s = await window._fbDb.collection('recipeGifts').doc(id).get(); if (s.exists) g = { id: id, d: s.data() || {} }; } catch(e) {}
   if (!g) {
     await askConfirm({ icon: '\u{1F4E8}', title: 'This recipe is no longer here', z: 10200,
@@ -9391,7 +9454,13 @@ async function giftSignedOutMaybe() {
     try { sessionStorage.removeItem(GIFT_KEY); } catch(e) {}
     return 'gone';
   }
-  await giftLook(g, true);
+  // v41.84 — may it open a kitchen? (the server; at most 4 seconds). Tapped "Save" on its page already: straight to the welcome
+  var open = await Promise.race([door, wait(4000)]) === true, go = '';
+  try { go = sessionStorage.getItem(GIFT_GO_KEY) || ''; sessionStorage.removeItem(GIFT_GO_KEY); } catch(e) {}
+  if (fbSignedInUser()) return false;
+  g.open = open;
+  if (open && go) { _gifts.lookAt = g; giftKeepIt(); return 'kept'; }
+  await giftLook(g, true, open);
   return 'shown';
 }
 // v40.21 — the invitation request from …/?invite-me, once it is known whether this person is signed in; after a recipe's
@@ -9427,11 +9496,11 @@ async function inviteMeMaybe() {
   return asked ? 'asked' : 'not';
 }
 window.inviteMeMaybe = inviteMeMaybe;
-function giftSignInInstead() {
+function giftSignInInstead(quiet) {
   closeM('linkedViewOverlay');
   var ls = document.getElementById('loginScreen');
   if (ls && getComputedStyle(ls).display === 'none') ls.style.display = 'flex';
-  toast('Sign in — the recipe waits for you right after.', 6000);
+  if (!quiet) toast('Sign in — the recipe waits for you right after.', 6000);
 }
 // The closed beta (Tony: "an "Closed Beta. Ask for an Invitation" button, asking for their email address, to be sent to
 // Admin"): the address goes to the app's owner through the server, as a note in 📊 Households → 💬 Feedback.
@@ -9796,7 +9865,7 @@ async function giftResend(list) {
       ? kname + ' sent you a recipe for “' + made[0].name + '” from My Kitchen Notes.\n\nOpen it to see it, and save it to your recipes with one tap (the link keeps for 6 months):\n' + giftShareUrl(made[0].id)
       : kname + ' sent you ' + made.length + ' recipes from My Kitchen Notes. Open each to see it, and save it to your recipes with one tap (the links keep for 6 months):\n\n'
         + made.map(function(m){ return '• ' + m.name + ':\n' + giftShareUrl(m.id); }).join('\n\n');
-    text += '\n\n' + await appPitchLine(true);
+    text += '\n\n' + await appPitchLine(true, made.length === 1 ? made[0].id : '');
     await shareMessage({ title: made.length === 1 ? 'Send the new link' : 'Send the ' + made.length + ' new links', icon: '\u{1F4E8}',
       intro: 'The new ' + (made.length === 1 ? 'link is' : 'links are') + ' ready. How do you want to send ' + (made.length === 1 ? 'it' : 'them') + '?',
       subject: made.length === 1 ? 'A recipe for you: ' + made[0].name : made.length + ' recipes for you', text: text, copyText: text, cancelLabel: 'Not now' });
@@ -11174,7 +11243,7 @@ async function householdWelcome(user) {
   // One question at a time: an open dialog (the language offer) is answered first.
   for (var w = 0; w < 600 && document.getElementById('askOverlay'); w++) await wait(200);
   var brand = String(APP_CONFIG.brandName || 'My Kitchen Notes');
-  var mayFound = await householdMayFound(), elsewhere = householdElsewhereUrl();
+  var mayFound = await householdMayFoundHere(user), elsewhere = householdElsewhereUrl();
   for (var tries = 0; tries < 20; tries++) {
     // v37.10 — Tony: warn when something cannot work yet, and why. Someone
     // whose address is not confirmed cannot be let into a household that
@@ -11191,7 +11260,7 @@ async function householdWelcome(user) {
       proved = true; v = await hhConfirmFirst(user);
       if (v === 'confirmed') {
         if (await householdClaimKept(user)) return _hhClaimedHid;  // someone added this address to their kitchen
-        mayFound = await householdMayFound();
+        mayFound = await householdMayFoundHere(user);
         continue;
       }
     }
@@ -11575,6 +11644,20 @@ var SETUP_TEXT = {
   tasteKeep: 'Keep it: open your kitchen \u{1F511}',
   tasteWaits: '\u{1F373} “{1}” is waiting for your kitchen.',
   tasteAgain: 'See it again',
+  giftWaits: '\u{1F381} “{1}” is your invitation: open your kitchen, and it is the first recipe in it.',
+  codeSub: 'No password to make up: we e-mail you six digits, and you type them here.',
+  codeSend: 'Send me the code ✉️',
+  codeTitle: 'Look in your e-mail \u{1F4EC}',
+  codeSent: 'Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)',
+  codeLabel: 'The six digits',
+  codeGo: 'Come in',
+  codeAgain: 'Send another code',
+  codePass: 'I would rather use a password',
+  codeWrong: 'Those are not the digits. Tries left: {1}',
+  codeOver: 'That code is used up. Ask for another one.',
+  codeSoon: 'One was sent a moment ago — give it a few seconds.',
+  codeMany: 'That is all the codes for today. Use a password, or come back tomorrow.',
+  codeOops: 'It did not work just now. Try again in a moment.',
   googleBtn: 'Continue with Google',
   mailBtn: '✉️ Use any e-mail address',   // v41.16 — "any": Tony, 25 Dec: "What is the joiner does not have a gmail account but rather a different one, like Proton.me"
   ask: 'No invitation yet? Ask for one',
@@ -11671,6 +11754,7 @@ function setupWizPage(step, html) {
     ov.id = 'setupWiz'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'swTitle');
     document.body.appendChild(ov);
   }
+  googleCardGone();   // v41.84
   ov.innerHTML = '<div class="tg-page"><div class="tg-tape" aria-hidden="true"></div>' + (step ? setupDotsHtml(step) : '') + html + '</div>';
   // v38.97 — each line in its own direction: a phrase not translated yet is English in a right-to-left app (Tony's iPhone:
   // ".tap away", ".Tap Get the shortcut .1")
@@ -11685,6 +11769,7 @@ function setupWizPage(step, html) {
 var _setupDeviceGoOn = null;   // v39.02 — the Save button page's "go on", for whatever closes it
 function setupWizClose() {
   var ov = document.getElementById('setupWiz'); if (ov) ov.remove();
+  googleCardGone();
   document.documentElement.classList.remove('setup-first');
   if (_setupDeviceGoOn) { var go = _setupDeviceGoOn; _setupDeviceGoOn = null; go(); }
 }
@@ -11773,7 +11858,7 @@ function setupRememberHtml(T) {
 }
 // v41.14 — the welcome with the ways in. `err`: said under them (Google's window closed, …).
 function setupWelcome(err) {
-  var T = setupTextNow(), inv = _setupPreview ? null : invitedHere(), kept = _setupPreview ? null : tasteKept();   // v41.15 — came by the link in their invitation; v41.16 — a recipe tried first
+  var T = setupTextNow(), inv = _setupPreview ? null : invitedHere(), kept = _setupPreview ? null : tasteKept(), gift = _setupPreview || !(giftKept() || {}).open ? null : giftKept();   // v41.15 — came by the link in their invitation; v41.16 — a recipe tried first
   if (!_setupPreview) setupStepCount('welcome');   // v40.73
   var google = signInOn('google'), mail = signInOn('password') || signInOn('emailLink'), googleFirst = google && !(mail && (inAppBrowser() || (inv && !/@(gmail|googlemail)\.com$/i.test(inv.to))));   // v41.16 — an invitation to an address that is not Google's: its own way first
   var g = google ? '<button type="button" class="sw-google' + (googleFirst ? ' sw-big' : '') + '" id="swGoogle">' + GOOGLE_G + '<span>' + escH(T.googleBtn) + '</span></button>' : '';
@@ -11784,28 +11869,58 @@ function setupWelcome(err) {
     + '<div class="tg-hand tg-title" id="swTitle">' + brandWhole(escH(T.hello)) + '</div>'
     + '<div class="tg-hand tg-sub">' + brandWhole(escH(T.helloSub)) + '</div>'
     + (inv ? '<div class="tg-hand sw-note" dir="auto">' + escH(T.invited).replace('{1}', function(){ return '<bdi>' + escH(inv.to) + '</bdi>'; }) + '</div>'
+      : gift ? '<div class="tg-hand sw-note" dir="auto">' + escH(T.giftWaits).replace('{1}', function(){ return '<bdi>' + escH(gift.name) + '</bdi>'; }) + '</div>'
       : joinByInvitation() ? '<div class="tg-hand sw-note">' + escH(T.byInvite) + '</div>' : '')
     + (kept ? '<div class="tg-hand sw-note" dir="auto">' + escH(T.tasteWaits).replace('{1}', function(){ return '<bdi>' + escH(kept.recipe.name) + '</bdi>'; }) + '</div>' : '')
     + '<div class="sw-err" id="swErr" role="alert">' + escH(err || '') + '</div>'
     + '<div class="sw-ways">' + (googleFirst ? g + others + m : m + g + others) + '</div>'
     + setupRememberHtml(T)
-    + '<div class="sw-links"><button type="button" class="sw-link tg-hand" id="swTaste"' + (kept || tasteMay() ? '' : ' hidden') + '>' + escH(kept ? T.tasteAgain : T.taste) + '</button>'   // v41.16
-    + (joinByInvitation() && !inv ? '<button type="button" class="sw-link tg-hand" id="swAsk">' + escH(T.ask) + '</button>' : '')
+    + '<div class="sw-links"><button type="button" class="sw-link tg-hand" id="swTaste"' + (!gift && (kept || tasteMay()) ? '' : ' hidden') + '>' + escH(kept ? T.tasteAgain : T.taste) + '</button>'   // v41.16
+    + (joinByInvitation() && !inv && !gift ? '<button type="button" class="sw-link tg-hand" id="swAsk">' + escH(T.ask) + '</button>' : '')
     + '<button type="button" class="sw-link tg-hand" id="swHave">' + escH(T.have) + '</button></div>'
     + '<button type="button" class="tg-out" id="swOffline">' + escH(T.offline) + '</button>');
   var on = function(id, f){ var b = ov.querySelector('#' + id); if (b) b.onclick = f; };
-  on('swGo', function(){ setupAccount(); });
+  on('swGo', function(){ setupMail(); });
   on('swGoogle', function(){ setupProvider('google'); });
   on('swApple', function(){ setupProvider('apple'); });
   on('swMicrosoft', function(){ setupProvider('microsoft'); });
   on('swHave', function(){ setupHaveAccount(); });
   on('swAsk', function(){ setupAskInvitation(); });
   on('swTaste', function(){ if (kept) setupTasteShow(kept); else setupTaste(); });
-  if (!kept && !tasteMay() && !_selfTestRunning) checkWorkerHealth().then(function(){ var b = document.getElementById('swTaste'); if (b && tasteMay()) b.hidden = false; });   // (the server says whether the owner has opened it)
+  if (!gift && !kept && !tasteMay() && !_selfTestRunning) checkWorkerHealth().then(function(){ var b = document.getElementById('swTaste'); if (b && tasteMay()) b.hidden = false; });   // (the server says whether the owner has opened it)
   on('swOffline', function(){ setupOffline(); });
   var lang = ov.querySelector('.sw-lang'); if (lang) lang.onclick = async function(){ window._setupLangAuto = ''; await pickLanguage('en'); if (document.getElementById('setupWiz')) setupWelcome(); };
+  if (!_setupPreview) googleCard().catch(function(){});   // v41.84
   return ov;
 }
+// ─── GOOGLE'S OWN CARD (v41.84) ─────────────────────────────────────────────────────────────────────────────────────────
+// Tony, 1 Jan 2027, idea 7 of seven: on the welcome page Google itself offers "Continue as <name>" to someone signed in to Google in
+// this browser: one tap, no window, no account to pick. The browser draws it (FedCM: Chrome, Edge and the browsers made from
+// them), and tells this page nothing until the card is tapped. Everywhere else, and when it does not come, the button is as it was.
+async function googleCard() {
+  var G = function(){ return window.google && google.accounts && google.accounts.id; };
+  var here = function(){ var lv = document.getElementById('linkedViewOverlay'); return !!document.querySelector('#setupWiz #swGoogle') && !document.getElementById('askOverlay') && !(lv && lv.classList.contains('open')) && !fbSignedInUser(); };
+  if (!window._googleCardUnderTest && (window._selfTestRunning || navigator.webdriver || !('IdentityCredential' in window))) return '';
+  if (!signInOn('google') || window._fbEmulated || iosApp() || inAppBrowser() || (giftHere() && !giftKept())) return '';
+  var id = await gmailClientIdFind();
+  if (!id || !here()) return '';
+  if (!G()) await loadScriptOnce(GSI_CLIENT_URL, 'google');
+  if (!G() || !here()) return '';
+  var inv = invitedHere(), o = { client_id: id, callback: googleCardIn, use_fedcm_for_prompt: true, auto_select: false, cancel_on_tap_outside: false, context: 'use' };
+  if (inv) o.login_hint = inv.to;
+  G().initialize(o); G().prompt(); _googleCardOn = true;
+  return 'asked';
+}
+var _googleCardOn = false;
+function googleCardGone() { if (_googleCardOn) { _googleCardOn = false; try { google.accounts.id.cancel(); } catch(e) {} } }
+// Its tap: Google's word for who this is goes to Firebase, as its window's does.
+function googleCardIn(r) {
+  _googleCardOn = false;
+  if (!r || typeof r.credential !== 'string' || !r.credential || fbSignedInUser()) return Promise.resolve(false);
+  setupStepCount('card');
+  return setupProvider('google', r.credential);
+}
+window.googleCard = googleCard; window.googleCardIn = googleCardIn;
 // ─── A TASTE BEFORE REGISTERING (v41.16, Worker v122) ──────────────────────────────────────────────────────────────────
 // Tony, 24 Dec 2026, idea 13 of the audit: "A taste before registering". A visitor pastes one recipe's link and sees it read
 // and set out; it waits on this device, and is the first recipe of the kitchen once it opens. The server reads it (a page's
@@ -11914,12 +12029,12 @@ window.openTasteSwitch = openTasteSwitch;
 function setupSeen() { if (!_setupPreview) try { localStorage.setItem(SETUP_SEEN_KEY, 'wizard'); } catch(e) {} }
 // Google's (Apple's, Microsoft's) window, from the welcome. It must open from the tap itself. The page steps aside for the
 // windows that may follow (the authenticator's code), and comes back, saying why, when nobody signed in.
-async function setupProvider(kind) {
+async function setupProvider(kind, idToken) {
   setupSeen(); setupStepCount('account');
   setupWizClose();
   var inv = kind === 'google' && invitedHere();   // v41.15 — Google's window opens at the address the invitation came to
   if (inv && window._fbProvider) try { _fbProvider.setCustomParameters({ prompt: 'select_account', login_hint: inv.to }); } catch(e) {}
-  try { if (kind === 'google') await startGoogleSignIn(); else await startProviderSignIn(kind); }
+  try { if (kind === 'google') await startGoogleSignIn(idToken); else await startProviderSignIn(kind); }
   finally { if (inv && window._fbProvider) try { _fbProvider.setCustomParameters({ prompt: 'select_account' }); } catch(e) {} }
   if (fbSignedInUser()) return true;
   var le = document.getElementById('loginError');
@@ -11934,6 +12049,93 @@ async function setupAskInvitation() {
   if (!sent && !fbSignedInUser() && !document.getElementById('inviteDone')) setupWelcome();
   return sent;
 }
+// ─── A CODE BY E-MAIL IN PLACE OF A PASSWORD (v41.84, Worker v129) ─────────────────────────────────────────────────────────
+// Tony, 1 Jan 2027, idea 4 of seven. "Use any e-mail address" asked for a password to be made up, and then for a link in the
+// e-mail to be opened, in another window. Now: the address, six digits from the e-mail (an iPhone and Chrome offer them above the
+// keyboard), and in; the address is confirmed by the very same step. The server makes, e-mails and checks the code, and answers
+// the right one with Firebase's own sign-in link, used here on the spot: an account that is there already opens, one with an
+// authenticator still asks for its code. A password stays possible, and is all there is until the server has its key.
+var _code = null;   // { email, ticket, back } — the code that was sent
+function codesMay() { return !!(_workerHealth && _workerHealth.codes === true) && signInOn('emailLink'); }
+async function setupMail() {
+  if (signInOn('emailLink') && _workerHealth === null) { busyButton(document.getElementById('swGo'), '…'); await Promise.race([checkWorkerHealth(), wait(2500)]); }
+  return codesMay() ? setupCode() : setupAccount();
+}
+function setupCode(email, back) {   // `back`: from the sign-in screen, and where "‹ Back" leads
+  var T = setupTextNow(), inv = invitedHere();
+  if (!back) { setupSeen(); setupStepCount('account'); }
+  var ov = setupWizPage(1, '<button type="button" class="sw-back" id="swBack">' + escH(T.back) + '</button>'
+    + '<div class="tg-hand tg-title" id="swTitle">' + escH(T.key) + '</div><div class="tg-hand tg-sub">' + escH(T.codeSub) + '</div>'
+    + '<form id="swCodeAsk"><label class="tg-hand sw-label" for="swEmail">' + escH(T.email) + '</label>'
+    + '<input id="swEmail" name="email" type="email" autocomplete="email" dir="ltr" class="sw-input" enterkeyhint="send" autofocus>'
+    + setupRememberHtml(T) + '<div class="sw-err" id="swErr" role="alert"></div><button type="submit" class="tg-go" id="swSend">' + escH(T.codeSend) + '</button></form>'
+    + '<button type="button" class="sw-link tg-hand" id="swPass2">' + escH(T.codePass) + '</button>');
+  var box = ov.querySelector('#swEmail'); box.value = email || (inv && inv.to) || '';
+  ov.querySelector('#swBack').onclick = function(){ if (back) back(); else setupWelcome(); };
+  ov.querySelector('#swPass2').onclick = function(){ if (back) return back(); var v = box.value.trim(); setupAccount(); var e = document.getElementById('swEmail'); if (e && v) e.value = v; };
+  ov.querySelector('#swCodeAsk').onsubmit = function(e){ e.preventDefault(); codeSend(box.value, back || setupCode); };
+  return ov;
+}
+async function codePost(b) {
+  try {
+    var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), signal: AbortSignal.timeout(30000), body: workerBody(Object.assign({ project: APP_CONFIG.firebase.projectId }, b)) });
+    return (await r.json()) || {};
+  } catch(e) { return {}; }
+}
+function codeSay(k, n) { var e = document.getElementById('swErr'); if (e) e.textContent = i18nAsk(SETUP_TEXT[k] || k).replace('{1}', n); }
+// Asked for. `back`: what "‹ Back" opens (the address page, or the sign-in screen).
+async function codeSend(email, back) {
+  var T = setupTextNow(), btn = document.getElementById('swSend') || document.getElementById('swAgain');
+  email = String(email || '').trim().toLowerCase();
+  if (!emailLooksValid(email)) { codeSay(authErrorText({ code: 'auth/invalid-email' })); return null; }
+  if (!authReady() || (btn && btn.disabled)) return null;
+  codeSay(''); var done = busyButton(btn, T.creating), j = await codePost({ action: 'code-send', email: email, lang: _i18nLang });
+  done();
+  if (!j.ok) {
+    syncLog('auth', 'The sign-in code was not sent', String(j.error || 'no answer').slice(0, 160));
+    if (j.closed) { _workerHealth = Object.assign({}, _workerHealth, { codes: false }); if (back === setupCode && document.getElementById('swCodeAsk')) { setupAccount(); document.getElementById('swEmail').value = email; } }
+    codeSay(j.soon ? 'codeSoon' : j.rateLimited ? 'codeMany' : 'codeOops');
+    return null;
+  }
+  if (back === setupCode) setupStepCount('code');
+  _code = { email: email, ticket: j.ticket, back: back };
+  return codePage(j.minutes || 10);
+}
+function codePage(minutes) {
+  var T = setupTextNow(), c = _code;
+  var ov = setupWizPage(1, '<button type="button" class="sw-back" id="swBack">' + escH(T.back) + '</button>'
+    + '<div class="tg-hand tg-title" id="swTitle">' + escH(T.codeTitle) + '</div><div class="tg-hand tg-sub">' + escH(T.codeSent).replace('{2}', minutes).replace('{1}', function(){ return '<bdi>' + escH(c.email) + '</bdi>'; }) + '</div>'
+    + '<form id="swCodeForm"><label class="tg-hand sw-label" for="swCode">' + escH(T.codeLabel) + '</label>'
+    + '<input id="swCode" name="one-time-code" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" dir="ltr" class="sw-input sw-code" enterkeyhint="go" autofocus>'
+    + '<div class="sw-err" id="swErr" role="alert"></div><button type="submit" class="tg-go" id="swIn">' + escH(T.codeGo) + '</button></form>'
+    + '<button type="button" class="sw-link tg-hand" id="swAgain">' + escH(T.codeAgain) + '</button>');
+  var box = ov.querySelector('#swCode');
+  ov.querySelector('#swBack').onclick = function(){ if (c.back === setupCode) setupCode(c.email); else c.back(); };
+  ov.querySelector('#swAgain').onclick = function(){ codeSend(c.email, c.back); };
+  ov.querySelector('#swCodeForm').onsubmit = function(e){ e.preventDefault(); codeEnter(box.value); };
+  box.oninput = function(){ if (box.value.replace(/\D/g, '').length === 6) codeEnter(box.value); };   // the sixth digit is the tap
+  setTimeout(function(){ if (box.isConnected) box.focus(); }, 90);
+  return ov;
+}
+async function codeEnter(text) {
+  var c = _code, btn = document.getElementById('swIn'), digits = String(text || '').replace(/\D/g, '');
+  if (!c || (btn && btn.disabled)) return null;
+  if (digits.length !== 6) { codeSay('codeLabel'); return null; }
+  codeSay(''); var done = busyButton(btn, i18nAsk(SETUP_TEXT.creating)), j = await codePost({ action: 'code-check', email: c.email, ticket: c.ticket, code: digits });
+  if (!j.ok || !j.link) { done(); codeSay(j.wrong && j.left !== 0 ? 'codeWrong' : j.wrong || j.over ? 'codeOver' : 'codeOops', j.left); var b = document.getElementById('swCode'); if (b && (j.wrong || j.over)) { b.value = ''; b.focus(); } return null; }
+  window._justSignedIn = true;
+  await rememberApply(rememberChoice());
+  try {
+    var cred;
+    try { cred = await _fbAuth.signInWithEmailLink(c.email, j.link); }
+    catch(e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') { setupWizClose(); cred = await mfaResolve(e0); } else throw e0; }
+    _code = null;
+    if (document.getElementById('swCodeForm')) setupWizClose();   // (only this page: the rules may be up already)
+    signedInCloseLogin(); if (c.back === setupCode) setupStepCount('code-in'); insightSignedIn('code', cred && cred.user);
+    return cred;
+  } catch(e) { done(); authFailed(e, 'Sign-in with a code'); codeSay(authErrorText(e)); return null; }
+}
+window.setupCode = setupCode; window.setupMail = setupMail; window.codeSend = codeSend; window.codeEnter = codeEnter; window.codePage = codePage; window.codesMay = codesMay;
 function setupAccount(preview) {
   var T = setupTextNow();
   if (preview !== true) setupSeen();
@@ -13673,7 +13875,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.83';
+var APP_VERSION = 'v41.84';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -15314,6 +15516,7 @@ body:has(> #setupWiz) > #loginScreen > *, html.setup-ask body:has(> #askOverlay)
 :is(#termsGate, #setupWiz) .tg-also { font-size: 17px; }
 :is(#termsGate, #setupWiz) .tg-go, #setupWiz .sw-next { font-family: 'Patrick Hand', 'Varela Round', 'Playpen Sans Arabic', cursive; font-size: 22px; font-weight: 400; }
 #setupWiz .sw-link { font-size: 19px; text-wrap: balance; }
+#setupWiz .sw-input.sw-code { font-size: 26px !important;   /* (over the phones' own 16 px for every box) */ letter-spacing: .28em; text-align: center; }
 /* v39.03 — Tony: the windows after the wizard (the kitchen's welcome, its name, the beta's welcome, the tour) on the
    same notebook page */
 .ask-card.nb-page, #tourCard.nb-page { position: relative; color: #2f2a26 !important; border-radius: 6px 10px 8px 12px !important;
@@ -15391,6 +15594,7 @@ body:has(.modal-overlay.open) .tip-fab, body:has(#askOverlay) .tip-fab { display
 #setupWiz .sw-input { width: 100%; box-sizing: border-box; padding: 11px 12px; font-size: 17px; border: 1.5px solid rgba(138,46,10,.45); border-radius: 10px 8px 11px 9px; background: #fffdf6; color: #2f2a26; margin: 0 0 4px; }
 #setupWiz .sw-input:focus { outline: 2px solid #c1440e; outline-offset: 1px; }
 #setupWiz .sw-err { min-height: 1.2em; color: #a8380a; font-size: 15px; margin: 0 0 8px; }
+#setupWiz [hidden] { display: none !important; }   /* v41.84 — display:block below outranks the browser's own rule: the taste's link showed with its switch off */
 #setupWiz .sw-link { display: block; margin: 12px auto 0; background: none; border: none; color: #a8380a; font-size: 21px; text-decoration: underline; cursor: pointer; }
 #setupWiz .sw-steps { font-size: 20px; line-height: 1.45; margin: 4px 0 14px; padding-inline-start: 26px; }
 #setupWiz a.tg-go { text-align: center; text-decoration: none; box-sizing: border-box; }
@@ -18029,7 +18233,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.83</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.84</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18121,7 +18325,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.83</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.84</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -20797,7 +21001,7 @@ async function shareAsPicture(id) {
       if (!linkDone) shareBusy(btn, 'Making the link…');
       var made = await linkP;
       // the caption: the recipe's link, where one could be made, and the line for the app
-      caption = noBold(r.name) + (made ? '\n' + made.page : '') + '\n\n' + await appPitchLine(!!made);   // v40.22 — no emoji first
+      caption = noBold(r.name) + (made ? '\n' + made.page : '') + '\n\n' + await appPitchLine(!!made, made && made.id);   // v40.22 — no emoji first
       shareBusy(btn, 'Opening the share menu…');
     }
     if (!phone) {
@@ -22638,7 +22842,7 @@ var I18N_EXTRA = [
   'Ranked by how few things you’d need to buy. In your pantry: {1}.', '✓ you have everything', 'missing {1}: {2}',
   '\u{1F4AC} Their note', 'Select', '⏳ Reading…',
   'Recipes other kitchens sent yours through the app, and the links you opened on this device. Through the app each keeps for {1} weeks from the day it was sent; a link, {2} months.',
-  'from {1} · sent {2} · keeps until {3}',
+  'from {1} · sent {2} · keeps until {3}', '\u{1F4E8} Sent by {1} · keeps until {2}',
   'What your kitchen sent that is still kept, and what became of it. Taken back, or past its time ({1} weeks through the app, {2} months as a link), a recipe is gone from here and from their list — what they saved stays theirs.',
   'to {1} · sent {2}', 'a link, by e-mail', 'a link, on WhatsApp', 'a link',
   '✅ Saved, {1}', '\u{1F645} Not saved', '⏳ Waiting — keeps until {1}', '⏳ Not saved yet — the link keeps until {1}',
@@ -22934,6 +23138,7 @@ var I18N_EXTRA = [
   'Sending your request…', 'It takes a few seconds.', 'Request sent', 'You already have My Kitchen Notes 🙂',
   'Open it the way you always do — you are not signed in on this page.', 'That’s all — there is nothing more to do here.',
   'Sign in on this page', 'I already have an account — sign in',
+  'This recipe is your invitation.', 'Open a kitchen of your own, and it is the first recipe in it.', '\u{1F4E5} Save this recipe',   // v41.84 — the recipe is the invitation
   'Thank you! The app’s owner will write to {1} with an invitation.',
   'Thank you! Your request is already with the app’s owner, who will write to {1} with an invitation.',
   // v40.95 — invited at once (the owner's automatic invitations, Worker v118 `invited`)
@@ -38744,7 +38949,7 @@ document.addEventListener('visibilitychange', function() {
 
 
 var SIGN_IN_UNFINISHED = 'The sign-in did not finish. Press the button to try again.';
-async function startGoogleSignIn() {
+async function startGoogleSignIn(idToken) {   // `idToken`: Google's card on the welcome page (v41.84)
   var btn = document.getElementById('googleSignInBtn');
   var errDiv = document.getElementById('loginError');
   var remember = document.getElementById('rememberMe');
@@ -38771,7 +38976,7 @@ async function startGoogleSignIn() {
   window._justSignedIn = true;
   if (btn) { btn.textContent = 'Signing in...'; btn.disabled = true; }
   try {
-    try { await authWindow(_fbProvider); }
+    try { if (typeof idToken === 'string' && idToken) await _fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken)); else await authWindow(_fbProvider); }
     catch (e0) { if (e0 && e0.code === 'auth/multi-factor-auth-required') await mfaResolve(e0); else throw e0; }   // v38.23
     if (typeof insightSignedIn === 'function') insightSignedIn('google', _fbAuth.currentUser);   // v38.30
     if (btn) { btn.textContent = 'Sign in with Google'; btn.disabled = false; }
@@ -38894,6 +39099,7 @@ function toggleEmailSignIn() {
   var f = document.getElementById('emailSignInForm');
   if (!f) return;
   f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  var l = f.querySelector('button[onclick="emailSendLink()"]'); if (l && codesMay()) l.textContent = 'Or e-mail me a six-digit code (no password)';   // v41.84
   if (f.style.display === 'block') { var e = document.getElementById('emailSignInEmail'); if (e) e.focus(); rememberedOffer(); }
 }
 // v38.47 — where the browser keeps passwords for the app (Chrome, Edge), a saved account is offered as the form
@@ -39077,6 +39283,7 @@ async function emailSendLink() {
   if (!signInOn('emailLink') || !authReady()) return null;
   var v = emailFormValues();
   if (!emailLooksValid(v.email)) { loginSay(authErrorText({ code: 'auth/invalid-email' })); return null; }
+  if (codesMay()) { setupCode(v.email, setupWizClose); return codeSend(v.email, setupWizClose); }   // v41.84 — six digits, where the server can send them
   var done = busyButton(document.querySelector('#emailSignInForm button[onclick="emailSendLink()"]'), 'Sending…');
   try {
     await _fbAuth.sendSignInLinkToEmail(v.email, { url: continueUrl(), handleCodeInApp: true });
@@ -43847,7 +44054,8 @@ var HELP_SYSTEM_PROMPT = [
   "- ROLES: Read only (sees), Read + Write (adds and changes), Full access (also deletes and manages people). The owner can also 👑 hand the household over, or 🗑 delete it.",
   "- 👁 READ ONLY: you read your household's recipes and cook from them. A change you make (a ❤️, a 🍳, an edit) stays on your device only and is not sent — the app says so once and offers ✋ Ask the owner (also in 👥 Family Access). Once the owner gives you Read + Write, your changes go to everyone.",
   "- A new person whom the app's owner invited gets their own kitchen at once, named after them (✏️ Rename: Family Access, or the card 'Bring your first recipe'). Where anyone may start a kitchen, a new person is asked once: their own collection, or join one they were invited to (paste the link). Not invited? The window offers ✉️ Ask for an invitation, for the address they signed in with (v41.14).",
-  "- DURING THE BETA, MY KITCHEN NOTES IS BY INVITATION ONLY: a new kitchen can be started only by someone the app's owner invited, signed in with the very address the invitation was sent to (forwarding the invitation lets nobody in under another address). Invited at another address? Sign out and sign in with that one. Signed in with an e-mail address and a password, a new person confirms that address first (v41.13): the app e-mails a link as the account is made, and the page 'One last step: confirm your e-mail' waits for it and goes on by itself once the link is opened (✅ I opened the link — let me in looks at once; 📨 Send it again; look in spam too). With Google there is nothing to confirm.",
+  "- DURING THE BETA, MY KITCHEN NOTES IS BY INVITATION ONLY: a new kitchen can be started only by someone the app's owner invited, signed in with the very address the invitation was sent to (forwarding the invitation lets nobody in under another address). Invited at another address? Sign out and sign in with that one. Signed in with an e-mail address and a password, a new person confirms that address first (v41.13): the app e-mails a link as the account is made, and the page 'One last step: confirm your e-mail' waits for it and goes on by itself once the link is opened (✅ I opened the link — let me in looks at once; 📨 Send it again; look in spam too). With Google, or with a code by e-mail, there is nothing to confirm. Came with a recipe someone sent you? It is your invitation: see 🎁 THE RECIPE IS THE INVITATION.",
+  "- 🎁 THE RECIPE IS THE INVITATION (v41.84; also asked as 'how do I invite a friend', 'she wants to keep the recipe', 'do they need an invitation'): send someone a recipe (📤 Share → 💬 Share on WhatsApp, ✉️ or a link). On its page they press 📥 Save to my recipes, sign in, accept the kitchen rules, and their own kitchen opens with that recipe in it. No asking for an invitation, no waiting for an e-mail, no looking for the link again. It holds while the app's owner has automatic invitations on, for up to 10 new kitchens from one link; otherwise the page offers ✉️ Ask for an invitation. An account made with a password confirms its address first. Whoever has a kitchen already finds the recipe saved in it.",
   "- 🔑 THE LINK IN AN INVITATION'S E-MAIL IS THE KEY (v41.15): open it, and the welcome page knows the invitation and its address. Continue with Google (its window opens at that address), or ✉️ Use any e-mail address — it is filled in, and only a password is left to make up. Nothing to confirm first: having the link shows that the e-mail reached that address. The confirmation e-mail still comes; open it when convenient, because places kept for the address, and e-mailing recipes, need it. Opened on another device, or an older invitation without a key: the address is confirmed first, as before.",
   "- A KITCHEN OF YOUR OWN AND A PLACE IN ANOTHER (v41.34): one sign-in can own a kitchen and be a member of others, each with its own role (👑 Owner in yours, for instance 👁 Read only in theirs). All in ⚙️ → 🏠 My household → 👥 Family Access: 🔗 Join with an invitation… (your own kitchen stays as it is); 🔁 Switch household… — a device shows one kitchen at a time, and another device can show the other; and, for someone who joined another's kitchen first and has none, 🏠 Start my own kitchen (while the app is by invitation only it needs an invitation, which the button asks for; you stay a member of the other). Each kitchen keeps its own recipes. To see both kitchens' recipes side by side, without switching, link them instead: 🤝 Connect with another household.",
   "- To cook together with family or friends, invite them to YOUR kitchen: ⚙️ → 🏠 My household → 👥 Family Access — add them by e-mail, or 🔗 Invitation link… makes a link that works for 14 days and lets them in with 👁 Read only; give them more once they have joined. Only the kitchen's owner and its managers can invite. They can also ask to join with your kitchen's identifier.",
@@ -43857,12 +44065,12 @@ var HELP_SYSTEM_PROMPT = [
   "- Once linked, each household sees the other's recipes, read-only — and live: a change in their kitchen shows in yours within seconds, the changed card glowing for a moment: after its own in the main list, under that household's name, on a faint blue (hover one: 'A recipe from …'). 🏠 Kitchens ▾ in the filter bar chooses whose recipes show — tick one, several or all. 📥 Save a copy to my recipes makes one your own. Links do not chain: a third household linked to theirs is not seen. Links are listed, and removed, in ⚙️ → 🏠 My household → 👥 Family Access. ⚙️ → 🏠 My household → 🤝 Link requests through the app: blocked stops requests by identifier; requests by e-mail always arrive.",
   "- 📬 LINK REQUESTS: ⚙️ → 🏠 My household → 📬 Link requests — the number in brackets beside it is how many wait for an answer. Every request in one place: Waiting (Accept / Reject / 🚫 Block), Sent by your household (Withdraw), Linked now (Revoke access), and earlier answers. A request may carry a note, and the two households can write to each other there — the latest message shows, highlighted, with ↩ Reply; earlier ones are under 💬 Conversation. Only the household's name is shown, never a person's. Reject is for now: if they ask again — by identifier or by e-mail — their request is back under Waiting. 🚫 Block is for good, until you Unblock it under the earlier answers; they are never told, and on their side it reads “waiting”. A new message or request arrives while the app is open: a red dot (and a short notice with Open) within seconds, no reload needed. A red dot on ⚙️ leads to anything new. The switch there decides whether other households may ask through the app at all.",
   "- 👪 CHAT WITH FAMILY MEMBERS (the people in YOUR household only): ··· More → 🏡 Kitchens and people → 👪 Chat with family members — or 💬 Chat beside a person in 👥 Family Access (someone added by address who has not signed in yet says ⏳ hasn’t signed in yet: their 💬 Chat comes once they do). 📣 Everyone in <your kitchen> is the room for announcements: everyone in the household reads it. Or choose one person: only the two of you read that conversation. Everyone in the household can write, readers too. Messages arrive live: a short notice with Open, and a red dot on ⋯ More until you have read them. Nothing is changed or deleted afterwards; deleting the household deletes them. 🔔 At the foot of the window: Notify me of new messages when the app is closed (see 🔔 CHAT NOTIFICATIONS).",
-  "- 🧑‍🍳 FIRST VISIT (v41.14): the welcome page holds every way in — Continue with Google (first; inside Facebook's, Instagram's or TikTok's own browser the e-mail comes first, because Google lets nobody sign in there), ✉️ Use any e-mail address (Proton, Outlook, Yahoo, your own — with a password you make up; no Google account is needed), 'I already have an account', or Continue offline. While new kitchens open by invitation it says so, and 'No invitation yet? Ask for one' asks for one. Then the kitchen rules, in short ('Read all the rules' opens the whole text). Then your kitchen opens at once, named after you, with a few example recipes in it — no more questions, no tour by itself. All of it is in the phone's or computer's own language from the start; 🌐 English on the welcome page (or 🌐 at the top of the app, any time) changes it.",
+  "- 🧑‍🍳 FIRST VISIT (v41.14): the welcome page holds every way in — Continue with Google (first; inside Facebook's, Instagram's or TikTok's own browser the e-mail comes first, because Google lets nobody sign in there), ✉️ Use any e-mail address (Proton, Outlook, Yahoo, your own — no password where the page offers a code by e-mail, otherwise one you make up; no Google account is needed), 'I already have an account', or Continue offline. In Chrome and Edge, Google may show a card of its own, Continue as …: one tap, and nothing to choose (v41.84; close it with its ✕, and every other way is still there). While new kitchens open by invitation it says so, and 'No invitation yet? Ask for one' asks for one. Then the kitchen rules, in short ('Read all the rules' opens the whole text). Then your kitchen opens at once, named after you, with a few example recipes in it — no more questions, no tour by itself. All of it is in the phone's or computer's own language from the start; 🌐 English on the welcome page (or 🌐 at the top of the app, any time) changes it.",
   "- 👀 A TASTE BEFORE REGISTERING (v41.16; only while the app's owner has it switched on): on the welcome page, 'Try it first: one recipe, no account' — paste the link of a recipe, press Read it for me, and see it set out. One recipe for each visitor, from a website or from a post or video with the recipe written in its words (videos and photos themselves are read only inside a kitchen). It waits on that device for 30 days and becomes the first recipe of the kitchen opened there. The owner's switch: ⚙️ → 👑 App owner → 👀 A taste before registering — it says the limits (3 a day from one connection, 40 in all, 10 of them read by the AI) and today's numbers.",
   "- 🍳 BRING YOUR FIRST RECIPE (v41.14): a new kitchen shows this card above its examples until it has a recipe of its own: 🔗 From a website, 📷 From a photo, ✍️ Paste the text, ✏️ Type it in, the clip 🎬 How to add a recipe, and ✏️ Rename your kitchen. ✕ puts it away until the app is opened again.",
   "- 📲 WHEN THE APP OFFERS THE SHORTCUT, THE EXTENSION OR THE INSTALL (v41.14; asked as 'when will I be asked to install the shortcut', 'why was I not offered the extension'): right after the first recipe of your own is saved, once ('Your first recipe is in!' — the iPhone shortcut, the Android app in the Share menu, or the computer's Save button for the browser). On each further phone, computer or browser: on its second visit. After 'Not now' it comes back once only, when you paste a recipe's link by hand. Always in ⚙️ → 📥 Saving recipes from other apps.",
-  "- 📨 SEND A RECIPE TO ANOTHER KITCHEN: open the recipe → 📤 Share → 📨 Send to another kitchen. Via My Kitchen Notes: type their kitchen's identifier (MKN-…) — it pops up in their app, with a sound, and waits in ··· More → 🏡 Kitchens and people → 📨 Recipes sent to me. Or ✉️ Via Email (type their address: the app e-mails them its photo, your note and a button to save it — no mail program needed; your own mail is offered only if the app cannot send it), Via WhatsApp, 📤 Via another app (on a phone or a tablet: its share menu, with the link — if the phone asks for one more tap, press 📤 Open the share menu), or Copy the link: anyone with the link can open it, even without an account. It is a copy of the recipe as it is now — photo, bold words, notes and all; not your cooking log, ratings or the heart — with a note from you if you like. They tap 📥 Save to my recipes and it is theirs, no AI involved. Sent through the app it waits 4 weeks; a link keeps 6 months (v40.21). ··· More → 🏡 Kitchens and people → 📤 Recipes I sent shows whether it was saved, copies a link again, sends it again, and takes one back — tick several (or Select all) to do it for all of them at once: ↩️ Take back, 📨 Send again (to a kitchen: it pops up in their app again for 4 more weeks, the earlier one taken back; a link: new links, good for 6 more months, in one message — the earlier ones keep working until they expire), 🔗 Copy the links. A kitchen that gets unwanted recipes can 🚫 Block the sender (the owner or an admin). During the closed beta, someone without an account who opens the link sees the recipe and can ask for an invitation — with their address already filled in when it came by e-mail.",
-  "- 💬 SHARE ON WHATSAPP (📤 Share → 💬 Share on WhatsApp; v40.21): WhatsApp opens with the recipe's name and a link to its own page on the app's address (…/r/…), which WhatsApp shows as a card with the recipe's photo and name; tapped, it opens as the whole recipe — photo, ingredients, method, notes — in any browser, no app or account needed, with 📥 Save to my recipes for anyone who has the app, and What is My Kitchen Notes? under it, which plays the app's one-minute clip — in Hebrew when the reader's phone is in Hebrew, in English otherwise, whatever the sender's language, with a link under it to the other language (v40.31–v40.33). The link keeps 6 months; the same recipe shared again within a week, unchanged, sends the same link. The message ends with a line for the app (This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good; v40.35) and its link: while new members come by invitation only, that link opens the request for an invitation, which goes to the app's owner. Under it, What is My Kitchen Notes? and a link to the one-minute clip, which plays in Hebrew on a phone set to Hebrew and in English on any other (v40.35). Signed out, offline, or when the link cannot be made, the recipe goes as text, as before, with the same line. A 🔒 secret recipe asks first. On a phone the WhatsApp app itself opens, with nothing left behind (v40.22); if WhatsApp does not open by itself, press 💬 Open WhatsApp. The invitation link asks first — ✉️ Ask for an invitation, or I already have it: WhatsApp opens links in its own browser, where nobody is signed in, so someone who already has the app opens it the way they always do. From the tap on Send the sign-in screen itself shows Sending your request… with a turning wheel in place of its sign-in card (v40.25, v40.26); when the server answers it says it was sent and that the page can be closed (with I already have an account — sign in under it); I already have it ends on a closing screen too (open the app as always; Sign in on this page, or ✉️ Ask for an invitation after all). No welcome pages and no sign-in screen follow either (v40.24). The address is checked in its window — spaces and capitals taken out, and what is wrong shows under the box (v40.28). One request per address a day reaches the owner (asked again, the closing words say it is already with the owner). Each day the app gives a quota of invitation requests — 5 from one connection, 30 in all; once it is given, 🍀 No more invitations today says that today's invitation quota is exhausted, better luck tomorrow (v40.30).",
+  "- 📨 SEND A RECIPE TO ANOTHER KITCHEN: open the recipe → 📤 Share → 📨 Send to another kitchen. Via My Kitchen Notes: type their kitchen's identifier (MKN-…) — it pops up in their app, with a sound, and waits in ··· More → 🏡 Kitchens and people → 📨 Recipes sent to me. Or ✉️ Via Email (type their address: the app e-mails them its photo, your note and a button to save it — no mail program needed; your own mail is offered only if the app cannot send it), Via WhatsApp, 📤 Via another app (on a phone or a tablet: its share menu, with the link — if the phone asks for one more tap, press 📤 Open the share menu), or Copy the link: anyone with the link can open it, even without an account. It is a copy of the recipe as it is now — photo, bold words, notes and all; not your cooking log, ratings or the heart — with a note from you if you like. They tap 📥 Save to my recipes and it is theirs, no AI involved. Sent through the app it waits 4 weeks; a link keeps 6 months (v40.21). ··· More → 🏡 Kitchens and people → 📤 Recipes I sent shows whether it was saved, copies a link again, sends it again, and takes one back — tick several (or Select all) to do it for all of them at once: ↩️ Take back, 📨 Send again (to a kitchen: it pops up in their app again for 4 more weeks, the earlier one taken back; a link: new links, good for 6 more months, in one message — the earlier ones keep working until they expire), 🔗 Copy the links. A kitchen that gets unwanted recipes can 🚫 Block the sender (the owner or an admin). Someone without an account sees the recipe and presses 📥 Save this recipe: the recipe is their invitation (v41.84, see 🎁 THE RECIPE IS THE INVITATION); where that is not open, they can ask for one — with their address already filled in when it came by e-mail.",
+  "- 💬 SHARE ON WHATSAPP (📤 Share → 💬 Share on WhatsApp; v40.21): WhatsApp opens with the recipe's name and a link to its own page on the app's address (…/r/…), which WhatsApp shows as a card with the recipe's photo and name; tapped, it opens as the whole recipe — photo, ingredients, method, notes — in any browser, no app or account needed, with 📥 Save to my recipes for anyone who has the app, and What is My Kitchen Notes? under it, which plays the app's one-minute clip — in Hebrew when the reader's phone is in Hebrew, in English otherwise, whatever the sender's language, with a link under it to the other language (v40.31–v40.33). The link keeps 6 months; the same recipe shared again within a week, unchanged, sends the same link. The message ends with a line for the app (This link is valid for 6 months — download My Kitchen Notes and keep the recipe for good; v40.35) and its link, which brings the recipe along into a new kitchen (v41.84); where the recipe cannot be an invitation, that link opens the request for one, which goes to the app's owner. Under it, What is My Kitchen Notes? and a link to the one-minute clip, which plays in Hebrew on a phone set to Hebrew and in English on any other (v40.35). Signed out, offline, or when the link cannot be made, the recipe goes as text, as before, with the same line. A 🔒 secret recipe asks first. On a phone the WhatsApp app itself opens, with nothing left behind (v40.22); if WhatsApp does not open by itself, press 💬 Open WhatsApp. The invitation link asks first — ✉️ Ask for an invitation, or I already have it: WhatsApp opens links in its own browser, where nobody is signed in, so someone who already has the app opens it the way they always do. From the tap on Send the sign-in screen itself shows Sending your request… with a turning wheel in place of its sign-in card (v40.25, v40.26); when the server answers it says it was sent and that the page can be closed (with I already have an account — sign in under it); I already have it ends on a closing screen too (open the app as always; Sign in on this page, or ✉️ Ask for an invitation after all). No welcome pages and no sign-in screen follow either (v40.24). The address is checked in its window — spaces and capitals taken out, and what is wrong shows under the box (v40.28). One request per address a day reaches the owner (asked again, the closing words say it is already with the owner). Each day the app gives a quota of invitation requests — 5 from one connection, 30 in all; once it is given, 🍀 No more invitations today says that today's invitation quota is exhausted, better luck tomorrow (v40.30).",
   "- 🖼️ SEND AS A PICTURE (📤 Share → 🖼️ Send as a picture; v40.21): the recipe card drawn as a picture 1080 pixels wide — its photo (or its emoji), name, what it is, ingredients, method, notes — right to left for a Hebrew or Arabic recipe. A long recipe makes several pictures, numbered 1 / 3, 2 / 3…, each no taller than a phone screen, so a chat shows it readably. On a phone or tablet the share menu opens with the picture and, as its caption, the recipe's link and the line for the app (if the phone asks for one more tap, press 📤 Open the share menu). Several pictures go in one send with a cover first — the photo, the name, what it is and how many pictures follow — and the link and the line under the cover, so the recipe's own pictures read on undisturbed (a share menu gives the words to the first picture; v40.23). The button shows a turning wheel and the step it is on (Drawing the card…, Making the link…, Opening the share menu…); the photo starts loading as the share window opens, and the card is drawn while the link is made (v40.24). On a computer the pictures are saved as files to send from anywhere.",
   "- ✉️ E-MAIL A RECIPE (📤 Share → ✉️ Email): type their address and press 📨 Send — the app e-mails the recipe, laid out with its photo, from your kitchen's name via My Kitchen Notes; their reply comes to your own address. Nothing to paste, and no mail program needed (signed in, your address confirmed; up to 15 e-mails a day). On a phone, 📤 Share menu hands the photo and the recipe to the mail app you pick. 📋 Copy copies it, photo and all, to paste anywhere else. (To send a recipe that another kitchen saves with one tap, use 📨 Send to another kitchen.)",
   "- 🔒 SECRET RECIPES: in the editor, tick 🔒 Secret — the recipe (and its photo) is then kept where only your own kitchen can read it; the kitchens you link with do not see it, nor know it exists. Untick it to share it again. A 🔒 shows on its card.",
@@ -43914,7 +44122,8 @@ var HELP_SYSTEM_PROMPT = [
   "- Switch them off or on: ⚙️ → 🎨 How it looks → 🐑 Farm guests? (this device only)",
   "",
   "=== SIGNING IN AND YOUR ACCOUNT ===",
-  "- Sign in with Google, or with any e-mail address — Proton, Outlook, Yahoo, an address of your own — with a password you make up (or a sign-in link sent to it, where that is offered). No Google account is needed. An invitation goes to one address: use that one; opened from its own link, the address is filled in, and one that is not Google's has its button first (v41.16).",
+  "- Sign in with Google, or with any e-mail address — Proton, Outlook, Yahoo, an address of your own — with a code sent to it, or a password you make up. No Google account is needed. An invitation goes to one address: use that one; opened from its own link, the address is filled in, and one that is not Google's has its button first (v41.16).",
+  "- ✉️ A CODE IN PLACE OF A PASSWORD (v41.84, where the app offers it; also asked as 'sign in without a password', 'the code did not come', 'six digits'): on the welcome page ✉️ Use any e-mail address → type your address → Send me the code. Six digits come by e-mail; type them in the page (an iPhone and Android offer them above the keyboard) and you are in; your address is confirmed by the same step. On the sign-in screen: ✉️ Use any e-mail address → Or e-mail me a six-digit code. A code works once, for ten minutes, five tries; Send another code makes a new one and ends the earlier. Not there? Look in spam, and check the address on the page. Nobody from the app ever asks you for a code. I would rather use a password is always there. An account with an authenticator app is asked for its code as well.",
   "- ON THE SIGN-IN SCREEN: 'Remember me on this device' (ticked unless you untick it) keeps you signed in when the app is closed — untick it on a shared or borrowed device, and closing the app signs you out. 'Trouble signing in?' checks, on this device, what is stopping the sign-in and says it in plain words, with 🪵 Copy the log to send to the app's admin. Continue offline uses the app without an account; sign in later and nothing is lost (v39.43).",
   "- Google sign-in always shows Google's list of accounts, so you choose which one — even when the phone already knows another account. If a code from an authenticator app is asked for an account you did not mean, press 'Use another account' and sign in again.",
   "- 'Sign out' (in the header, next to the sync status) also removes this device's copy of the recipes — unless some changes have not reached the cloud yet; they come back when you sign in. Another account signing in on the same device never sees, or receives, the first account's recipes; recipes made on the device before signing in are added only if you choose 'Add them'.",
@@ -43929,7 +44138,7 @@ var HELP_SYSTEM_PROMPT = [
   "=== FOR THE APP'S OWNER ===",
   "- ⚙️ → 👑 App owner is shown only to the app's owner: 📊 Households, 🩺 Server allowances, 📲 Phone alerts (which alerts also ring on the phone in the Pushover app, each on or off, and a test — among them the recipe e-mails: Resend refusing or not answering, a quota at 70% or used up), ✉️ Invite testers, 💳 Payments, 🚀 Deployments (a link to every console the app runs on: My Kitchen Notes itself — its site, builds, Firebase project, database, accounts, domain and the mail to contact@ —; the test copy; GitHub's jobs, secrets and the testers' reports; the server and its database; Resend, which sends the recipe e-mails and the invitations; Pushover, the phone alerts; Anthropic; the photo sources; Google Cloud — YouTube and the Gmail API —; and the browser extension's stores), 🔑 Check the app's key, 🔐 Two-step sign-in for the owner, 🧑‍🍳 Preview the first-visit setup (every page of it, nothing recorded), 📧 Gmail Setup, 🛒 Bring!",
   "- 🍝 THE EXAMPLES IN A NEW KITCHEN (v40.73; the three since v40.74): the owner of a new kitchen finds 3 example recipes in it — 🥬 keto stuffed cabbage (malfuf), 🥩 beef jerky and 🥩 vacío, with their photos and the photographers' credit; in Hebrew in a Hebrew app, in English otherwise — to look around with and cook from — and the owner of a kitchen left empty finds them there on their next visit. Once per kitchen, ever: deleted, they never come back (🍝 Or look around with 3 example recipes, on the empty kitchen's screen, adds them again on purpose). A kitchen that already has recipes, and anyone in it who is not its owner, gets nothing",
-  "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen (this page and 📲 This device's page are gone since v41.14, so a new kitchen misses nothing there), 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own. The examples put in a new kitchen do not count as a recipe of its own (v41.18). On a phone the column shows when the list is sorted by it; tapping a kitchen's line shows it always",
+  "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen (this page and 📲 This device's page are gone since v41.14, so a new kitchen misses nothing there), 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own. The examples put in a new kitchen do not count as a recipe of its own (v41.18). Beside the path: 🎁 tapped Save on a recipe they were sent, and was invited by it; 🔢 was e-mailed a code, and signed in with it; 👆 tapped Google's own card (v41.84). Only devices that reached a kitchen are in the table: whoever left before that is not counted anywhere. On a phone the column shows when the list is sorted by it; tapping a kitchen's line shows it always",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
   "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94). With 🤖 Automatic invitations on (⚙️ → 👑 App owner; v40.95), each request is invited by itself the moment it lands, and shows here as 🤖 invited automatically, with the time; the line at the top says whether they are on.",
   "- 🤖 AUTOMATIC INVITATIONS (the owner's; v40.95): ⚙️ → 👑 App owner → 🤖 Automatic invitations — an on/off switch. On: each person who asks for an invitation in this copy (from a sent recipe's link, or a tester asking for someone else) gets it at once, by itself, in the language they asked in and in your wording from ✉️ Invite testers (change it there and the new wording follows); they may start a kitchen straight away, and the page they asked on says the invitation is on its way. A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen, and switching off takes even that away. Switching on needs a sign-in of the last 15 minutes: if yours is older, 🔐 Confirm it’s you opens — press Sign in with Google, and it goes on by itself (v40.99). Up to 40 a day; one that cannot go (the daily 40, the database, the e-mail service) waits for you as before, and the alert says why. Every request still shows in 📊 Households → ✉️ Beta invitation requests, marked 🤖 invited automatically, and the alert about it still comes (saying it was invited automatically). Off: each request waits for you, as before.",

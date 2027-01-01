@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798816212037,
- "count": 5045,
+ "count": 5063,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -5047,6 +5047,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
+  "This recipe is your invitation.": "Этот рецепт — ваше приглашение.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "Откройте свою кухню, и он будет в ней первым рецептом.",
+  "📥 Save this recipe": "📥 Сохранить этот рецепт",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 «{1}» — ваше приглашение: откройте свою кухню, и это будет первый рецепт в ней.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "Пароль придумывать не нужно: мы пришлём вам шесть цифр по почте, а вы введёте их здесь.",
+  "Send me the code ✉️": "Пришлите мне код ✉️",
+  "Look in your e-mail 📬": "Загляните в почту 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "Шесть цифр уже в пути на {1}. Они действуют {2} минут. (Загляните в спам, если они стесняются.)",
+  "The six digits": "Шесть цифр",
+  "Send another code": "Прислать другой код",
+  "I would rather use a password": "Лучше войти с паролем",
+  "Those are not the digits. Tries left: {1}": "Это не те цифры. Осталось попыток: {1}",
+  "That code is used up. Ask for another one.": "Этот код больше не действует. Запросите другой.",
+  "One was sent a moment ago — give it a few seconds.": "Код отправлен только что — подождите несколько секунд.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "На сегодня коды закончились. Войдите с паролем или возвращайтесь завтра.",
+  "It did not work just now. Try again in a moment.": "Сейчас не получилось. Попробуйте ещё раз чуть позже.",
+  "Or e-mail me a six-digit code (no password)": "Или пришлите мне шестизначный код по почте (без пароля)",
+  "📨 Sent by {1} · keeps until {2}": "📨 Отправлено: {1} · хранится до {2}"
  }
 }

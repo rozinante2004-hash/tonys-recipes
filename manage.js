@@ -595,9 +595,9 @@
     'time.morning': 'Morning (5–11)', 'time.midday': 'Midday (11–16)', 'time.evening': 'Evening (16–22)', 'time.night': 'Night (22–5)',
     'day.sun': 'Sunday', 'day.mon': 'Monday', 'day.tue': 'Tuesday', 'day.wed': 'Wednesday', 'day.thu': 'Thursday', 'day.fri': 'Friday', 'day.sat': 'Saturday',
     'week.opens-1': 'Once', 'week.opens-2-3': '2–3 times', 'week.opens-4-7': '4–7 times', 'week.opens-8-14': '8–14 times', 'week.opens-15-plus': '15 times or more',
-    'signin.google': 'Google', 'signin.password': 'Password', 'signin.email-link': 'E-mail link', 'signin.microsoft': 'Microsoft', 'signin.apple': 'Apple',
-    'signup.google': 'Google', 'signup.password': 'Password', 'signup.email-link': 'E-mail link', 'signup.microsoft': 'Microsoft', 'signup.apple': 'Apple',
-    'account.google': 'Google', 'account.password': 'Password', 'account.email-link': 'E-mail link', 'account.microsoft': 'Microsoft', 'account.apple': 'Apple', 'account.other': 'Other',
+    'signin.google': 'Google', 'signin.password': 'Password', 'signin.email-link': 'E-mail link', 'signin.code': 'Code by e-mail', 'signin.microsoft': 'Microsoft', 'signin.apple': 'Apple',
+    'signup.google': 'Google', 'signup.password': 'Password', 'signup.email-link': 'E-mail link', 'signup.code': 'Code by e-mail', 'signup.microsoft': 'Microsoft', 'signup.apple': 'Apple',
+    'account.google': 'Google', 'account.password': 'Password', 'account.email-link': 'E-mail link', 'account.code': 'Code by e-mail', 'account.microsoft': 'Microsoft', 'account.apple': 'Apple', 'account.other': 'Other',
     'first.invitation': 'An invitation link', 'first.share-link': 'Someone’s “share the app” link', 'first.extension': 'The browser extension',
     'first.shortcut': 'The iPhone shortcut', 'first.shared': 'Shared to the app (phone)', 'first.direct': 'Typed in, a bookmark or an app link',
     'first.store-chrome': 'Chrome Web Store', 'first.store-firefox': 'Firefox Add-ons', 'first.store-edge': 'Edge Add-ons', 'first.android-app': 'The Android app', 'first.ios-app': 'The iPhone app',
@@ -617,7 +617,7 @@
     'access.usual-colours': 'Usual colours', 'access.red-green': 'Red–green colours',
     'sound.glass': 'Spoon on a wine glass', 'sound.bell': 'The service bell', 'sound.pot': 'Wooden spoon on a pot', 'sound.muted': 'Muted',
     'setup.welcome': 'Welcome page', 'setup.account': 'Account page', 'setup.signedin': 'Signed in', 'setup.device': 'This device’s page (until v41.13)',
-    'setup.device-act': 'Tapped this device’s button (until v41.13)', 'setup.ask': 'Asked for an invitation on the welcome page', 'setup.key': 'Came in by the invitation’s own link', 'setup.taste': 'Opened “A taste first”', 'setup.taste-read': 'Had a recipe read before registering', 'setup.taste-kept': 'Brought that recipe into the kitchen',
+    'setup.device-act': 'Tapped this device’s button (until v41.13)', 'setup.ask': 'Asked for an invitation on the welcome page', 'setup.key': 'Came in by the invitation’s own link', 'setup.gift': 'Tapped Save on a recipe they were sent', 'setup.gift-in': 'Invited by that recipe', 'setup.code': 'Was e-mailed a sign-in code', 'setup.code-in': 'Signed in with the code', 'setup.card': 'Tapped Google’s own card', 'setup.taste': 'Opened “A taste first”', 'setup.taste-read': 'Had a recipe read before registering', 'setup.taste-kept': 'Brought that recipe into the kitchen',
     'setup.save-offer': 'Offered this device’s Save button', 'setup.save-offer-act': 'Tapped the Save button’s offer', 'setup.rules': 'Past the kitchen rules', 'setup.confirm': 'Asked to confirm the address',
     'setup.confirmed': 'Confirmed the address there', 'setup.choose': 'Asked: own kitchen or invitation',
     'setup.choose-out': 'Signed out at that question', 'setup.name': 'Naming the kitchen (until v41.13)', 'setup.founded': 'Made their own kitchen',
@@ -639,7 +639,7 @@
     ['examples', '🍝 Examples in the kitchen', /^setup\.examples(-link)?$/], ['recipe', '📝 A recipe of their own', /^(added\.|setup\.recipe$)/]
   ];
   // v41.14 — the first recipe is the finish line; this device's Save button comes after it, so it is told beside the path
-  var SETUP_ASIDE = { 'setup.taste': '👀 Opened “A taste first”', 'setup.taste-read': '👀 Had a recipe read before registering', 'setup.taste-kept': '👀 Brought it into the kitchen', 'setup.ask': '✉️ Asked for an invitation on the welcome page', 'setup.key': '🔑 Came in by the invitation’s own link', 'setup.save-offer': '📲 Offered this device’s Save button', 'setup.save-offer-act': '📲 Tapped it',
+  var SETUP_ASIDE = { 'setup.taste': '👀 Opened “A taste first”', 'setup.taste-read': '👀 Had a recipe read before registering', 'setup.taste-kept': '👀 Brought it into the kitchen', 'setup.ask': '✉️ Asked for an invitation on the welcome page', 'setup.key': '🔑 Came in by the invitation’s own link', 'setup.gift': '🎁 Tapped Save on a recipe they were sent', 'setup.gift-in': '🎁 Invited by that recipe', 'setup.code': '🔢 Was e-mailed a sign-in code', 'setup.code-in': '🔢 Signed in with the code', 'setup.card': '👆 Tapped Google’s own card', 'setup.save-offer': '📲 Offered this device’s Save button', 'setup.save-offer-act': '📲 Tapped it',
     'setup.device-act': '📲 Tapped this device’s button', 'setup.tour': '🧭 Took the tour', 'setup.tour-no': '🧭 Said no to the tour',
     'setup.offline': '📴 Chose “without an account” first', 'setup.confirmed': '✉️ Confirmed the address there', 'setup.choose-out': '🚪 Signed out at the kitchen question (came back later)',
     'setup.examples-link': '🍝 Added the examples themselves' };
@@ -746,7 +746,7 @@
   // Tony: "I'd like to understand trends and foresee needs before they arise." Every copy's counts,
   // added up by month (newest first), in sections; a share of its group where that says more than the
   // number. The tables come from the server's sums (24 months); an older server: the view below.
-  var SETUP_KEYS = ['setup.welcome', 'setup.taste', 'setup.taste-read', 'setup.ask', 'setup.account', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.key', 'setup.confirm', 'setup.confirmed', 'setup.choose',
+  var SETUP_KEYS = ['setup.welcome', 'setup.taste', 'setup.taste-read', 'setup.ask', 'setup.gift', 'setup.account', 'setup.code', 'setup.code-in', 'setup.card', 'setup.offline', 'setup.signedin', 'setup.device', 'setup.device-act', 'setup.rules', 'setup.key', 'setup.gift-in', 'setup.confirm', 'setup.confirmed', 'setup.choose',
     'setup.choose-out', 'setup.name', 'setup.founded', 'setup.tour', 'setup.tour-no', 'setup.opened', 'setup.empty', 'setup.examples', 'setup.examples-link', 'setup.taste-kept', 'setup.recipe', 'setup.save-offer', 'setup.save-offer-act'];
   var TREND_SECTIONS = [
     { title: '🗓 How often', note: 'Visits, and when. “Days a week” and “Times a week”: per device, for each week it was used.', parts: [

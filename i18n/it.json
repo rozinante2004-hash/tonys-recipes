@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798816212037,
- "count": 4655,
+ "count": 4673,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -4657,6 +4657,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "This recipe is your invitation.": "Questa ricetta è il tuo invito.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "Apri una cucina tutta tua, e sarà la prima ricetta al suo interno.",
+  "📥 Save this recipe": "📥 Salva questa ricetta",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 “{1}” è il tuo invito: apri la tua cucina, e sarà la prima ricetta al suo interno.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "Nessuna password da inventare: ti mandiamo sei cifre via e-mail e tu le scrivi qui.",
+  "Send me the code ✉️": "Mandami il codice ✉️",
+  "Look in your e-mail 📬": "Guarda la tua e-mail 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "Sei cifre sono in viaggio verso {1}. Valgono {2} minuti. (Dai un’occhiata allo spam, se sono timide.)",
+  "The six digits": "Le sei cifre",
+  "Send another code": "Manda un altro codice",
+  "I would rather use a password": "Preferisco usare una password",
+  "Those are not the digits. Tries left: {1}": "Non sono queste le cifre. Tentativi rimasti: {1}",
+  "That code is used up. Ask for another one.": "Quel codice non vale più. Chiedine un altro.",
+  "One was sent a moment ago — give it a few seconds.": "Ne è stato inviato uno un attimo fa: aspetta qualche secondo.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "Questi sono tutti i codici per oggi. Usa una password, o torna domani.",
+  "It did not work just now. Try again in a moment.": "Stavolta non ha funzionato. Riprova tra un momento.",
+  "Or e-mail me a six-digit code (no password)": "Oppure mandami un codice di sei cifre via e-mail (senza password)",
+  "📨 Sent by {1} · keeps until {2}": "📨 Inviata da {1} · resta fino al {2}"
  }
 }

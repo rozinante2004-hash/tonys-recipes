@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798816212037,
- "count": 4534,
+ "count": 4552,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -4536,6 +4536,24 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "This recipe is your invitation.": "Ez a recept a meghívód.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "Nyiss saját konyhát, és ez lesz benne az első recept.",
+  "📥 Save this recipe": "📥 Recept mentése",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 „{1}” a meghívód: nyisd meg a konyhádat, és ez lesz benne az első recept.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "Nem kell jelszót kitalálnod: küldünk neked hat számjegyet e-mailben, és itt beírod őket.",
+  "Send me the code ✉️": "Küldd el a kódot ✉️",
+  "Look in your e-mail 📬": "Nézd meg az e-mailjeidet 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "Hat számjegy úton van ide: {1}. {2} percig érvényesek. (Nézz be a spambe is, hátha szégyenlősek.)",
+  "The six digits": "A hat számjegy",
+  "Send another code": "Másik kód küldése",
+  "I would rather use a password": "Inkább jelszót használok",
+  "Those are not the digits. Tries left: {1}": "Nem ezek a számjegyek. Hátralévő próbálkozások: {1}",
+  "That code is used up. Ask for another one.": "Ez a kód már nem érvényes. Kérj egy másikat.",
+  "One was sent a moment ago — give it a few seconds.": "Egy pillanattal ezelőtt ment el egy – várj néhány másodpercet.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "Ennyi kód volt mára. Használj jelszót, vagy gyere vissza holnap.",
+  "It did not work just now. Try again in a moment.": "Most nem sikerült. Próbáld újra egy pillanat múlva.",
+  "Or e-mail me a six-digit code (no password)": "Vagy küldj nekem egy hatjegyű kódot e-mailben (jelszó nélkül)",
+  "📨 Sent by {1} · keeps until {2}": "📨 Küldte: {1} · megmarad eddig: {2}"
  }
 }

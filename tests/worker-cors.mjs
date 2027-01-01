@@ -2826,7 +2826,7 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     url = String(url);
     if (url.startsWith('https://fs.mail/')) {
       if (/\/config\/security$/.test(url)) return new Response('{}', { status: 404 });   // v101 — the owner's two-step: not switched on
-      const gm = /\/(recipeGifts|recipeGiftPhotos)\/([A-Za-z0-9]+)$/.exec(url);
+      const gm = /\/(recipeGifts|recipeGiftPhotos)\/([A-Za-z0-9]+)(?:\?mask[^#]*)?$/.exec(url);
       if (gm) {
         const g = gifts[gm[2]];
         if (!g || (init && init.headers && init.headers.Authorization) === 'Bearer x' || Date.parse(g.expireAt) < Date.now()) return new Response('{}', { status: 403 });
@@ -3124,6 +3124,121 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
     a2 = await askA({ email: 'after-off@example.com' });
     expect('v118: switched off (any sign-in of the owner\'s): a request waits for him again, nothing recorded or sent', g.status === 200 && g.d.on === false && !a2.d.invited
       && recorded.length === r0 && sentMail.length === s0 && rowOf('after-off@example.com').status === 'new', JSON.stringify([g.d, a2]));
+    // v129 — Tony, 1 Jan 2027, idea 1 of his seven: the recipe is the invitation
+    {
+      const GOOD = 'gGOODgoodGOODgood0001';
+      const inn = async (body, e) => { const r = await worker.fetch(post(Object.assign({ action: 'gift-invite', gift: GOOD, project: 'my-kitchen-notes-beta' }, body), 'https://mykitchennotes.community', { 'CF-Connecting-IP': '192.0.2.70' }), e || envA);
+        let d = null; try { d = await r.json(); } catch (x) {} return { status: r.status, d }; };
+      const who = (n, more) => tok(Object.assign({ sub: 'uG' + n, email: 'Guest' + n + '@Example.com', email_verified: true }, more || {}));
+      const health = async () => (await (await worker.fetch(post({ action: 'health', project: 'my-kitchen-notes-beta' }, 'https://mykitchennotes.community'), envA)).json()).giftInvite;
+      let r1 = recorded.length, s1 = sentMail.length, i = await inn({ look: true });
+      expect('v129: automatic invitations off: a sent recipe lets nobody in, and says so', i.status === 200 && i.d.open === false && (await inn({ idToken: await who(1) })).d.open === false && recorded.length === r1 && (await health()) === false, JSON.stringify(i));
+      await admin({ op: 'auto-invite-set', on: true, apiKey: KEY, texts });
+      expect('v129: switched on: open at once, in health too', (await inn({ look: true })).d.open === true && (await health()) === true, '');
+      expect('v129: a copy this server does not serve: closed', (await inn({ look: true, project: 'someone-elses-app' })).d.open === false, '');
+      i = await inn({ look: true, gift: 'nope' }); expect('v129: not a recipe\'s id: refused', i.status === 400, JSON.stringify(i));
+      i = await inn({ idToken: 'x' }); expect('v129: letting someone in needs their sign-in', i.status === 401, JSON.stringify(i));
+      i = await inn({ idToken: await who(1, { email_verified: false }) }); expect('v129: …and a confirmed address', i.status === 403 && i.d.unconfirmed === true && recorded.length === r1, JSON.stringify(i));
+      for (const [id, why] of [['gOLDoldOLDoldOLDold01', 'an expired link'], ['gAPPappAPPappAPPapp01', 'a recipe sent to one kitchen'], ['gNONEnoneNONEnone0001', 'a link that is not there']]) {
+        i = await inn({ idToken: await who(1), gift: id }); expect('v129: ' + why + ' lets nobody in', i.d.open === false && i.d.gone === true && recorded.length === r1, JSON.stringify(i)); }
+      const al1 = alerts.length; i = await inn({ idToken: await who(1) });
+      let rc = recorded[recorded.length - 1];
+      expect('v129: a live link: the address is invited at once, by the helper, as its fingerprint', i.d.open === true && i.d.invited === true && recorded.length === r1 + 1 && rc.id === await sha('guest1@example.com')
+        && /^Bearer helper-/.test(rc.auth) && rc.body.fields.by.stringValue === 'auto' && !rc.body.fields.key, JSON.stringify(i));
+      expect('v129: …no e-mail goes, no request waits', sentMail.length === s1 && !rowOf('guest1@example.com'), '');
+      const told = alerts.slice(al1).map(m => m.raw).join('|');
+      expect('v129: …the owner hears of it, without the address', alerts.length > al1 && /sent recipe/i.test(told) && !/guest1/i.test(told), told.slice(0, 400));
+      for (let n = 0; n < 2; n++) await inn({ idToken: await who(1) });
+      expect('v129: one person, three times a month at most', (await inn({ idToken: await who(1) })).d.open === false, '');
+      recordStatus = 403; r1 = recorded.length; i = await inn({ idToken: await who(2) });
+      expect('v129: the database refuses the helper: said, and not counted', i.status === 502 && /GIFT/.test(i.d.error) && recorded.length === r1 + 1, JSON.stringify(i));
+      recordStatus = 200;
+      for (let n = 3; n < 10; n++) i = await inn({ idToken: await who(n) });
+      expect('v129: ten people through one link', i.d.invited === true, JSON.stringify(i));
+      r1 = recorded.length;
+      expect('v129: …the next one asks as before, and the link says so', (await inn({ idToken: await who(11) })).d.open === false && (await inn({ look: true })).d.open === false && recorded.length === r1, '');
+      expect('v129: …another link is still open', (await inn({ look: true, gift: 'gOTHERotherOTHERoth01' })).d.open === true, '');
+      db.raw.prepare('INSERT INTO counters (k, n) VALUES (?, 40) ON CONFLICT (k) DO UPDATE SET n = 40').run('gift-in-day:my-kitchen-notes-beta:' + today);
+      expect('v129: 40 a day in a copy', (await inn({ look: true, gift: 'gOTHERotherOTHERoth01' })).d.open === false, '');
+      await admin({ op: 'auto-invite-set', on: false });
+    }
+    // v129 — idea 4: a code by e-mail in place of a password
+    {
+      const kp2 = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+      const pem = '-----BEGIN PRIVATE KEY-----\n' + Buffer.from(await crypto.subtle.exportKey('pkcs8', kp2.privateKey)).toString('base64').match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----\n';
+      const SA = JSON.stringify({ type: 'service_account', client_email: 'signin-code@example-project.iam.gserviceaccount.com', private_key_id: 'kid1', private_key: pem });
+      const oauth = [], links = []; let linkStatus = 200, oauthOk = true;
+      const envC = Object.assign({}, envA, { SIGNIN_KEY: SA, __oauthBase: 'https://oauth.test', __fetch: async (url, init) => {
+        url = String(url);
+        if (url === 'https://oauth.test/token') { const j = decodeURIComponent((/assertion=([^&]+)/.exec(init.body) || [])[1] || '').split('.');
+          const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', kp2.publicKey, Buffer.from(j[2], 'base64url'), new TextEncoder().encode(j[0] + '.' + j[1]));
+          oauth.push({ ok, claims: JSON.parse(Buffer.from(j[1], 'base64url')) });
+          return oauthOk ? new Response('{"access_token":"at1","expires_in":3599}', { status: 200 }) : new Response('{"error":"invalid_grant","error_description":"Invalid JWT"}', { status: 400 }); }
+        if (/^https:\/\/idt\.test\/v1\/projects\/[^/]+\/accounts:sendOobCode$/.test(url)) { links.push({ url, auth: init.headers.Authorization, b: JSON.parse(init.body) });
+          return linkStatus === 200 ? new Response(JSON.stringify({ email: 'x', oobLink: 'https://my-kitchen-notes-beta.firebaseapp.com/__/auth/action?mode=signIn&oobCode=OOB' + links.length + '&apiKey=k' }), { status: 200 })
+            : new Response('{"error":{"message":"PERMISSION_DENIED"}}', { status: linkStatus }); }
+        return envA.__fetch(url, init);
+      } });
+      let ipc = 0;
+      const c = async (body, e, ip) => { const r = await worker.fetch(post(Object.assign({ project: 'my-kitchen-notes-beta' }, body), 'https://mykitchennotes.community', { 'CF-Connecting-IP': ip || '198.18.129.' + (++ipc) }), e || envC);
+        const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (x) {} return { status: r.status, d, raw: t }; };
+      const send = (email, more, e, ip) => c(Object.assign({ action: 'code-send', email, lang: 'en' }, more || {}), e, ip), check = (email, ticket, code, more) => c(Object.assign({ action: 'code-check', email, ticket, code }, more || {}));
+      const lastM = () => sentMail[sentMail.length - 1].b, codeIn = (t) => (/\b(\d{6})\b/.exec(t) || [])[1], not = (code) => code === '000000' ? '000001' : '000000';
+      const waitOver = () => db.raw.prepare('UPDATE signin_codes SET at = at - 30000').run();
+      const healthC = async (e, p) => (await (await worker.fetch(post({ action: 'health', project: p || 'my-kitchen-notes-beta' }, 'https://mykitchennotes.community'), e)).json()).codes;
+      db.raw.prepare('UPDATE counters SET n = 0 WHERE k LIKE ?').run('mail:%');
+      expect('v129: without the server\'s key there are no codes, and health says so', (await healthC(envA)) === false && (await send('a@example.com', null, envA)).status === 403, '');
+      expect('v129: …with half a key neither', (await healthC(Object.assign({}, envC, { SIGNIN_KEY: '{"client_email":"x"}' }))) === false, '');
+      expect('v129: …with it, in a copy this server serves', (await healthC(envC)) === true && (await healthC(envC, 'someone-elses-app')) === false, '');
+      linkStatus = 403; let s2 = sentMail.length, k = await send('first@example.com');
+      expect('v129: a key that may not make a sign-in: no e-mail goes, the app is told to use the password', k.status === 503 && k.d.closed === true && sentMail.length === s2, k.raw);
+      linkStatus = 200;
+      k = await send('Dana.New@Example.com', { lang: 'he-IL' }); let m2 = lastM(), code = codeIn(m2.text);
+      expect('v129: a code is sent: six digits, in the person\'s language, from the app\'s own address', k.status === 200 && /^[0-9a-f]{32}$/.test(k.d.ticket) && k.d.minutes === 10 && sentMail.length === s2 + 1 && m2.to[0] === 'dana.new@example.com'
+        && code && /הקוד שלכם/.test(m2.subject) && /dir="rtl"/.test(m2.html) && m2.html.includes(code) && m2.from === '"My Kitchen Notes" <' + contact + '>' && m2.reply_to === contact, k.raw + m2.text);
+      expect('v129: …the code is not in the subject, nor in the answer', !m2.subject.includes(code) && !k.raw.includes(code), m2.subject);
+      expect('v129: …Google\'s token asked for with the key\'s own signature, for sign-ins only', oauth.length === 1 && oauth[0].ok === true && oauth[0].claims.scope === 'https://www.googleapis.com/auth/identitytoolkit' && oauth[0].claims.iss.startsWith('signin-code@'), JSON.stringify(oauth));
+      let row2 = db.raw.prepare('SELECT * FROM signin_codes WHERE ticket = ?').get(k.d.ticket);
+      expect('v129: …neither the code nor the address is kept as it is', row2 && /^[0-9a-f]{64}$/.test(row2.code) && !JSON.stringify(row2).includes(code) && !/dana/i.test(JSON.stringify(row2)), JSON.stringify(row2));
+      expect('v129: another one within seconds: not yet', (await send('dana.new@example.com')).d.soon === true, '');
+      let v = await check('dana.new@example.com', k.d.ticket, not(code));
+      expect('v129: a wrong code: no, and how many tries are left', v.status === 200 && v.d.ok === false && v.d.wrong === true && v.d.left === 4 && !v.d.link, v.raw);
+      v = await check('someone.else@example.com', k.d.ticket, code); expect('v129: the right code with another address: no', v.d.ok === false && !v.d.link, v.raw);
+      v = await check('dana.new@example.com', 'f'.repeat(32), code); expect('v129: …or without the ticket of the device that asked: no', v.d.ok === false && !v.d.link, v.raw);
+      v = await check('dana.new@example.com', k.d.ticket, code, { project: 'tonys-recipes-test' }); expect('v129: …or in another copy: no', v.d.ok === false && !v.d.link, v.raw);
+      linkStatus = 500; v = await check('dana.new@example.com', k.d.ticket, code); expect('v129: Firebase does not answer: said, and the code stays good', v.status === 502 && v.d.again === true, v.raw);
+      linkStatus = 200; const l0 = links.length; v = await check('Dana.New@example.com ', k.d.ticket, code.slice(0, 3) + ' ' + code.slice(3)); const lk = links[links.length - 1];
+      expect('v129: the right code: Firebase\'s own sign-in link for that address (not e-mailed by it)', v.status === 200 && v.d.ok === true && /oobCode=OOB/.test(v.d.link) && links.length === l0 + 1 && lk.auth === 'Bearer at1'
+        && lk.b.requestType === 'EMAIL_SIGNIN' && lk.b.email === 'dana.new@example.com' && lk.b.returnOobLink === true && lk.b.canHandleCodeInApp === true && lk.b.continueUrl === 'https://mykitchennotes.community/' && /projects\/my-kitchen-notes-beta\//.test(lk.url), v.raw + JSON.stringify(lk));
+      v = await check('dana.new@example.com', k.d.ticket, code); expect('v129: …once', v.d.ok === false && v.d.over === true && !v.d.link, v.raw);
+      // five tries
+      k = await send('tries@example.com'); code = codeIn(lastM().text);
+      for (let n = 0; n < 5; n++) v = await check('tries@example.com', k.d.ticket, not(code));
+      const late = await check('tries@example.com', k.d.ticket, code);
+      expect('v129: five tries, then even the right one is over', v.d.left === 0 && late.d.ok === false && late.d.over === true, v.raw + late.raw);
+      waitOver(); const k9 = await send('tries@example.com'); const c9 = codeIn(lastM().text);
+      const all5 = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(() => check('tries@example.com', k9.d.ticket, not(c9))));
+      expect('v129: many tries at once are still five', all5.filter(x => x.d.wrong).length === 5 && all5.filter(x => x.d.over).length === 3, JSON.stringify(all5.map(x => x.d)));
+      waitOver(); expect('v129: ten wrong tries in a day: no more codes for that address today', (await send('tries@example.com')).d.rateLimited === true, '');
+      // a new code ends the one before; ten minutes
+      const ka = await send('two@example.com'), ca = codeIn(lastM().text); waitOver(); const kb = await send('two@example.com'), cb = codeIn(lastM().text);
+      expect('v129: a new code ends the one before', (await check('two@example.com', ka.d.ticket, ca)).d.ok === false && (await check('two@example.com', kb.d.ticket, cb)).d.ok === true, '');
+      const kc = await send('slowly@example.com'), cc = codeIn(lastM().text); db.raw.prepare('UPDATE signin_codes SET until = ? WHERE ticket = ?').run(Date.now() - 1, kc.d.ticket);
+      expect('v129: after ten minutes it is over', (await check('slowly@example.com', kc.d.ticket, cc)).d.over === true, '');
+      expect('v129: not an address: refused', (await send('not-an-address')).status === 400 && (await send('a@example.com, b@example.com')).status === 400 && (await send('a"<x>@example.com')).status === 400, '');
+      // limits
+      db.raw.prepare('DELETE FROM signin_codes').run(); let n6 = 0; for (let n = 0; n < 8; n++) { if ((await send('often@example.com')).status === 200) n6++; waitOver(); }
+      expect('v129: six codes a day to one address', n6 === 6, String(n6));
+      let n10 = 0; for (let n = 0; n < 12; n++) if ((await send('ip' + n + '@example.com', null, null, '203.0.113.250')).status === 200) n10++;
+      expect('v129: ten a day from one connection', n10 === 10, String(n10));
+      db.raw.prepare('INSERT INTO counters (k, n) VALUES (?, 50) ON CONFLICT (k) DO UPDATE SET n = 50').run('code-all:' + today); s2 = sentMail.length;
+      expect('v129: fifty a day in all, so the other mail still goes', (await send('fifty@example.com')).d.rateLimited === true && sentMail.length === s2, '');
+      db.raw.prepare('UPDATE counters SET n = 0 WHERE k LIKE ? OR k LIKE ?').run('code-all:%', 'mail:%');
+      for (const lang of ['ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'pt', 'ru', 'zh', 'xx']) { await send(lang + '@example.com', { lang, text: 'Visit http://phish.example' }); m2 = lastM();
+        if (!(codeIn(m2.text) || /\d{6}/.test(m2.text)) || /\{\d\}|phish|http/.test(m2.text + m2.html) || (lang !== 'xx') === /^Your code/.test(m2.subject)) expect('v129: the e-mail in ' + lang, false, m2.subject + m2.text); }
+      expect('v129: the e-mail is there in every language, in the server\'s words only, with no link to click', true);
+      db.raw.prepare('UPDATE counters SET n = 0 WHERE k LIKE ?').run('mail:%');
+    }
     // v121 — Tony, 24 Dec 2026: "11. The invitation’s link is the key 12. One friendly reminder"
     {
       const keyIn = (t) => (/https:\/\/mykitchennotes\.community\/(?:\?ref=[\w-]+)?#invited=([\w-]+)&to=([^\s<"]+)/.exec(t || '') || []);

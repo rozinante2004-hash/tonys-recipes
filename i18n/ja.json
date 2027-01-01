@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798816212037,
- "count": 5050,
+ "count": 5068,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -5052,6 +5052,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP"
+  "🫙 Low FODMAP": "🫙 低FODMAP",
+  "This recipe is your invitation.": "このレシピがあなたへの招待状です。",
+  "Open a kitchen of your own, and it is the first recipe in it.": "自分のキッチンを開くと、これが最初のレシピになります。",
+  "📥 Save this recipe": "📥 このレシピを保存",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 「{1}」があなたへの招待状です。キッチンを開くと、これが最初のレシピになります。",
+  "No password to make up: we e-mail you six digits, and you type them here.": "パスワードを考える必要はありません。6桁の数字をメールでお送りするので、ここに入力してください。",
+  "Send me the code ✉️": "コードを送る ✉️",
+  "Look in your e-mail 📬": "メールを確認してください 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "6桁の数字を {1} に送りました。{2}分間有効です。（恥ずかしがって迷惑メールに隠れているかもしれません。）",
+  "The six digits": "6桁の数字",
+  "Send another code": "別のコードを送る",
+  "I would rather use a password": "パスワードを使う",
+  "Those are not the digits. Tries left: {1}": "数字が違います。残り回数：{1}",
+  "That code is used up. Ask for another one.": "このコードはもう使えません。新しいコードを送ってください。",
+  "One was sent a moment ago — give it a few seconds.": "つい先ほど送りました。数秒お待ちください。",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "今日送れるコードは以上です。パスワードを使うか、明日もう一度お試しください。",
+  "It did not work just now. Try again in a moment.": "今回はうまくいきませんでした。少ししてからもう一度お試しください。",
+  "Or e-mail me a six-digit code (no password)": "または6桁のコードをメールで受け取る（パスワード不要）",
+  "📨 Sent by {1} · keeps until {2}": "📨 {1} から · 保存期限 {2}"
  }
 }

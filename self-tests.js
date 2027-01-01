@@ -7310,7 +7310,7 @@ window.SELF_TESTS = [
         window.toast=function(){}; window.saveData=function(){}; localStorage.removeItem(TASTE_KEY);
         window.fetch=async function(u, init){ var b=JSON.parse(init.body); sent.push(b); return new Response(JSON.stringify(answer), { status:status }); };
         // offered only where the server says the owner has it on
-        _workerHealth={ ok:true }; if(!setupWelcome().querySelector('#swTaste').hidden) throw new Error('offered though the owner has not switched it on');
+        _workerHealth={ ok:true }; if(getComputedStyle(setupWelcome().querySelector('#swTaste')).display!=='none') throw new Error('offered though the owner has not switched it on');
         _workerHealth={ ok:true, taste:true }; var ov=setupWelcome(), b=ov.querySelector('#swTaste'); if(b.hidden || b.textContent!==i18nAsk(SETUP_TEXT.taste)) throw new Error('switched on, and not offered');
         b.click(); if(!document.querySelector('#setupWiz #swLink')) throw new Error('no page to paste a link in');
         // what goes wrong, in words; nothing is sent that is no link
@@ -14791,6 +14791,150 @@ window.SELF_TESTS = [
         _selfTestRunning=realRun; window._setupWizTest=false; setupWizClose(); if(uaWas) delete navigator.userAgent;
         delete window._signInOverride.google; delete window._signInOverride.password; window.APP_CONFIG=cfgWas; _hhFoundingOpen=openWas; window.startGoogleSignIn=realG; window.fbSignedInUser=realUser; window.giftAskInvitation=realGift;
         keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
+      }
+    } },
+
+  // v41.84 — Tony, 1 Jan 2027: "I like 1, 4 and 7" (of seven ideas for an easier sign-in).
+  { id:'gift_is_the_invitation', group:'Sync', name:'🎁 A recipe someone was sent is their invitation: 📥 Save this recipe opens the welcome with its name on it, the server lets them in at the door, and it is saved and opened in their kitchen without a question; where the server says no, all is as before (v41.84)',
+    test: async()=>{
+      var ID='GiftDoorabcdefghijklmnop', keys=[GIFT_KEEP_KEY, SETUP_SEEN_KEY], kept={}, sess=[sessionStorage.getItem(GIFT_KEY), sessionStorage.getItem(GIFT_GO_KEY)];
+      keys.forEach(function(k){ kept[k]=localStorage.getItem(k); localStorage.removeItem(k); });
+      var real={ cfg:window.APP_CONFIG, fo:_hhFoundingOpen, fetch:window.fetch, signed:window.fbSignedInUser, get:window.giftGet, save:window.giftSave, ask:window.giftAsk, hh:window._household, user:window._fbUser, db:window.hhDb, may:window.householdMayFound, go:window.goRecipe, doors:_giftDoors, wh:_workerHealth, sync:_lastSyncOkAt, toast:window.toast, fbdb:window._fbDb, settled:window._fbAuthSettled, look:_gifts.lookAt, login:(document.getElementById('loginScreen')||{style:{}}).style.display, wait:window._giftWaitMs };
+      var sent=[], answer={ ok:true, open:true }, status=200, hash=location.href;
+      var g={ id:ID, d:{ fromName:'Dana\u2019s Kitchen', from:'hA', name:'Lemon cake', recipe:{ name:'Lemon cake', ingredients:[{a:'1',n:'lemon'}], steps:['Bake.'] }, expireAt:Date.now()+864e5 } };
+      var lv=function(){ return document.getElementById('linkedViewModal'); };
+      try{
+        window._giftDoorUnderTest=true; _giftDoors={}; window.toast=function(){}; window.fbSignedInUser=function(){ return null; }; window._signInOverride.google=true; window._signInOverride.password=true;
+        window.APP_CONFIG=Object.assign({}, real.cfg, { joining:'invitation' }); _hhFoundingOpen=null;
+        window.fetch=async function(q, init){ sent.push(JSON.parse(init.body)); return new Response(JSON.stringify(answer), { status:status }); };
+        // may this link open a kitchen? the server is asked once, with nobody's name
+        if(await giftDoorOpen(ID)!==true || await giftDoorOpen(ID)!==true || sent.length!==1 || sent[0].action!=='gift-invite' || sent[0].gift!==ID || sent[0].look!==true || sent[0].idToken) throw new Error('the question to the server: '+JSON.stringify(sent));
+        // yes: Save, above the recipe and under it; no "Ask for an invitation"
+        g.open=true; await giftLook(g, true, true);
+        if(!lv().querySelector('#giftKeepBtn') || lv().querySelector('#giftAskInvite') || lv().querySelectorAll('[onclick="giftKeepIt()"]').length!==2 || !lv().querySelector('#giftHaveAccount')) throw new Error('the window of a recipe that lets in');
+        if(!(lv().querySelector('#giftKeepBtn').compareDocumentPosition(lv().querySelector('.modal-title')) & 4)) throw new Error('Save is not above the recipe');
+        lv().querySelector('#giftKeepBtn').click();
+        var wz=document.getElementById('setupWiz'); if(!wz || giftHere()!==ID || (giftKept()||{}).name!=='Lemon cake') throw new Error('Save does not open the welcome, with the recipe kept');
+        if(wz.textContent.indexOf(i18nAsk(SETUP_TEXT.giftWaits).replace('{1}', 'Lemon cake'))===-1 || wz.querySelector('#swAsk') || getComputedStyle(wz.querySelector('#swTaste')).display!=='none' || wz.textContent.indexOf(i18nAsk(SETUP_TEXT.byInvite))!==-1) throw new Error('the welcome: '+wz.textContent.slice(0,260));
+        if(document.getElementById('linkedViewOverlay').classList.contains('open')) throw new Error('the recipe\u2019s window stays over the welcome');
+        setupWizClose(); giftKeep(null);
+        // no: as before, and "I already have an account" keeps it for after the sign-in, without promising a kitchen
+        g.open=false; await giftLook(g, true, false);
+        if(!lv().querySelector('#giftAskInvite') || lv().querySelector('#giftKeepBtn')) throw new Error('the server says no, and Save is offered');
+        lv().querySelector('#giftHaveAccount').click();
+        if(document.getElementById('setupWiz') || giftHere()!==ID || giftKept().open) throw new Error('"I already have an account"');
+        if(setupWelcome().querySelector('#swAsk')===null) throw new Error('the welcome promises a kitchen the server refused');
+        setupWizClose();
+        // a week later it is let go
+        localStorage.setItem(GIFT_KEEP_KEY, JSON.stringify({ id:ID, name:'x', at:Date.now()-8*864e5 })); if(giftKept()) throw new Error('kept after a week');
+        // at the door: nothing for an address not confirmed; a confirmed one is invited, and the door is tried again
+        giftKeep(g, true); sent=[]; var u={ uid:'uN', email:'n@example.com', emailVerified:false, getIdToken:async function(){ return 'TOK'; } }, doors=0;
+        window.householdMayFound=async function(){ doors++; return sent.length>0 && answer.invited===true; }; answer={ ok:true, invited:true };
+        if(await householdMayFoundHere(u)!==false || sent.length) throw new Error('an address not confirmed was sent to be invited');
+        u.emailVerified=true; if(await householdMayFoundHere(u)!==true || sent.length!==1 || sent[0].idToken!=='TOK' || sent[0].gift!==ID || sent[0].look) throw new Error('at the door: '+JSON.stringify(sent));
+        answer={ ok:true, invited:false }; if(await householdMayFoundHere(u)) throw new Error('let in though the server did not invite');
+        status=502; answer={ error:'later' }; if(await giftLetsIn(u)!==false) throw new Error('a server that failed');
+        status=200; if((String(householdWelcome).match(/householdMayFoundHere\(user\)/g)||[]).length!==2) throw new Error('the door does not ask the recipe');
+        // in the kitchen: saved and opened with no question; asked about only when nobody tapped Save
+        var did=[]; window.householdMayFound=real.may; window.giftGet=async function(){ return g; }; window.giftSave=async function(x){ did.push('save '+x.id); return 77; }; window.giftAsk=async function(){ did.push('ask'); return 'asked'; }; window.goRecipe=function(id){ did.push('open '+id); };
+        window.hhDb=function(){ return {}; }; window._household={ hid:'hN', role:'owner' }; window._fbUser={ uid:'uN' }; window._giftWaitMs=1; _lastSyncOkAt=Date.now();
+        var until=async function(f){ for(var i=0;i<60 && !f();i++) await wait(20); };
+        if(await giftFromUrl()!=='saved' || giftKept()) throw new Error('in the kitchen: '+did.join());
+        await until(function(){ return did.length>1; }); if(did.join()!=='save '+ID+',open 77' && did.join()!=='save '+ID) throw new Error('in the kitchen: '+did.join());
+        did=[]; sessionStorage.setItem(GIFT_KEY, ID); if(await giftFromUrl()!=='asked' || did.join()!=='ask') throw new Error('not tapped, and not asked: '+did.join());
+        did=[]; giftKeep(g, true); window._household={ hid:'hN', role:'viewer' }; if(await giftFromUrl()!=='asked' || did.join()!=='ask') throw new Error('someone who only reads here: '+did.join());
+        // the recipe's page has its own Save: no second look at the recipe, straight to the welcome
+        window._household=null; window._fbUser=null; window._fbDb={ collection:function(){ return { doc:function(){ return { get:async function(){ return { exists:true, data:function(){ return g.d; } }; } }; } }; } }; window._fbAuthSettled=true; giftKeep(null); _giftDoors={}; answer={ ok:true, open:true }; sessionStorage.setItem(GIFT_KEY, ID); sessionStorage.setItem(GIFT_GO_KEY, '1');
+        if(await giftSignedOutMaybe()!=='kept' || !document.querySelector('#setupWiz .sw-ways') || (giftKept()||{}).id!==ID || sessionStorage.getItem(GIFT_GO_KEY)) throw new Error('Save on the recipe\u2019s page does not lead to the welcome');
+        setupWizClose(); giftKeep(null); _giftDoors={}; answer={ ok:true, open:false };
+        if(await giftSignedOutMaybe()!=='shown' || !lv().querySelector('#giftAskInvite')) throw new Error('refused, and the recipe is not shown with what there is to do');
+        closeM('linkedViewOverlay');
+        // and the message's line for the app brings the recipe along, where it lets in
+        window.APP_CONFIG=Object.assign({}, window.APP_CONFIG, { movedTo:'' }); _workerHealth={ ok:true, giftInvite:true }; var line=await appPitchLine(true, ID); if(line.indexOf(giftUrl(ID)+'&keep=1')===-1 || line.indexOf('invite-me')!==-1) throw new Error('the message: '+line);
+        _workerHealth={ ok:true }; line=await appPitchLine(true, ID); if(line.indexOf(ID)!==-1) throw new Error('the message promises a door that is closed: '+line);
+        return 'asked once; Save → the welcome → the door → saved and opened; refused: as before';
+      } finally {
+        history.replaceState(null, '', hash); setupWizClose(); closeM('linkedViewOverlay'); _gifts.lookAt=real.look; delete window._giftDoorUnderTest; _giftDoors=real.doors; window._giftWaitMs=real.wait; if(real.wait===undefined) delete window._giftWaitMs;
+        window.APP_CONFIG=real.cfg; _hhFoundingOpen=real.fo; window.fetch=real.fetch; window.fbSignedInUser=real.signed; window.giftGet=real.get; window.giftSave=real.save; window.giftAsk=real.ask; window._household=real.hh; window._fbUser=real.user; window.hhDb=real.db; window.householdMayFound=real.may; window.goRecipe=real.go; _workerHealth=real.wh; _lastSyncOkAt=real.sync; window.toast=real.toast; window._fbDb=real.fbdb; window._fbAuthSettled=real.settled;
+        delete window._signInOverride.google; delete window._signInOverride.password; var ls=document.getElementById('loginScreen'); if(ls) ls.style.display=real.login;
+        keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
+        [GIFT_KEY, GIFT_GO_KEY].forEach(function(k, i){ if(sess[i]===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, sess[i]); });
+      }
+    } },
+
+  { id:'sign_in_with_a_code', group:'Security', name:'✉️ Any e-mail address: six digits by e-mail in place of a password, where the server can send them: asked for, typed (the sixth digit goes on by itself), wrong, used up, too many; the right one signs in and the rules follow; without the server\u2019s key the password page is as it was (v41.84)',
+    test: async()=>{
+      var keys=[SETUP_SEEN_KEY, INVITED_KEY], kept={}; keys.forEach(function(k){ kept[k]=localStorage.getItem(k); localStorage.removeItem(k); });
+      var real={ wh:_workerHealth, fetch:window.fetch, auth:window._fbAuth, apply:window.rememberApply, ins:window.insightSignedIn, log:window.syncLog, ready:window.authReady, just:window._justSignedIn, last:_lastAuthError, mfa:window.mfaResolve, toast:window.toast }, login=document.getElementById('loginScreen'), shown=login && login.style.display, err=document.getElementById('loginError'), errWas=err && [err.getAttribute('style'), err.textContent];
+      var sent=[], answers=[], ins=[], ins2=[], says=function(k, n){ var t=(document.getElementById('swErr')||{}).textContent||''; return t===i18nAsk(SETUP_TEXT[k]).replace('{1}', n); };
+      var until=async function(f, what){ for(var i=0;i<100;i++){ if(f()) return; await wait(20); } throw new Error('never: '+what); };
+      try{
+        window._signInOverride.password=true; window._signInOverride.emailLink=true; window.authReady=function(){ return true; }; window.syncLog=function(){}; window.toast=function(){};
+        window.fetch=async function(q, init){ sent.push(JSON.parse(init.body)); var a=answers.shift()||{ ok:false }; return new Response(JSON.stringify(a), { status:a.ok||a.wrong||a.over ? 200 : a.status||502 }); };
+        window.rememberApply=async function(v){ ins.push('remember'); }; window.insightSignedIn=function(v){ ins.push(v); };
+        window._fbAuth={ signInWithEmailLink:async function(e, l){ ins.push(e+' '+l); return { user:{ uid:'uC' } }; } };
+        // no key on the server: the password, as before
+        _workerHealth={ ok:true }; setupWelcome(); document.getElementById('swGo').click(); await until(function(){ return document.getElementById('swPass'); }, 'the password page'); if(document.getElementById('swCodeAsk')) throw new Error('a code is offered that nobody can send');
+        // with it: the address alone, and a password for whoever wants one
+        _workerHealth={ ok:true, codes:true }; setupWelcome(); document.getElementById('swGo').click(); await until(function(){ return document.getElementById('swCodeAsk'); }, 'the page for a code');
+        if(document.getElementById('swPass') || !document.getElementById('swRemember') || !document.getElementById('swPass2')) throw new Error('the page for a code');
+        document.getElementById('swEmail').value='not an address'; if(await codeSend('not an address', setupCode)!==null || sent.length || !document.getElementById('swErr').textContent) throw new Error('an address that is none was sent off');
+        answers=[{ soon:true, status:429 }]; await codeSend('New@Example.com', setupCode); if(!says('codeSoon')) throw new Error('too soon: '+document.getElementById('swErr').textContent);
+        answers=[{ rateLimited:true, status:429 }]; await codeSend('new@example.com', setupCode); if(!says('codeMany')) throw new Error('too many');
+        answers=[{ error:'x' }]; await codeSend('new@example.com', setupCode); if(!says('codeOops') || document.getElementById('swSend').disabled) throw new Error('not sent, and the button is not back');
+        sent=[]; answers=[{ ok:true, ticket:'T1', minutes:10 }]; document.getElementById('swEmail').value=' New@Example.com '; document.getElementById('swCodeAsk').requestSubmit(); await until(function(){ return document.getElementById('swCode'); }, 'the page for the digits');
+        if(sent[0].action!=='code-send' || sent[0].email!=='new@example.com' || sent[0].project!==APP_CONFIG.firebase.projectId) throw new Error('asked for: '+JSON.stringify(sent[0]));
+        var box=document.getElementById('swCode'), wz=document.getElementById('setupWiz'); if(box.getAttribute('autocomplete')!=='one-time-code' || box.getAttribute('inputmode')!=='numeric' || wz.textContent.indexOf('new@example.com')===-1 || wz.textContent.indexOf('10')===-1) throw new Error('the page for the digits: '+wz.textContent.slice(0,200));
+        if(npadKeys(box)!==null) throw new Error('the small number keys would hide the phone\u2019s offer of the code');
+        // five digits do nothing; the sixth is the tap; wrong: how many are left, and the box is empty
+        sent=[]; box.value='12345'; box.dispatchEvent(new Event('input',{bubbles:true})); await wait(40); if(sent.length) throw new Error('sent before the sixth digit');
+        answers=[{ ok:false, wrong:true, left:4 }]; box.value='123 456'; box.dispatchEvent(new Event('input',{bubbles:true})); await until(function(){ return says('codeWrong', 4); }, 'told it is wrong');
+        if(sent.length!==1 || sent[0].action!=='code-check' || sent[0].code!=='123456' || sent[0].ticket!=='T1' || box.value || document.getElementById('swIn').disabled) throw new Error('a wrong one: '+JSON.stringify(sent));
+        answers=[{ ok:false, over:true }]; await codeEnter('111111'); if(!says('codeOver')) throw new Error('used up');
+        answers=[{ ok:false, wrong:true, left:0 }]; await codeEnter('111111'); if(!says('codeOver')) throw new Error('the last try');
+        if(ins.length) throw new Error('signed in with a wrong one: '+ins.join());
+        // another one, and it is right
+        answers=[{ ok:true, ticket:'T2', minutes:10 }]; document.getElementById('swAgain').click(); await until(function(){ return _code && _code.ticket==='T2' && document.getElementById('swCode'); }, 'another code');
+        answers=[{ ok:true, link:'https://x/?oobCode=1' }]; var cred=await codeEnter('654321'); if(!cred || ins.join()!=='remember,new@example.com https://x/?oobCode=1,code' || document.getElementById('setupWiz') || _code) throw new Error('the right one: '+ins.join());
+        // an account with an authenticator still asks for it; a sign-in page put up meanwhile is not closed
+        ins=[]; window.mfaResolve=async function(){ ins.push('second step'); return { user:{ uid:'uM' } }; }; window._fbAuth={ signInWithEmailLink:async function(){ throw Object.assign(new Error('x'), { code:'auth/multi-factor-auth-required' }); } };
+        _code={ email:'m@example.com', ticket:'T3', back:setupCode }; codePage(10); answers=[{ ok:true, link:'l' }]; await codeEnter('654321'); if(ins.indexOf('second step')===-1) throw new Error('an authenticator is stepped over: '+ins.join());
+        // the key taken away meanwhile: the password page, with the address in it
+        setupCode(); document.getElementById('swEmail').value='new@example.com'; answers=[{ closed:true, status:503 }]; await codeSend('new@example.com', setupCode); if(!document.getElementById('swPass') || document.getElementById('swEmail').value!=='new@example.com' || codesMay()) throw new Error('closed meanwhile');
+        setupWizClose(); return 'asked, wrong, used up, another, right; an authenticator still asks; without the key: a password';
+      } finally {
+        _workerHealth=real.wh; window.fetch=real.fetch; window._fbAuth=real.auth; window.rememberApply=real.apply; window.insightSignedIn=real.ins; window.syncLog=real.log; window.authReady=real.ready; window._justSignedIn=real.just; _lastAuthError=real.last; window.mfaResolve=real.mfa; window.toast=real.toast; _code=null;
+        delete window._signInOverride.password; delete window._signInOverride.emailLink; setupWizClose(); if(login) login.style.display=shown; if(err){ if(errWas[0]===null) err.removeAttribute('style'); else err.setAttribute('style', errWas[0]); err.textContent=errWas[1]; }
+        keys.forEach(function(k){ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); });
+      }
+    } },
+
+  { id:'google_card_on_the_welcome', group:'Security', name:'👆 The welcome asks Google for its own "Continue as…" card, where the browser draws one: never by itself (no automatic sign-in), not in the owner\u2019s preview, gone with the page; its tap signs in as the button does (v41.84)',
+    test: async()=>{
+      var real={ g:window.google, find:window.gmailClientIdFind, signed:window.fbSignedInUser, start:window.startGoogleSignIn, prov:window.setupProvider, auth:window._fbAuth, apply:window.rememberApply, ins:window.insightSignedIn, just:window._justSignedIn, fb:window._fbProvider, emu:window._fbEmulated, seen:localStorage.getItem(SETUP_SEEN_KEY), log:window.syncLog };
+      var did=[], o=null, login=document.getElementById('loginScreen'), shown=login && login.style.display;
+      var until=async function(f, what){ for(var i=0;i<100;i++){ if(f()) return; await wait(20); } throw new Error('never: '+what); };
+      try{
+        window._signInOverride.google=true; window._signInOverride.password=true; window._fbEmulated=false; window.syncLog=function(){};
+        window.google={ accounts:{ id:{ initialize:function(x){ o=x; did.push('init'); }, prompt:function(){ did.push('ask'); }, cancel:function(){ did.push('gone'); } } } };
+        window.gmailClientIdFind=async function(){ return 'id.apps.googleusercontent.com'; }; window.fbSignedInUser=function(){ return null; };
+        setupWelcome(); await wait(60); if(did.length) throw new Error('asked for during the Self Test'); setupWizClose();
+        window._googleCardUnderTest=true;
+        _setupPreview=true; try{ setupWelcome(); await wait(60); } finally { _setupPreview=false; } if(did.length) throw new Error('asked for in the owner\u2019s preview');
+        setupWelcome(); await until(function(){ return did.length>1; }, 'the card');
+        if(did.join()!=='init,ask' || o.client_id!=='id.apps.googleusercontent.com' || o.auto_select!==false || o.use_fedcm_for_prompt!==true) throw new Error('the card: '+did.join()+' '+JSON.stringify(o));
+        document.getElementById('swGo').click(); await until(function(){ return did.indexOf('gone')!==-1; }, 'the card going with the page');
+        // its tap: the same road as the button
+        setupWelcome(); var got=[], u=null; window._fbProvider={ setCustomParameters:function(){} };
+        window._fbAuth={ get currentUser(){ return u; }, signInWithCredential:async function(c){ u={ uid:'uG' }; got.push(c); return { user:u }; } }; window.rememberApply=function(){ got.push('remember'); }; window.insightSignedIn=function(v){ got.push(v); };
+        window.fbSignedInUser=function(){ return u; };
+        await o.callback({ credential:'eyJh.eyJ.sig' }); if(!got.some(function(c){ return c && c.idToken==='eyJh.eyJ.sig' && c.providerId==='google.com'; }) || got.indexOf('google')===-1 || got.indexOf('remember')===-1 || document.getElementById('setupWiz')) throw new Error('its tap: '+JSON.stringify(got));
+        got=[]; await googleCardIn({ credential:'again' }); if(got.length) throw new Error('a tap after the sign-in signs in again');
+        var csp=document.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'); if(!/style-src[^;]*https:\/\/accounts\.google\.com\/gsi\/style/.test(csp) || !/script-src[^;]*https:\/\/accounts\.google\.com/.test(csp)) throw new Error('the page\u2019s header does not let the card\u2019s script in');
+        return 'asked for on the welcome alone, never automatic, gone with the page; its tap signs in';
+      } finally {
+        delete window._googleCardUnderTest; _googleCardOn=false; if(real.g===undefined) delete window.google; else window.google=real.g; window.gmailClientIdFind=real.find; window.fbSignedInUser=real.signed; window.startGoogleSignIn=real.start; window.setupProvider=real.prov; window._fbAuth=real.auth; window.rememberApply=real.apply; window.insightSignedIn=real.ins; window._justSignedIn=real.just; window._fbProvider=real.fb; window._fbEmulated=real.emu; window.syncLog=real.log;
+        delete window._signInOverride.google; delete window._signInOverride.password; setupWizClose(); if(login) login.style.display=shown; if(real.seen===null) localStorage.removeItem(SETUP_SEEN_KEY); else localStorage.setItem(SETUP_SEEN_KEY, real.seen);
       }
     } },
 

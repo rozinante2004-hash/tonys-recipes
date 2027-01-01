@@ -306,6 +306,9 @@ async function windowsFit(page) {
       const ts = setupTasteShow(long), kb = ts.querySelector('#swKeep').getBoundingClientRect(); await look('a taste first: the recipe', ts);
       if (kb.bottom > innerHeight) res['a taste first: the recipe'].push('the button waits below the screen');
       localStorage.setItem('mkn_taste', JSON.stringify(long)); await look('the welcome, a recipe waiting', setupWelcome()); localStorage.removeItem('mkn_taste'); _workerHealth = { ok: true, taste: true };
+      // v41.84 — a recipe they were sent is their invitation; a code by e-mail in place of a password
+      localStorage.setItem('mkn_gift_keep', JSON.stringify({ id: 'GiftDoorabcdefghijklmnop', name: long.recipe.name, open: true, at: Date.now() })); await look('the welcome, by a recipe they were sent', setupWelcome()); localStorage.removeItem('mkn_gift_keep');
+      await look('a code in place of a password', setupCode('somebody.with.a.very.long.name.indeed@a-long-company-name.example.com')); _code = { email: 'somebody.with.a.very.long.name.indeed@a-long-company-name.example.com', ticket: 'T', back: setupCode }; await look('the six digits', codePage(10)); _code = null;
       await look('the first-visit welcome', setupWelcome()); await look('the account page', setupAccount(true)); if (l) l.style.display = 'none';
       await look('the beta’s welcome', testerWelcome());
       legalShowGate(null, { preview: true }); for (let i = 0; i < 40 && document.getElementById('tgAll') && document.getElementById('tgAll').hidden; i++) await sleep(50);

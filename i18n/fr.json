@@ -1,7 +1,7 @@
 {
  "lang": "fr",
  "updatedAt": 1798816212037,
- "count": 4746,
+ "count": 4764,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
   "\"Open Bring!\"": "Ouvrir Bring!",
@@ -4748,6 +4748,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
+  "This recipe is your invitation.": "Cette recette est votre invitation.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "Ouvrez votre propre cuisine, et ce sera la première recette qui s’y trouve.",
+  "📥 Save this recipe": "📥 Enregistrer cette recette",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 « {1} » est votre invitation : ouvrez votre cuisine, et ce sera la première recette qui s’y trouve.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "Aucun mot de passe à inventer : nous vous envoyons six chiffres par e-mail, et vous les tapez ici.",
+  "Send me the code ✉️": "Envoyez-moi le code ✉️",
+  "Look in your e-mail 📬": "Regardez vos e-mails 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "Six chiffres sont en route vers {1}. Ils sont valables {2} minutes. (Jetez un œil dans les spams, au cas où ils seraient timides.)",
+  "The six digits": "Les six chiffres",
+  "Send another code": "Envoyer un autre code",
+  "I would rather use a password": "Je préfère utiliser un mot de passe",
+  "Those are not the digits. Tries left: {1}": "Ce ne sont pas les bons chiffres. Essais restants : {1}",
+  "That code is used up. Ask for another one.": "Ce code n’est plus valable. Demandez-en un autre.",
+  "One was sent a moment ago — give it a few seconds.": "Un code vient d’être envoyé : patientez quelques secondes.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "Ce sont tous les codes pour aujourd’hui. Utilisez un mot de passe, ou revenez demain.",
+  "It did not work just now. Try again in a moment.": "Cela n’a pas marché cette fois. Réessayez dans un instant.",
+  "Or e-mail me a six-digit code (no password)": "Ou envoyez-moi un code à six chiffres par e-mail (sans mot de passe)",
+  "📨 Sent by {1} · keeps until {2}": "📨 Envoyée par {1} · gardée jusqu’au {2}"
  }
 }

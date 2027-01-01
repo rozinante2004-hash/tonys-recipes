@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798816212037,
- "count": 5172,
+ "count": 5190,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -5174,6 +5174,24 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP"
+  "🫙 Low FODMAP": "🫙 דל FODMAP",
+  "This recipe is your invitation.": "המתכון הזה הוא ההזמנה שלכם.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "פתחו מטבח משלכם, והוא יהיה המתכון הראשון בו.",
+  "📥 Save this recipe": "📥 שמור את המתכון",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 “{1}” הוא ההזמנה שלכם: פתחו את המטבח, וזה יהיה המתכון הראשון בו.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "אין צורך להמציא סיסמה: נשלח לכם שש ספרות באימייל, ותקלידו אותן כאן.",
+  "Send me the code ✉️": "שלח לי את הקוד ✉️",
+  "Look in your e-mail 📬": "הציצו באימייל 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "שש ספרות בדרך אל {1}. הן תקפות למשך {2} דקות. (הציצו גם בספאם, אולי הן ביישניות.)",
+  "The six digits": "שש הספרות",
+  "Send another code": "שלח קוד נוסף",
+  "I would rather use a password": "אעדיף להשתמש בסיסמה",
+  "Those are not the digits. Tries left: {1}": "אלה לא הספרות. ניסיונות שנותרו: {1}",
+  "That code is used up. Ask for another one.": "הקוד הזה כבר לא תקף. בקשו קוד חדש.",
+  "One was sent a moment ago — give it a few seconds.": "קוד נשלח ממש לפני רגע – חכו כמה שניות.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "אלה כל הקודים להיום. השתמשו בסיסמה, או חזרו מחר.",
+  "It did not work just now. Try again in a moment.": "זה לא הצליח הפעם. נסו שוב בעוד רגע.",
+  "Or e-mail me a six-digit code (no password)": "או שלח לי קוד בן שש ספרות באימייל (ללא סיסמה)",
+  "📨 Sent by {1} · keeps until {2}": "📨 נשלח מאת {1} · נשמר עד {2}"
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798816212037,
- "count": 4521,
+ "count": 4539,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4523,6 +4523,24 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "This recipe is your invitation.": "Esta receita é o teu convite.",
+  "Open a kitchen of your own, and it is the first recipe in it.": "Abre uma cozinha só tua, e será a primeira receita que lá está.",
+  "📥 Save this recipe": "📥 Guardar esta receita",
+  "🎁 “{1}” is your invitation: open your kitchen, and it is the first recipe in it.": "🎁 “{1}” é o teu convite: abre a tua cozinha, e será a primeira receita que lá está.",
+  "No password to make up: we e-mail you six digits, and you type them here.": "Sem palavra-passe para inventar: enviamos-te seis algarismos por e-mail e escreve-los aqui.",
+  "Send me the code ✉️": "Envia-me o código ✉️",
+  "Look in your e-mail 📬": "Vê o teu e-mail 📬",
+  "Six digits are on their way to {1}. They work for {2} minutes. (Peek in spam if they’re shy.)": "Seis algarismos vão a caminho de {1}. São válidos durante {2} minutos. (Espreita no spam, se forem tímidos.)",
+  "The six digits": "Os seis algarismos",
+  "Send another code": "Enviar outro código",
+  "I would rather use a password": "Prefiro usar uma palavra-passe",
+  "Those are not the digits. Tries left: {1}": "Não são esses os algarismos. Tentativas restantes: {1}",
+  "That code is used up. Ask for another one.": "Esse código já não serve. Pede outro.",
+  "One was sent a moment ago — give it a few seconds.": "Foi enviado um há instantes — dá-lhe uns segundos.",
+  "That is all the codes for today. Use a password, or come back tomorrow.": "São todos os códigos de hoje. Usa uma palavra-passe, ou volta amanhã.",
+  "It did not work just now. Try again in a moment.": "Não funcionou agora. Tenta de novo daqui a pouco.",
+  "Or e-mail me a six-digit code (no password)": "Ou envia-me um código de seis algarismos por e-mail (sem palavra-passe)",
+  "📨 Sent by {1} · keeps until {2}": "📨 Enviada por {1} · guardada até {2}"
  }
 }

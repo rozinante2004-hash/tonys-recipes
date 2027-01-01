@@ -1,4 +1,20 @@
-// Tony's Recipes — Cloudflare Worker v128
+// Tony's Recipes — Cloudflare Worker v129
+// v129: TWO SHORTER WAYS IN (Tony, 1 Jan 2027: "I like 1, 4 and 7", of seven ideas for signing in faster).
+//   THE RECIPE IS THE INVITATION. Whoever opens the link of a sent recipe and wants to keep it asked for an invitation, waited
+//   for its e-mail, registered, and had to find the recipe's link again. Now `gift-invite` { gift, idToken } invites the
+//   signed-in, confirmed address at once: the recipe is looked up with the caller's own sign-in (it must be a link, and still
+//   live), and the same helper account records the invitation (v118) — so only while the owner's automatic invitations are on.
+//   One link lets 10 people in, a copy 40 a day, a person asks 3 times a month; no e-mail goes, and no address is kept: the
+//   owner's alert names the kitchen and the recipe. `look: true` (no sign-in) only says whether the link still lets people in.
+//   A CODE BY E-MAIL IN PLACE OF A PASSWORD. `code-send` { project, email, lang } e-mails six digits, `code-check` { ticket,
+//   email, code, project } answers the right ones with Firebase's own sign-in link for that address, which the app opens by
+//   itself: so Firebase still does the signing in — it confirms the address, takes away a password somebody else may have set
+//   for it, and asks an account that has an authenticator for its code. The link needs a server key: the secret SIGNIN_KEY, a
+//   service account whose only right is firebaseauth.users.sendEmail (it can read nobody, change nothing and open no kitchen's
+//   data). Without it, health `codes` is false and the app shows the password form as before. A code is kept as an HMAC,
+//   never as itself, beside a hash of the address: 10 minutes, 5 tries, one use, and only with the ticket the asking device
+//   got. 6 codes a day for an address, 10 wrong tries a day for it, 10 codes from one connection, 50 in all (Resend's free
+//   100 a day carries the other mail too). The answer is the same whether or not there is an account.
 // v128: THE AUDIT OF 29 DEC 2026 (audit/APPLICATION_AUDIT.md, AUD-19). A page or a picture is fetched only from an ordinary public address
 //   (publicAddress): numbers standing for a machine, names inside a private network, and addresses with a password in them are refused in words.
 //   Cloudflare does not let a Worker reach such machines anyway; this is a second lock. Nothing changes for any recipe site.
@@ -674,7 +690,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v128';
+const WORKER_VERSION = 'v129';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -1558,6 +1574,8 @@ async function handleRequest(request, env, ctx) {
         // v105 — the page, video and photo fetches take the sign-in; `required`: a call without one is refused.
         signedFetch: { version: 1, required: signedFetchRequired(env) },
         taste: keyed ? await tasteOpen(env, String(body.project || '').slice(0, 64)) : undefined,   // v122 — may a visitor try one recipe in this copy?
+        giftInvite: keyed ? await giftInviteOpen(env, String(body.project || '').slice(0, 64)) : undefined,   // v129 — a sent recipe's link is an invitation in this copy
+        codes: keyed ? codesOpen(env, String(body.project || '').slice(0, 64)) : undefined,   // v129 — signing in with a code by e-mail
         feedback: !!env.METER_DB,     // v61 — notes from every copy, one inbox
         mail: !!(env.RESEND_API_KEY && env.METER_DB),   // v98 — a recipe e-mailed by this server
         reportsRepo: !!(env.REPORTS_GITHUB_TOKEN && env.METER_DB),   // v90 — and on to the private reports repository; v127 its own name
@@ -2106,6 +2124,9 @@ async function handleRequest(request, env, ctx) {
       if (ir.status === 200) reportsLater(env, ctx);
       return ir;
     }
+    if (body.action === 'gift-invite') return await giftInvite(request, env, body);   // v129 — a sent recipe is its own invitation
+    if (body.action === 'code-send') return await codeSend(request, env, body);       // v129 — six digits by e-mail
+    if (body.action === 'code-check') return await codeCheck(request, env, body);     // v129 — …and the sign-in they open
     if (body.action === 'taste') return await taste(request, env, body, ctx);   // v122 — a visitor's one recipe
     if (body.action === 'invite-used') return await inviteUsed(env, body);   // v121 — a kitchen opened for this address
     if (body.action === 'invite-for') return await inviteFor(request, env, body);   // v103 — a tester, for someone else
@@ -3646,6 +3667,7 @@ async function autoInviteGet(db, project) {
   catch (e) { return {}; }
 }
 async function autoInvitePut(db, project, cfg) {
+  _giftInOn.delete(project);   // v129 — a sent recipe's link lets people in, or not, from now
   await tableOnce(db, 'owner_prefs', 'CREATE TABLE IF NOT EXISTS owner_prefs (k TEXT PRIMARY KEY, v TEXT)');
   await db.prepare('INSERT INTO owner_prefs (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v').bind(autoInviteKey(project), JSON.stringify(cfg)).run();
 }
@@ -4025,6 +4047,194 @@ async function mailInvite(request, env, body, claims, to) {
 // ─── v122: A TASTE BEFORE REGISTERING ─────────────────────────────────────────
 const TASTE_PER_IP = 3, TASTE_DAY = 40, TASTE_AI_DAY = 10, TASTE_TEXT_MAX = 24000, TASTE_MODEL = 'claude-haiku-4-5';
 const TASTE_INSIDE = {};   // this server's own mark on a call it makes to itself: an object, so nothing sent can equal it
+// ── v129 — THE RECIPE IS THE INVITATION ─────────────────────────────────────
+const GIFT_IN_EACH = 10, GIFT_IN_DAY = 40, GIFT_IN_PERSON = 3;
+const _giftInOn = new Map();
+// The owner's automatic invitations are on in this copy, and have their helper.
+async function giftInviteOpen(env, project) {
+  if (!env.METER_DB || !project || !csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT).includes(project)) return false;
+  const c = _giftInOn.get(project); if (c && c.until > Date.now()) return c.on;
+  let on = false;
+  try { const cfg = await autoInviteGet(env.METER_DB, project); on = !!(cfg.on && cfg.helper && cfg.helper.uid); } catch (e) { on = false; }
+  _giftInOn.set(project, { on, until: Date.now() + 60e3 });
+  return on;
+}
+async function giftInvite(request, env, body) {
+  if (!env.METER_DB) return jsonResp({ error: 'GIFT: not set up on this Worker (METER_DB).', needsConfig: true }, 503);
+  const gift = String(body.gift || ''), look = body.look === true;
+  if (!/^[A-Za-z0-9]{20,40}$/.test(gift)) return jsonResp({ error: 'GIFT: which sent recipe?' }, 400);
+  let claims = null;
+  if (!look) {
+    try { claims = await verifyIdToken(body.idToken, env); } catch (e) { return jsonResp({ error: 'GIFT: sign in first.' }, 401); }
+    if (!claims.email || !claims.email_verified) return jsonResp({ error: 'GIFT: confirm your e-mail address first.', unconfirmed: true }, 403);
+  }
+  const project = claims ? String(claims.aud || '') : String(body.project || '').slice(0, 64);
+  if (!(await giftInviteOpen(env, project))) return jsonResp({ ok: true, open: false });
+  const day = new Date().toISOString().slice(0, 10);
+  const each = await ceilingCount(env, 'gift-in:' + await reportsHash(project + '|' + gift), 190 * 86400, 1);
+  const all = await ceilingCount(env, 'gift-in-day:' + project + ':' + day, 86400, 1);
+  const open = each.used < GIFT_IN_EACH && all.used < GIFT_IN_DAY;
+  if (look || !open) return jsonResp({ ok: true, open });
+  const mine = await ceilingCount(env, 'gift-in-who:' + project + ':' + claims.sub, 30 * 86400, 1);
+  if (mine.used >= GIFT_IN_PERSON) return jsonResp({ ok: true, open: false });
+  // the recipe itself, with the caller's own sign-in (the rules let anyone holding its id read it while it lasts)
+  let f = {};
+  try {
+    const r = await fsFetch((env.__firestoreBase || 'https://firestore.googleapis.com') + '/v1/projects/' + encodeURIComponent(project)
+      + '/databases/(default)/documents/recipeGifts/' + gift + '?mask.fieldPaths=to&mask.fieldPaths=via&mask.fieldPaths=name&mask.fieldPaths=fromName&mask.fieldPaths=expireAt',
+      { Authorization: 'Bearer ' + body.idToken });
+    if (r.ok) f = ((await r.json()) || {}).fields || {};
+    else if (r.status !== 403 && r.status !== 404) return jsonResp({ error: 'GIFT: the recipe could not be looked up (' + r.status + ').' }, 502);
+  } catch (e) { return jsonResp({ error: 'GIFT: the recipe could not be looked up (' + e.message + ').' }, 502); }
+  const str = (x) => String((f[x] && f[x].stringValue) || '');
+  if (!str('name') || str('to') || str('via') === 'app' || !(Date.parse((f.expireAt && f.expireAt.timestampValue) || '') > Date.now())) return jsonResp({ ok: true, open: false, gone: true });
+  try {
+    const cfg = await autoInviteGet(env.METER_DB, project);
+    await autoInviteRecord(env, project, await autoInviteHelperToken(env, project, cfg), claims.email, '');
+  } catch (e) { return jsonResp({ error: 'GIFT: ' + String((e && e.message) || e).slice(0, 300) }, 502); }
+  await mine.credit(); await each.credit(); await all.credit();
+  try {
+    await ownerAlert(env, 'My Kitchen Notes: someone came in with a sent recipe',
+      ['\u{1F381} A new kitchen is opening: its person was sent \u201c' + str('name').slice(0, 200) + '\u201d by ' + (str('fromName').slice(0, 120) || 'a kitchen') + ', and the recipe was the invitation.',
+        'Copy: ' + project, 'When: ' + ilTime(Date.now()) + ' (Israel time)', '', 'Nothing to do. This link has let ' + (each.used + 1) + ' of ' + GIFT_IN_EACH + ' people in.'].join('\n'), { kind: 'invite-ask' });
+  } catch (e) {}
+  return jsonResp({ ok: true, open: true, invited: true });
+}
+// ── v129 — A CODE BY E-MAIL IN PLACE OF A PASSWORD ──────────────────────────
+const CODE_MINUTES = 10, CODE_TRIES = 5, CODE_PER_ADDRESS = 6, CODE_WRONG_DAY = 10, CODE_PER_IP = 10, CODE_ALL_DAY = 50, CODE_AGAIN_MS = 25000;
+// The server key: the whole JSON file of the service account, or nothing.
+function signinKey(env) {
+  if (!env.SIGNIN_KEY) return null;
+  try { const k = JSON.parse(env.SIGNIN_KEY); return k && k.client_email && /BEGIN PRIVATE KEY/.test(k.private_key || '') ? k : null; } catch (e) { return null; }
+}
+function codesOpen(env, project) {
+  return !!(env.METER_DB && env.RESEND_API_KEY && project && signinKey(env) && csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT).includes(project));
+}
+let _signinTok = null;
+async function signinToken(env) {
+  const k = signinKey(env);
+  if (!k) throw new Error('the server has no key for it');
+  if (_signinTok && _signinTok.who === k.client_email && _signinTok.until > Date.now() + 60e3) return _signinTok.tok;
+  const b64 = (x) => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: k.private_key_id || undefined })) + '.' + b64(JSON.stringify({ iss: k.client_email,
+    scope: 'https://www.googleapis.com/auth/identitytoolkit', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(k.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const jwt = head + '.' + b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(head)));
+  const r = await (env.__fetch || fetch)((env.__oauthBase || 'https://oauth2.googleapis.com') + '/token', { method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(10000),
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + jwt });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.access_token) throw new Error('Google did not accept the server\u2019s key (' + String(d.error_description || d.error || r.status).slice(0, 160) + ')');
+  _signinTok = { who: k.client_email, tok: d.access_token, until: Date.now() + (Number(d.expires_in) || 3600) * 1000 };
+  return d.access_token;
+}
+// Firebase's own sign-in link for this address (made, not e-mailed by Firebase). `site`: where it would lead if opened.
+async function signinLink(env, project, email, site) {
+  const tok = await signinToken(env);
+  const r = await (env.__fetch || fetch)((env.__identityBase || 'https://identitytoolkit.googleapis.com') + '/v1/projects/' + encodeURIComponent(project) + '/accounts:sendOobCode', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ requestType: 'EMAIL_SIGNIN', email, continueUrl: site, canHandleCodeInApp: true, returnOobLink: true }) });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !/^https?:\/\/\S+[?&]oobCode=/.test(d.oobLink || '')) throw new Error('Firebase did not make the sign-in (' + String((d.error && d.error.message) || r.status).slice(0, 200) + ')');
+  return d.oobLink;
+}
+const _signinProved = new Map();   // the key was seen to work in this copy, within the hour
+function codeSite(env, request) {
+  const o = request.headers.get('Origin') || '';
+  return allowedOrigins(env).includes(o) && /^https:/.test(o) ? o + '/' : 'https://mykitchennotes.community/';
+}
+async function codeHmac(env, ticket, project, email, code) {
+  const enc = new TextEncoder(), k = signinKey(env);
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('mkn-signin-code|' + k.private_key)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hexOf(await crypto.subtle.sign('HMAC', key, enc.encode([ticket, project, email, code].join('|'))));
+}
+async function codesTable(db) {
+  await tableOnce(db, 'signin_codes', 'CREATE TABLE IF NOT EXISTS signin_codes (ticket TEXT PRIMARY KEY, who TEXT, code TEXT, at INTEGER, until INTEGER, tries INTEGER NOT NULL DEFAULT 0, used INTEGER)');
+}
+// The e-mail's words are the server's own, never the caller's: nobody can have it send theirs.
+const CODE_MAIL = {
+  en: ['Your code for My Kitchen Notes', 'Your code: {1}', 'Type it in the app to come in. It works for {2} minutes, once.', 'Nobody from My Kitchen Notes will ever ask you for it. If you did not ask for a code, you can ignore this e-mail: without the code, nobody comes in.'],
+  he: ['הקוד שלכם ל-My Kitchen Notes', 'הקוד שלכם: {1}', 'הקלידו אותו באפליקציה כדי להיכנס. הוא תקף ל-{2} דקות, לפעם אחת.', 'איש מ-My Kitchen Notes לא יבקש מכם אותו לעולם. אם לא ביקשתם קוד, אפשר להתעלם מהודעה זו: ללא הקוד איש לא ייכנס.'],
+  ar: ['رمزك لتطبيق My Kitchen Notes', 'رمزك: {1}', 'اكتبه في التطبيق للدخول. يصلح لمدة {2} دقائق، ولمرة واحدة.', 'لن يطلبه منك أحد من My Kitchen Notes أبدًا. إن لم تطلب رمزًا فتجاهل هذه الرسالة: من دون الرمز لا يدخل أحد.'],
+  de: ['Dein Code für My Kitchen Notes', 'Dein Code: {1}', 'Gib ihn in der App ein, um hereinzukommen. Er gilt {2} Minuten, einmal.', 'Niemand von My Kitchen Notes wird dich je danach fragen. Wenn du keinen Code angefordert hast, ignoriere diese E-Mail: Ohne den Code kommt niemand hinein.'],
+  es: ['Tu código para My Kitchen Notes', 'Tu código: {1}', 'Escríbelo en la aplicación para entrar. Vale {2} minutos, una sola vez.', 'Nadie de My Kitchen Notes te lo pedirá nunca. Si no has pedido ningún código, ignora este correo: sin el código no entra nadie.'],
+  fr: ['Votre code pour My Kitchen Notes', 'Votre code : {1}', 'Saisissez-le dans l’application pour entrer. Il est valable {2} minutes, une seule fois.', 'Personne de My Kitchen Notes ne vous le demandera jamais. Si vous n’avez pas demandé de code, ignorez cet e-mail : sans le code, personne n’entre.'],
+  hu: ['A kódod a My Kitchen Noteshoz', 'A kódod: {1}', 'Írd be az alkalmazásba a belépéshez. {2} percig érvényes, egyszer.', 'A My Kitchen Notestól soha senki nem fogja elkérni tőled. Ha nem kértél kódot, hagyd figyelmen kívül ezt az e-mailt: a kód nélkül senki sem lép be.'],
+  it: ['Il tuo codice per My Kitchen Notes', 'Il tuo codice: {1}', 'Scrivilo nell’app per entrare. Vale {2} minuti, una volta sola.', 'Nessuno di My Kitchen Notes te lo chiederà mai. Se non hai chiesto un codice, ignora questa e-mail: senza il codice non entra nessuno.'],
+  ja: ['My Kitchen Notes のコード', 'コード：{1}', 'アプリに入力するとログインできます。{2}分間、1回だけ有効です。', 'My Kitchen Notes がこのコードをお尋ねすることは決してありません。心当たりがない場合は、このメールを無視してください。コードがなければ誰もログインできません。'],
+  pt: ['O teu código para o My Kitchen Notes', 'O teu código: {1}', 'Escreve-o na aplicação para entrares. É válido durante {2} minutos, uma só vez.', 'Ninguém do My Kitchen Notes to vai pedir. Se não pediste um código, ignora este e-mail: sem o código, ninguém entra.'],
+  ru: ['Ваш код для My Kitchen Notes', 'Ваш код: {1}', 'Введите его в приложении, чтобы войти. Он действует {2} минут, один раз.', 'Никто из My Kitchen Notes никогда не спросит его у вас. Если вы не запрашивали код, не обращайте внимания на это письмо: без кода никто не войдёт.'],
+  zh: ['你的 My Kitchen Notes 验证码', '你的验证码：{1}', '在应用中输入即可登录。{2} 分钟内有效，只能用一次。', 'My Kitchen Notes 的人绝不会向你索要它。如果你没有申请验证码，请忽略这封邮件：没有验证码，谁也进不来。']
+};
+function codeMail(lang, code) {
+  const w = (CODE_MAIL[lang] || CODE_MAIL.en).map(x => x.replace('{1}', code).replace('{2}', String(CODE_MINUTES)));
+  const rtl = lang === 'he' || lang === 'ar', big = (CODE_MAIL[lang] || CODE_MAIL.en)[1].split('{1}');
+  const html = '<!doctype html><html lang="' + (CODE_MAIL[lang] ? lang : 'en') + '"><body style="margin:0;padding:16px;background:#FAF7F2;"><div dir="' + (rtl ? 'rtl' : 'ltr')
+    + '" style="max-width:520px;margin:0 auto;background:#FFFFFF;border-radius:10px;padding:22px 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#2B2622;text-align:' + (rtl ? 'right' : 'left') + ';">'
+    + '<p style="margin:0 0 6px;">' + htmlEsc(big[0].trim()) + '</p><p dir="ltr" style="margin:0 0 14px;font-size:32px;font-weight:bold;letter-spacing:6px;color:#C1440E;text-align:' + (rtl ? 'right' : 'left') + ';">' + htmlEsc(code) + '</p>'
+    + '<p style="margin:0 0 14px;">' + htmlEsc(w[2]) + '</p><p style="margin:0;font-size:13px;color:#6B5E55;">' + htmlEsc(w[3]) + '</p></div></body></html>';
+  return { subject: w[0], text: [w[1], w[2], w[3]].join('\n\n'), html };
+}
+async function codeSend(request, env, body) {
+  const project = String(body.project || '').slice(0, 64), email = String(body.email || '').trim().toLowerCase().slice(0, 200);
+  if (!codesOpen(env, project)) return jsonResp({ error: 'CODE: not open here.', closed: true }, 403);
+  if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(email)) return jsonResp({ error: 'CODE: that is not an e-mail address.', bad: true }, 400);
+  const day = new Date().toISOString().slice(0, 10), who = await reportsHash(project + '|' + email), db = env.METER_DB;
+  const ip = await ceilingCount(env, 'code-ip:' + await reportsHash(day + '|' + (request.headers.get('CF-Connecting-IP') || 'unknown')), 86400, 1);
+  const mine = await ceilingCount(env, 'code-to:' + day + ':' + who, 86400, 1), all = await ceilingCount(env, 'code-all:' + day, 86400, 1);
+  const wrong = await ceilingCount(env, 'code-wrong:' + day + ':' + who, 86400, 1);
+  if (ip.used >= CODE_PER_IP || mine.used >= CODE_PER_ADDRESS || all.used >= CODE_ALL_DAY || wrong.used >= CODE_WRONG_DAY)
+    return jsonResp({ error: 'CODE: enough codes for today.', rateLimited: true }, 429);
+  await codesTable(db);
+  const last = await db.prepare('SELECT at FROM signin_codes WHERE who = ?1 ORDER BY at DESC').bind(who).first();
+  if (last && Date.now() - last.at < CODE_AGAIN_MS) return jsonResp({ error: 'CODE: one was sent a moment ago.', soon: true }, 429);
+  // the key must be seen to work here before anybody waits for an e-mail that could open nothing (once an hour)
+  if (!((_signinProved.get(project) || 0) > Date.now())) {
+    try { await signinLink(env, project, email, codeSite(env, request)); _signinProved.set(project, Date.now() + 3600e3); }
+    catch (e) { console.log('[codes] ' + project + ': ' + e.message); return jsonResp({ error: 'CODE: ' + e.message, closed: true }, 503); }
+  }
+  let n; do { n = crypto.getRandomValues(new Uint32Array(1))[0]; } while (n >= 4294000000);   // every code equally likely
+  const code = String(n % 1000000).padStart(6, '0'), ticket = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+  const m = codeMail(String(body.lang || 'en').slice(0, 2), code);
+  await ip.credit(); await mine.credit(); await all.credit();
+  const sent = await mailOut(env, { sub: 'signin-code', aud: project }, '', email, m.subject, () => m.html, m.text, null,
+    { kind: 'code', perDay: CODE_ALL_DAY, from: '"My Kitchen Notes" <' + (env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT) + '>', replyTo: env.MAIL_INVITE_FROM || MAIL_INVITE_FROM_DEFAULT });
+  if (sent.status !== 200) { let d = {}; try { d = await sent.json(); } catch (e) {} return jsonResp({ error: 'CODE: ' + String(d.error || sent.status).replace(/^MAIL:\s*/, ''), rateLimited: !!d.rateLimited }, sent.status === 429 ? 429 : 502); }
+  await db.prepare('DELETE FROM signin_codes WHERE who = ?1 OR until < ?2').bind(who, Date.now()).run();   // a new code ends the one before
+  await db.prepare('INSERT INTO signin_codes (ticket, who, code, at, until) VALUES (?1, ?2, ?3, ?4, ?5)')
+    .bind(ticket, who, await codeHmac(env, ticket, project, email, code), Date.now(), Date.now() + CODE_MINUTES * 60e3).run();
+  return jsonResp({ ok: true, ticket, minutes: CODE_MINUTES });
+}
+async function codeCheck(request, env, body) {
+  const project = String(body.project || '').slice(0, 64), email = String(body.email || '').trim().toLowerCase().slice(0, 200);
+  const ticket = String(body.ticket || ''), code = String(body.code || '').replace(/\D/g, '');
+  if (!codesOpen(env, project)) return jsonResp({ error: 'CODE: not open here.', closed: true }, 403);
+  if (!/^[0-9a-f]{32}$/.test(ticket) || code.length !== 6 || !email) return jsonResp({ ok: false, wrong: true });
+  const db = env.METER_DB, who = await reportsHash(project + '|' + email), day = new Date().toISOString().slice(0, 10);
+  await codesTable(db);
+  const wrong = await ceilingCount(env, 'code-wrong:' + day + ':' + who, 86400, 1);
+  if (wrong.used >= CODE_WRONG_DAY) return jsonResp({ ok: false, over: true });
+  // the try is counted before it is looked at, in one step: many at once do not get more tries
+  const took = await db.prepare('UPDATE signin_codes SET tries = tries + 1 WHERE ticket = ?1 AND who = ?2 AND used IS NULL AND until > ?3 AND tries < ?4')
+    .bind(ticket, who, Date.now(), CODE_TRIES).run();
+  if (!((took.meta || {}).changes > 0)) return jsonResp({ ok: false, over: true });
+  const row = await db.prepare('SELECT code, tries FROM signin_codes WHERE ticket = ?1').bind(ticket).first();
+  const want = String((row && row.code) || ''), got = await codeHmac(env, ticket, project, email, code);
+  let diff = want.length ^ got.length; for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ (want.charCodeAt(i) || 0);
+  if (diff !== 0) { await wrong.credit(); return jsonResp({ ok: false, wrong: true, left: Math.max(0, CODE_TRIES - row.tries) }); }
+  const once = await db.prepare('UPDATE signin_codes SET used = ?2 WHERE ticket = ?1 AND used IS NULL').bind(ticket, Date.now()).run();
+  if (!((once.meta || {}).changes > 0)) return jsonResp({ ok: false, over: true });
+  let link;
+  try { link = await signinLink(env, project, email, codeSite(env, request)); }
+  catch (e) {   // the right code, and Google did not answer: it may be tried again
+    await db.prepare('UPDATE signin_codes SET used = NULL, tries = tries - 1 WHERE ticket = ?1').bind(ticket).run();
+    return jsonResp({ error: 'CODE: ' + e.message, again: true }, 502);
+  }
+  await db.prepare('DELETE FROM signin_codes WHERE ticket = ?1').bind(ticket).run();
+  return jsonResp({ ok: true, link });
+}
 const _tasteOpen = new Map();
 async function tasteOpen(env, project) {
   if (!env.METER_DB || !project || !csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT).includes(project)) return false;
@@ -5434,6 +5644,7 @@ async function retentionSweep(env, now) {
   await run('noteLogs', 'UPDATE feedback SET log = NULL WHERE at < ?1 AND log IS NOT NULL', cut);
   await run('errors', 'DELETE FROM app_errors WHERE last_at < ?1', now - ERRORS_KEPT_DAYS * 864e5);
   await run('ownerDevices', 'DELETE FROM owner_devices WHERE last_at < ?1', cut);
+  await run('signinCodes', 'DELETE FROM signin_codes WHERE until < ?1', now);   // v129
   let rows = [];
   try { rows = (await db.prepare('SELECT project, hid, summary FROM hh_reports').all()).results || []; } catch (e) {}
   for (const r of rows) {
@@ -5776,4 +5987,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v128 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v129 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
