@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798796220900,
- "count": 4613,
+ "count": 4612,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -2423,7 +2423,6 @@
   "The dough is too sticky": "面团太粘",
   "The e-mail was not sent: {1}": "邮件未能发送：{1}",
   "The eastern Mediterranean": "东地中海",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "编辑后的照片会保留，仅原始扫描件会被丢弃。此操作无法撤销。",
   "The egg whites do not whip": "蛋白打不发",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "扩展程序无法放入文件夹：{1} 请改用“或下载 zip”。",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "确认我们发送的邮件后（也看看垃圾邮件），{1}即可打开家庭食谱。你的更改已安全保存在此设备上，确认后会同步上传。",

@@ -1,6 +1,6 @@
 {
  "lang": "de",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4611,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
@@ -1638,6 +1638,7 @@
   "Or what went wrong? Tap its window.": "Oder was ist schiefgegangen? Tippe auf das Fenster.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Gewöhnlicher Bockshornklee, halb so viel: Er ist kräftiger und bitterer.",
   "Organic food": "Bio-Lebensmittel",
+  "Original scan": "Originalscan",
   "Other equipment": "Weitere Geräte",
   "Other things": "Anderes",
   "Other ways": "Andere Wege",
@@ -2507,6 +2508,7 @@
   "The recipe": "Das Rezept",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "Das Rezept steht nicht im Text dieses Beitrags. In deiner eigenen Küche liest die App auch Videos und Fotos; versuch es vorerst mit einem Link zu einer Rezeptseite.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "Das Rezept wird nur gesprochen oder gezeigt: Bildschirm aufnehmen, dann 🎬 Das Video importieren.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "Das Rezept bleibt. Nur das Bild, von dem es gelesen wurde, wird entfernt, für alle in deiner Küche. Das kann nicht rückgängig gemacht werden.",
   "The recipes": "Die Rezepte",
   "The recipes below are examples, to look around. Delete them whenever you like.": "Die Rezepte unten sind Beispiele zum Umsehen. Lösche sie, wann immer du magst.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Am {1} geänderte Rezepte: {2}. Ihre Fotos werden wieder so, wie sie vorher waren.",
@@ -4611,8 +4613,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 {1} Tag{2} Protokoll aufbewahrt",
   "🪵 Logging & debugging": "🪵 Protokollierung & Fehlerbehebung",
   "🪵 The log has something worth reporting": "🪵 Das Protokoll hat etwas Berichtenswertes",
-  "🫙 Low FODMAP": "🫙 FODMAP-arm",
-  "Original scan": "Originalscan",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "Das Rezept bleibt. Nur das Bild, von dem es gelesen wurde, wird entfernt, für alle in deiner Küche. Das kann nicht rückgängig gemacht werden."
+  "🫙 Low FODMAP": "🫙 FODMAP-arm"
  }
 }

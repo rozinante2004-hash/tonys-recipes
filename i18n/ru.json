@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4911,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -1793,6 +1793,7 @@
   "Or what went wrong? Tap its window.": "Или что пошло не так? Нажмите на нужное окно.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Обычный пажитник, вдвое меньше: он сильнее и горче.",
   "Organic food": "Органические продукты",
+  "Original scan": "Оригинал скана",
   "Orphaned photo documents can be swept ({1}d.{2})": "Осиротевшие фото можно удалить ({1}шт.{2})",
   "Other equipment": "Другое оборудование",
   "Other things": "Прочее",
@@ -2744,6 +2745,7 @@
   "The recipe": "Рецепт",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "В тексте этого поста рецепта нет. На вашей кухне приложение читает и видео, и фотографии, а пока попробуйте ссылку на страницу с рецептом.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "Рецепт только произносится или показывается: запишите экран, затем 🎬 Импортировать видео.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "Рецепт останется. Удалится только снимок, с которого он был прочитан, — у всех на вашей кухне. Это нельзя отменить.",
   "The recipe_* range reads recipes and nothing else": "Диапазон recipe_* читает только рецепты и ничего больше",
   "The recipes": "Рецепты",
   "The recipes below are examples, to look around. Delete them whenever you like.": "Рецепты ниже — примеры, чтобы осмотреться. Удалите их, когда захотите.",
@@ -4911,8 +4913,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Original scan": "Оригинал скана",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "Рецепт останется. Удалится только снимок, с которого он был прочитан, — у всех на вашей кухне. Это нельзя отменить."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

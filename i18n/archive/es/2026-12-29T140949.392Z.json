@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798553327096,
- "count": 3834,
+ "count": 3833,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -1876,7 +1876,6 @@
   "The connection that sends ingredients straight to the household's Bring! list.": "La conexión que envía los ingredientes directamente a la lista de Bring! de la casa.",
   "The database rules need publishing": "Hay que publicar las reglas de la base de datos",
   "The e-mail was not sent: {1}": "No se envió el correo: {1}",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "La foto editada se conserva; solo se descarta el escaneo original. Esto no se puede deshacer.",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "No se pudo poner la extensión en una carpeta: {1} Usa “o descargar el zip” en su lugar.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "Las recetas de la familia se abren para {1} en cuanto se confirme desde el correo que enviamos (revisa también spam). Tu cambio está a salvo en este dispositivo y se sube en cuanto se confirme.",
   "The farm visitors could not be saved: {1}": "No se pudieron guardar los visitantes de la granja: {1}",

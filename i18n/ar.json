@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4614,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -1638,6 +1638,7 @@
   "Or what went wrong? Tap its window.": "وإلا، فما الذي حدث؟ اضغط على نافذته.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "حلبة عادية، نصف الكمية: فهي أقوى وأشدّ مرارة.",
   "Organic food": "أغذية عضوية",
+  "Original scan": "المسح الأصلي",
   "Other equipment": "معدات أخرى",
   "Other things": "أشياء أخرى",
   "Other ways": "طرق أخرى",
@@ -2507,6 +2508,7 @@
   "The recipe": "الوصفة",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "الوصفة ليست في كلمات هذا المنشور. في مطبخك يقرأ التطبيق الفيديوهات والصور أيضًا؛ أما الآن فجرّب رابطًا لصفحة وصفة.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "الوصفة منطوقة أو معروضة فقط: سجّل الشاشة، ثم 🎬 استيراد الفيديو.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "تبقى الوصفة. تُزال فقط الصورة التي قُرئت منها، لدى كل من في مطبخك. لا يمكن التراجع عن هذا.",
   "The recipes": "الوصفات",
   "The recipes below are examples, to look around. Delete them whenever you like.": "الوصفات أدناه أمثلة للتعرّف على المكان. احذفها متى شئت.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "الوصفات التي تغيّرت في {1}: {2}. تعود صورها إلى ما كانت عليه.",
@@ -4614,8 +4616,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Original scan": "المسح الأصلي",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "تبقى الوصفة. تُزال فقط الصورة التي قُرئت منها، لدى كل من في مطبخك. لا يمكن التراجع عن هذا."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }

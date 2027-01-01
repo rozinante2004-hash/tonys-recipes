@@ -1,6 +1,6 @@
 {
  "lang": "he",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 5038,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
@@ -1825,6 +1825,7 @@
   "Or what went wrong? Tap its window.": "ואם לא, מה השתבש? הקישו על החלון המתאים.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "חילבה רגילה, חצי מהכמות: היא חזקה ומרירה יותר.",
   "Organic food": "מזון אורגני",
+  "Original scan": "הסריקה המקורית",
   "Orphaned photo documents can be swept ({1}d.{2})": "אפשר לנקות מסמכי תמונות יתומים ({1}d.{2})",
   "Other equipment": "ציוד אחר",
   "Other things": "דברים אחרים",
@@ -2802,6 +2803,7 @@
   "The recipe": "המתכון",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "המתכון לא כתוב במילים של הפוסט הזה. במטבח משלכם האפליקציה קוראת גם סרטונים ותמונות; בינתיים, נסו קישור לדף של מתכון.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "המתכון רק נאמר או מוצג: הקליטו את המסך, ואז 🎬 ייבוא הסרטון.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "המתכון נשאר. רק התמונה שממנה הוא נקרא תוסר, אצל כל מי שבמטבח שלכם. אי אפשר לבטל את זה.",
   "The recipe_* range reads recipes and nothing else": "הטווח recipe_* קורא רק מתכונים ולא כלום אחר",
   "The recipes": "המתכונים",
   "The recipes below are examples, to look around. Delete them whenever you like.": "המתכונים למטה הם דוגמאות, כדי להתרשם. מחקו אותם מתי שתרצו.",
@@ -5038,8 +5040,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 שומר {1} יום{2} של יומן",
   "🪵 Logging & debugging": "🪵 רישום ואיתור תקלות",
   "🪵 The log has something worth reporting": "🪵 יש ביומן משהו שכדאי לבדוק",
-  "🫙 Low FODMAP": "🫙 דל FODMAP",
-  "Original scan": "הסריקה המקורית",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "המתכון נשאר. רק התמונה שממנה הוא נקרא תוסר, אצל כל מי שבמטבח שלכם. אי אפשר לבטל את זה."
+  "🫙 Low FODMAP": "🫙 דל FODMAP"
  }
 }

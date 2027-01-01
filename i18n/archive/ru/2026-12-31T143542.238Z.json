@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798727658634,
- "count": 4592,
+ "count": 4591,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -2446,7 +2446,6 @@
   "The dough does not rise": "Тесто не поднимается",
   "The dough is too sticky": "Тесто слишком липкое",
   "The e-mail was not sent: {1}": "Письмо не отправлено: {1}",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "Останется только отредактированное фото, оригинал скана будет удалён. Это нельзя отменить.",
   "The egg whites do not whip": "Белки не взбиваются",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "Не удалось поместить расширение в папку: {1} Используйте вместо этого «или скачать zip».",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "Семейные рецепты откроются для {1}, как только адрес будет подтверждён по письму, которое мы отправили (проверьте и папку «Спам»). Изменение сохранено на этом устройстве и загрузится, как только это произойдёт.",

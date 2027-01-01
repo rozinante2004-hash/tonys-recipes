@@ -1,6 +1,6 @@
 {
  "lang": "es",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4611,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
@@ -1638,6 +1638,7 @@
   "Or what went wrong? Tap its window.": "O bien, ¿qué ha salido mal? Toca su ventana.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Fenogreco común, la mitad: es más fuerte y más amargo.",
   "Organic food": "Alimentos ecológicos",
+  "Original scan": "Escaneo original",
   "Other equipment": "Otro equipo",
   "Other things": "Otras cosas",
   "Other ways": "Otras formas",
@@ -2507,6 +2508,7 @@
   "The recipe": "La receta",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "La receta no está en el texto de esa publicación. En tu propia cocina la app también lee vídeos y fotos; por ahora, prueba con un enlace a una página de receta.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "La receta solo se dice o se muestra: graba la pantalla y luego 🎬 Importar el vídeo.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "La receta se queda. Solo se quita la imagen de la que se leyó, para todos en tu cocina. Esto no se puede deshacer.",
   "The recipes": "Las recetas",
   "The recipes below are examples, to look around. Delete them whenever you like.": "Las recetas de abajo son ejemplos para echar un vistazo. Bórralas cuando quieras.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Recetas que cambió el {1}: {2}. Sus fotos vuelven a ser las de antes.",
@@ -4611,8 +4613,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservando {1} día{2} de registro",
   "🪵 Logging & debugging": "🪵 Registro y depuración",
   "🪵 The log has something worth reporting": "🪵 El registro tiene algo que reportar",
-  "🫙 Low FODMAP": "🫙 Bajo en FODMAP",
-  "Original scan": "Escaneo original",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "La receta se queda. Solo se quita la imagen de la que se leyó, para todos en tu cocina. Esto no se puede deshacer."
+  "🫙 Low FODMAP": "🫙 Bajo en FODMAP"
  }
 }

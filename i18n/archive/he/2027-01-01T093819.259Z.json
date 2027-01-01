@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798796220900,
- "count": 5035,
+ "count": 5034,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2708,7 +2708,6 @@
   "The dough is too sticky": "הבצק דביק מדי",
   "The e-mail was not sent: {1}": "המייל לא נשלח: {1}",
   "The eastern Mediterranean": "מזרח הים התיכון",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "התמונה הערוכה נשארת; רק הסריקה המקורית נמחקת. אי אפשר לבטל את זה.",
   "The egg whites do not whip": "החלבונים לא מתקצפים",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "לא ניתן היה למקם את ההרחבה בתיקייה: {1} יש להשתמש ב\"או הורדת הזיפ\" במקום זאת.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "מתכוני המשפחה ייפתחו עבור {1} ברגע שזה יאושר מהמייל ששלחנו (תבדקו גם בספאם). השינוי שלכם שמור במכשיר הזה ויעלה ברגע שזה יקרה.",

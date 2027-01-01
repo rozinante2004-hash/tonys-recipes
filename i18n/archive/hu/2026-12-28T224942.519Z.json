@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798498112846,
- "count": 3572,
+ "count": 3571,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -1737,7 +1737,6 @@
   "The connection that sends ingredients straight to the household's Bring! list.": "A kapcsolat, ami az összetevőket egyenesen a háztartás Bring! listájára küldi.",
   "The database rules need publishing": "Az adatbázis szabályait közzé kell tenni",
   "The e-mail was not sent: {1}": "Az e-mail nem ment el: {1}",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "A szerkesztett fotó megmarad, csak az eredeti beszkennelt kép törlődik. Ez nem vonható vissza.",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "A kiterjesztést nem sikerült mappába tenni: {1} Használd inkább az „vagy töltsd le a zip fájlt” lehetőséget.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "A család receptjei {1} számára nyílnak meg, amint megerősíti az elküldött e-mailt (nézd meg a spam mappát is). A módosításod biztonságban van ezen az eszközön, és feltöltődik, amint megtörténik a megerősítés.",
   "The farm visitors could not be saved: {1}": "A farmlátogatókat nem sikerült menteni: {1}",

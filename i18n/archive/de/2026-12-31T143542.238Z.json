@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798727658634,
- "count": 4292,
+ "count": 4291,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -2219,7 +2219,6 @@
   "The dough does not rise": "Der Teig geht nicht auf",
   "The dough is too sticky": "Der Teig klebt zu sehr",
   "The e-mail was not sent: {1}": "Die E-Mail wurde nicht gesendet: {1}",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "Das bearbeitete Foto bleibt erhalten; nur der ursprüngliche Scan wird verworfen. Das kann nicht rückgängig gemacht werden.",
   "The egg whites do not whip": "Der Eischnee wird nicht steif",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "Die Erweiterung konnte nicht in einen Ordner gelegt werden: {1} Nutze stattdessen „oder zip herunterladen“.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "Die Rezepte der Familie öffnen sich für {1}, sobald es über die E-Mail bestätigt ist, die wir geschickt haben (auch im Spam nachsehen). Deine Änderung ist auf diesem Gerät sicher und wird hochgeladen, sobald das passiert ist.",

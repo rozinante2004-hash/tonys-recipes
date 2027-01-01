@@ -1,7 +1,7 @@
 {
  "lang": "ar",
  "updatedAt": 1798727658634,
- "count": 4295,
+ "count": 4294,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
   "\"Open Bring!\"": "فتح Bring!",
@@ -2219,7 +2219,6 @@
   "The dough does not rise": "العجين لا يختمر",
   "The dough is too sticky": "العجين لزج جدًا",
   "The e-mail was not sent: {1}": "لم يُرسَل البريد الإلكتروني: {1}",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "الصورة المعدَّلة تبقى؛ يُحذف المسح الأصلي فقط. لا يمكن التراجع عن هذا.",
   "The egg whites do not whip": "بياض البيض لا يخفق",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "تعذّر وضع الإضافة في مجلد: {1} استخدم \"أو نزّل الملف المضغوط\" بدلاً من ذلك.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "تُفتح وصفات العائلة لـ {1} بمجرد تأكيدها من البريد الإلكتروني الذي أرسلناه (تحقق من البريد المزعج أيضًا). تغييرك محفوظ بأمان على هذا الجهاز وسيُرفع بمجرد ذلك.",

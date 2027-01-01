@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4916,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -1794,6 +1794,7 @@
   "Or what went wrong? Tap its window.": "それとも、何がうまくいきませんでしたか？窓をタップしてください。",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "ふつうのフェヌグリークを半量。香りも苦みも強めです。",
   "Organic food": "オーガニック食品",
+  "Original scan": "元のスキャン",
   "Orphaned photo documents can be swept ({1}d.{2})": "孤立した写真データは一括削除できます（{1}件。{2}）",
   "Other equipment": "その他の調理器具",
   "Other things": "その他",
@@ -2746,6 +2747,7 @@
   "The recipe": "レシピ",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "その投稿の文章にはレシピがありません。ご自分のキッチンでは動画や写真も読み取れます。今はレシピページのリンクをお試しください。",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "レシピが話されているだけ・映っているだけの場合: 画面を録画してから 🎬 動画を取り込む。",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "レシピは残ります。読み取り元の写真だけが、あなたのキッチンの全員の端末から削除されます。この操作は取り消せません。",
   "The recipe_* range reads recipes and nothing else": "recipe_* の範囲はレシピだけを読み込みます",
   "The recipes": "レシピ",
   "The recipes below are examples, to look around. Delete them whenever you like.": "下のレシピは、見て回るための例です。いつでも削除できます。",
@@ -4916,8 +4918,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Original scan": "元のスキャン",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "レシピは残ります。読み取り元の写真だけが、あなたのキッチンの全員の端末から削除されます。この操作は取り消せません。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

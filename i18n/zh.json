@@ -1,6 +1,6 @@
 {
  "lang": "zh",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4616,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
@@ -1638,6 +1638,7 @@
   "Or what went wrong? Tap its window.": "或者，是哪里出了问题？点击对应的窗户。",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "普通葫芦巴，一半分量：它更浓也更苦。",
   "Organic food": "有机食品",
+  "Original scan": "原始扫描件",
   "Other equipment": "其他厨具",
   "Other things": "其他",
   "Other ways": "其他方法",
@@ -2507,6 +2508,7 @@
   "The recipe": "菜谱",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "那个帖子的文字里没有食谱。在你自己的厨房里，应用还能读取视频和照片；现在请试试食谱页面的链接。",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "食谱只是口述或展示：先录屏，然后点 🎬 导入视频。",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "菜谱会保留。只会移除当初读取它的图片，你厨房里的所有人都不再看到它。此操作无法撤销。",
   "The recipes": "食谱",
   "The recipes below are examples, to look around. Delete them whenever you like.": "下面的食谱是示例，供你随便看看。随时可以删除。",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "{1} 更改的食谱：{2} 个。它们的图片会恢复成之前的样子。",
@@ -4616,8 +4618,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP",
-  "Original scan": "原始扫描件",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "菜谱会保留。只会移除当初读取它的图片，你厨房里的所有人都不再看到它。此操作无法撤销。"
+  "🫙 Low FODMAP": "🫙 低 FODMAP"
  }
 }

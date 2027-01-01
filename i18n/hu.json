@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4400,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -1564,6 +1564,7 @@
   "Or what went wrong? Tap its window.": "Vagy mi ment félre? Koppints az ablakára.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Közönséges görögszéna, feleannyi: erősebb és keserűbb.",
   "Organic food": "Bioélelmiszer",
+  "Original scan": "Eredeti beszkennelt kép",
   "Other equipment": "Más eszközök",
   "Other things": "Egyéb",
   "Other ways": "Más módok",
@@ -2398,6 +2399,7 @@
   "The recipe": "A recept",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "A recept nincs benne a bejegyzés szövegében. A saját konyhádban az alkalmazás videókat és fotókat is olvas; most próbálj egy receptoldal linkjét.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "A recept csak elhangzik vagy látszik: rögzítsd a képernyőt, majd 🎬 A videó importálása.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "A recept megmarad. Csak az a kép törlődik, amelyről beolvastad, mindenkinél a konyhádban. Ez nem vonható vissza.",
   "The recipes": "A receptek",
   "The recipes below are examples, to look around. Delete them whenever you like.": "A lenti receptek példák, hogy körülnézhess. Töröld őket, amikor csak szeretnéd.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Az ekkor módosított receptek ({1}): {2}. A fotóik visszaállnak a korábbira.",
@@ -4400,8 +4402,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Original scan": "Eredeti beszkennelt kép",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "A recept megmarad. Csak az a kép törlődik, amelyről beolvastad, mindenkinél a konyhádban. Ez nem vonható vissza."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

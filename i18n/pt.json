@@ -1,6 +1,6 @@
 {
  "lang": "pt",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4387,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
@@ -1561,6 +1561,7 @@
   "Or what went wrong? Tap its window.": "Ou então, o que correu mal? Toca na janela.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Feno-grego comum, metade: é mais forte e mais amargo.",
   "Organic food": "Produtos biológicos",
+  "Original scan": "Digitalização original",
   "Other equipment": "Outro equipamento",
   "Other things": "Outras coisas",
   "Other ways": "Outras formas",
@@ -2394,6 +2395,7 @@
   "The recipe": "A receita",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "A receita não está no texto dessa publicação. Na sua própria cozinha, a app também lê vídeos e fotografias; por agora, experimente um link para uma página de receita.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "A receita só é falada ou mostrada: grave a tela e depois 🎬 Importar o vídeo.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "A receita fica. Só é retirada a imagem de onde foi lida, para todos na tua cozinha. Isto não pode ser desfeito.",
   "The recipes": "As receitas",
   "The recipes below are examples, to look around. Delete them whenever you like.": "As receitas abaixo são exemplos, para dar uma vista de olhos. Apague-as quando quiser.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Receitas alteradas em {1}: {2}. As fotos voltam ao que eram antes.",
@@ -4387,8 +4389,6 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
-  "Original scan": "Digitalização original",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "A receita fica. Só é retirada a imagem de onde foi lida, para todos na tua cozinha. Isto não pode ser desfeito."
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
  }
 }

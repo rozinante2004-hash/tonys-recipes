@@ -1,7 +1,7 @@
 {
  "lang": "ja",
  "updatedAt": 1798798165975,
- "count": 4915,
+ "count": 4914,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
   "\"One item away\" filter ({1}f.{2})": "「あと1品」フィルター（{1}f.{2}）",
@@ -2652,7 +2652,6 @@
   "The dough is too sticky": "生地がべたつく",
   "The e-mail was not sent: {1}": "メールを送信できませんでした：{1}",
   "The eastern Mediterranean": "東地中海",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "編集した写真は残り、元のスキャンのみ破棄されます。この操作は取り消せません。",
   "The egg whites do not whip": "卵白が泡立たない",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "拡張機能をフォルダに入れられませんでした：{1} 代わりに「またはzipをダウンロード」を使ってください。",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "送信したメール（迷惑メールフォルダも確認してください）で確認すると、家族のレシピが{1}に表示されます。この変更はこの端末に保存されており、確認後に反映されます。",

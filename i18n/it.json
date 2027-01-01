@@ -1,6 +1,6 @@
 {
  "lang": "it",
- "updatedAt": 1798798165975,
+ "updatedAt": 1798801912492,
  "count": 4521,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
@@ -1607,6 +1607,7 @@
   "Or what went wrong? Tap its window.": "Oppure, che cosa è andato storto? Tocca la sua finestra.",
   "Ordinary fenugreek, half as much: it is stronger and more bitter.": "Fieno greco comune, la metà: è più forte e più amaro.",
   "Organic food": "Prodotti biologici",
+  "Original scan": "Scansione originale",
   "Other equipment": "Altra attrezzatura",
   "Other things": "Altro",
   "Other ways": "Altri modi",
@@ -2462,6 +2463,7 @@
   "The recipe": "La ricetta",
   "The recipe is not in the words of that post. In your own kitchen the app also reads videos and photos; for now, try a link to a recipe page.": "La ricetta non è nel testo di quel post. Nella tua cucina l’app legge anche video e foto; per ora prova con il link di una pagina di ricetta.",
   "The recipe only spoken or shown: screen-record it, then 🎬 Import the video.": "La ricetta è solo detta o mostrata: registra lo schermo, poi 🎬 Importa il video.",
+  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "La ricetta resta. Viene tolta solo l’immagine da cui è stata letta, per tutti nella tua cucina. Non si può annullare.",
   "The recipes": "Le ricette",
   "The recipes below are examples, to look around. Delete them whenever you like.": "Le ricette qui sotto sono esempi, per dare un’occhiata. Eliminale quando vuoi.",
   "The recipes it changed on {1}: {2}. Their photos go back to what they were before.": "Ricette modificate il {1}: {2}. Le loro foto tornano com'erano prima.",
@@ -4521,8 +4523,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP",
-  "Original scan": "Scansione originale",
-  "The recipe stays. Only the picture it was read from goes, for everyone in your kitchen. This cannot be undone.": "La ricetta resta. Viene tolta solo l’immagine da cui è stata letta, per tutti nella tua cucina. Non si può annullare."
+  "🫙 Low FODMAP": "🫙 Low FODMAP"
  }
 }

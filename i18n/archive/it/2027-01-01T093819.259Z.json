@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798796220900,
- "count": 4518,
+ "count": 4517,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -2378,7 +2378,6 @@
   "The dough is too sticky": "L’impasto è troppo appiccicoso",
   "The e-mail was not sent: {1}": "L'e-mail non è stata inviata: {1}",
   "The eastern Mediterranean": "Il Mediterraneo orientale",
-  "The edited photo stays; only the original scan is discarded. This cannot be undone.": "La foto modificata resta; viene eliminata solo la scansione originale. Non si può annullare.",
   "The egg whites do not whip": "Gli albumi non montano",
   "The extension could not be put in a folder: {1} Use “or download the zip” instead.": "Non è stato possibile inserire l'estensione in una cartella: {1} Usa invece “o scarica lo zip”.",
   "The family’s recipes open for {1} once it is confirmed from the e-mail we sent (look in spam too). Your change is safe on this device and goes up once it is.": "Le ricette della famiglia si apriranno per {1} appena confermi dall'e-mail che abbiamo inviato (controlla anche nello spam). La tua modifica è al sicuro su questo dispositivo e verrà caricata non appena confermi.",
