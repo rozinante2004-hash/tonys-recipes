@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798727658634,
- "count": 4203,
+ "count": 4202,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -2274,7 +2274,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "Lo scaffale è pieno: {1} progetti alla volta. Prima finiscine o togline uno.",
   "The shopping list on your Home Screen, one tap away.": "La lista della spesa nella schermata Home, a portata di un tocco.",
   "The shopping list opens straight from it, at once and without signing in.": "La lista della spesa si apre direttamente da qui, subito e senza accedere.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow and the kitchen fire brigade": "La lista della spesa, il menù settimanale, il pianificatore, i progetti lenti, il timer, la calcolatrice, il convertitore di misure, la mucca del macellaio e i pompieri della cucina",
   "The sign-in did not finish. Press the button to try again.": "L’accesso non è stato completato. Premi il pulsante per riprovare.",
   "The slow projects are full. Remove a finished one to make room.": "I progetti lenti sono al completo. Togline uno finito per fare spazio.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "Il suono con cui squilla un timer mentre l’app è aperta — separato da quello dei messaggi. Su questo dispositivo.",

@@ -1,7 +1,7 @@
 {
  "lang": "he",
  "updatedAt": 1798727658634,
- "count": 4720,
+ "count": 4719,
  "strings": {
   "\"Add to Home Screen\"": "הוספה למסך הבית",
   "\"One item away\" filter ({1}f.{2})": "פילטר \"פריט אחד חסר\" ({1}f.{2})",
@@ -2624,7 +2624,6 @@
   "The shelf is full: {1} projects at once. Finish or remove one first.": "המדף מלא: {1} פרויקטים בבת אחת. סיימו או הסירו אחד קודם.",
   "The shopping list on your Home Screen, one tap away.": "רשימת הקניות במסך הבית, במרחק הקשה אחת.",
   "The shopping list opens straight from it, at once and without signing in.": "רשימת הקניות נפתחת ממנו ישר, מיד וללא התחברות.",
-  "The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow and the kitchen fire brigade": "רשימת הקניות, התפריט השבועי, מתכנן העבודה, פרויקטים איטיים, הטיימר, המחשבון, ממיר המידות, הפרה של הקצב ומכבי האש של המטבח",
   "The sign-in did not finish. Press the button to try again.": "ההתחברות לא הושלמה. לחצו על הכפתור כדי לנסות שוב.",
   "The slow projects are full. Remove a finished one to make room.": "אין יותר מקום לפרויקטים איטיים. הסירו אחד שהסתיים כדי לפנות מקום.",
   "The sound a timer rings with while the app is open — apart from the messages’ sound. On this device.": "הצליל שבו טיימר מצלצל כשהאפליקציה פתוחה — בנפרד מצליל ההודעות. במכשיר הזה.",
