@@ -1328,7 +1328,7 @@
       });
     }
     function phrases() { var out = []; Object.keys(SP).forEach(function (k) { out.push(SP[k][0], SP[k][2]); }); STALL.forEach(function (s) { out.push(s[0]); }); Object.keys(MIX).forEach(function (k) { var m = MIX[k]; out.push(m[0], m[2], m[4]); if (m[5]) out.push(m[5]); }); return out; }
-    return { SP: SP, MIX: MIX, NAMES: NAMES, STALL: STALL, SPOON: SPOON, mixesIn: mixesIn, amounts: amounts, measure: measure, inSpoons: inSpoons, sum: sum, doors: doors, styles: styles, phrases: phrases, state: S1 };
+    return { css: CSS4, SP: SP, MIX: MIX, NAMES: NAMES, STALL: STALL, SPOON: SPOON, mixesIn: mixesIn, amounts: amounts, measure: measure, inSpoons: inSpoons, sum: sum, doors: doors, styles: styles, phrases: phrases, state: S1 };
   })();
   window.spiceTest = SPICE;
 
@@ -1701,12 +1701,432 @@
   })();
   window.whyTest = WHY;
   // Everything these two put into an open recipe (index.html's recipeExtras, after each drawing of it)
-  window.recipeTools = function (modal) { if (!modal) return false; SPICE.styles(); SPICE.doors(modal); WHY.faces(modal); return true; };
+  // ═══ 🥚 THE EGG (v41.82) ═══
+  // Tony, 1 Jan 2027, of six ideas: "I like 3 and 5". One egg, cut in half. A finger slides it from runny to hard; it is told how big it is and where it
+  // came from, and its timer starts with the right minutes. While it boils the picture shows it setting, second by second. No AI, no connection needed.
+  // WHERE THE TIMES COME FROM: `b` is minutes for a 57 g egg, straight from the fridge, lowered into boiling water: 6 a set white and a runny yolk, 7½
+  // jammy, 9 creamy, 11½ hard (America's Test Kitchen, Food Network, RecipeTin Eats, Waitrose, Great British Chefs; they differ by half a minute or so).
+  // Other sizes go by weight to the power of 2/3, and an egg at room temperature needs about 1.3 minutes less (C. Williams, University of Exeter,
+  // "The science of boiling an egg"): it then comes to 5, 6¼, 7¾ and 10¼, as the guides for room temperature have it. The green ring: University of
+  // Nebraska. Both firm for whoever must be careful: FDA.
+  var EGG = (function () {
+    var KEY = 'mkn_egg', BELL = 'egg', LOW = 4, TOP = 16, E = null, tick = 0, goal = '';
+    // up to which b; name, what it is like, and the b its button stands for
+    var STAGE = [
+      { id: 'raw', to: 5.25, n: 'Too early', s: 'The white is still loose. Give it a little longer.' },
+      { id: 'runny', to: 6.75, at: 6, n: 'Runny', s: 'The white is set and the yolk runs. For dipping toast.' },
+      { id: 'jammy', to: 8.25, at: 7.5, n: 'Jammy', s: 'The yolk is thick and sticky, like jam. For ramen, for a salad, or on toast.' },
+      { id: 'creamy', to: 10.25, at: 9, n: 'Creamy', s: 'Set at the edge and still soft in the middle. For a salad or a sandwich.' },
+      { id: 'hard', to: 13, at: 11.5, n: 'Hard-boiled', s: 'Yellow right through and not dry. For egg salad, and for a picnic.' },
+      { id: 'over', to: 99, n: 'Too long', s: 'Dry, with a grey-green ring: iron from the yolk has met sulphur from the white. It is not pretty, but it can be eaten.' }
+    ];
+    var CARE = 'Cooking for small children, older people, somebody who is pregnant or somebody with a weak immune system? Choose Hard-boiled: both the white and the yolk should be firm.';
+    function sizes() { return imp() ? [['M', 50], ['L', 57], ['XL', 64], ['Jumbo', 71]] : [['S', 50], ['M', 58], ['L', 68], ['XL', 78]]; }   // (the weights of the United States; of Europe and Israel)
+    function load() {
+      if (E) return E; var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      d = d && typeof d === 'object' ? d : {}; var r = d.r, ok = r && r.e > 0 && r.t > 0 && r.b > 0 && Date.now() - r.e < 36e5;   // (one that rang an hour ago is forgotten)
+      E = { b: Math.min(TOP, Math.max(LOW, +d.b || 7.5)), g: Math.min(90, Math.max(40, +d.g || (imp() ? 57 : 58))), c: d.c === 0 ? 0 : 1, r: ok ? { e: +r.e, t: +r.t, b: +r.b, d: r.d ? 1 : 0 } : null };
+      return E;
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) {} }
+    function stage(b) { return STAGE.filter(function (s) { return b < s.to; })[0]; }
+    function secs(b, g, cold) { return Math.max(60, Math.round((b - (cold ? 0 : 1.3)) * Math.pow(g / 57, 2 / 3) * 4) * 15); }   // to the nearest quarter of a minute
+    function left() { return E.r ? Math.max(0, E.r.e - Date.now()) : 0; }
+    function now() { return E.r && !E.r.d ? E.r.b * Math.min(1, 1 - left() / E.r.t) : E.r ? E.r.b : E.b; }   // how far the egg on the screen is
+
+    // ── the picture ── `b` may be anything from 0 (raw) to 16
+    function cl(x) { return Math.max(0, Math.min(1, x)); }
+    var SHELL = 'M250 22C300 22 340 96 340 160C340 222 300 258 250 258C200 258 160 222 160 160C160 96 200 22 250 22Z', IN = 'M250 34C292 34 329 102 329 160C329 214 294 247 250 247C206 247 171 214 171 160C171 102 208 34 250 34Z';
+    function inside(b, cut) {
+      var wf = cl(b / 5), yf = cl((11.2 - b) / 6.4), set = mix('#ffc024', '#f6dd83', cl((b - 8) / 6)), wet = b < 11.2 ? '#f48c0a' : set, run = cut ? cl((7.3 - b) / 1.9) : 0, pc = function (x) { return (cl(x) * 100).toFixed(1) + '%'; };
+      var s = '<defs><radialGradient id="egW" gradientUnits="userSpaceOnUse" cx="250" cy="166" r="140"><stop offset="' + pc(.36 + .64 * (1 - wf) - .1) + '" stop-color="' + mix('#ded9bd', '#ffffff', cl((b - 3.6) / 1.6)) + '"/><stop offset="' + pc(.36 + .64 * (1 - wf) + .1) + '" stop-color="#ffffff"/></radialGradient>'
+        + '<radialGradient id="egY"><stop offset="0" stop-color="' + (yf > .02 ? wet : mix('#ffb81c', '#f6dd83', cl((b - 11) / 4))) + '"/><stop offset="' + pc(yf - .16) + '" stop-color="' + (yf > .02 ? wet : set) + '"/><stop offset="' + pc(yf + .1) + '" stop-color="' + set + '"/><stop offset="1" stop-color="' + (yf > .9 ? wet : set) + '"/></radialGradient></defs>';
+      s += q(SHELL, '#e0ae82', 2.8) + q(IN, 'url(#egW)', 1.8);
+      s += '<path d="M206 82Q190 108 187 142" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="' + (1 - wf).toFixed(2) + '"/><path d="M222 74Q262 92 292 84M300 206Q276 226 244 222M196 196Q190 176 194 160" fill="none" stroke="#b9b28d" stroke-width="2" stroke-linecap="round" opacity="' + cl(1 - b / 4).toFixed(2) + '"/>';
+      s += '<path d="M312 128Q322 160 308 198Q292 232 250 238Q296 236 318 200Q330 166 312 128Z" fill="' + INK + '" opacity=".07"/>';
+      if (run > 0) { var y = 222 + 70 * run, f = function (n) { return (y - n).toFixed(0); }; s += q('M220 203C221 218 227 222 227 ' + f(12) + 'Q227 ' + f(0) + ' 236 ' + f(0) + 'Q245 ' + f(0) + ' 245 ' + f(12) + 'Q245 ' + f(26 * run + 4) + ' 250.500 ' + f(26 * run + 4) + 'Q256 ' + f(26 * run + 4) + ' 256 ' + f(20 * run + 6) + 'Q256 ' + f(18 * run) + ' 263.500 ' + f(18 * run) + 'Q271 ' + f(18 * run) + ' 271 ' + f(18 * run + 11) + 'C271 222 279 218 280 203Z', wet, 1.8) + '<path d="M232 226V' + f(14) + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="' + (run * .55).toFixed(2) + '"/>'; }
+      s += '<circle cx="250" cy="166" r="57" fill="url(#egY)" stroke="' + INK + '" stroke-width="1.8"/>';
+      if (run > 0) s += '<path d="M' + (250 - 30) + ' 206Q250 240 ' + (250 + 30) + ' 206Q250 196 ' + (250 - 30) + ' 206Z" fill="' + wet + '"/>';
+      var ring = cl((b - 12.4) / 2.6); if (ring) s += '<circle cx="250" cy="166" r="' + (57 - 3.5 * ring) + '" fill="none" stroke="#7f8b61" stroke-width="' + (7.5 * ring).toFixed(1) + '" opacity=".85"/><circle cx="250" cy="166" r="57" fill="none" stroke="' + INK + '" stroke-width="1.8"/>';
+      var dry = cl((b - 9.5) / 4); if (dry) { s += '<g fill="#b98a1d" opacity="' + (dry * .75).toFixed(2) + '">'; for (var i = 0; i < 34; i++) { var a = i * 2.4, r = 8 + 40 * Math.sqrt(i / 34); s += '<circle cx="' + (250 + r * Math.cos(a)).toFixed(1) + '" cy="' + (166 + r * Math.sin(a)).toFixed(1) + '" r="' + (1 + (i * 7 % 5) / 4).toFixed(1) + '"/>'; } s += '</g>'; }
+      if (b > 14) s += q('M232 142L240 156L234 168M274 176L264 184L268 196', '', 1.8, ' opacity=".65"');
+      if (yf > .05) s += '<path d="M218 150Q224 128 246 122" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="' + (yf * .8).toFixed(2) + '"/>';
+      return s;
+    }
+    function who(id) {   // the same egg from outside, in its cup; the one that is hard-boiled is a detective
+      var BODY2 = 'M74 84C101 84 120 122 120 156C120 190 100 204 74 204C48 204 28 190 28 156C28 122 47 84 74 84Z', f = '', hat = q('M36 122Q38 78 74 78Q110 78 112 122Q74 108 36 122Z', '#c1440e') + q('M33 126Q31 115 39 114Q74 102 109 114Q117 115 115 126Q74 112 33 126Z', '#fff3dc', 2.2) + q('M50 84L56 108M74 79V104M98 84L92 108', '', 1.6, ' opacity=".5"') + o(74, 74, 11, '#fff3dc', 2.2);
+      var eye = function (x, r) { return o(x, 150, r || 5, '#fff', 1.8, (r || 5) + 1.4) + o(x + 1, 151, 2.4, INK, 0); };
+      if (id === 'raw') f = eye(60, 6) + eye(88, 6) + q('M62 172q4-5 8 0t8 0t8 0', '', 2.4) + q('M52 138l9-4M96 138l-9-4', '', 2);
+      else if (id === 'runny') f = eye(60) + eye(88) + q('M58 166Q74 188 90 166Q74 172 58 166Z', '#8a2e0a', 2.2) + q('M67 175Q74 188 81 175Q74 172 67 175Z', '#f2938a', 1.4);
+      else if (id === 'jammy') f = q('M53 151q7-8 14 0M81 151q7-8 14 0', '', 2.8) + q('M60 167Q74 182 88 167', '', 2.8) + o(50, 163, 5, '#f7b7a8', 0) + o(98, 163, 5, '#f7b7a8', 0);
+      else if (id === 'creamy') f = eye(60) + eye(88) + q('M62 168Q74 178 86 168', '', 2.6);
+      else if (id === 'hard') { hat = q('M48 108Q50 74 62 78Q74 86 86 78Q98 74 100 108Z', '#6b5a4c') + q('M49 98Q74 108 99 98V110Q74 118 49 110Z', INK, 0) + q('M20 116Q74 92 128 116Q118 126 74 120Q30 126 20 116Z', '#7c6a5a'); f = q('M52 142l16 4M96 142l-16 4', '', 3) + q('M54 151H68Q66 160 60 159Q54 158 54 151ZM80 151H94Q94 158 88 159Q82 160 80 151Z', '#fff', 1.8) + o(63, 154, 2.4, INK, 0) + o(85, 154, 2.4, INK, 0) + q('M64 175H86', '', 2.8) + q('M84 175L104 168', '', 3.6) + q('M84 175L104 168', '', 1.6, ' style="stroke:#e7c48f"'); }
+      else { hat = ''; f = q('M54 144l11 11M65 144l-11 11M83 144l11 11M94 144l-11 11', '', 2.8) + q('M62 176q4-6 8 0t8 0t8 0', '', 2.6) + steam(56, 76) + steam(82, 72); }
+      return q(BODY2, id === 'over' ? '#d9d6a6' : '#f0c8a2') + f + hat + q('M36 186Q74 214 112 186Q110 222 84 228V240Q104 244 106 254H42Q44 244 64 240V228Q38 222 36 186Z', '#5fa3b5') + q('M44 204Q74 224 104 204', '', 1.8, ' opacity=".5"') + q('M36 186Q74 208 112 186', '', 2.3);
+    }
+    function pot() {   // …and while it cooks
+      var b = ''; [[30, 0], [52, .5], [76, .25], [98, .7], [116, .4]].forEach(function (x) { b += '<circle class="eg-bub" style="animation-delay:-' + x[1] + 's" cx="' + x[0] + '" cy="196" r="5" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>'; });
+      return steam(40, 92) + steam(92, 86) + '<g class="eg-bob">' + q('M74 104C96 104 110 134 110 162H38C38 134 52 104 74 104Z', '#f0c8a2') + q('M54 146q6 6 12 0M82 146q6 6 12 0', '', 2.6) + q('M68 158q6 4 12 0', '', 2.4) + '</g>'
+        + q('M14 160Q29 152 44 160T74 160T104 160T134 160V214H14Z', '#a9d8e6', 2) + b + q('M8 176H140V226Q140 244 122 244H26Q8 244 8 226Z', '#c1440e') + q('M8 190H-4M140 190H152', '', 6) + q('M20 190V222Q20 232 30 233', '', 2, ' style="stroke:#f2a084"');
+    }
+    function art() {
+      var b = now(), boil = E.r && !E.r.d;
+      return '<svg class="eg-svg" viewBox="-8 14 358 284" role="img" aria-label="' + escA(waSay('The egg, cut in half: {1}', waSay(boil ? 'It is cooking' : stage(b).n))) + '"><g transform="translate(0 20)">' + (boil ? pot() : who(stage(b).id)) + '</g><g id="egIn">' + inside(b, !boil) + '</g></svg>';
+    }
+
+    var CSS5 = '#eggOverlay>.fb-card{width:94%;max-width:560px;max-height:94vh;padding:0;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fff8e3}#eggOverlay .fb-card .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;padding:10px 18px 8px;background:#fff8e3;border-bottom:2.5px solid #2f2a26}#eggOverlay .fb-card .ask-title{text-align:start;color:#8a2e0a}'
+      + '.eg-in{padding:8px 18px 18px}.eg-svg{display:block;width:min(100%,400px);max-height:min(34vh,290px);height:auto;margin:0 auto}.eg-n{font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:36px;font-weight:700;line-height:1;margin:2px 0 3px;color:#8a2e0a;text-align:center}.eg-s{font-size:18px;line-height:1.35;margin:0 auto;max-width:420px;min-height:2.7em;text-align:center}'
+      + '.eg-slide{display:block;width:100%;height:46px;margin:2px 0 4px;padding:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}.eg-slide::-webkit-slider-runnable-track{height:16px;border:2px solid #2f2a26;border-radius:10px;background:var(--tr)}.eg-slide::-moz-range-track{height:12px;border:2px solid #2f2a26;border-radius:10px;background:var(--tr)}'
+      + '.eg-slide::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:42px;margin-top:-15px;border:2.6px solid #2f2a26;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 60%,#f9b021 0 32%,#fff 36%)}.eg-slide::-moz-range-thumb{width:30px;height:38px;border:2.6px solid #2f2a26;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 60%,#f9b021 0 32%,#fff 36%)}.eg-slide:focus-visible{outline:3px solid #1a5fb4;outline-offset:1px;border-radius:12px}'
+      + '.eg-row{display:flex;flex-wrap:wrap;gap:8px}.eg-row .sp-size{flex:1 1 auto;padding:4px 5px;font-size:17px}#egStages{gap:8px 7px}#egStages .sp-size{flex:1 1 0;min-width:min-content;line-height:1.1;white-space:normal}#egStages .sp-size:lang(ja){font-size:15px;padding-inline:3px;word-break:keep-all}.eg-row .sp-size small{display:block;font-size:14.5px;line-height:1.1}.eg-row .sp-size.on small{color:#fff}.eg-two{display:grid;gap:0 18px}.eg-two .sp-ask{margin:12px 0 6px;font-size:23px}'
+      + '.eg-foot{position:sticky;bottom:0;z-index:4;margin:12px -18px 0;padding:9px 18px 13px;background:#fff8e3;border-top:2px dashed rgba(47,42,38,.35)}.eg-go{display:block;width:100%;min-height:60px;margin:0;padding:6px 16px;border:2.6px solid #2f2a26;border-radius:20px 16px 21px 15px;background:#c1440e;color:#fff;font:inherit;font-size:21px;font-weight:700;line-height:1.15;cursor:pointer;box-shadow:0 4px 0 #2f2a26}.eg-go b{font-size:30px;font-variant-numeric:tabular-nums}.eg-go:focus-visible{outline:3px solid #1a5fb4;outline-offset:3px}.eg-hint{margin:10px 0 0;font-size:17px;line-height:1.38;color:#5c4a3d;text-align:center}'
+      + '.eg-big{font-size:64px;font-weight:700;line-height:1;text-align:center;margin:4px 0 6px;font-variant-numeric:tabular-nums}.eg-acts{display:flex;justify-content:center;gap:10px;margin-top:14px}.eg-cold{margin:12px 0 0;padding:10px 14px;border:2px solid #2f2a26;border-radius:14px 11px 15px 12px;background:#d9eff6;font-size:19px;line-height:1.38;text-align:center}.eg-care{margin:12px 0 0;padding:8px 12px;border:2px dashed #2f2a26;border-radius:12px 9px 13px 10px;background:#fff;font-size:16.5px;line-height:1.38}'
+      + '.kt-door{flex:none;width:44px;height:44px;margin:-9px 0 -13px;margin-inline:2px;padding:7px;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.kt-door svg{display:block;width:30px;height:30px}.kt-door:focus-visible{outline:3px solid #1a5fb4;outline-offset:-3px;border-radius:10px}@media print{.kt-door{display:none!important}}'
+      + '@media (min-width:560px){.eg-two{grid-template-columns:1.25fr 1fr}}@media (prefers-reduced-motion:no-preference){.eg-bub{animation:egBub 1s ease-in infinite}.eg-bob{animation:egBob 1.6s ease-in-out infinite}}@keyframes egBub{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(-36px);opacity:0}}@keyframes egBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}';
+    function styles() { css('fireCss', CSS3); css('cowCss', CSS); css('spiceCss', SPICE.css); css('eggCss', CSS5); legalFonts(); }
+
+    function gram(g) { return unitSay(imp() ? Math.round(g / 28.3495 * 10) / 10 : g, imp() ? 'ounce' : 'gram'); }
+    function pickHtml() {
+      var s = stage(E.b), near = sizes().reduce(function (a, x) { return Math.abs(x[1] - E.g) < Math.abs(a[1] - E.g) ? x : a; });
+      var chip = function (on, call, html) { return '<button type="button" class="sp-size' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" onclick="' + call + '">' + html + '</button>'; };
+      return '<div id="egArt">' + art() + '</div><h3 class="eg-n" id="egN">' + say(s.n) + '</h3><p class="eg-s" id="egS">' + say(s.s) + '</p>'
+        + '<input type="range" class="eg-slide" id="egAt" min="' + LOW + '" max="' + TOP + '" step="0.25" value="' + E.b + '" aria-label="' + escA(waSay('From runny to hard')) + '" aria-valuetext="' + escA(waSay(s.n)) + '" style="--tr:linear-gradient(' + (document.documentElement.dir === 'rtl' ? 'to left' : 'to right') + ',#e6e1c6 0 9%,#f48c0a 15% 24%,#fba51a 32%,#ffc531 46%,#fbd75f 62%,#f3df93 76%,#a9ad78 90%)" oninput="eggTo(this.value)">'
+        + '<div class="eg-row" role="group" aria-label="' + escA(waSay('From runny to hard')) + '" id="egStages">' + STAGE.filter(function (x) { return x.at; }).map(function (x) { return chip(x === s, 'eggTo(' + x.at + ',1)', say(x.n)); }).join('') + '</div>'
+        + '<div class="eg-two"><div><div class="sp-ask" id="egQ1">' + say('How big is the egg?') + '</div><div class="eg-row" role="group" aria-labelledby="egQ1">' + sizes().map(function (x) { return chip(x[1] === near[1], 'eggSize(' + x[1] + ')', '<bdi>' + x[0] + '</bdi><small>' + escH(gram(x[1])) + '</small>'); }).join('') + '</div></div>'
+        + '<div><div class="sp-ask" id="egQ2">' + say('Where is it from?') + '</div><div class="eg-row" role="group" aria-labelledby="egQ2">' + chip(E.c, 'eggCold(1)', say('The fridge')) + chip(!E.c, 'eggCold(0)', say('The counter')) + '</div></div></div>'
+        + '<div class="eg-foot"><button type="button" class="eg-go" id="egGo" onclick="eggGo()"><b id="egT">' + ktmFmt(secs(E.b, E.g, E.c) * 1000) + '</b><br>' + say('The egg is in the water: start') + '</button></div><p class="eg-hint">' + say('Let the water boil first, and lower the egg in on a spoon.') + '</p>'
+        + '<p class="eg-care" id="egCare"' + (E.b < 10.25 ? '' : ' hidden') + '>' + say(CARE) + '</p><p class="eg-hint">' + say('High in the mountains water boils at a lower temperature, and the egg needs a little longer.') + '</p>';
+    }
+    function boilHtml() {
+      var s = stage(E.r.b);
+      if (E.r.d) return '<div id="egArt">' + art() + '</div><h3 class="eg-n">' + say('The egg is done') + '</h3><p class="eg-cold" role="status">' + say('Into cold water with it, so that it stops cooking. For a warm egg, half a minute is enough.') + '</p><div class="eg-acts"><button type="button" class="cw-btn go" onclick="eggAgain()">' + say('Another egg') + '</button></div>';
+      return '<div id="egArt">' + art() + '</div><div class="eg-big" id="egT" role="timer">' + ktmFmt(left()) + '</div><p class="eg-s">' + say('On its way to: {1}', waSay(s.n)) + '</p><div class="eg-acts"><button type="button" class="cw-btn" onclick="eggStop()">' + say('Stop') + '</button></div><p class="eg-hint">' + say('You can close this window: the time goes on, and it rings.') + '</p>';
+    }
+    function draw() { var b = el('egBody'); if (!b) return false; b.innerHTML = E.r ? boilHtml() : pickHtml(); return true; }
+    function part() {   // …only what the finger on the slider changes: the slider itself must stay where it is
+      var s = stage(E.b), t = el('egT'), at = el('egAt'); if (!at || !t) return false;
+      el('egArt').innerHTML = art(); el('egN').textContent = waSay(s.n); el('egS').innerHTML = say(s.s); t.textContent = ktmFmt(secs(E.b, E.g, E.c) * 1000); el('egCare').hidden = E.b >= 10.25; at.setAttribute('aria-valuetext', waSay(s.n) + ', ' + t.textContent);
+      Array.prototype.forEach.call(el('egStages').children, function (b, i) { var on = STAGE.filter(function (x) { return x.at; })[i] === s; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      return true;
+    }
+
+    // ── its timer ── kept on the device by the clock, and rung by the server when the phone is locked, as the other timers
+    function pill() {
+      var k = el('ktmPill'), p = el('eggPill'); if (!E.r) { if (p) p.remove(); return false; } if (!k) return false;
+      if (!p) { p = document.createElement('button'); p.type = 'button'; p.id = 'eggPill'; p.className = k.className.replace(' ktm-pill-ready', ''); p.setAttribute('data-no-i18n', ''); p.onclick = function () { window.eggOpen(); }; k.insertAdjacentElement('afterend', p); }
+      var t = '\u{1F95A} ' + (E.r.d ? '\u2713' : ktmFmt(left())); if (p.textContent !== t) p.textContent = t; p.title = waSay(E.r.d ? 'The egg is done' : 'The egg'); p.setAttribute('aria-label', p.title + (E.r.d ? '' : ': ' + ktmFmt(left()))); p.classList.toggle('ktm-pill-ready', !!E.r.d); return true;
+    }
+    function check() {
+      load(); if (!E.r) { clearInterval(tick); tick = 0; pill(); return false; }
+      if (!E.r.d && left() <= 0) { E.r.d = 1; save(); draw(); timerRingHere(BELL, waSay('\u23F0 Time is up') + ' \u2014 ' + waSay('\u{1F95A} The egg is ready: into cold water with it')); clearInterval(tick); tick = 0; }
+      else if (!E.r.d) { var t = el('egT'); if (t && el('eggOverlay')) { t.textContent = ktmFmt(left()); var g = el('egIn'); if (g && Math.round(left() / 1000) % 2 === 0) g.innerHTML = inside(now()); } if (!tick) tick = setInterval(check, 1000); }
+      pill(); return true;
+    }
+    function bell() { load(); if (!E.r || E.r.d) return false; bellSet(BELL, left(), waSay('\u23F0 Time is up'), waSay('\u{1F95A} The egg is ready: into cold water with it')); return true; }
+    window.eggOpen = function (what) {
+      what = what || {}; load(); styles(); if (typeof insightCount === 'function') insightCount('egg');
+      if (what.b && !E.r) E.b = what.b;
+      var ov = mealWindow('eggOverlay', 'fb-card', mealTop('eggOverlay', '\u{1F95A} The egg') + '<div class="eg-in" id="egBody"></div>', what.over ? 1250 : 0), vw = el('viewOverlay');
+      if (!what.over && vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
+      draw(); check(); return atTitle(ov);
+    };
+    window.eggTo = function (b, jump) { load(); E.b = Math.min(TOP, Math.max(LOW, +b || 7.5)); save(); if (jump && el('egAt')) el('egAt').value = E.b; return part(); };
+    window.eggSize = function (g) { load(); E.g = g; save(); return again('eggSize(' + g + ')'); };
+    window.eggCold = function (c) { load(); E.c = c ? 1 : 0; save(); return again('eggCold(' + E.c + ')'); };
+    function again(call) { draw(); var b = document.querySelector('#egBody [onclick="' + call + '"]'); if (b) focusQuietly(b); return true; }
+    window.eggGo = function () {
+      load(); var t = secs(E.b, E.g, E.c) * 1000; E.r = { e: Date.now() + t, t: t, b: E.b, d: 0 }; save(); draw(); check(); bellCancel(BELL); bell(); bellOffer();
+      var c = el('eggOverlay') && el('eggOverlay').querySelector('.ask-card'); if (c) c.scrollTop = 0; atTitle(el('eggOverlay')); if (typeof insightCount === 'function') insightCount('egg.start'); return true;
+    };
+    window.eggStop = function () {
+      load(); var was = E.r; E.r = null; save(); bellCancel(BELL); draw(); check();
+      if (was && !was.d) toastAction(waSay('The egg\u2019s timer is stopped.'), waSay('Undo'), function () { if (E.r || Date.now() >= was.e) return; E.r = was; save(); draw(); check(); bell(); });
+      return true;
+    };
+    window.eggAgain = function () { load(); E.r = null; save(); bellCancel(BELL); draw(); check(); return true; };
+
+    // ── the 🥚 beside a line of a recipe that boils eggs ── (the words as cowPlain leaves them: no accents, and й is и)
+    var HARD = /hard.?boiled|hard.?cooked|ביצ(?:ה|ים) קש|קשות|hart ?gekocht|hart gekocht|huevos? duros?|oeufs? durs?|uov[ao] sod[eo]|kemeny|вкрутую|固ゆで|بيض مسلوق جيدا/, SOFT = /soft.?boiled|soft.?cooked|jammy|ביצ(?:ה|ים) רכ|רכות|weich ?gekocht|wachsweich|mollets?|pasados? por agua|a la coque|alla coque|barzott|lagy|всмятку|半熟|溏心|طري/;
+    var BOIL = new RegExp(['(?:hard|soft|medium)[ -]?(?:boiled|cooked) eggs?\\b', '\\bboiled eggs?\\b', '\\bjammy eggs?\\b', '\\beggs?,? (?:hard|soft|medium)[ -]?(?:boiled|cooked)', '\\beggs?,? boiled\\b', '\\bboil(?:ing)? (?:the |your )?(?:\\d+ )?eggs?\\b(?! ?(?:noodle|wash|white|yolk))', 'eggs? for \\d+(?:[-–]\\d+)? min',
+      'ביצ(?:ה|ים),? (?:קש|רכ|מבושל|שלוק)', 'ביצה? ?חומה|ביצים חומות|חמינדוס', '(?:לבשל|מבשלים|בשלו|שלקו|לשלוק|שולקים|הרתיחו|להרתיח|מרתיחים) (?:את )?ה?ביצ(?:ה|ים)',
+      '(?:hart|weich|wachsweich) ?gekochte?[nrs]? (?:ei|eier)\\b', 'gekochte?[nrs]? (?:ei|eier)\\b', '\\beier (?:hart|weich|wachsweich|\\d+ min)', '\\beier kochen',
+      'huevos? (?:duros?|cocidos?|mollets?|sancochados?|pasados? por agua)', '(?:cocer|cuece|cocemos|hervir|hierve|hervi|hervimos) (?:los |el )?huevos?\\b',
+      'oeufs? (?:durs?|mollets?|cuits? dur|a la coque)', '(?:cuire|faites cuire|bouillir) les oeufs', 'uov[ao] (?:sod[eo]|barzott[eo]|bollit[eo]|lessat[eo]|alla coque)', '(?:lessa|lessate|lessare|bollire|rassoda|rassodate|rassodare) (?:le )?uova',
+      'ovos? (?:bem )?cozidos?', '(?:coza|cozer|cozinhe|cozinhar|ferva|ferver) (?:os )?ovos\\b', '(?:fott|kemenyre fott|lagy|kemeny) ?tojas', 'tojasok?a?t? (?:kemenyre|fozz|megfoz|fozd)', 'kemenyre (?:fott|fozott)',
+      '(?:варен|отварн|сварен)[а-я]* (?:вкрутую )?яи[цч]', 'яи[цч][а-я]*,? (?:сваренн[а-я]* |отварн[а-я]* )?(?:вкрутую|всмятку|варен|отварн|сварить|отварить)', '(?:сварить|сварите|отварить|отварите|варите) яи[цч]',
+      '(?:ゆで|茹で|煮)(?:卵|たまご|玉子)', '(?:半熟|固ゆで)(?:卵|たまご|玉子)', '(?:卵|たまご)を(?:ゆで|茹で)', '(?:水煮|白煮|溏心|熟|煮)(?:鸡)?蛋', '鸡蛋煮', 'بيض(?:ه|ة|ات)? مسلوق', 'البيض المسلوق', '(?:سلق|اسلق|يسلق|نسلق|تسلق) البيض'].join('|'));
+    function boils(t) { t = cowPlain(t); if (!/egg|ביצ|חמינדוס|\bei\b|eier|huevo|oeuf|uov|ovo|toja|kemeny|яи|卵|たまご|玉子|蛋|بيض/.test(t) || !BOIL.test(t)) return 0; return HARD.test(t) ? 11.5 : SOFT.test(t) ? 6.5 : 1; }
+    var BTN2 = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + q('M20 3C30 3 36 16 36 25C36 33 29 38 20 38C11 38 4 33 4 25C4 16 10 3 20 3Z', '#fff', 2) + o(20, 25, 8.5, '#fbab1c', 1.8) + '<path d="M15 24Q16 20 19.500 19.500" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+    function doors(modal) {
+      css('eggCss', CSS5);
+      [['.ingredients-list li .line-text'], ['ol.steps-list li .step-text']].forEach(function (w) {
+        Array.prototype.forEach.call(modal.querySelectorAll(w[0]), function (t) {
+          var li = t.parentNode, b = li.querySelector('.kt-egg') ? 0 : boils(t.textContent); if (!b) return;
+          var d = document.createElement('button'); d.type = 'button'; d.className = 'kt-door kt-egg'; d.setAttribute('data-no-i18n', ''); d.setAttribute('aria-label', waSay('How long to boil the egg')); d.title = d.getAttribute('aria-label'); d.innerHTML = BTN2;
+          d.onclick = function (e) { e.stopPropagation(); window.eggOpen({ over: true, b: b > 1 ? b : 0 }); }; t.insertAdjacentElement('afterend', d);
+        });
+      });
+    }
+    function phrases() { var out = [CARE]; STAGE.forEach(function (s) { out.push(s.n, s.s); }); return out.concat(['\u{1F95A} The egg', 'The egg', 'The egg, cut in half: {1}', 'It is cooking', 'From runny to hard', 'How big is the egg?', 'Where is it from?', 'The fridge', 'The counter', 'The egg is in the water: start', 'Let the water boil first, and lower the egg in on a spoon.', 'High in the mountains water boils at a lower temperature, and the egg needs a little longer.', 'The egg is done', 'Into cold water with it, so that it stops cooking. For a warm egg, half a minute is enough.', 'Another egg', 'On its way to: {1}', 'You can close this window: the time goes on, and it rings.', '\u{1F95A} The egg is ready: into cold water with it', 'The egg\u2019s timer is stopped.', 'How long to boil the egg']); }
+    return { css: CSS5, STAGE: STAGE, secs: secs, stage: stage, boils: boils, doors: doors, phrases: phrases, inside: inside, bell: bell, check: check, state: load, forget: function () { E = null; } };
+  })();
+  window.eggTest = EGG; window.eggBell = EGG.bell;
+
+  // ═══ 🐟 THE FISHMONGER'S STALL (v41.82) ═══
+  // Tony, 1 Jan 2027, of six ideas: "I like 3 and 5". The cow's sister: 24 fish on ice, in three crates by their flesh. One of them: its names in nine
+  // countries, its bones, how to cook it, which fish can take its place, the kitchen's own recipes with it. And "Is it fresh?": where to look. No AI.
+  // WHERE THE FACTS COME FROM (1 Jan 2027): fresh or not, the fridge, 63 °C, freezing before eating it raw: FDA, "Selecting and Serving Fresh and Frozen
+  // Seafood Safely". The fish that spoil quickly: FDA, "Scombrotoxin poisoning". Ten minutes for an inch: Clemson Cooperative Extension. What can stand in:
+  // lean for lean and fat for fat (Food Network's buying guide, North Carolina Sea Grant, MSC). Names: the EU's register of fish names, FAO, the lists of
+  // Brazil's ministry, Hebrew guides; a country whose name for a fish was not sure has none here. No two countries mean quite the same fish: it says so.
+  var FISH = (function () {
+    var CRATE = [['w', 'Mild and white', '#a8cbd8'], ['m', 'Firm and meaty', '#f7d17c'], ['o', 'Rich and oily', '#f39a83']];
+    var FHOW = { p: ['\u{1F373}', 'In a pan'], o: ['\u2668\uFE0F', 'In the oven'], g: ['\u{1F525}', 'On the grill'], b: ['\u{1F372}', 'In a sauce or a soup'], k: ['\u{1F4A8}', 'Smoking'], c: ['\u{1F9C2}', 'Salted or pickled'], m: ['\u{1F95F}', 'As fish balls'] };
+    var BONE = {
+      pin: [2, 'A row of thin bones in the front part of the fillet. Feel for them with a finger and pull them out with tweezers.'],
+      flat: [1, 'The bones lie in the middle, like a comb: the whole fillet lifts off them.'],
+      few: [1, 'A steak or a fillet has hardly any.'],
+      soft: [2, 'Small, fine bones. Once it is cooked, most of them are not felt.'],
+      small: [3, 'They are small and thin. For children, take fillets and go over them with a finger.'],
+      fork: [3, 'The most bones of all: thin, forked ones right through the flesh. Ask for it with close cuts along the fillet, or minced.']
+    }, BONES = ['', 'Few bones', 'Some bones', 'Many bones'];
+    var COLD = 'Keep it cold all the way from the shop to the pan. This fish turns bad faster than others, and cooking does not put that right.';
+    // n: Israel, United States, Britain, Argentina, Spain, Brazil, France, Germany, Italy (as the cow's)
+    var F = {
+      bream: { k: 'Sea bream', f: 'w', b: 'pin', how: 'ogp', alt: 'bass snapper barramundi', s: 'Juicy and mild. Bake it or grill it whole, with lemon and herbs in its belly.', n: ['דניס', 'sea bream, dorade', 'gilt-head bream', '', 'dorada', '', 'daurade royale, dorade', 'Dorade, Goldbrasse', 'orata'] },
+      bass: { k: 'Sea bass', f: 'w', b: 'pin', how: 'opg', alt: 'bream barramundi snapper', s: 'Delicate, and hard to spoil. Whole in the oven or in a salt crust; the fillets in a pan, skin side down.', n: ['לברק, סי בס', 'branzino', 'sea bass', '', 'lubina', 'robalo-europeu', 'bar, loup de mer', 'Wolfsbarsch', 'branzino, spigola'] },
+      tilapia: { k: 'Tilapia', f: 'w', b: 'pin', how: 'pbo', alt: 'nileperch hake bream', s: 'Mild: a fish for somebody who does not like the taste of fish. In a pan, or in a spicy red sauce.', n: ['אמנון, מושט, סנט פיטר', 'tilapia', 'tilapia', 'tilapia', 'tilapia', 'tilápia', 'tilapia', 'Tilapia, Buntbarsch', 'tilapia'] },
+      sole: { k: 'Sole', f: 'w', b: 'flat', how: 'p', alt: 'halibut tilapia', s: 'Thin and very delicate. Flour, butter in the pan, and only a few minutes.', n: ['סול, דג משה רבנו', 'sole, Dover sole', 'Dover sole', 'lenguado', 'lenguado', 'linguado', 'sole', 'Seezunge', 'sogliola'] },
+      redmullet: { k: 'Red mullet', f: 'w', b: 'small', how: 'pg', alt: 'bream snapper', s: 'Small and sweet. Fry it whole, until it is crisp.', n: ['ברבוניה, מולית', 'red mullet, rouget', 'red mullet', 'trilla', 'salmonete', 'trilha', 'rouget-barbet', 'Rotbarbe', 'triglia'] },
+      hake: { k: 'Hake', f: 'w', b: 'pin', how: 'bpm', alt: 'cod tilapia nileperch', s: 'Soft, and it falls into large flakes, so be gentle with it. In a sauce, in a batter, or as fish balls.', n: ['הייק, מרלוזה, בקלה', 'hake, whiting', 'hake', 'merluza', 'merluza', 'merluza', 'merlu, colin', 'Seehecht', 'nasello, merluzzo'] },
+      cod: { k: 'Cod', f: 'w', b: 'pin', how: 'opbc', alt: 'hake nileperch halibut', s: 'Large, firm flakes. In the oven, in a batter for fish and chips, or in a stew. Dried and salted, it is bacalao.', n: ['קוד, בקלה', 'cod', 'cod', 'bacalao', 'bacalao', 'bacalhau', 'cabillaud; morue', 'Kabeljau, Dorsch', 'merluzzo; baccal\u00e0'] },
+      nileperch: { k: 'Nile perch', f: 'w', b: 'pin', how: 'obpm', alt: 'barramundi cod tilapia', s: 'Thick fillets that stay juicy. In the oven, in a sauce, or in cubes for a stew.', n: ['נסיכת הנילוס', 'Nile perch', 'Nile perch', '', 'perca del Nilo', 'perca-do-nilo', 'perche du Nil', 'Viktoriabarsch, Nilbarsch', 'persico africano'] },
+      tuna: { k: 'Tuna', f: 'm', b: 'few', how: 'gp', alt: 'bonito amberjack', cold: 1, s: 'Treat it like a steak: a very hot pan, a minute or two on each side. Cooked right through, it turns dry.', n: ['טונה', 'tuna, ahi', 'tuna', 'at\u00fan', 'at\u00fan', 'atum', 'thon', 'Thunfisch', 'tonno'] },
+      grouper: { k: 'Grouper', f: 'm', b: 'pin', how: 'gbo', alt: 'snapper bass meagre', s: 'Firm and sweet, and it does not fall apart. For the grill, for soup and for a spicy sauce.', n: ['לוקוס, דקר', 'grouper', 'grouper', 'mero', 'mero, cherne', 'garoupa', 'm\u00e9rou', 'Zackenbarsch', 'cernia'] },
+      barramundi: { k: 'Barramundi', f: 'm', b: 'pin', how: 'pob', alt: 'nileperch bass snapper', s: 'Thick and juicy, with a skin that turns crisp. In a pan, skin side down, or whole with ginger and spring onion.', n: ['ברמונדי', 'barramundi', 'barramundi, Asian sea bass', '', 'barramundi', 'barramundi', 'barramundi', 'Barramundi', 'barramundi'] },
+      meagre: { k: 'Meagre', f: 'm', b: 'pin', how: 'gob', alt: 'grouper bass barramundi', s: 'A large fish with firm, mild flesh. Steaks for the grill, and thick fillets for the oven.', n: ['מוסר, מוסר ים', 'meagre, corvina', 'meagre, stone bass', 'corvina', 'corvina', 'corvina', 'maigre', 'Adlerfisch', 'ombrina boccadoro'] },
+      amberjack: { k: 'Amberjack', f: 'm', b: 'few', how: 'gpo', alt: 'tuna meagre', cold: 1, s: 'Dense, and a little rich. Steaks for the grill; do not leave them there too long.', n: ['אינטיאס', 'amberjack', 'amberjack', 'pez lim\u00f3n', 'pez de lim\u00f3n', 'olho-de-boi', 's\u00e9riole', 'Bernsteinmakrele', 'ricciola'] },
+      halibut: { k: 'Halibut', f: 'm', b: 'flat', how: 'opb', alt: 'cod sole grouper', s: 'Thick, firm and lean. In the oven or in a pan, with butter or oil: without them it turns dry.', n: ['הליבוט', 'halibut', 'halibut', '', 'flet\u00e1n, halibut', '', 'fl\u00e9tan', 'Heilbutt', 'halibut, ippoglosso'] },
+      snapper: { k: 'Red snapper', f: 'm', b: 'pin', how: 'gop', alt: 'bream grouper bass', s: 'Firm and a little sweet. Whole, on the grill or in the oven; the fillets, in tacos.', n: ['', 'red snapper', 'snapper', 'pargo', 'pargo', 'vermelho, pargo', 'vivaneau', 'Schnapper, Snapper', ''] },
+      carp: { k: 'Carp', f: 'm', b: 'fork', how: 'bpom', alt: 'nileperch mullet', s: 'The fish of gefilte fish. Good slowly cooked, in jelly, and sliced and fried.', n: ['קרפיון', 'carp', 'carp', 'carpa', 'carpa', 'carpa', 'carpe', 'Karpfen', 'carpa'] },
+      salmon: { k: 'Salmon', f: 'o', b: 'pin', how: 'opgkc', alt: 'trout', s: 'Rich, and easy to cook. In the oven, in a pan on its skin, on the grill, smoked or cured.', n: ['סלמון', 'salmon', 'salmon', 'salm\u00f3n', 'salm\u00f3n', 'salm\u00e3o', 'saumon', 'Lachs', 'salmone'] },
+      trout: { k: 'Trout', f: 'o', b: 'soft', how: 'pogk', alt: 'salmon', s: 'The smaller cousin of the salmon. Whole, in a pan with butter and almonds, or smoked.', n: ['פורל, טרוטה', 'trout', 'trout', 'trucha', 'trucha', 'truta', 'truite', 'Forelle', 'trota'] },
+      mackerel: { k: 'Mackerel', f: 'o', b: 'pin', how: 'gkpc', alt: 'sardine bonito mullet', cold: 1, s: 'Rich, with a strong taste. On the grill, and something sour beside it.', n: ['מקרל', 'mackerel', 'mackerel', 'caballa', 'caballa', 'cavalinha', 'maquereau', 'Makrele', 'sgombro'] },
+      sardine: { k: 'Sardine', f: 'o', b: 'soft', how: 'gpc', alt: 'herring mackerel anchovy', cold: 1, s: 'On hot coals, with salt and lemon. Eat them on the day you buy them.', n: ['סרדין', 'sardine', 'sardine, pilchard', 'sardina', 'sardina', 'sardinha', 'sardine', 'Sardine', 'sardina'] },
+      herring: { k: 'Herring', f: 'o', b: 'small', how: 'ckp', alt: 'sardine mackerel', cold: 1, s: 'Mostly salted, pickled or smoked. When it is fresh, fry it in flour or in oats.', n: ['הרינג, מליח', 'herring', 'herring, kipper', 'arenque', 'arenque', 'arenque', 'hareng', 'Hering, Matjes', 'aringa'] },
+      anchovy: { k: 'Anchovy', f: 'o', b: 'soft', how: 'cp', alt: 'sardine herring', cold: 1, s: 'Fresh, dipped in flour and fried. Salted, from the jar, they melt in the pan and make a sauce deeper.', n: ['אנשובי, עפיין', 'anchovy', 'anchovy', 'anchoa', 'boquer\u00f3n, anchoa', 'aliche', 'anchois', 'Sardelle, Anchovis', 'acciuga, alice'] },
+      mullet: { k: 'Grey mullet', f: 'o', b: 'pin', how: 'gopm', alt: 'mackerel bass', s: 'A full taste, and it is happy on the coals. Bake it or grill it whole. Its roe, salted and dried, is bottarga.', n: ['בורי, קיפון', 'striped mullet', 'grey mullet', 'lisa', 'm\u00fajol, lisa', 'tainha', 'mulet, muge', 'Meer\u00e4sche', 'cefalo, muggine'] },
+      bonito: { k: 'Bonito', f: 'o', b: 'pin', how: 'gcp', alt: 'tuna mackerel', cold: 1, s: 'Between a tuna and a mackerel. On the grill, or salted and kept in oil, as lakerda.', n: ['פלמידה', 'bonito', 'bonito', 'bonito', 'bonito', 'bonito, serra', 'bonite, p\u00e9lamide', 'Pelamide, Bonito', 'palamita'] }
+    };
+    // The words that say it in a recipe, as cowPlain leaves them; ? before a word: only where the line speaks of fish (bar, sole, mero, קוד)
+    var WORDS = {
+      bream: 'sea bream,gilthead bream,gilt-head bream,bream,?dorade,dorade royale,daurade,daurade royale,?dorada,pez dorada,?dourada,dorade vom grill,doraden,doradenfilet,goldbrasse,goldbrassen,orata,orate,aranydurbincs,דניס,دنيس,дорадо,дорада,дорады,鯛,真鯛,金头鲷,鲷鱼',
+      bass: 'sea bass,seabass,branzino,branzini,bronzino,lubina,?robalo,?bar,loup de mer,bar de ligne,wolfsbarsch,wolfsbarschfilet,spigola,tengeri suger,farkassuger,לברק,סי בס,סיבס,قاروص,القاروص,сибас,сибаса,スズキの切り身,海鲈鱼,鲈鱼',
+      tilapia: 'tilapia,tilapiafilet,tilapiafile,buntbarsch,אמנון,מושט,סנט פיטר,بلطي,البلطي,тилапия,тилапии,тиляпия,тиляпии,ティラピア,罗非鱼',
+      sole: 'dover sole,lemon sole,?sole,lenguado,linguado,sogliola,sogliole,seezunge,seezungenfilet,nyelvhal,nyelvhalfile,דג משה רבנו,משה רבנו,?סול,سمك موسى,морскои язык,舌平目,ヒラメ,龙利鱼',
+      redmullet: 'red mullet,rouget-barbet,?rouget,rougets,salmonete,salmonetes de roca,?trilla,?trilha,triglia,triglie,rotbarbe,rotbarben,vorosmarna,voros marna,ברבוניה,ברבוניות,سلطان ابراهيم,барабулька,барабульки,барабульку,ヒメジ,红鲻鱼',
+      hake: 'hake,merluza,merlu,colin d\'alaska,merluzzo,nasello,seehecht,seehechtfilet,hekk,hekkfile,הייק,מרלוזה,بقلة,نازلي,хек,хека,メルルーサ,无须鳕',
+      cod: 'cod,codfish,bacalao,bacalhau,cabillaud,morue,baccala,kabeljau,kabeljaufilet,dorsch,dorschfilet,skrei,tokehal,tokehalfile,?קוד,בקלה,القد,سمك قد,سمك القد,بكالاه,треска,трески,треску,鱈,真だら,生だら,タラの切り身,鳕鱼',
+      nileperch: 'nile perch,lake victoria perch,perca del nilo,perca-do-nilo,perca do nilo,perche du nil,persico africano,pesce persico,viktoriabarsch,victoriabarsch,nilbarsch,nilusi suger,נסיכת הנילוס,פילה נסיכה,נסיכת נילוס,قشر بياض,فرخ النيل,нильскии окунь,нильского окуня,尼罗河鲈鱼',
+      tuna: 'tuna,ahi,ahi tuna,atun,atum,thon,thon rouge,thunfisch,thunfischsteak,thunfischfilet,tonno,tonhal,tonhalsteak,טונה,تونة,تونا,тунец,тунца,マグロ,まぐろ,鮪,金枪鱼,吞拿鱼',
+      grouper: 'grouper,?mero,?cherne,garoupa,merou,zackenbarsch,cernia,לוקוס,?דקר,هامور,الهامور,групер,группера,石斑鱼',
+      barramundi: 'barramundi,asian sea bass,ברמונדי,باراموندي,баррамунди,バラマンディ,尖吻鲈,盲曹',
+      meagre: 'meagre,stone bass,?corvina,?maigre,adlerfisch,ombrina,מוסר ים,?מוסר,горбыль,горбыля,ニベ',
+      amberjack: 'amberjack,hamachi,kampachi,yellowtail,pez limon,pez de limon,serviola,olho-de-boi,seriole,bernsteinmakrele,gelbschwanzmakrele,ricciola,אינטיאס,лакедра,лакедры,カンパチ,ハマチ,ブリの切り身,章雄鱼',
+      halibut: 'halibut,fletan,fletan blanc,heilbutt,heilbuttfilet,ippoglosso,alabote,oriasi laposhal,laposhal,הליבוט,هلبوت,палтус,палтуса,オヒョウ,比目鱼,大比目鱼',
+      snapper: 'red snapper,snapper,pargo rojo,?pargo,huachinango,vivaneau,schnapper,rotbarsch-snapper,סנפר,סנאפר,سمك النهاش,луциан,красныи снеппер,フエダイ,红鲷鱼',
+      carp: 'carp,carpa,carpas,carpe,karpfen,karpfenfilet,ponty,pontyfile,pontyszelet,קרפיון,קרפיונים,شبوط,الشبوط,карп,карпа,鲤鱼,鯉',
+      salmon: 'salmon,salmao,saumon,lachs,lachsfilet,lachssteak,raucherlachs,salmone,lazac,lazacfile,lazacszelet,סלמון,سلمون,السلمون,лосось,лосося,семга,семги,семгу,サーモン,鮭,サケの切り身,三文鱼,鲑鱼',
+      trout: 'trout,trucha,truta,truite,forelle,forellen,forellenfilet,trota,trote,pisztrang,pisztrangfile,פורל,טרוטה,טרוטות,طراوت,تراوت,السلمون المرقط,форель,форели,ニジマス,トラウト,虹鳟,鳟鱼',
+      mackerel: 'mackerel,caballa,cavalinha,cavala,maquereau,maquereaux,makrele,makrelen,makrelenfilet,sgombro,sgombri,makrela,makrelafile,מקרל,ماكريل,الماكريل,скумбрия,скумбрии,скумбрию,サバ,さばの切り身,鯖,鲭鱼',
+      sardine: 'sardine,sardina,sardinas,sardinha,sardinhas,sarde,sardinen,szardinia,סרדין,סרדינים,سردين,السردين,сардина,сардины,сардин,イワシ,いわし,鰯,沙丁鱼',
+      herring: 'herring,kipper,kippers,arenque,hareng,hering,heringe,heringsfilet,matjes,matjesfilet,aringa,aringhe,הרינג,מליח,رنجة,الرنجة,сельдь,сельди,селедка,селедки,селедку,ニシン,にしん,鲱鱼',
+      anchovy: 'anchovy,anchovies,anchovetta,?anchoa,anchoas,boqueron,boquerones,aliche,anchois,sardelle,sardellen,sardellenfilet,anchovis,acciuga,acciughe,alici,szardella,ajoka,אנשובי,עפיין,انشوجة,الانشوجة,انشوفة,الانشوفة,анчоус,анчоусы,анчоусов,アンチョビ,凤尾鱼,鳀鱼',
+      mullet: 'grey mullet,gray mullet,striped mullet,mujol,?lisa,tainha,mulet,meerasche,cefalo,muggine,בורי,קיפון,بوري,البوري,кефаль,кефали,ボラ,鲻鱼',
+      bonito: 'bonito,bonite,pelamide,palamita,lakerda,פלמידה,לקרדה,بلاميدا,пеламида,пеламиды,カツオのたたき,鲣鱼'
+    };
+    // …but not out of a can, a flake, a sauce or its roe: there is no fish to choose there
+    var NOT = /\b(?:can|cans|tin|tins|canned|tinned|dose|dosen|lata|latas|boite|boites|scatoletta|scatolette|scatola|konzerv|enlatad[oa]s?|en conserva|en boite|in scatola|sott'olio|stock|broth|sauce|flakes|roe|caviar|paste)\b|konzerv|aus der dose|שימורי|משומר|קופס|רוטב דגים|ציר|ביצי |משחת|консерв|банк|икра|икры|معلب|علبة|بيض|缶|罐|かつお節|鰹節|削り|柴鱼|鱼子|いくら|たらこ/;
+    var FISHY = /fish|fillet|filet|fisch|pescado|\bpez\b|peixe|poisson|pesce|\bhal\b|halfile|szelet|steak|lomo|lombo|\bpave|darne|entier|enter[oa]|inteir|whole|דג|פילה|פילט|סטייק|рыб|филе|стеик|سمك|فيليه|切り身|鱼|魚/;
+    var names = null, S2 = { id: '', over: false, recs: [], only: null, how: '', low: 0 }, ofR = new WeakMap();
+    function fishIn(t, amount) {   // the first of the longest names written in this line ("1 can" may stand in its amount)
+      if (!names) { names = []; Object.keys(WORDS).forEach(function (id) { WORDS[id].split(',').forEach(function (w) { var weak = w.charAt(0) === '?'; names.push([cowPlain(weak ? w.slice(1) : w), id, weak]); }); }); names.sort(function (a, b) { return b[0].length - a[0].length; }); }
+      t = cowPlain(t); if (t.length < 2 || NOT.test(t) || (amount && NOT.test(cowPlain(amount)))) return '';
+      for (var i = 0; i < names.length; i++) {
+        var w = names[i][0], a = t.indexOf(w); if (a < 0 || (names[i][2] && !FISHY.test(t))) continue;
+        var before = (t.slice(0, a).match(/[\p{L}\p{N}]*$/u) || [''])[0], rest = t.slice(a + w.length), cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(w), after = (/^[a-z]/.test(w) ? /^(?!(?:s|es|n|en|i)(?![\p{L}\p{N}]))[\p{L}\p{N}]/u : /^(?!ים(?![\p{L}\p{N}]))[\p{L}\p{N}]/u).test(rest);
+        if (cjk || (!after && (!before || (/^[\u05d0-\u05ea]/.test(w) && /^[והבלמכש]{1,3}$/.test(before)) || (/^[\u0621-\u064a]/.test(w) && /^[وبل]?(ال)?$/.test(before))))) return names[i][1];
+      }
+      return '';
+    }
+    function fishOf(r) { var l = ofR.get(r); if (!l) ofR.set(r, l = [fishIn(String(r.name || ''))].concat(allIngredients(r).map(function (i) { return fishIn(noBold(i.n || ''), String(i.a || '')); })).filter(Boolean)); return l; }
+    function name(id) { var k = 'Fish: ' + F[id].k, t = waSay(k); return t === k ? F[id].k : t; }
+    function nameOf(id, land) { return F[id].n[LANDS.indexOf(land)] || ''; }
+    function find(q) {   // a piece of any of its names: the ones that begin with it first
+      var t = cowPlain(q).trim(), out = []; if (!t) return null;
+      Object.keys(F).forEach(function (id) {
+        var best = null, look = function (n, land) { var p = cowPlain(n), at = p.indexOf(t); if (at < 0) return; var r = p === t ? 0 : at === 0 ? 1 : /[^\p{L}\p{N}]/u.test(p.charAt(at - 1)) ? 2 : t.length > 2 ? 3 : 9; if (r < 9 && (!best || r < best.r)) best = { id: id, r: r, by: land && p !== cowPlain(name(id)) ? n + ' \u00b7 ' + waSay(LAND[land]) : '' }; };
+        look(name(id), ''); look(F[id].k, ''); lands().forEach(function (l) { nameOf(id, l).split(/[,;] /).forEach(function (n) { if (n) look(n, l); }); });
+        if (!best) WORDS[id].split(',').forEach(function (w) { look(w.replace('?', ''), ''); });
+        if (best) out.push(best);
+      });
+      return out.sort(function (a, b) { return a.r - b.r; });
+    }
+
+    // ── the fish themselves ── swimming to the left; 0 0 140 76; its middle line at 38. What each is drawn with:
+    // d depth, c back, l belly, t tail (f forked, m crescent, s square, r round), fins: a list of [from, to, height] on the back; x: its own marks
+    var LOOK = {
+      bream: { d: 24, c: '#8494a3', l: '#eef2f4', t: 'f', fin: [[46, 92, 7]], x: 'gold spot scale' }, bass: { d: 16, c: '#77889a', l: '#f2f5f6', t: 'f', fin: [[48, 66, 9], [72, 92, 6]], x: 'line scale' },
+      tilapia: { d: 24, c: '#a08f93', l: '#eadfdc', t: 's', fin: [[42, 100, 8]], x: 'bars scale' }, sole: { flat: 1, c: '#a3825b', f: '#8a6b48', x: 'blot' },
+      redmullet: { d: 15, c: '#e0654f', l: '#fbd3c2', t: 'f', fin: [[46, 62, 8], [74, 90, 6]], x: 'stripe barbel scale' }, hake: { d: 13, c: '#8d8e90', l: '#eff1f2', t: 's', fin: [[42, 54, 8], [60, 104, 5]], x: 'mouth' },
+      cod: { d: 18, c: '#93825a', l: '#f1ebd9', t: 's', fin: [[40, 56, 9], [60, 80, 7], [84, 102, 6]], x: 'dots pale chin' }, nileperch: { d: 20, c: '#7f97a1', l: '#eef3f4', t: 'r', hump: 1, fin: [[50, 70, 11], [74, 94, 8]], x: 'scale eyey' },
+      tuna: { d: 19, c: '#2f4f76', l: '#e6edf2', t: 'm', fin: [[46, 66, 9], [70, 76, 13]], x: 'finlet sickle' }, grouper: { d: 21, c: '#8e6547', l: '#d9b896', t: 'r', fin: [[44, 98, 8]], x: 'patch mouth' },
+      barramundi: { d: 20, c: '#a08a52', l: '#f3ecd2', t: 'r', hump: 1, fin: [[50, 70, 10], [74, 94, 8]], x: 'scale' }, meagre: { d: 17, c: '#8c8f93', l: '#eeebe4', t: 's', fin: [[44, 58, 9], [60, 100, 6]], x: 'goldmouth line' },
+      amberjack: { d: 17, c: '#6f8fa3', l: '#eef2f0', t: 'm', fin: [[46, 56, 4], [60, 100, 7]], x: 'amber' }, halibut: { flat: 2, c: '#7c7a55', f: '#66643f', x: 'blot' },
+      snapper: { d: 22, c: '#d3432f', l: '#f8cdbd', t: 'f', fin: [[42, 98, 8]], x: 'scale redeye' }, carp: { d: 22, c: '#a47f2e', l: '#f0d797', t: 'f', fin: [[50, 92, 8]], x: 'bigscale barbel' },
+      salmon: { d: 18, c: '#5f7d8c', l: '#f3f1ee', t: 'f', fin: [[56, 74, 8], [92, 97, 4]], x: 'dots pinkbelly' }, trout: { d: 17, c: '#7d8a4b', l: '#f4ecd6', t: 's', fin: [[56, 74, 8], [92, 97, 4]], x: 'dots pinkband' },
+      mackerel: { d: 14, c: '#2f8177', l: '#eef3f1', t: 'f', fin: [[46, 60, 8], [74, 86, 5]], x: 'waves finlet' }, sardine: { d: 12, c: '#3f7f93', l: '#eef2f3', t: 'f', fin: [[56, 70, 7]], x: 'row', k: .8 },
+      herring: { d: 15, c: '#4a6b93', l: '#eff3f5', t: 'f', fin: [[58, 72, 8]], x: 'scale', k: .92 }, anchovy: { d: 9, c: '#5b8272', l: '#f3f3ec', t: 'f', fin: [[56, 68, 6]], x: 'silver snout', k: .8 },
+      mullet: { d: 16, c: '#7d868a', l: '#eef0ec', t: 'f', fin: [[50, 60, 9], [78, 90, 7]], x: 'lines' }, bonito: { d: 17, c: '#3c5d80', l: '#e9eff2', t: 'm', fin: [[44, 70, 8], [74, 80, 8]], x: 'slant finlet' }
+    };
+    function one(id) {
+      var L = LOOK[id], X = ' ' + L.x + ' ', has = function (w) { return X.indexOf(' ' + w + ' ') >= 0; }, s = '', d = L.d, w = 1.9, M = 38, cid = 'fc' + id + (one.n = (one.n || 0) + 1);
+      if (L.flat) {
+        var big = L.flat === 2, O = big ? 'M10 40Q24 30 40 22Q66 6 94 26Q106 35 112 37L128 27Q132 39 127 51L112 42Q104 52 92 57Q64 70 40 54Q24 47 10 40Z' : 'M8 39Q12 23 38 18Q78 12 108 32L122 27Q126 38 122 50L108 44Q80 64 40 60Q12 56 8 39Z', I = big ? 'M18 40Q30 33 44 26Q66 15 90 30Q100 36 108 39Q98 48 88 52Q64 61 44 50Q30 45 18 40Z' : 'M14 39Q18 28 40 24Q76 20 104 37Q78 56 42 54Q18 51 14 39Z';
+        s = q(O, L.f, w) + q(I, L.c, 1.4) + '<path d="M' + (big ? '30 40Q62 30 108 39' : '30 39Q66 34 104 38') + '" fill="none" stroke="' + INK + '" stroke-width="1.1" opacity=".5"/>';
+        [[52, 30], [66, 46], [78, 33], [90, 42], [58, 50], [72, 26]].forEach(function (p, i) { s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + (3 + i % 3) + '" ry="' + (2 + i % 2) + '" fill="#000" opacity=".16"/>'; });
+        return s + o(27, 31, 3.6, '#fff', 1.5) + o(26.6, 31.6, 1.7, INK, 0) + o(30, 42, 3.6, '#fff', 1.5) + o(29.6, 42.6, 1.7, INK, 0) + q('M12 42Q16 46 20 44', '', 1.6) + '<path d="M40 27Q34 38 40 51" fill="none" stroke="' + INK + '" stroke-width="1.3" opacity=".6"/>';
+      }
+      // the body: a leaf with its nose at 7 and its tail-stalk at 112; a hump makes the forehead hollow
+      var up = L.hump ? 'M7 ' + (M + 1) + 'C20 ' + (M - 5) + ' 27 ' + (M - 7) + ' 36 ' + (M - d * .78).toFixed(1) + 'C52 ' + (M - d * 1.16).toFixed(1) + ' 86 ' + (M - d * .8).toFixed(1) + ' 112 ' + (M - 4) : 'M7 ' + (M + 1) + 'C15 ' + (M - d * .62).toFixed(1) + ' 34 ' + (M - d * 1.02).toFixed(1) + ' 54 ' + (M - d) + 'C78 ' + (M - d * .96).toFixed(1) + ' 94 ' + (M - 6) + ' 112 ' + (M - 4);
+      var body = up + 'L112 ' + (M + 4) + 'C94 ' + (M + 6) + ' 80 ' + (M + d * .86).toFixed(1) + ' 56 ' + (M + d * .9).toFixed(1) + 'C34 ' + (M + d * .92).toFixed(1) + ' 15 ' + (M + d * .55).toFixed(1) + ' 7 ' + (M + 1) + 'Z', top = function (x) { var k = (x - 7) / 105; return M - Math.max(4, d * Math.sin(Math.PI * Math.pow(k, .78)) * .99); };
+      var fin = has('redeye') || id === 'redmullet' ? '#c8432f' : has('bigscale') ? '#8a6522' : mix(L.c, '#ffffff', .12), T = { f: 'M110 34Q120 24 134 16Q127 38 134 60Q120 52 110 42Q108 38 110 34Z', m: 'M110 35Q122 24 132 8Q125 38 132 68Q122 52 110 41Z', s: 'M110 34L128 23Q125 38 128 53L110 42Z', r: 'M110 34Q122 20 130 28Q135 38 130 48Q122 56 110 42Z' }[L.t];
+      s += q(T, fin, w) + '<path d="M114 36L126 29M115 38.500H127M114 41L126 48" fill="none" stroke="' + INK + '" stroke-width="1" opacity=".45"/>';
+      L.fin.forEach(function (f) { var a = top(f[0]) + 3, z = top(f[1]) + 3; s += q('M' + f[0] + ' ' + a.toFixed(1) + 'Q' + (f[0] + 3) + ' ' + (a - f[2] - 3).toFixed(1) + ' ' + (f[0] + (f[1] - f[0]) * .35).toFixed(1) + ' ' + (a - f[2]).toFixed(1) + 'Q' + (f[1] - 2) + ' ' + (z - f[2] * .55).toFixed(1) + ' ' + f[1] + ' ' + z.toFixed(1) + 'Z', fin, 1.6); });
+      s += q('M52 ' + (M + d * .78).toFixed(1) + 'Q58 ' + (M + d + 9).toFixed(1) + ' 68 ' + (M + d + 5).toFixed(1) + 'Q66 ' + (M + d * .8).toFixed(1) + ' 64 ' + (M + d * .76).toFixed(1) + 'Z', fin, 1.6) + q('M84 ' + (M + d * .6).toFixed(1) + 'Q86 ' + (M + d * .7 + 9).toFixed(1) + ' 94 ' + (M + d * .6 + 5).toFixed(1) + 'L98 ' + (M + d * .32 + 2).toFixed(1) + 'Z', fin, 1.6);
+      if (has('sickle')) s += q('M80 ' + (M + d * .6).toFixed(1) + 'Q82 ' + (M + d + 8) + ' 92 ' + (M + d + 12) + 'Q88 ' + (M + d) + ' 90 ' + (M + d * .5).toFixed(1) + 'Z', '#e5b52d', 1.5);
+      if (has('finlet')) for (var i = 0; i < 4; i++) s += '<path d="M' + (86 + i * 6) + ' ' + (top(86 + i * 6) + 1).toFixed(1) + 'l5 -4l0 5ZM' + (92 + i * 5) + ' ' + (2 * M - top(92 + i * 5) - 1).toFixed(1) + 'l4 4l1 -5Z" fill="' + (id === 'tuna' ? '#e5b52d' : fin) + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
+      s += '<defs><clipPath id="' + cid + '"><path d="' + body + '"/></clipPath><linearGradient id="' + cid + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="' + (M - d) + '" x2="0" y2="' + (M + d) + '"><stop offset=".08" stop-color="' + L.c + '"/><stop offset=".42" stop-color="' + mix(L.c, L.l, .5) + '"/><stop offset=".66" stop-color="' + L.l + '"/></linearGradient></defs>' + q(body, 'url(#' + cid + 'g)', 0) + '<g clip-path="url(#' + cid + ')">';
+      var line = function (p, c, k, a) { return '<path d="' + p + '" fill="none" stroke="' + c + '" stroke-width="' + k + '" stroke-linecap="round" opacity="' + (a || 1) + '"/>'; }, y, x, g;
+      if (has('pinkbelly')) s += line('M36 ' + (M + 6) + 'H112', '#f2a58e', 7, .45); if (has('pinkband')) s += line('M34 ' + (M + 1) + 'Q70 ' + (M - 1) + ' 112 ' + M, '#e9899a', 7, .7); if (has('amber')) s += line('M14 ' + (M - 3) + 'Q40 ' + (M - 9) + ' 112 ' + (M - 1), '#e3a32c', 4.5, .95); if (has('stripe')) s += line('M30 ' + (M - 2) + 'Q70 ' + (M - 4) + ' 112 ' + M, '#f4c542', 3.2, .95); if (has('silver')) s += line('M26 ' + (M + 1) + 'H112', '#c9d6da', 5); if (has('pale')) s += line('M34 ' + (M - 8) + 'Q56 ' + (M - 10) + ' 72 ' + (M - 1) + 'H112', '#f7f2e2', 2.2); if (has('line')) s += line('M32 ' + (M - 5) + 'Q70 ' + (M - 7) + ' 112 ' + M, INK, 1.2, .6);
+      if (has('lines')) for (y = -10; y <= 6; y += 4) s += line('M34 ' + (M + y) + 'Q74 ' + (M + y - 1) + ' 112 ' + (M + y * .3), '#4f5b61', 1.3, .6);
+      if (has('slant')) for (y = 0; y < 6; y++) s += line('M' + (40 + y * 6) + ' ' + (M + 1 - y * .4) + 'L' + (74 + y * 7) + ' ' + (M - 16 + y * .6), '#22384f', 1.8, .8);
+      if (has('waves')) for (x = 34; x < 108; x += 6) s += line('M' + x + ' ' + (M - 16) + 'q4 5 0 9t1 7', '#12443f', 2.2, .9);
+      if (has('bars')) for (x = 42; x < 104; x += 11) s += line('M' + x + ' ' + (M - 24) + 'Q' + (x - 3) + ' ' + M + ' ' + x + ' ' + (M + 14), '#6b5a60', 3.6, .38);
+      if (has('scale') || has('bigscale')) { g = has('bigscale') ? 9 : 6.5; for (x = 38; x < 108; x += g) for (y = -d; y < d * .5; y += g) s += '<path d="M' + x.toFixed(1) + ' ' + (M + y).toFixed(1) + 'q' + (g * .6).toFixed(1) + ' ' + (g / 2).toFixed(1) + ' 0 ' + g.toFixed(1) + '" fill="none" stroke="' + INK + '" stroke-width="' + (g > 7 ? 1.1 : .8) + '" opacity="' + (g > 7 ? .5 : .26) + '"/>'; }
+      if (has('dots')) for (i = 0; i < 24; i++) { x = (33 + i * 3.1 + Math.sin(i * 7.3) * 1.3).toFixed(1); y = -d * (.16 + .6 * ((i * .618) % 1)) * (1 - Math.max(0, i - 15) * .045); s += '<circle cx="' + x + '" cy="' + (M + y).toFixed(1) + '" r="1.25" fill="' + INK + '" opacity=".75"/>'; }
+      if (has('row')) for (x = 38; x < 92; x += 8) s += '<circle cx="' + x + '" cy="' + (M - 2) + '" r="1.5" fill="' + INK + '" opacity=".75"/>';
+      if (has('patch')) [[46, -12, 7], [62, -2, 8], [78, -11, 7], [92, -2, 6], [54, 9, 6], [76, 9, 7]].forEach(function (p) { s += '<ellipse cx="' + p[0] + '" cy="' + (M + p[1]) + '" rx="' + p[2] + '" ry="' + (p[2] * .6).toFixed(1) + '" fill="#573721" opacity=".5"/>'; });
+      if (has('spot')) s += '<ellipse cx="38" cy="' + (M - 6) + '" rx="3.6" ry="4.500" fill="' + INK + '" opacity=".75"/>'; if (has('gold')) s += line('M15 ' + (M - 9) + 'Q20 ' + (M - 12) + ' 23 ' + (M - 17), '#e9b92c', 4);
+      s += '<path d="M' + (L.hump ? 36 : 33) + ' ' + (M - d * .7).toFixed(1) + 'Q' + (L.hump ? 42 : 40) + ' ' + M + ' 32 ' + (M + d * .7).toFixed(1) + '" fill="none" stroke="' + INK + '" stroke-width="1.7" opacity=".8"/></g>' + q(body, '', w);
+      s += q('M42 ' + (M + 3) + 'Q54 ' + (M + 1) + ' 57 ' + (M + 9) + 'Q48 ' + (M + 12) + ' 42 ' + (M + 7) + 'Z', fin, 1.4);
+      var ex = L.hump ? 23 : 21, ey = L.hump ? M - 1.5 : M - Math.min(5, d * .3); s += o(ex, ey, 3.9, has('eyey') ? '#f6d767' : has('redeye') ? '#f2a08f' : '#fff', 1.6) + o(ex - .4, ey + .3, 1.9, INK, 0);
+      s += has('mouth') || has('goldmouth') ? q('M7 ' + (M + 1) + 'L17 ' + (M + 6), '', 1.9) + (has('goldmouth') ? line('M8.500 ' + (M + 2.6) + 'L16 ' + (M + 6.200), '#eab02c', 1.6) : '') : has('snout') ? q('M11 ' + (M + 4) + 'L21 ' + (M + 5), '', 1.5) : q('M8 ' + (M + 2.5) + 'Q12 ' + (M + 5) + ' 15 ' + (M + 4), '', 1.7);
+      if (has('barbel')) s += q('M12 ' + (M + 6) + 'Q12 ' + (M + 13) + ' 17 ' + (M + 16) + 'M16 ' + (M + 8) + 'Q17 ' + (M + 13) + ' 22 ' + (M + 15), '', 1.5); if (has('chin')) s += q('M15 ' + (M + 8) + 'Q15 ' + (M + 13) + ' 18 ' + (M + 14), '', 1.5);
+      return s;
+    }
+    function draw(id, big) {   // one fish on its own; the smallest lie in a little heap
+      var few = id === 'sardine' || id === 'anchovy', k = (LOOK[id].k || 1), s = function (x, y, r, z) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ' 70 38) scale(' + z + ')">' + one(id) + '</g>'; };
+      return '<svg class="fi-fish" viewBox="0 0 140 ' + (few ? 84 : 78) + '" aria-hidden="true" focusable="false">' + (few ? s(22, -4, -7, .78) + s(4, 14, 3, .82) + s(16, 30, -3, .8) : s((140 - 140 * k) / 2, (76 - 76 * k) / 2, big ? 0 : -4, k)) + '</svg>';
+    }
+    function pelican() {   // the fishmonger: a pelican in a cap and an apron, with a tail still sticking out of the pouch
+      return '<svg class="fi-who" viewBox="0 0 190 150" aria-hidden="true" focusable="false">' + q('M70 150Q56 104 92 92Q128 82 148 108Q160 128 154 150Z', '#fffdf6') + q('M132 104Q166 108 168 142Q150 150 136 138Z', '#dfe7ea') + q('M78 150Q72 118 88 108L134 110Q142 130 138 150Z', '#2f6f8f') + q('M88 108Q90 94 96 90M134 110Q132 98 124 92', '', 3.2) + q('M96 128H124V142H96Z', '#3d85a8', 1.8)
+        + q('M92 96Q82 72 90 52Q98 36 114 40Q130 46 126 66Q122 84 128 96Z', '#fffdf6') + q('M12 88l-10 -12q10 1 12 5q-1 -7 7 -11l0 16Z', '#e0654f', 2) + q('M98 58Q58 56 10 70Q4 74 12 77Q20 116 62 104Q92 94 100 74Z', '#f2a33a') + q('M98 58Q56 60 8 73Q54 74 100 72Z', '#f7c667', 2.2) + '<path d="M30 84Q40 98 58 98M46 82Q56 92 74 90" fill="none" stroke="#2f2a26" stroke-width="1.4" opacity=".45"/>'
+        + o(106, 56, 6, '#fff', 2) + o(104, 57, 2.8, INK, 0) + q('M98 46q8 -5 15 0', '', 2.4) + q('M86 42Q92 22 114 26Q134 30 132 46Q108 38 86 42Z', '#fff', 2.6) + q('M84 45Q110 36 136 50Q112 46 84 45Z', '#2f6f8f', 2.4) + '</svg>';
+    }
+    var ICE = (function () { var s = '', c = ['#eef8fc', '#d8edf6', '#c6e2ef', '#f9fdff'], i, x, y; for (i = 0; i < 58; i++) { x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 156 - 4 | 0; y = (Math.sin(i * 78.233 + 1) * 12543.123 % 1 + 1) % 1 * 88 - 6 | 0; s += "<path d='M" + x + ' ' + (y + 7) + 'l' + (6 + i % 4) + ' -' + (6 + i % 3) + 'l' + (9 - i % 3) + ' 4l-2 ' + (8 + i % 3) + "l-9 2Z' fill='" + c[i % 4] + "' stroke='#9cc6da' stroke-width='.9'/>"; } return 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='90'><rect width='160' height='90' fill='#d3eaf4'/>" + s + '</svg>') + '")'; })();
+    function awning() { return '<svg class="sp-awn" width="100%" height="58" aria-hidden="true" focusable="false"><defs><pattern id="fiAwn" width="76" height="58" patternUnits="userSpaceOnUse"><path d="M0 -4H38V38Q38 54 19 54Q0 54 0 38Z" fill="#2f6f8f" stroke="#2f2a26" stroke-width="2.5"/><path d="M38 -4H76V38Q76 54 57 54Q38 54 38 38Z" fill="#fff" stroke="#2f2a26" stroke-width="2.5"/></pattern></defs><rect width="100%" height="58" fill="url(#fiAwn)"/></svg>'; }
+    var BTN = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + q('M28 20L37 12Q34 20 37 28Z', '#5f9fbb', 2) + q('M3 20Q13 8 29 18V22Q13 32 3 20Z', '#8fc3d9', 2) + '<path d="M14 13Q17 20 14 27" fill="none" stroke="#2f2a26" stroke-width="1.5"/>' + o(9.5, 18, 2.3, '#fff', 1.4) + '</svg>';
+
+    var W = ':is(#fishOverlay,#fishOneOverlay,#fishFreshOverlay)', CSS6 = W + ' .fb-card .ask-title{color:#0d4a68;text-align:start}' + W + ' .fb-card .pl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0;border-bottom:2.5px solid #2f2a26}'
+      + '#fishOverlay{padding:0}#fishOverlay>.fb-card{width:100%;max-width:none;height:100%;max-height:100%!important;margin:0;border-radius:0;box-shadow:none;padding:0 0 calc(24px + var(--bottom-safe,0px));background:#e9f4f8}#fishOverlay .fb-card .pl-top{padding:max(10px,var(--top-safe,0px)) var(--sl-edge) 8px;background:#e9f4f8}'
+      + ':is(#fishOneOverlay,#fishFreshOverlay)>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}:is(#fishOneOverlay,#fishFreshOverlay) .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}'
+      + '.fi-hi{display:flex;align-items:flex-end;justify-content:center;gap:4px}.fi-who{flex:none;width:172px;height:auto;margin-bottom:-3px}.fi-hi .sp-bub{margin-inline-start:12px}.fi-hi .fi-fresh{display:block;min-height:46px;margin:6px 0 2px;padding:4px 14px;border:2px solid #2f2a26;border-radius:18px 15px 19px 14px;background:#ffe9a8;color:#2f2a26;font:inherit;font-size:22px;line-height:1.1;cursor:pointer}'
+      + '.fi-in .cw-find{margin:10px auto 8px}.fi-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 12px}.fi-keys .cw-key{background:#fff;min-height:44px}.fi-keys .cw-key.on{background:#0d4a68;color:#fff;box-shadow:0 0 0 2.5px #ffd84a,0 0 0 4.5px #2f2a26}'
+      + '.fi-crate{border:2.6px solid #2f2a26;border-radius:6px;margin:0 0 14px;padding:0 9px 10px;background:' + ICE + ' #d3eaf4}.fi-crate:after{content:"";display:block;height:15px;margin:10px -9px -10px;border-top:2.6px solid #2f2a26;background:repeating-linear-gradient(90deg,transparent 0 94px,#2f2a2655 94px 96px),#c58a4e}'
+      + '.fi-sign{display:table;margin:0 auto 6px;padding:2px 18px 4px;background:#fffdf6;border:2.3px solid #2f2a26;border-top:none;border-radius:0 0 12px 10px;font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.1;color:#0d4a68;text-align:center}'
+      + '.fi-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px}.fi-b{flex:0 0 calc((100% - 16px)/3);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;border:none;padding:0;margin:0;font:inherit;color:#2f2a26;cursor:pointer;-webkit-tap-highlight-color:transparent}.fi-fish{display:block;width:100%;max-width:190px;height:auto;filter:drop-shadow(0 3px 1.5px rgba(23,64,86,.35))}'
+      + '.fi-tag{position:relative;max-width:100%;box-sizing:border-box;margin-top:1px;padding:3px 9px 4px;border:1.8px solid #2f2a26;border-radius:7px 5px 8px 6px;background:#fff8d6;font-size:16.5px;line-height:1.12;font-weight:700;text-align:center;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.fi-tag:lang(ja){font-size:15px;padding-inline:4px;word-break:keep-all}.fi-tag small{display:block;font-weight:400;font-size:14px}.fi-b.no{opacity:.28}'
+      + '.fi-one{padding:0 18px}.fi-bed{margin:0 -18px 10px;padding:8px 18px;border-bottom:2.5px solid #2f2a26;background:' + ICE + ' #d3eaf4}.fi-bed .fi-fish{max-width:330px;margin:0 auto}.fi-bone{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:8px 12px;border:2px dashed #2f2a26;border-radius:12px 9px 13px 10px;background:#f2f7f9;font-size:17.5px;line-height:1.38}.fi-bone b{display:block;color:#0d4a68}.fi-bone svg{flex:none;width:44px;height:auto;margin-top:3px}.fi-cold{background:#ffe9e0}.fi-cold b{color:#8a2e0a}'
+      + '.fi-alts{display:flex;flex-wrap:wrap;gap:8px}.fi-alt{flex:0 1 calc((100% - 16px)/3);min-width:92px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px 7px;border:2px solid #2f2a26;border-radius:14px 11px 15px 12px;background:#e3f2f8;color:#2f2a26;font:inherit;font-size:17px;font-weight:700;line-height:1.1;text-align:center;cursor:pointer}.fi-alt .fi-fish{max-width:92px}.fi-alt span{overflow-wrap:anywhere}'
+      + '.fi-look{position:relative;margin:10px 0 6px;border:2.3px solid #2f2a26;border-radius:14px 11px 15px 12px;background:' + ICE + ' #d3eaf4}.fi-look .fi-fish{max-width:none;width:100%;display:block}.fi-list{list-style:none;margin:0;padding:0}.fi-list li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;font-size:18px;line-height:1.38}.fi-list li+li{border-top:1.7px dashed rgba(47,42,38,.4)}.fi-list b{color:#0d4a68}.fi-no{flex:none;width:30px;height:30px;border:2px solid #2f2a26;border-radius:50% 46% 52% 48%;background:#ffd84a;display:flex;align-items:center;justify-content:center;font:700 21px Caveat,cursive}'
+      + '@media (hover:hover){.fi-b:hover .fi-fish{transform:translateY(-3px) rotate(-2deg)}}@media (prefers-reduced-motion:no-preference){.fi-fish{transition:transform .18s}}@media (min-width:760px){.fi-b{flex-basis:calc((100% - 24px)/4)}.fi-who{width:214px}.fi-hi .sp-bub{font-size:30px}}@media (max-width:399px){.fi-who{width:142px}.fi-tag{font-size:15.5px;padding:3px 6px 4px}.fi-hi .sp-bub{font-size:22px;padding:7px 12px 8px;margin-inline-start:8px}.fi-hi .fi-fresh{font-size:20px;padding:4px 11px}}@media (max-height:520px){#fishOverlay .fb-card .pl-top{padding-top:max(5px,var(--top-safe,0px));padding-bottom:4px}}';
+    function styles() { css('fireCss', CSS3); css('cowCss', CSS); css('spiceCss', SPICE.css); css('eggCss', EGG.css); css('fishCss', CSS6); legalFonts(); }
+    function put(id, title, body, z) {
+      var ov = mealWindow(id, 'fb-card', mealTop(id, title) + body, S2.over ? z : 0), vw = el('viewOverlay');
+      if (!S2.over && vw && vw.parentNode) vw.parentNode.insertBefore(ov, vw); else document.body.appendChild(ov);
+      atTitle(ov); return ov;
+    }
+    function lit() {   // which fish are in the light now: null, all of them
+      var q0 = el('fiQ') ? el('fiQ').value : ''; if (q0.trim()) return find(q0);
+      return !S2.how ? null : Object.keys(F).filter(function (id) { return S2.how === 'few' ? BONE[F[id].b][0] === 1 : F[id].how.indexOf(S2.how) >= 0; }).map(function (id) { return { id: id, by: '' }; });
+    }
+    function crates() {
+      var on = lit(), at = {}; if (on) on.forEach(function (x) { at[x.id] = x; });
+      var b = function (id) { var x = at[id]; return '<button type="button" class="fi-b" data-fish="' + id + '" onclick="fishPick(\'' + id + '\')">' + draw(id) + '<span class="fi-tag">' + escH(name(id)).replace(/^\u30E8\u30FC\u30ED\u30C3\u30D1/, '$&<wbr>') + (x && x.by ? '<small>' + escH(x.by) + '</small>' : '') + '</span></button>'; };
+      if (on && !on.length) return '<p class="cw-note" role="status">' + say('No fish has that name here. Try another language.') + '</p>';
+      return CRATE.map(function (c) { var l = Object.keys(F).filter(function (id) { return F[id].f === c[0] && (!on || at[id]); }); return !l.length ? '' : '<section class="fi-crate" aria-label="' + escA(waSay(c[1])) + '"><h3 class="fi-sign">' + say(c[1]) + '</h3><div class="fi-row">' + l.map(b).join('') + '</div></section>'; }).join('');
+    }
+    function asked() { return !!(el('fiQ') && el('fiQ').value.trim()); }
+    function keys() { return [['', 'All the fish'], ['few', 'Few bones'], ['g', FHOW.g[1]], ['p', FHOW.p[1]], ['o', FHOW.o[1]], ['b', FHOW.b[1]]].map(function (k) { var on = S2.how === k[0] && !asked(); return '<button type="button" class="cw-key' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-k="' + k[0] + '" onclick="fishHow(\'' + k[0] + '\')">' + say(k[1]) + '</button>'; }).join(''); }
+    window.fishOpen = function (what) {
+      what = what || {}; styles(); S2.over = !!what.over; S2.how = ''; if (typeof insightCount === 'function') insightCount('fish');
+      if (what.fish) return window.fishPick(what.fish);
+      put('fishOverlay', '\u{1F41F} The fishmonger\u2019s stall', awning() + '<div class="sp-in fi-in"><div class="fi-hi">' + pelican() + '<div class="sp-bub">' + say('What is it today?') + '<button type="button" class="fi-fresh" onclick="fishFresh()">' + say('Is it fresh?') + '</button></div></div>'
+        + '<div class="cw-find"><input id="fiQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + escA(waSay('A name, in any language: branzino, atún…')) + '" aria-label="' + escA(waSay('Find a fish by its name in any language')) + '" oninput="fishDraw()"></div><div class="fi-keys" id="fiKeys" role="group" aria-label="' + escA(waSay('How to cook it')) + '">' + keys() + '</div><div id="fiCrates">' + crates() + '</div>'
+        + '<p class="cw-note">' + say('Every country has its own fish and its own names for them, so these are the closest names, not exact twins.') + '</p></div>', 1250); return true;
+    };
+    window.fishDraw = function () { var b = el('fiCrates'); if (!b) return false; if (asked()) S2.how = ''; b.innerHTML = crates(); el('fiKeys').innerHTML = keys(); return true; };
+    window.fishHow = function (h) { S2.how = S2.how === h ? '' : h; if (el('fiQ')) el('fiQ').value = ''; var ok = window.fishDraw(), b = el('fiKeys').querySelector('[data-k="' + h + '"]'); if (b) focusQuietly(b); return ok; };
+    var SKEL = function (n) { var c = ['', '#4f8a5b', '#b07d12', '#b23a1c'][n]; return '<svg viewBox="0 0 60 30" aria-hidden="true" focusable="false"><path d="M14 15H46M22 7V23M28 6V24M34 7V23M40 9V21M46 15l9 -8v16Z" fill="none" stroke="' + c + '" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6Q3 9 2 15Q3 21 15 24Q18 15 15 6Z" fill="#fff" stroke="' + c + '" stroke-width="2.600"/><circle cx="9" cy="13" r="1.800" fill="' + c + '"/></svg>'; };
+    window.fishPick = function (id) {
+      if (!F[id]) return false; styles(); S2.id = id; var f = F[id], B = BONE[f.b];
+      S2.recs = S2.over ? [] : mealCandidates().filter(function (x) { return !isCollection(x.r) && fishOf(x.r).indexOf(id) >= 0; }).slice(0, 12);
+      var body = '<div class="fi-one"><div class="fi-bed">' + draw(id, 1) + '</div><p class="cw-say">' + say(f.s) + '</p><div class="cw-hows">' + f.how.split('').map(function (h) { return '<span class="cw-how"><span aria-hidden="true">' + FHOW[h][0] + '</span> ' + say(FHOW[h][1]) + '</span>'; }).join('') + '</div>'
+        + '<div class="fi-bone">' + SKEL(B[0]) + '<div><b>' + say(BONES[B[0]]) + '</b>' + say(B[1]) + '</div></div>' + (f.cold ? '<div class="fi-bone fi-cold"><span aria-hidden="true">\u2744\uFE0F</span><div>' + say(COLD) + '</div></div>' : '')
+        + '<h4 class="cw-sub">' + say('What can take its place') + '</h4><div class="fi-alts">' + f.alt.split(' ').map(function (a) { return '<button type="button" class="fi-alt" onclick="fishPick(\'' + a + '\')">' + draw(a) + '<span>' + escH(name(a)) + '</span></button>'; }).join('') + '</div>'
+        + '<h4 class="cw-sub">' + say('At the fishmonger\u2019s') + '</h4><dl class="cw-names">' + lands().map(function (l) { var n = nameOf(id, l); return n ? '<div><dt>' + say(LAND[l]) + '</dt><dd' + (l === 'il' ? '' : ' lang="' + LANDLANG[l] + '"') + '><bdi>' + escH(n) + '</bdi></dd></div>' : ''; }).join('') + '</dl>' + (id === 'cod' || id === 'hake' ? '<p class="cw-say">' + escH(waSay('In Israel \u201c{1}\u201d is said of both cod and hake: ask which of the two it is.', 'בקלה')) + '</p>' : '')
+        + (S2.over ? '' : '<h4 class="cw-sub">' + say('Your recipes with this fish') + '</h4>' + (S2.recs.length ? '<ul class="cw-recs">' + S2.recs.map(function (x, i) { return '<li><button type="button" class="cw-rec" onclick="fishRecipe(' + i + ')"><span aria-hidden="true">' + escH(x.emoji) + '</span><span dir="auto">' + escH(x.name) + (x.from ? ' \u00b7 ' + escH(x.from) : '') + '</span></button></li>'; }).join('') + '</ul>' : '<p class="cw-say">' + say('None of your recipes names this fish yet.') + '</p>'))
+        + '<div class="cw-acts"><button type="button" class="cw-btn go" onclick="fishBuy()">\u{1F6D2} ' + say('Put it on the shopping list') + '</button><button type="button" class="cw-btn" onclick="fishFresh()">' + say('Is it fresh?') + '</button>' + (S2.over ? '<button type="button" class="cw-btn" onclick="fishAll()">' + say('The whole stall') + '</button>' : '') + '</div></div>';
+      return !!put('fishOneOverlay', F[id].k, body, 1260) && (el('fishOneOverlayTitle').textContent = name(id), true);
+    };
+    window.fishClosed = function (id) { (id === 'fishOverlay' ? ['fishFreshOverlay', 'fishOneOverlay'] : id === 'fishOneOverlay' ? ['fishFreshOverlay'] : []).forEach(function (i) { var o = el(i); if (o) closeM(i); }); };   // what stood over it goes with it
+    window.fishAll = function () { closeM('fishOneOverlay'); return window.fishOpen({ over: true }); };
+    window.fishRecipe = function (i) { var x = S2.recs[i]; if (!x) return false; closeM('fishOneOverlay'); return planOpenRid(x.rid); };
+    window.fishBuy = function () { return S2.id ? shopPutOn([{ n: name(S2.id), a: '', f: '', d: 'fish' }]) : null; };
+    // ── is it fresh? ── the same fish, with a number at each place to look at
+    var FRESH = [[21, 33, 'The eyes', 'Clear and shiny. Not cloudy, and not sunken.'], [35, 27, 'The gills', 'Lift the cover: red, and without a bad smell. Not brown, and not slimy.'], [70, 36, 'The flesh', 'Press it with a finger: it springs back, and no dent is left.'], [92, 52, 'The smell', 'Mild and clean, of the sea. Fishy, sour or like ammonia: leave it there.']];
+    window.fishFresh = function () {
+      styles(); var deg = function (c, f) { return imp() ? f : c; }, n = FRESH.map(function (x, i) { return '<g><circle cx="' + x[0] + '" cy="' + x[1] + '" r="6.500" fill="#ffd84a" stroke="#2f2a26" stroke-width="1.500"/><text x="' + x[0] + '" y="' + (x[1] + 3.4) + '" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="10.500" fill="#2f2a26">' + (i + 1) + '</text></g>'; }).join('');
+      var li = function (b, t) { return '<li><span class="fi-no" aria-hidden="true">' + b + '</span><span>' + t + '</span></li>'; };
+      put('fishFreshOverlay', 'Is it fresh?', '<div class="fi-one"><div class="fi-look"><svg class="fi-fish" viewBox="-4 6 148 66" aria-hidden="true" focusable="false">' + one('bass') + n + '</svg></div><ol class="fi-list">' + FRESH.map(function (x, i) { return li(i + 1, '<b>' + say(x[2]) + '</b> \u2013 ' + say(x[3])); }).join('') + '</ol>'
+        + '<div class="fi-bone"><div><b>' + say('Fillets') + '</b>' + say('Moist, without dark or dry edges. The fish should lie on plenty of ice.') + '</div></div><div class="fi-bone"><div><b>' + say('Was it frozen before?') + '</b>' + say('Then its eyes may be dull and its gills pale, and it can still be good: go by the smell.') + '</div></div>'
+        + '<h4 class="cw-sub">' + say('At home') + '</h4><p class="cw-say">' + say('In the fridge, for two days at most. For longer, freeze it.') + '</p><p class="cw-say">' + escH(waSay('It is done when the flesh is no longer see-through and comes apart easily with a fork: {1} in the middle.', deg('63 \u00b0C', '145 \u00b0F'))) + '</p><p class="cw-say">' + escH(waSay('A rule of thumb for the oven: about 10 minutes for every {1} of thickness, at {2}.', unitSay(imp() ? 1 : 2.5, imp() ? 'inch' : 'centimeter'), deg('230 \u00b0C', '450 \u00b0F'))) + '</p>'
+        + '<div class="fi-bone fi-cold"><div><b>' + say('To be eaten raw?') + '</b>' + escH(waSay('Only a fish that was frozen first, for 7 days at {1} or colder: many home freezers are not that cold, so ask the fishmonger. Lemon, salt and vinegar do not kill the parasites.', deg('\u221220 \u00b0C', '\u22124 \u00b0F'))) + '</div></div></div>', 1270);
+      return true;
+    };
+    function doors(modal) {   // a 🐟 beside an ingredient that names a fish
+      Array.prototype.forEach.call(modal.querySelectorAll('.ingredients-list li .line-text'), function (t) {
+        var li = t.parentNode, id = li.querySelector('.kt-fish') ? '' : fishIn(t.textContent, li.textContent); if (!id) return;
+        var d = document.createElement('button'); d.type = 'button'; d.className = 'kt-door kt-fish'; d.setAttribute('data-no-i18n', ''); d.setAttribute('aria-label', waSay('About this fish, and what can take its place')); d.title = d.getAttribute('aria-label'); d.innerHTML = BTN;
+        d.onclick = function (e) { e.stopPropagation(); window.fishOpen({ over: true, fish: id }); }; t.insertAdjacentElement('afterend', d);
+      });
+    }
+    function phrases() {
+      var out = [COLD]; Object.keys(F).forEach(function (id) { out.push('Fish: ' + F[id].k, F[id].s); }); CRATE.forEach(function (c) { out.push(c[1]); }); Object.keys(FHOW).forEach(function (h) { out.push(FHOW[h][1]); }); Object.keys(BONE).forEach(function (b) { out.push(BONE[b][1]); }); FRESH.forEach(function (x) { out.push(x[2], x[3]); });
+      return out.concat(BONES.slice(1), ['\u{1F41F} The fishmonger\u2019s stall', 'No fish has that name here. Try another language.', 'All the fish', 'What is it today?', 'Is it fresh?', 'A name, in any language: branzino, at\u00fan\u2026', 'Find a fish by its name in any language', 'Every country has its own fish and its own names for them, so these are the closest names, not exact twins.', 'What can take its place', 'At the fishmonger\u2019s', 'In Israel \u201c{1}\u201d is said of both cod and hake: ask which of the two it is.', 'Your recipes with this fish', 'None of your recipes names this fish yet.', 'The whole stall', 'Fillets', 'Moist, without dark or dry edges. The fish should lie on plenty of ice.', 'Was it frozen before?', 'Then its eyes may be dull and its gills pale, and it can still be good: go by the smell.', 'At home', 'In the fridge, for two days at most. For longer, freeze it.', 'It is done when the flesh is no longer see-through and comes apart easily with a fork: {1} in the middle.', 'A rule of thumb for the oven: about 10 minutes for every {1} of thickness, at {2}.', 'To be eaten raw?', 'Only a fish that was frozen first, for 7 days at {1} or colder: many home freezers are not that cold, so ask the fishmonger. Lemon, salt and vinegar do not kill the parasites.', 'About this fish, and what can take its place']);
+    }
+    return { F: F, HOW: FHOW, WORDS: WORDS, LOOK: LOOK, BONE: BONE, fishIn: fishIn, fishOf: fishOf, find: find, name: name, draw: draw, doors: doors, phrases: phrases, state: S2 };
+  })();
+  window.fishTest = FISH;
+
+  window.recipeTools = function (modal) { if (!modal) return false; SPICE.styles(); SPICE.doors(modal); WHY.faces(modal); EGG.doors(modal); FISH.doors(modal); return true; };
 
   // Their phrases are listed for the translations here and not in index.html, which every device downloads at every update
   var WORDS2 = ['\u{1F9C2} The spice merchant', 'Which sack shall I open?', 'For allergies:', 'Back to the layers', 'Shake the jar', 'How big is your jar?', 'My jar', 'Just for the recipe: {1}', 'None at home? Use this:', 'One of them is not at home? Tap it.', 'What is missing: to the shopping list', 'All of it: to the shopping list', 'All the sacks', 'Your recipes with this mix', 'Every kitchen has its own version of this mix. This is a good one to start from.', 'Everything is ground or dried, and the spoons are level. Whole spices? Toast each kind by itself in a dry pan, let it cool, then grind.', 'Ground spices are at their best for 3 to 6 months. Write the date on the jar.', 'What is in it, and how to make it', 'a pinch',
     '\u{1F989} The wise owl', 'But why?', 'Tap a question.', 'Show the owl beside the steps of a recipe', 'More questions',
     'Your kitchen\u2019s own question', 'Change the question', '+ Add your own question', 'Your own question', 'The question', 'For example: why do we warm the plates?', 'The answer', 'Two short sentences are best.', 'Where does it belong?', 'Beside which steps of a recipe?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.', 'For example: warm the plates, hot plates', 'Put it on the fridge', 'Beside:', 'Beside steps of other recipes too?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl\u2019s window.', 'It is kept. The owl is switched off on this device, so you will not see it beside recipes here.', 'Changed.', 'The owl will be there once the recipe is saved.', 'The fridge is full: {1} questions of your own. Remove one to make room.', 'Write the question.', 'Write the answer.', 'These words are too short: the owl would be beside too many steps.', 'On the fridge: {1}', 'Only the person who wrote the question, or whoever runs the kitchen, can remove it.', 'Remove this question?'];
-  if (Array.isArray(window.I18N_EXTRA)) { window.firePhrases().concat(WORDS2, SPICE.phrases(), WHY.phrases()).forEach(function (k) { if (I18N_EXTRA.indexOf(k) < 0) I18N_EXTRA.push(k); }); if (typeof i18nRegisterExtra === 'function') i18nRegisterExtra(); }
+  if (Array.isArray(window.I18N_EXTRA)) { window.firePhrases().concat(WORDS2, SPICE.phrases(), WHY.phrases(), EGG.phrases(), FISH.phrases()).forEach(function (k) { if (I18N_EXTRA.indexOf(k) < 0) I18N_EXTRA.push(k); }); if (typeof i18nRegisterExtra === 'function') i18nRegisterExtra(); }
   window._kitchenToolsLoaded = true;
+  EGG.check();   // an egg that was cooking when the app was closed
 })();

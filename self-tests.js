@@ -195,7 +195,7 @@ async function toolsTestStage(fn) {
   await loadKitchenTools();
   return mealTestStage(async function(T){
     var keep={}, real={}, names=['askPrompt','askConfirm','shopPutOn','fireRef','whyRef','slowRef','slowPhotoRef','bellSet','bellCancel','bellState','bellServerOn'], fire=window.firebase, cloud=T.cloud;
-    Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire|spice|why)_/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
+    Object.keys(localStorage).forEach(function(k){ if(/^mkn_((slow|fire|spice|why)_|egg$)/.test(k)){ keep[k]=localStorage.getItem(k); localStorage.removeItem(k); } });
     names.forEach(function(n){ real[n]=window[n]; });
     window.askPrompt=function(){ return Promise.resolve(T.prompt); }; T.put=[]; window.shopPutOn=function(l){ T.put=T.put.concat(l); return true; };
     var DEL={ gone:1 }; T.pics={}; T.sent=[];
@@ -218,13 +218,13 @@ async function toolsTestStage(fn) {
       window[n+'Ref']=function(){ return { set:function(d, o){ if(T.fail) return Promise.reject(new Error('no network')); if(!o || !o.merge || !Object.keys(d.items).length) throw new Error('written over the whole document'); T[n+'Sent']=d; put(d.items); return Promise.resolve(); },
         get:function(){ T[n+'Read']++; return T.fail ? Promise.reject(new Error('no network')) : Promise.resolve(osnap()); }, onSnapshot:function(f){ T[n+'Hear']=f; if(T[n+'Doc']) f(osnap()); return function(){ T[n+'Hear']=null; }; } }; };
     });
-    slowTest.reset(); slowTest.load(); fireTest.OWN.reset(); whyTest.own.reset();
+    slowTest.reset(); slowTest.load(); fireTest.OWN.reset(); whyTest.own.reset(); eggTest.forget();
     try{ return await fn(T); }
     finally {
-      ['whyEditOverlay','whyOverlay','spiceOneOverlay','spiceOverlay','fireEditOverlay','fireOneOverlay','fireOverlay','slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
+      ['eggOverlay','fishFreshOverlay','fishOneOverlay','fishOverlay','whyEditOverlay','whyOverlay','spiceOneOverlay','spiceOverlay','fireEditOverlay','fireOneOverlay','fireOverlay','slowEditOverlay','slowOneOverlay','slowOverlay','cowOverlay'].forEach(function(i){ if(document.getElementById(i)) closeM(i); });
       T.of('e').forEach(function(e){ if(e.i) kvDel('slowimg:'+e.i).catch(function(){}); });
-      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); fireTest.OWN.reset(); whyTest.own.reset(); window._bellUnderTest=false;
-      Object.keys(localStorage).forEach(function(k){ if(/^mkn_(slow|fire|spice|why)_/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
+      names.forEach(function(n){ if(real[n]===undefined) delete window[n]; else window[n]=real[n]; }); window.firebase=fire; T.cloud=cloud; slowTest.reset(); fireTest.OWN.reset(); whyTest.own.reset(); eggTest.forget(); window._bellUnderTest=false;
+      Object.keys(localStorage).forEach(function(k){ if(/^mkn_((slow|fire|spice|why)_|egg$)/.test(k)) localStorage.removeItem(k); }); Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
     }
   });
 }
@@ -16871,7 +16871,7 @@ window.SELF_TESTS = [
       var where={ openExploreModal:'ideas', openSuggestModal:'ideas', openWhatCanIMake:'ideas', openCalcModal:'tools', openConnectHousehold:'people',
         openFamilyChat:'people', openKitchenChats:'people', openGiftsIn:'people', openGiftsOut:'people', openDeleteAsks:'people', openShareAppModal:'people',
         openWaAsk:'whatsapp', openWaLinks:'whatsapp', aiTagAllDiets:'tidy', autoFetchMissingPhotos:'tidy', openPlanner:'tools', openMeals:'tools', openShop:'tools',
-        openKitchenTimer:'tools', openCalcPad:'tools', openSlow:'tools', openCow:'tools', openFire:'tools', openSpice:'tools', openWhy:'tools' };
+        openKitchenTimer:'tools', openCalcPad:'tools', openSlow:'tools', openCow:'tools', openFire:'tools', openSpice:'tools', openFish:'tools', openEgg:'tools', openWhy:'tools' };
       Object.keys(where).forEach(function(f){
         var it=m.querySelectorAll('[onclick*="'+f+'("]');
         if(it.length!==1) throw new Error(f+' is in ··· More '+it.length+' times');
@@ -16882,7 +16882,7 @@ window.SELF_TESTS = [
       // v40.15 — 18 with ⏳ Timer and 🧮 Calculator under 🧰 Tools; v41.37 — 19 with 📅 Weekly Meal Plan;
       // v41.42 — 20 with 🛒 Shopping list; v41.67 — 22 with 🏺 Slow projects and 🐄 The butcher's cow;
       // v41.72 — 23 with 🚒 The kitchen fire brigade; v41.75 — 25 with 🧂 The spice merchant and 🦉 The wise owl
-      if(m.querySelectorAll('.set-body .drop-item').length!==25) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 25');
+      if(m.querySelectorAll('.set-body .drop-item').length!==27) throw new Error('··· More has '+m.querySelectorAll('.set-body .drop-item').length+' items, not 27');
       // v39.30 — Tony: "the titles … to become the only menu items under More. Clicking any of them will open a sub menu
       // with whatever is under the same title right now … in the same menu, expanding downwards, pushing the next title down."
       var seen=function(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden'; };
@@ -31412,6 +31412,70 @@ window.SELF_TESTS = [
         }
       });
     } },
+  { id:'egg_cut_in_half', group:'Features', name:'🥚 The egg (··· More → 🧰 Tools, and a small 🥚 beside a step that boils eggs): the right minutes for how it should be, its size and the fridge or the counter; a timer of its own that rings, lasts through a closed window and a closed app, and can be stopped and taken back (v41.82)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var G=eggTest, el=function(i){ return document.getElementById(i); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, net=window.fetch, asked=[], unit=viewUnit, ring=window.timerRingHere, real={ set:window.bellSet, cancel:window.bellCancel, offer:window.bellOffer, toast:window.toastAction }, rung=[], bells=[], back=null;
+        try{
+          window.fetch=netWatch(asked, net); viewUnit='metric'; window.timerRingHere=function(k, m){ rung.push([k, m]); return true; }; window.bellSet=function(k, ms){ bells.push([k, ms]); }; window.bellCancel=function(k){ bells.push([k, 0]); }; window.bellOffer=function(){}; window.toastAction=function(m, b, f){ back=f; };
+          // the minutes: later in the slider, bigger or colder is never shorter; and the four names stand where the sources put them (a medium egg, from the fridge)
+          var is=[[6,360],[7.5,450],[9,540],[11.5,690]]; is.forEach(function(x){ if(Math.abs(G.secs(x[0],57,1)-x[1])>15) throw new Error(x[0]+' minutes are '+G.secs(x[0],57,1)+' seconds'); });
+          [50,58,68,78].forEach(function(g, i, all){ [0,1].forEach(function(c){ for(var b=5; b<14; b+=.25){ if(G.secs(b+.25,g,c)<G.secs(b,g,c)) throw new Error('longer, and less time at '+b); if(i && G.secs(b,g,c)<=G.secs(b,all[i-1],c)) throw new Error('bigger, and not longer at '+b); if(c && G.secs(b,g,1)<=G.secs(b,g,0)) throw new Error('colder, and not longer at '+b); if(G.secs(b,g,c)%15) throw new Error('not a round quarter of a minute'); } }); });
+          if(['raw','runny','jammy','creamy','hard','over'].join()!==G.STAGE.map(function(s){ return s.id; }).join()) throw new Error('the stages: '+G.STAGE.map(function(s){ return s.id; })); [[5,'raw'],[6,'runny'],[7.5,'jammy'],[9,'creamy'],[11.5,'hard'],[14.5,'over']].forEach(function(x){ if(G.stage(x[0]).id!==x[1]) throw new Error(x[0]+' is '+G.stage(x[0]).id); });
+          // the window: the slider, the four keys, the two questions; the picture and the minutes change, the care for small children stands until the egg is hard
+          await openEgg(); var t=function(){ return el('egT').textContent; }, yolk=function(){ return el('egArt').innerHTML; }, was=t(), pic=yolk(); if(was!=='7:30' || T.text('egN')!==waSay('Jammy')) throw new Error('it opens at '+was+', '+T.text('egN')); if(T.mute('#eggOverlay').length) throw new Error('without a name to be read out: '+T.mute('#eggOverlay'));
+          if(el('egCare').hidden) throw new Error('a soft egg, and no word about small children'); el('egStages').children[3].click(); if(t()!=='11:45' || yolk()===pic || !el('egCare').hidden || el('egStages').querySelectorAll('[aria-pressed=true]').length!==1 || el('egAt').value!=='11.5') throw new Error('hard-boiled: '+t());
+          el('egAt').value='6'; el('egAt').dispatchEvent(new Event('input', { bubbles:true })); if(t()!=='6:00' || T.text('egN')!==waSay('Runny') || el('egAt').getAttribute('aria-valuetext').indexOf('6:00')<0) throw new Error('the slider: '+t());
+          eggSize(78); if(t()==='6:00' || el('egBody').querySelectorAll('.eg-two [aria-pressed=true]').length!==2) throw new Error('an XL egg takes as long'); var xl=t(); eggCold(0); if(t()>=xl) throw new Error('from the counter it takes as long'); eggSize(58); eggCold(1); viewUnit='imperial'; eggOpen(); if(!/Jumbo/.test(el('egBody').textContent)) throw new Error('American sizes'); viewUnit='metric'; eggOpen();
+          closeM('eggOverlay'); G.forget(); await openEgg(); if(T.text('egN')!==waSay('Runny')) throw new Error('the last egg is not remembered');
+          // it boils: its own time, in the header too; the window may be closed, the app opened again
+          eggGo(); var s=G.state(); if(Math.abs(s.r.e-Date.now()-360000)>2500 || !el('eggPill') || el('eggPill').offsetHeight<20 || !/\d:\d\d/.test(el('eggPill').textContent)) throw new Error('the egg is in the water, and no time runs'); if(JSON.stringify(bells.slice(-2).map(function(x){ return [x[0], x[1]>0]; }))!=='[["egg",false],["egg",true]]') throw new Error('the bell for a locked phone: '+JSON.stringify(bells));
+          if(T.mute('#eggOverlay').length || !el('eggOverlay').querySelector('[role=timer]')) throw new Error('while it boils'); closeM('eggOverlay'); G.forget(); G.check(); if(!el('eggPill')) throw new Error('forgotten when the app is opened again'); el('eggPill').click(); await wait(30); if(!el('eggOverlay') || !el('eggOverlay').querySelector('[role=timer]')) throw new Error('the time in the header does not open it');
+          // stopped, and taken back; then it is ready, it rings once, and another egg begins
+          eggStop(); if(G.state().r || el('eggPill') || !back) throw new Error('not stopped'); back(); if(!G.state().r || !el('eggPill')) throw new Error('not taken back');
+          G.state().r.e=Date.now()-5; G.check(); G.check(); if(rung.length!==1 || rung[0][0]!=='egg' || rung[0][1].indexOf(waSay('\u{1F95A} The egg is ready: into cold water with it'))<0) throw new Error('it rang: '+JSON.stringify(rung)); if(T.text('eggOverlay').indexOf(waSay('The egg is done'))<0) throw new Error('the window does not say that it is ready'); eggAgain(); if(el('eggPill') || !el('egAt')) throw new Error('no other egg');
+          closeM('eggOverlay');
+          // beside a line that boils eggs, in the app's languages; never beside one that only has eggs in it
+          [['4 hard-boiled eggs',11.5],['2 soft-boiled eggs',6.5],['Boil the eggs for 10 minutes',1],['4 \u05d1\u05d9\u05e6\u05d9\u05dd \u05e7\u05e9\u05d5\u05ea',11.5],['\u05de\u05d1\u05e9\u05dc\u05d9\u05dd \u05d0\u05ea \u05d4\u05d1\u05d9\u05e6\u05d9\u05dd 10 \u05d3\u05e7\u05d5\u05ea',1],['2 huevos duros',11.5],['\u0153ufs mollets',6.5],['uova sode',11.5],['hart gekochte Eier',11.5],['ovos cozidos',1],['kem\u00e9nyre f\u0151tt toj\u00e1s',11.5],['2 \u044f\u0439\u0446\u0430 \u0432\u043a\u0440\u0443\u0442\u0443\u044e',11.5],['\u3086\u3067\u5375 2\u500b',1],['\u6c34\u716e\u86cb',1],['\u0628\u064a\u0636 \u0645\u0633\u0644\u0648\u0642',1],
+           ['2 eggs, beaten',0],['4 \u05d1\u05d9\u05e6\u05d9\u05dd',0],['boil the egg noodles',0],['Bring the milk to a boil, whisk the eggs',0],['eggplant, boiled',0],['egg whites',0]].forEach(function(x){ if(G.boils(x[0])!==x[1]) throw new Error('"'+x[0]+'" is '+G.boils(x[0])+', not '+x[1]); });
+          recipes=recipes.concat([ normalizeRecipe({ id:990601, uid:'u-egg-1', name:'Egg salad', category:'Dinner', ingredients:[{a:'4',n:'hard-boiled eggs'},{a:'1',n:'egg yolk'}], steps:['Boil the eggs for 10 minutes.','Mix.'] }) ]);
+          openView(990601); await recipeExtras('viewModal'); var d=el('viewModal').querySelectorAll('.kt-egg'); if(d.length!==2 || !d[0].getAttribute('aria-label') || d[0].offsetWidth<44 || d[0].offsetHeight<44) throw new Error(d.length+' small eggs'); d[0].click(); await wait(20); if(!el('eggOverlay') || T.text('egN')!==waSay('Hard-boiled')) throw new Error('from hard-boiled eggs it opens at '+T.text('egN')); if((+getComputedStyle(el('eggOverlay')).zIndex||0)<=(+getComputedStyle(el('viewOverlay')).zIndex||0)) throw new Error('it opens behind the recipe'); if(el('viewModal').querySelector('.line-done,.ticked')) throw new Error('the tap ticked the line too');
+          drawView(); await recipeExtras('viewModal'); if(el('viewModal').querySelectorAll('.kt-egg').length!==2) throw new Error('drawn again: '+el('viewModal').querySelectorAll('.kt-egg').length+' small eggs'); closeM('eggOverlay'); closeM('viewOverlay'); if(asked.length) throw new Error('it asked the network: '+asked.join(', '));
+        } finally { window.fetch=net; viewUnit=unit; window.timerRingHere=ring; window.bellSet=real.set; window.bellCancel=real.cancel; window.bellOffer=real.offer; window.toastAction=real.toast; ['eggOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); localStorage.removeItem('mkn_egg'); G.forget(); G.check(); }
+      });
+    } },
+  { id:'fishmongers_stall', group:'Features', name:'🐟 The fishmonger’s stall (··· More → 🧰 Tools, and a small 🐟 beside an ingredient): 24 fish on ice, each whole (names, bones, how to cook it, what can take its place); found by a name in any language or by how one cooks; Is it fresh?; no fish seen where there is none (v41.82)',
+    test: async()=>{
+      await toolsTestStage(async function(T){
+        var S=fishTest, F=S.F, ids=Object.keys(F), el=function(i){ return document.getElementById(i); }, wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, net=window.fetch, asked=[], unit=viewUnit;
+        try{
+          window.fetch=netWatch(asked, net);
+          // the table is whole: 24 fish, eight to a crate; a stand-in exists, is not the fish itself, and is as lean or as rich (cod for cod, never cod for sardines)
+          var bad=ids.filter(function(k){ var f=F[k]; return !f.k || f.s.length<20 || f.n.length!==9 || !f.n[1] || !f.how || f.how.split('').some(function(h){ return !S.HOW[h]; }) || !f.alt.split(' ').length || f.alt.split(' ').some(function(a){ return !F[a] || a===k; }); }); if(bad.length || ids.length!==24) throw new Error(ids.length+' fish, not whole: '+bad.join(', '));
+          ['w','m','o'].forEach(function(c){ var n=ids.filter(function(k){ return F[k].f===c; }).length; if(n!==8) throw new Error('crate '+c+' has '+n); }); var far=ids.filter(function(k){ return F[k].alt.split(' ').some(function(a){ return (F[k].f==='w' && F[a].f==='o' && a!=='mullet' && a!=='trout') || (F[k].f==='o' && F[a].f==='w' && k!=='mullet' && k!=='trout'); }); }); if(far.length) throw new Error('a lean fish for a rich one: '+far);
+          // the fish that turn bad quickly say so (the U.S. food agency's list)
+          ['tuna','mackerel','sardine','herring','anchovy','bonito','amberjack'].forEach(function(k){ if(!F[k].cold) throw new Error(k+' does not say that it must stay cold'); }); if(ids.filter(function(k){ return F[k].cold; }).length!==7) throw new Error('others say so too');
+          // the stall: every fish a button that says its name; a filter; a name in any language, with the country that says it so
+          await openFish(); var ov=el('fishOverlay'), seen=function(){ return [].map.call(ov.querySelectorAll('[data-fish]'), function(b){ return b.getAttribute('data-fish'); }); }; if(seen().slice().sort().join()!==ids.slice().sort().join() || ov.querySelectorAll('.fi-crate').length!==3) throw new Error(seen().length+' fish on the ice'); if(T.mute('#fishOverlay').length || [].some.call(ov.querySelectorAll('[data-fish]'), function(b){ return !b.textContent.trim(); })) throw new Error('without a name to be read out');
+          ov.querySelector('[data-k=few]').click(); var few=seen(); if(!few.length || few.length===24 || few.indexOf('carp')>=0 || few.indexOf('tuna')<0 || ov.querySelectorAll('.cw-key[aria-pressed=true]').length!==1) throw new Error('few bones: '+few); ov.querySelector('[data-k=few]').click(); if(seen().length!==24) throw new Error('tapped again, and not all of them');
+          var find=function(q){ el('fiQ').value=q; fishDraw(); return seen(); }; [['branzino','bass'],['at\u00fan','tuna'],['ATUN','tuna'],['corvina','meagre'],['\u05d3\u05e0\u05d9\u05e1','bream'],['\u043b\u043e\u0441\u043e\u0441','salmon'],['Lachs','salmon'],['\u9bad','salmon'],['\u0633\u0631\u062f\u064a\u0646','sardine']].forEach(function(x){ if(find(x[0]).indexOf(x[1])<0) throw new Error(x[0]+' finds '+seen()); }); if(ov.querySelectorAll('.cw-key[aria-pressed=true]').length) throw new Error('a name is written, and a filter is still lit'); if(find('zzz').length || !ov.querySelector('[role=status]')) throw new Error('no such fish, and nothing says so'); if(find('').length!==24) throw new Error('the name taken out, and not all of them');
+          // one fish: bones, how, names abroad, what can take its place (and there), the kitchen's own recipe, the shopping list
+          recipes=recipes.concat([ normalizeRecipe({ id:990701, uid:'u-fish-1', name:'Sunday lunch', category:'Dinner', ingredients:[{a:'600 g',n:'salmon fillets, skin on'},{a:'1 can',n:'tuna'},{a:'2 tbsp',n:'fish sauce'}], steps:['Bake.'] }) ]);
+          ov.querySelector('[data-fish=salmon]').click(); var one=el('fishOneOverlay'); if(!one || T.text('fishOneOverlayTitle')!==S.name('salmon')) throw new Error('the salmon does not open'); if(T.mute('#fishOneOverlay').length) throw new Error('without a name: '+T.mute('#fishOneOverlay')); if(one.querySelectorAll('.cw-names dd').length<8 || one.querySelectorAll('.fi-bone').length!==1) throw new Error('its names or its bones'); if(![].some.call(one.querySelectorAll('.cw-rec'), function(b){ return /Sunday lunch/.test(b.textContent); })) throw new Error('the kitchen\u2019s own recipe with it is missing');
+          fishBuy(); if(T.put.length!==1 || T.put[0].n!==S.name('salmon') || T.put[0].d!=='fish') throw new Error('to the list went '+JSON.stringify(T.put)); T.put=[]; one.querySelector('.fi-alt').click(); if(T.text('fishOneOverlayTitle')!==S.name(F.salmon.alt.split(' ')[0])) throw new Error('what can take its place does not open');
+          fishPick('mackerel'); if(!el('fishOneOverlay').querySelector('.fi-cold')) throw new Error('mackerel, and no word about the cold'); fishPick('cod'); if(T.text('fishOneOverlay').indexOf('\u05d1\u05e7\u05dc\u05d4')<0) throw new Error('bakala is not explained');
+          // is it fresh? with the units of the kitchen
+          viewUnit='metric'; fishFresh(); var fr=function(){ return T.text('fishFreshOverlay'); }; if(el('fishFreshOverlay').querySelectorAll('.fi-list li').length!==4 || fr().indexOf('63\u00a0\u00b0C')<0 && fr().indexOf('63 \u00b0C')<0) throw new Error('is it fresh? '+fr().slice(0,80)); if(!/20 \u00b0C/.test(fr())) throw new Error('nothing about freezing before eating it raw'); closeM('fishFreshOverlay'); viewUnit='imperial'; fishFresh(); if(!/145 \u00b0F/.test(fr()) || !/450 \u00b0F/.test(fr())) throw new Error('American degrees'); viewUnit='metric';
+          closeM('fishFreshOverlay'); closeM('fishOneOverlay'); closeM('fishOverlay'); if(el('fishOverlay') || el('fishOneOverlay') || el('fishFreshOverlay')) throw new Error('\u2715 leaves a window behind');
+          // a fish in a line, in the app's languages; and what only looks like one
+          [['2 salmon fillets, skin on','salmon'],['\u05e4\u05d9\u05dc\u05d4 \u05d4\u05e1\u05dc\u05de\u05d5\u05df','salmon'],['\u05d3\u05d2\u05d9\u05dd: 2 \u05dc\u05d1\u05e8\u05e7\u05d9\u05dd','bass'],['1 kg de filets de bar','bass'],['1 dorada entera, limpia','bream'],['500 g Lachsfilet','salmon'],['\u0444\u0438\u043b\u0435 \u0442\u0440\u0435\u0441\u043a\u0438','cod'],['\u9bad\u306e\u5207\u308a\u8eab 2\u5207\u308c','salmon'],['1 kg pontyszelet','carp'],['\u0633\u0645\u0643 \u0627\u0644\u0633\u0644\u0645\u0648\u0646','salmon'],['filetti di orata','bream'],['fil\u00e9 de til\u00e1pia','tilapia'],['\u4e09\u6587\u9c7c 300\u514b','salmon'],
+           ['cebolla dorada',''],['1 barra de pan',''],['bar of chocolate',''],['1 can tuna, drained',''],['\u05e7\u05d5\u05e4\u05e1\u05ea \u05d8\u05d5\u05e0\u05d4 \u05d1\u05e9\u05de\u05df',''],['bonito flakes',''],['fish sauce',''],['salmon roe',''],['cardamom pods',''],['the sole of the pan','']].forEach(function(x){ var g=S.fishIn(x[0]); if(g!==x[1]) throw new Error('"'+x[0]+'" is taken for '+(g || 'no fish')); });
+          // from a recipe: one small fish (not for the can, not for the sauce), over the recipe, and the whole stall from there
+          openView(990701); await recipeExtras('viewModal'); var d=el('viewModal').querySelectorAll('.kt-fish'); if(d.length!==1 || !d[0].getAttribute('aria-label') || d[0].offsetWidth<44 || d[0].offsetHeight<44) throw new Error(d.length+' small fish'); d[0].click(); await wait(20); one=el('fishOneOverlay'); if(!one || (+getComputedStyle(one).zIndex||0)<=(+getComputedStyle(el('viewOverlay')).zIndex||0)) throw new Error('it opens behind the recipe'); if(el('viewModal').querySelector('.line-done,.ticked')) throw new Error('the tap ticked the line too'); fishAll(); if(!el('fishOverlay') || el('fishOneOverlay')) throw new Error('the whole stall'); closeM('fishOverlay');
+          drawView(); await recipeExtras('viewModal'); if(el('viewModal').querySelectorAll('.kt-fish').length!==1) throw new Error('drawn again: not one small fish'); closeM('viewOverlay'); if(asked.length) throw new Error('it asked the network: '+asked.join(', '));
+        } finally { window.fetch=net; viewUnit=unit; ['fishFreshOverlay','fishOneOverlay','fishOverlay','viewOverlay'].forEach(function(i){ var o=el(i); if(o && (i!=='viewOverlay' || o.classList.contains('open'))) closeM(i); }); }
+      });
+    } },
   { id:'windows_open_no_wider_than_the_screen', group:'UI', name:'\u{1F4F1} In Hebrew and Arabic no tool’s window is wider than the screen at any moment while it opens (on an iPhone the fire brigade’s title bar stayed 284 points aside, v41.76)',
     test: async()=>{
       // Tony, 31 Dec 2026: "I've opened the fire brigade from within a recipe and its title was shifted. It happened twice." The truck begins its drive 300 points
@@ -31419,7 +31483,7 @@ window.SELF_TESTS = [
       await toolsTestStage(async function(){
         var root=document.documentElement, dir=root.dir, out=[], seen=0; root.dir='rtl';
         try{
-          var all=[['fire', function(){ return openFire(); }], ['owl', function(){ return openWhy({ id:'rest' }); }], ['spices', function(){ return openSpice(); }], ['a jar', function(){ return openSpice({ mix:'garam' }); }], ['cow', function(){ return openCow({ cut:'5' }); }], ['projects', function(){ return openSlow(); }], ['meals', function(){ return openMeals(); }]];
+          var all=[['fire', function(){ return openFire(); }], ['owl', function(){ return openWhy({ id:'rest' }); }], ['spices', function(){ return openSpice(); }], ['a jar', function(){ return openSpice({ mix:'garam' }); }], ['fish stall', function(){ return openFish(); }], ['a fish, and is it fresh', async function(){ await openFish({ fish:'cod' }); return fishFresh(); }], ['egg', function(){ return openEgg(); }], ['cow', function(){ return openCow({ cut:'5' }); }], ['projects', function(){ return openSlow(); }], ['meals', function(){ return openMeals(); }]];
           for(var i=0;i<all.length;i++){
             await all[i][1](); var ovs=[].filter.call(document.querySelectorAll('.modal-overlay'), function(o){ return o.classList.contains('open') && getComputedStyle(o).display!=='none'; }); if(!ovs.length) throw new Error(all[i][0]+' does not open');
             ovs.forEach(function(ov){
@@ -31488,8 +31552,8 @@ window.SELF_TESTS = [
       var need=function(k){ if(!has[k]) miss[k]=1; }, rx=/\b(?:waSay|say)\('((?:[^'\\]|\\.)+)'/g, m, n=0; while((m=rx.exec(src))){ n++; need(JSON.parse('"'+m[1].replace(/\\'/g,"'").replace(/"/g,'\\"').replace(/\\u\{([0-9A-F]+)\}/g,function(_,h){ return String.fromCodePoint(parseInt(h,16)); })+'"')); }
       if(n<60) throw new Error('only '+n+' phrases found: the search no longer fits the file');
       Object.keys(slowTest.KIND).forEach(function(k){ need(slowTest.KIND[k][1]); slowTest.KIND[k][5].forEach(function(s){ need(s[0]); }); }); COW_CUTS.forEach(function(c){ need('Beef cut: '+c[2]); need(COW_CUT[c[0]].say); });
-      // what is chosen before it is said: '…' ? '…' : '…' and the like (three words or more, or with a {1})
-      (src.match(/(?:\? |: |\|\| |return )'[A-Z{](?:[^'\\\n]|\\.)*'/g)||[]).map(function(x){ return x.replace(/^[^']*'|'$/g,''); }).filter(function(x){ return !/[<>=;"]/.test(x) && (/\{1\}/.test(x) || x.split(' ').length>2); }).forEach(function(x){ need(x.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){ return String.fromCharCode(parseInt(h,16)); }).replace(/\\'/g,"'")); });
+      // what is chosen before it is said: '…' ? '…' : '…' and the like (three words or more, or with a {1}; not the outline of a drawing, "M10 40Q…")
+      (src.match(/(?:\? |: |\|\| |return )'[A-Z{](?:[^'\\\n]|\\.)*'/g)||[]).map(function(x){ return x.replace(/^[^']*'|'$/g,''); }).filter(function(x){ return !/[<>=;"]/.test(x) && !/^M-?\d/.test(x) && (/\{1\}/.test(x) || x.split(' ').length>2); }).forEach(function(x){ need(x.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){ return String.fromCharCode(parseInt(h,16)); }).replace(/\\'/g,"'")); });
       if(Object.keys(miss).length) throw new Error('not on the list: '+Object.keys(miss).join(' | '));
     } },
 

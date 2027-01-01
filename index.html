@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.81 -->
+<!-- Tony's Recipes Collection v41.82 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7664,6 +7664,7 @@ function bellResendRunning() {
     if (ms > 1000) bellSet(t.bell, ms, i18nPhrase('⏰ Time is up'), t.lines || '');
   });
   if (typeof ktmBellSet === 'function') ktmBellSet();
+  if (typeof window.eggBell === 'function') window.eggBell();
 }
 // ⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked (shown where the server can)
 function bellRefreshSettings() {
@@ -7687,11 +7688,11 @@ document.addEventListener('visibilitychange', function(){
   if (/^[A-Za-z0-9_.:-]{1,80}$/.test(t)) {
     var rest = location.search.replace(/[?&]timer=[^&]*/, '').replace(/^&/, '?');
     try { history.replaceState(history.state, '', location.pathname + rest + location.hash); } catch(e) {}
-    setTimeout(function(){ bellQuietDone(); if (t === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (typeof slowFromBell === 'function') slowFromBell(t); }, 600);
+    setTimeout(function(){ bellQuietDone(); if (t === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (t === 'egg') openEgg(); else if (typeof slowFromBell === 'function') slowFromBell(t); }, 600);
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
     var d = e.data || {};
-    if (d.type === 'mkn-timer') { bellQuietDone(); if (d.timer === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (typeof slowFromBell === 'function') slowFromBell(String(d.timer || '')); }
+    if (d.type === 'mkn-timer') { bellQuietDone(); if (d.timer === 'hourglass' && typeof openKitchenTimer === 'function') openKitchenTimer(); else if (d.timer === 'egg') openEgg(); else if (typeof slowFromBell === 'function') slowFromBell(String(d.timer || '')); }
   });
 })();
 window.bellSet = bellSet; window.bellCancel = bellCancel; window.bellState = bellState; window.bellOffer = bellOffer;
@@ -13671,7 +13672,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.81';
+var APP_VERSION = 'v41.82';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -18026,7 +18027,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.81</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.82</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18118,7 +18119,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.81</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.82</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18304,7 +18305,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             </div>
           </div>
           <div class="more-sec set-group" data-sec="tools" data-group="tools">
-            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the wise owl and the kitchen fire brigade" onclick="moreGroup('tools')">🧰 Tools</button>
+            <button type="button" class="drop-item set-head" aria-expanded="false" title="The shopping list, the meal plan, the Work Planner, slow projects, the timer, the calculator, the measurement converter, the butcher’s cow, the spice merchant, the fishmonger’s stall, the egg, the wise owl and the kitchen fire brigade" onclick="moreGroup('tools')">🧰 Tools</button>
             <div class="set-body">
             <!-- v41.42 — Tony, 27 Dec 2026: "a shopping list app inside the Tools menu, which could be opened independently by clicking an icon" -->
             <button class="drop-item" id="shopMenuItem" title="One list for the whole kitchen, by department" onclick="closeDrop('moreDrop');openShop()">🛒 Shopping list</button>
@@ -18321,6 +18322,9 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
             <button class="drop-item" id="cowItem" title="Every cut of beef: its number, its name in other countries, how to cook it, and your recipes with it" onclick="closeDrop('moreDrop');openCow()">🐄 The butcher’s cow</button>
             <!-- v41.75 — Tony, 31 Dec 2026, of six ideas: "I like 3 and 6" -->
             <button class="drop-item" id="spiceItem" title="Baharat, hawaij, garam masala and more: what is in each mix, and how many spoons for your jar" onclick="closeDrop('moreDrop');openSpice()">🧂 The spice merchant</button>
+            <!-- v41.82 — Tony, 1 Jan 2027, of six ideas: "I like 3 and 5" -->
+            <button class="drop-item" id="fishItem" title="Fish on ice: their names in other countries, how to tell that one is fresh, the bones, how to cook it and what can take its place" onclick="closeDrop('moreDrop');openFish()">🐟 The fishmonger’s stall</button>
+            <button class="drop-item" id="eggItem" title="One egg, cut in half: from runny to hard, and a timer with the right minutes" onclick="closeDrop('moreDrop');openEgg()">🥚 The egg</button>
             <button class="drop-item" id="whyItem" title="Why rest the meat? Why cold butter? Short answers to what a recipe does not explain" onclick="closeDrop('moreDrop');openWhy()">🦉 The wise owl</button>
             <button class="drop-item" id="fireItem" title="Too salty, a split sauce, hard caramel: what to do now, even without a connection" onclick="closeDrop('moreDrop');openFire()">🚒 Kitchen fire brigade</button>
             </div>
@@ -32606,7 +32610,7 @@ function closeM(id){
   if (id === 'planRunOverlay' && typeof planRunClose === 'function') { planRunClose(); return; }
   if (id === 'mealOverlay' || id === 'mealPickOverlay' || id === 'mealShopOverlay' || id === 'mealHistOverlay') { mealCloseOne(id); return; }   // v41.37
   if (/^shop(Change|Order|Pick|Icon|Look|Lists|List|Own)?Overlay$/.test(id)) { shopCloseOne(id); return; }   // v41.42
-  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit|spice|spiceOne|why|whyEdit)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
+  if (/^(cow|slow|slowOne|slowEdit|fire|fireOne|fireEdit|spice|spiceOne|why|whyEdit|fish|fishOne|fishFresh|egg)Overlay$/.test(id)) { kitchenToolClose(id); return; }   // v41.67
   if (id === 'planAddOverlay') { var pa = document.getElementById(id); if (pa) pa.remove(); return; }
   if (!document.getElementById(id)) return;
   if (id === 'viewOverlay' && typeof recentPartLeave === 'function') { try { recentPartLeave(); } catch(e) {} }   // v40.20 — while it can still be measured
@@ -43610,7 +43614,7 @@ var HELP_SYSTEM_PROMPT = [
   (APP_CONFIG.environment === 'live' ? "Tony's Recipes Collection" : (APP_CONFIG.brandName || 'My Kitchen Notes')) + " is a single-page web app hosted at " + APP_CONFIG.siteOrigin + APP_CONFIG.sitePath,
   "It stores recipes in Firebase Firestore (cloud) and localStorage (offline). All AI features route through a Cloudflare Worker.",
   "THE HEADER'S MENUS: ··· More, 📁 Files & backup (📁 Files on a narrow phone) and + Add Recipe; ⚙️ is Settings.",
-  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, 🏺 slow projects, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter, 🐄 the butcher’s cow, 🧂 the spice merchant, 🦉 the wise owl, 🚒 the kitchen fire brigade), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
+  "- ··· MORE shows five headings: 💡 Ideas (Explore, Suggest, What can I make), 🧰 Tools (🛒 the shopping list, 📅 the weekly meal plan, 🗓️ the Work Planner, 🏺 slow projects, ⏳ the timer, 🧮 the calculator, ⚖️ the measurement converter, 🐄 the butcher’s cow, 🧂 the spice merchant, 🐟 the fishmonger’s stall, 🥚 the egg, 🦉 the wise owl, 🚒 the kitchen fire brigade), 🏡 Kitchens and people (connecting with another household, the chats, recipes sent to you and by you, sharing the app), 📱 WhatsApp, and 🧹 Tidy up (auto-tag diet types, auto-fetch missing photos). Tap a heading to open what is under it, right in the menu (the headings below move down); tap it again, or another heading, to close it — as in ⚙️ Settings. A heading with nothing under it on your copy is not shown.",
   "",
   "=== BROWSING & FILTERING ===",
   "- Recipes are shown in List or Grid view (toggle top-right)",
@@ -43766,6 +43770,17 @@ var HELP_SYSTEM_PROMPT = [
   "- HOW: tap a sack: its card says what is in the mix, what it is good for and what allergies should know (sesame, nuts, mustard), with a jar that shows each spice as a layer. Choose How big is your jar?: 30, 60, 100 or 200 ml (1, 2, 4 or 8 fl oz with American measures), and the card says how many level spoons of each. The numbers are rounded down so that the whole mix fits in the jar. Shake the jar mixes the layers. Every kitchen has its own version of such a mix: it is a good one to start from, not the only right one.",
   "- A SPICE IS MISSING: tap it in the list: the card says what to use in its place, and how much, or that the mix is good without it. What is missing: to the shopping list sends only those to the 🛒 shopping list; All of it sends every spice.",
   "- FROM A RECIPE: an ingredient that is one of these mixes (baharat, garam masala, Hawaij for soup) has a small sack beside it. A tap opens the card with one jar size more: Just for the recipe, so that you can mix only the 2 teaspoons it asks for. The card also lists your own recipes with that mix.",
+  "=== 🐟 THE FISHMONGER'S STALL (v41.82; also asked as 'which fish can I use instead', 'what is branzino in Hebrew', 'is this fish fresh', 'which fish has few bones', 'how do I know that fish is cooked', 'names of fish in other countries', 'the small fish beside an ingredient') ===",
+  "- WHERE: ··· More → 🧰 Tools → 🐟 The fishmonger’s stall [GO:fish-stall]. Twenty-four fish drawn on ice, in three crates: mild and white, firm and meaty, rich and oily. It works without a connection and does not use the AI.",
+  "- A FISH: tap it: what it is like and how best to cook it, how many bones it has and where they lie, what can take its place, its names in Israel, the United States, Britain, Argentina, Spain, Brazil, France, Germany and Italy, and your own recipes with it. A name that is missing for a country was left out because it is not certain. 🛒 puts the fish on the shopping list. Names change from country to country and from shop to shop, so a name abroad is the nearest one; in Israel one word, bakala, is said of both cod and hake: ask which of the two it is.",
+  "- FINDING ONE: write a name at the top in any language ('branzino', 'atún', 'מוסר'), or tap Few bones, On the grill, In a pan, In the oven or In a sauce or a soup to see only the fish that suit (tap again for all of them).",
+  "- IS IT FRESH?: the yellow button beside the pelican, and in every fish's card: the eyes, the gills, the flesh and the smell, what to look for in fillets and in a fish that was frozen, how long it keeps at home (two days at most in the fridge), when it is done (63 °C / 145 °F in the middle) and what to know before eating it raw. Tuna, mackerel, sardines, herring, anchovies, bonito and amberjack also say that they must stay cold all the way home: if they get warm, cooking does not make them safe again.",
+  "- FROM A RECIPE: an ingredient that names one of these fish has a small 🐟 beside it; a tap opens that fish over the recipe, and The whole stall shows the others. Fish from a can, fish sauce, stock and roe have none: there is no fish to choose there.",
+  "=== 🥚 THE EGG (v41.82; also asked as 'how long to boil an egg', 'soft-boiled egg', 'hard-boiled egg', 'jammy egg for ramen', 'egg timer', 'the small egg beside a step') ===",
+  "- WHERE: ··· More → 🧰 Tools → 🥚 The egg [GO:the-egg], or the small 🥚 beside an ingredient or a step that boils eggs; from 'hard-boiled' or 'soft-boiled' it opens at that one. It works without a connection and does not use the AI.",
+  "- HOW: one egg, cut in half. Move the slider from runny to hard, or tap Runny, Jammy, Creamy or Hard-boiled, and the yolk changes before your eyes. Then say how big the egg is (S, M, L or XL; medium, large, extra large or jumbo with American measures) and where it is from: The fridge or The counter. A bigger or a colder egg takes longer. All of it is remembered on this device for the next time.",
+  "- THE TIMER: lower the egg into water that is already boiling, and tap the big button with the minutes. The egg cooks along in the drawing, a small 🥚 with the time left stands in the header, and you can close the window; it also goes on when the app is closed and opened again. It rings like the ⏳ timer, and on a locked phone with a notification if you allow it. Then put the egg in cold water, so that it stops cooking. It has a time of its own, so the ⏳ timer and the timers of the steps can run beside it.",
+  "- GOOD TO KNOW: the minutes are for an egg that goes from the fridge or the counter into boiling water, near sea level: a medium egg from the fridge takes about 6 minutes for runny, 7½ for jammy, 9 for creamy and 11½ for hard. High in the mountains it needs a little longer. For small children, older people, somebody who is pregnant or somebody with a weak immune system, choose Hard-boiled. The grey-green ring of an egg that cooked too long is not pretty, but harmless.",
   "=== 🦉 THE WISE OWL (v41.75; also asked as 'why do I rest the meat', 'why cold butter', 'explain this step', 'the small owl beside a step', 'the small face beside a step', 'how do I turn off the owl') ===",
   "- WHAT IT IS: a small owl beside a step of an open recipe, where the step asks for something without saying why: rest the meat, cold butter, one egg at a time. Tap it: two short sentences answer under the step. Tap again, or ✕, to close it. More questions opens the owl's own window. It explains before something goes wrong; the 🚒 fire brigade helps after.",
   "- THE OWL'S WINDOW: ··· More → 🧰 Tools → 🦉 The wise owl [GO:wise-owl]: all 56 questions of the owl as notes on a fridge door, in six groups: meat and fish, pots and pans, pasta rice and beans, dough and bread, cakes and biscuits, cream chocolate and sugar.",
@@ -44667,6 +44682,8 @@ var HELP_PLACES = [
   ['butchers-cow', '··· More → 🧰 Tools → 🐄 The butcher’s cow', 'openCow', 'open'],
   ['fire-brigade', '··· More → 🧰 Tools → 🚒 Kitchen fire brigade', 'openFire', 'open'],   // v41.72
   ['spice-merchant', '··· More → 🧰 Tools → 🧂 The spice merchant', 'openSpice', 'open'],   // v41.75
+  ['fish-stall', '··· More → 🧰 Tools → 🐟 The fishmonger’s stall', 'openFish', 'open'],   // v41.82
+  ['the-egg', '··· More → 🧰 Tools → 🥚 The egg', 'openEgg', 'open'],
   ['wise-owl', '··· More → 🧰 Tools → 🦉 The wise owl', 'openWhy', 'open'],
   ['timer-bell', '⚙️ → ♿ Accessibility → ⏰ Timers ring when the phone is locked', '#bellToggleItem', 'show'],
   ['timer-sound', '⚙️ → ♿ Accessibility → ⏲️ Timer sound', '#timerSoundItem', 'show'],   // v40.19
@@ -52687,6 +52704,11 @@ function openFire(what) { return kitchenTool(function () { return window.fireOpe
 // window, and a small door in every open recipe: 🧂 beside a spice mix, the owl's face beside a step it has a question about.
 function openSpice(what) { return kitchenTool(function () { return window.spiceOpen(what); }); }
 function openWhy(what) { return kitchenTool(function () { return window.whyOpen(what); }); }
+// v41.82 — 🐟 THE FISHMONGER'S STALL and 🥚 THE EGG (kitchen-tools.js). Tony, 1 Jan 2027, of six ideas: "I like 3 and 5". A 🐟 stands beside an
+// ingredient that names a fish, a 🥚 beside a line that boils eggs. An egg that was cooking when the app was closed goes on by the clock.
+function openFish(what) { return kitchenTool(function () { return window.fishOpen(what); }); }
+function openEgg(what) { return kitchenTool(function () { return window.eggOpen(what); }); }
+setTimeout(function () { var d = ''; try { d = localStorage.getItem('mkn_egg') || ''; } catch (e) {} if (/"r":\{/.test(d)) loadKitchenTools().catch(function () {}); }, 1200);
 function recipeExtras(id) {   // after a recipe is drawn; without the file (no connection yet) the recipe is as it always was
   var m = document.getElementById(id); if (!m || !m.querySelector('.recipe-columns')) return Promise.resolve(false);
   return loadKitchenTools().then(function () { return window.recipeTools(m); }).catch(function (e) { dlog('[tools]', e && e.message); return false; });
@@ -52792,6 +52814,7 @@ function kitchenToolClose(id) {   // closeM's: each window is made when opened
   if (typeof window.fireClosed === 'function') window.fireClosed(id);
   if (typeof window.spiceClosed === 'function') window.spiceClosed(id);
   if (typeof window.whyClosed === 'function') window.whyClosed(id);
+  if (typeof window.fishClosed === 'function') window.fishClosed(id);
 }
 function slowKept() {   // a project in this kitchen, as this device last knew it?
   var d = ''; try { d = localStorage.getItem('mkn_slow_' + (planCloud() ? _household.hid : 'device')) || ''; } catch (e) {}
@@ -52821,7 +52844,7 @@ function slowForget() {   // another account on this device: its photos, its rem
   return kvKeys('slowimg:').then(function (l) { return Promise.all(l.map(kvDel)); }).catch(function () {});
 }
 function slowFromBell(key) { var m = /^slow:[0-9-]{10}(?::(p[0-9a-z]{6,24}))?$/.exec(key); return m ? openSlow(m[1] ? { id: m[1] } : null) : false; }
-window.openSpice = openSpice; window.openWhy = openWhy; window.recipeExtras = recipeExtras; window.openFire = openFire; window.fireBtn = fireBtn; window.fetchToolsAhead = fetchToolsAhead; window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
+window.openSpice = openSpice; window.openWhy = openWhy; window.openFish = openFish; window.openEgg = openEgg; window.recipeExtras = recipeExtras; window.openFire = openFire; window.fireBtn = fireBtn; window.fetchToolsAhead = fetchToolsAhead; window.openCow = openCow; window.cowSay = cowSay; window.openSlow = openSlow; window.loadKitchenTools = loadKitchenTools; window.cowCutsInLine = cowCutsInLine; window.cowCutsOf = cowCutsOf; window.cowBtn = cowBtn;
 window.slowBtn = slowBtn; window.slowKindOf = slowKindOf; window.slowFromRecipe = slowFromRecipe; window.slowWake = slowWake; window.slowKept = slowKept; window.fireWaits = fireWaits; window.whyWaits = whyWaits; window.slowForget = slowForget; window.slowFromBell = slowFromBell; window.kitchenToolClose = kitchenToolClose;
 
 function openCalcModal() {
