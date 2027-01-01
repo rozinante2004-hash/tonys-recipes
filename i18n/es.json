@@ -1,7 +1,7 @@
 {
  "lang": "es",
  "updatedAt": 1798727658634,
- "count": 4595,
+ "count": 4607,
  "strings": {
   "\"Add to Home Screen\"": "Añadir a pantalla de inicio",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4597,6 +4597,18 @@
   "These words are too short: the owl would be beside too many steps.": "Estas palabras son demasiado cortas: el búho saldría junto a demasiados pasos.",
   "On the fridge: {1}": "En la nevera: {1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Solo puede quitar la pregunta quien la escribió o quien lleva la cocina.",
-  "Remove this question?": "¿Quitar esta pregunta?"
+  "Remove this question?": "¿Quitar esta pregunta?",
+  "Add a question of your own to this ingredient or step": "Añadir una pregunta tuya a este ingrediente o paso",
+  "Tap an ingredient or a step first, then 🦉": "Toca primero un ingrediente o un paso y luego 🦉",
+  "🦉 The wise owl in this recipe": "🦉 El búho sabio en esta receta",
+  "this question is no longer there": "esta pregunta ya no existe",
+  "Take the owl off this line": "Quitar el búho de esta línea",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "Toca un ingrediente o un paso y luego 🦉 para poner a su lado una pregunta y una respuesta tuyas.",
+  "Beside:": "Junto a:",
+  "Beside steps of other recipes too?": "¿También junto a pasos de otras recetas?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Escribe palabras que tenga un paso así, separadas por comas. O déjalo vacío: entonces solo estará aquí y en la ventana del búho.",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "La pregunta está guardada. El búho está apagado en este dispositivo, así que aquí no la verás junto a las recetas.",
+  "Changed.": "Cambio guardado.",
+  "The owl will be there once the recipe is saved.": "El búho estará ahí cuando guardes la receta."
  }
 }

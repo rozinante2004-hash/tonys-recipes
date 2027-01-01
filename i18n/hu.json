@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798727658634,
- "count": 4384,
+ "count": 4396,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -4386,6 +4386,18 @@
   "These words are too short: the owl would be beside too many steps.": "Ezek a szavak túl rövidek: a bagoly túl sok lépés mellett jelenne meg.",
   "On the fridge: {1}": "A hűtőn: {1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "A kérdést csak az veheti le, aki írta, vagy aki a konyhát vezeti.",
-  "Remove this question?": "Leveszed ezt a kérdést?"
+  "Remove this question?": "Leveszed ezt a kérdést?",
+  "Add a question of your own to this ingredient or step": "Saját kérdés hozzáadása ehhez a hozzávalóhoz vagy lépéshez",
+  "Tap an ingredient or a step first, then 🦉": "Előbb koppints egy hozzávalóra vagy egy lépésre, aztán a 🦉 gombra",
+  "🦉 The wise owl in this recipe": "🦉 A bölcs bagoly ebben a receptben",
+  "this question is no longer there": "ez a kérdés már nincs meg",
+  "Take the owl off this line": "A bagoly levétele erről a sorról",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "Koppints egy hozzávalóra vagy egy lépésre, majd a 🦉 gombra, hogy saját kérdést és választ tegyél mellé.",
+  "Beside:": "Emellett:",
+  "Beside steps of other recipes too?": "Más receptek lépései mellett is?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Írj be olyan szavakat, amelyek egy ilyen lépésben szerepelnek, vesszővel elválasztva. Vagy hagyd üresen: akkor csak itt és a bagoly ablakában lesz.",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "A kérdés el van mentve. A bagoly ezen az eszközön ki van kapcsolva, ezért itt nem látod a receptek mellett.",
+  "Changed.": "Módosítva.",
+  "The owl will be there once the recipe is saved.": "A bagoly ott lesz, amint elmented a receptet."
  }
 }

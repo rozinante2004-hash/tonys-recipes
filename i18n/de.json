@@ -1,7 +1,7 @@
 {
  "lang": "de",
  "updatedAt": 1798727658634,
- "count": 4595,
+ "count": 4607,
  "strings": {
   "\"Add to Home Screen\"": "Zum Home-Bildschirm hinzufügen",
   "\"Open Bring!\"": "Bring! öffnen",
@@ -4597,6 +4597,18 @@
   "These words are too short: the owl would be beside too many steps.": "Diese Wörter sind zu kurz: Die Eule stünde neben zu vielen Schritten.",
   "On the fridge: {1}": "Am Kühlschrank: {1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Nur wer die Frage geschrieben hat oder wer die Küche leitet, kann sie entfernen.",
-  "Remove this question?": "Diese Frage entfernen?"
+  "Remove this question?": "Diese Frage entfernen?",
+  "Add a question of your own to this ingredient or step": "Eine eigene Frage zu dieser Zutat oder diesem Schritt hinzufügen",
+  "Tap an ingredient or a step first, then 🦉": "Tippe zuerst auf eine Zutat oder einen Schritt, dann auf 🦉",
+  "🦉 The wise owl in this recipe": "🦉 Die weise Eule in diesem Rezept",
+  "this question is no longer there": "diese Frage gibt es nicht mehr",
+  "Take the owl off this line": "Die Eule von dieser Zeile nehmen",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "Tippe auf eine Zutat oder einen Schritt und dann auf 🦉, um eine eigene Frage mit Antwort danebenzustellen.",
+  "Beside:": "Neben:",
+  "Beside steps of other recipes too?": "Auch neben Schritten anderer Rezepte?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Schreib Wörter, die in so einem Schritt stehen, mit einem Komma dazwischen. Oder lass es leer: Dann steht die Frage nur hier und im Fenster der Eule.",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "Die Frage ist gespeichert. Die Eule ist auf diesem Gerät ausgeschaltet, daher siehst du sie hier nicht neben Rezepten.",
+  "Changed.": "Geändert.",
+  "The owl will be there once the recipe is saved.": "Die Eule steht dort, sobald das Rezept gespeichert ist."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798727658634,
- "count": 4505,
+ "count": 4517,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -4507,6 +4507,18 @@
   "These words are too short: the owl would be beside too many steps.": "Queste parole sono troppo corte: il gufo starebbe accanto a troppi passaggi.",
   "On the fridge: {1}": "Sul frigo: {1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Può togliere la domanda solo chi l’ha scritta o chi gestisce la cucina.",
-  "Remove this question?": "Togliere questa domanda?"
+  "Remove this question?": "Togliere questa domanda?",
+  "Add a question of your own to this ingredient or step": "Aggiungi una tua domanda a questo ingrediente o passaggio",
+  "Tap an ingredient or a step first, then 🦉": "Tocca prima un ingrediente o un passaggio, poi 🦉",
+  "🦉 The wise owl in this recipe": "🦉 Il gufo saggio in questa ricetta",
+  "this question is no longer there": "questa domanda non c’è più",
+  "Take the owl off this line": "Togli il gufo da questa riga",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "Tocca un ingrediente o un passaggio, poi 🦉, per mettergli accanto una domanda e una risposta tue.",
+  "Beside:": "Accanto a:",
+  "Beside steps of other recipes too?": "Anche accanto a passaggi di altre ricette?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Scrivi parole che ci sono in un passaggio così, separate da virgole. Oppure lascia vuoto: allora la domanda sta solo qui e nella finestra del gufo.",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "La domanda è salvata. Il gufo è spento su questo dispositivo, quindi qui non la vedrai accanto alle ricette.",
+  "Changed.": "Modifica salvata.",
+  "The owl will be there once the recipe is saved.": "Il gufo sarà lì quando avrai salvato la ricetta."
  }
 }

@@ -1,7 +1,7 @@
 {
  "lang": "ru",
  "updatedAt": 1798727658634,
- "count": 4895,
+ "count": 4907,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
   "\"One item away\" filter ({1}f.{2})": "Фильтр «Не хватает одного» ({1}ф.{2})",
@@ -4897,6 +4897,18 @@
   "These words are too short: the owl would be beside too many steps.": "Эти слова слишком короткие: сова появилась бы рядом со слишком многими шагами.",
   "On the fridge: {1}": "На холодильнике: {1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "Убрать вопрос может только тот, кто его написал, или тот, кто управляет кухней.",
-  "Remove this question?": "Убрать этот вопрос?"
+  "Remove this question?": "Убрать этот вопрос?",
+  "Add a question of your own to this ingredient or step": "Добавить свой вопрос к этому ингредиенту или шагу",
+  "Tap an ingredient or a step first, then 🦉": "Сначала нажмите на ингредиент или шаг, затем на 🦉",
+  "🦉 The wise owl in this recipe": "🦉 Мудрая сова в этом рецепте",
+  "this question is no longer there": "этого вопроса больше нет",
+  "Take the owl off this line": "Убрать сову с этой строки",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "Нажмите на ингредиент или шаг, затем на 🦉, чтобы поместить рядом свой вопрос и ответ.",
+  "Beside:": "Рядом со строкой:",
+  "Beside steps of other recipes too?": "Рядом с шагами других рецептов тоже?",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "Напишите через запятую слова, которые есть в таком шаге. Или оставьте поле пустым: тогда вопрос будет только здесь и в окне совы.",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "Вопрос сохранён. На этом устройстве сова выключена, поэтому здесь вы не увидите его рядом с рецептами.",
+  "Changed.": "Изменения сохранены.",
+  "The owl will be there once the recipe is saved.": "Сова появится там, когда вы сохраните рецепт."
  }
 }

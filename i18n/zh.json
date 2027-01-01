@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798727658634,
- "count": 4600,
+ "count": 4612,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -4602,6 +4602,18 @@
   "These words are too short: the owl would be beside too many steps.": "这些词太短：猫头鹰会出现在太多步骤旁。",
   "On the fridge: {1}": "已贴到冰箱上：{1}",
   "Only the person who wrote the question, or whoever runs the kitchen, can remove it.": "只有写下问题的人或管理厨房的人才能移除它。",
-  "Remove this question?": "要移除这个问题吗？"
+  "Remove this question?": "要移除这个问题吗？",
+  "Add a question of your own to this ingredient or step": "给这个食材或步骤添加你自己的问题",
+  "Tap an ingredient or a step first, then 🦉": "先点一个食材或步骤，再点 🦉",
+  "🦉 The wise owl in this recipe": "🦉 这个食谱里的智慧猫头鹰",
+  "this question is no longer there": "这个问题已经不在了",
+  "Take the owl off this line": "把猫头鹰从这一行移除",
+  "Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.": "点一个食材或步骤，再点 🦉，就能在旁边放上你自己的问题和答案。",
+  "Beside:": "旁边是：",
+  "Beside steps of other recipes too?": "其他食谱的步骤旁也显示吗？",
+  "Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl’s window.": "写下这类步骤里会出现的词，用逗号隔开。也可以留空：那样它只出现在这里和猫头鹰的窗口里。",
+  "It is kept. The owl is switched off on this device, so you will not see it beside recipes here.": "问题已保存。这台设备上猫头鹰已关闭，所以在这里你不会在食谱旁看到它。",
+  "Changed.": "已更改。",
+  "The owl will be there once the recipe is saved.": "保存食谱后，猫头鹰就会出现在那里。"
  }
 }

@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.77 -->
+<!-- Tony's Recipes Collection v41.78 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13659,7 +13659,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.77';
+var APP_VERSION = 'v41.78';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -15914,6 +15914,9 @@ a.rlink { color: var(--terracotta); text-decoration: underline; text-underline-o
 .rl-edit-gone { color: var(--muted); font-style: italic; }
 .rl-edit-x { margin-inline-start: auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--card-bg); color: var(--muted); cursor: pointer; flex-shrink: 0; }
 .rl-edit-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.owl-row { flex-wrap: nowrap; } .owl-row + .owl-row { border-top: 1px dashed var(--border); margin-top: 3px; padding-top: 6px; } .owl-row > div { flex: 1; min-width: 0; }
+.owl-row .rl-edit-words { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .owl-row .rl-edit-gone { display: block; padding: 4px 0; }
+.owl-row .rl-edit-to { display: block; background: none; border: 0; font: inherit; line-height: 1.35; padding: 4px 0 6px; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
 .collection-actions-label { margin: 18px 0 8px; padding-top: 12px; border-top: 2px solid var(--terracotta);
   font-size: 13px; font-weight: 700; color: var(--heading); }
 .collection-actions-label span { display: block; font-weight: 400; font-size: 11.5px;
@@ -18011,7 +18014,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.77</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.78</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18103,7 +18106,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.77</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.78</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18616,11 +18619,12 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
           </div>
           <div id="ingsRows"></div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" onclick="addIngRow()" style="flex:2;font-size:13px;color:var(--terracotta);background:none;border:1.5px dashed var(--terracotta);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">+ Add ingredient</button>
+        <div class="ing-tools" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" onclick="addIngRow()" style="flex:2 0 auto;font-size:13px;color:var(--terracotta);background:none;border:1.5px dashed var(--terracotta);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">+ Add ingredient</button>
           <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('ings')" aria-label="Bold" title="Bold — the selected words of the ingredient you are in, or its word under the cursor (Ctrl+B)" style="flex:none;padding:6px 14px;font-size:14px;"><b data-no-i18n>B</b></button>
           <button type="button" class="step-tool-btn rl-tool-btn" style="flex:none;padding:6px 12px;font-size:14px;" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="rlTool()" aria-label="Link to a recipe" title="Link the marked words to another recipe (Ctrl+K)">🔗</button>
-          <button type="button" onclick="addIngSubRow('')" title="A heading that groups the lines below it, e.g. Brine option #1" style="flex:1;font-size:13px;color:var(--muted);background:none;border:1.5px dashed var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">&#9656; Sub-title</button>
+          <button type="button" class="step-tool-btn owl-tool-btn" style="flex:none;padding:6px 12px;font-size:14px;" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="owlTool('ings')" aria-label="Add a question of your own to this ingredient or step" title="Add a question of your own to this ingredient or step">🦉</button>
+          <button type="button" onclick="addIngSubRow('')" title="A heading that groups the lines below it, e.g. Brine option #1" style="flex:1 0 auto;font-size:13px;color:var(--muted);background:none;border:1.5px dashed var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-family:'DM Sans','Heebo',sans-serif;">&#9656; Sub-title</button>
         </div>
         <!-- Hidden textarea for backward compatibility with saveRecipe parser -->
       </div>
@@ -18629,6 +18633,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
         <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:wrap;">
           <button type="button" class="step-tool-btn bold-tool-btn" onmousedown="event.preventDefault()" onclick="boldTool('steps')" aria-label="Bold" title="Bold — the selected words, or the word the cursor is in (Ctrl+B)"><b data-no-i18n>B</b></button>
           <button type="button" class="step-tool-btn rl-tool-btn" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="rlTool()" aria-label="Link to a recipe" title="Link the marked words to another recipe (Ctrl+K)">🔗</button>
+          <button type="button" class="step-tool-btn owl-tool-btn" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()" onclick="owlTool('steps')" aria-label="Add a question of your own to this ingredient or step" title="Add a question of your own to this ingredient or step">🦉</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolSub()" title="Make this line — or every selected line — a sub-title (no step number)">&#9656; Sub-title</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolIndent(1)" aria-label="Indent this line, or the selected lines" title="Indent this line, or the selected lines">&#8677;</button>
           <button type="button" class="step-tool-btn" onmousedown="event.preventDefault()" onclick="stepToolIndent(-1)" aria-label="Outdent this line, or the selected lines" title="Outdent this line, or the selected lines">&#8676;</button>
@@ -18649,6 +18654,11 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       <div class="form-group">
         <div class="form-label">🔗 Links to other recipes</div>
         <div id="f-links" class="rl-edit"></div>
+      </div>
+      <!-- v41.78 — Tony: an owl of one's own beside one ingredient or step -->
+      <div class="form-group">
+        <div class="form-label">🦉 The wise owl in this recipe</div>
+        <div id="f-owls" class="rl-edit"></div>
       </div>
       <div class="form-group" style="display:flex;align-items:center;gap:10px;padding:4px 0;">
         <label style="font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;">
@@ -20832,6 +20842,7 @@ function historySnapshot(r) {
   // was silently useless for every collection from v36.0, and Restore would
   // have restored nothing over the top of the real thing.
   if (Array.isArray(r.parts) && r.parts.length) snap.parts = JSON.parse(JSON.stringify(r.parts));
+  if (r.owls && r.owls.length) snap.owls = JSON.parse(JSON.stringify(r.owls));   // v41.78 — an owl is found by the words its line had then
   return snap;
 }
 function pushHistory(r) {
@@ -20859,6 +20870,7 @@ async function restoreVersion(id, idx) {
   // or the old parts would outlive the version that held them.
   if (Array.isArray(v.parts) && v.parts.length) r.parts = JSON.parse(JSON.stringify(v.parts));
   else delete r.parts;
+  if (v.owls) r.owls = v.owls.concat(r.owls || []);   // v41.78 — those of that version, and today's where their line is the same
   normalizeRecipe(r);           // owns the parts/flat invariant
   r.nutrition = null;           // the numbers described the other version
   r.updatedAt = Date.now();
@@ -22967,6 +22979,8 @@ var I18N_EXTRA = [
   '\uD83D\uDD17 Link to a recipe', 'The words:', 'Search your recipes', 'No recipe by that name', 'not among your recipes now',
   'Remove this link', '\u2190 Back', 'Back to the recipe you came from', 'Link to a recipe', 'That recipe is no longer here',
   'Mark words in an ingredient, the method or the notes, then tap \uD83D\uDD17 to link them to another recipe.',
+  'Add a question of your own to this ingredient or step', 'Tap an ingredient or a step first, then \uD83E\uDD89', '\uD83E\uDD89 The wise owl in this recipe', 'this question is no longer there', 'Take the owl off this line',
+  'Tap an ingredient or a step, then \uD83E\uDD89, to put a question and an answer of your own beside it.',
   'Mark the words first \u2014 in an ingredient, the method or the notes \u2014 then tap \uD83D\uDD17',
   'Mark words on one line', 'Mark a few words, not a whole sentence', '\uD83D\uDD17 Linked to \u201C{1}\u201D',
   // v39.52 — a collection's contents (drawn only for a collection, which no harvest opens)
@@ -27967,7 +27981,8 @@ window.conflictBannerHtml = conflictBannerHtml;
 // `pfx` is the tick namespace ('ing' or 'ing-p0'), which is what stops ticking
 // the soup's onion from ticking the risotto's. Keys are the index in the LINES
 // array, so they stay stable whether or not headings are present.
-function ingredientLinesHtml(lines, pfx, awkOut, lk) {   // lk: rlPrep — the recipe's links (v39.53)
+function ingredientLinesHtml(lines, pfx, awkOut, lk, owls) {   // lk: rlPrep — the recipe's links (v39.53); owls: its own owls (v41.78)
+  var ow = owlsAt(owls, lines, 1);
   return (lines || []).map(function(i, ii) {
     if (isSubLine(i)) return '<li class="line-sub' + (lineIndented(i) ? ' line-sub-indent' : '')
       + '" dir="auto">' + escB(i.sub) + '</li>';
@@ -27977,7 +27992,7 @@ function ingredientLinesHtml(lines, pfx, awkOut, lk) {   // lk: rlPrep — the r
     if (awkOut && awkwardCount(noBold(i.n), sc)) awkOut.push(noBold(i.n));
     var key = pfx + '-' + ii;
     return '<li dir="auto"' + (lineIndented(i) ? ' class="line-indent"' : '')
-      + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + ii + ')">'
+      + (ow[ii] ? ' data-owl="' + escA(ow[ii]) + '"' : '') + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + ii + ')">'
       + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="' + escA(waSay('Mark {1} as added', noBold(i.n))) + '" '
       + 'onclick="toggleTick(\'' + key + '\',event)"></button>'
       + '<span class="line-text">' + rlHtml(escB(i.n), lk) + '</span><span class="ing-amount">'
@@ -28122,8 +28137,8 @@ window.dynBase = dynBase; window.dynParse = dynParse; window.dynNumber = dynNumb
 window.dynLive = dynLive; window.dynSettle = dynSettle; window.dynRefresh = dynRefresh; window.awkNoteHtml = awkNoteHtml; window.toggleDynamic = toggleDynamic; window.multPreset = multPreset;
 // The step number counts REAL steps only — a heading takes no number, so
 // "Brine option #1" sitting between steps 3 and 4 must not make the next one 5.
-function stepLinesHtml(lines, pfx, timerPfx, ings, lk) {
-  var num = 0, ingSet = viewMult !== 1 ? stepIngWords(ings) : null;    // v38.08 — the method scales too
+function stepLinesHtml(lines, pfx, timerPfx, ings, lk, owls) {
+  var ow = owlsAt(owls, lines, 0), num = 0, ingSet = viewMult !== 1 ? stepIngWords(ings) : null;    // v38.08 — the method scales too
   return (lines || []).map(function(s, si) {
     if (isSubLine(s)) return '<li class="line-sub' + (lineIndented(s) ? ' line-sub-indent' : '')
       + '" dir="auto">' + escB(s.sub) + '</li>';
@@ -28141,7 +28156,7 @@ function stepLinesHtml(lines, pfx, timerPfx, ings, lk) {
         + fmtClock(t.secs) + '</button>';
     }).join('');
     return '<li dir="' + (isHeb ? 'rtl' : 'ltr') + '"' + (cls.length ? ' class="' + cls.join(' ') + '"' : '')
-      + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + si + ')">'
+      + (ow[si] ? ' data-owl="' + escA(ow[si]) + '"' : '') + ' data-line="' + key + '" onclick="markLine(\'' + pfx + '\',' + si + ')">'
       + '<button class="tick-box" role="checkbox" aria-checked="false" aria-label="' + escA(waSay('Mark step {1} as done', num)) + '" '
       + 'onclick="toggleTick(\'' + key + '\',event)"></button>'
       + '<span class="step-num">' + num + '</span>'
@@ -28329,6 +28344,7 @@ function rlBackForget() {
 // They lead somewhere while that kitchen is linked with ours, and read as plain words otherwise.
 function rlRehome(rec, from) {
   var one = function(x) {
+    if (x) delete x.owls;                      // v41.78 — their owl's questions are in their kitchen
     if (!x || !Array.isArray(x.links)) return;
     x.links = x.links.map(function(l) {
       var h = (l && l.h) || from || '', o = { t: l && l.t, to: l && l.to };
@@ -28350,8 +28366,8 @@ function collectionSectionsHtml(r) {
   var parts = recipeParts(r);
   return parts.map(function(p, pi) {
     var awk = [], lk = rlPrep(p.links, '');            // v39.53 — each recipe's own links
-    var ings  = ingredientLinesHtml(p.ingredients, 'ing-p' + pi, awk, lk);
-    var steps = stepLinesHtml(p.steps, 'step-p' + pi, 'p' + pi + '-', p.ingredients, lk);
+    var ings  = ingredientLinesHtml(p.ingredients, 'ing-p' + pi, awk, lk, p.owls);
+    var steps = stepLinesHtml(p.steps, 'step-p' + pi, 'p' + pi + '-', p.ingredients, lk, p.owls);
 
     var awkNote = awkNoteHtml(awk);
 
@@ -28506,6 +28522,7 @@ function editPart(ref) {
   if (typeof renderDietButtons === 'function') { try { renderDietButtons(f.part.diets || []); } catch(e) {} }
   loadIngsTable(f.part.ingredients);
   _editLinks = recipeLinksClean(f.part.links); rlEditDraw();   // v39.53 — its own links
+  owlEditLoad(f.part.owls);
   // openAddModal snapshotted an EMPTY form; everything above is the part being
   // loaded, not an edit. Re-take it, or closing without touching anything would
   // claim there are unsaved changes.
@@ -28537,7 +28554,8 @@ function recipeToPart(r) {
     // v36.12 — a Dinner and a Dessert gathered together stay a Dinner and a
     // Dessert, rather than both becoming whatever the first one was.
     category: r.category, difficulty: r.difficulty,
-    links: r.links                    // v39.53 — and its links to other recipes
+    links: r.links,                   // v39.53 — and its links to other recipes
+    owls: r.owls                      // v41.78 — and the owls beside its lines
   }, 0);
 }
 // A selected COLLECTION contributes its recipes rather than becoming a part of
@@ -28869,6 +28887,7 @@ function recipeFromPart(coll, part) {
     id: nextId++,
     uid: part.uid,                    // the identity it has carried since import
     links: part.links,                // v39.53 — its links to other recipes
+    owls: part.owls,                  // v41.78
     name: part.name,
     emoji: emojiFor(part.name, part.category || coll.category),
     category: part.category || coll.category,
@@ -28942,6 +28961,7 @@ function collapseCollectionIfThin(coll) {
     coll.ingredients = last.ingredients;
     coll.steps = last.steps;
     if (last.links && last.links.length) coll.links = last.links; else delete coll.links;   // v39.53
+    if (last.owls && last.owls.length) coll.owls = last.owls; else delete coll.owls;        // v41.78
     if (last.servings) coll.servings = last.servings;
     if (last.prep) coll.prep = last.prep;
     coll.parts = [];
@@ -29032,7 +29052,7 @@ window.splitCollection = splitCollection;
 function drawView(){
   const r=recipes.find(x=>x.id===viewId); if(!r)return;
   var _awkward = [], lkR = rlPrep(r.links, '');   // v39.53 — its links to other recipes
-  const ings = ingredientLinesHtml(r.ingredients, 'ing', _awkward, lkR);
+  const ings = ingredientLinesHtml(r.ingredients, 'ing', _awkward, lkR, r.owls);
   // 3.3 — don't pretend "1.5 eggs" is a measurement; say what to do about it.
   const awkwardNote = awkNoteHtml(_awkward);
   requestWakeLock();
@@ -29164,7 +29184,7 @@ function drawView(){
       </div>
       <div class="recipe-col-steps">
       <div class="modal-section-title">Method</div>
-      <ol class="steps-list" dir="auto">${stepLinesHtml(r.steps, 'step', '', r.ingredients, lkR)}</ol>
+      <ol class="steps-list" dir="auto">${stepLinesHtml(r.steps, 'step', '', r.ingredients, lkR, r.owls)}</ol>
       </div>
       </div>`}
       ${fireBtn(r)}
@@ -30730,6 +30750,7 @@ function openAddModal(id){
   if(document.getElementById('f-source'))document.getElementById('f-source').value=r?(r.source||''):'';
   if(document.getElementById('f-notes'))document.getElementById('f-notes').value=r?(r.notes||''):'';
   _editLinks = recipeLinksClean(r && r.links); _rlSel = null; rlEditDraw();   // v39.53
+  _stepCaret = _stepCaretEnd = _boldField = null; owlEditLoad(r && r.owls);   // v41.78 — (the line last touched was another recipe's)
   // Auto-set isClip if recipe has no ingredients and no steps
   var autoClip = r ? (!r.ingredients||!r.ingredients.length) && (!r.steps||!r.steps.length||r.steps[0]==='Enjoy!') : false;
   if(document.getElementById('f-isclip'))document.getElementById('f-isclip').checked=r?(r.isClip||autoClip):false;
@@ -30775,7 +30796,7 @@ function editDraftKeep() {
   var photo = _photoTouched ? (pendingPhoto ? 1 : -1) : 0;                 // 1: another one, 0: the recipe's, -1: taken away
   try {
     localStorage.setItem(EDIT_DRAFT_KEY, JSON.stringify({ at: Date.now(), who: s ? s.uid : '', id: editingId || null, uid: r ? r.uid || '' : '', part: _editingPartRef || null, base: _editBaseAt, name: f['f-name'] || (r && r.name) || '',
-      f: f, ings: readIngsTable(), clip: on('f-isclip'), secret: on('f-secret'), emoji: selEmoji, diets: getSelectedDiets(), links: _editLinks, photo: photo }));
+      f: f, ings: readIngsTable(), clip: on('f-isclip'), secret: on('f-secret'), emoji: selEmoji, diets: getSelectedDiets(), links: _editLinks, owls: owlNow(), photo: photo }));
   } catch (e) { return false; }                                            // no room: the form itself is still there
   _editDraftMine = true;
   if (photo === 1) kvPut(EDIT_DRAFT_PHOTO, pendingPhoto).catch(function(e) { dlog('[draft] the photo was not kept', e && e.message); });
@@ -30812,7 +30833,7 @@ async function editDraftPut(d) {
   loadIngsTable(Array.isArray(d.ings) ? d.ings : []); renderDietButtons(Array.isArray(d.diets) ? d.diets : []);
   [['f-isclip', d.clip], ['f-secret', d.secret]].forEach(function(x) { var e = document.getElementById(x[0]); if (e) e.checked = !!x[1]; });
   if (d.emoji) { selEmoji = d.emoji; Array.prototype.forEach.call(document.querySelectorAll('#emojiRow .emoji-opt'), function(x) { x.classList.toggle('selected', x.textContent === d.emoji); }); }
-  _editLinks = recipeLinksClean(d.links); rlEditDraw();
+  _editLinks = recipeLinksClean(d.links); rlEditDraw(); owlEditLoad(d.owls);
   if (r && d.base !== undefined && d.base !== null) _editBaseAt = d.base;   // changed elsewhere meanwhile: Save asks
   var job = _photoJob;
   if (d.photo === -1) { pendingPhoto = ''; _photoTouched = true; photoShow(''); }
@@ -30839,6 +30860,7 @@ function editFormState() {
   var sec = document.getElementById('f-secret'); vals.push(sec ? String(!!sec.checked) : '');   // v41.57 — closing after changing only 🔒 did not ask
   vals.push(String(selEmoji||''), (photoUploadInProgress ? 'preparing' : String(pendingPhoto||'').length), (typeof getSelectedDiets==='function'?getSelectedDiets().join(','):''));
   vals.push(JSON.stringify(typeof _editLinks !== 'undefined' ? _editLinks : []));   // v39.53 — a link made or taken away is a change
+  vals.push(JSON.stringify(owlNow()));   // v41.78 — an owl too
   return vals.join('');
 }
 function editFormIsDirty() {
@@ -30946,6 +30968,7 @@ async function saveRecipe(){
     f.part.steps = normalizeStepLines(rawSteps);
     var plinks = rlKeepUsed(_editLinks, f.part.ingredients, f.part.steps, f.part.notes);   // v39.53
     if (plinks.length) f.part.links = plinks; else delete f.part.links;
+    owlSaveInto(f.part);              // v41.78
     f.coll.updatedAt = Date.now();
     normalizeRecipe(f.coll);
     _editingPartRef = null;
@@ -31027,6 +31050,7 @@ async function saveRecipe(){
       };
       if (_photoTouched) delete recipes[idx]._ph;   // v41.57 — another photo (or none) chosen before the stored one had been read: the stored one took its place again
       rlSaveInto(recipes[idx]);       // v39.53 — its links to other recipes
+      owlSaveInto(recipes[idx]);      // v41.78 — the owls beside its lines
     }
     // v38.86 — to the recipe, unless it is open behind the editor already
     var vo = document.getElementById('viewOverlay'), shown = viewId === editingId && vo && vo.classList.contains('open'), savedId = editingId;
@@ -31035,6 +31059,7 @@ async function saveRecipe(){
   } else {
     recipes.unshift({id: nextId++, uid: newUid(),bg:rndBg(),...data});
     rlSaveInto(recipes[0]);           // v39.53 — its links to other recipes
+    owlSaveInto(recipes[0]);
     if (typeof insightAdded === 'function') insightAdded(recipes[0]);   // v38.15 — how recipes arrive
     var newId = recipes[0].id;
     done = function() { toast('\u2705 Recipe saved!', function(){ goRecipe(newId); }); };
@@ -33089,6 +33114,7 @@ function applyParsedToForm(parsed, mode) {
   var clip = byId('f-isclip');
   if (clip && clip.checked && norm.steps.length) { clip.checked = false; changed.push('unticked “clip”'); }
 
+  owlMoved();
   closeM('freehandOverlay');
   _freehandTarget = null;
   toast(changed.length
@@ -35252,6 +35278,7 @@ function normalizePart(p, idx) {
   // v39.53 — a recipe inside a collection has its own links to other recipes (only when it has some)
   var plk = recipeLinksClean(p.links);
   if (plk.length) out.links = plk;
+  var pow = recipeOwlsClean(p.owls); if (pow.length) out.owls = pow;   // v41.78
   // The SAME coercion as a flat recipe, not a second subtly different one. The
   // AI returns ingredients as bare strings often enough that this matters, and
   // since v36.4 it is also what turns the article's own `g` sub-headings into
@@ -35548,6 +35575,7 @@ function normalizeRecipe(r) {
   if (typeof r.notes !== 'string') r.notes = '';
   // v39.53 — its links to other recipes: only when it has some, so the thousands without carry no new field
   if (r.links !== undefined) { var lks = recipeLinksClean(r.links); if (lks.length) r.links = lks; else delete r.links; }
+  if (r.owls !== undefined) { var ows = recipeOwlsClean(r.owls); if (ows.length) r.owls = ows; else delete r.owls; }   // v41.78
   // 3.4 — last few revisions, capped. See pushHistory for why the cap matters.
   if (!Array.isArray(r.history)) r.history = [];
   r.history = r.history.filter(function(v){ return v && typeof v === 'object' && v.name !== undefined; }).slice(0, 3);
@@ -42427,8 +42455,8 @@ function readIngsTable() {
   return out;
 }
 // Kept as a no-op shim: the table is read on demand now, so there is nothing to
-// keep in sync, but the row/drag handlers still call it.
-function syncIngsTextarea() {}
+// keep in sync, but the row/drag handlers still call it. (v41.78 — the owls go with their lines)
+function syncIngsTextarea() { owlMoved(); }
 
 // v41.36 (the audit of 26 Dec 2026, B13) — while a recipe's rows are being filled in, none of them takes the cursor: each one
 // did, and the browser laid the whole page out again for every ingredient — 12 of them took 0.6 s of the 0.85 s the Edit
@@ -42615,7 +42643,7 @@ function replaceStepLines(ta, fn) {
   if (!r) return false;
   var v = ta.value, lines = v.slice(r[0], r[1]).split('\n'), block = fn(lines).join('\n');
   ta.value = v.slice(0, r[0]) + block + v.slice(r[1]);
-  ta.focus();
+  ta.focus(); owlMoved();
   _stepCaretEnd = r[0] + block.length;
   _stepCaret = lines.length > 1 ? r[0] : _stepCaretEnd;
   try { ta.setSelectionRange(_stepCaret, _stepCaretEnd); } catch (e) {}
@@ -42896,6 +42924,111 @@ function rlKeepUsed(links, ings, steps, notes) {
 window.rlTool = rlTool; window.rlPickOpen = rlPickOpen; window.rlPickDraw = rlPickDraw; window.rlPickKey = rlPickKey;
 window.rlPickChoose = rlPickChoose; window.rlEditDraw = rlEditDraw; window.rlEditRemove = rlEditRemove; window.rlKeepUsed = rlKeepUsed;
 window.rlCandidates = rlCandidates;
+
+// ─── 🦉 AN OWL OF ONE'S OWN BESIDE ONE INGREDIENT OR STEP (v41.78) ───────────
+// Tony, 1 Jan 2027: "in addition to the "B" and the Link also an option to add a owl for a specific ingredient or step. Clicking it will directly
+// open the adding your own question page … Once the question is saved and done, it will get back to the recipe to continue as before."
+// The question itself is the kitchen's (planner/why, kitchen-tools.js): on the fridge like the others. The recipe — or one recipe inside a
+// collection — holds only where it stands: `owls: [{ q: the question's id, t: the line's first 80 letters, i: 1 for an ingredient (its name, so the
+// amount may change), n: which of several equal lines, from 0 }]`. As with the links, the words of the line stay plain text for everything else.
+var OWL_MAX = 60, _editOwls = [], _owlWas = [[], []];   // in the editor: { q, i, k: the line's place now (-1: it has gone) }; what the lines were
+function owlWords(s) { return noBold(boldTidy(String(s == null ? '' : s))).replace(/\s+/g, ' ').trim(); }
+function owlKey(s) { return Array.from(owlWords(s)).slice(0, 80).join('').trim(); }
+function recipeOwlsClean(list) {
+  var seen = {}, out = [];
+  (Array.isArray(list) ? list : []).forEach(function (o) {
+    if (!o || typeof o !== 'object' || !/^q[0-9a-z]{6,24}$/.test(o.q || '') || typeof o.t !== 'string') return;
+    var w = { q: o.q, t: owlKey(o.t) }, k; if (o.i) w.i = 1; if (o.n > 0 && o.n < 1000) w.n = Math.floor(o.n);
+    k = (w.i || 0) + '/' + (w.n || 0) + '/' + w.t; if (!w.t || seen[k]) return; seen[k] = 1; out.push(w);
+  });
+  return out.slice(0, OWL_MAX);
+}
+// Where they stand: for the place of a line → its question
+function owlsPlace(owls, words, i) {
+  var out = [], keys = null;
+  (Array.isArray(owls) ? owls : []).forEach(function (o) {
+    if (!o || !o.i !== !i) return; keys = keys || words().map(owlKey);
+    var at = []; keys.forEach(function (k, x) { if (k && k === o.t) at.push(x); });
+    var x = at[Math.min(o.n || 0, at.length - 1)]; if (x !== undefined && !out[x]) out[x] = o.q;
+  });
+  return out;
+}
+function owlsAt(owls, lines, i) { return owlsPlace(owls, function () { return (lines || []).map(function (l) { return isSubLine(l) ? '' : i ? (l && (owlWords(l.n) || l.a)) || '' : stepText(l); }); }, i); }
+// The editor's lines as they stand, a sub-title and an empty line as ''
+function owlLines(i) {
+  if (!i) { var ta = document.getElementById('f-steps'); return String(ta ? ta.value : '').split('\n').map(function (l) { return /^\s*#/.test(l) ? '' : owlWords(l); }); }
+  return Array.prototype.map.call(document.querySelectorAll('#ingsRows .ing-row'), function (row) { var f = row.querySelectorAll('input'); return row.classList.contains('ing-row-sub') ? '' : owlWords(f[1] && f[1].value) || owlWords(f[0] && f[0].value); });
+}
+// How alike two lines are, 0–1: one holds the other (a line cut in two, two made one), or the words they share
+function owlAlike(a, b) {
+  if (!a || !b) return 0; if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return Math.min(a.length, b.length) > 3 ? .9 : .4;
+  var w = a.toLowerCase().split(' '), v = b.toLowerCase().split(' '), n = 0; w.forEach(function (x) { var at = v.indexOf(x); if (at >= 0) { n++; v[at] = null; } }); return 2 * n / (w.length + v.length);
+}
+// Each owl goes with its line while the recipe is written: lines added, taken away, moved, reworded. Called at every keystroke, and before every use.
+function owlFollow() {
+  [0, 1].forEach(function (i) {
+    var was = _owlWas[i], now = owlLines(i), p = 0, e = 0; _owlWas[i] = now;
+    while (p < was.length && p < now.length && was[p] === now[p]) p++;
+    if (p === was.length && p === now.length) return;
+    while (e < was.length - p && e < now.length - p && was[was.length - 1 - e] === now[now.length - 1 - e]) e++;
+    var a = was.length - e, b = now.length - e;             // was[p…a) became now[p…b)
+    _editOwls.forEach(function (o) {
+      if (o.i !== i || (o.k >= 0 && o.k < p)) return; if (o.k >= a) { o.k += b - a; return; }
+      var old = o.k < 0 ? o.t : was[o.k] || o.t, x, best = -1, much = 0; if (o.k >= 0) o.t = old;   // (gone: back with Undo, or when the line is pasted)
+      var same = [], nth = 0; for (x = p; x < b; x++) if (now[x] && now[x] === old) same.push(x);
+      for (x = p; x < o.k; x++) if (was[x] === old) nth++;                       // of several equal lines, the same one of them
+      if (same.length) { o.k = same[Math.min(nth, same.length - 1)]; return; } if (o.k < 0) return;
+      for (x = p; x < b; x++) { var y = owlAlike(old, now[x]); if (y > much) { much = y; best = x; } }
+      o.k = much >= .5 ? best : a - p === b - p ? o.k : -1;
+    });
+  });
+}
+function owlNow() {   // …as the recipe keeps them
+  if (!_editOwls.length) return []; owlFollow(); var out = [];
+  _editOwls.forEach(function (o) {
+    var l = _owlWas[o.i], t = o.k >= 0 ? owlKey(l[o.k]) : '', n = 0, w; if (!t) return;
+    for (var x = 0; x < o.k; x++) if (owlKey(l[x]) === t) n++;
+    w = { q: o.q, t: t }; if (o.i) w.i = 1; if (n) w.n = n; out.push(w);
+  });
+  return recipeOwlsClean(out);
+}
+function owlSaveInto(r) { var o = owlNow(); if (o.length) r.owls = o; else delete r.owls; }
+function owlEditLoad(owls) {   // after the lines are in the form
+  _owlWas = [owlLines(0), owlLines(1)]; _editOwls = []; owls = recipeOwlsClean(owls);
+  [0, 1].forEach(function (i) { owlsPlace(owls, function () { return _owlWas[i]; }, i).forEach(function (q, k) { _editOwls.push({ q: q, i: i, k: k, t: '' }); }); });
+  owlEditDraw();
+}
+// 🦉 beside B and 🔗: the ingredient one is in, or the step the cursor is in
+function owlTool(where) {
+  var i = where === 'ings' ? 1 : 0, ta = document.getElementById('f-steps'), f, k = -1, r;
+  if (i) { f = boldFieldOk(_boldField) && _boldField !== ta ? _boldField : null; if (f) k = Array.prototype.indexOf.call(document.querySelectorAll('#ingsRows .ing-row'), f.closest('.ing-row')); }
+  else if (ta && (r = stepLineRange(ta))) { f = ta; k = ta.value.slice(0, r[0]).split('\n').length - 1; }
+  owlFollow(); var line = k >= 0 ? _owlWas[i][k] : '';
+  if (!line) { toast('Tap an ingredient or a step first, then 🦉', 4500); return false; }
+  var from = f === document.activeElement || i ? f.selectionStart : _stepCaret, to = f === document.activeElement || i ? f.selectionEnd : _stepCaretEnd, here = _editOwls.filter(function (o) { return o.i === i && o.k === k; })[0];
+  return kitchenTool(function () {
+    return window.whyAdd({ id: here && window.whyOf(here.q) ? here.q : '', line: line, back: function () { try { f.focus({ preventScroll: true }); f.setSelectionRange(from, to); } catch (e) {} },
+      done: function (id) { if (here) here.q = id; else _editOwls.push(here = { q: id, i: i, k: k, t: line }); owlEditDraw(); editDraftSoon(); } });
+  });
+}
+// The recipe's owls, listed under its links: which line → which question, each with ✕ (the question itself stays on the fridge)
+function owlEditDraw() {
+  var box = document.getElementById('f-owls'); if (!box) return false; owlFollow();
+  var list = _editOwls.filter(function (o) { return o.k >= 0 && _owlWas[o.i][o.k]; }), ready = typeof window.whyOf === 'function';
+  if (list.length && !ready) loadKitchenTools().then(owlEditDraw).catch(function () {});
+  box.innerHTML = list.length ? list.sort(function (a, b) { return b.i - a.i || a.k - b.k; }).map(function (o) {
+    var x = _editOwls.indexOf(o), ask = ready ? window.whyOf(o.q) : '…';
+    return '<div class="rl-edit-row owl-row"><div><span class="rl-edit-words" dir="auto" data-no-i18n>' + escH(_owlWas[o.i][o.k]) + '</span>'
+      + (ask ? '<button type="button" class="rl-edit-to" dir="auto" data-no-i18n onclick="owlEditOpen(' + x + ')">' + escH(ask) + '</button>' : '<span class="rl-edit-gone">this question is no longer there</span>')
+      + '</div><button type="button" class="rl-edit-x" onclick="owlEditRemove(' + x + ')" aria-label="Take the owl off this line" title="Take the owl off this line">✕</button></div>';
+  }).join('') : '<div class="rl-edit-hint">Tap an ingredient or a step, then 🦉, to put a question and an answer of your own beside it.</div>';
+  return true;
+}
+function owlEditOpen(x) { var o = _editOwls[x]; return o ? kitchenTool(function () { return window.whyAdd({ id: o.q, line: _owlWas[o.i][o.k], done: owlEditDraw }); }) : false; }
+function owlEditRemove(x) { _editOwls.splice(x, 1); return owlEditDraw(); }
+function owlMoved() { return _editOwls.length && !_ingsFilling ? owlEditDraw() : false; }   // the lines changed
+document.addEventListener('input', function (e) { if (boldFieldOk(e.target)) owlMoved(); });
+window.owlTool = owlTool; window.owlNow = owlNow; window.owlsAt = owlsAt; window.owlEditDraw = owlEditDraw; window.owlEditLoad = owlEditLoad; window.owlEditOpen = owlEditOpen; window.owlEditRemove = owlEditRemove; window.recipeOwlsClean = recipeOwlsClean;
 
 // ─── PHOTO SEARCH ─────────────────────────────────────────────────────────────
 var _photoSearchSelected = null;
@@ -43426,7 +43559,9 @@ var HELP_SYSTEM_PROMPT = [
   "- THE OWL'S WINDOW: ··· More → 🧰 Tools → 🦉 The wise owl [GO:wise-owl]: all 56 questions of the owl as notes on a fridge door, in six groups: meat and fish, pots and pans, pasta rice and beans, dough and bread, cakes and biscuits, cream chocolate and sugar.",
   "- GOOD TO KNOW: the app reads the words of the step on your device, in all twelve languages of the app; no AI, no connection needed. It would rather say nothing than guess, so a step can have a reason and no owl. Each question stands beside one step of a recipe only. Not wanted? Switch off Show the owl beside the steps of a recipe, on the fridge door in the owl's window (for this device); the window itself stays.",
   "- YOUR KITCHEN'S OWN QUESTIONS (v41.76; also asked as 'add my own question to the owl', 'teach the owl', 'explain a step of mine to the family', 'grandma's reason', 'add a department to the fridge'): + Add your own question, on the upper door of the fridge or at the end of all the notes. Write the question and its answer (two short sentences are best), and choose where it belongs: one of the six departments, or + A new department, which gets a magnet and a place of its own under the others. Tap an own note (it has a small pencil) for Change the question and Remove; ✎ beside a new department's name changes the name, and the department goes when its last question does. Everyone in the kitchen sees them and can add and change them; the person who wrote a question, or whoever runs the kitchen, can remove it. Without a connection it is kept on the device and shared as soon as there is one.",
-  "- YOUR OWN QUESTION BESIDE A STEP: Beside which steps of a recipe?, the last box of the form, may stay empty; then the question is only in the owl's window. Or write words that such a step has, with commas between them (warm the plates, hot plates), and the owl stands beside a step with those words, in every recipe. The app looks for the words as they are written, from the beginning of a word (warm also finds warming, not lukewarm); three letters at least. Where the owl has a question of its own for the same step, yours takes its place.",
+  "- YOUR OWN QUESTION BESIDE A STEP: Beside which steps of a recipe?, the last box of the form, may stay empty; then the question is only in the owl's window. Or write words that such a step has, with commas between them (warm the plates, hot plates), and the owl stands beside a step with those words, in every recipe. The app looks for the words as they are written, from the beginning of a word (warm also finds warming, not lukewarm); three letters at least. Where the owl has a question of its own for the same step, yours takes its place. For one line of one recipe, use 🦉 in that recipe's editor (next point).",
+  "- 🦉 IN THE RECIPE'S EDITOR: A QUESTION FOR ONE INGREDIENT OR ONE STEP (v41.78; also asked as 'put an owl beside an ingredient', 'explain why this ingredient', 'add an owl to a step', 'a note beside one step'): open the recipe → ✏️ Edit. Tap the ingredient, or put the cursor in the step, then tap 🦉 (beside B and 🔗, under the ingredients and above the Steps box). Your own question opens, with the line it will be beside at its top. Write the question and the answer, choose where it belongs, and tap Save: you are back in the editor, at the place where you were. Save the recipe as usual, and the owl is there, beside that ingredient or step only. The owl goes with its line when you move it, reword it or add lines before it.",
+  "- CHANGE IT OR TAKE IT AWAY: in the editor, 🦉 The wise owl in this recipe, under the links, lists each line that has an owl with its question: tap the question to change it, ✕ takes the owl off this line. The question itself stays on the fridge door in the owl's window, where it can be changed or removed for good. The last box of the form, Beside steps of other recipes too?, may stay empty. A recipe that is sent to another kitchen goes without your owls, because your questions stay in your kitchen. Not seen beside the line? Look whether Show the owl beside the steps of a recipe is off on this device.",
   "=== 🔢 THE SMALL NUMBER KEYS (v41.68; also asked as 'number keyboard', 'numeric keypad', 'the keyboard hides half the screen', 'small keyboard', 'how do I type 1/2') ===",
   "- WHAT IT IS: on a phone or a tablet, a box for a number brings up two low rows of number keys at the foot of the screen in place of the phone's large keyboard, so the window stays in view above them. Everywhere in the app: a slow project's days and weights, a recipe's amounts (Dynamic) and its servings, an amount in the 🛒 shopping list, the ⚖️ Measurement Converter, the Work Planner. Nothing to switch on; on a computer one types as always.",
   "- HOW IT WORKS: the number already there is tinted, and the first digit takes its place. To change it instead, tap the box once more (it goes on from where the number ends) or use ⌫, which takes off one digit; hold ⌫ to clear the box. ✓ (or a tap outside) puts the keys away. '.' is there where a part is possible, '/' for an amount (1/2 cup) and '−' for a temperature (−18 °C). Words are still written with the phone's own keyboard, and so are the six digits of two-step sign-in, which the phone can fill in by itself.",

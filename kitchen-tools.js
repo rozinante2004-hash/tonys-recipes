@@ -813,7 +813,7 @@
     + '.fb-street{position:sticky;bottom:0;z-index:3;overflow-x:clip;pointer-events:none;height:calc(74px + var(--bottom-safe,0px));background:linear-gradient(transparent 46px,#2f2a26 46px 49px,#a9a49c 49px)}.fb-truck{position:absolute;bottom:calc(9px + var(--bottom-safe,0px));left:max(16px,calc(50% - 480px));width:158px;height:auto;overflow:visible}'
     + '.fb-ladder{position:absolute;z-index:4;height:20px;margin-top:-10px;width:0;transform-origin:0 50%;pointer-events:none;border:solid #2f2a26;border-width:3.4px 0;background:repeating-linear-gradient(90deg,transparent 0 11px,#2f2a26 11px 14px),linear-gradient(#d9c9a8,#d9c9a8);background-size:auto,100% 4px;background-repeat:repeat,no-repeat;background-position:0 0,0 -9px;opacity:0;transition:width .42s cubic-bezier(.3,.8,.4,1),opacity .1s}.fb-ladder.up{opacity:1}.fb-ladder>span{position:absolute;right:-22px;top:50%;width:48px;height:56px;margin-top:-28px}.fb-ladder svg{width:100%;height:100%;overflow:visible}'
     + ':is(#fireOneOverlay,#fireEditOverlay,#whyEditOverlay)>.fb-card{width:94%;max-width:620px;max-height:92vh;padding:0 0 18px;border:2.6px solid #2f2a26;border-radius:18px 14px 20px 15px;background:#fffdf6}:is(#fireOneOverlay,#fireEditOverlay,#whyEditOverlay) .fb-card .pl-top{background:#fffdf6;padding:10px 18px 8px}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone){background:#b3200f}#fireOneOverlay .fb-card .pl-top:has(+.fb-sosone) .ask-title{color:#fff}'
-    + '.fb-one{padding:12px 18px 0}.fb-hero{float:inline-end;width:104px;height:104px;margin:0 0 6px 10px;margin-inline:10px 0;border:2.6px solid #2f2a26;border-radius:32px 30px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-hero svg{width:82px;height:82px}'
+    + '.fb-one{padding:12px 18px 0}.wy-by{margin:0 0 13px;padding:7px 12px;border-inline-start:4px solid #b5622a;background:#fbeccb;font-size:18px;line-height:1.3;overflow-wrap:anywhere}.fb-hero{float:inline-end;width:104px;height:104px;margin:0 0 6px 10px;margin-inline:10px 0;border:2.6px solid #2f2a26;border-radius:32px 30px 4px 4px;background:#fff7dc;display:flex;align-items:center;justify-content:center}.fb-hero svg{width:82px;height:82px}'
     + '.fb-do{list-style:none;margin:0;padding:0;counter-reset:fb}.fb-do li{counter-increment:fb;position:relative;padding-inline-start:46px;margin:0 0 15px;min-height:36px;font-size:21px;line-height:1.36;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:10 5 4}.fb-do li:before{content:counter(fb);position:absolute;inset-inline-start:0;top:-2px;width:33px;height:33px;border:2.3px solid #2f2a26;border-radius:50% 46% 52% 48%;background:#d8301f;color:#fff;font:700 25px/31px Caveat,cursive;text-align:center}'
     + '.fb-know{clear:both;background:#fff3c4;border:2px dashed #2f2a26;border-radius:12px 9px 13px 10px;padding:9px 13px 10px;margin:4px 0 0;font-size:18.5px;line-height:1.4}.fb-know b{display:block;color:#8a1c10}'
     + '.fb-acts{clear:both;display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.fb-btn{min-height:48px;border-radius:22px 18px 24px 16px;border:2px solid #2f2a26;background:#fff;color:#2f2a26;font:inherit;font-size:19px;padding:6px 20px;cursor:pointer}.fb-btn.go{background:#1f7a3a;border-color:#1f7a3a;color:#fff;box-shadow:0 3px 0 #0f4f22}.fb-btn.red{background:#b3200f;border-color:#b3200f;color:#fff;box-shadow:0 3px 0 #6d1208}'
@@ -1497,7 +1497,7 @@
       + '.wy-notes li.own .wy-note{padding-inline-end:29px}.wy-notes .fb-pen{inset-inline-start:auto;inset-inline-end:3px;top:3px;bottom:auto;width:19px;height:19px}.wy-notes .fb-mine{margin:0 13px;font-size:16px}.wy-notes .fb-acts{margin:8px 13px 13px}.wy-notes .fb-btn{font-size:18px;padding:5px 16px}.wy-sign button{font:inherit;color:inherit;background:none;border:none;padding:4px 8px;margin:-4px -8px;min-height:44px;text-align:start;cursor:pointer;overflow-wrap:anywhere}.wy-jump span[dir]{overflow-wrap:anywhere}.wy-door .fb-more{margin:13px auto 0}.wy-door.low>.fb-more{margin:4px auto 0}'
       // …beside a step
       + '.wy-ask{flex:none;width:44px;height:44px;margin:-8px -8px -12px -9px;padding:5px;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.wy-ask svg{display:block;width:34px;height:34px;overflow:visible;border-radius:50%}.wy-ask:focus-visible{outline:3px solid #1a5fb4;outline-offset:-3px;border-radius:12px}.wy-j,.wy-ask[aria-expanded=true] :is(.wy-o,.wy-hook){display:none}.wy-ask[aria-expanded=true] .wy-j{display:inline}'
-      + '.steps-list li.wy-li{display:block;margin:0 0 14px;padding:0}.wy-bub{--pap:#fffdf6;--pen:#2f2a26;position:relative;margin-inline:8px 0;padding:9px 14px 11px;border:2.2px solid var(--pen);border-radius:17px 14px 18px 15px;background:var(--pap);color:var(--pen);font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;line-height:1.36;text-align:start;overflow-wrap:break-word}.wy-bub:before{content:"";position:absolute;top:-9px;inset-inline-end:15px;width:14px;height:14px;background:var(--pap);border:solid var(--pen);border-width:2.2px 0 0 2.2px;transform:rotate(45deg) skew(6deg,6deg)}'
+      + ':is(.steps-list,.ingredients-list) li.wy-li{display:block;margin:0 0 14px;padding:0;border:none}.ingredients-list li.wy-li{margin-top:7px}.ingredients-list .wy-ask{margin:-9px 0 -13px;margin-inline:2px}.ingredients-list li[data-owl]{flex-wrap:wrap}.ingredients-list li[data-owl] .line-text{flex:1 1 7em;overflow-wrap:anywhere}.ingredients-list li[data-owl] .ing-amount{margin-inline-start:auto}.wy-bub{--pap:#fffdf6;--pen:#2f2a26;position:relative;margin-inline:8px 0;padding:9px 14px 11px;border:2.2px solid var(--pen);border-radius:17px 14px 18px 15px;background:var(--pap);color:var(--pen);font-family:"Patrick Hand","Varela Round","Playpen Sans Arabic",system-ui,sans-serif;font-size:18px;line-height:1.36;text-align:start;overflow-wrap:break-word}.wy-bub:before{content:"";position:absolute;top:-9px;inset-inline-end:var(--tip,15px);width:14px;height:14px;background:var(--pap);border:solid var(--pen);border-width:2.2px 0 0 2.2px;transform:rotate(45deg) skew(6deg,6deg)}'
       + '.wy-bub p{margin:0}.wy-bub .wy-q{font-family:Caveat,"Playpen Sans Hebrew","Playpen Sans Arabic",system-ui,sans-serif;font-size:23px;font-weight:700;line-height:1.1;color:#8a1c10;margin:0 0 3px;margin-inline-end:32px}.wy-bub button{font:inherit;color:inherit;cursor:pointer}.wy-x{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;border:none;background:none;font-size:17px!important}.wy-all{min-height:44px;margin:4px 0 -7px;padding:4px 0;border:none;background:none;text-decoration:underline;text-underline-offset:3px}.wy-bub button:focus-visible{outline:3px solid #1a5fb4;outline-offset:-4px;border-radius:12px}'
       + '@media print{.wy-ask,.wy-li,.sp-door{display:none!important}}@media (hover:hover){.wy-notes li:hover:not(.on){background:#fffbe0}}@media (prefers-reduced-motion:no-preference){.wy-bub{transform-origin:calc(100% - 22px) 0;animation:wyPop .22s cubic-bezier(.3,1.5,.6,1)}[dir=rtl] .wy-bub{transform-origin:22px 0}.wy-hook{transform-origin:35px 20px;animation:wyWave 1.1s ease-in-out .5s 2}.wy-look{animation:wyLook 5s ease-in-out infinite}}'
       + '@keyframes wyPop{from{transform:scale(.6);opacity:0}}@keyframes wyWave{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes wyLook{0%,40%,100%{transform:none}50%,85%{transform:translate(-1.5px,1.5px)}}'
@@ -1507,9 +1507,9 @@
     function isOff() { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } }
     function styles() { css('fireCss', CSS3); css('whyCss', CSS5); legalFonts(); }
     // ── the kitchen's own questions (v41.76) ── q… { n: the question, s: the answer, f: its group, m: words of the steps it stands beside }, f… a group
-    var own = ownStore({ doc: 'why', key: 'mkn_why_own_', letter: 'q', log: 'a question of the wise owl', draw: function () { doorDraw(); facesAgain(); }, forget: function () { form4 = draft4 = null; }, one: function (x) {
+    var own = ownStore({ doc: 'why', key: 'mkn_why_own_', letter: 'q', log: 'a question of the wise owl', draw: function () { doorDraw(); facesAgain(); if (el('editOverlay') && el('editOverlay').classList.contains('open')) owlEditDraw(); }, forget: function () { form4 = draft4 = null; }, one: function (x) {
       var n = para(x.n, 90), a = para(x.s, 400); return n && a ? { n: n, f: para(x.f, 30), s: a, m: para(x.m, 120), w: str(x.w, 60), at: num(x.at, 0, 9e15) } : null;
-    } }), PIN = ['#b5622a', '#3f7d3a', '#4257a8', '#b23a63', '#8a7a1e'], form4 = null, draft4 = null;
+    } }), PIN = ['#b5622a', '#3f7d3a', '#4257a8', '#b23a63', '#8a7a1e'], form4 = null, draft4 = null, back4 = null;
     function mine(id) { return ASK[id] ? null : own.get(id); }
     function shelf(id) { return SHELF.some(function (s) { return s[0] === id; }); }
     function parts() {   // the door's six groups, then the kitchen's own; a question whose group is gone hangs with the pots
@@ -1572,21 +1572,24 @@
     function depBtn4(id, name, w) { return '<button type="button" class="fb-dep' + (form4.f === id ? ' on' : '') + '" aria-pressed="' + (form4.f === id) + '" style="--w:' + w + '" data-dep="' + id + '" onclick="whyDep(\'' + id + '\')">' + name + '</button>'; }
     function draw4(focus) {
       var b = el('whyEditBody'), f = form4; if (!b || !f) return false;
-      b.innerHTML = '<label class="fb-f"><span>' + say('The question') + '</span><input type="text" id="wyN" dir="auto" maxlength="90" autocomplete="off" value="' + escA(f.n) + '" placeholder="' + escA(waSay('For example: why do we warm the plates?')) + '"></label>'
+      b.innerHTML = (f.line ? '<p class="wy-by">' + say('Beside:') + ' <bdi>' + escH(f.line) + '</bdi></p>' : '') + '<label class="fb-f"><span>' + say('The question') + '</span><input type="text" id="wyN" dir="auto" maxlength="90" autocomplete="off" value="' + escA(f.n) + '" placeholder="' + escA(waSay('For example: why do we warm the plates?')) + '"></label>'
         + '<label class="fb-f"><span>' + say('The answer') + ' <small>' + say('Two short sentences are best.') + '</small></span><textarea id="wyS" dir="auto" maxlength="400"></textarea></label>'
         + '<div class="fb-lab" id="wyDepL">' + say('Where does it belong?') + '</div><div class="fb-deps" role="group" aria-labelledby="wyDepL">' + SHELF.map(function (h) { return depBtn4(h[0], say(h[1]), TINT[h[0]][0]); }).join('') + own.floors().map(function (o) { return depBtn4(o.id, '<bdi>' + escH(o.t) + '</bdi>', o.w); }).join('') + depBtn4('new', say('+ A new department'), '#fff') + '</div>'
         + (f.f === 'new' ? '<label class="fb-f"><span>' + say('The name of the new department') + '</span><input type="text" id="wyT" dir="auto" maxlength="30" autocomplete="off" value="' + escA(f.t) + '"></label>' : '')
-        + '<label class="fb-f"><span>' + say('Beside which steps of a recipe?') + ' <small>' + say('Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.') + '</small></span><input type="text" id="wyM" dir="auto" maxlength="120" autocomplete="off" value="' + escA(f.m) + '" placeholder="' + escA(waSay('For example: warm the plates, hot plates')) + '"></label>'
-        + '<div class="fb-acts"><button type="button" class="fb-btn go" id="wyGo" onclick="whySave()">' + say(f.id ? 'Save the changes' : 'Put it on the fridge') + '</button></div>';
+        + '<label class="fb-f"><span>' + say(f.line ? 'Beside steps of other recipes too?' : 'Beside which steps of a recipe?') + ' <small>' + say(f.line ? 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl\u2019s window.' : 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.') + '</small></span><input type="text" id="wyM" dir="auto" maxlength="120" autocomplete="off" value="' + escA(f.m) + '" placeholder="' + escA(waSay('For example: warm the plates, hot plates')) + '"></label>'
+        + '<div class="fb-acts"><button type="button" class="fb-btn go" id="wyGo" onclick="whySave()">' + say(f.id ? 'Save the changes' : f.line ? 'Save' : 'Put it on the fridge') + '</button></div>';
       el('wyS').value = f.s;
       if (focus && (focus = b.querySelector(focus))) focus.focus();
       return true;
     }
+    // v41.78 — line, done, back: from the recipe editor's 🦉 (owlTool): beside which line, who hears of the question once it is kept, and where one was
+    window.whyOf = function (id) { own.load(); own.peek(); return (own.get(id) || {}).n || ''; };
     window.whyAdd = function (what) {
-      var id = (what && what.id) || '', a = id && own.get(id); if (id && !a) return false;
+      what = what || {}; styles(); own.load();
+      var id = what.id || '', line = what.line || '', a = id && own.get(id); if (id && !a) return false;
       if (!id && own.all().length >= own.MAX) { toast(waSay('The fridge is full: {1} questions of your own. Remove one to make room.', own.MAX), 6000); return false; }
-      form4 = draft4 && draft4.id === id ? draft4 : a ? { id: id, n: a.n, s: a.s, m: a.m, f: own.floor(a.f) || shelf(a.f) ? a.f : 'pan', t: '' } : { id: '', n: '', s: '', m: '', f: '', t: '' };
-      draft4 = null;
+      form4 = draft4 && draft4.id === id && draft4.line === line ? draft4 : a ? { id: id, n: a.n, s: a.s, m: a.m, f: own.floor(a.f) || shelf(a.f) ? a.f : 'pan', t: '' } : { id: '', n: '', s: '', m: '', f: '', t: '' };
+      draft4 = null; form4.line = line; form4.done = what.done; back4 = what.back || null;
       var ov = mealWindow('whyEditOverlay', 'fb-card', mealTop('whyEditOverlay', id ? 'Change the question' : 'Your own question') + '<div class="fb-one" id="whyEditBody"></div>', 1270);
       ov.addEventListener('input', read4); document.body.appendChild(ov); atTitle(ov); return draw4();
     };
@@ -1601,10 +1604,10 @@
         to = same || newId('f'); if (!same) ops[to] = { t: f.t, c: own.floors().length % own.TINTS.length, at: Date.now() };
       }
       ops[id] = { n: f.n, f: to, s: a, m: f.m, w: was.w || (window._fbUser && _fbUser.uid) || '', at: was.at || Date.now() };
-      form4 = draft4 = null; closeM('whyEditOverlay'); own.apply(ops); if (!f.id && typeof insightCount === 'function') insightCount('why.add');
+      form4 = draft4 = null; closeM('whyEditOverlay'); own.apply(ops); if (f.done) f.done(id); if (!f.id && typeof insightCount === 'function') insightCount('why.add');
       var ov = el('whyOverlay'), li = ov && ov.querySelector('[data-why="' + id + '"]');   // seen where it now hangs, and open
       if (li) { if (!li.classList.contains('on')) window.whyNote(id); li.scrollIntoView({ block: 'center' }); }
-      toast(waSay('On the fridge: {1}', f.n), 4000); return id;
+      toast(f.line ? waSay(isOff() ? 'It is kept. The owl is switched off on this device, so you will not see it beside recipes here.' : f.id ? 'Changed.' : 'The owl will be there once the recipe is saved.') : waSay('On the fridge: {1}', f.n), 4500); return id;
     };
     window.whyRemove = async function (id) {
       var a = own.get(id); if (!a) return false;
@@ -1621,7 +1624,7 @@
     window.whySend = function () { own.load(); return own.flush(); };   // what waited on this device, as the app opens (slowWake)
     window.whyForgetHere = function () { own.reset(); known = {}; };   // another account signs in on this device
     window.whyClosed = function (id) {
-      if (id === 'whyEditOverlay') keep4();
+      if (id === 'whyEditOverlay') { keep4(); var back = back4; back4 = null; if (back) back(); }
       if (id === 'whyOverlay') { own.stop(); var x = el('whyEditOverlay'); if (x) x.remove(); keep4(); }
     };
     // The words of one's own question → does a step have them? From the beginning of a word ("fold" finds "folding"), with the small words that Hebrew
@@ -1654,23 +1657,26 @@
           return asks(t, l, all[l]);
         });
       }
-      var used = {}, ours = own.all().filter(function (a) { return a.m; });   // the kitchen's own question comes before the owl's
+      var used = {}, pins = lis.map(function (li) { var p = li.getAttribute('data-owl'); return p && mine(p) ? (used[p] = 1, p) : ''; }), ours = own.all().filter(function (a) { return a.m; });   // the kitchen's own question comes before the owl's
       return { lis: lis, ids: ids.map(function (can, i) {
+        if (pins[i]) return pins[i];                        // put beside this very step (v41.78)
         var t = ours.length ? cowPlain(txt[i]) : '', id = ours.filter(function (a) { return !used[a.id] && besides(a.m, t); }).map(function (a) { return a.id; })[0] || can.filter(function (x) { return !used[x]; })[0] || ''; used[id] = 1; return id;
       }) };
     }
     function put(ol, modal) {
       var f = find(ol, modal), n = 0;
-      f.lis.forEach(function (li, i) {
-        if (!f.ids[i] || li.querySelector('.wy-ask')) return; n++;
-        var b = document.createElement('button'), ask = (mine(f.ids[i]) || {}).n || waSay(ASK[f.ids[i]][1]); b.type = 'button'; b.className = 'wy-ask'; b.setAttribute('data-no-i18n', ''); b.setAttribute('data-why', f.ids[i]); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', ask); b.title = ask; b.innerHTML = small();
-        b.onclick = function (e) { e.stopPropagation(); answer(b, li); }; li.querySelector('.step-text').insertAdjacentElement('afterend', b);
-      });
+      f.lis.forEach(function (li, i) { n += stand(li, f.ids[i], '.step-text'); });
       return n;
+    }
+    function stand(li, id, after) {
+        if (!id || li.querySelector('.wy-ask')) return 0;
+        var b = document.createElement('button'), ask = (mine(id) || {}).n || waSay(ASK[id][1]); b.type = 'button'; b.className = 'wy-ask'; b.setAttribute('data-no-i18n', ''); b.setAttribute('data-why', id); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', ask); b.title = ask; b.innerHTML = small();
+        b.onclick = function (e) { e.stopPropagation(); answer(b, li); }; li.querySelector(after).insertAdjacentElement('afterend', b); return 1;
     }
     function faces(modal) {
       if (!modal || isOff()) return; styles(); own.load(); own.peek();
       var all = Array.prototype.slice.call(modal.querySelectorAll('ol.steps-list')), i = 0, any = 0;
+      Array.prototype.forEach.call(modal.querySelectorAll('.ingredients-list li[data-owl]'), function (li) { any += stand(li, mine(li.getAttribute('data-owl')) ? li.getAttribute('data-owl') : '', '.line-text'); });
       (function go() {
         var t = Date.now();
         while (i < all.length) { if (document.contains(all[i])) any += put(all[i], modal); i++; if (Date.now() - t > 12 && i < all.length) { setTimeout(go, 0); return; } }
@@ -1686,7 +1692,9 @@
       n.onclick = function (e) { e.stopPropagation(); };
       n.querySelector('.wy-x').onclick = function () { answer(b, li); focusQuietly(b); };
       n.querySelector('.wy-all').onclick = function () { window.whyOpen({ over: true, id: id }); };
-      li.insertAdjacentElement('afterend', n); b.setAttribute('aria-expanded', 'true'); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); if (typeof insightCount === 'function') insightCount('why.step'); done(); return true;
+      li.insertAdjacentElement('afterend', n); b.setAttribute('aria-expanded', 'true');
+      if (li.querySelector('.ing-amount')) { var at = b.getBoundingClientRect(), bub = n.firstChild.getBoundingClientRect(), mid = at.left + at.width / 2; n.style.setProperty('--tip', Math.max(15, Math.round((getComputedStyle(n).direction === 'rtl' ? mid - bub.left : bub.right - mid) - 9)) + 'px'); }   // beside an ingredient the amount comes after the owl
+      if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); if (typeof insightCount === 'function') insightCount('why.step'); done(); return true;
     }
     function phrases() { var out = SHELF.map(function (s) { return s[1]; }); Object.keys(ASK).forEach(function (k) { out.push(ASK[k][1], ASK[k][2]); }); return out; }
     return { ASK: ASK, SHELF: SHELF, LEX: LEX, KEYS: KEYS, build: build, asks: asks, tidy: tidy, faces: faces, phrases: phrases, isOff: isOff, own: own, besides: besides, words: words };
@@ -1698,7 +1706,7 @@
   // Their phrases are listed for the translations here and not in index.html, which every device downloads at every update
   var WORDS2 = ['\u{1F9C2} The spice merchant', 'Which sack shall I open?', 'For allergies:', 'Back to the layers', 'Shake the jar', 'How big is your jar?', 'My jar', 'Just for the recipe: {1}', 'None at home? Use this:', 'One of them is not at home? Tap it.', 'What is missing: to the shopping list', 'All of it: to the shopping list', 'All the sacks', 'Your recipes with this mix', 'Every kitchen has its own version of this mix. This is a good one to start from.', 'Everything is ground or dried, and the spoons are level. Whole spices? Toast each kind by itself in a dry pan, let it cool, then grind.', 'Ground spices are at their best for 3 to 6 months. Write the date on the jar.', 'What is in it, and how to make it', 'a pinch',
     '\u{1F989} The wise owl', 'But why?', 'Tap a question.', 'Show the owl beside the steps of a recipe', 'More questions',
-    'Your kitchen\u2019s own question', 'Change the question', '+ Add your own question', 'Your own question', 'The question', 'For example: why do we warm the plates?', 'The answer', 'Two short sentences are best.', 'Where does it belong?', 'Beside which steps of a recipe?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.', 'For example: warm the plates, hot plates', 'Put it on the fridge', 'The fridge is full: {1} questions of your own. Remove one to make room.', 'Write the question.', 'Write the answer.', 'These words are too short: the owl would be beside too many steps.', 'On the fridge: {1}', 'Only the person who wrote the question, or whoever runs the kitchen, can remove it.', 'Remove this question?'];
+    'Your kitchen\u2019s own question', 'Change the question', '+ Add your own question', 'Your own question', 'The question', 'For example: why do we warm the plates?', 'The answer', 'Two short sentences are best.', 'Where does it belong?', 'Beside which steps of a recipe?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only in this list.', 'For example: warm the plates, hot plates', 'Put it on the fridge', 'Beside:', 'Beside steps of other recipes too?', 'Write words that such a step has, with a comma between them. Or leave it empty: then it is only here, and in the owl\u2019s window.', 'It is kept. The owl is switched off on this device, so you will not see it beside recipes here.', 'Changed.', 'The owl will be there once the recipe is saved.', 'The fridge is full: {1} questions of your own. Remove one to make room.', 'Write the question.', 'Write the answer.', 'These words are too short: the owl would be beside too many steps.', 'On the fridge: {1}', 'Only the person who wrote the question, or whoever runs the kitchen, can remove it.', 'Remove this question?'];
   if (Array.isArray(window.I18N_EXTRA)) { window.firePhrases().concat(WORDS2, SPICE.phrases(), WHY.phrases()).forEach(function (k) { if (I18N_EXTRA.indexOf(k) < 0) I18N_EXTRA.push(k); }); if (typeof i18nRegisterExtra === 'function') i18nRegisterExtra(); }
   window._kitchenToolsLoaded = true;
 })();
