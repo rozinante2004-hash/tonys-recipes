@@ -35,6 +35,26 @@ Signed in with the Google account that owns the two projects.
 8. **To the server.** https://github.com/rozinante2004-hash/tonys-recipes/actions/workflows/deploy-worker.yml → **Run workflow** → branch `test`.
    In about a minute the log says "SIGNIN_KEY is set".
 
+### Steps 2–5 without the pages
+
+The box under *Add permissions* answered "No matches" to the right name (1 Jan 2027). Google's Cloud Shell (free) does the same four steps:
+https://console.cloud.google.com/?project=my-kitchen-notes-beta → the **>_** button at the top → paste all of this, Enter, *Authorize* if asked.
+It stops at the first step that fails, and ends with `ALL DONE`. Then go on with step 6.
+
+```bash
+{
+R=signinLinksOnly; A=my-kitchen-notes-beta; B=tonys-recipes-test
+H=signin-codes@$A.iam.gserviceaccount.com
+gcloud iam roles create $R --project=$A --title="Sign-in links only" --permissions=firebaseauth.users.sendEmail --stage=GA &&
+gcloud iam roles create $R --project=$B --title="Sign-in links only" --permissions=firebaseauth.users.sendEmail --stage=GA &&
+gcloud iam service-accounts create signin-codes --project=$A --display-name=signin-codes &&
+sleep 15 &&
+gcloud projects add-iam-policy-binding $A --member=serviceAccount:$H --role=projects/$A/roles/$R --condition=None --format=none &&
+gcloud projects add-iam-policy-binding $B --member=serviceAccount:$H --role=projects/$B/roles/$R --condition=None --format=none &&
+echo "ALL DONE"
+}
+```
+
 If the page of step 2 does not offer that permission, or Google says that making keys is not allowed here, stop there: nothing
 is half done, and passwords go on working.
 
