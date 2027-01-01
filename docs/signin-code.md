@@ -11,27 +11,31 @@ Firebase signs someone in with a link of its own making. To have one made, the s
 
 **But it is a strong key:** whoever held it could have a sign-in link made for any address of these two copies. So it lives
 only in GitHub's secrets and the server's (neither shows a secret again once it is saved), never in a chat, an e-mail or the
-repository. If it is ever seen elsewhere: delete it (step 3's page, 🗑 beside the key); the app goes back to passwords at once.
+repository. If it is ever seen elsewhere: delete it (step 6's page, 🗑 beside the key); the app goes back to passwords at once.
 
-## The steps (on a computer, about ten minutes, no cost)
+## The steps (on a computer, about fifteen minutes, no cost)
 
-1. **The right.** Open https://console.cloud.google.com/iam-admin/roles/create?project=my-kitchen-notes-beta
-   - Title: `Sign-in links only`; ID: `signinLinksOnly`; Role launch stage: General Availability.
-   - **+ Add permissions** → in *Filter* type `firebaseauth.users.sendEmail` → tick it → **Add** → **Create**.
-2. **The helper.** Open https://console.cloud.google.com/iam-admin/serviceaccounts/create?project=my-kitchen-notes-beta
-   - Name: `signin-codes` → **Create and continue** → *Select a role* → Custom → `Sign-in links only` → **Continue** → **Done**.
-   - Copy the helper's address (it ends in `.iam.gserviceaccount.com`).
-3. **Its key.** In the list, press the helper → **Keys** → **Add key** → **Create new key** → JSON → **Create**. A file downloads.
-4. **The Test copy too.** Step 1 again at https://console.cloud.google.com/iam-admin/roles/create?project=tonys-recipes-test ;
-   then https://console.cloud.google.com/iam-admin/iam?project=tonys-recipes-test → **Grant access** → *New principals*: the
-   helper's address → role Custom → `Sign-in links only` → **Save**.
-5. **Into GitHub.** Open https://github.com/rozinante2004-hash/tonys-recipes/settings/secrets/actions/new
-   - Name: `SIGNIN_KEY`. Secret: everything in the file (open it with Notepad, select all, copy) → **Add secret**.
-   - Then delete the file from the computer, and empty the recycle bin.
-6. **To the server.** https://github.com/rozinante2004-hash/tonys-recipes/actions/workflows/deploy-worker.yml → **Run workflow** →
-   branch `test` → **Run workflow**. In about a minute the log says "SIGNIN_KEY is set".
+Signed in with the Google account that owns the two projects.
 
-If the page of step 1 does not offer that permission, or Google says that making keys is not allowed here, stop there: nothing
+1. **Firebase lets links in.** https://console.firebase.google.com/project/my-kitchen-notes-beta/authentication/providers → *Email/Password* →
+   both *Enable* and *Email link (passwordless sign-in)* on → **Save**. The same at
+   https://console.firebase.google.com/project/tonys-recipes-test/authentication/providers
+2. **The right.** https://console.cloud.google.com/iam-admin/roles?project=my-kitchen-notes-beta → **Create role** (or *Create custom role*)
+   - Title `Sign-in links only`; ID `signinLinksOnly`; launch stage General Availability.
+   - **Add permissions** → filter `firebaseauth.users.sendEmail` → tick it → **Add** → **Create**.
+3. **The same right on Test.** Step 2 again at https://console.cloud.google.com/iam-admin/roles?project=tonys-recipes-test
+4. **The helper.** https://console.cloud.google.com/iam-admin/serviceaccounts?project=my-kitchen-notes-beta → **Create service account**
+   - Name `signin-codes` → **Create and continue** → *Select a role* → Custom → `Sign-in links only` → **Continue** → **Done**.
+   - Copy its address from the list (it ends in `.iam.gserviceaccount.com`).
+5. **The helper on Test.** https://console.cloud.google.com/iam-admin/iam?project=tonys-recipes-test → **Grant access** → *New principals*: that
+   address → role Custom → `Sign-in links only` → **Save**.
+6. **Its key.** Step 4's page → press the helper's address → **Keys** → **Add key** → **Create new key** → JSON → **Create**. A file downloads.
+7. **Into GitHub.** https://github.com/rozinante2004-hash/tonys-recipes/settings/secrets/actions/new → Name `SIGNIN_KEY`; Secret: everything in the
+   file (Notepad, Ctrl+A, Ctrl+C) → **Add secret**. Then delete the file and empty the recycle bin.
+8. **To the server.** https://github.com/rozinante2004-hash/tonys-recipes/actions/workflows/deploy-worker.yml → **Run workflow** → branch `test`.
+   In about a minute the log says "SIGNIN_KEY is set".
+
+If the page of step 2 does not offer that permission, or Google says that making keys is not allowed here, stop there: nothing
 is half done, and passwords go on working.
 
 ## To try it
