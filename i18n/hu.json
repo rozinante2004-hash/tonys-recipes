@@ -1,6 +1,6 @@
 {
  "lang": "hu",
- "updatedAt": 1798849749699,
+ "updatedAt": 1798856656032,
  "count": 4554,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
@@ -260,6 +260,7 @@
   "Any other hot chilli, ground. Or more paprika, for a mild mix.": "Bármilyen más csípős őrölt csili. Vagy több pirospaprika, ha enyhe keveréket szeretnél.",
   "Anyone with the link can join for the next 14 days, with 👁 Read only. To let someone add and change recipes, choose it next to their name once they have joined — or when they ask.": "A linkkel bárki csatlakozhat a következő 14 napban, 👁 Csak olvasás joggal. Ha szeretnéd, hogy valaki recepteket adhasson hozzá és módosíthasson, válaszd ezt a neve mellett, miután csatlakozott — vagy ha kéri.",
   "Anything else you would like to tell us? (optional)": "Van még valami, amit el szeretnél mondani? (opcionális)",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Bármit tudni szeretnél az appról? Kérdezd meg a Súgót, a saját szavaiddal.",
   "App link:": "Alkalmazás link:",
   "App version": "Az app verziója",
   "Appetizer": "Előétel",
@@ -1124,6 +1125,7 @@
   "It hardens as it dries: keep it in a closed box.": "Száradás közben keményedik meg: tartsd zárt dobozban.",
   "It has been {1} days since a backup": "{1} napja nem készült biztonsági mentés",
   "It has not gone bad: most honey turns to crystals sooner or later.": "Nem romlott meg: a legtöbb méz előbb-utóbb kikristályosodik.",
+  "It is always there: the ? at the top.": "Mindig ott van: a ? felül.",
   "It is cooking": "Fő",
   "It is deleted for the whole kitchen.": "Az egész konyhának törlődik.",
   "It is deleted from “{1}” and is NOT kept as a recipe of its own. {2} The collection’s previous state is kept in 🕘 Version history, so this can be undone.": "Törölve lett innen: „{1}”, és NEM marad meg önálló receptként. {2} A gyűjtemény korábbi állapota megmarad a 🕘 Verzióelőzmények között, így ez visszavonható.",
@@ -4554,8 +4556,6 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
-  "Anything you want to know about the app? Ask Help, in your own words.": "Bármit tudni szeretnél az appról? Kérdezd meg a Súgót, a saját szavaiddal.",
-  "It is always there: the ? at the top.": "Mindig ott van: a ? felül."
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
  }
 }

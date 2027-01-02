@@ -1,6 +1,6 @@
 {
  "lang": "ja",
- "updatedAt": 1798849749699,
+ "updatedAt": 1798856656032,
  "count": 5070,
  "strings": {
   "\"Add to Home Screen\"": "ホーム画面に追加",
@@ -327,6 +327,7 @@
   "Anyone with the link can join for the next 14 days, with 👁 Read only. To let someone add and change recipes, choose it next to their name once they have joined — or when they ask.": "リンクを知っていれば誰でも14日間、👁閲覧のみで参加できます。レシピの追加や編集を許可するには、参加後に名前の横でそれを選んでください(頼まれたときも同様です)。",
   "Anything else you would like to tell us? (optional)": "他に伝えたいことはありますか？（任意）",
   "Anything older is deleted automatically — when the app opens, when this panel opens, and as each new event is recorded. There is no background timer, because one could not run while the app is closed. A hard ceiling of {1} entries applies as well, so a busy day cannot fill up storage.": "古いものは、アプリを開いたとき、このパネルを開いたとき、新しいイベントが記録されるたびに自動的に削除されます。アプリが閉じている間はバックグラウンドタイマーが動作できないため、タイマーはありません。また{1}件の上限もあるため、忙しい日でもストレージが一杯になることはありません。",
+  "Anything you want to know about the app? Ask Help, in your own words.": "アプリについて知りたいことがあれば、ヘルプに自分の言葉で聞いてみてください。",
   "App link:": "アプリのリンク：",
   "App version": "アプリのバージョン",
   "Appetizer": "前菜",
@@ -1315,6 +1316,7 @@
   "It hardens as it dries: keep it in a closed box.": "乾くと固まります。密閉容器で保存しましょう。",
   "It has been {1} days since a backup": "バックアップから{1}日経過しています",
   "It has not gone bad: most honey turns to crystals sooner or later.": "傷んだのではありません。たいていのはちみつは、いつか結晶します。",
+  "It is always there: the ? at the top.": "いつでも上の「?」から開けます。",
   "It is cooking": "ゆでています",
   "It is deleted for the whole kitchen.": "家族全員の台所から削除されます。",
   "It is deleted from “{1}” and is NOT kept as a recipe of its own. {2} The collection’s previous state is kept in 🕘 Version history, so this can be undone.": "「{1}」から削除され、独立したレシピとしては保存されません。{2} コレクションの以前の状態は🕘バージョン履歴に残るので、元に戻せます。",
@@ -5070,8 +5072,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 ログを{1}日{2}分保持",
   "🪵 Logging & debugging": "🪵 ログとデバッグ",
   "🪵 The log has something worth reporting": "🪵 ログに報告すべき内容があります",
-  "🫙 Low FODMAP": "🫙 低FODMAP",
-  "Anything you want to know about the app? Ask Help, in your own words.": "アプリについて知りたいことがあれば、ヘルプに自分の言葉で聞いてみてください。",
-  "It is always there: the ? at the top.": "いつでも上の「?」から開けます。"
+  "🫙 Low FODMAP": "🫙 低FODMAP"
  }
 }

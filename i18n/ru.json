@@ -1,6 +1,6 @@
 {
  "lang": "ru",
- "updatedAt": 1798849749699,
+ "updatedAt": 1798856656032,
  "count": 5065,
  "strings": {
   "\"Add to Home Screen\"": "Добавить на главный экран",
@@ -325,6 +325,7 @@
   "Anyone with the link can join for the next 14 days, with 👁 Read only. To let someone add and change recipes, choose it next to their name once they have joined — or when they ask.": "Присоединиться по ссылке можно в течение 14 дней, с доступом 👁 Только чтение. Чтобы разрешить добавлять и менять рецепты, включите это рядом с именем человека после его входа — или по просьбе.",
   "Anything else you would like to tell us? (optional)": "Хотите добавить что-то ещё? (необязательно)",
   "Anything older is deleted automatically — when the app opens, when this panel opens, and as each new event is recorded. There is no background timer, because one could not run while the app is closed. A hard ceiling of {1} entries applies as well, so a busy day cannot fill up storage.": "Всё, что старше, удаляется автоматически — при открытии приложения, при открытии этой панели и при записи каждого нового события. Фонового таймера нет, потому что он не смог бы работать, пока приложение закрыто. Также действует жёсткий предел в {1} записей, чтобы даже загруженный день не переполнил хранилище.",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Хотите что-то узнать о приложении? Спросите в Помощи, своими словами.",
   "App link:": "Ссылка на приложение:",
   "App version": "Версия приложения",
   "Appetizer": "Закуска",
@@ -1314,6 +1315,7 @@
   "It hardens as it dries: keep it in a closed box.": "Он твердеет, когда сохнет: храните его в закрытой коробке.",
   "It has been {1} days since a backup": "С последнего бэкапа прошло {1} дн.",
   "It has not gone bad: most honey turns to crystals sooner or later.": "Он не испортился: почти любой мёд рано или поздно засахаривается.",
+  "It is always there: the ? at the top.": "Она всегда рядом: знак «?» вверху.",
   "It is cooking": "Варится",
   "It is deleted for the whole kitchen.": "Оно удалится для всей кухни.",
   "It is deleted from “{1}” and is NOT kept as a recipe of its own. {2} The collection’s previous state is kept in 🕘 Version history, so this can be undone.": "Он удаляется из «{1}» и НЕ сохраняется как отдельный рецепт. {2} Предыдущее состояние коллекции хранится в 🕘 Истории версий, так что это можно отменить.",
@@ -5065,8 +5067,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Храним лог за последние {1} дн{2}",
   "🪵 Logging & debugging": "🪵 Логирование и отладка",
   "🪵 The log has something worth reporting": "🪵 В логе есть, что стоит сообщить",
-  "🫙 Low FODMAP": "🫙 Низкий FODMAP",
-  "Anything you want to know about the app? Ask Help, in your own words.": "Хотите что-то узнать о приложении? Спросите в Помощи, своими словами.",
-  "It is always there: the ? at the top.": "Она всегда рядом: знак «?» вверху."
+  "🫙 Low FODMAP": "🫙 Низкий FODMAP"
  }
 }

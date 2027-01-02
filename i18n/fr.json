@@ -1,6 +1,6 @@
 {
  "lang": "fr",
- "updatedAt": 1798849749699,
+ "updatedAt": 1798856656032,
  "count": 4766,
  "strings": {
   "\"Add to Home Screen\"": "Ajouter à l'écran d'accueil",
@@ -268,6 +268,7 @@
   "Anyone with the link can join for the next 14 days, with 👁 Read only. To let someone add and change recipes, choose it next to their name once they have joined — or when they ask.": "Toute personne avec le lien peut rejoindre dans les 14 prochains jours, en 👁 Lecture seule. Pour autoriser quelqu’un à ajouter et modifier des recettes, activez-le à côté de son nom une fois inscrit·e — ou quand on vous le demande.",
   "Anything else you would like to tell us? (optional)": "Autre chose à nous dire ? (facultatif)",
   "Anything older is deleted automatically — when the app opens, when this panel opens, and as each new event is recorded. There is no background timer, because one could not run while the app is closed. A hard ceiling of {1} entries applies as well, so a busy day cannot fill up storage.": "Tout ce qui est plus ancien est supprimé automatiquement — à l'ouverture de l'app, à l'ouverture de ce panneau, et à chaque nouvel événement enregistré. Il n'y a pas de minuteur en arrière-plan, car il ne pourrait pas fonctionner quand l'app est fermée. Une limite stricte de {1} entrées s'applique aussi, pour qu'une journée chargée ne remplisse pas le stockage.",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Une question sur l’appli ? Posez-la à l’Aide, avec vos propres mots.",
   "App link:": "Lien de l'app :",
   "App version": "Version de l’app",
   "Appetizer": "Entrée",
@@ -1173,6 +1174,7 @@
   "It hardens as it dries: keep it in a closed box.": "Il durcit en séchant : gardez-le dans une boîte fermée.",
   "It has been {1} days since a backup": "Il n'y a pas eu de sauvegarde depuis {1} jours",
   "It has not gone bad: most honey turns to crystals sooner or later.": "Il n’est pas perdu : presque tous les miels cristallisent tôt ou tard.",
+  "It is always there: the ? at the top.": "Elle est toujours là : le ? en haut.",
   "It is cooking": "Il cuit",
   "It is deleted for the whole kitchen.": "Elle est supprimée pour toute la cuisine.",
   "It is deleted from “{1}” and is NOT kept as a recipe of its own. {2} The collection’s previous state is kept in 🕘 Version history, so this can be undone.": "Il est supprimé de « {1} » et n'est PAS conservé comme recette à part entière. {2} L'état précédent de la collection est conservé dans 🕘 l'historique des versions, donc c'est réversible.",
@@ -4766,8 +4768,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservation de {1} jour{2} de journal",
   "🪵 Logging & debugging": "🪵 Journalisation et débogage",
   "🪵 The log has something worth reporting": "🪵 Le journal contient quelque chose à signaler",
-  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP",
-  "Anything you want to know about the app? Ask Help, in your own words.": "Une question sur l’appli ? Posez-la à l’Aide, avec vos propres mots.",
-  "It is always there: the ? at the top.": "Elle est toujours là : le ? en haut."
+  "🫙 Low FODMAP": "🫙 Pauvre en FODMAP"
  }
 }

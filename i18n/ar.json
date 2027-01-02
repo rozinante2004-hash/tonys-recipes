@@ -1,6 +1,6 @@
 {
  "lang": "ar",
- "updatedAt": 1798849749699,
+ "updatedAt": 1798856656032,
  "count": 4768,
  "strings": {
   "\"Add to Home Screen\"": "إضافة إلى الشاشة الرئيسية",
@@ -268,6 +268,7 @@
   "Anyone with the link can join for the next 14 days, with 👁 Read only. To let someone add and change recipes, choose it next to their name once they have joined — or when they ask.": "يمكن لأي شخص لديه الرابط الانضمام خلال 14 يومًا القادمة، بصلاحية 👁 قراءة فقط. للسماح لشخص بإضافة الوصفات وتعديلها، فعّل ذلك بجانب اسمه بعد انضمامه — أو عندما يطلب ذلك.",
   "Anything else you would like to tell us? (optional)": "هل في شي ثاني حاب تقوله لنا؟ (اختياري)",
   "Anything older is deleted automatically — when the app opens, when this panel opens, and as each new event is recorded. There is no background timer, because one could not run while the app is closed. A hard ceiling of {1} entries applies as well, so a busy day cannot fill up storage.": "يُحذف كل ما هو أقدم تلقائيًا — عند فتح التطبيق، وعند فتح هذه اللوحة، ومع تسجيل كل حدث جديد. لا يوجد مؤقت يعمل في الخلفية، لأنه لن يستطيع العمل والتطبيق مغلق. كما يُطبَّق حد أقصى صارم قدره {1} إدخال، حتى لا يمتلئ التخزين في يوم مزدحم.",
+  "Anything you want to know about the app? Ask Help, in your own words.": "هل تريد معرفة أي شيء عن التطبيق؟ اسأل المساعدة بأسلوبك الخاص.",
   "App link:": "رابط التطبيق:",
   "App version": "إصدار التطبيق",
   "Appetizer": "مقبلات",
@@ -1173,6 +1174,7 @@
   "It hardens as it dries: keep it in a closed box.": "يتصلب عندما يجف: احفظه في علبة مغلقة.",
   "It has been {1} days since a backup": "مرت {1} يومًا منذ آخر نسخة احتياطية",
   "It has not gone bad: most honey turns to crystals sooner or later.": "لم يفسد: معظم العسل يتبلور عاجلًا أو آجلًا.",
+  "It is always there: the ? at the top.": "إنها موجودة دائمًا: علامة ؟ في الأعلى.",
   "It is cooking": "إنها تُسلق",
   "It is deleted for the whole kitchen.": "ستُحذف للمطبخ كله.",
   "It is deleted from “{1}” and is NOT kept as a recipe of its own. {2} The collection’s previous state is kept in 🕘 Version history, so this can be undone.": "تم حذفها من ”{1}“ ولن تُحفظ كوصفة مستقلة. {2} تبقى الحالة السابقة للمجموعة محفوظة في 🕘 سجل الإصدارات، لذا يمكن التراجع عن هذا.",
@@ -4768,8 +4770,6 @@
   "🪵 Keeping {1} day{2} of log": "🪵 الاحتفاظ بسجل لمدة {1} يوم{2}",
   "🪵 Logging & debugging": "🪵 التسجيل واستكشاف الأخطاء",
   "🪵 The log has something worth reporting": "🪵 السجل يحتوي على شيء يستحق الإبلاغ عنه",
-  "🫙 Low FODMAP": "🫙 قليل الفودماب",
-  "Anything you want to know about the app? Ask Help, in your own words.": "هل تريد معرفة أي شيء عن التطبيق؟ اسأل المساعدة بأسلوبك الخاص.",
-  "It is always there: the ? at the top.": "إنها موجودة دائمًا: علامة ؟ في الأعلى."
+  "🫙 Low FODMAP": "🫙 قليل الفودماب"
  }
 }
