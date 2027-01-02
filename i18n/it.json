@@ -1,7 +1,7 @@
 {
  "lang": "it",
  "updatedAt": 1798849749699,
- "count": 4673,
+ "count": 4675,
  "strings": {
   "\"Add to Home Screen\"": "Aggiungi a Home",
   "\"Open Bring!\"": "Apri Bring!",
@@ -4675,6 +4675,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 Conservazione di {1} giorno{2} di log",
   "🪵 Logging & debugging": "🪵 Log e debug",
   "🪵 The log has something worth reporting": "🪵 Il log contiene qualcosa da segnalare",
-  "🫙 Low FODMAP": "🫙 Low FODMAP"
+  "🫙 Low FODMAP": "🫙 Low FODMAP",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Vuoi sapere qualcosa sull’app? Chiedi all’Aiuto, con parole tue.",
+  "It is always there: the ? at the top.": "È sempre lì: il ? in alto."
  }
 }

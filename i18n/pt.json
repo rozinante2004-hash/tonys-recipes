@@ -1,7 +1,7 @@
 {
  "lang": "pt",
  "updatedAt": 1798849749699,
- "count": 4539,
+ "count": 4541,
  "strings": {
   "\"Add to Home Screen\"": "Adicionar à tela inicial",
   "\"Open Bring!\"": "Abrir Bring!",
@@ -4541,6 +4541,8 @@
   "🪵 Copy the log": "🪵 Copiar o registo",
   "🪵 Logging & debugging": "🪵 Registo e depuração",
   "🪵 The log has something worth reporting": "🪵 O registo tem algo que vale a pena reportar",
-  "🫙 Low FODMAP": "🫙 Baixo FODMAP"
+  "🫙 Low FODMAP": "🫙 Baixo FODMAP",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Queres saber alguma coisa sobre a app? Pergunta na Ajuda, com as tuas próprias palavras.",
+  "It is always there: the ? at the top.": "Está sempre lá: o ? em cima."
  }
 }

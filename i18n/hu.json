@@ -1,7 +1,7 @@
 {
  "lang": "hu",
  "updatedAt": 1798849749699,
- "count": 4552,
+ "count": 4554,
  "strings": {
   "\"Add to Home Screen\"": "Hozzáadás a kezdőképernyőhöz",
   "\"Open Bring!\"": "Bring! megnyitása",
@@ -4554,6 +4554,8 @@
   "🪵 Copy the log": "🪵 Napló másolása",
   "🪵 Logging & debugging": "🪵 Naplózás és hibakeresés",
   "🪵 The log has something worth reporting": "🪵 A naplóban van valami jelentésre érdemes",
-  "🫙 Low FODMAP": "🫙 Alacsony FODMAP"
+  "🫙 Low FODMAP": "🫙 Alacsony FODMAP",
+  "Anything you want to know about the app? Ask Help, in your own words.": "Bármit tudni szeretnél az appról? Kérdezd meg a Súgót, a saját szavaiddal.",
+  "It is always there: the ? at the top.": "Mindig ott van: a ? felül."
  }
 }

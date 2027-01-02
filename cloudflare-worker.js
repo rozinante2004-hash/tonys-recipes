@@ -1,4 +1,10 @@
-// Tony's Recipes — Cloudflare Worker v129
+// Tony's Recipes — Cloudflare Worker v130
+// v130: HOW MANY LEAVE BEFORE THEY HAVE A KITCHEN (Tony, 1 Jan 2027: "count, without names, how many newcomers leave before
+//   they have a kitchen"). `setup-day` { project, steps } adds one to that day's total of each step of setting up a device
+//   reached (the welcome page, signing in, the kitchen opened …). No sign-in and nothing about who: a row is a copy, a day, a
+//   step's name and a number. A day's total stops at 2000 a step, and a connection may send 20 times a minute, so a forged
+//   one cannot fill anything. The owner's `trends` answer carries the sums (`setupDays`: a month, the last 7 and 30 days);
+//   totals older than two years are deleted in the nightly sweep.
 // v129: TWO SHORTER WAYS IN (Tony, 1 Jan 2027: "I like 1, 4 and 7", of seven ideas for signing in faster).
 //   THE RECIPE IS THE INVITATION. Whoever opens the link of a sent recipe and wants to keep it asked for an invitation, waited
 //   for its e-mail, registered, and had to find the recipe's link again. Now `gift-invite` { gift, idToken } invites the
@@ -690,7 +696,7 @@
 //   AI_MAX_TOKENS   – the longest answer one call may ask for (32000; the
 //                     app's largest, reading several recipes at once, asks 8000).
 
-const WORKER_VERSION = 'v129';
+const WORKER_VERSION = 'v130';
 // v105 (audit S1) — the actions that take a sign-in, and whether a call without one is still served (see the top).
 const SIGNED_ACTIONS = new Set(['fetch-url', 'facebook-fetch', 'instagram-fetch', 'fb-probe', 'video-from-url',
   'video-recipe', 'photo-fetch', 'photo-search', 'video-ticket']);
@@ -2126,6 +2132,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (body.action === 'gift-invite') return await giftInvite(request, env, body);   // v129 — a sent recipe is its own invitation
     if (body.action === 'code-send') return await codeSend(request, env, body);       // v129 — six digits by e-mail
+    if (body.action === 'setup-day') return await setupDay(request, env, body);       // v130 — the steps before a kitchen, in totals
     if (body.action === 'code-check') return await codeCheck(request, env, body);     // v129 — …and the sign-in they open
     if (body.action === 'taste') return await taste(request, env, body, ctx);   // v122 — a visitor's one recipe
     if (body.action === 'invite-used') return await inviteUsed(env, body);   // v121 — a kitchen opened for this address
@@ -3348,7 +3355,7 @@ async function meterAction(request, env, body) {
       + 'WHERE month >= ?1 GROUP BY project, month, k ORDER BY project, month, k').bind(since).all()).results || [];
     const counted = (await db.prepare('SELECT project, month, COUNT(DISTINCT hid) AS households FROM usage_counts '
       + 'WHERE month >= ?1 GROUP BY project, month').bind(since).all()).results || [];
-    return jsonResp({ since, rows, counted });
+    return jsonResp({ since, rows, counted, setupDays: await setupDaySums(db, since) });   // v130
   }
   if (/^survey-/.test(String(body.op || ''))) { const sv = await surveyAdmin(env, db, body, proj); if (sv) return sv; }   // v71
   // v72 — the family moved here: its households' allowances and history come too.
@@ -4722,6 +4729,30 @@ async function signalsTable(db) {
     _signalsReady = true;
   }
 }
+// v130 — the steps of setting up, a day's totals: nobody's name, address, connection or device is with them.
+const SETUP_DAY_STEPS = ['welcome', 'taste', 'ask', 'offline', 'account', 'card', 'code', 'code-in', 'key', 'signedin', 'rules', 'confirm', 'confirmed', 'choose', 'choose-out', 'gift-in', 'founded', 'opened'];
+const SETUP_DAY_MOST = 2000, SETUP_DAY_A_MINUTE = 20, SETUP_DAYS_KEPT = 731;
+async function setupDaysTable(db) {
+  await tableOnce(db, 'setup_days', 'CREATE TABLE IF NOT EXISTS setup_days (project TEXT NOT NULL, day TEXT NOT NULL, step TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (project, day, step))');
+}
+async function setupDay(request, env, body) {
+  const project = String(body.project || '').slice(0, 64), db = env.METER_DB;
+  if (!db || !csvList(env.METER_PROJECTS, METER_PROJECTS_DEFAULT).includes(project)) return jsonResp({ error: 'SETUP: not counted here.', closed: true }, 403);
+  const steps = SETUP_DAY_STEPS.filter(s => Array.isArray(body.steps) && body.steps.includes(s));
+  if (!steps.length) return jsonResp({ error: 'SETUP: which step?', bad: true }, 400);
+  const now = Date.now();
+  if (minuteCount('setup-day:' + (request.headers.get('CF-Connecting-IP') || 'unknown'), Math.floor(now / 60000)) > SETUP_DAY_A_MINUTE) return jsonResp({ error: 'SETUP: a moment, please.', rateLimited: true }, 429);
+  await setupDaysTable(db);
+  const day = new Date(now).toISOString().slice(0, 10);
+  await db.batch(steps.map(s => db.prepare('INSERT INTO setup_days (project, day, step, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (project, day, step) DO UPDATE SET n = MIN(n + 1, ?4)').bind(project, day, s, SETUP_DAY_MOST)));
+  return jsonResp({ ok: true });
+}
+async function setupDaySums(db, since) {
+  await setupDaysTable(db);
+  const back = (n) => new Date(Date.now() - (n - 1) * 864e5).toISOString().slice(0, 10);   // today is one of them
+  return (await db.prepare('SELECT project, substr(day, 1, 7) AS month, step, SUM(n) AS n, SUM(CASE WHEN day >= ?2 THEN n ELSE 0 END) AS d7, SUM(CASE WHEN day >= ?3 THEN n ELSE 0 END) AS d30 '
+    + 'FROM setup_days WHERE day >= ?1 GROUP BY project, month, step ORDER BY project, month, step').bind(since + '-01', back(7), back(30)).all()).results || [];
+}
 const SIGNAL_KEY = /^[a-z][a-z0-9_.-]{0,39}$/;
 const ERRORS_PER_DAY = 200;       // new error lines a person may add in a day: a loop cannot fill the table
 const ERRORS_KEPT_DAYS = 120;
@@ -5645,6 +5676,7 @@ async function retentionSweep(env, now) {
   await run('errors', 'DELETE FROM app_errors WHERE last_at < ?1', now - ERRORS_KEPT_DAYS * 864e5);
   await run('ownerDevices', 'DELETE FROM owner_devices WHERE last_at < ?1', cut);
   await run('signinCodes', 'DELETE FROM signin_codes WHERE until < ?1', now);   // v129
+  await run('setupDays', 'DELETE FROM setup_days WHERE day < ?1', new Date(now - SETUP_DAYS_KEPT * 864e5).toISOString().slice(0, 10));   // v130
   let rows = [];
   try { rows = (await db.prepare('SELECT project, hid, summary FROM hh_reports').all()).results || []; } catch (e) {}
   for (const r of rows) {
@@ -5987,4 +6019,4 @@ export default {
   }
 };
 
-// ── END OF WORKER v129 ── If this is the last line in the Cloudflare editor, the whole file was pasted.
+// ── END OF WORKER v130 ── If this is the last line in the Cloudflare editor, the whole file was pasted.

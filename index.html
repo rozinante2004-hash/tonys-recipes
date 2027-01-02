@@ -1,4 +1,4 @@
-<!-- Tony's Recipes Collection v41.84 -->
+<!-- Tony's Recipes Collection v41.85 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3975,6 +3975,8 @@ var SELF_TEST_FIXES = {
   save_button_after_first_recipe: { fix:'This device\u2019s Save button (iPhone shortcut, Android app, browser extension) is offered by saveOfferMaybe, called from insightAdded through saveOfferOnRecipe: the first recipe of one\u2019s own (not an example, uid sample-…) brings setupDeviceStep once; a link pasted by hand brings the small window once more; maybeOfferDeviceShortcut, on a further device, waits for the second visit and a recipe.', autofix: null },
   first_visit_nothing_on_top: { fix:'Nothing may lie over a newcomer\u2019s first recipes: pwaBannerMay (install banners), tipNoteMaybe and maybeOfferDeviceShortcut ask visitsHere() for a second visit, and firstRunAfterFounding opens no window. window._deviceUsedAtOpen must be asked before the visit is counted, in the same script.', autofix: null },
   bring_your_first_recipe: { fix:'firstRecipeCard draws “Bring your first recipe” into #firstRecipeCard, above #recipeGrid, for as long as ownRecipesN() is 0 (the examples do not count); renderGrid calls it. Not for a reader, not after ✕ (until the app is opened again).', autofix: null },
+  newcomer_finds_help: { fix:'Help is pointed at where a newcomer stands: .fr-help on “Bring your first recipe”, #firstRunHelpBtn on the empty kitchen\u2019s page, and for whoever has neither, tipHelpLine in #helpTipHost above the recipes (renderGrid calls it), once: openHelp or “Got it” ends it (mkn_tip_help).', autofix: null },
+  setup_days_without_names: { fix:'setupStepCount calls setupDayCount, which sends the step\u2019s name alone (Worker v130 `setup-day`: project + steps) from a device that stood at the welcome page; what could not go waits in mkn_setup_day and nothing of it stays once a kitchen has opened. No account, address or device mark may be in the request.', autofix: null },
   device_language_at_once: { fix:'firstRunLanguageOffer switches a new device to its own language without asking (i18nSetLanguage with adopted: true, so it is not recorded as the person\u2019s choice); the welcome then shows “🌐 English”.', autofix: null },
   welcome_invited_tester: { fix:'householdWelcome: someone the owner invited gets their kitchen at once under householdDefaultName; anyone else has one question; the closed door offers “Ask for an invitation” first (inviteAskSignedIn).', autofix: null },
   invited_confirms_first: { fix:'While new kitchens open by invitation, an invitation counts only for a confirmed address (testerInvited, and firestore.rules), and an account made with an e-mail address and a password is not confirmed yet: householdWelcome must ask for the confirmation first (hhConfirmFirst), go on by itself once it is there (user.reload, then a fresh token), and only then say whether the address is invited.', autofix: null },
@@ -11376,6 +11378,7 @@ function firstRunEmptyHtml() {
     + '<button ' + b + ' onclick="openAddModal(null)">✏️ Type it in</button>'
     // v39.92 — Tony, 17 Nov 2026 ("Yes please"): the clip on the screen a new kitchen starts on, after the ways in
     + '<button type="button" id="firstRunClipBtn" class="help-clip" style="max-width:300px;margin:10px auto 0;" onclick="openAddRecipeClip()" title="A short clip that shows every way to add a recipe.">\u{1F3AC} How to add a recipe</button>'
+    + '<button type="button" id="firstRunHelpBtn" class="help-clip" style="max-width:300px;margin:8px auto 0;" onclick="openHelp()"><span aria-hidden="true">\u2753</span> <span>' + FIRST_CARD_TEXT.help + '</span></button>'   // v41.85
     + '<button onclick="addSampleRecipes()" id="firstRunExamplesBtn" style="margin-top:10px;background:none;border:none;color:var(--terracotta);text-decoration:underline;font-size:13px;font-weight:600;cursor:pointer;font-family:DM Sans,Heebo,sans-serif;">\u{1F35D} Or look around with ' + exampleRecipesNow().length + ' example recipes</button>'
     + '</div>';
 }
@@ -12582,7 +12585,11 @@ var FIRST_CARD_TEXT = {
   links: 'A link from Instagram, Facebook, TikTok or YouTube works too.',
   examples: 'The recipes below are examples, to look around. Delete them whenever you like.',
   rename: '✏️ Rename your kitchen',
-  hide: 'Put this away'
+  hide: 'Put this away',
+  // v41.85 — Tony, 2 Jan 2027: "indicate to a newcomer that they should confide in Help for anything they may wish to know.
+  // This is the most powerful resource they have."
+  help: 'Anything you want to know about the app? Ask Help, in your own words.',
+  helpWhere: 'It is always there: the ? at the top.'
 };
 window.FIRST_CARD_TEXT = FIRST_CARD_TEXT;
 var _firstCardHidden = false;
@@ -12608,6 +12615,7 @@ function firstRecipeCard() {
     + b('fr-way', 'openFreehandModal()', '✍️ Paste the text') + b('fr-way', 'openAddModal(null)', '✏️ Type it in') + '</div>'
     + '<p class="fr-small" dir="auto">' + escH(T.links) + '</p>'
     + (recipes.length ? '<p class="fr-small" dir="auto">' + escH(T.examples) + '</p>' : '')
+    + '<button type="button" class="fr-help" onclick="openHelp()"><span class="fr-q" aria-hidden="true">?</span><span dir="auto"><b>' + escH(T.help) + '</b> ' + escH(T.helpWhere) + '</span></button>'
     + '<div class="fr-foot">' + b('fr-link', 'openAddRecipeClip()', '\u{1F3AC} How to add a recipe')
     + (typeof householdCanManage === 'function' && householdCanManage() ? b('fr-link', 'householdRename()', FIRST_CARD_TEXT.rename) : '') + '</div>';
   host.hidden = false;
@@ -12624,6 +12632,7 @@ window.firstRecipeCard = firstRecipeCard; window.firstRecipeCardHide = firstReci
 var TIPS = {
   servings: 'Change the servings: the amounts follow, even in the method.',
   note: 'Something odd, or an idea? Tell us here.',
+  help: FIRST_CARD_TEXT.help,   // v41.85
   family: '\u{1F465} Cooking with someone? Share this kitchen with them — tap here.'
 };
 window.TIPS = TIPS;
@@ -12634,11 +12643,24 @@ function tipHtml(id) {
   return '<div class="tip-line" id="tip_' + id + '" data-no-i18n><span aria-hidden="true">\u{1F4A1}</span><span dir="auto">' + escH(i18nAsk(TIPS[id])) + '</span>'
     + '<button type="button" onclick="tipDone(\'' + id + '\')">' + escH(i18nAsk('Got it')) + '</button></div>';
 }
+// v41.85 — Help, in one line above the recipes: for whoever has no card (they joined a kitchen with recipes, or brought their
+// first one) and has not opened Help yet. In the page, never over it, so a first visit may have it.
+function tipHelpLine() {
+  var host = document.getElementById('helpTipHost'); if (!host) return false;
+  var on = tipWanted('help') && fbSignedInUser() && window._household && _household.hid && recipes.length > 0 && !firstRecipeCardWanted();
+  if (!on) { if (host.firstChild) host.innerHTML = ''; return false; }
+  if (host.firstChild && host.getAttribute('data-drawn') === _i18nLang) return true;
+  legalFonts(); host.setAttribute('data-drawn', _i18nLang);
+  host.innerHTML = '<div class="tip-line" id="tip_help" data-no-i18n><span class="fr-q" aria-hidden="true">?</span><span dir="auto"><b>' + escH(i18nAsk(TIPS.help)) + '</b> ' + escH(i18nAsk(FIRST_CARD_TEXT.helpWhere)) + '</span>'
+    + '<span class="tip-two"><button type="button" class="tip-go" onclick="openHelp()">' + escH(i18nAsk('Ask')) + '</button><button type="button" onclick="tipDone(\'help\')">' + escH(i18nAsk('Got it')) + '</button></span></div>';
+  return true;
+}
+window.tipHelpLine = tipHelpLine;
 function tipDone(id) { tipSeen(id, true); var e = document.getElementById('tip_' + id); if (e) e.remove(); }
 window.tipHtml = tipHtml; window.tipDone = tipDone;
 // 💬 beside the button in the corner, on the second visit, once the screen is quiet
 async function tipNoteMaybe() {
-  if (visitsHere() < 2 || !tipWanted('note') || !document.getElementById('feedbackFab') || !fbSignedInUser()) return false;
+  if (visitsHere() < 2 || document.getElementById('tip_help') || !tipWanted('note') || !document.getElementById('feedbackFab') || !fbSignedInUser()) return false;
   if (!(await quietScreen(window._tipsUnderTest ? 1 : 6000, 5 * 60e3)) || document.getElementById('tip_note')) return false;
   var d = document.createElement('div'); d.innerHTML = tipHtml('note');
   var el = d.firstChild; if (!el) return false;
@@ -13084,9 +13106,41 @@ function setupStepCount(step) {
   if (seen[step]) return false;
   if (!insightCount('setup.' + step)) return false;
   seen[step] = Date.now(); insWrite(SETUP_STEPS_KEY, seen);
+  setupDayCount(step);
   return true;
 }
 window.setupStepCount = setupStepCount;
+// v41.85 — Tony, 1 Jan 2027: "count, without names, how many newcomers leave before they have a kitchen." The counts above
+// reach the server only with a kitchen, so whoever stopped before it was never seen. Now a device that stands at the welcome
+// page adds one to that day's total of each step it reaches, as it reaches it (Worker v130, `setup-day`): a project, a day and
+// the step's name — no account, no address, no mark of the device. What could not be sent waits here and goes with the next
+// step; once a kitchen has opened, nothing of it stays on the device. 📊 Households → 📈 Use shows them (manage.js doorHtml).
+var SETUP_DAY_KEY = 'mkn_setup_day', SETUP_DAY_STEPS = ['welcome', 'taste', 'ask', 'offline', 'account', 'card', 'code', 'code-in', 'key', 'signedin', 'rules', 'confirm', 'confirmed', 'choose', 'choose-out', 'gift-in', 'founded', 'opened'], _setupDayBusy = false;
+function setupDayCount(step) {
+  if (typeof _selfTestRunning !== 'undefined' && _selfTestRunning && !window._setupDayTest) return false;   // (the other tests walk the welcome too: a run on somebody's phone must not count as newcomers)
+  var d = insRead(SETUP_DAY_KEY, null);
+  if (SETUP_DAY_STEPS.indexOf(step) < 0 || (!d && step !== 'welcome')) return false;   // (a device that never stood at the welcome is not a newcomer's)
+  if (!d || !Array.isArray(d.wait)) d = { wait: [] };
+  d.wait.push(step); if (step === 'opened') d.done = true;
+  insWrite(SETUP_DAY_KEY, d); setupDaySend();
+  return true;
+}
+async function setupDaySend() {
+  var d = insRead(SETUP_DAY_KEY, null);
+  if (_setupDayBusy || !d || !d.wait || !d.wait.length) return false;
+  _setupDayBusy = true; var sent = d.wait.length, more = false;
+  try {
+    var r = await fetch(WORKER_ENDPOINT, { method: 'POST', headers: workerHeaders(), keepalive: true, signal: AbortSignal.timeout(20000),
+      body: workerBody({ action: 'setup-day', project: (APP_CONFIG.firebase && APP_CONFIG.firebase.projectId) || '', steps: d.wait }) });
+    if (!r.ok) return false;
+    d = insRead(SETUP_DAY_KEY, null); if (!d || !d.wait) return true;
+    d.wait = d.wait.slice(sent); more = d.wait.length > 0;
+    if (d.done && !more) localStorage.removeItem(SETUP_DAY_KEY); else insWrite(SETUP_DAY_KEY, d);
+  } catch(e) { return false; }
+  finally { _setupDayBusy = false; }
+  return more ? setupDaySend() : true;   // a step reached while this was on its way
+}
+window.setupDaySend = setupDaySend;
 // How a new recipe came: the path that is filling the editor or importing says
 // so first (insightVia), and the moment the recipe is kept counts it.
 var _insVia = null;
@@ -13875,7 +13929,7 @@ function copyAccessRules() {
 window.copyAccessRules = copyAccessRules;
 
 
-var APP_VERSION = 'v41.84';
+var APP_VERSION = 'v41.85';
 // v39.23 — each opening, in the log: a member's report had "Signed in" twice a minute apart — two openings, unsaid.
 // v41.52 — where it was opened: the page, and the names of what came with it, never their contents (an icon opened the app's main address
 // on Tony's iPhone, and the log could not tell it)
@@ -15577,6 +15631,10 @@ body:has(> #setupWiz) > #loginScreen > *, html.setup-ask body:has(> #askOverlay)
 .fr-way { min-height: 50px; padding: 9px 12px; border-radius: 12px 9px 13px 8px; border: 1.5px solid rgba(138,46,10,.45); background: #fffdf6; color: #5c2a12; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
 .fr-way.fr-main { background: var(--terracotta-fill); color: #fff; border-color: transparent; }
 .fr-foot { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; } .fr-link { min-height: 36px; padding: 0; background: none; border: none; color: #a8380a; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.fr-help { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 2px; padding: 10px 14px; min-height: 52px; border-radius: 11px 14px 9px 13px; border: 1.5px dashed rgba(138,46,10,.55); background: #fdf3d6; color: #3a2a20; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 14.5px; line-height: 1.45; text-align: start; cursor: pointer; }
+.fr-q { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--terracotta-fill); color: #fff; font: 700 17px/1 'DM Sans', sans-serif; }
+.tip-two { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex-shrink: 0; } .tip-line .tip-go { background: var(--terracotta-fill); border-color: transparent; color: #fff; }
+#helpTipHost .tip-line { margin: 0 0 14px; } @media (max-width: 520px) { #helpTipHost .tip-line { flex-wrap: wrap; } #helpTipHost .tip-two { width: 100%; } }
 .fr-x { position: absolute; top: 8px; inset-inline-end: 8px; width: 38px; height: 38px; border: none; border-radius: 50%; background: transparent; color: #6b5444; font-size: 17px; cursor: pointer; }
 .tip-line { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px 8px 11px 7px; background: #fdf3d6; color: #3a2a20; font-size: 13.5px; line-height: 1.45; } .tip-line > span[dir] { flex: 1; min-width: 0; }
 .tip-line button { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid rgba(138,46,10,.45); background: #fffdf6; color: #8a2e0a; font-family: 'DM Sans', 'Heebo', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
@@ -18233,7 +18291,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   </div>
   <div class="login-logo" data-no-i18n dir="ltr">Tony's <span>Recipes</span></div>
   <div class="login-subtitle">Your personal recipe collection,<br>synced across all your devices.</div>
-  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.84</div>
+  <div style="font-size:12px;font-weight:600;color:var(--terracotta);margin-bottom:16px;font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.85</div>
   <div class="login-card">
     <h2>Sign in</h2>
     <p>Sign in to save your recipes securely to the cloud, and to find them on all your devices.</p>
@@ -18325,7 +18383,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
       </svg>
       <div class="logo">Tony's <span>Recipes</span> Collection</div>
       <button type="button" id="recipeBadge" class="recipe-badge" hidden onclick="openRecipeBadge()" aria-label="Recipes in this collection"></button>
-      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.84</div>
+      <div id="appVersionBadge" style="font-size:10px;color:rgba(255,255,255,0.68);font-family:'DM Sans','Heebo',sans-serif;letter-spacing:0.5px;">v41.85</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div id="driveStatus" title="Sync status">
@@ -18726,6 +18784,7 @@ html[dir="rtl"] .sh-dname, html:is([lang="ja"], [lang="zh"]) .sh-dname { transfo
   <div id="searchAlso" class="search-also" hidden aria-live="polite"><span>🌐 Also searching:</span> <bdi id="searchAlsoWords" data-no-i18n></bdi></div>
   <!-- v41.14 — "Bring your first recipe", above the examples of a new kitchen (firstRecipeCard) -->
   <section id="firstRecipeCard" class="fr-card" hidden></section>
+  <div id="helpTipHost"></div>
   <div id="recipeGrid"></div>
   <div id="linkedAll" style="display:none;"></div>
 </div>
@@ -27757,7 +27816,7 @@ function renderGrid() {
     }
   }
   const g = document.getElementById('recipeGrid');
-  if (typeof firstRecipeCard === 'function') firstRecipeCard();   // v41.14 — until the kitchen has a recipe of its own
+  if (typeof firstRecipeCard === 'function') { firstRecipeCard(); tipHelpLine(); }   // v41.14 — until the kitchen has a recipe of its own; v41.85 — then Help, in a line
 
   if (!list.length && !showOwn && !linkedN) {                     // v38.49 — only linked households chosen, nothing (yet)
     var waiting = hhLinks().some(function(l){ var c = _linkCache[l.hid]; return hhShown(l.hid) && (!c || c.loading); });
@@ -44065,7 +44124,7 @@ var HELP_SYSTEM_PROMPT = [
   "- Once linked, each household sees the other's recipes, read-only — and live: a change in their kitchen shows in yours within seconds, the changed card glowing for a moment: after its own in the main list, under that household's name, on a faint blue (hover one: 'A recipe from …'). 🏠 Kitchens ▾ in the filter bar chooses whose recipes show — tick one, several or all. 📥 Save a copy to my recipes makes one your own. Links do not chain: a third household linked to theirs is not seen. Links are listed, and removed, in ⚙️ → 🏠 My household → 👥 Family Access. ⚙️ → 🏠 My household → 🤝 Link requests through the app: blocked stops requests by identifier; requests by e-mail always arrive.",
   "- 📬 LINK REQUESTS: ⚙️ → 🏠 My household → 📬 Link requests — the number in brackets beside it is how many wait for an answer. Every request in one place: Waiting (Accept / Reject / 🚫 Block), Sent by your household (Withdraw), Linked now (Revoke access), and earlier answers. A request may carry a note, and the two households can write to each other there — the latest message shows, highlighted, with ↩ Reply; earlier ones are under 💬 Conversation. Only the household's name is shown, never a person's. Reject is for now: if they ask again — by identifier or by e-mail — their request is back under Waiting. 🚫 Block is for good, until you Unblock it under the earlier answers; they are never told, and on their side it reads “waiting”. A new message or request arrives while the app is open: a red dot (and a short notice with Open) within seconds, no reload needed. A red dot on ⚙️ leads to anything new. The switch there decides whether other households may ask through the app at all.",
   "- 👪 CHAT WITH FAMILY MEMBERS (the people in YOUR household only): ··· More → 🏡 Kitchens and people → 👪 Chat with family members — or 💬 Chat beside a person in 👥 Family Access (someone added by address who has not signed in yet says ⏳ hasn’t signed in yet: their 💬 Chat comes once they do). 📣 Everyone in <your kitchen> is the room for announcements: everyone in the household reads it. Or choose one person: only the two of you read that conversation. Everyone in the household can write, readers too. Messages arrive live: a short notice with Open, and a red dot on ⋯ More until you have read them. Nothing is changed or deleted afterwards; deleting the household deletes them. 🔔 At the foot of the window: Notify me of new messages when the app is closed (see 🔔 CHAT NOTIFICATIONS).",
-  "- 🧑‍🍳 FIRST VISIT (v41.14): the welcome page holds every way in — Continue with Google (first; inside Facebook's, Instagram's or TikTok's own browser the e-mail comes first, because Google lets nobody sign in there), ✉️ Use any e-mail address (Proton, Outlook, Yahoo, your own — no password where the page offers a code by e-mail, otherwise one you make up; no Google account is needed), 'I already have an account', or Continue offline. In Chrome and Edge, Google may show a card of its own, Continue as …: one tap, and nothing to choose (v41.84; close it with its ✕, and every other way is still there). While new kitchens open by invitation it says so, and 'No invitation yet? Ask for one' asks for one. Then the kitchen rules, in short ('Read all the rules' opens the whole text). Then your kitchen opens at once, named after you, with a few example recipes in it — no more questions, no tour by itself. All of it is in the phone's or computer's own language from the start; 🌐 English on the welcome page (or 🌐 at the top of the app, any time) changes it.",
+  "- 🧑‍🍳 FIRST VISIT (v41.14): the welcome page holds every way in — Continue with Google (first; inside Facebook's, Instagram's or TikTok's own browser the e-mail comes first, because Google lets nobody sign in there), ✉️ Use any e-mail address (Proton, Outlook, Yahoo, your own — no password where the page offers a code by e-mail, otherwise one you make up; no Google account is needed), 'I already have an account', or Continue offline. In Chrome and Edge, Google may show a card of its own, Continue as …: one tap, and nothing to choose (v41.84; close it with its ✕, and every other way is still there). While new kitchens open by invitation it says so, and 'No invitation yet? Ask for one' asks for one. Then the kitchen rules, in short ('Read all the rules' opens the whole text). Then your kitchen opens at once, named after you, with a few example recipes in it — no more questions, no tour by itself. Anything a newcomer wants to know can be asked right here in Help, in their own words (the ? at the top of the app, always there): the 'Bring your first recipe' card and the page of an empty kitchen say so with a button that opens it, and whoever joins a kitchen that already has recipes sees it once in a line above them (Ask, or Got it; v41.85). All of it is in the phone's or computer's own language from the start; 🌐 English on the welcome page (or 🌐 at the top of the app, any time) changes it.",
   "- 👀 A TASTE BEFORE REGISTERING (v41.16; only while the app's owner has it switched on): on the welcome page, 'Try it first: one recipe, no account' — paste the link of a recipe, press Read it for me, and see it set out. One recipe for each visitor, from a website or from a post or video with the recipe written in its words (videos and photos themselves are read only inside a kitchen). It waits on that device for 30 days and becomes the first recipe of the kitchen opened there. The owner's switch: ⚙️ → 👑 App owner → 👀 A taste before registering — it says the limits (3 a day from one connection, 40 in all, 10 of them read by the AI) and today's numbers.",
   "- 🍳 BRING YOUR FIRST RECIPE (v41.14): a new kitchen shows this card above its examples until it has a recipe of its own: 🔗 From a website, 📷 From a photo, ✍️ Paste the text, ✏️ Type it in, the clip 🎬 How to add a recipe, and ✏️ Rename your kitchen. ✕ puts it away until the app is opened again.",
   "- 📲 WHEN THE APP OFFERS THE SHORTCUT, THE EXTENSION OR THE INSTALL (v41.14; asked as 'when will I be asked to install the shortcut', 'why was I not offered the extension'): right after the first recipe of your own is saved, once ('Your first recipe is in!' — the iPhone shortcut, the Android app in the Share menu, or the computer's Save button for the browser). On each further phone, computer or browser: on its second visit. After 'Not now' it comes back once only, when you paste a recipe's link by hand. Always in ⚙️ → 📥 Saving recipes from other apps.",
@@ -44138,7 +44197,8 @@ var HELP_SYSTEM_PROMPT = [
   "=== FOR THE APP'S OWNER ===",
   "- ⚙️ → 👑 App owner is shown only to the app's owner: 📊 Households, 🩺 Server allowances, 📲 Phone alerts (which alerts also ring on the phone in the Pushover app, each on or off, and a test — among them the recipe e-mails: Resend refusing or not answering, a quota at 70% or used up), ✉️ Invite testers, 💳 Payments, 🚀 Deployments (a link to every console the app runs on: My Kitchen Notes itself — its site, builds, Firebase project, database, accounts, domain and the mail to contact@ —; the test copy; GitHub's jobs, secrets and the testers' reports; the server and its database; Resend, which sends the recipe e-mails and the invitations; Pushover, the phone alerts; Anthropic; the photo sources; Google Cloud — YouTube and the Gmail API —; and the browser extension's stores), 🔑 Check the app's key, 🔐 Two-step sign-in for the owner, 🧑‍🍳 Preview the first-visit setup (every page of it, nothing recorded), 📧 Gmail Setup, 🛒 Bring!",
   "- 🍝 THE EXAMPLES IN A NEW KITCHEN (v40.73; the three since v40.74): the owner of a new kitchen finds 3 example recipes in it — 🥬 keto stuffed cabbage (malfuf), 🥩 beef jerky and 🥩 vacío, with their photos and the photographers' credit; in Hebrew in a Hebrew app, in English otherwise — to look around with and cook from — and the owner of a kitchen left empty finds them there on their next visit. Once per kitchen, ever: deleted, they never come back (🍝 Or look around with 3 example recipes, on the empty kitchen's screen, adds them again on purpose). A kitchen that already has recipes, and anyone in it who is not its owner, gets nothing",
-  "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen (this page and 📲 This device's page are gone since v41.14, so a new kitchen misses nothing there), 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own. The examples put in a new kitchen do not count as a recipe of its own (v41.18). Beside the path: 🎁 tapped Save on a recipe they were sent, and was invited by it; 🔢 was e-mailed a code, and signed in with it; 👆 tapped Google's own card (v41.84). Only devices that reached a kitchen are in the table: whoever left before that is not counted anywhere. On a phone the column shows when the list is sorted by it; tapping a kitchen's line shows it always",
+  "- 🚪 BEFORE THEY HAVE A KITCHEN (v41.85, the owner's; also asked as 'how many newcomers leave', 'where do people give up', 'who did not finish signing up'): 📊 Households → 📈 Use → the first table. In totals only, never who: how many devices came to the welcome page, chose a way in, signed in, agreed to the rules and have a kitchen open, in the last 7 days, the last 30 and each month; 'Stopped here' is how many reached that step in the last 30 days and not the next one. Above it, in one sentence, how many left before they had a kitchen. Someone who signs in on a further device counts as one who came. Counting began with v41.85.",
+  "- 🧭 SETUP COLUMN (v40.73, the owner's 📊 Households): how far each kitchen got in setting up — the furthest of: 👋 Welcome page, 🔑 Account page, ✅ Signed in, 📲 This device's page, 📜 Past the kitchen rules, 🚪 Asked: own kitchen or invitation, 🏷️ Naming the kitchen (this page and 📲 This device's page are gone since v41.14, so a new kitchen misses nothing there), 🏠 Kitchen made or joined, 🍳 Kitchen opened, 🍽️ Saw the empty kitchen, 🍝 Examples in the kitchen, 📝 A recipe of their own. Sort by 'Setup (stopped earliest first)'. A household's details show the whole path (✓ reached, – passed without a count) and the next step it did not take; 📈 Trends has a 🧭 Setting up section. Each step is counted once per device; the steps before the kitchen existed are counted with it once it does. A kitchen from before v40.73 shows what was counted then: made or joined, opened, a recipe of its own. The examples put in a new kitchen do not count as a recipe of its own (v41.18). Beside the path: 🎁 tapped Save on a recipe they were sent, and was invited by it; 🔢 was e-mailed a code, and signed in with it; 👆 tapped Google's own card (v41.84). Only devices that reached a kitchen are in this table; whoever left before that is in 🚪 Before they have a kitchen. On a phone the column shows when the list is sorted by it; tapping a kitchen's line shows it always",
   "- 📊 Households (the owner's): every household — in the family app and My Kitchen Notes, every copy's — with its owner, members, 📚 Recipes (how many it keeps — each recipe in a collection counted, the same number as the badge on that household's top bar; counted by its own app once a day, and again within the hour when the number changes; rest the mouse on the number for when), AI this month against its AI cap, AI in the two months before (e.g. 'AI in Sep · Oct' in November), links, who shared the app, last active. One line per household (v39.88): tap or click a line to open it under itself with every value in full (the identifier, 🔑 Reset password, the AI bar…), tap the opened line (or 📋 All its details) for its details; ⊞ Expand all / ⊟ Collapse all opens or closes every line; the ▾ beside a household's name folds that one again, wherever it is (v39.98). In an opened household (and its details), tap or click the identifier or an e-mail address to copy it — it says ✅ Copied! for a moment, as 🪪 on the main screen (v39.98). On a phone a line shows Household, Owner and the two columns the sort is about — AI spent this month: AI this month and AI cap; Last active: Recipes and Last active; Recipes: Recipes and Last active; Members: Members and Recipes; Household or Owner (A–Z): Members and Last active; Copy: Copy and Last active; Linked with: Linked with and Members; Shared the app: Shared the app and Last active; AI cap: AI this month and AI cap. The window uses the whole width of the screen (v40.43): on a computer the Household, Owner and Linked with columns share the width the other columns leave, and are cut short (…) only when the screen is too narrow — an opened line shows them in full. Sort with Sort by (or a column's heading on a computer) — by Recipes for the biggest collections first; the order chosen stays on that device until changed, through restarts and updates. ⬇ CSV has the recipe counts too. 📈 Use adds every household up, month by month, in sections side by side (one under the other on a phone; one column when there are many months), with how big the collections are. The details: the AI allowance, the members, the Extras, and What they use — two narrow tables side by side (one under the other on a phone), a column for each month, in sections (how often, signing in, recipes added and from where, the farm, devices and settings, then every feature and how many times). In The farm, 'Taps on a visitor (each one)' counts every tap and 'Visits with a farm visitor tapped' counts a visit once, however many taps. Extras: 📧 E-mail recipes from their own Gmail makes that household's ✉️ Email send from each member's own Gmail (Google asks each once) instead of the app's 📨 Send — best left off. If the page says this device's sign-in was made without the code from your authenticator app (or with a password): sign out (at the top, beside the sync status) and sign in again with Google — the app asks for the 6-digit code; the owner's tools need both. 🔑 Reset password, beside the owner and beside each member (in the details), e-mails that person a link to choose a new password — for someone who wrote to you that they can't sign in; you never see their password, and the app doesn't say whether the address has an account. For a household of another copy, the button opens that copy, which sends it after you sign in there.",
   "- 📊 Households → ✉️ Beta invitation requests (the owner's; v39.61): every request for an invitation, apart from 💬 Feedback — a tester's for someone else (who asked, the person's name, a word about them, the invitation's language) and someone's own, from a sent recipe's link. ✉️ Invite opens ✉️ Invite testers with the address and the language filled in — you see it and press Send (a request from another copy opens that copy's app, where its invitations belong); once sent, the request is done. 🙅 Not now sets it aside (under All; ↩︎ Back to waiting); 🗑 removes it. An address invited before says so. The tab counts the waiting ones, and while one waits a red dot marks the way to it — ⚙️ → 👑 App owner → 📊 Households — as for testers' notes (v39.62); the owner also hears of each by e-mail (and a phone alert: 'Someone asks for an invitation'). In the test copy the tab and the dot are that copy's own requests. Tick several — or ☑ Choose all — and ✉️ Invite the chosen sends each its own invitation at once, in the language it asked for and in your wording for that language, with no window and no question; the sent ones are marked done, and one that could not be sent stays ticked and says why (v40.94; a request from another copy is sent from that copy's own page). Each request says whether that address has a kitchen now (🏠 its name, owner or member, since when), and a line at the top counts how many were invited and how many have a kitchen (v40.94). With 🤖 Automatic invitations on (⚙️ → 👑 App owner; v40.95), each request is invited by itself the moment it lands, and shows here as 🤖 invited automatically, with the time; the line at the top says whether they are on.",
   "- 🤖 AUTOMATIC INVITATIONS (the owner's; v40.95): ⚙️ → 👑 App owner → 🤖 Automatic invitations — an on/off switch. On: each person who asks for an invitation in this copy (from a sent recipe's link, or a tester asking for someone else) gets it at once, by itself, in the language they asked in and in your wording from ✉️ Invite testers (change it there and the new wording follows); they may start a kitchen straight away, and the page they asked on says the invitation is on its way. A helper account sends them, and all it may do is add an invitation: it cannot see or change any kitchen, and switching off takes even that away. Switching on needs a sign-in of the last 15 minutes: if yours is older, 🔐 Confirm it’s you opens — press Sign in with Google, and it goes on by itself (v40.99). Up to 40 a day; one that cannot go (the daily 40, the database, the e-mail service) waits for you as before, and the alert says why. Every request still shows in 📊 Households → ✉️ Beta invitation requests, marked 🤖 invited automatically, and the alert about it still comes (saying it was invited automatically). Off: each request waits for you, as before.",
@@ -44232,6 +44292,7 @@ function helpLineHtml(line) {
 window.helpGlossary = helpGlossary; window.helpSystemPrompt = helpSystemPrompt; window.helpLineHtml = helpLineHtml;
 
 function openHelp() {
+  if (!window._selfTestRunning || window._tipsUnderTest) tipDone('help');   // v41.85 — found: no line about it any more
   document.getElementById('helpAnswer').style.display='none';
   document.getElementById('helpLoading').style.display='none';
   document.getElementById('helpInput').value='';

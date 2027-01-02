@@ -3239,6 +3239,31 @@ console.log('\nA recipe e-mailed by the server (v98), the owner warned when it r
       expect('v129: the e-mail is there in every language, in the server\'s words only, with no link to click', true);
       db.raw.prepare('UPDATE counters SET n = 0 WHERE k LIKE ?').run('mail:%');
     }
+    // v130 — Tony, 1 Jan 2027: "count, without names, how many newcomers leave before they have a kitchen"
+    {
+      const sd = async (body, e, ip) => { const r = await worker.fetch(post(Object.assign({ action: 'setup-day', project: 'my-kitchen-notes-beta' }, body), 'https://mykitchennotes.community', { 'CF-Connecting-IP': ip || '198.18.131.1' }), e || envA);
+        const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (x) {} return { status: r.status, d, raw: t }; };
+      const rowsSd = () => db.raw.prepare('SELECT project, day, step, n FROM setup_days ORDER BY step').all();
+      let x = await sd({ steps: ['welcome'], idToken: 'whoever', email: 'dana@example.com', hid: 'hT1' });
+      expect('v130: a step is counted without a sign-in', x.status === 200 && x.d.ok === true, x.raw);
+      await sd({ steps: ['welcome', 'account', 'account', 'nonsense', "x'; DROP TABLE setup_days"] });
+      expect('v130: …a copy, a day, the step\'s name and a number: nothing else is kept, and only known steps', JSON.stringify(rowsSd()) === JSON.stringify([
+        { project: 'my-kitchen-notes-beta', day: today, step: 'account', n: 1 }, { project: 'my-kitchen-notes-beta', day: today, step: 'welcome', n: 2 }]), JSON.stringify(rowsSd()));
+      expect('v130: no known step, or a copy this server does not serve: refused', (await sd({ steps: ['nonsense'] })).status === 400 && (await sd({})).status === 400 && (await sd({ steps: 'welcome' })).status === 400
+        && (await sd({ steps: ['welcome'], project: 'someone-elses-app' })).status === 403, '');
+      expect('v130: without the database: closed, not an error', (await sd({ steps: ['welcome'] }, Object.assign({}, envA, { METER_DB: undefined }))).status === 403, '');
+      db.raw.prepare("UPDATE setup_days SET n = 1999 WHERE step = 'welcome'").run(); await sd({ steps: ['welcome'] }); await sd({ steps: ['welcome'] });
+      expect('v130: a day\'s total stops at 2000', rowsSd()[1].n === 2000, JSON.stringify(rowsSd()));
+      let over = 0; for (let n = 0; n < 25; n++) if ((await sd({ steps: ['ask'] }, null, '198.18.131.9')).status === 429) over++;
+      expect('v130: one connection, twenty times a minute', over >= 5 && (await sd({ steps: ['ask'] }, null, '198.18.131.10')).status === 200, String(over));
+      db.raw.prepare('DELETE FROM setup_days').run();
+      const put = db.raw.prepare('INSERT INTO setup_days (project, day, step, n) VALUES (?, ?, ?, ?)'), ago = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+      [[0, 1], [6, 2], [7, 4], [29, 8], [30, 16], [800, 32]].forEach(([d, n]) => put.run('my-kitchen-notes-beta', ago(d), 'welcome', n));
+      db.raw.exec('CREATE TABLE IF NOT EXISTS usage_counts (project TEXT NOT NULL, hid TEXT NOT NULL, month TEXT NOT NULL, k TEXT NOT NULL, n INTEGER, PRIMARY KEY (project, hid, month, k))');   // (this block\'s own database: the server made its tables in the first one)
+      const tr = await (async () => { const r = await worker.fetch(post({ action: 'meter-admin', op: 'trends', idToken: await ownFresh() }, 'https://mykitchennotes.community', { 'CF-Connecting-IP': '198.18.131.11' }), envA); return { status: r.status, d: await r.json() }; })();
+      const sum = (k) => ((tr.d && tr.d.setupDays) || []).filter(r => r.step === 'welcome' && r.project === 'my-kitchen-notes-beta').reduce((t, r) => t + r[k], 0);
+      expect('v130: the owner reads the last 7 days, the last 30, and the months of two years', tr.status === 200 && sum('d7') === 3 && sum('d30') === 15 && sum('n') === 31, JSON.stringify(tr.d).slice(0, 500));
+    }
     // v121 — Tony, 24 Dec 2026: "11. The invitation’s link is the key 12. One friendly reminder"
     {
       const keyIn = (t) => (/https:\/\/mykitchennotes\.community\/(?:\?ref=[\w-]+)?#invited=([\w-]+)&to=([^\s<"]+)/.exec(t || '') || []);

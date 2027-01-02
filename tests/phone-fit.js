@@ -317,6 +317,11 @@ async function windowsFit(page) {
       if (gr.bottom > innerHeight && innerHeight > 500) res['the kitchen rules, in short'].push(`the button waits below the screen, at ${Math.round(gr.bottom)} of ${innerHeight}`);
       window._firstCardPreview = true; firstRecipeCard(); await look('“Bring your first recipe”', document.getElementById('firstRecipeCard'), 'center');
       window._firstCardPreview = false; firstRecipeCard();
+      // v41.85 — Help in a line above the recipes, for whoever has no card
+      const was = [window._fbUser, window._household, recipes]; window._tipsUnderTest = true; localStorage.removeItem('mkn_tip_help');
+      window._fbUser = window._fbUser || { uid: 'u', email: 'a@example.com', getIdToken: async () => 't' }; window._household = { hid: 'hX', name: 'K', role: 'member' }; if (!recipes.length) recipes = [normalizeRecipe({ id: 97010, uid: 'own-1', name: 'Mine', ingredients: [], steps: ['x'] })];
+      if (tipHelpLine()) { scrollTo(0, 0); await look('“Ask Help” above the recipes', document.getElementById('tip_help'), innerHeight < 500 ? 'center' : 'end'); }   // (the top bar stays on the screen: a line scrolled to the middle of a small phone is under it) else res['“Ask Help” above the recipes'] = ['the line is not drawn'];
+      window._tipsUnderTest = false; window._fbUser = was[0]; window._household = was[1]; recipes = was[2]; localStorage.removeItem('mkn_tip_help'); tipHelpLine();
       const kindWas = window.setupDeviceKind;
       for (const k of ['ios', 'android', 'ext']) { window.setupDeviceKind = () => k; setupDeviceStep({ uid: 'p' }, { preview: true }); await look(`this device’s Save button (${k})`, document.getElementById('setupWiz')); }
       // v41.35 — Google Play's button in a closed test, before and after the tap: the tallest this page gets

@@ -833,8 +833,41 @@
     if (rest) out.splice(4, 0, sectionTable('✨ Features', 'How many times each was used.', head, rest));
     // v39.19 — Tony: "The table in the "📈 Use" tab is too wide as well … make the tables narrower and place them side
     // by side, like we did with the Households tables"
-    return intro + pick + sizesHtml() + twoColumns(out.filter(Boolean), c.months.length, function (x) { return x.join(''); });
+    return intro + pick + doorHtml(S.useCopy) + sizesHtml() + twoColumns(out.filter(Boolean), c.months.length, function (x) { return x.join(''); });
   }
+  // v41.85 (Worker v130) — who came to the welcome page, and how far: totals only, so also of those who never had a kitchen.
+  // "Stopped here": reached this step in the last 30 days, and not the next one of the road.
+  var DOOR_ROAD = [['welcome', '👋 Came to the welcome page'], ['account', '🔑 Chose a way in'], ['signedin', '✅ Signed in'], ['rules', '📜 Agreed to the kitchen rules'], ['opened', '🍳 Have a kitchen open']];
+  var DOOR_ASIDE = [['taste', '👀 Opened “A taste first”'], ['ask', '✉️ Asked for an invitation'], ['offline', '📴 Chose “without an account”'], ['card', '👆 Used Google’s own card'], ['code', '✉️ Was e-mailed a code'], ['code-in', '✉️ Came in with that code'],
+    ['key', '🔑 Came by an invitation’s own link'], ['gift-in', '🎁 Invited by a recipe they were sent'], ['confirm', '✉️ Asked to confirm the address'], ['confirmed', '✉️ Confirmed it there'], ['choose', '🚪 Asked: own kitchen or invitation'], ['choose-out', '🚪 Signed out at that question'], ['founded', '🏠 Made their own kitchen']];
+  function doorSums(copy) {
+    var o = { d7: {}, d30: {}, m: {}, any: false };
+    ((S.trends && S.trends.setupDays) || []).forEach(function (x) {
+      if (copyOf(x.project) !== copy) return;
+      o.any = true; o.d7[x.step] = (o.d7[x.step] || 0) + (x.d7 || 0); o.d30[x.step] = (o.d30[x.step] || 0) + (x.d30 || 0);
+      (o.m[x.month] = o.m[x.month] || {})[x.step] = x.n;
+    });
+    return o;
+  }
+  function doorHtml(copy) {
+    if (!S.trends || !Array.isArray(S.trends.setupDays)) return '';   // an older server
+    var o = doorSums(copy), title = '🚪 Before they have a kitchen', note = 'Each device once per step, on the day it reached it. Totals only: no name, no address, no mark of the device. Counted since v41.85; someone who signs in on a further device counts as one who came.';
+    if (!o.any) return sectionCard(title, note, '<div class="mg-muted">Nothing counted yet.</div>');
+    var came = o.d30.welcome || 0, have = o.d30.opened || 0, left = Math.max(0, came - have), ms = Object.keys(o.m).sort().reverse().slice(0, 6);
+    var say = came ? '<div style="margin:2px 0 8px;">In the last 30 days <b>' + came + '</b> came to the welcome page and <b>' + have + '</b> have a kitchen open: <b>' + left + '</b> left before it (' + Math.round(left / came * 100) + '%)'
+      + (o.d30.offline ? ', ' + o.d30.offline + ' chose to use the app without an account' : '') + '.</div>' : '';
+    var cell = function (n) { return '<td class="mg-c">' + (n ? '<b>' + n + '</b>' : '<span class="mg-muted">—</span>') + '</td>'; };
+    var row = function (st, next) {
+      return '<tr><td class="mg-trk">' + esc(st[1]) + '</td>' + cell(o.d7[st[0]]) + cell(o.d30[st[0]])
+        + (next === undefined ? '<td class="mg-c"></td>' : cell(next ? Math.max(0, (o.d30[st[0]] || 0) - (o.d30[next[0]] || 0)) : 0)) + ms.map(function (m) { return cell(o.m[m][st[0]]); }).join('') + '</tr>'; };
+    var seen = function (st) { return ms.some(function (m) { return o.m[m][st[0]]; }); };
+    return sectionCard(title, note, say + '<div class="mg-scroll" style="max-width:' + (430 + 80 * ms.length) + 'px;"><table class="mg-table mg-trend"><tr><th class="mg-trk"></th><th class="mg-c">7 days</th><th class="mg-c">30 days</th><th class="mg-c">Stopped here</th>'
+      + ms.map(function (m) { return '<th class="mg-c">' + esc(mon(m) + ' ' + m.slice(0, 4)) + '</th>'; }).join('') + '</tr>'
+      + DOOR_ROAD.map(function (st, i) { return row(st, DOOR_ROAD[i + 1] || null); }).join('')
+      + (DOOR_ASIDE.some(seen) ? '<tr><td colspan="' + (4 + ms.length) + '" class="mg-trsub">On the way</td></tr>' + DOOR_ASIDE.filter(seen).map(function (st) { return row(st); }).join('') : '') + '</table></div>');
+  }
+  function sectionCard(title, note, body) {
+    return '<div class="mg-card"><div class="mg-ptop"><b>' + esc(title) + '</b></div><div class="mg-muted" style="margin:2px 0 6px;">' + esc(note) + '</div>' + body + '</div>'; }
   function sectionTable(title, note, head, rows) {
     return '<div class="mg-card"><div class="mg-ptop"><b>' + esc(title) + '</b></div>' + (note ? '<div class="mg-muted" style="margin:2px 0 6px;">' + esc(note) + '</div>' : '')
       + '<div class="mg-scroll"><table class="mg-table mg-trend">' + head + rows + '</table></div></div>';

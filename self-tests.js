@@ -2095,6 +2095,43 @@ window.SELF_TESTS = [
       }
     } },
 
+  { id:'newcomer_finds_help', group:'UI', name:'❓ A newcomer is told to ask Help anything, in their own words: on the first card, on the empty kitchen\u2019s page, or in one line above the recipes \u2014 once, and never over them (v41.85)',
+    // Tony, 2 Jan 2027: "indicate to a newcomer that they should confide in Help for anything they may wish to know. This is the most powerful resource they have."
+    test: async()=>{
+      var real={ hh:window._household, layout:_cloudLayout, recipes:recipes, hidden:_firstCardHidden, at:_foundedAt, user:window._fbUser, q:document.getElementById('searchInput').value, tip:localStorage.getItem('mkn_tip_help'), note:localStorage.getItem('mkn_tip_note'), visits:window._visitsForTest };
+      var sample=normalizeRecipe({ id:978730, uid:'sample-st', name:'Example', ingredients:[], steps:['x'] }), own=normalizeRecipe({ id:978731, uid:'st-own', name:'Mine', ingredients:[], steps:['x'] });
+      var host=document.getElementById('helpTipHost'), ov=document.getElementById('helpOverlay'), ask=i18nAsk(FIRST_CARD_TEXT.help);
+      var opens=function(btn, where){ if(!btn) throw new Error('no way to Help '+where); btn.click(); if(!ov.classList.contains('open')) throw new Error('the button '+where+' does not open Help'); closeM('helpOverlay'); };
+      try{
+        window._tipsUnderTest=true; localStorage.removeItem('mkn_tip_help'); document.getElementById('searchInput').value='';
+        _firstCardHidden=false; _foundedAt=0; _cloudLayout='households'; window._household={ hid:'hC', name:'New', role:'owner' }; window._fbUser={ uid:'uH', email:'h@example.com', getIdToken:async function(){ return 'tok'; } };
+        // the card says it, and then no second line under it
+        recipes=[sample]; firstRecipeCard(); var b=document.querySelector('#firstRecipeCard .fr-help');
+        if(!b || b.textContent.indexOf(ask)===-1) throw new Error('the card does not point at Help');
+        if(tipHelpLine() || host.firstChild) throw new Error('said twice on one screen');
+        opens(b, 'on the card'); if(tipWanted('help')) throw new Error('Help was opened, and the line about it still waits');
+        // the kitchen emptied of everything
+        var d=document.createElement('div'); d.innerHTML=firstRunEmptyHtml(); document.body.appendChild(d); try{ opens(d.querySelector('#firstRunHelpBtn'), 'on the empty kitchen\u2019s page'); } finally { d.remove(); }
+        // joined a kitchen that has recipes: a line in the page, above them
+        localStorage.removeItem('mkn_tip_help'); recipes=[own]; window._household={ hid:'hC', name:'Theirs', role:'member' }; firstRecipeCard();
+        if(!tipHelpLine() || host.textContent.indexOf(ask)===-1) throw new Error('whoever joins a kitchen with recipes is not told');
+        if(getComputedStyle(host.firstChild).position!=='static') throw new Error('the line lies over the page');
+        if(host.compareDocumentPosition(document.getElementById('recipeGrid'))!==Node.DOCUMENT_POSITION_FOLLOWING) throw new Error('the line is not above the recipes');
+        window._visitsForTest=2; localStorage.removeItem('mkn_tip_note'); if(await tipNoteMaybe()) throw new Error('two tips at once');
+        opens(host.querySelector('.tip-go'), 'in the line'); if(host.firstChild && document.getElementById('tip_help')) throw new Error('the line stays after Help was opened');
+        if(tipHelpLine()) throw new Error('told again');
+        localStorage.removeItem('mkn_tip_help'); tipHelpLine(); [].slice.call(host.querySelectorAll('button')).pop().click(); if(tipHelpLine() || document.getElementById('tip_help')) throw new Error('"Got it" does not put it away for good');
+        // not signed in, or nothing there yet: nothing said
+        localStorage.removeItem('mkn_tip_help'); window._fbUser=null; if(tipHelpLine()) throw new Error('said to somebody who has not come in');
+        window._tipsUnderTest=false; window._fbUser={ uid:'uH', email:'h@example.com' }; if(tipHelpLine()) throw new Error('the line shows in a Self Test run');
+      } finally {
+        window._tipsUnderTest=false; closeM('helpOverlay'); window._household=real.hh; window._fbUser=real.user; _cloudLayout=real.layout; recipes=real.recipes; _firstCardHidden=real.hidden; _foundedAt=real.at; document.getElementById('searchInput').value=real.q;
+        if(real.visits===undefined) delete window._visitsForTest; else window._visitsForTest=real.visits;
+        [['help', real.tip], ['note', real.note]].forEach(function(x){ if(x[1]===null) localStorage.removeItem('mkn_tip_'+x[0]); else localStorage.setItem('mkn_tip_'+x[0], x[1]); });
+        host.innerHTML=''; firstRecipeCard(); renderGrid();
+      }
+    } },
+
   { id:'device_language_at_once', group:'UI', name:'🌐 The app opens in the phone\u2019s own language, asking nothing; "English" is one tap away, and what the account remembers still wins (v41.14)',
     test: async()=>{
       var keys=[I18N_LANG_KEY, LANG_OFFERED_KEY], kept={}; keys.forEach(function(k){ kept[k]=localStorage.getItem(k); });
@@ -3432,7 +3469,7 @@ window.SELF_TESTS = [
         save:window.saveData, toast:window.toast, recipes:recipes, next:nextId, cat:activeCat };
       try{ fsReadsSave(); }catch(e){}
       // (and SETUP_SEEN_KEY: the account page marks the device as one the wizard ran on — the tester welcome then words its buttons otherwise)
-      var kept={}; [INS_USE_KEY, INS_ERR_KEY, FS_READS_KEY, SETUP_STEPS_KEY, SETUP_SEEN_KEY].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); }catch(e){} });
+      var kept={}; [INS_USE_KEY, INS_ERR_KEY, FS_READS_KEY, SETUP_STEPS_KEY, SETUP_SEEN_KEY, SETUP_DAY_KEY].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); }catch(e){} });
       var sent=[];
       function bucket(h){ var u=JSON.parse(localStorage.getItem(INS_USE_KEY)||'{"list":[]}'); var b=u.list.filter(function(x){ return x.hid===h; })[0]; return (b && b.counts) || {}; }
       try{
@@ -3470,6 +3507,40 @@ window.SELF_TESTS = [
         setupWizClose(); renderFilters(); renderGrid();
       }
       if(localStorage.getItem(SETUP_SEEN_KEY)!==kept[SETUP_SEEN_KEY]) throw new Error('the test left this device marked as one the wizard ran on');
+    } },
+  { id:'setup_days_without_names', group:'Sharing', name:'🚪 Who leaves before they have a kitchen is counted too: a day\u2019s totals, the step\u2019s name alone; nothing of it stays on the device once a kitchen is open (v41.85)',
+    // Tony, 1 Jan 2027: "count, without names, how many newcomers leave before they have a kitchen."
+    test: async()=>{
+      var real={ fetch:window.fetch, user:window._fbUser, hh:window._household, ov:Object.assign({}, window._featureOverride) }, sent=[], ok=true, hold=null;
+      var kept={}; [INS_USE_KEY, SETUP_STEPS_KEY, SETUP_DAY_KEY].forEach(function(k){ try{ kept[k]=localStorage.getItem(k); }catch(e){} });
+      var rest=function(){ return new Promise(function(r){ setTimeout(r, 20); }); }, steps=function(){ return sent.map(function(b){ return b.steps.join('+'); }).join(' | '); };
+      try{
+        Object.keys(kept).forEach(function(k){ localStorage.removeItem(k); });
+        window._featureOverride.insights=true; window._insUnderTest=true; window._household=null; window._fbUser={ uid:'uSecret', email:'secret@example.com', getIdToken:async function(){ return 'tokSecret'; } };
+        window.fetch=async function(u, init){ var b={}; try{ b=JSON.parse(init.body); }catch(e){} if(b.action!=='setup-day') return new Response('{}', { status:200 }); sent.push(b); if(hold) await hold; if(!ok) throw new TypeError('Failed to fetch'); return new Response('{"ok":true}', { status:200 }); };
+        // another test's walk through the welcome sends nothing: a Self Test run on somebody's phone is no newcomer
+        setupStepCount('welcome'); await rest(); if(sent.length || localStorage.getItem(SETUP_DAY_KEY)) throw new Error('a Self Test run is counted as a newcomer');
+        localStorage.removeItem(SETUP_STEPS_KEY); window._setupDayTest=true;
+        // a device that never stood at the welcome page (a further one of somebody\u2019s, or from before): not counted
+        setupStepCount('signedin'); await rest(); if(sent.length || localStorage.getItem(SETUP_DAY_KEY)) throw new Error('counted without the welcome page: '+steps());
+        localStorage.removeItem(SETUP_STEPS_KEY);
+        setupStepCount('welcome'); await rest(); setupStepCount('welcome'); await rest();
+        if(steps()!=='welcome') throw new Error('the welcome page, once: '+steps());
+        var extra=Object.keys(sent[0]).filter(function(k){ return ['action','project','steps','appKey'].indexOf(k)===-1; });
+        if(extra.length || /secret/i.test(JSON.stringify(sent))) throw new Error('more than the step\u2019s name goes: '+JSON.stringify(sent[0]));
+        // no connection: it waits, and goes with the next step; each once
+        ok=false; setupStepCount('account'); await rest(); ok=true; setupStepCount('signedin'); await rest();
+        if(steps()!=='welcome | account | account+signedin') throw new Error('what could not be sent: '+steps());
+        setupStepCount('recipe'); await rest(); if(sent.length!==3) throw new Error('a step after the kitchen is counted here: '+steps());
+        // one reached while another is on its way
+        var go; hold=new Promise(function(r){ go=r; }); setupStepCount('rules'); setupStepCount('opened'); await rest(); hold=null; go(); await rest(); await rest();
+        if(sent.slice(3).map(function(b){ return b.steps.join('+'); }).join(' | ')!=='rules | opened') throw new Error('two at once: '+steps());
+        if(localStorage.getItem(SETUP_DAY_KEY)) throw new Error('something of it stays on the device after the kitchen opened');
+      } finally {
+        window.fetch=real.fetch; window._fbUser=real.user; window._household=real.hh; window._insUnderTest=false; delete window._setupDayTest;
+        window._featureOverride={}; Object.keys(real.ov).forEach(function(k){ window._featureOverride[k]=real.ov[k]; }); applyFeatureFlags();
+        Object.keys(kept).forEach(function(k){ try{ if(kept[k]===null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }catch(e){} });
+      }
     } },
   { id:'examples_for_empty_kitchen', group:'Features', name:'🍝 The owner of an empty kitchen finds the 3 examples in it (Tony’s own, with their photos) — once per kitchen, ever; never beside recipes, never for a member (v40.73)',
     // Tony, 14 Dec 2026: "I think we should provide them with some good recipes to awaken their taste buds."
@@ -3756,7 +3827,10 @@ window.SELF_TESTS = [
                 { project:OTHER, month:month, k:'signin.google', n:3, households:2 }, { project:OTHER, month:month, k:'signin.password', n:1, households:1 },
                 { project:OTHER, month:month, k:'first.share-link', n:2, households:2 }, { project:OTHER, month:month, k:'week.days-3', n:5, households:2 },
                 { project:OTHER, month:month, k:'farm.tap-sheep', n:7, households:1 }, { project:OTHER, month:month, k:'print', n:2, households:1 },
-                { project:OTHER, month:month, k:'lang.he', n:2, households:2 } ] }), { status:200 });
+                { project:OTHER, month:month, k:'lang.he', n:2, households:2 } ], setupDays:[
+                { project:OTHER, month:month, step:'welcome', n:12, d7:5, d30:12 }, { project:OTHER, month:month, step:'account', n:9, d7:4, d30:9 },
+                { project:OTHER, month:month, step:'signedin', n:7, d7:3, d30:7 }, { project:OTHER, month:month, step:'rules', n:7, d7:3, d30:7 },
+                { project:OTHER, month:month, step:'opened', n:6, d7:2, d30:6 }, { project:OTHER, month:month, step:'offline', n:2, d7:0, d30:2 } ] }), { status:200 });
           if(b.op==='list') return new Response(JSON.stringify({ project:'recipes-f379d', capped:false, month:month, months:[month], projects:[OTHER],
               defaults:{ cap:2, firstMonth:4, byProject:{} },
               households:[
@@ -3788,6 +3862,11 @@ window.SELF_TESTS = [
         body=await useBody();
         ['Households counted','Signing in','Signed in with','75%','25%','Someone’s “share the app” link','Days a week','3 days','Tapped the sheep','Hebrew','✨ Features','Printed','from the browser extension']
           .forEach(function(w){ if(body.indexOf(w)===-1) throw new Error('the trends lack “'+w+'”: '+body.slice(0,600)); });
+        // v41.85 — 🚪 who left before they had a kitchen, and where (Worker v130's totals)
+        ['Before they have a kitchen','12 came to the welcome page and 6 have a kitchen open: 6 left before it (50%)','2 chose to use the app without an account','Stopped here','Chose “without an account”']
+          .forEach(function(w){ if(body.indexOf(w)===-1) throw new Error('🚪 lacks “'+w+'”: '+body.slice(0,900)); });
+        var stop=[].map.call(document.querySelectorAll('#manageOverlay .mg-body tr'), function(tr){ return [].map.call(tr.children, function(c){ return c.textContent; }); }).filter(function(c){ return /^(👋|🔑|✅|📜|🍳) /.test(c[0]); }).map(function(c){ return c.slice(1,4).join('/'); });
+        if(stop.join()!=='5/12/3,4/9/2,3/7/—,3/7/1,2/6/—') throw new Error('where they stopped: '+stop.join());
         var csv=mknManage._trendsText();
         if(csv.indexOf('signin.google')===-1 || csv.indexOf(month)===-1 || csv.indexOf('Households counted\t\t2')===-1) throw new Error('the table to copy: '+csv.slice(0,300));
         // An older server (no sums): the households' own counts, added up, as before.

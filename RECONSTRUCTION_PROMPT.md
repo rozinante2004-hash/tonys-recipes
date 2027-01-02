@@ -2125,7 +2125,8 @@ Google Play" in place of Chrome's install in `setupDeviceStep`, `deviceOfferDial
 (`playIsTest`); after a tap (`playTap`, `mkn_play_tapped`) nothing offers it by itself again. `tools/build.js` checks the address and the key; Self Test `google_play_button`. *Visits*: `visitsHere()` (`mkn_visits`; half an hour apart; `window._deviceUsedAtOpen`, asked in the
 same script before the count) — install banners (`pwaBannerMay`), the 💬 tip and a further device's offer wait for the second. *Tips*
 (`TIPS`, `tipHtml`): servings in the first recipe opened, 💬 on the second visit, sharing after a third recipe; each once, only where the
-setup ran. `tests/phone-fit.js` checks every page on seven screens; Self Tests `first_contact_wizard`, `first_contact_wizard_preview`,
+setup ran. *Help for a newcomer (v41.85; Tony, 2 Jan 2027: "they should confide in Help for anything they may wish to know")*: `FIRST_CARD_TEXT.help` + `helpWhere` as a button (`.fr-help`) on the first-recipe card, `#firstRunHelpBtn` on the empty kitchen's
+page, and where there is neither `tipHelpLine()` → `#helpTipHost` above the grid (in the page, never over it; `mkn_tip_help`; `openHelp` ends it; not together with the 💬 tip). Self Test `newcomer_finds_help`. `tests/phone-fit.js` checks every page on seven screens; Self Tests `first_contact_wizard`, `first_contact_wizard_preview`,
 `save_button_after_first_recipe`, `first_visit_nothing_on_top`, `bring_your_first_recipe`, `device_language_at_once`, `welcome_invited_tester`.
 
 **The invitation's link is the key; one friendly reminder (v41.15, Worker v121; ideas 11 and 12).** The link in an invitation's
@@ -4075,7 +4076,9 @@ lines accept `amount — name` / `amount - name` separators. Editing preserves `
   (`mkn_setup_steps`) — welcome, account, offline, signedin, device, device-act, rules, choose, choose-out, name,
   founded, tour, tour-no, opened, empty, examples, examples-link, recipe. A count made before there is a household
   waits on the device and `insightsSend` sends it as the household then open — so a kitchen carries the steps before it
-  existed. manage.js `SETUP_ORDER` (with the older names: joined.* = made or joined, open/session = opened, added.* or
+  existed. **Before a kitchen (v41.85, Worker v130):** whoever stopped earlier never sent those counts, so `setupStepCount` also calls `setupDayCount(step)`: from the welcome page on, each step's name goes at once as `setup-day
+  {project, steps}` (no sign-in, nothing about who; `mkn_setup_day {wait, done}` keeps what could not go and is removed once a kitchen opened). Worker: D1 `setup_days(project, day, step, n)`, known steps only, 2000 a step a day, 20 requests a minute a
+  connection, kept two years; `trends` answers `setupDays [{project, month, step, n, d7, d30}]`; manage.js `doorHtml` (📈 Use, 🚪 Before they have a kitchen: 7 days, 30 days, stopped here, months). Self Test `setup_days_without_names`. Privacy Statement 1.30. manage.js `SETUP_ORDER` (with the older names: joined.* = made or joined, open/session = opened, added.* or
   recipes = a recipe of their own) gives each household its furthest step: the 🧭 Setup column (sortable, its own phone
   columns), the details' path (`setupPathHtml`: ✓ reached, – passed without a count, the next step not taken, the steps
   aside), and 📈 Trends' 🧭 Setting up section. Self Tests `setup_steps_counted`, `examples_for_empty_kitchen`,

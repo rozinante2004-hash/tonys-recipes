@@ -1,7 +1,7 @@
 {
  "lang": "zh",
  "updatedAt": 1798849749699,
- "count": 4768,
+ "count": 4770,
  "strings": {
   "\"Add to Home Screen\"": "添加到主屏幕",
   "\"Open Bring!\"": "打开 Bring!",
@@ -4770,6 +4770,8 @@
   "🪵 Keeping {1} day{2} of log": "🪵 保留 {1} 天{2}的日志",
   "🪵 Logging & debugging": "🪵 日志与调试",
   "🪵 The log has something worth reporting": "🪵 日志中有值得报告的内容",
-  "🫙 Low FODMAP": "🫙 低 FODMAP"
+  "🫙 Low FODMAP": "🫙 低 FODMAP",
+  "Anything you want to know about the app? Ask Help, in your own words.": "想了解应用的任何事？用你自己的话问问帮助吧。",
+  "It is always there: the ? at the top.": "它一直都在：顶部的“?”。"
  }
 }
